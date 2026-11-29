@@ -59,14 +59,54 @@ the dump was
 Get-FileHash C:\VED-private\migration-20261129\ved_electrical-20261129.sql -Algorithm SHA256
 ```
 
-### Packaging recommendation
+### Encrypted transfer archive (created 29 November 2026)
 
-Put `C:/VED-private/`, `.env`, `frontend/.env.local`, `storage/training/` and
-(optionally) `models/vlm/` into **one encrypted archive**, for example 7-Zip,
-AES-256, with encrypted file names. Move it on an external drive or another
-private channel, **not** a cloud folder that syncs automatically. Keep the
-password apart from the archive. Delete nothing on the old PC until the new PC
-passes §4.
+`scripts/create_private_transfer.py` packs all the private items above into one
+streaming **AES-256-GCM** archive:
+
+- `C:/VED-private/`, which includes the DB dump
+- `.env` and `frontend/.env.local`
+- the whole repo `storage/` folder, except `test-temp`
+- `models/vlm/` and `outputs/`
+
+The archive stores a SHA-256 checksum for every file. It uses a random 256-bit
+**key file instead of a password**.
+
+| Item | Old-PC location |
+|---|---|
+| Archive | `C:/Users/kupal/Downloads/VED-Device-Transfer-20261129/VED-private-transfer-20261129.tar.vedx` |
+| Summary (sizes, archive SHA-256) | `.../VED-Device-Transfer-20261129/TRANSFER_VERIFICATION.json` |
+| Key (secret) | `C:/Users/kupal/Downloads/VED-Transfer-Key-20261129/VED-private-transfer-20261129.key` |
+
+Measured result: 220,599 files and 19,975,506,296 plaintext bytes. That is
+1.86 GB from `VED-private`, 16.18 GB from `storage`, 1.89 GB from
+`models/vlm` and 48 MB from `outputs`. The archive is 20,296,273,167 bytes.
+Archive SHA-256:
+`eb3c6b008b6e4d2a20f2d5d0bb3d052816481d97b21832b1da808e4ae11ac1be`. Writing
+it took 18 minutes. `docs/blueprints` and `docs/electrical-symbols` didn't
+exist on the old PC. The transfer folder also contains copies of the restore
+scripts and this guide, so it works before the repo is cloned.
+
+**Move the archive and the key by different routes.** For example, put the
+archive on an external drive and the key on a separate USB stick, or type it
+over by hand. Anyone with both files can read every private file. Don't put
+either one in a folder that syncs to the cloud.
+
+On the new PC, after cloning and creating `backend/.venv` (§3.4):
+
+```powershell
+backend\.venv\Scripts\python.exe scripts\restore_private_transfer.py <archive> <keyfile> --verify-only
+```
+
+```powershell
+backend\.venv\Scripts\python.exe scripts\restore_private_transfer.py <archive> <keyfile> --private-root C:/VED-private --repo-root .
+```
+
+The first command decrypts in memory and checks every hash without writing
+anything. The second restores the files. It never overwrites an existing
+file; it stops at the first conflict. Any tampering, truncation or wrong key
+makes it fail. After restoring, continue with §3.3 (database import). Delete
+nothing on the old PC until the new PC passes §4.
 
 ---
 
@@ -86,12 +126,14 @@ blocked by the execution policy.
 
 ### 3.2 Restore private files
 
-1. Extract the archive. Put `VED-private` at **`C:/VED-private/`** so the paths
-   in `.env` still work. If you use another location, update the five `*_DIR`
-   keys in `.env`.
-2. Copy `.env` to the repo root and `frontend/.env.local` into `frontend/`.
-3. Copy `storage/training/` (and optionally `models/vlm/`) into the same
-   relative paths inside the clone.
+Run `scripts/restore_private_transfer.py` as shown in §2. It puts
+`VED-private` at **`C:/VED-private/`**, which keeps the `.env` paths valid,
+and it puts `.env`, `frontend/.env.local`, `storage/`, `models/vlm/` and
+`outputs/` back into the clone. If you choose a different private root,
+update the five `*_DIR` keys in `.env`.
+
+The script needs `backend/.venv`, which includes `cryptography`, so create
+the venv (§3.4) first.
 
 ### 3.3 Restore the database
 
