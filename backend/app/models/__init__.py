@@ -1,4 +1,5 @@
 from app.models.base import Base
+from app.models.contact_message import ContactMessage
 from app.models.legend_artwork import LegendArtwork
 from app.models.account_security import AccountEmail, EmailChallenge, TrustedDevice, AdminActivity
 from app.models.application_defaults import ApplicationDefaults

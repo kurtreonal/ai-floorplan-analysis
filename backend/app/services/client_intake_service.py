@@ -8,13 +8,14 @@ from pydantic import Field
 from sqlalchemy import select
 from app.models import User, Project, ProjectFloor, FloorPlan
 from app.models.client_workflow import ProjectAssignment
-from app.schemas.project import ProjectMetadata
+from app.schemas.project import ProjectMetadata, BlueprintAvailability
 from app.services.local_accounts import account_enabled, credential_for
 from app.services.activity_log import record
 from app.services.intake_schema import details,require_fields
 
 
 class ClientProjectRequest(ProjectMetadata):
+    blueprint_availability: BlueprintAvailability
     allocated_budget: Decimal=Field(ge=0,max_digits=14,decimal_places=2)
     name: str = Field(min_length=1, max_length=255)
     contact_number: str = Field(min_length=7, max_length=64, pattern=r'^[+0-9() .\-]+$')

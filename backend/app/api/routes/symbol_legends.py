@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Path, Request, UploadFile
 from sqlalchemy.orm import Session
 from fastapi.responses import Response
 from app.models import SymbolLegend
-from app.services.legend_glyph_service import glyph_png
+from app.services.legend_glyph_service import resolved_glyph, reference_display_png
 from app.schemas.symbol_legend import LegendReferenceArtworkWrite, LegendAvailabilityWrite, LegendReferenceImageResponse
 
 from app.api.dependencies import require_roles
@@ -44,12 +44,11 @@ def reference_images(_user: User = Depends(require_roles('ADMIN'))):
 
 @router.get('/reference-images/{reference_id}.png')
 def reference_image(reference_id: str, _user: User = Depends(require_roles('ADMIN', 'DESIGNER'))):
-    from app.services.pec_legend_artwork import reference_png
     try:
-        content = reference_png(reference_id)
+        content = reference_display_png(reference_id)
     except (OSError, ValueError, KeyError):
         raise HTTPException(404, 'Reference image unavailable.') from None
-    return Response(content, media_type='image/png', headers={'Cache-Control': 'private, max-age=3600'})
+    return Response(content, media_type='image/png', headers={'Cache-Control': 'private, no-cache'})
 
 
 @admin_router.post('/{legend_id}/reference-artwork')
@@ -81,18 +80,11 @@ def update_availability(data: LegendAvailabilityWrite, request: Request,
 @router.get('/{legend_id}/glyph.png')
 def legend_glyph(legend_id: LegendId, _user: User = Depends(require_roles('ADMIN', 'DESIGNER')),
                  database_session: Session = Depends(get_db)):
-    from app.services.legend_artwork_service import latest
-    uploaded = latest(database_session, legend_id)
-    if uploaded:
-        return Response(uploaded.png, media_type='image/png', headers={'Cache-Control': 'private, no-cache', 'ETag': f'"{uploaded.sha256}"'})
-    legend = database_session.get(SymbolLegend, legend_id)
-    try:
-        content = glyph_png(legend.name) if legend else None
-    except (OSError, ValueError, KeyError):
-        content = None
+    from hashlib import sha256
+    content = resolved_glyph(database_session, legend_id)
     if content is None:
         raise HTTPException(404, 'Source legend artwork is unavailable for this entry.')
-    return Response(content, media_type='image/png', headers={'Cache-Control': 'private, max-age=3600'})
+    return Response(content, media_type='image/png', headers={'Cache-Control': 'private, no-cache', 'ETag': f'"{sha256(content).hexdigest()}"'})
 
 
 @admin_router.post('/{legend_id}/artwork')

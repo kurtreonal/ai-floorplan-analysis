@@ -1,0 +1,7 @@
+.batch-selection-editor header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.batch-selection-editor p,.batch-selection-editor small{font-size:.8rem;line-height:1.5}
+.batch-selection-editor fieldset{border:0;padding:0;min-width:0;display:grid;gap:16px}
+.batch-selection-editor section{display:grid;gap:10px;padding-block:12px;border-top:1px solid var(--border-color,#d8d2c6)}
+.batch-selection-editor h3{margin:0;font-size:1rem}
+.batch-selection-editor label{display:grid;gap:5px;font-size:.85rem}
+.batch-selection-editor button{white-space:normal}

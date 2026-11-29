@@ -42,11 +42,15 @@ export function describeReviewSymbol(symbol, record, legends = []) {
   const mappedName = legend?.name || savedName
   const provisionalName=gangProposal?.basis==='user_requested_default' ? 'One gang switch (provisional)' : null
   const name = legendDescription(mappedName || provisionalName || trainingLegend?.name || (referenceMatches.length===1?referenceMatches[0].name:null) || candidate?.observed_label || 'Unclassified device')
+  const originalName = legendDescription(trainingLegend?.name || candidate?.observed_label || '')
+  const originalClass = !mappedName || candidate?.catalog_class_id != null && candidate.catalog_class_id === legend?.class_id ||
+    originalName.toLowerCase() === legendDescription(mappedName).toLowerCase()
   return {
     name, family: deviceFamily(name), mapped: Boolean(mappedName),
     legendId: legend?.id || symbol.symbol_legend_id || suggestedLegendId || null,
     label: name,
     originalLabel: candidate?.observed_label || 'Unclassified device',
+    ...(originalClass && candidate?.bounds ? { detectionBounds: candidate.bounds } : {}),
     ...(gangProposal ? {gangProposal} : {}),
     // Display evidence follows a moved anchor; never send detector bounds in a review save.
     ...(candidate?.bounds && candidate.center ? { sourceBounds: {
@@ -61,8 +65,16 @@ export function describeReviewSymbol(symbol, record, legends = []) {
 
 export function autoLinkSymbols(symbols, record, legends) {
   return symbols.map(symbol => {
-    if (symbol.symbol_legend_id || symbol.disposition === 'rejected') return symbol
-    const id = describeReviewSymbol(symbol,record,legends).suggestedLegendId
+    if (symbol.disposition === 'rejected') return symbol
+    // Retire unresolved placeholders from the temporary v5 review gate.
+    // Explicit designer corrections and accepted mappings remain authoritative.
+    if (symbol.disposition === 'unresolved' && record.candidate.payload.warnings?.some(warning =>
+      warning.code === 'symbol_classification_requires_review' && warning.entity_refs?.includes(`symbol:${symbol.id}`))) {
+      return {...symbol,disposition:'rejected',symbol_legend_id:null}
+    }
+    const presentation = describeReviewSymbol(symbol,record,legends)
+    if (symbol.symbol_legend_id) return symbol
+    const id = presentation.suggestedLegendId
     const legend = legends.find(item => item.id === id)
     return legend && !/raceway conduit/i.test(legend.name) ? {...symbol,symbol_legend_id:id} : symbol
   })
@@ -71,6 +83,9 @@ export function autoLinkSymbols(symbols, record, legends) {
 export function relatedSymbolIds(symbols, selectedId, record) {
   const predictions = new Map(record.candidate.payload.symbols.items.map(item => [item.id,item]))
   function identity(symbol) {
+    // A doubtful predicted class cannot establish that separate marks match.
+    if (record.candidate.payload.warnings?.some(warning => warning.code === 'symbol_classification_requires_review'
+      && warning.entity_refs?.includes(`symbol:${symbol.id}`))) return `single:${symbol.id}`
     if (symbol.symbol_legend_id) return `catalog:${symbol.symbol_legend_id}`
     const candidate = predictions.get(symbol.id)
     if (candidate?.catalog_class_id != null) return `class:${candidate.catalog_class_id}`

@@ -1,0 +1,2209 @@
+{
+  "snapshot": "2026-11-04",
+  "head": "8a2fe2c3538e007822a38ed558c7695a68f6a5f2",
+  "package_version": "0.0.0",
+  "release_tags": [],
+  "first_parent_history": [
+    {
+      "sha": "4289feeb2d407a430a4e742bbe69686735310dbf",
+      "date": "2026-08-19",
+      "committed_at": "2026-08-19T16:23:33+08:00",
+      "subject": "initial landing page"
+    },
+    {
+      "sha": "fb6f6bdec293e1927fccc4416ef3a4a7091210a8",
+      "date": "2026-08-19",
+      "committed_at": "2026-08-19T17:52:00+08:00",
+      "subject": "feat: integrate Tailwind CSS and update styles"
+    },
+    {
+      "sha": "062fbed474a6b407ba26379567aab03a6390e285",
+      "date": "2026-08-20",
+      "committed_at": "2026-08-20T12:36:27+08:00",
+      "subject": "Refactor code structure for improved readability and maintainability"
+    },
+    {
+      "sha": "a6049a8cba8f9b22c3d0c982c0eb299d37130a65",
+      "date": "2026-08-20",
+      "committed_at": "2026-08-20T13:15:09+08:00",
+      "subject": "fix: update room dimensions and enhance SVG paths for better layout representation"
+    },
+    {
+      "sha": "0a1ea5aae6a7f517b0cd52cd4249054bca2fee24",
+      "date": "2026-08-20",
+      "committed_at": "2026-08-20T13:34:21+08:00",
+      "subject": "fix: update introductory text and enhance SVG paths for improved layout accuracy"
+    },
+    {
+      "sha": "e1b6c1e98ed23341f2e8d34a0a28119d207ed8fe",
+      "date": "2026-08-20",
+      "committed_at": "2026-08-20T13:34:40+08:00",
+      "subject": "Merge branch 'main' of https://github.com/kurtreonal/ai-floorplan-analysis"
+    },
+    {
+      "sha": "bcf17a8a2faebb22f37eb545e3f8244fa237fbc7",
+      "date": "2026-08-20",
+      "committed_at": "2026-08-20T13:57:36+08:00",
+      "subject": "chore: update .gitignore and add .gitkeep files for project structure"
+    },
+    {
+      "sha": "d7fae975595a396d607e66f827015ec902de9b61",
+      "date": "2026-08-20",
+      "committed_at": "2026-08-20T14:16:42+08:00",
+      "subject": "feat: add .env.example configuration file for application settings"
+    },
+    {
+      "sha": "c30ebeae7b787a35721729a0c8bfc0a33bda6932",
+      "date": "2026-08-20",
+      "committed_at": "2026-08-20T14:36:20+08:00",
+      "subject": "feat: initialize frontend with Vite, React, and Tailwind CSS"
+    },
+    {
+      "sha": "4168c2da61fdef1670cbcf7fdc5909f947d379e3",
+      "date": "2026-08-20",
+      "committed_at": "2026-08-20T14:37:19+08:00",
+      "subject": "fix: adjust formatting in FUNCTIONAL_SPEC.md for improved readability"
+    },
+    {
+      "sha": "9f9c4e2cace5b27dc706821764e261ee2ef00adb",
+      "date": "2026-08-20",
+      "committed_at": "2026-08-20T14:37:56+08:00",
+      "subject": "Merge branch 'main' of https://github.com/kurtreonal/ai-floorplan-analysis"
+    },
+    {
+      "sha": "e2bdb5dde04f8662f7bae5f14fb3ff82e3e1fc4a",
+      "date": "2026-08-20",
+      "committed_at": "2026-08-20T15:21:31+08:00",
+      "subject": "chore: remove unused .gitkeep file from backend directory"
+    },
+    {
+      "sha": "69ee079bf3beae471a701691be550d493e902e84",
+      "date": "2026-08-20",
+      "committed_at": "2026-08-20T15:22:31+08:00",
+      "subject": "feat: implement initial FastAPI backend with health check endpoint and configuration management"
+    },
+    {
+      "sha": "2f7e0e6bcc1175dbf3d905c94372f21e05799232",
+      "date": "2026-08-20",
+      "committed_at": "2026-08-20T15:42:30+08:00",
+      "subject": "feat: update configuration for OAuth 2.0 and remove JWT settings from environment and code"
+    },
+    {
+      "sha": "63d4dd169be2199d21ce49b5989e64c45c574b21",
+      "date": "2026-08-20",
+      "committed_at": "2026-08-20T16:17:08+08:00",
+      "subject": "merge: complete B1 XAMPP database connection"
+    },
+    {
+      "sha": "5167d8a4be8c7c17efac2df366bcd9469b6dbb67",
+      "date": "2026-08-20",
+      "committed_at": "2026-08-20T16:51:32+08:00",
+      "subject": "merge: complete B2 development schema foundation"
+    },
+    {
+      "sha": "9cda470f3e4d994f156da186b20d1747e1712855",
+      "date": "2026-08-20",
+      "committed_at": "2026-08-20T17:23:08+08:00",
+      "subject": "merge: align architecture with current specification"
+    },
+    {
+      "sha": "e7d1de923f07e2dbd4f6c6b8aa7b6fb3f72f34a5",
+      "date": "2026-08-21",
+      "committed_at": "2026-08-21T18:50:45+08:00",
+      "subject": "merge: complete B3 OAuth users and roles"
+    },
+    {
+      "sha": "1a218997f03fa0aabdd30cf13b2b1997af986281",
+      "date": "2026-08-21",
+      "committed_at": "2026-08-21T19:07:21+08:00",
+      "subject": "merge: complete B4 projects schema"
+    },
+    {
+      "sha": "8d565c20cd46841a570e2887cbb223470f01c115",
+      "date": "2026-08-21",
+      "committed_at": "2026-08-21T19:15:48+08:00",
+      "subject": "merge: complete B5 project floors and floor plans"
+    },
+    {
+      "sha": "e1abde4303635fc5d9d8d17309a46886ce8f1032",
+      "date": "2026-08-21",
+      "committed_at": "2026-08-21T19:25:23+08:00",
+      "subject": "merge: complete C1 OAuth OIDC configuration"
+    },
+    {
+      "sha": "2c30cd8892beb1d14256ee2f5c406756d4116c5b",
+      "date": "2026-08-21",
+      "committed_at": "2026-08-21T19:42:28+08:00",
+      "subject": "merge: complete C2 OAuth login and callback"
+    },
+    {
+      "sha": "aa854211630d0df67ba8228f5468a60871df725f",
+      "date": "2026-08-21",
+      "committed_at": "2026-08-21T19:57:15+08:00",
+      "subject": "fix: configure Vercel frontend deployment"
+    },
+    {
+      "sha": "91bc396e69a0c9e9c6782cb273a56c9d99c4da3e",
+      "date": "2026-08-22",
+      "committed_at": "2026-08-22T18:39:04+08:00",
+      "subject": "merge: complete C3 current user endpoint"
+    },
+    {
+      "sha": "5df836395bde119f37a18fd7bc04ca6c41681414",
+      "date": "2026-08-22",
+      "committed_at": "2026-08-22T18:50:41+08:00",
+      "subject": "merge: complete C4 role-based authorization"
+    },
+    {
+      "sha": "1366fd871fbb07e095c3645afdda2799d2137fa8",
+      "date": "2026-08-22",
+      "committed_at": "2026-08-22T19:27:15+08:00",
+      "subject": "merge: enable credentialed frontend CORS"
+    },
+    {
+      "sha": "05fd41ed5b13551311b6925fee2ce674efef0b4f",
+      "date": "2026-08-22",
+      "committed_at": "2026-08-22T19:50:58+08:00",
+      "subject": "merge: complete C5 frontend OAuth sign-in"
+    },
+    {
+      "sha": "037dae71082e0459f1297fa546e4694be13797c3",
+      "date": "2026-08-23",
+      "committed_at": "2026-08-23T00:53:16+08:00",
+      "subject": "Merge pull request #1 from kurtreonal/feature/c6-logout"
+    },
+    {
+      "sha": "aec4f625fa8c3afc939f5907142847ea9592dab3",
+      "date": "2026-08-23",
+      "committed_at": "2026-08-23T02:58:26+08:00",
+      "subject": "merge: harden production deployment security"
+    },
+    {
+      "sha": "416be75152e5c0628c9df4f23f36fed95a341a10",
+      "date": "2026-08-24",
+      "committed_at": "2026-08-24T21:21:39+08:00",
+      "subject": "merge: complete D1 create project API"
+    },
+    {
+      "sha": "0721bc31c5d74f7adfe56c73c52a2dc5515564a4",
+      "date": "2026-08-24",
+      "committed_at": "2026-08-24T21:29:53+08:00",
+      "subject": "merge: complete D2 user project listing API"
+    },
+    {
+      "sha": "aa26408b2fe507bb46bc3da4930ede36d884627e",
+      "date": "2026-08-24",
+      "committed_at": "2026-08-24T21:42:36+08:00",
+      "subject": "merge: complete D3 project detail API"
+    },
+    {
+      "sha": "a93e0c509d3c91fd3943559a8891511221a63e79",
+      "date": "2026-08-24",
+      "committed_at": "2026-08-24T22:30:42+08:00",
+      "subject": "merge: complete D4 project dashboard UI"
+    },
+    {
+      "sha": "35669b3277de8333a69ad4aea39f7d34e54ea1bd",
+      "date": "2026-08-24",
+      "committed_at": "2026-08-24T22:47:52+08:00",
+      "subject": "merge: complete E1 upload validation service"
+    },
+    {
+      "sha": "488d1269e4c79b29dee97b49121345e1a8830aa1",
+      "date": "2026-08-24",
+      "committed_at": "2026-08-24T23:18:28+08:00",
+      "subject": "merge: complete E2 floor plan storage service"
+    },
+    {
+      "sha": "4b9db7d779e9076bb5eeab4fa7f66c21bce649df",
+      "date": "2026-08-24",
+      "committed_at": "2026-08-24T23:32:27+08:00",
+      "subject": "merge: complete E3 floor plan upload API"
+    },
+    {
+      "sha": "6367d3a6b3b6441932ed0494f2d8288a854a0f13",
+      "date": "2026-08-25",
+      "committed_at": "2026-08-25T00:10:01+08:00",
+      "subject": "merge: complete E3A project floor API"
+    },
+    {
+      "sha": "0e1624e8ae26b3349d8ac0c5154067c1fcd933b4",
+      "date": "2026-08-25",
+      "committed_at": "2026-08-25T00:42:47+08:00",
+      "subject": "merge: complete E4 floor plan upload UI"
+    },
+    {
+      "sha": "e5e50025e11da80b863bb2b27f27ee1a89880e8c",
+      "date": "2026-08-26",
+      "committed_at": "2026-08-26T16:02:37+08:00",
+      "subject": "merge: align documentation through E4"
+    },
+    {
+      "sha": "2d82021829cdac23e4d40e08c73ff25c5a792aa5",
+      "date": "2026-08-26",
+      "committed_at": "2026-08-26T16:21:47+08:00",
+      "subject": "merge: complete F1 processing jobs table"
+    },
+    {
+      "sha": "d9d30d3aa2855cfc2b8fb3b38d99c92569f8a3b0",
+      "date": "2026-08-26",
+      "committed_at": "2026-08-26T22:51:57+08:00",
+      "subject": "merge: complete F2 start processing API"
+    },
+    {
+      "sha": "25c843ea600aa9fda7db51d7ad0b1026aa18316c",
+      "date": "2026-08-26",
+      "committed_at": "2026-08-26T23:25:03+08:00",
+      "subject": "merge: complete F3 processing status API"
+    },
+    {
+      "sha": "a7ebd605cc74e9d7d1660004e5707291f6c71e0c",
+      "date": "2026-08-27",
+      "committed_at": "2026-08-27T11:42:07+08:00",
+      "subject": "merge: complete F4 processing status UI"
+    },
+    {
+      "sha": "88806cd5dc73fbb2f8056bf5c625dfc434099b6a",
+      "date": "2026-08-27",
+      "committed_at": "2026-08-27T16:22:06+08:00",
+      "subject": "merge: complete G1 PDF-to-image conversion"
+    },
+    {
+      "sha": "dc88cebb995e2814f94622af903c1548154641d7",
+      "date": "2026-08-27",
+      "committed_at": "2026-08-27T16:44:11+08:00",
+      "subject": "merge: complete G2 image normalization"
+    },
+    {
+      "sha": "ed2e8ec751534c4f6cf457faba14a2653ee5d48e",
+      "date": "2026-08-27",
+      "committed_at": "2026-08-27T17:55:01+08:00",
+      "subject": "merge: complete G3 OpenCV preprocessing pipeline"
+    },
+    {
+      "sha": "454c76a70a8f94a0e2037e717546d89015751efa",
+      "date": "2026-08-27",
+      "committed_at": "2026-08-27T22:52:53+08:00",
+      "subject": "merge: complete H1 wall-line detection prototype"
+    },
+    {
+      "sha": "57ef52b7d0e63d77e5694cd4ecbaa5daad2d687b",
+      "date": "2026-08-27",
+      "committed_at": "2026-08-27T23:50:29+08:00",
+      "subject": "merge: complete H2 wall coordinate normalization"
+    },
+    {
+      "sha": "71ca3959834baff760175352acdfe50f678b97a4",
+      "date": "2026-08-28",
+      "committed_at": "2026-08-28T10:45:31+08:00",
+      "subject": "merge: complete H3 wall geometry persistence"
+    },
+    {
+      "sha": "661ee0f34b6914d446f836b398cbee2a401a8d4b",
+      "date": "2026-08-28",
+      "committed_at": "2026-08-28T11:33:18+08:00",
+      "subject": "merge: complete I1 YOLO model loader"
+    },
+    {
+      "sha": "08c6d3d17e7a0c9558f3480e282c7268cacb2470",
+      "date": "2026-08-28",
+      "committed_at": "2026-08-28T15:44:48+08:00",
+      "subject": "merge: complete I2 symbol inference service"
+    },
+    {
+      "sha": "f50155f85c0f993626e6e64fcc8122a8aee7a57c",
+      "date": "2026-08-28",
+      "committed_at": "2026-08-28T16:52:39+08:00",
+      "subject": "merge: complete I3 confidence filtering"
+    },
+    {
+      "sha": "7c5d904f7d64003d5072a2275bc17aeda73d7b73",
+      "date": "2026-08-28",
+      "committed_at": "2026-08-28T17:11:28+08:00",
+      "subject": "merge: complete I4 detected symbol persistence"
+    },
+    {
+      "sha": "9cd38999337652e36ed39ed2b003cc81cf4ffa76",
+      "date": "2026-08-29",
+      "committed_at": "2026-08-29T15:02:56+08:00",
+      "subject": "merge: complete J1 detection results API"
+    },
+    {
+      "sha": "408cc423150257b8005cbbb474a3c8a21cfd01e3",
+      "date": "2026-08-29",
+      "committed_at": "2026-08-29T15:46:32+08:00",
+      "subject": "merge: complete J1A detection review image API"
+    },
+    {
+      "sha": "544fab2c4222d65354098491c99a6b678863cf65",
+      "date": "2026-08-29",
+      "committed_at": "2026-08-29T16:04:19+08:00",
+      "subject": "merge: complete J2 detection review canvas"
+    },
+    {
+      "sha": "d318d5aacf485617b4cfdb4b9b8473adcae5148d",
+      "date": "2026-08-29",
+      "committed_at": "2026-08-29T21:17:04+08:00",
+      "subject": "merge: complete J3 detection review decisions"
+    },
+    {
+      "sha": "8f08ec164da900976e59f65c6e00a70c7cb99ef5",
+      "date": "2026-08-30",
+      "committed_at": "2026-08-30T01:38:29+08:00",
+      "subject": "merge: complete J3A symbol legend foundation"
+    },
+    {
+      "sha": "f06a8009a051d48395df6b5dc7e736ce754e403c",
+      "date": "2026-08-30",
+      "committed_at": "2026-08-30T02:09:11+08:00",
+      "subject": "merge: complete J4 symbol classification corrections"
+    },
+    {
+      "sha": "229be0c80b8048c6e0c19bde7d01d98e5600e9ab",
+      "date": "2026-08-30",
+      "committed_at": "2026-08-30T12:49:47+08:00",
+      "subject": "merge: complete J5 manual symbol placement"
+    },
+    {
+      "sha": "638b0a4334861ed71d5fe25fecf8356e662c12eb",
+      "date": "2026-08-30",
+      "committed_at": "2026-08-30T18:38:34+08:00",
+      "subject": "merge: complete K1 canonical geometry schema"
+    },
+    {
+      "sha": "3f55e457e3543383fc45090229e2d9b515ca1041",
+      "date": "2026-08-31",
+      "committed_at": "2026-08-31T13:46:18+08:00",
+      "subject": "merge: complete K2 layout version snapshots"
+    },
+    {
+      "sha": "6f90d7aec6c236b53ec69c61f7632688c838514f",
+      "date": "2026-08-31",
+      "committed_at": "2026-08-31T14:36:20+08:00",
+      "subject": "merge: complete K3 2D layout API"
+    },
+    {
+      "sha": "650891c7bd77ce83d4993bea716a71baec9d5a7c",
+      "date": "2026-08-31",
+      "committed_at": "2026-08-31T20:39:48+08:00",
+      "subject": "merge: complete K4 Konva layer architecture"
+    },
+    {
+      "sha": "69c2b14571679d82b7e51d186691c37775916ffd",
+      "date": "2026-09-01",
+      "committed_at": "2026-09-01T12:22:32+08:00",
+      "subject": "merge: complete K5 2D symbol movement"
+    },
+    {
+      "sha": "c934823a429d3f622c513da86e484dd82a92bc9b",
+      "date": "2026-09-02",
+      "committed_at": "2026-09-02T08:47:51+08:00",
+      "subject": "merge: complete L1 3D viewer foundation"
+    },
+    {
+      "sha": "2a4bd15dee8183ac2364c2b52c7d44428230e119",
+      "date": "2026-09-04",
+      "committed_at": "2026-09-04T13:56:18+08:00",
+      "subject": "docs: define local VLM migration foundation"
+    },
+    {
+      "sha": "7ac5b6d738d536b81fc857ce8a659cab5d82acc1",
+      "date": "2026-09-04",
+      "committed_at": "2026-09-04T19:57:09+08:00",
+      "subject": "merge: complete PRE0 documentation privacy baseline"
+    },
+    {
+      "sha": "495f560dd42f1022a57cca18ad4373b0a081093c",
+      "date": "2026-09-04",
+      "committed_at": "2026-09-04T20:17:52+08:00",
+      "subject": "merge: complete PRE1 floor-plan discovery API"
+    },
+    {
+      "sha": "905a94627c343d59c210b9d67a8afa822de2fc17",
+      "date": "2026-09-05",
+      "committed_at": "2026-09-05T00:54:51+08:00",
+      "subject": "merge: complete PRE2 processing-job history API"
+    },
+    {
+      "sha": "d3dfff3c2f1c637f1d85c7a9e9153064b3522558",
+      "date": "2026-09-05",
+      "committed_at": "2026-09-05T01:14:58+08:00",
+      "subject": "merge: complete PRE3 reload-safe workspace"
+    },
+    {
+      "sha": "32455eede6ea8b9505ced41f415155e074d25e0e",
+      "date": "2026-09-05",
+      "committed_at": "2026-09-05T01:28:02+08:00",
+      "subject": "merge: complete PRE4 source and page identity"
+    },
+    {
+      "sha": "772acab49907d6c745fe85e168a1294cc4188454",
+      "date": "2026-09-05",
+      "committed_at": "2026-09-05T01:54:57+08:00",
+      "subject": "merge: complete PRE5 processing artifact manifest"
+    },
+    {
+      "sha": "ee398f16595ccd380e30d73c5fec2c473e8ef928",
+      "date": "2026-09-06",
+      "committed_at": "2026-09-06T07:04:26+08:00",
+      "subject": "merge: complete PRE6 approved elevation and scale settings"
+    },
+    {
+      "sha": "4253155a4080ec6ceb384bfc2cc8baf8518fb6fd",
+      "date": "2026-09-06",
+      "committed_at": "2026-09-06T07:46:22+08:00",
+      "subject": "merge: complete PRE7 symbol legend administration"
+    },
+    {
+      "sha": "727f1d35e63df9d8af304eed617670dc324cdcc6",
+      "date": "2026-09-06",
+      "committed_at": "2026-09-06T12:03:51+08:00",
+      "subject": "merge: complete PRE8 conditional idempotent layout saves"
+    },
+    {
+      "sha": "c5cbda46847f06ad7f74416c39be0800bff8e092",
+      "date": "2026-09-06",
+      "committed_at": "2026-09-06T13:13:51+08:00",
+      "subject": "merge: complete PRE9 processing execution controls"
+    },
+    {
+      "sha": "45b36868895709f4ea86f6bf7adc381d4ab92fbe",
+      "date": "2026-09-06",
+      "committed_at": "2026-09-06T16:21:23+08:00",
+      "subject": "merge: complete PRE10 dataset approver authority"
+    },
+    {
+      "sha": "7b1d65d4d250340ef734b2e7f215cc2c1a2973bf",
+      "date": "2026-09-06",
+      "committed_at": "2026-09-06T18:31:44+08:00",
+      "subject": "merge: complete PRE11 canonical compatibility decision"
+    },
+    {
+      "sha": "81ecd833bfa3454c46f6f9e132452fc74ad9cbc3",
+      "date": "2026-09-06",
+      "committed_at": "2026-09-06T18:54:33+08:00",
+      "subject": "merge: complete PRE12 pre-VLM readiness gate"
+    },
+    {
+      "sha": "8c73183716a9dad028baa00b9eea4ef76c380cdf",
+      "date": "2026-09-07",
+      "committed_at": "2026-09-07T20:19:53+08:00",
+      "subject": "Merge U1 hardware privacy baseline"
+    },
+    {
+      "sha": "3f120874ee637278bd884a28a14a7c8a2aa5ae61",
+      "date": "2026-09-07",
+      "committed_at": "2026-09-07T20:43:13+08:00",
+      "subject": "Merge U2 interpretation candidate contract"
+    },
+    {
+      "sha": "d7e53c4e067c4bc7d27ff59aadc07d732784c8bc",
+      "date": "2026-09-11",
+      "committed_at": "2026-09-11T13:06:41+08:00",
+      "subject": "merge: complete September floor-plan 2D/3D demo"
+    },
+    {
+      "sha": "b909e1258b8cd989affb7841618885d9bca50326",
+      "date": "2026-09-11",
+      "committed_at": "2026-09-11T13:15:53+08:00",
+      "subject": "merge: complete U3 private corpus intake implementation"
+    },
+    {
+      "sha": "5845512ad20a30789d733869f7e45a3392365dcb",
+      "date": "2026-09-11",
+      "committed_at": "2026-09-11T13:30:03+08:00",
+      "subject": "merge: complete U4 approved legend reference pack implementation"
+    },
+    {
+      "sha": "8076db8db710676f3b8aef0c348b819a4aad790f",
+      "date": "2026-09-11",
+      "committed_at": "2026-09-11T23:22:05+08:00",
+      "subject": "merge: complete U5 private gold evaluation tooling"
+    },
+    {
+      "sha": "32e50b7eca35c53a6f7b3dcb26d7d84a055247ea",
+      "date": "2026-09-11",
+      "committed_at": "2026-09-11T23:22:21+08:00",
+      "subject": "docs: record U5 merge commit 8076db8 in progress ledger"
+    },
+    {
+      "sha": "a578faeb10d785d8ae60dcd4eb6b328d5193cb8e",
+      "date": "2026-09-11",
+      "committed_at": "2026-09-11T23:29:33+08:00",
+      "subject": "merge: complete U6 local VLM bake-off evaluation harness"
+    },
+    {
+      "sha": "60d69ee8785e809b74102d00b91cfbaa6303b9ca",
+      "date": "2026-09-11",
+      "committed_at": "2026-09-11T23:29:52+08:00",
+      "subject": "docs: record U6 merge commit a578fae in progress ledger"
+    },
+    {
+      "sha": "433f67111eaf2398e6c360dcc9feef2997175c32",
+      "date": "2026-09-11",
+      "committed_at": "2026-09-11T23:36:34+08:00",
+      "subject": "merge: complete U7 multi-resolution page and context preparation"
+    },
+    {
+      "sha": "9deec4d8cfb37e6ecd516802a5e500e006ccad71",
+      "date": "2026-09-11",
+      "committed_at": "2026-09-11T23:36:48+08:00",
+      "subject": "docs: record U7 merge commit 433f671 in progress ledger"
+    },
+    {
+      "sha": "a44a97e0d0b6c0287c06db6d43816396d4791ccc",
+      "date": "2026-09-11",
+      "committed_at": "2026-09-11T23:45:30+08:00",
+      "subject": "merge: complete U8 isolated schema-constrained local VLM gateway"
+    },
+    {
+      "sha": "f0ba7f7504eaa256614aaa6a8608e899a05fa159",
+      "date": "2026-09-11",
+      "committed_at": "2026-09-11T23:45:51+08:00",
+      "subject": "docs: record U8 merge commit a44a97e in progress ledger"
+    },
+    {
+      "sha": "13b7daef94a550acb7fd8f30a4bc33e01bbbbd2a",
+      "date": "2026-09-12",
+      "committed_at": "2026-09-12T00:08:59+08:00",
+      "subject": "merge: publish U9 durable pseudo-labeling and workspace skills to main"
+    },
+    {
+      "sha": "22ecbb81dda727df85d4cf412b551271f4597e34",
+      "date": "2026-09-12",
+      "committed_at": "2026-09-12T00:09:15+08:00",
+      "subject": "docs: record U9 merge commit 13b7dae in progress ledger"
+    },
+    {
+      "sha": "9f222e43215576f37364bed22cb0d01296ea860d",
+      "date": "2026-09-12",
+      "committed_at": "2026-09-12T00:16:28+08:00",
+      "subject": "merge: publish U10 LoRA/QLoRA training scaffold and adapter registry to main"
+    },
+    {
+      "sha": "806d4242ee374e2c12c6697ab1b6c2ae31f0d06c",
+      "date": "2026-09-12",
+      "committed_at": "2026-09-12T00:16:44+08:00",
+      "subject": "docs: record U10 merge commit 9f222e4 in progress ledger"
+    },
+    {
+      "sha": "ed67dc2f34f53ce3c2c9fd7408c9b0c7b68e8a27",
+      "date": "2026-09-12",
+      "committed_at": "2026-09-12T00:33:25+08:00",
+      "subject": "merge: publish U11 candidate persistence and approved k1 canonical adaptation to main"
+    },
+    {
+      "sha": "0a5d7993b6f80ef1d9db8de6c3c511953685b64b",
+      "date": "2026-09-12",
+      "committed_at": "2026-09-12T00:33:50+08:00",
+      "subject": "docs: record U11 merge commit ed67dc2 in progress ledger"
+    },
+    {
+      "sha": "e1e55eb60861b3d915c46541d6d50d9fe4e6c8c8",
+      "date": "2026-09-12",
+      "committed_at": "2026-09-12T17:27:09+08:00",
+      "subject": "Merge pull request #2 from kurtreonal/codex/u12-observed-wiring-extraction"
+    },
+    {
+      "sha": "8b91b499762e784bd79ee109d07c2703f57dca3f",
+      "date": "2026-09-12",
+      "committed_at": "2026-09-12T21:54:36+08:00",
+      "subject": "merge: publish U12 observed evidence and review implementation checkpoint"
+    },
+    {
+      "sha": "68902c0412821161dd421f72f487f2db32a93259",
+      "date": "2026-09-14",
+      "committed_at": "2026-09-14T00:19:52+08:00",
+      "subject": "merge: complete U13 durable interpretation jobs"
+    },
+    {
+      "sha": "aed0768845e181d10a8e7e2393d18ca5dbf0147a",
+      "date": "2026-09-14",
+      "committed_at": "2026-09-14T00:33:56+08:00",
+      "subject": "merge: complete U14 shadow promotion rollback"
+    },
+    {
+      "sha": "f3bc742bfeb95faa76fa45410b661d391d687e33",
+      "date": "2026-09-14",
+      "committed_at": "2026-09-14T00:35:55+08:00",
+      "subject": "docs: record U14 publication checkpoint"
+    },
+    {
+      "sha": "1542478cd25a06ea2d0bc98f7c09794162c13c86",
+      "date": "2026-09-14",
+      "committed_at": "2026-09-14T11:30:39+08:00",
+      "subject": "merge: auto-start durable interpretation worker"
+    },
+    {
+      "sha": "dcb3777916a310d4defb01c2683ec727838d8865",
+      "date": "2026-09-14",
+      "committed_at": "2026-09-14T11:32:49+08:00",
+      "subject": "docs: record automatic worker publication"
+    },
+    {
+      "sha": "b02234f390c3190179f17ef0ac6c829ba494a1be",
+      "date": "2026-09-16",
+      "committed_at": "2026-09-16T22:06:20+08:00",
+      "subject": "feat: enhance demo floorplan detection and editing"
+    },
+    {
+      "sha": "805e8edf5124c32fa58ce7e2f14bdf3c3dc24388",
+      "date": "2026-09-19",
+      "committed_at": "2026-09-19T17:14:53+08:00",
+      "subject": "merge: L2 canonical floor rendering"
+    },
+    {
+      "sha": "c8f1279b10406f948e08270549e6c82afa2b42ea",
+      "date": "2026-09-19",
+      "committed_at": "2026-09-19T17:16:14+08:00",
+      "subject": "merge: L3 canonical wall extrusion"
+    },
+    {
+      "sha": "c6455656bb962d23d93c719dc5c914d74ee98567",
+      "date": "2026-09-19",
+      "committed_at": "2026-09-19T17:17:24+08:00",
+      "subject": "merge: L4 reviewed electrical symbols"
+    },
+    {
+      "sha": "0a18993afac859ab63cca1e1978e778122948455",
+      "date": "2026-09-19",
+      "committed_at": "2026-09-19T17:22:01+08:00",
+      "subject": "merge: L5 shared saved layout synchronization"
+    },
+    {
+      "sha": "5b2de756d031b3c727d7df0caebfe1e0ddcfc237",
+      "date": "2026-09-19",
+      "committed_at": "2026-09-19T17:22:52+08:00",
+      "subject": "docs: record L2-L5 publication and deployment checkpoint"
+    },
+    {
+      "sha": "d3b574cc377820a46a982743013233b26033569e",
+      "date": "2026-09-19",
+      "committed_at": "2026-09-19T17:43:17+08:00",
+      "subject": "merge: M1 routing contract"
+    },
+    {
+      "sha": "77b35095f2782f0534d0a2a4ec4249c0b1430859",
+      "date": "2026-09-19",
+      "committed_at": "2026-09-19T17:43:56+08:00",
+      "subject": "merge: M2 routing graph"
+    },
+    {
+      "sha": "d8e5b7b162871e496d6b396931b50d6ffc760211",
+      "date": "2026-09-19",
+      "committed_at": "2026-09-19T17:44:10+08:00",
+      "subject": "merge: M3 A-star routing"
+    },
+    {
+      "sha": "2b77d4ff89bb78895a9b828fb26142043df61059",
+      "date": "2026-09-19",
+      "committed_at": "2026-09-19T17:44:57+08:00",
+      "subject": "merge: M4 service-level routing"
+    },
+    {
+      "sha": "745dbb78012d0d1ccb97e5a57900e4bec997fe24",
+      "date": "2026-09-19",
+      "committed_at": "2026-09-19T17:45:44+08:00",
+      "subject": "merge: M5 wall vertical routing"
+    },
+    {
+      "sha": "3d98203a72256a00c59dc79e053b98fcf7d23c8f",
+      "date": "2026-09-19",
+      "committed_at": "2026-09-19T17:47:13+08:00",
+      "subject": "merge: M6 multi-floor routing"
+    },
+    {
+      "sha": "6700ea2b8767f4dad60af0af1de656a71842658b",
+      "date": "2026-09-19",
+      "committed_at": "2026-09-19T22:13:40+08:00",
+      "subject": "merge: M7 persisted routing and 2D-3D display"
+    },
+    {
+      "sha": "7409df04de3f8c1715971a012d9e3e1daee446bb",
+      "date": "2026-09-19",
+      "committed_at": "2026-09-19T22:14:20+08:00",
+      "subject": "docs: record M-series publication checkpoint"
+    },
+    {
+      "sha": "c2a5407cf672e17fc4c1eb913e47b25fe8cc66d9",
+      "date": "2026-09-20",
+      "committed_at": "2026-09-20T03:42:22+08:00",
+      "subject": "feat(materials): add N1 catalog schema"
+    },
+    {
+      "sha": "292e4b0ce2e3cdf44ecc1021c1175d90a3681929",
+      "date": "2026-09-20",
+      "committed_at": "2026-09-20T03:44:12+08:00",
+      "subject": "feat(materials): retain N2 price revision history"
+    },
+    {
+      "sha": "780ec8d7c5928250563dee88c7d7f22f1aaacc3d",
+      "date": "2026-09-20",
+      "committed_at": "2026-09-20T03:46:09+08:00",
+      "subject": "feat(materials): count N3 verified canonical components"
+    },
+    {
+      "sha": "464c7bfd301ecc9a2083f9e8579b7207ddda4c05",
+      "date": "2026-09-20",
+      "committed_at": "2026-09-20T03:47:56+08:00",
+      "subject": "feat(materials): measure N4 saved route lengths"
+    },
+    {
+      "sha": "4fc12023d6adbd2a2cc035ea68f2ba662e2b50be",
+      "date": "2026-09-20",
+      "committed_at": "2026-09-20T22:41:52+08:00",
+      "subject": "feat(estimates): add O1 snapshot schema"
+    },
+    {
+      "sha": "cfac6239f158ed703481377fd6fa06775533854c",
+      "date": "2026-09-20",
+      "committed_at": "2026-09-20T22:50:09+08:00",
+      "subject": "feat(estimates): generate O2 versioned planning snapshots"
+    },
+    {
+      "sha": "bf72c38764a3cda380665fe8b4ec6ee464f2d959",
+      "date": "2026-09-25",
+      "committed_at": "2026-09-25T04:09:23+08:00",
+      "subject": "feat(vlm): checkpoint bounded symbol localization experiment"
+    },
+    {
+      "sha": "37c5f741b3eedc6ed143830fb05d17209b4ac5c8",
+      "date": "2026-09-25",
+      "committed_at": "2026-09-25T21:28:56+08:00",
+      "subject": "feat(vlm): add experimental pull-station review path"
+    },
+    {
+      "sha": "8a37124ea8725f55bb9b4ccc6a8357619817f4eb",
+      "date": "2026-09-25",
+      "committed_at": "2026-09-25T21:47:28+08:00",
+      "subject": "feat(vlm): probe page-scale pull-station review"
+    },
+    {
+      "sha": "53146764bc8634676c9cbba157fc641b5ab4f8ac",
+      "date": "2026-09-27",
+      "committed_at": "2026-09-27T18:21:14+08:00",
+      "subject": "feat(cv): add supervised symbol review experiment"
+    },
+    {
+      "sha": "8683efa390b7f02b13a28734792f1bd717e7c6ac",
+      "date": "2026-09-28",
+      "committed_at": "2026-09-28T15:06:47+08:00",
+      "subject": "fix(cv): preserve reviewed detection supervision"
+    },
+    {
+      "sha": "85448ef635d4367946545b158c430e571b452e7d",
+      "date": "2026-10-02",
+      "committed_at": "2026-10-02T22:17:23+08:00",
+      "subject": "feat: checkpoint reviewed workspace and local detector development"
+    },
+    {
+      "sha": "cfd3f4b8efe530ca05e9247e4e9a6d816edbf447",
+      "date": "2026-10-08",
+      "committed_at": "2026-10-08T02:02:03+08:00",
+      "subject": "feat(viewer): synchronize stored wiring and route styles"
+    },
+    {
+      "sha": "b8161be42d98dd8d8c8b325f35970e1af45de81c",
+      "date": "2026-10-08",
+      "committed_at": "2026-10-08T02:16:41+08:00",
+      "subject": "fix(walls): recover hollow bands without seeding wiring"
+    },
+    {
+      "sha": "b10e28d16213a1bd61f0d22bb3db1783861eedd0",
+      "date": "2026-10-08",
+      "committed_at": "2026-10-08T02:16:55+08:00",
+      "subject": "fix(processing): isolate new page artifacts from orphan paths"
+    },
+    {
+      "sha": "0ef8e445c7dc5fb3790d53a004d49c13fa9fc3bf",
+      "date": "2026-10-08",
+      "committed_at": "2026-10-08T02:37:01+08:00",
+      "subject": "feat(routing): preview shared circuits in synchronized views"
+    },
+    {
+      "sha": "9351e32880962a940bbaaaf9bf885115aa611bb0",
+      "date": "2026-10-08",
+      "committed_at": "2026-10-08T03:13:29+08:00",
+      "subject": "feat(routing): persist circuits and synchronize mounting"
+    },
+    {
+      "sha": "28f51ce7f2dcf2f45c89fc3758f662c6a49e72d1",
+      "date": "2026-10-08",
+      "committed_at": "2026-10-08T07:15:46+08:00",
+      "subject": "feat(detection): bound drawing-region inference and source recovery"
+    },
+    {
+      "sha": "9598675c53687a89a0a1d785ce98d0048ad80f14",
+      "date": "2026-10-08",
+      "committed_at": "2026-10-08T08:29:41+08:00",
+      "subject": "feat(detection): persist drawing-region reprocessing and review"
+    },
+    {
+      "sha": "f08ab9eed04a35a7a4d1dc114ac9c33302d3d668",
+      "date": "2026-10-08",
+      "committed_at": "2026-10-08T13:29:01+08:00",
+      "subject": "fix(walls): reject fixture bars and manufactured wire thickness"
+    },
+    {
+      "sha": "8a8e1770ee942c0c6f2ded312d70048464728dc7",
+      "date": "2026-10-08",
+      "committed_at": "2026-10-08T14:20:29+08:00",
+      "subject": "fix(walls): preserve selected borders and bound dense outline votes"
+    },
+    {
+      "sha": "b0ea5e7c5dfdd1425bf5f648b48beb1b608f4e6b",
+      "date": "2026-10-08",
+      "committed_at": "2026-10-08T14:56:59+08:00",
+      "subject": "fix(walls): reject native compact fixture strokes"
+    },
+    {
+      "sha": "12b61eecdf0e62d62a330979c6e2c58d103d63b1",
+      "date": "2026-10-08",
+      "committed_at": "2026-10-08T16:54:55+08:00",
+      "subject": "fix(walls): recover junction-backed hollow outlines"
+    },
+    {
+      "sha": "1d25c21299e53d4a10afbaab7f86fb2cf5250b06",
+      "date": "2026-10-08",
+      "committed_at": "2026-10-08T18:39:47+08:00",
+      "subject": "fix(walls): exclude boxed fixtures and recover anchored corners"
+    },
+    {
+      "sha": "056c2bb65424e3d4bcb7a9e220ab79d713d6c529",
+      "date": "2026-10-08",
+      "committed_at": "2026-10-08T21:00:30+08:00",
+      "subject": "test(detection): prepare masked native-context false-positive checks"
+    },
+    {
+      "sha": "98f1f05b17e84e621cd78954667312832cf4597c",
+      "date": "2026-10-09",
+      "committed_at": "2026-10-09T02:29:12+08:00",
+      "subject": "fix(routing): restore circuit inputs and ceiling-boundary paths"
+    },
+    {
+      "sha": "c30967b24ce34338c08e74f91d3cd96bdacddc8b",
+      "date": "2026-10-09",
+      "committed_at": "2026-10-09T02:36:13+08:00",
+      "subject": "fix(walls): recover hollow outlines across native resolutions"
+    },
+    {
+      "sha": "84eda303269d29ea5eb001b1236b4ada9e4a8b91",
+      "date": "2026-10-09",
+      "committed_at": "2026-10-09T02:56:20+08:00",
+      "subject": "feat(routing): add explicit underground planning paths"
+    },
+    {
+      "sha": "bd855949d9db9dccc16244a70eaf0356b4aca1b4",
+      "date": "2026-10-09",
+      "committed_at": "2026-10-09T07:21:06+08:00",
+      "subject": "fix(walls): recover supported hollow-wall gaps"
+    },
+    {
+      "sha": "d60dd6cb92d37dc54a85475c6bab99490c5fc470",
+      "date": "2026-10-09",
+      "committed_at": "2026-10-09T11:14:15+08:00",
+      "subject": "fix(diagnostics): preserve paired wall replay evidence"
+    },
+    {
+      "sha": "ccd859f19d0d5975182ff54ad90def62b383b507",
+      "date": "2026-10-09",
+      "committed_at": "2026-10-09T11:27:52+08:00",
+      "subject": "perf(walls): bound thinning work to active pixels"
+    },
+    {
+      "sha": "3dd748b4e0e309db81b79cb2a90bf6db48c3ef55",
+      "date": "2026-10-09",
+      "committed_at": "2026-10-09T12:34:06+08:00",
+      "subject": "feat(routing): preserve explicit obstacle planning inputs"
+    },
+    {
+      "sha": "f8dbc121f146bfc7e3df56fdd2e775b6112f6493",
+      "date": "2026-10-09",
+      "committed_at": "2026-10-09T12:59:48+08:00",
+      "subject": "feat(review): persist visible wiring drafts"
+    },
+    {
+      "sha": "4cec1329a265fea297b64f4e852fde312f16554e",
+      "date": "2026-10-09",
+      "committed_at": "2026-10-09T14:00:05+08:00",
+      "subject": "fix(walls): join source-supported detection gaps"
+    },
+    {
+      "sha": "5789c6b68ace7db8f36ee418efc0ea2f97786534",
+      "date": "2026-10-09",
+      "committed_at": "2026-10-09T14:35:29+08:00",
+      "subject": "fix(review): restore automatic walls and wire drawing"
+    },
+    {
+      "sha": "89d7f17af833ffb395536e0db70b08f6cf2948af",
+      "date": "2026-10-11",
+      "committed_at": "2026-10-11T20:46:38+08:00",
+      "subject": "feat(geometry): version explicit device mounting and endpoint attachments"
+    },
+    {
+      "sha": "f60597472780bcacce1cd8dbce2a184e20613e75",
+      "date": "2026-10-11",
+      "committed_at": "2026-10-11T23:18:22+08:00",
+      "subject": "fix(cv): add source-backed wall and fixture wiring evidence"
+    },
+    {
+      "sha": "a44a3ca95111178e53f4aba8e2834e245c84c979",
+      "date": "2026-10-12",
+      "committed_at": "2026-10-12T11:39:56+08:00",
+      "subject": "fix(routing): recognize device endpoint contacts"
+    },
+    {
+      "sha": "dff2f948b9ce1961da75eef9206efbb5cbecfe93",
+      "date": "2026-10-12",
+      "committed_at": "2026-10-12T16:14:15+08:00",
+      "subject": "fix(geometry): persist explicit canonical device anchors"
+    },
+    {
+      "sha": "91513ca0d3ab7bd69d1820a46cc57678d175938f",
+      "date": "2026-10-12",
+      "committed_at": "2026-10-12T21:42:50+08:00",
+      "subject": "fix(walls): fit supported bands and join editable wall footprints"
+    },
+    {
+      "sha": "50f1d042d3d7c78fc0ba29d94297989685dcbbea",
+      "date": "2026-10-12",
+      "committed_at": "2026-10-12T21:52:27+08:00",
+      "subject": "fix(walls): preserve T-junctions during branch movement"
+    },
+    {
+      "sha": "b6058fddf5dfd998d31c7c77c388b53f5d2a3d3b",
+      "date": "2026-10-13",
+      "committed_at": "2026-10-13T01:34:49+08:00",
+      "subject": "fix(walls): recover supported partitions and bound junction caps"
+    },
+    {
+      "sha": "f6895420412b2f6834df9503468fdf335995d790",
+      "date": "2026-10-13",
+      "committed_at": "2026-10-13T02:32:53+08:00",
+      "subject": "feat(walls): adapt reference drawing topology and dimensions"
+    },
+    {
+      "sha": "2cbb1fe4f02358f6890a0f3ae461b13f0bcf4a1c",
+      "date": "2026-10-13",
+      "committed_at": "2026-10-13T18:29:42+08:00",
+      "subject": "feat: publish durable floorplan editor and estimation integrations"
+    },
+    {
+      "sha": "e24c1ae5bb424eb9bc2e6648f2a32ad2c778206e",
+      "date": "2026-10-14",
+      "committed_at": "2026-10-14T14:45:06+08:00",
+      "subject": "feat(analysis): preserve PDF evidence and isolate source views"
+    },
+    {
+      "sha": "abffc321d2b910dbde379924cd0df52e6f4313cf",
+      "date": "2026-10-14",
+      "committed_at": "2026-10-14T20:51:42+08:00",
+      "subject": "fix(cv): recover native wall and wire evidence"
+    },
+    {
+      "sha": "01259f2d10cc00aaaab0321c4a584820eef5d9e9",
+      "date": "2026-10-15",
+      "committed_at": "2026-10-15T04:30:29+08:00",
+      "subject": "feat(cv): train from reviewed source labels"
+    },
+    {
+      "sha": "5db922c5514ba19d00c4fa94af901b46db31c51e",
+      "date": "2026-10-15",
+      "committed_at": "2026-10-15T10:32:57+08:00",
+      "subject": "fix(cv): preserve source-supported wire terminals"
+    },
+    {
+      "sha": "a104740778a051469cbec86e2b330d069f3b30ea",
+      "date": "2026-10-15",
+      "committed_at": "2026-10-15T21:28:48+08:00",
+      "subject": "feat(workspace): unify projects and user preferences"
+    },
+    {
+      "sha": "1d893078d5de5d92e7829e4b600036f841893a9e",
+      "date": "2026-10-15",
+      "committed_at": "2026-10-15T21:36:12+08:00",
+      "subject": "feat(editor): preserve state across fullscreen and panels"
+    },
+    {
+      "sha": "98a740063a7036a128a698b8abfe947e04495494",
+      "date": "2026-10-15",
+      "committed_at": "2026-10-15T21:48:47+08:00",
+      "subject": "feat(projects): show saved floor plans in compact table"
+    },
+    {
+      "sha": "05e821d63c49117534fad79c627160be9b7a1873",
+      "date": "2026-10-15",
+      "committed_at": "2026-10-15T21:55:45+08:00",
+      "subject": "feat(routing): complete explicitly assigned missing devices"
+    },
+    {
+      "sha": "f6f049ae42fb9e27a27ffa24185d30cca9431874",
+      "date": "2026-10-16",
+      "committed_at": "2026-10-16T15:26:24+08:00",
+      "subject": "fix(wiring): preserve centerlines and logical source paths"
+    },
+    {
+      "sha": "2fb879a70c2671d44e7d0d06ac20c66663a4bf52",
+      "date": "2026-10-16",
+      "committed_at": "2026-10-16T15:27:55+08:00",
+      "subject": "fix(routing): reuse assigned service trees without duplicate branches"
+    },
+    {
+      "sha": "400ec44ce1dab3a73bb3a292f4320cc95b96f29f",
+      "date": "2026-10-16",
+      "committed_at": "2026-10-16T15:29:17+08:00",
+      "subject": "fix(takeoff): count retraced centerline spans once"
+    },
+    {
+      "sha": "1ddd14ec7c5e0d3ad324f6373d58ba1a81890c28",
+      "date": "2026-10-16",
+      "committed_at": "2026-10-16T15:45:23+08:00",
+      "subject": "feat(editor): copy and paste devices in shared draft"
+    },
+    {
+      "sha": "8082d46227572f2513d550a32a7b4761764cb3d0",
+      "date": "2026-10-16",
+      "committed_at": "2026-10-16T16:00:37+08:00",
+      "subject": "feat(routing): reuse explicitly assigned observed networks"
+    },
+    {
+      "sha": "96b8632041e36a1ee3b8f77563ef1702022b3b20",
+      "date": "2026-10-16",
+      "committed_at": "2026-10-16T16:28:22+08:00",
+      "subject": "feat(wiring): persist editable shared junction topology"
+    },
+    {
+      "sha": "144e7faf01ca011163b8e78e94339ad475b6aebc",
+      "date": "2026-10-16",
+      "committed_at": "2026-10-16T20:13:09+08:00",
+      "subject": "fix(wiring): account explicit networks and conductor quantities"
+    },
+    {
+      "sha": "73e048c2edba0738ab28223bfc456f3cfaf9b1d3",
+      "date": "2026-10-16",
+      "committed_at": "2026-10-16T21:28:17+08:00",
+      "subject": "feat(wiring): recover source connections with resumable local passes"
+    },
+    {
+      "sha": "b4f2c5153c46922fb3a02c59f78a606fb1b8524a",
+      "date": "2026-10-17",
+      "committed_at": "2026-10-17T02:31:29+08:00",
+      "subject": "feat(wiring): generalize automatic upload recovery and coverage reporting"
+    },
+    {
+      "sha": "cc78385d73123d6486a0ad9a79c382e1da056226",
+      "date": "2026-10-18",
+      "committed_at": "2026-10-18T13:31:27+08:00",
+      "subject": "fix(recognition): recover rotated contacts and reject structural traces"
+    },
+    {
+      "sha": "9507dbcc7c572fc2305ad1cc575f9e9e7dc9dbd2",
+      "date": "2026-10-18",
+      "committed_at": "2026-10-18T14:34:51+08:00",
+      "subject": "fix: preserve source wiring continuation and deterministic recovery"
+    },
+    {
+      "sha": "20a3db9313f9373b538a20a733fbc551052a240a",
+      "date": "2026-10-19",
+      "committed_at": "2026-10-19T00:18:37+08:00",
+      "subject": "feat(wiring): preserve connected drawing topology"
+    },
+    {
+      "sha": "d1367717df5311cf03df1b862549e24c2189db71",
+      "date": "2026-10-19",
+      "committed_at": "2026-10-19T02:12:13+08:00",
+      "subject": "feat(measurement): unify route lengths and calibration"
+    },
+    {
+      "sha": "ff81f57009d4f4f821d5add425d9de181c5382ae",
+      "date": "2026-10-19",
+      "committed_at": "2026-10-19T11:53:58+08:00",
+      "subject": "fix(bom): reject unsupported route quantities"
+    },
+    {
+      "sha": "2550e3b90121411077836ba2dfd20a7575b00af4",
+      "date": "2026-10-19",
+      "committed_at": "2026-10-19T11:58:15+08:00",
+      "subject": "fix(measurement): reuse canonical physical groups"
+    },
+    {
+      "sha": "266414b87cae440bb14381c9ffa18d0a42880759",
+      "date": "2026-10-19",
+      "committed_at": "2026-10-19T12:12:44+08:00",
+      "subject": "feat(wiring): choose overlapping magnetic targets"
+    },
+    {
+      "sha": "319090be8d5ba8e220657fd0b9b0e0d609c28c5b",
+      "date": "2026-10-19",
+      "committed_at": "2026-10-19T12:43:17+08:00",
+      "subject": "feat(editor): draw on explicit 3d work planes"
+    },
+    {
+      "sha": "d747ca85649374f82ca11ada8509eb8d3bf125f1",
+      "date": "2026-10-19",
+      "committed_at": "2026-10-19T13:30:10+08:00",
+      "subject": "feat(editor): add searchable object lists"
+    },
+    {
+      "sha": "3ffb7c959fa99514a0ed10a5b6fc8738f21d15fb",
+      "date": "2026-10-20",
+      "committed_at": "2026-10-20T03:18:32+08:00",
+      "subject": "feat(estimation): add project client pricing imports"
+    },
+    {
+      "sha": "2d533bbd73bd07a3c1e5d20448eefbaaa3d935d0",
+      "date": "2026-10-20",
+      "committed_at": "2026-10-20T03:37:00+08:00",
+      "subject": "feat(projects): add editable project intake details"
+    },
+    {
+      "sha": "9d17df90402be19c03b9a2f8d3f945347af3446d",
+      "date": "2026-10-20",
+      "committed_at": "2026-10-20T12:48:36+08:00",
+      "subject": "feat(projects): add recoverable floor-plan removal"
+    },
+    {
+      "sha": "fdc78bd3ae5718e00ca0d9a5785dd75bcf9b5755",
+      "date": "2026-10-20",
+      "committed_at": "2026-10-20T14:03:27+08:00",
+      "subject": "fix(uploads): explain unavailable DWG imports"
+    },
+    {
+      "sha": "bc4ca1a660a5d92c6ec227989a471b5e9b25475f",
+      "date": "2026-10-20",
+      "committed_at": "2026-10-20T14:58:52+08:00",
+      "subject": "revert(uploads): remove DWG checkpoint scope"
+    },
+    {
+      "sha": "41c182bf78027eb41d22cf3a836cdcb20da278ed",
+      "date": "2026-10-20",
+      "committed_at": "2026-10-20T15:28:24+08:00",
+      "subject": "feat(estimation): apply designer BOM pricing to project takeoff"
+    },
+    {
+      "sha": "5a644c4d0fe0e80eb7c3012dd9c4adc546ba4aba",
+      "date": "2026-10-20",
+      "committed_at": "2026-10-20T16:03:43+08:00",
+      "subject": "fix(estimation): expose pricing upload in workspace BOM"
+    },
+    {
+      "sha": "f24388b2e9a1bb3447b103414a4ac4e98958ac9b",
+      "date": "2026-10-20",
+      "committed_at": "2026-10-20T16:36:31+08:00",
+      "subject": "fix(estimation): apply BOM pricing on file upload"
+    },
+    {
+      "sha": "52e64b5d6658eadbd4e7ca8d885837a253c5b5e7",
+      "date": "2026-10-20",
+      "committed_at": "2026-10-20T20:07:49+08:00",
+      "subject": "feat(estimation): apply client prices to existing selected items"
+    },
+    {
+      "sha": "6b6ba7fae81c6e820466218c5db021cbf8eca4f1",
+      "date": "2026-10-20",
+      "committed_at": "2026-10-20T20:23:46+08:00",
+      "subject": "fix(editor): hide deleted items and detach dependencies safely"
+    },
+    {
+      "sha": "029ae82b0645ce4edfedcb1784e55fa29b1b5a3a",
+      "date": "2026-10-20",
+      "committed_at": "2026-10-20T20:28:59+08:00",
+      "subject": "feat(editor): search approved devices before placement"
+    },
+    {
+      "sha": "00a37a739ac1ae80c3db40e9dfb9873466bc1ee7",
+      "date": "2026-10-20",
+      "committed_at": "2026-10-20T20:51:55+08:00",
+      "subject": "fix: separate 3d selection orbit and movement"
+    },
+    {
+      "sha": "b29d2e7859dbef7e134249d369a2e01f47e70286",
+      "date": "2026-10-21",
+      "committed_at": "2026-10-21T01:30:13+08:00",
+      "subject": "fix(editor): collapse technical plan information"
+    },
+    {
+      "sha": "99ba8f5addfcb5c0721bfc679503623020cffd33",
+      "date": "2026-10-21",
+      "committed_at": "2026-10-21T01:55:10+08:00",
+      "subject": "fix(bom): pair wiring components and explain missing heights"
+    },
+    {
+      "sha": "9449a44cd8430e9bae1db3a11200f7393671daa8",
+      "date": "2026-10-21",
+      "committed_at": "2026-10-21T07:30:44+08:00",
+      "subject": "feat(pricing): price selected BOM items in place"
+    },
+    {
+      "sha": "f28652239282ceb3f93d0e4b72470c80bbd5c2c5",
+      "date": "2026-10-21",
+      "committed_at": "2026-10-21T07:47:30+08:00",
+      "subject": "fix(measurements): store mounting reference and offset"
+    },
+    {
+      "sha": "37135c6e16e90efce5c120de301f3b5ae54c8beb",
+      "date": "2026-10-21",
+      "committed_at": "2026-10-21T08:55:48+08:00",
+      "subject": "feat(measurements): persist versioned plan inputs"
+    },
+    {
+      "sha": "651a891e364e50bc5419660ffdb1e13a06d26d53",
+      "date": "2026-10-21",
+      "committed_at": "2026-10-21T09:53:20+08:00",
+      "subject": "feat(pricing): apply client BOM prices on upload"
+    },
+    {
+      "sha": "796bdd13c9a200ecf5a67320fe614ac5fe98b23c",
+      "date": "2026-10-21",
+      "committed_at": "2026-10-21T12:40:45+08:00",
+      "subject": "fix(pricing): apply equivalent client conduit rates"
+    },
+    {
+      "sha": "58177796c2e1224766c52103b5652e8ea0a68a93",
+      "date": "2026-10-21",
+      "committed_at": "2026-10-21T12:58:26+08:00",
+      "subject": "feat(bom): group matching items and simplify totals"
+    },
+    {
+      "sha": "f7a6e5c586af597bc179e58243196b5330c6b6d2",
+      "date": "2026-10-21",
+      "committed_at": "2026-10-21T18:55:41+08:00",
+      "subject": "feat(bom): show partial subtotals and edit individual prices"
+    },
+    {
+      "sha": "1924176dc12a896d790e18f35ea3e681a2249d35",
+      "date": "2026-10-21",
+      "committed_at": "2026-10-21T19:16:44+08:00",
+      "subject": "fix(bom): cost known wiring lengths with shared draft scale"
+    },
+    {
+      "sha": "a823ce563b632d2746fe0d9aa2e0e597e95055d5",
+      "date": "2026-10-21",
+      "committed_at": "2026-10-21T19:23:47+08:00",
+      "subject": "fix(editor): paste devices at pointer with stable identities"
+    },
+    {
+      "sha": "60fb8a44c2a5f1e4d00cd88aea427d9177816c1c",
+      "date": "2026-10-30",
+      "committed_at": "2026-10-30T17:35:03+08:00",
+      "subject": "feat: sync managed workflow and studio workspace"
+    },
+    {
+      "sha": "8a2fe2c3538e007822a38ed558c7695a68f6a5f2",
+      "date": "2026-10-30",
+      "committed_at": "2026-10-30T17:40:57+08:00",
+      "subject": "merge: reconcile main with workspace integration"
+    }
+  ],
+  "tasks": [
+    {
+      "key": "15",
+      "name": "System Foundation and Database",
+      "state": "RECORDED",
+      "detail": "B1-B5: 20-21 Aug\nPRE12: 06 Sep / 81ecd83",
+      "commits": [
+        {
+          "sha": "63d4dd169be2199d21ce49b5989e64c45c574b21",
+          "date": "2026-08-20",
+          "committed_at": "2026-08-20T16:17:08+08:00",
+          "subject": "merge: complete B1 XAMPP database connection"
+        },
+        {
+          "sha": "8d565c20cd46841a570e2887cbb223470f01c115",
+          "date": "2026-08-21",
+          "committed_at": "2026-08-21T19:15:48+08:00",
+          "subject": "merge: complete B5 project floors and floor plans"
+        },
+        {
+          "sha": "81ecd833bfa3454c46f6f9e132452fc74ad9cbc3",
+          "date": "2026-09-06",
+          "committed_at": "2026-09-06T18:54:33+08:00",
+          "subject": "merge: complete PRE12 pre-VLM readiness gate"
+        }
+      ],
+      "local_observation": null,
+      "evidence": [],
+      "week_cells": [
+        {
+          "month": 8,
+          "week": 3,
+          "type": "git"
+        },
+        {
+          "month": 9,
+          "week": 1,
+          "type": "git"
+        }
+      ]
+    },
+    {
+      "key": "16",
+      "name": "Authentication and Project Management",
+      "state": "RECORDED",
+      "detail": "21-24 Aug / C2-D4\n2c30cd8 / a93e0c5",
+      "commits": [
+        {
+          "sha": "2c30cd8892beb1d14256ee2f5c406756d4116c5b",
+          "date": "2026-08-21",
+          "committed_at": "2026-08-21T19:42:28+08:00",
+          "subject": "merge: complete C2 OAuth login and callback"
+        },
+        {
+          "sha": "a93e0c509d3c91fd3943559a8891511221a63e79",
+          "date": "2026-08-24",
+          "committed_at": "2026-08-24T22:30:42+08:00",
+          "subject": "merge: complete D4 project dashboard UI"
+        }
+      ],
+      "local_observation": null,
+      "evidence": [],
+      "week_cells": [
+        {
+          "month": 8,
+          "week": 3,
+          "type": "git"
+        },
+        {
+          "month": 8,
+          "week": 4,
+          "type": "git"
+        }
+      ]
+    },
+    {
+      "key": "17",
+      "name": "Initial Frontend Deployment Setup",
+      "state": "RECORDED",
+      "detail": "21-23 Aug\nFrontend setup only; aa85421",
+      "commits": [
+        {
+          "sha": "aa854211630d0df67ba8228f5468a60871df725f",
+          "date": "2026-08-21",
+          "committed_at": "2026-08-21T19:57:15+08:00",
+          "subject": "fix: configure Vercel frontend deployment"
+        },
+        {
+          "sha": "aec4f625fa8c3afc939f5907142847ea9592dab3",
+          "date": "2026-08-23",
+          "committed_at": "2026-08-23T02:58:26+08:00",
+          "subject": "merge: harden production deployment security"
+        }
+      ],
+      "local_observation": null,
+      "evidence": [],
+      "week_cells": [
+        {
+          "month": 8,
+          "week": 3,
+          "type": "git"
+        },
+        {
+          "month": 8,
+          "week": 4,
+          "type": "git"
+        }
+      ]
+    },
+    {
+      "key": "18",
+      "name": "Floor Plan Upload and Processing Framework",
+      "state": "RECORDED",
+      "detail": "24-27 Aug / E1-F4\n0e1624e / a7ebd60",
+      "commits": [
+        {
+          "sha": "35669b3277de8333a69ad4aea39f7d34e54ea1bd",
+          "date": "2026-08-24",
+          "committed_at": "2026-08-24T22:47:52+08:00",
+          "subject": "merge: complete E1 upload validation service"
+        },
+        {
+          "sha": "0e1624e8ae26b3349d8ac0c5154067c1fcd933b4",
+          "date": "2026-08-25",
+          "committed_at": "2026-08-25T00:42:47+08:00",
+          "subject": "merge: complete E4 floor plan upload UI"
+        },
+        {
+          "sha": "a7ebd605cc74e9d7d1660004e5707291f6c71e0c",
+          "date": "2026-08-27",
+          "committed_at": "2026-08-27T11:42:07+08:00",
+          "subject": "merge: complete F4 processing status UI"
+        }
+      ],
+      "local_observation": null,
+      "evidence": [],
+      "week_cells": [
+        {
+          "month": 8,
+          "week": 4,
+          "type": "git"
+        }
+      ]
+    },
+    {
+      "key": "19",
+      "name": "AI / Computer Vision Pipeline",
+      "state": "RECORDED / OPEN GATE",
+      "detail": "Aug-Oct YOLO/CV checkpoints\nIndependent accuracy unconfirmed",
+      "commits": [
+        {
+          "sha": "454c76a70a8f94a0e2037e717546d89015751efa",
+          "date": "2026-08-27",
+          "committed_at": "2026-08-27T22:52:53+08:00",
+          "subject": "merge: complete H1 wall-line detection prototype"
+        },
+        {
+          "sha": "7c5d904f7d64003d5072a2275bc17aeda73d7b73",
+          "date": "2026-08-28",
+          "committed_at": "2026-08-28T17:11:28+08:00",
+          "subject": "merge: complete I4 detected symbol persistence"
+        },
+        {
+          "sha": "b02234f390c3190179f17ef0ac6c829ba494a1be",
+          "date": "2026-09-16",
+          "committed_at": "2026-09-16T22:06:20+08:00",
+          "subject": "feat: enhance demo floorplan detection and editing"
+        },
+        {
+          "sha": "85448ef635d4367946545b158c430e571b452e7d",
+          "date": "2026-10-02",
+          "committed_at": "2026-10-02T22:17:23+08:00",
+          "subject": "feat: checkpoint reviewed workspace and local detector development"
+        },
+        {
+          "sha": "b8161be42d98dd8d8c8b325f35970e1af45de81c",
+          "date": "2026-10-08",
+          "committed_at": "2026-10-08T02:16:41+08:00",
+          "subject": "fix(walls): recover hollow bands without seeding wiring"
+        },
+        {
+          "sha": "cc78385d73123d6486a0ad9a79c382e1da056226",
+          "date": "2026-10-18",
+          "committed_at": "2026-10-18T13:31:27+08:00",
+          "subject": "fix(recognition): recover rotated contacts and reject structural traces"
+        }
+      ],
+      "local_observation": null,
+      "evidence": [],
+      "week_cells": [
+        {
+          "month": 8,
+          "week": 4,
+          "type": "git"
+        },
+        {
+          "month": 9,
+          "week": 3,
+          "type": "git"
+        },
+        {
+          "month": 10,
+          "week": 1,
+          "type": "git"
+        },
+        {
+          "month": 10,
+          "week": 2,
+          "type": "git"
+        },
+        {
+          "month": 10,
+          "week": 3,
+          "type": "git"
+        }
+      ]
+    },
+    {
+      "key": "20",
+      "name": "2D Geometry and Layout Editor",
+      "state": "RECORDED",
+      "detail": "K1-K5: 30 Aug-01 Sep\nEditor updates: 13-21 Oct",
+      "commits": [
+        {
+          "sha": "638b0a4334861ed71d5fe25fecf8356e662c12eb",
+          "date": "2026-08-30",
+          "committed_at": "2026-08-30T18:38:34+08:00",
+          "subject": "merge: complete K1 canonical geometry schema"
+        },
+        {
+          "sha": "69c2b14571679d82b7e51d186691c37775916ffd",
+          "date": "2026-09-01",
+          "committed_at": "2026-09-01T12:22:32+08:00",
+          "subject": "merge: complete K5 2D symbol movement"
+        },
+        {
+          "sha": "2cbb1fe4f02358f6890a0f3ae461b13f0bcf4a1c",
+          "date": "2026-10-13",
+          "committed_at": "2026-10-13T18:29:42+08:00",
+          "subject": "feat: publish durable floorplan editor and estimation integrations"
+        },
+        {
+          "sha": "a823ce563b632d2746fe0d9aa2e0e597e95055d5",
+          "date": "2026-10-21",
+          "committed_at": "2026-10-21T19:23:47+08:00",
+          "subject": "fix(editor): paste devices at pointer with stable identities"
+        }
+      ],
+      "local_observation": null,
+      "evidence": [],
+      "week_cells": [
+        {
+          "month": 8,
+          "week": 4,
+          "type": "git"
+        },
+        {
+          "month": 9,
+          "week": 1,
+          "type": "git"
+        },
+        {
+          "month": 10,
+          "week": 2,
+          "type": "git"
+        },
+        {
+          "month": 10,
+          "week": 3,
+          "type": "git"
+        }
+      ]
+    },
+    {
+      "key": "21",
+      "name": "Detection Review and Symbol Correction",
+      "state": "RECORDED",
+      "detail": "J2-J5: 29-30 Aug\nReview updates: 08-13 Oct",
+      "commits": [
+        {
+          "sha": "544fab2c4222d65354098491c99a6b678863cf65",
+          "date": "2026-08-29",
+          "committed_at": "2026-08-29T16:04:19+08:00",
+          "subject": "merge: complete J2 detection review canvas"
+        },
+        {
+          "sha": "229be0c80b8048c6e0c19bde7d01d98e5600e9ab",
+          "date": "2026-08-30",
+          "committed_at": "2026-08-30T12:49:47+08:00",
+          "subject": "merge: complete J5 manual symbol placement"
+        },
+        {
+          "sha": "9598675c53687a89a0a1d785ce98d0048ad80f14",
+          "date": "2026-10-08",
+          "committed_at": "2026-10-08T08:29:41+08:00",
+          "subject": "feat(detection): persist drawing-region reprocessing and review"
+        },
+        {
+          "sha": "f8dbc121f146bfc7e3df56fdd2e775b6112f6493",
+          "date": "2026-10-09",
+          "committed_at": "2026-10-09T12:59:48+08:00",
+          "subject": "feat(review): persist visible wiring drafts"
+        },
+        {
+          "sha": "2cbb1fe4f02358f6890a0f3ae461b13f0bcf4a1c",
+          "date": "2026-10-13",
+          "committed_at": "2026-10-13T18:29:42+08:00",
+          "subject": "feat: publish durable floorplan editor and estimation integrations"
+        }
+      ],
+      "local_observation": null,
+      "evidence": [],
+      "week_cells": [
+        {
+          "month": 8,
+          "week": 4,
+          "type": "git"
+        },
+        {
+          "month": 10,
+          "week": 2,
+          "type": "git"
+        }
+      ]
+    },
+    {
+      "key": "22",
+      "name": "3D Visualization and 2D-3D Synchronization",
+      "state": "RECORDED",
+      "detail": "L1-L5: 02-19 Sep\n3D/Studio updates: 08-30 Oct",
+      "commits": [
+        {
+          "sha": "c934823a429d3f622c513da86e484dd82a92bc9b",
+          "date": "2026-09-02",
+          "committed_at": "2026-09-02T08:47:51+08:00",
+          "subject": "merge: complete L1 3D viewer foundation"
+        },
+        {
+          "sha": "0a18993afac859ab63cca1e1978e778122948455",
+          "date": "2026-09-19",
+          "committed_at": "2026-09-19T17:22:01+08:00",
+          "subject": "merge: L5 shared saved layout synchronization"
+        },
+        {
+          "sha": "cfd3f4b8efe530ca05e9247e4e9a6d816edbf447",
+          "date": "2026-10-08",
+          "committed_at": "2026-10-08T02:02:03+08:00",
+          "subject": "feat(viewer): synchronize stored wiring and route styles"
+        },
+        {
+          "sha": "319090be8d5ba8e220657fd0b9b0e0d609c28c5b",
+          "date": "2026-10-19",
+          "committed_at": "2026-10-19T12:43:17+08:00",
+          "subject": "feat(editor): draw on explicit 3d work planes"
+        },
+        {
+          "sha": "00a37a739ac1ae80c3db40e9dfb9873466bc1ee7",
+          "date": "2026-10-20",
+          "committed_at": "2026-10-20T20:51:55+08:00",
+          "subject": "fix: separate 3d selection orbit and movement"
+        },
+        {
+          "sha": "60fb8a44c2a5f1e4d00cd88aea427d9177816c1c",
+          "date": "2026-10-30",
+          "committed_at": "2026-10-30T17:35:03+08:00",
+          "subject": "feat: sync managed workflow and studio workspace"
+        }
+      ],
+      "local_observation": null,
+      "evidence": [],
+      "week_cells": [
+        {
+          "month": 9,
+          "week": 1,
+          "type": "git"
+        },
+        {
+          "month": 9,
+          "week": 3,
+          "type": "git"
+        },
+        {
+          "month": 10,
+          "week": 2,
+          "type": "git"
+        },
+        {
+          "month": 10,
+          "week": 3,
+          "type": "git"
+        },
+        {
+          "month": 10,
+          "week": 4,
+          "type": "git"
+        }
+      ]
+    },
+    {
+      "key": "23",
+      "name": "VLM Interpretation, Review and Validation",
+      "state": "TOOLING / OPEN GATE",
+      "detail": "U1-U14 code: 07-14 Sep\nTooling is not production approval",
+      "commits": [
+        {
+          "sha": "8c73183716a9dad028baa00b9eea4ef76c380cdf",
+          "date": "2026-09-07",
+          "committed_at": "2026-09-07T20:19:53+08:00",
+          "subject": "Merge U1 hardware privacy baseline"
+        },
+        {
+          "sha": "a578faeb10d785d8ae60dcd4eb6b328d5193cb8e",
+          "date": "2026-09-11",
+          "committed_at": "2026-09-11T23:29:33+08:00",
+          "subject": "merge: complete U6 local VLM bake-off evaluation harness"
+        },
+        {
+          "sha": "a44a97e0d0b6c0287c06db6d43816396d4791ccc",
+          "date": "2026-09-11",
+          "committed_at": "2026-09-11T23:45:30+08:00",
+          "subject": "merge: complete U8 isolated schema-constrained local VLM gateway"
+        },
+        {
+          "sha": "ed67dc2f34f53ce3c2c9fd7408c9b0c7b68e8a27",
+          "date": "2026-09-12",
+          "committed_at": "2026-09-12T00:33:25+08:00",
+          "subject": "merge: publish U11 candidate persistence and approved k1 canonical adaptation to main"
+        },
+        {
+          "sha": "aed0768845e181d10a8e7e2393d18ca5dbf0147a",
+          "date": "2026-09-14",
+          "committed_at": "2026-09-14T00:33:56+08:00",
+          "subject": "merge: complete U14 shadow promotion rollback"
+        }
+      ],
+      "local_observation": null,
+      "evidence": [],
+      "week_cells": [
+        {
+          "month": 9,
+          "week": 1,
+          "type": "git"
+        },
+        {
+          "month": 9,
+          "week": 2,
+          "type": "git"
+        }
+      ]
+    },
+    {
+      "key": "24",
+      "name": "Electrical Routing",
+      "state": "RECORDED",
+      "detail": "M1-M7: 19 Sep\nRouting updates: 08-19 Oct",
+      "commits": [
+        {
+          "sha": "6700ea2b8767f4dad60af0af1de656a71842658b",
+          "date": "2026-09-19",
+          "committed_at": "2026-09-19T22:13:40+08:00",
+          "subject": "merge: M7 persisted routing and 2D-3D display"
+        },
+        {
+          "sha": "9351e32880962a940bbaaaf9bf885115aa611bb0",
+          "date": "2026-10-08",
+          "committed_at": "2026-10-08T03:13:29+08:00",
+          "subject": "feat(routing): persist circuits and synchronize mounting"
+        },
+        {
+          "sha": "84eda303269d29ea5eb001b1236b4ada9e4a8b91",
+          "date": "2026-10-09",
+          "committed_at": "2026-10-09T02:56:20+08:00",
+          "subject": "feat(routing): add explicit underground planning paths"
+        },
+        {
+          "sha": "05e821d63c49117534fad79c627160be9b7a1873",
+          "date": "2026-10-15",
+          "committed_at": "2026-10-15T21:55:45+08:00",
+          "subject": "feat(routing): complete explicitly assigned missing devices"
+        },
+        {
+          "sha": "144e7faf01ca011163b8e78e94339ad475b6aebc",
+          "date": "2026-10-16",
+          "committed_at": "2026-10-16T20:13:09+08:00",
+          "subject": "fix(wiring): account explicit networks and conductor quantities"
+        },
+        {
+          "sha": "20a3db9313f9373b538a20a733fbc551052a240a",
+          "date": "2026-10-19",
+          "committed_at": "2026-10-19T00:18:37+08:00",
+          "subject": "feat(wiring): preserve connected drawing topology"
+        }
+      ],
+      "local_observation": null,
+      "evidence": [],
+      "week_cells": [
+        {
+          "month": 9,
+          "week": 3,
+          "type": "git"
+        },
+        {
+          "month": 10,
+          "week": 2,
+          "type": "git"
+        },
+        {
+          "month": 10,
+          "week": 3,
+          "type": "git"
+        }
+      ]
+    },
+    {
+      "key": "25",
+      "name": "Materials and Estimation Data Foundation",
+      "state": "RECORDED",
+      "detail": "Catalog/history: 20 Sep\nClient/item prices: 20-21 Oct",
+      "commits": [
+        {
+          "sha": "c2a5407cf672e17fc4c1eb913e47b25fe8cc66d9",
+          "date": "2026-09-20",
+          "committed_at": "2026-09-20T03:42:22+08:00",
+          "subject": "feat(materials): add N1 catalog schema"
+        },
+        {
+          "sha": "292e4b0ce2e3cdf44ecc1021c1175d90a3681929",
+          "date": "2026-09-20",
+          "committed_at": "2026-09-20T03:44:12+08:00",
+          "subject": "feat(materials): retain N2 price revision history"
+        },
+        {
+          "sha": "3ffb7c959fa99514a0ed10a5b6fc8738f21d15fb",
+          "date": "2026-10-20",
+          "committed_at": "2026-10-20T03:18:32+08:00",
+          "subject": "feat(estimation): add project client pricing imports"
+        },
+        {
+          "sha": "9449a44cd8430e9bae1db3a11200f7393671daa8",
+          "date": "2026-10-21",
+          "committed_at": "2026-10-21T07:30:44+08:00",
+          "subject": "feat(pricing): price selected BOM items in place"
+        }
+      ],
+      "local_observation": null,
+      "evidence": [],
+      "week_cells": [
+        {
+          "month": 9,
+          "week": 3,
+          "type": "git"
+        },
+        {
+          "month": 10,
+          "week": 3,
+          "type": "git"
+        }
+      ]
+    },
+    {
+      "key": "26",
+      "name": "Estimation Snapshots / Planning",
+      "state": "RECORDED",
+      "detail": "O1-O2: 20 Sep\nBOM refinements: 13-21 Oct",
+      "commits": [
+        {
+          "sha": "4fc12023d6adbd2a2cc035ea68f2ba662e2b50be",
+          "date": "2026-09-20",
+          "committed_at": "2026-09-20T22:41:52+08:00",
+          "subject": "feat(estimates): add O1 snapshot schema"
+        },
+        {
+          "sha": "cfac6239f158ed703481377fd6fa06775533854c",
+          "date": "2026-09-20",
+          "committed_at": "2026-09-20T22:50:09+08:00",
+          "subject": "feat(estimates): generate O2 versioned planning snapshots"
+        },
+        {
+          "sha": "2cbb1fe4f02358f6890a0f3ae461b13f0bcf4a1c",
+          "date": "2026-10-13",
+          "committed_at": "2026-10-13T18:29:42+08:00",
+          "subject": "feat: publish durable floorplan editor and estimation integrations"
+        },
+        {
+          "sha": "1924176dc12a896d790e18f35ea3e681a2249d35",
+          "date": "2026-10-21",
+          "committed_at": "2026-10-21T19:16:44+08:00",
+          "subject": "fix(bom): cost known wiring lengths with shared draft scale"
+        }
+      ],
+      "local_observation": null,
+      "evidence": [],
+      "week_cells": [
+        {
+          "month": 9,
+          "week": 3,
+          "type": "git"
+        },
+        {
+          "month": 10,
+          "week": 2,
+          "type": "git"
+        },
+        {
+          "month": 10,
+          "week": 3,
+          "type": "git"
+        }
+      ]
+    },
+    {
+      "key": "managed",
+      "name": "Managed Client-Admin-Designer Workflow",
+      "state": "GIT + LOCAL UPDATE",
+      "detail": "30 Oct / 60fb8a4\nLocal revisions observed 04 Nov",
+      "commits": [
+        {
+          "sha": "60fb8a44c2a5f1e4d00cd88aea427d9177816c1c",
+          "date": "2026-10-30",
+          "committed_at": "2026-10-30T17:35:03+08:00",
+          "subject": "feat: sync managed workflow and studio workspace"
+        }
+      ],
+      "local_observation": "2026-11-04",
+      "evidence": [
+        "docs/PUBLICATION_20261030.md",
+        "backend/app/services/client_workflow_service.py",
+        "backend/app/services/client_intake_service.py"
+      ],
+      "week_cells": [
+        {
+          "month": 10,
+          "week": 4,
+          "type": "git"
+        },
+        {
+          "month": 11,
+          "week": 1,
+          "type": "local"
+        }
+      ]
+    },
+    {
+      "key": "manual",
+      "name": "Manual Floor Plans / Create from Scratch",
+      "state": "LOCAL UPDATE",
+      "detail": "Observed 04 Nov; uncommitted\nAssigned Designer; no detector",
+      "commits": [],
+      "local_observation": "2026-11-04",
+      "evidence": [
+        "docs/CREATE_FROM_SCRATCH.md",
+        "backend/app/services/manual_floor_plan_service.py",
+        "backend/app/api/routes/manual_floor_plans.py"
+      ],
+      "week_cells": [
+        {
+          "month": 11,
+          "week": 1,
+          "type": "local"
+        }
+      ]
+    },
+    {
+      "key": "admin",
+      "name": "Admin Dashboard, Defaults and Review Comments",
+      "state": "LOCAL UPDATE",
+      "detail": "Observed 04 Nov; uncommitted\nOverview, settings and feedback",
+      "commits": [],
+      "local_observation": "2026-11-04",
+      "evidence": [
+        "docs/ADMIN_DASHBOARD.md",
+        "docs/ADMIN_UX_REFINEMENTS.md",
+        "frontend/src/features/admin/AdminDashboard.jsx",
+        "backend/app/services/project_comments.py"
+      ],
+      "week_cells": [
+        {
+          "month": 11,
+          "week": 1,
+          "type": "local"
+        }
+      ]
+    },
+    {
+      "key": "artwork",
+      "name": "Source Legend Artwork and Device Library",
+      "state": "LOCAL UPDATE",
+      "detail": "02 Nov note; uncommitted\nArtwork and compact floor controls",
+      "commits": [],
+      "local_observation": "2026-11-02",
+      "evidence": [
+        "docs/LEGEND_ARTWORK_AND_FLOOR_UI.md",
+        "backend/app/services/legend_glyph_service.py",
+        "frontend/src/features/detection-review/legendArtwork.js"
+      ],
+      "week_cells": [
+        {
+          "month": 11,
+          "week": 1,
+          "type": "local"
+        }
+      ]
+    },
+    {
+      "key": "devices",
+      "name": "Batch Editing, Device Brands and SKU Pricing",
+      "state": "LOCAL UPDATE",
+      "detail": "03 Nov note; uncommitted\nAuthored previews; quote gaps remain",
+      "commits": [],
+      "local_observation": "2026-11-03",
+      "evidence": [
+        "docs/DEVICE_BRAND_REFINEMENTS.md",
+        "docs/WORKSPACE_SELECTION_AND_BRAND_VISUALS.md",
+        "frontend/src/features/detection-review/BatchSelectionEditor.jsx",
+        "frontend/src/features/detection-review/DeviceBrandEditor.jsx"
+      ],
+      "week_cells": [
+        {
+          "month": 11,
+          "week": 1,
+          "type": "local"
+        }
+      ]
+    },
+    {
+      "key": "inbox",
+      "name": "Inbox / Sent and Private Message Threads",
+      "state": "LOCAL UPDATE",
+      "detail": "03 Nov note; uncommitted\nParticipant-scoped conversations",
+      "commits": [],
+      "local_observation": "2026-11-03",
+      "evidence": [
+        "docs/INBOX_UX_UPDATE.md",
+        "backend/app/services/contact_service.py",
+        "backend/app/repositories/contact_repository.py"
+      ],
+      "week_cells": [
+        {
+          "month": 11,
+          "week": 1,
+          "type": "local"
+        }
+      ]
+    },
+    {
+      "key": "28",
+      "name": "Testing and Verification",
+      "state": "PARTIAL VERIFICATION",
+      "detail": "Recorded gates and focused checks\nFull regression / acceptance pending",
+      "commits": [
+        {
+          "sha": "81ecd833bfa3454c46f6f9e132452fc74ad9cbc3",
+          "date": "2026-09-06",
+          "committed_at": "2026-09-06T18:54:33+08:00",
+          "subject": "merge: complete PRE12 pre-VLM readiness gate"
+        },
+        {
+          "sha": "056c2bb65424e3d4bcb7a9e220ab79d713d6c529",
+          "date": "2026-10-08",
+          "committed_at": "2026-10-08T21:00:30+08:00",
+          "subject": "test(detection): prepare masked native-context false-positive checks"
+        },
+        {
+          "sha": "60fb8a44c2a5f1e4d00cd88aea427d9177816c1c",
+          "date": "2026-10-30",
+          "committed_at": "2026-10-30T17:35:03+08:00",
+          "subject": "feat: sync managed workflow and studio workspace"
+        }
+      ],
+      "local_observation": "2026-11-04",
+      "evidence": [
+        "docs/PRE_VLM_READINESS_REPORT.md",
+        "docs/PUBLICATION_20261030.md",
+        "docs/INBOX_UX_UPDATE.md",
+        "docs/DEVICE_BRAND_REFINEMENTS.md"
+      ],
+      "week_cells": [
+        {
+          "month": 9,
+          "week": 1,
+          "type": "git"
+        },
+        {
+          "month": 10,
+          "week": 2,
+          "type": "git"
+        },
+        {
+          "month": 10,
+          "week": 4,
+          "type": "git"
+        },
+        {
+          "month": 11,
+          "week": 1,
+          "type": "local"
+        }
+      ]
+    },
+    {
+      "key": "29",
+      "name": "Deployment / Final System Preparation (final)",
+      "state": "PENDING / UNDATED",
+      "detail": "No confirmed full-stack release\nGo-live date not recorded",
+      "commits": [],
+      "local_observation": null,
+      "evidence": [
+        "README.md",
+        "docs/PUBLICATION_20261030.md"
+      ],
+      "week_cells": []
+    },
+    {
+      "key": "30",
+      "name": "Report Generation / BOM and Estimate PDFs",
+      "state": "LOCAL IMPLEMENTATION",
+      "detail": "Observed 04 Nov; uncommitted\nBrowser PDFs; no release claim",
+      "commits": [],
+      "local_observation": "2026-11-04",
+      "evidence": [
+        "docs/CONTACT_AND_PDF_EXPORTS.md",
+        "frontend/src/features/estimation/PDFExportButton.jsx",
+        "frontend/src/features/estimation/EstimateDocument.js",
+        "frontend/src/features/projects/ApprovedClientBOM.jsx"
+      ],
+      "week_cells": [
+        {
+          "month": 11,
+          "week": 1,
+          "type": "local"
+        }
+      ]
+    },
+    {
+      "key": "33",
+      "name": "Test Cases",
+      "state": "VERSIONED CHECKS",
+      "detail": "Dated checkpoint test evidence\nNo new suite run for this chart",
+      "commits": [
+        {
+          "sha": "81ecd833bfa3454c46f6f9e132452fc74ad9cbc3",
+          "date": "2026-09-06",
+          "committed_at": "2026-09-06T18:54:33+08:00",
+          "subject": "merge: complete PRE12 pre-VLM readiness gate"
+        },
+        {
+          "sha": "056c2bb65424e3d4bcb7a9e220ab79d713d6c529",
+          "date": "2026-10-08",
+          "committed_at": "2026-10-08T21:00:30+08:00",
+          "subject": "test(detection): prepare masked native-context false-positive checks"
+        },
+        {
+          "sha": "2cbb1fe4f02358f6890a0f3ae461b13f0bcf4a1c",
+          "date": "2026-10-13",
+          "committed_at": "2026-10-13T18:29:42+08:00",
+          "subject": "feat: publish durable floorplan editor and estimation integrations"
+        }
+      ],
+      "local_observation": null,
+      "evidence": [
+        "docs/PRE_VLM_READINESS_REPORT.md",
+        "docs/U_VLM_PROGRESS.md"
+      ],
+      "week_cells": [
+        {
+          "month": 9,
+          "week": 1,
+          "type": "git"
+        },
+        {
+          "month": 10,
+          "week": 2,
+          "type": "git"
+        }
+      ]
+    },
+    {
+      "key": "34",
+      "name": "Functional Testing",
+      "state": "PARTIAL / REVIEW OPEN",
+      "detail": "Nov notes: focused checks only\nEnd-to-end acceptance still pending",
+      "commits": [],
+      "local_observation": "2026-11-03",
+      "evidence": [
+        "docs/INBOX_UX_UPDATE.md",
+        "docs/DEVICE_BRAND_REFINEMENTS.md",
+        "docs/ADMIN_DASHBOARD.md"
+      ],
+      "week_cells": [
+        {
+          "month": 11,
+          "week": 1,
+          "type": "local"
+        }
+      ]
+    },
+    {
+      "key": "35",
+      "name": "System Checklists",
+      "state": "PENDING / UNDATED",
+      "detail": "No final acceptance recorded\nCompletion date not assigned",
+      "commits": [],
+      "local_observation": null,
+      "evidence": [
+        "docs/FUNCTIONAL_SPEC.md",
+        "docs/LOCAL_VLM_MIGRATION_PLAN.md"
+      ],
+      "week_cells": []
+    }
+  ],
+  "working_tree_status": "M backend/app/api/routes/client_workflow.py\n M backend/app/api/routes/projects.py\n M backend/app/api/routes/symbol_legends.py\n M backend/app/main.py\n M backend/app/models/__init__.py\n M backend/app/repositories/detection_result_repository.py\n M backend/app/repositories/processing_job_repository.py\n M backend/app/schemas/client_workflow.py\n M backend/app/schemas/material_assembly.py\n M backend/app/schemas/project.py\n M backend/app/services/client_intake_service.py\n M backend/app/services/client_workflow_service.py\n M backend/app/services/designer_notifications.py\n M backend/app/services/draft_device_pricing.py\n M backend/app/services/floor_plan_storage.py\n M backend/app/services/floor_plan_upload.py\n M backend/app/services/legend_glyph_service.py\n M backend/app/services/material_assembly_service.py\n M backend/app/services/processing_job_service.py\n M backend/app/services/product_compatibility.py\n M backend/app/services/project_service.py\n M backend/app/services/review_image_service.py\n M frontend/package-lock.json\n M frontend/package.json\n M frontend/src/App.jsx\n M frontend/src/api/clientWorkflow.js\n M frontend/src/api/projects.js\n M frontend/src/components/MutationNotifications.jsx\n M frontend/src/components/NotificationCenter.css\n M frontend/src/components/NotificationCenter.jsx\n M frontend/src/components/WorkspaceSidebar.jsx\n M frontend/src/components/workspace.css\n M frontend/src/features/admin/AdminActivity.jsx\n M frontend/src/features/admin/AdminAssemblies.jsx\n M frontend/src/features/admin/AdminClients.jsx\n M frontend/src/features/admin/AdminDefaults.jsx\n M frontend/src/features/admin/AdminLegendPreview.jsx\n M frontend/src/features/admin/AdminMaterialCatalog.jsx\n M frontend/src/features/admin/AdminMaterialImport.jsx\n M frontend/src/features/admin/AdminProjectWorkflow.jsx\n M frontend/src/features/admin/AdminUsers.jsx\n M frontend/src/features/admin/AdminWiringPairs.jsx\n M frontend/src/features/admin/AdminWorkspace.jsx\n M frontend/src/features/admin/CatalogItemForm.jsx\n M frontend/src/features/admin/LegendArtworkPicker.jsx\n M frontend/src/features/admin/adminCatalog.css\n M frontend/src/features/auth/ProtectedAppPage.jsx\n M frontend/src/features/auth/SignInVerification.jsx\n M frontend/src/features/detection-review/DemoInterpretationCanvas.jsx\n M frontend/src/features/detection-review/DemoInterpretationPage.jsx\n M frontend/src/features/detection-review/DetectionReviewCanvas.jsx\n M frontend/src/features/detection-review/DetectionReviewPage.jsx\n M frontend/src/features/detection-review/DevicePicker.jsx\n M frontend/src/features/detection-review/DraftRoomPreview.jsx\n M frontend/src/features/detection-review/InteractiveRuler.jsx\n M frontend/src/features/detection-review/LegendDeviceGlyph.jsx\n M frontend/src/features/detection-review/ObjectBrowser.jsx\n M frontend/src/features/detection-review/ReviewToolRail.jsx\n M frontend/src/features/detection-review/SheetControls.jsx\n M frontend/src/features/detection-review/WallDimensionEditor.jsx\n M frontend/src/features/detection-review/WireHeightEditor.jsx\n M frontend/src/features/detection-review/WorkspaceGuide.jsx\n M frontend/src/features/detection-review/WorkspaceProductEditor.jsx\n M frontend/src/features/detection-review/detectionCanvasGeometry.js\n M frontend/src/features/detection-review/devicePresentation.js\n M frontend/src/features/detection-review/draftRoomScene.js\n M frontend/src/features/detection-review/draftWiringScene.js\n M frontend/src/features/detection-review/wiringAppearance.js\n M frontend/src/features/editor-2d/LayoutSymbolEditor.jsx\n M frontend/src/features/estimation/ApplyClientPrices.jsx\n M frontend/src/features/estimation/BOMPanel.jsx\n M frontend/src/features/estimation/BOMTable.jsx\n M frontend/src/features/estimation/ClientPricingPanel.jsx\n M frontend/src/features/estimation/CompactBOMTable.jsx\n M frontend/src/features/estimation/ConduitProductInput.jsx\n M frontend/src/features/estimation/DeviceProductChoice.jsx\n M frontend/src/features/estimation/EstimatePage.jsx\n M frontend/src/features/estimation/IndividualPriceEditor.jsx\n M frontend/src/features/estimation/ManualBOMSettings.jsx\n M frontend/src/features/projects/AnalysisSettingsPanel.jsx\n M frontend/src/features/projects/ApprovedClientBOM.jsx\n M frontend/src/features/projects/ClientDirectoryTable.jsx\n M frontend/src/features/projects/ClientPlanSubmission.jsx\n M frontend/src/features/projects/ClientPortal.jsx\n M frontend/src/features/projects/CreateProjectFloorForm.jsx\n M frontend/src/features/projects/CreateProjectForm.jsx\n M frontend/src/features/projects/ProcessingJobPanel.jsx\n M frontend/src/features/projects/ProjectDashboardPage.jsx\n M frontend/src/features/projects/ProjectDetailPage.jsx\n M frontend/src/features/projects/ProjectDetailsTable.jsx\n M frontend/src/features/projects/ProjectFloorUploadPanel.jsx\n M frontend/src/features/projects/ProjectIntakeEditor.jsx\n M frontend/src/features/projects/ProjectIntakeFields.jsx\n M frontend/src/features/projects/clientWorkflow.css\n M frontend/src/features/projects/projectIntake.js\n M frontend/src/features/projects/projects.css\n M frontend/src/features/routing/CircuitPlanningPanel.jsx\n M frontend/src/features/routing/RoutingObstacles.jsx\n M frontend/src/features/routing/RoutingPanel.jsx\n M frontend/src/features/routing/wiringDesign.js\n M frontend/src/features/settings/AccountDialog.jsx\n M frontend/src/features/settings/AccountSignInSettings.jsx\n M frontend/src/features/settings/UserSettingsPage.jsx\n M frontend/src/features/settings/userPreferences.js\n M frontend/src/features/viewer-3d/CanonicalScene.jsx\n M frontend/src/features/viewer-3d/DeviceMesh.jsx\n M frontend/src/features/viewer-3d/DraftWiring3D.jsx\n M frontend/src/features/viewer-3d/SpatialDrawingControls.jsx\n M frontend/src/features/viewer-3d/StudioDeviceAsset.jsx\n M frontend/src/features/viewer-3d/Viewer3DCanvas.jsx\n M frontend/src/features/viewer-3d/Viewer3DPage.jsx\n M frontend/src/features/viewer-3d/studioAssets.js\n M frontend/src/features/viewer-3d/workPlaneDrawing.js\n M frontend/src/routes/projectRoutes.js\n M frontend/src/routes/useHashRoute.js\n M scripts/publish_planning_catalog.py\n?? backend/app/api/routes/contact.py\n?? backend/app/api/routes/manual_floor_plans.py\n?? backend/app/models/contact_message.py\n?? backend/app/repositories/contact_repository.py\n?? backend/app/schemas/manual_floor_plan.py\n?? backend/app/services/activity_presentation.py\n?? backend/app/services/contact_service.py\n?? backend/app/services/manual_floor_plan_service.py\n?? backend/app/services/project_comments.py\n?? docs/ADMIN_DASHBOARD.md\n?? docs/ADMIN_UX_REFINEMENTS.md\n?? docs/CONTACT_AND_PDF_EXPORTS.md\n?? docs/CREATE_FROM_SCRATCH.md\n?? docs/DEVICE_BRAND_OPTIONS.md\n?? docs/DEVICE_BRAND_REFINEMENTS.md\n?? docs/INBOX_UX_UPDATE.md\n?? docs/LEGEND_ARTWORK_AND_FLOOR_UI.md\n?? docs/WORKSPACE_DEVICE_LIBRARY.md\n?? docs/WORKSPACE_SELECTION_AND_BRAND_VISUALS.md\n?? docs/catalog/\n?? docs/dfd/build_paper_dfd.py\n?? docs/dfd/build_updated_dfd.py\n?? docs/dfd/package_updated_dfd.py\n?? docs/dfd/paper-revision/\n?? docs/dfd/update-20261031/\n?? docs/erd/build_readable_erd.py\n?? docs/erd/build_updated_erd.py\n?? docs/erd/inspect_current_erd.py\n?? docs/erd/readable-18pt-20261031/\n?? docs/erd/update-20261031/\n?? docs/gantt/build_versioned_gantt_20261104.py\n?? docs/gantt/update-20261104/\n?? docs/planning/inspect_sprint_source.py\n?? docs/planning/update-20261104/\n?? docs/planning/update_sprint_board_20261104.py\n?? frontend/public/studio-devices/brands-v2/\n?? frontend/public/studio-devices/brands-v3/\n?? frontend/public/studio-devices/draco/\n?? frontend/src/features/admin/AdminDashboard.jsx\n?? frontend/src/features/admin/SearchableSelect.jsx\n?? frontend/src/features/admin/adminDashboard.css\n?? frontend/src/features/admin/adminForms.css\n?? frontend/src/features/admin/materialOptions.js\n?? frontend/src/features/admin/useAdminOverview.js\n?? frontend/src/features/contact/\n?? frontend/src/features/detection-review/BatchSelectionEditor.jsx\n?? frontend/src/features/detection-review/DeviceBrandEditor.jsx\n?? frontend/src/features/detection-review/DeviceLibrary.jsx\n?? frontend/src/features/detection-review/FloatingDeviceLibrary.jsx\n?? frontend/src/features/detection-review/batchSelection.css\n?? frontend/src/features/detection-review/deviceLibrary.css\n?? frontend/src/features/detection-review/legendArtwork.js\n?? frontend/src/features/detection-review/wireLength.js\n?? frontend/src/features/detection-review/workspaceSelection.js\n?? frontend/src/features/estimation/EstimateDocument.js\n?? frontend/src/features/estimation/PDFExportButton.jsx\n?? frontend/src/features/estimation/pdfReportData.js\n?? frontend/src/features/projects/ManualFloorPlanForm.jsx\n?? frontend/src/features/settings/PasswordFields.jsx\n?? frontend/src/features/settings/passwordFields.css\n?? frontend/src/features/viewer-3d/deviceVisualAssets.json\n?? frontend/src/utils/displayUnits.js\n?? scripts/author_brand_devices.py\n?? scripts/author_brand_devices_v3.py\n?? scripts/extend_contact_inbox.py\n?? scripts/provision_contact_inbox.py\n?? scripts/publish_brand_reference_quotes.py\n?? scripts/render_brand_device_review.py\n?? scripts/update_switch_display_artwork.py"
+}

@@ -7,7 +7,7 @@ DeviceType = Literal['simplex_outlet','duplex_outlet','switch_1gang','switch_2ga
                      'downlight','troffer','smoke_detector','heat_detector','pull_station','horn_strobe',
                      'pull_horn_strobe','fire_bell','bell_pull','door_chime','push_button','magnetic_contact',
                      'motion_detector','keypad','vibration_detector','panelboard','circuit_breaker',
-                     'fire_panel','voice_outlet','utility_box','pull_box','fan_controller']
+                     'fire_panel','voice_outlet','utility_box','pull_box','fan_controller','fan_switch','hold_up_button','service_meter']
 
 
 class AssemblyComponent(BaseModel):
@@ -40,6 +40,7 @@ class AssemblyWrite(BaseModel):
 
 
 class AssemblyRead(AssemblyWrite):
+    catalog_only: bool = False
     material_id: int
     unit_price: Decimal | None
     currency: str | None

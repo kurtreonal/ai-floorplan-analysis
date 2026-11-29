@@ -42,6 +42,7 @@ export function listProjects({ signal } = {}) {
 
 export function createProject(projectData, { signal } = {}) {
   const payload = { name: projectData.name }
+  payload.designer_instructions = projectData.designer_instructions || null
   if(projectData.allocated_budget!=null)payload.allocated_budget=projectData.allocated_budget
   for (const key of ['client_id', 'designer_id']) if (projectData[key]) payload[key] = Number(projectData[key])
 
@@ -73,7 +74,7 @@ export function deleteProject(projectId) {
 
 export function updateProject(projectId, projectData, { signal } = {}) {
   const allowed = ['allocated_budget','name', 'client_name', 'location', 'contact_number', 'layout_type','service_type', 'service_types', 'service_type_other',
-    'preferred_start_date', 'blueprint_availability', 'expected_details_revision']
+    'preferred_start_date', 'blueprint_availability', 'designer_instructions', 'expected_details_revision']
   const payload = Object.fromEntries(allowed.filter(key => Object.hasOwn(projectData, key)).map(key => [key, projectData[key]]))
   return requestProjectJson(`/api/projects/${encodeURIComponent(projectId)}`, {
     method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal,

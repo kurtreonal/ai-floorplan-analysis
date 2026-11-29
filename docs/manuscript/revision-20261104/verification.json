@@ -1,0 +1,62 @@
+{
+  "outputs": [
+    {
+      "chapter": 1,
+      "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\docs\\manuscript\\revision-20261104\\updated\\VED-Chapter-1-Revised-Highlighted-2026-11-04.docx",
+      "highlighted_runs": 382,
+      "paragraphs": 153,
+      "tables": 0,
+      "source_unchanged": true,
+      "rendered_pages": 16,
+      "sha256": "97a12b41090a82246999a1d1ecbf28f1dd39a2ba87135e806466f4667aa5abd1",
+      "package_integrity": "PASS",
+      "editable_text_and_tables": "PASS",
+      "visual_review": "PASS",
+      "visual_review_detail": "Every rendered final page inspected; later changed pages re-inspected, unchanged pages matched by image hashes.",
+      "downloads_copy": "C:\\Users\\kupal\\Downloads\\VED-Chapter-1-Revised-Highlighted-2026-11-04.docx",
+      "downloads_copy_verified": true
+    },
+    {
+      "chapter": 2,
+      "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\docs\\manuscript\\revision-20261104\\updated\\VED-Chapter-2-Revised-Highlighted-2026-11-04.docx",
+      "highlighted_runs": 204,
+      "paragraphs": 136,
+      "tables": 5,
+      "source_unchanged": true,
+      "rendered_pages": 26,
+      "sha256": "d7176a1a05429ebb418a818136e39bff996e929317b39f79a43bc9cf77d19e28",
+      "package_integrity": "PASS",
+      "editable_text_and_tables": "PASS",
+      "visual_review": "PASS",
+      "visual_review_detail": "Every rendered final page inspected; later changed pages re-inspected, unchanged pages matched by image hashes.",
+      "source_literature_and_comparison_tables_preserved": "PASS",
+      "downloads_copy": "C:\\Users\\kupal\\Downloads\\VED-Chapter-2-Revised-Highlighted-2026-11-04.docx",
+      "downloads_copy_verified": true
+    },
+    {
+      "chapter": 3,
+      "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\docs\\manuscript\\revision-20261104\\updated\\VED-Chapter-3-Revised-Highlighted-2026-11-04.docx",
+      "highlighted_runs": 615,
+      "paragraphs": 209,
+      "tables": 2,
+      "source_unchanged": true,
+      "rendered_pages": 36,
+      "sha256": "43ae5e42305407fc60ef845eb4470d99dc6999fa60c3256fb4186a76211bbf36",
+      "package_integrity": "PASS",
+      "editable_text_and_tables": "PASS",
+      "visual_review": "PASS",
+      "visual_review_detail": "Every rendered final page inspected; later changed pages re-inspected, unchanged pages matched by image hashes.",
+      "respondent_arithmetic_and_native_equations": "PASS",
+      "source_content_control_preserved": "PASS",
+      "downloads_copy": "C:\\Users\\kupal\\Downloads\\VED-Chapter-3-Revised-Highlighted-2026-11-04.docx",
+      "downloads_copy_verified": true
+    }
+  ],
+  "drive_writes": 0,
+  "source_archives_unchanged": true,
+  "render_review": "PASS",
+  "rendered_page_count": 78,
+  "renderer": "Microsoft Word read-only native PDF export; pypdfium2 page rasterization at 1.7 scale",
+  "application_code_or_database_changes": false,
+  "drive_original_modified_times_match_initial_read": true
+}

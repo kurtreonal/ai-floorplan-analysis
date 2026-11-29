@@ -1,0 +1,17 @@
+# VED Gantt update - 4 November 2026
+
+The sprint-board revision is superseded for the current request; this deliverable updates the Gantt first. Open VED-Gantt-Actual-Version-History-2026-11-04.drawio. Both chart pages, all labels and every week cell are editable. Single-page PNGs also contain native editable XML.
+
+The supplied PNGs contain no embedded draw.io XML. The chart was reconstructed as native cells in their existing tabular design: research activities at left, four week buckets per month, status/description at right, green/orange/navy cells, phase rows and horizontal legend. The repository's matching saved schedule supplies the historical research rows. The system-development panel extends July-October to July-November. Larger text and measured row heights keep descriptions legible. All 35 original activity categories remain; six recent update rows were added.
+
+January-June research, places and completion states are supplied history and explicitly labelled as not Git-verified. No claim is made that Git establishes the dates of interviews or thesis diagrams. The second page uses selected commits reachable through the current branch's first-parent history. Commit dates are converted to Asia/Manila. B/C/D/E/F/G-I/J/K/L/M/N/O/PRE/U identifiers are real repository ticket/checkpoint names, not invented semantic versions.
+
+The first mainline commit is 4289fee on 19 August 2026. The integration checkpoint is 60fb8a4 on 30 October, reconciled by HEAD 8a2fe2c. There are no Git release tags; frontend/package.json still declares 0.0.0. No v1/v2 release dates were invented. version-evidence.json lists full hashes, dates, subjects and each task's coloured week cells.
+
+Green means a recorded implementation/tooling checkpoint, not formal task completion, production AI accuracy or deployment approval. VLM U14 is shadow/promotion/rollback tooling; it is not evidence that a production model was accepted. Initial frontend deployment is distinguished from final full-stack go-live. Final deployment and system acceptance have no confirmed dates and retain blank schedules.
+
+November orange cells represent uncommitted manual-plan creation, Admin dashboard/defaults/comments, source legend artwork, batch editing/brand previews/SKU pricing, participant-scoped Inbox/Sent and browser BOM/estimate PDFs. November 2/3 comes from explicitly dated repository notes; other undated local features are labelled observed 4 November, not claimed to have started or finished that day. These are not Git releases. Some focused verification is documented, but final regression and acceptance remain open. No new full application test run is claimed.
+
+W1 is days 1-7, W2 8-14, W3 15-21 and W4 22 through month end. A filled cell locates selected evidence, not continuous work for the whole bucket. White means unmapped or undated, not proof that no work occurred. No future November weeks are filled. The legacy research panel retains its month-level source shading across four week columns and says so.
+
+Checks: source-category coverage, real reachable commits, evidence-derived weekly colours, empty schedules for undated final gates, text fit, valid native XML, and reopened editable PNG metadata. See verification.json and source-manifest.json. No application code, version number, Git tag, repository commit, database or input archive was changed. Import in the diagrams.net application was not tested.

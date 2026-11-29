@@ -26,7 +26,7 @@ function RoomSurface({ room, elevation, roof = false }) {
   </mesh>
 }
 
-export function CanonicalScene({ scene, showRoof = false, selectedSymbolId, selectedWallId, onSelectSymbol, onSelectWall, onMoveSymbol, onDraggingChange,
+export function CanonicalScene({ scene, showRoof = false, selectedItems=[], selectedSymbolId, selectedWallId, onSelectSymbol, onSelectWall, onMoveSymbol, onDraggingChange,
   wallMode='full',bounds,showArchitecture=true,showDevices=true,showWiring=true,products={} }) {
   const runs=useMemo(()=>{
     const routes=new Map()
@@ -45,11 +45,11 @@ export function CanonicalScene({ scene, showRoof = false, selectedSymbolId, sele
     </mesh>
     {showArchitecture && scene.rooms.map((room) => <RoomSurface key={room.id} room={room} elevation={scene.elevation} />)}
     {showArchitecture && showRoof && roofPreview(scene).map((room) => <RoomSurface key={`roof-${room.id}`} room={room} elevation={room.elevation} roof />)}
-    {showArchitecture && scene.walls.map((wall) => wall.footprints ? <JoinedWallMesh key={wall.id} wall={wall} selected={wall.id === selectedWallId} wallMode={wallMode} bounds={bounds}
+    {showArchitecture && scene.walls.map((wall) => wall.footprints ? <JoinedWallMesh key={wall.id} wall={wall} selected={(wall.id === selectedWallId || selectedItems.some(item=>item.kind==='wall' && item.id===wall.id))} wallMode={wallMode} bounds={bounds}
       onClick={onSelectWall ? event=>{event.stopPropagation();onSelectWall(wall.id,event)} : undefined} /> : <mesh castShadow receiveShadow key={wall.id} position={wall.position} rotation={wall.rotation}
       onClick={onSelectWall ? event=>{event.stopPropagation();onSelectWall(wall.id,event)} : undefined}>
       <boxGeometry args={wall.size} />
-      <StudioWallMaterial mode={wallMode} bounds={bounds} selected={wall.id === selectedWallId} wall={wall} />
+      <StudioWallMaterial mode={wallMode} bounds={bounds} selected={(wall.id === selectedWallId || selectedItems.some(item=>item.kind==='wall' && item.id===wall.id))} wall={wall} />
     </mesh>)}
     {showWiring && runs.map((run) => {
       const segment=run.segment
@@ -63,6 +63,6 @@ export function CanonicalScene({ scene, showRoof = false, selectedSymbolId, sele
     })}
     {showDevices && scene.symbols.map((symbol) => <DeviceMesh key={symbol.id} symbol={symbol} scene={scene}
       product={products[symbol.id]}
-      selected={selectedSymbolId === symbol.id} onSelect={onSelectSymbol} onMove={onMoveSymbol} onDraggingChange={onDraggingChange} />)}
+      selected={(selectedSymbolId === symbol.id || selectedItems.some(item=>item.kind==='symbol' && item.id===symbol.id))} onSelect={onSelectSymbol} onMove={onMoveSymbol} onDraggingChange={onDraggingChange} />)}
   </group>
 }

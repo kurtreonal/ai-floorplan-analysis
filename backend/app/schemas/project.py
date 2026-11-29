@@ -25,7 +25,7 @@ ProjectStatus = Literal[
 ServiceType = Literal['new_construction', 'renovation', 'electrical_installation', 'maintenance_repair', 'data_installation', 'cctv_installation', 'other']
 BlueprintAvailability = Literal['available_now', 'later', 'unavailable']
 PROJECT_DETAIL_FIELDS = ('name', 'client_name', 'location', 'contact_number', 'service_type', 'service_types', 'layout_type',
-                         'service_type_other', 'preferred_start_date', 'blueprint_availability','allocated_budget')
+                         'service_type_other', 'preferred_start_date', 'blueprint_availability','allocated_budget','designer_instructions')
 
 
 class ProjectMetadata(BaseModel):
@@ -60,6 +60,8 @@ class ProjectMetadata(BaseModel):
 
 
 class ProjectCreate(ProjectMetadata):
+    blueprint_availability: BlueprintAvailability
+    designer_instructions: str | None = Field(default=None, max_length=2000)
     allocated_budget: Decimal=Field(ge=0,max_digits=14,decimal_places=2)
     name: str = Field(min_length=1, max_length=255)
     client_id: int | None = Field(default=None, gt=0)
@@ -81,8 +83,16 @@ class ProjectDetailsValidation(ProjectCreate):
 
 
 class ProjectUpdate(ProjectMetadata):
+    designer_instructions: str | None = Field(default=None, max_length=2000)
     name: str | None = Field(default=None, min_length=1, max_length=255)
     expected_details_revision: str = Field(pattern=r'^[a-f0-9]{64}$')
+
+    @field_validator('blueprint_availability')
+    @classmethod
+    def availability_cannot_be_cleared(cls, value):
+        if value is None:
+            raise ValueError('Choose the floor-plan availability.')
+        return value
 
     @field_validator('allocated_budget')
     @classmethod
@@ -120,6 +130,7 @@ class ProjectResponse(BaseModel):
     service_type_other: str | None
     preferred_start_date: date | None
     blueprint_availability: BlueprintAvailability | None
+    designer_instructions: str | None = None
     created_at: datetime
     updated_at: datetime
 

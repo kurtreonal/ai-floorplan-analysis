@@ -64,7 +64,7 @@ export function LayoutSymbolEditor({
       || x > geometry.coordinate_system.width_meters
       || y > geometry.coordinate_system.height_meters) {
       setCurrentError(
-        `Enter X from 0 to ${geometry.coordinate_system.width_meters} and Y from 0 to ${geometry.coordinate_system.height_meters} meters.`,
+        `Enter X from 0 to ${geometry.coordinate_system.width_meters} and Y from 0 to ${geometry.coordinate_system.height_meters} mtrs.`,
       )
       return
     }
@@ -91,9 +91,9 @@ export function LayoutSymbolEditor({
       ) : (
         <div className="layout-symbol-table-wrap">
           <table className="layout-symbol-table">
-            <caption className="sr-only">Canonical symbols and their positions in meters</caption>
+            <caption className="sr-only">Canonical symbols and their positions in mtrs</caption>
             <thead>
-              <tr><th scope="col">Select</th><th scope="col">ID</th><th scope="col">Class</th><th scope="col">Source</th><th scope="col">Status</th><th scope="col">X (m)</th><th scope="col">Y (m)</th></tr>
+              <tr><th scope="col">Select</th><th scope="col">ID</th><th scope="col">Class</th><th scope="col">Source</th><th scope="col">Status</th><th scope="col">X (mtrs)</th><th scope="col">Y (mtrs)</th></tr>
             </thead>
             <tbody>
               {orderNamed(geometry.symbols, symbol => symbol.class.name).map((symbol) => {
@@ -129,7 +129,7 @@ export function LayoutSymbolEditor({
           <fieldset disabled={disabled}>
             <legend>Move {selected.id}</legend>
             <label>
-              <span>X position (meters)</span>
+              <span>X position (mtrs)</span>
               <input
                 type="text"
                 inputMode="decimal"
@@ -139,7 +139,7 @@ export function LayoutSymbolEditor({
               />
             </label>
             <label>
-              <span>Y position (meters)</span>
+              <span>Y position (mtrs)</span>
               <input
                 type="text"
                 inputMode="decimal"

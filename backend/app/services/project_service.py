@@ -41,14 +41,16 @@ def create_project(
         raise ValueError('Configure managed sign-in for the selected client and designer first.')
     project = Project(
         owner_id=designer.id,
-        **(project_data.model_dump(exclude={'client_id','designer_id','service_types','layout_type','allocated_budget'}) | {'client_name': client.display_name}),
+        **(project_data.model_dump(exclude={'client_id','designer_id','service_types','layout_type','allocated_budget','designer_instructions'}) | {'client_name': client.display_name}),
     )
     add_project(database_session, project)
     database_session.add(ProjectAssignment(project_id=project.id, client_id=client.id, created_by_user_id=current_user.id,
-        intake_details={'status':'assigned','service_types':project_data.service_types,'layout_type':project_data.layout_type,'allocated_budget':str(project_data.allocated_budget)}))
+        intake_details={'status':'assigned','service_types':project_data.service_types,'layout_type':project_data.layout_type,'allocated_budget':str(project_data.allocated_budget),'designer_instructions':project_data.designer_instructions or None}))
     database_session.flush()
     from app.services.activity_log import record
     record(database_session, current_user, 'PROJECT_CREATED', 'project', project.id, 'Created project information and assigned a Client and Designer.')
+    from app.services.project_comments import capture
+    capture(database_session, current_user, database_session.get(ProjectAssignment, project.id))
     return project
 
 
@@ -64,10 +66,12 @@ def update_project_details(database_session: Session, *, current_user: User,
     if project is None:
         raise ProjectNotFoundError
     changes = project_data.model_dump(exclude_unset=True, exclude={'expected_details_revision'})
+    if 'designer_instructions' in changes: changes['designer_instructions'] = changes['designer_instructions'] or None
     assignment = database_session.get(ProjectAssignment,project.id)
     intake = dict(assignment.intake_details or {}) if assignment else {}
+    previous_instructions = intake.get('designer_instructions')
     current_services = intake.get('service_types') or ([project.service_type] if project.service_type else [])
-    merged = {key: getattr(project, key) for key in PROJECT_DETAIL_FIELDS if key not in ('service_types','layout_type','allocated_budget')} | {'service_types':current_services,'layout_type':intake.get('layout_type'),'allocated_budget':intake.get('allocated_budget')} | changes
+    merged = {key: getattr(project, key) for key in PROJECT_DETAIL_FIELDS if key not in ('service_types','layout_type','allocated_budget','designer_instructions')} | {'service_types':current_services,'layout_type':intake.get('layout_type'),'allocated_budget':intake.get('allocated_budget'),'designer_instructions':intake.get('designer_instructions')} | changes
     # Changing away from Other deliberately clears its no-longer-applicable description.
     if ('service_type' in changes or 'service_types' in changes) and 'other' not in merged['service_types'] and merged['service_type'] != 'other' and 'service_type_other' not in changes:
         merged['service_type_other'] = None
@@ -76,15 +80,16 @@ def update_project_details(database_session: Session, *, current_user: User,
     response = ProjectResponse.model_validate(project)
     response.service_types = current_services
     response.layout_type = intake.get('layout_type')
+    response.designer_instructions = intake.get('designer_instructions')
     from app.services.project_budget import allocated
     response.allocated_budget=allocated(database_session,project.id)
     if response.details_revision != project_data.expected_details_revision:
         # A lost successful response can be retried, but never overwrite a newer edit.
-        if all((current_services if key=='service_types' else allocated(database_session,project.id) if key=='allocated_budget' else intake.get(key) if key=='layout_type' else getattr(project,key)) == value for key,value in changes.items()):
+        if all((current_services if key=='service_types' else allocated(database_session,project.id) if key=='allocated_budget' else intake.get(key) if key in ('layout_type','designer_instructions') else getattr(project,key)) == value for key,value in changes.items()):
             return project
         raise ProjectDetailsConflictError
     for key, value in changes.items():
-        if key in ('service_types','layout_type','allocated_budget'):
+        if key in ('service_types','layout_type','allocated_budget','designer_instructions'):
             if assignment:
                 intake[key]=str(value) if key=='allocated_budget' and value is not None else value
                 assignment.intake_details = dict(intake)
@@ -92,6 +97,9 @@ def update_project_details(database_session: Session, *, current_user: User,
     database_session.flush()
     from app.services.activity_log import record
     record(database_session, current_user, 'PROJECT_UPDATED', 'project', project.id, 'Updated project intake details.')
+    if assignment and 'designer_instructions' in changes:
+        from app.services.project_comments import capture
+        capture(database_session, current_user, assignment, previous=previous_instructions)
     return project
 
 

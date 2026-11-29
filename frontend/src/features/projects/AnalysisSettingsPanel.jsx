@@ -57,11 +57,11 @@ function ApprovalForm({ record, scale = false, canEdit, onSave }) {
         {scale && <label className="analysis-calibration-toggle"><input type="checkbox" checked={knownDimension} onChange={event=>setKnownDimension(event.target.checked)} /> Calibrate from a known dimension</label>}
         {scale && knownDimension ? <>
           <label>Measured span (source pixels)<input type="number" min="0.000001" step="any" required value={pixelLength} onChange={event=>setPixelLength(event.target.value)} /></label>
-          <label>Known real length (meters)<input type="number" min="0.000001" step="any" required value={realLength} onChange={event=>setRealLength(event.target.value)} /></label>
+          <label>Known real length (mtrs)<input type="number" min="0.000001" step="any" required value={realLength} onChange={event=>setRealLength(event.target.value)} /></label>
           <p>Measure in the reference image, not the zoomed screen. A printed scale alone is not a pixel calibration.</p>
         </> :
         <label>
-          {scale ? 'Scale (pixels per meter)' : 'Floor elevation (meters from project datum)'}
+          {scale ? 'Scale (pixels per mtrs)' : 'Floor elevation (mtrs from project datum)'}
           <input type="number" step="any" min={scale ? 0.000001 : -10000} max={scale ? 1000000 : 10000}
             value={value} onChange={(event) => setValue(event.target.value)} />
         </label>}

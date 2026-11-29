@@ -65,7 +65,7 @@ function AdvancedMeasurementControls({model,context={},canSave}) {
     {!['reference','not_to_scale'].includes(method) && <>
       <label className="studio-scale-denominator">Drawing scale<span className="studio-scale-number"><span aria-hidden="true">1 :</span><input aria-label="Drawing scale denominator" type="number" min="1" max="100000" step="any" value={v.scale_denominator}
         onChange={e=>model.update({scale_denominator:e.target.value==='' ? '':Number(e.target.value),drawing_scale_confirmed:true})}/></span></label>
-      <small>{metric.ratio_assumed && !v.drawing_scale_confirmed ? '1:N is assumed. Check the label on this plan.':'10 mm on the original sheet at 1:100 represents 1 metre.'}</small>
+      <small>{metric.ratio_assumed && !v.drawing_scale_confirmed ? '1:N is assumed. Check the label on this plan.':'10 mm on the original sheet at 1:100 represents 1 mtrs.'}</small>
       {(metric.ratio_assumed || paper) && <label className="measurement-check"><input type="checkbox" checked={Boolean(v.drawing_scale_confirmed)} onChange={e=>model.update({drawing_scale_confirmed:e.target.checked})}/>This is the drawing’s labelled scale</label>}
     </>}
     {paper && <>
@@ -83,12 +83,12 @@ function AdvancedMeasurementControls({model,context={},canSave}) {
     {metric.scale_reason==='sheet_edges_or_reference_required' && <small role="alert">The image proportions do not match that sheet. Use its paper edges or a known reference instead.</small>}
     {method==='not_to_scale' && <small>NTS diagrams have no measured wiring quantity. Devices can still be counted and priced.</small>}
     <div className="measurement-heights">
-      <small>Metres above finished floor. In automatic setup, blank ceiling-route and light-connection overrides follow the ceiling. Individual saved heights take priority.</small>
+      <small>mtrs above finished floor. In automatic setup, blank ceiling-route and light-connection overrides follow the ceiling. Individual saved heights take priority.</small>
       {[
         ['floor_to_ceiling_height_meters','Ceiling height'],['service_height_above_floor_meters','Ceiling wire height · blank follows ceiling'],['fixture_connection_height_meters','Light wire connection · blank follows ceiling'],
         ...(v.fixture_center_height_meters!=null ? [['fixture_center_height_meters','Legacy lighting centre height']]:[]),
         ['outlet_center_height_meters','Outlet centre height'],['switch_center_height_meters','Switch centre height'],
-      ].map(([key,label])=><label key={key}>{label} (m)<input aria-label={label} type="number" min="0" max="100" step="0.01" value={v[key] ?? ''} onChange={e=>model.update({[key]:e.target.value==='' ? null:Number(e.target.value)})}/></label>)}
+      ].map(([key,label])=><label key={key}>{label} (mtrs)<input aria-label={label} type="number" min="0" max="100" step="0.01" value={v[key] ?? ''} onChange={e=>model.update({[key]:e.target.value==='' ? null:Number(e.target.value)})}/></label>)}
     </div>
     <Button size="sm" disabled={!valid || !model.dirty || busy} onClick={()=>model.onSave()}>{busy ? 'Applying…':'Apply measurements'}</Button>
     {model.error && <small role="alert">{model.error} <button type="button" onClick={model.reload}>Reload settings</button></small>}

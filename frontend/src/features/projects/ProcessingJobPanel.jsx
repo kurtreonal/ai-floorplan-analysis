@@ -275,7 +275,7 @@ export function ProcessingJobPanel({
       : ['monitor_error', 'unavailable', 'start_error'].includes(viewState) ? message : null
     return <>
       <td className="plan-status-cell">
-        <span className="plan-status-badge" data-state={viewState} role="status">{labels[viewState] || viewState}</span>
+        <span className="plan-status-badge" data-state={viewState} role="status">{job?.type==='manual_drawing' ? 'Manual drawing' : labels[viewState] || viewState}</span>
         <SourceConnectivityNotice summary={job?.source_connectivity} />
         {isActive && <div className="plan-row-progress"><progress value={progress} max="100" aria-label={`Processing progress for ${originalFilename}`} /><span>{progress}%</span></div>}
       </td>
@@ -298,7 +298,7 @@ export function ProcessingJobPanel({
                 </label>}
                 {viewState === 'completed' && <>
                   {canStart && <button className="btn btn-outline-dark" type="button" onClick={startProcessing}>Re-analyze</button>}
-                  <a className="plan-row-review-link" href={getDetectionReviewHref(projectId, floorPlanId, job.job_id)}>Review detections</a>
+                  {job?.type!=='manual_drawing' && <a className="plan-row-review-link" href={getDetectionReviewHref(projectId, floorPlanId, job.job_id)}>Review detections</a>}
                 </>}
                 {optionsContent}
                 {children && <details className="plan-options-metadata"><summary>File details</summary>{children}</details>}

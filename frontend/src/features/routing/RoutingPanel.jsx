@@ -67,15 +67,15 @@ function RoutingForm({ layout, record, onSaved, initialObstacles, obstaclesBlock
   }
   return <section aria-label="Electrical routing">
     <h2>Electrical routing</h2>
-    <p>Planning only. Enter absolute elevations in meters. Wall-mounted endpoints require a saved verified wall. Service paths cannot cross structural obstacles. This form routes one floor; multi-floor risers are supported by the routing API.</p>
+    <p>Planning only. Enter absolute elevations in mtrs. Wall-mounted endpoints require a saved verified wall. Service paths cannot cross structural obstacles. This form routes one floor; multi-floor risers are supported by the routing API.</p>
     {initialObstacles.length > 0 && <p role="note">Saved route obstacles restored. Re-enter and confirm endpoint coordinates and elevations before recalculating.</p>}
     {obstaclesBlocked && <p role="alert">Saved obstacles cannot safely be restored in this single-floor ceiling form. Recalculation is blocked rather than dropping barriers. Reload the matching layout or use the circuit workflow for its saved installation configuration.</p>}
-    {record && <p>Route version {record.version_number}: {record.result.horizontal_meters.toFixed(3)} m horizontal + {record.result.vertical_meters.toFixed(3)} m vertical = {record.result.total_meters.toFixed(3)} m total. {record.stale ? 'Layout changed — recalculate before use.' : 'Saved backend measurement.'}</p>}
+    {record && <p>Route version {record.version_number}: {record.result.horizontal_meters.toFixed(3)} mtrs horizontal + {record.result.vertical_meters.toFixed(3)} mtrs vertical = {record.result.total_meters.toFixed(3)} mtrs total. {record.stale ? 'Layout changed — recalculate before use.' : 'Saved backend measurement.'}</p>}
     <details><summary>Generate / recalculate route</summary>
       <form onSubmit={submit}>
         <fieldset disabled={busy || obstaclesBlocked}><legend>Panel and service configuration</legend>
-          {[['panelX', 'Panel x (m)'], ['panelY', 'Panel y (m)'], ['panelHeight', 'Panel elevation (m)'], ['service', 'Service elevation (m)'], ['targetHeight', 'Target elevation (m)']].map(([name, label]) => <label key={name}>{label}<input name={name} type="number" step="any" required /></label>)}
-          <label>Grid spacing (m)<input name="step" type="number" min="0.1" max="5" step="0.1" defaultValue="0.5" required /></label>
+          {[['panelX', 'Panel x (mtrs)'], ['panelY', 'Panel y (mtrs)'], ['panelHeight', 'Panel elevation (mtrs)'], ['service', 'Service elevation (mtrs)'], ['targetHeight', 'Target elevation (mtrs)']].map(([name, label]) => <label key={name}>{label}<input name={name} type="number" step="any" required /></label>)}
+          <label>Grid spacing (mtrs)<input name="step" type="number" min="0.1" max="5" step="0.1" defaultValue="0.5" required /></label>
           <label>Target symbol<select name="symbol" required>{orderNamed(layout.geometry.symbols, s => s.class.name).map((s) => <option key={s.id} value={s.id}>{s.class.name} — {s.id}</option>)}</select></label>
           {['panelWall', 'targetWall'].map((name) => <label key={name}>{name === 'panelWall' ? 'Panel wall' : 'Target wall'}<select name={name}><option value="">At service elevation (no wall attachment)</option>{orderNamed(layout.geometry.walls.filter((w) => w.status === 'verified'), w => w.id).map((w) => <option key={w.id} value={w.id}>Wall {w.id}</option>)}</select></label>)}
           <RoutingObstacles rows={obstacles} onChange={setObstacles} disabled={busy} scope="Route" />

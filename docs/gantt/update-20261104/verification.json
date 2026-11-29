@@ -1,0 +1,21 @@
+{
+  "pages": 2,
+  "retained_source_tasks": 35,
+  "added_update_rows": 6,
+  "historical_rows": 17,
+  "development_review_rows": 24,
+  "git_commits_in_mainline": 215,
+  "head": "8a2fe2c3538e007822a38ed558c7695a68f6a5f2",
+  "release_tags": [],
+  "package_version": "0.0.0",
+  "date_basis": "Git committer dates converted to Asia/Manila; dated notes or explicit as-of local observations",
+  "research_provenance_label": "PASS",
+  "dated_cells_match_evidence": "PASS",
+  "no_future_or_undated_task_bars": "PASS",
+  "native_xml": "PASS",
+  "editable_PNG_metadata": "PASS",
+  "text_fit": "PASS",
+  "text_cells": 214,
+  "application_tests": "NOT RUN - chart only",
+  "diagrams_net_editor_import": "NOT TESTED"
+}

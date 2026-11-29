@@ -140,7 +140,7 @@ def test_colour_refinement_never_breaks_known_opening_references():
 
 def test_refinement_configuration_is_pinned_in_run_provenance():
     config = preprocessing_configuration(1340, 3264)
-    assert config['chromatic_walls']['version'] == 'chromatic-structural-bands-v3'
+    assert config['chromatic_walls']['version'] == 'chromatic-structural-bands-v4'
     assert config['paired_wall_boundaries']['version']=='anchored-paired-boundaries-v1'
     assert config['switch_gang_policy']=='provisional-switch-gang-count-v1'
     assert config['fixture_wiring']['minimum_support'] == .95

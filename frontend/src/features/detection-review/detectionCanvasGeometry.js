@@ -6,6 +6,21 @@ export function fitCanvas(sourceWidth, sourceHeight, availableWidth, availableHe
   return { scale, width: sourceWidth * scale, height: sourceHeight * scale }
 }
 
+// View transform only: locate the selected draft object without editing its geometry.
+export function focusCanvasItem(draft, selection, viewport, minimumSpan = 64) {
+  const item = draft?.[`${selection?.kind}s`]?.find(value => value.id === selection.id && value.disposition !== 'rejected')
+  if (!item) return null
+  const points = (selection.kind === 'symbol' ? [item.center]
+    : selection.kind === 'wiring' ? item.points
+      : selection.kind === 'room' ? item.boundary : [item.start, item.end])?.filter(point => point && [point.x, point.y].every(Number.isFinite))
+  if (!points?.length || !(viewport.width > 0 && viewport.height > 0)) return null
+  const xs = points.map(point => point.x), ys = points.map(point => point.y)
+  const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys)
+  const scale = Math.min(8, viewport.width / Math.max(minimumSpan, (right - left) * 1.25), viewport.height / Math.max(minimumSpan, (bottom - top) * 1.25))
+  return { scale, x: viewport.x + viewport.width / 2 - (left + right) / 2 * scale,
+    y: viewport.y + viewport.height / 2 - (top + bottom) / 2 * scale }
+}
+
 export function wallLinePoints(wall) {
   const { start, end } = wall.raw_pixels
   if (![start.x, start.y, end.x, end.y].every((value) => Number.isFinite(value) && value >= 0)) {

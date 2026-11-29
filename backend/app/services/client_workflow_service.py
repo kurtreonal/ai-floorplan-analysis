@@ -94,14 +94,17 @@ def allocate(db, project, data, admin):
     current=ProjectResponse.model_validate(project)
     intake=details(db,db.get(ProjectAssignment,project.id),'intake_details')
     current.layout_type=intake.get('layout_type')
+    current.designer_instructions=intake.get('designer_instructions')
     current.service_types=intake.get('service_types') or ([project.service_type] if project.service_type else [])
     current.allocated_budget=allocated(db,project.id)
     if data.expected_details_revision and data.expected_details_revision!=current.details_revision:
         assignment=db.get(ProjectAssignment,project.id)
-        if current.allocated_budget is not None and assignment and intake.get('status')=='assigned' and assignment.client_id==data.client_id and project.owner_id==data.designer_id and (data.allocated_budget is None or data.allocated_budget==current.allocated_budget):return
+        if current.allocated_budget is not None and assignment and intake.get('status')=='assigned' and assignment.client_id==data.client_id and project.owner_id==data.designer_id and (data.allocated_budget is None or data.allocated_budget==current.allocated_budget) and (data.blueprint_availability is None or data.blueprint_availability==project.blueprint_availability) and ('designer_instructions' not in data.model_fields_set or (data.designer_instructions or None)==intake.get('designer_instructions')):return
         raise HTTPException(409,'Project details changed. Reload before assigning or changing its budget.')
     budget=data.allocated_budget if data.allocated_budget is not None else allocated(db,project.id)
     if budget is None:raise HTTPException(422,'Enter an allocated budget before assigning this project.')
+    availability=data.blueprint_availability or project.blueprint_availability
+    if not availability:raise HTTPException(422,'Choose floor-plan availability before endorsing this project.')
     client = find_user_by_id_with_role(db, user_id=data.client_id)
     designer = find_user_by_id_with_role(db, user_id=data.designer_id)
     if not client or client.role.name != 'CLIENT' or not designer or designer.role.name != 'DESIGNER' or not account_enabled(db, client.id) or not account_enabled(db, designer.id):
@@ -113,14 +116,19 @@ def allocate(db, project, data, admin):
         assignment = ProjectAssignment(project_id=project.id, client_id=client.id, created_by_user_id=admin.id)
         db.add(assignment)
     assignment.client_id = client.id
+    previous_instructions = details(db, assignment, 'intake_details').get('designer_instructions')
     from app.services.intake_schema import available
-    if available(db,ProjectAssignment,'intake_details'):assignment.intake_details = {**details(db,assignment,'intake_details'), 'status':'assigned','allocated_budget':str(budget)}
+    if available(db,ProjectAssignment,'intake_details'):assignment.intake_details = {**details(db,assignment,'intake_details'), 'status':'assigned','allocated_budget':str(budget), **({'designer_instructions':data.designer_instructions or None} if 'designer_instructions' in data.model_fields_set else {})}
+    project.blueprint_availability=availability
     if project.owner_id!=designer.id:
         from app.services.activity_log import record
         record(db,admin,'DESIGNER_ASSIGNMENT_CHANGED','user',project.owner_id,'Admin changed one of your project assignments. Your available projects have been updated.')
     project.owner_id = designer.id
     project.client_name = client.display_name
     db.flush()
+    if 'designer_instructions' in data.model_fields_set:
+        from app.services.project_comments import capture
+        capture(db, admin, assignment, previous=previous_instructions)
 
 
 def publication_choices(db, project_id):
@@ -186,7 +194,7 @@ def client_projects(db, client):
             costs[project.id]={'totals':{estimate.currency:str(estimate.total)},'estimated':False,'incomplete':False} if estimate else None
         else:
             costs[project.id]={key:captured['estimate'][key] for key in ('totals','estimated','incomplete')} if captured else None
-    return [{'id': x.id, 'name': x.name, 'location': x.location,'created_at':x.created_at,
+    return [{'id': x.id, 'name': x.name, 'location': x.location,'created_at':x.created_at,'blueprint_availability':x.blueprint_availability,
              'approved_bom':costs[x.id], 'allocated_budget':allocated(db,x.id),
              'intake_status':details(db,db.get(ProjectAssignment,x.id),'intake_details').get('status','assigned'),
              'approved': x.id in approved_projects}
@@ -213,7 +221,7 @@ def client_publication(db, client, project_id):
         if cost:
             from app.services.project_budget import comparison
             cost={**cost,'estimate':{**cost['estimate'],'budget_comparison':comparison(db,project_id,cost['estimate'].get('totals',{}),incomplete=cost['estimate'].get('incomplete',False))}}
-        return {'project': {'id': project.id, 'name': project.name, 'location': project.location},
+        return {'project': {'id': project.id, 'name': project.name, 'location': project.location, 'client_name': project.client_name},
             'approved_at': cost['published_at'] if cost else max(x['approved_at'] for x in drafts), 'layouts': drafts, 'estimate': cost['estimate'] if cost else None}
     layouts = db.scalars(select(LayoutVersion).where(LayoutVersion.id.in_(publication.layout_version_ids),
                                                     LayoutVersion.project_id == project_id)).all()
@@ -226,7 +234,7 @@ def client_publication(db, client, project_id):
         raise HTTPException(404, 'Published estimate is unavailable.')
     items = db.scalars(select(EstimateItem).where(EstimateItem.estimate_id == estimate.id).order_by(EstimateItem.line_number)).all()
     # Only the approved canonical document and captured estimate leave this boundary.
-    return {'project': {'id': project.id, 'name': project.name, 'location': project.location},
+    return {'project': {'id': project.id, 'name': project.name, 'location': project.location, 'client_name': project.client_name},
             'approved_at': publication.approved_at,
             'layouts': [{'id': x.id, 'floor_id': x.project_floor_id, 'version': x.version_number,
                          'floor_name':floor_names.get(x.project_floor_id),

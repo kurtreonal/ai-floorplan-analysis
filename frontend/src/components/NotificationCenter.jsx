@@ -1,3 +1,4 @@
+import { displayUnit } from '../utils/displayUnits.js'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { Bell, CheckCheck, MessageSquare, RefreshCw, X } from 'lucide-react'
@@ -5,10 +6,12 @@ import { workflowRequest } from '../api/clientWorkflow.js'
 import emptyIcon from '../assets/icons8/notification-off.png'
 import './NotificationCenter.css'
 import { AccountDialog } from '../features/settings/AccountDialog.jsx'
+import { MessageReader } from '../features/contact/MessageReader.jsx'
 
 export function NotificationCenter() {
   const [open,setOpen]=useState(false),[kind,setKind]=useState('system'),[feed,setFeed]=useState(null),[error,setError]=useState(''),[reading,setReading]=useState(false)
   const anchor=useRef(null),sequence=useRef(0)
+  const [commentLimit,setCommentLimit]=useState(50)
   const [report,setReport]=useState(null),[reportError,setReportError]=useState('')
   const reportSequence=useRef(0)
   function closeReport(){++reportSequence.current;setReport(null);setOpen(true)}
@@ -46,7 +49,19 @@ export function NotificationCenter() {
     catch(e){setError(e.message)}finally{setReading(false)}
   }
   const count=(feed?.unread?.system||0)+(feed?.unread?.comments||0)
-  const items=feed?.items.filter(item=>item.kind===kind)||[]
+  const allItems=feed?.items.filter(item=>item.kind===kind)||[]
+  const items=kind==='comments'?allItems.slice(0,commentLimit):allItems
+  const instructions=kind==='comments'?(feed?.instructions || []):[]
+  function openInstructions(item){
+    ++reportSequence.current;setOpen(false);setReportError('')
+    setReport({title:'Saved Admin instructions',context:item.project_name,author:'Admin',created_at:null,kind:'comments',href:item.href,
+      effect:'Saved project instructions. Their original date was not recorded.',changes:[{id:item.id,title:item.project_name,description:item.body}]})
+  }
+  function timeText(value){
+    if(!value)return 'Original date not recorded'
+    const parsed=new Date(/[zZ]|[+-]\d\d:\d\d$/.test(value)?value:value+'Z')
+    return parsed.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
+  }
   return <><Dialog.Root open={open} onOpenChange={value=>{setOpen(value);if(value)load()}} modal={false}>
     <Dialog.Trigger asChild><button ref={anchor} type="button" className="notification-trigger" aria-label={`Notifications${count?`, ${count} unread`:''}`} title="Notifications"><Bell size={19}/>{count>0&&<span className="notification-badge">{count>99?'99+':count}</span>}</button></Dialog.Trigger>
     <Dialog.Portal><Dialog.Content className="notification-panel" style={position}>
@@ -56,11 +71,13 @@ export function NotificationCenter() {
       <div className="notification-toolbar"><span>{feed?`${feed.unread[kind]} unread`:'Loading…'}</span><button type="button" disabled={reading||!feed?.unread[kind]} onClick={()=>read()}><CheckCheck size={14}/>Mark read</button></div>
       {error&&<div className="notification-error" role="alert">{error}<button type="button" onClick={()=>load()}><RefreshCw size={14}/>Retry</button></div>}
       <div className="notification-items" role="tabpanel" id={`notification-${kind}-panel`} aria-labelledby={`notification-${kind}-tab`} tabIndex={0}>
-        {items.map(item=><button type="button" key={item.id} className={`notification-item${item.unread?' is-unread':''}`} onClick={()=>openReport(item)}><strong>{item.title}</strong>{item.context&&<small>{item.context}</small>}<p>{item.body}</p><time dateTime={item.created_at}>{new Date(item.created_at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</time></button>)}
-        {feed&&!items.length&&!error&&<div className="notification-empty"><img src={emptyIcon} width="64" height="64" alt=""/><strong>{kind==='comments'?'No comments yet':'You’re all caught up'}</strong><p>{kind==='comments'?'Approval and return comments from Admin will appear here.':'Important updates from Admin will appear here.'}</p><a href="https://icons8.com/icons/set/no-notification" target="_blank" rel="noreferrer">Icons by Icons8</a></div>}
+        {instructions.length>0&&<div className="notification-saved-instructions"><h3>Saved Admin instructions</h3>{instructions.map(item=><button type="button" key={item.id} className="notification-item" onClick={()=>openInstructions(item)}><span className="notification-sender">VED Admin</span><strong>{item.project_name}</strong><p className="notification-preview">{item.body}</p><small>Saved project instructions</small></button>)}</div>}
+        {items.map(item=><button type="button" key={item.id} className={`notification-item${item.unread?' is-unread':''}`} onClick={()=>openReport(item)}><span className="notification-sender">{item.sender_name || 'VED Admin'}</span><strong>{item.title}</strong>{item.context&&<small>{item.context}</small>}<p className="notification-preview">{item.body}</p><time dateTime={item.created_at}>{timeText(item.created_at)}</time></button>)}
+        {kind==='comments'&&allItems.length>items.length&&<button type="button" className="notification-more" onClick={()=>setCommentLimit(current=>current+50)}>Show older comments ({allItems.length-items.length} more)</button>}
+        {feed&&!items.length&&!instructions.length&&!error&&<div className="notification-empty"><img src={emptyIcon} width="64" height="64" alt=""/><strong>{kind==='comments'?'No comments yet':'You’re all caught up'}</strong><p>{kind==='comments'?'Admin review comments and project instructions will appear here.':'Important updates from Admin will appear here.'}</p><a href="https://icons8.com/icons/set/no-notification" target="_blank" rel="noreferrer">Icons by Icons8</a></div>}
       </div>
     </Dialog.Content></Dialog.Portal>
   </Dialog.Root>{report&&<AccountDialog title={report.title} description={report.loading?'Loading report…':report.context||'System report'} onClose={closeReport}>
-    {reportError&&<p role="alert">{reportError}</p>}{!report.loading&&!reportError&&<div className="notification-report"><small>{report.author} · {new Date(report.created_at).toLocaleString()}</small><p>{report.effect}</p><ul>{report.changes.map(change=><li key={change.id}><strong>{change.title}</strong>{change.item_number&&<small>{change.item_number}</small>}<p>{change.description}</p>{change.current_price&&<small>Current price: {change.current_price.currency} {Number(change.current_price.amount).toLocaleString()} / {change.current_price.unit}</small>}</li>)}</ul>{report.href&&report.kind==='comments'&&<a href={report.href} onClick={()=>setReport(null)}>Open workspace</a>}<button type="button" onClick={()=>{setReport(null);setOpen(true)}}>Back to notifications</button></div>}
+    {reportError&&<p role="alert">{reportError}</p>}{!report.loading&&!reportError&&<div className="notification-report">{report.kind==='comments'?report.changes.map(change=><MessageReader key={change.id} message={{sender_name:report.author,recipient_name:'You',created_at:change.created_at || report.created_at,message:change.description}}/>):<><small>{report.author} · {timeText(report.created_at)}</small><p>{report.effect}</p><ul>{report.changes.map(change=><li key={change.id}><strong>{change.title}</strong>{change.item_number&&<small>{change.item_number}</small>}<p>{change.description}</p>{change.current_price&&<small>Current price: {change.current_price.currency} {Number(change.current_price.amount).toLocaleString()} / {displayUnit(change.current_price.unit)}</small>}</li>)}</ul></>}{report.href&&report.kind==='comments'&&<a href={report.href} onClick={()=>setReport(null)}>{report.href.includes('/interpretation/')?'Open workspace':'Open project'}</a>}<button type="button" onClick={()=>{setReport(null);setOpen(true)}}>Back to notifications</button></div>}
   </AccountDialog>}</>
 }

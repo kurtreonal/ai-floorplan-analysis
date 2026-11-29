@@ -1,4 +1,5 @@
 // Explicit identity mappings. No prices and no fuzzy product-name matching.
+import brandAssets from './deviceVisualAssets.json'
 const products = {
   'VED-ASSEMBLY-SIMPLEX-PANA':'outlet-1', 'VED-ASSEMBLY-DUPLEX10-PANA':'outlet-2',
   'VED-ASSEMBLY-DUPLEX16-PANA':'outlet-2','VED-ASSEMBLY-SWITCH1-PANA':'switch-1',
@@ -18,6 +19,9 @@ const labels={
 }
 export function studioAsset(symbol,product) {
   const identity=product?.product_identity
+  // An exact saved catalog code selects its authored visual. Unknown/new
+  // products keep the labelled family fallback, never borrow another brand.
+  if(identity?.code && brandAssets[identity.code])return brandAssets[identity.code]
   const label=symbol?.presentation?.label || symbol?.classification?.name
   if (symbol?.presentation?.family==='troffer' || label==='Troffer lights') {
     return {key:'troffer',url:'/studio-devices/premade-v1/troffer.glb',status:'Representative model · Kenney / Blender',revision:1}

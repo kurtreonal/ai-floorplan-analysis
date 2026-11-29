@@ -93,6 +93,7 @@ def upload_floor_plan(
         content=content,
         upload_directory=upload_directory,
         max_file_size_bytes=max_file_size_bytes,
+        actor_user_id=current_user.id,
         on_stored=lambda plan:initialize_plan(database_session,current_user,project_id,plan,layout_types or layout_type),
-        **({'measurement_settings':measurement_settings,'actor_user_id':current_user.id} if measurement_settings is not None else {}),
+        measurement_settings=measurement_settings,
     )

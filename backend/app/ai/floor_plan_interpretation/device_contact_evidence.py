@@ -7,11 +7,12 @@ import math
 import re
 import cv2
 import numpy as np
+from app.ai.floor_plan_interpretation.symbol_quality import source_connection_symbols
 from app.ai.floor_plan_interpretation.candidate import (
     FloorPlanInterpretationPayload, ObservedRouteConnection, PixelPoint, CandidateWarning,
 )
 
-EVIDENCE_VERSION = 'source-device-ports-boundary-continuation-v7'
+EVIDENCE_VERSION = 'source-device-ports-boundary-continuation-v8'
 
 
 def fixture_boundary_ports(payload, ink):
@@ -75,9 +76,7 @@ def with_device_contact_evidence(payload, image_rgb):
     raw_ink = ink.copy()
     ink = cv2.dilate(ink,np.ones((3,3),np.uint8))
     padding = max(2,min(6,round(min(width,height)*.0015)))
-    symbols = [s for s in payload.symbols.items if s.bounds and not re.search(
-        r'home.?run|circuit.*notation|raceway conduit',
-        s.training_legend.name if s.training_legend else s.observed_label or '',re.I)]
+    symbols = [s for s in source_connection_symbols(payload) if s.bounds]
     boundary_ports=fixture_boundary_ports(payload,raw_ink)
 
     def support(anchor, box, dashed, route, edge, forward):

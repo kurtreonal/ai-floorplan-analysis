@@ -1,0 +1,3572 @@
+[
+  {
+    "name": "Level 1 - Updated Overview",
+    "height": 1640,
+    "nodes": {
+      "main-1-actor": {
+        "kind": "entity",
+        "label": "Administrator /\nDesigner / Client",
+        "x": 40,
+        "y": 230,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "main-1-process": {
+        "kind": "process",
+        "label": "Accounts and\nSign-in Security",
+        "x": 620,
+        "y": 230,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "1.0"
+      },
+      "main-1-store": {
+        "kind": "store",
+        "label": "Accounts / security / archived\nprojects and reset controls",
+        "x": 1200,
+        "y": 230,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D1 / D2\n/ D8"
+      },
+      "main-2-actor": {
+        "kind": "entity",
+        "label": "Visitor / Admin /\nClient / Designer",
+        "x": 40,
+        "y": 450,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "main-2-process": {
+        "kind": "process",
+        "label": "Project Intake and\nAssignment",
+        "x": 620,
+        "y": 450,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "2.0"
+      },
+      "main-2-store": {
+        "kind": "store",
+        "label": "Projects / assignments /\noriginals / communications",
+        "x": 1200,
+        "y": 450,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D2 / D7"
+      },
+      "main-3-actor": {
+        "kind": "entity",
+        "label": "Designer /\nAdministrator",
+        "x": 40,
+        "y": 670,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "main-3-process": {
+        "kind": "process",
+        "label": "Floor Plan Analysis\nand Review",
+        "x": 620,
+        "y": 670,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "3.0"
+      },
+      "main-3-store": {
+        "kind": "store",
+        "label": "Sources / jobs / evidence /\nreviews / approved legends",
+        "x": 1200,
+        "y": 670,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D2 / D3"
+      },
+      "main-4-actor": {
+        "kind": "entity",
+        "label": "Admin / Designer /\nClient",
+        "x": 40,
+        "y": 890,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "main-4-process": {
+        "kind": "process",
+        "label": "Layouts and\nClient Publication",
+        "x": 620,
+        "y": 890,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "4.0"
+      },
+      "main-4-store": {
+        "kind": "store",
+        "label": "Assignments / layout versions /\npublications / Admin decisions",
+        "x": 1200,
+        "y": 890,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D2 / D4\n/ D7"
+      },
+      "main-5-actor": {
+        "kind": "entity",
+        "label": "Electrical Designer",
+        "x": 40,
+        "y": 1110,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "main-5-process": {
+        "kind": "process",
+        "label": "Routing and\nMeasurements",
+        "x": 620,
+        "y": 1110,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "5.0"
+      },
+      "main-5-store": {
+        "kind": "store",
+        "label": "Layout versions / routes /\nmeasurements and provenance",
+        "x": 1200,
+        "y": 1110,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D4 / D5"
+      },
+      "main-6-actor": {
+        "kind": "entity",
+        "label": "Admin / Designer",
+        "x": 40,
+        "y": 1330,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "main-6-process": {
+        "kind": "process",
+        "label": "Materials, Costs\nand Exports",
+        "x": 620,
+        "y": 1330,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "6.0"
+      },
+      "main-6-store": {
+        "kind": "store",
+        "label": "Materials / prices / BOMs /\nestimates / change activity",
+        "x": 1200,
+        "y": 1330,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D6 / D7"
+      },
+      "google": {
+        "kind": "entity",
+        "label": "Linked Google /\nOIDC Provider",
+        "x": 280,
+        "y": 100,
+        "w": 240,
+        "h": 65,
+        "planned": false,
+        "number": ""
+      },
+      "mail": {
+        "kind": "entity",
+        "label": "Configured SMTP /\nEmail Service",
+        "x": 1000,
+        "y": 100,
+        "w": 260,
+        "h": 65,
+        "planned": false,
+        "number": ""
+      },
+      "p-out": {
+        "kind": "connector",
+        "label": "P",
+        "x": 482,
+        "y": 1052,
+        "w": 36,
+        "h": 36,
+        "planned": false,
+        "number": ""
+      },
+      "p-in": {
+        "kind": "connector",
+        "label": "P",
+        "x": 482,
+        "y": 1282,
+        "w": 36,
+        "h": 36,
+        "planned": false,
+        "number": ""
+      },
+      "e-out": {
+        "kind": "connector",
+        "label": "E",
+        "x": 732,
+        "y": 1512,
+        "w": 36,
+        "h": 36,
+        "planned": false,
+        "number": ""
+      },
+      "e-in": {
+        "kind": "connector",
+        "label": "E",
+        "x": 1032,
+        "y": 827,
+        "w": 36,
+        "h": 36,
+        "planned": false,
+        "number": ""
+      }
+    },
+    "flows": [
+      {
+        "id": "f15",
+        "source": "main-1-actor",
+        "target": "main-1-process",
+        "label": "Account / sign-in requests",
+        "points": [
+          [
+            280,
+            260
+          ],
+          [
+            620,
+            260
+          ]
+        ],
+        "planned": false,
+        "key": "1.0:request"
+      },
+      {
+        "id": "f17",
+        "source": "main-1-process",
+        "target": "main-1-actor",
+        "label": "Session / account status",
+        "points": [
+          [
+            620,
+            310
+          ],
+          [
+            280,
+            310
+          ]
+        ],
+        "planned": false,
+        "key": "1.0:response"
+      },
+      {
+        "id": "f19",
+        "source": "main-1-process",
+        "target": "main-1-store",
+        "label": "Account / security changes",
+        "points": [
+          [
+            880,
+            260
+          ],
+          [
+            1200,
+            260
+          ]
+        ],
+        "planned": false,
+        "key": "1.0:store-out"
+      },
+      {
+        "id": "f21",
+        "source": "main-1-store",
+        "target": "main-1-process",
+        "label": "Stored identity / access",
+        "points": [
+          [
+            1200,
+            310
+          ],
+          [
+            880,
+            310
+          ]
+        ],
+        "planned": false,
+        "key": "1.0:store-in"
+      },
+      {
+        "id": "f35",
+        "source": "main-2-actor",
+        "target": "main-2-process",
+        "label": "Intake / assignment / messages",
+        "points": [
+          [
+            280,
+            480
+          ],
+          [
+            620,
+            480
+          ]
+        ],
+        "planned": false,
+        "key": "2.0:request"
+      },
+      {
+        "id": "f37",
+        "source": "main-2-process",
+        "target": "main-2-actor",
+        "label": "Project / message / notice data",
+        "points": [
+          [
+            620,
+            530
+          ],
+          [
+            280,
+            530
+          ]
+        ],
+        "planned": false,
+        "key": "2.0:response"
+      },
+      {
+        "id": "f39",
+        "source": "main-2-process",
+        "target": "main-2-store",
+        "label": "Project / communication records",
+        "points": [
+          [
+            880,
+            480
+          ],
+          [
+            1200,
+            480
+          ]
+        ],
+        "planned": false,
+        "key": "2.0:store-out"
+      },
+      {
+        "id": "f41",
+        "source": "main-2-store",
+        "target": "main-2-process",
+        "label": "Saved project / messages",
+        "points": [
+          [
+            1200,
+            530
+          ],
+          [
+            880,
+            530
+          ]
+        ],
+        "planned": false,
+        "key": "2.0:store-in"
+      },
+      {
+        "id": "f55",
+        "source": "main-3-actor",
+        "target": "main-3-process",
+        "label": "Plan / review / legend data",
+        "points": [
+          [
+            280,
+            700
+          ],
+          [
+            620,
+            700
+          ]
+        ],
+        "planned": false,
+        "key": "3.0:request"
+      },
+      {
+        "id": "f57",
+        "source": "main-3-process",
+        "target": "main-3-actor",
+        "label": "Evidence / review status",
+        "points": [
+          [
+            620,
+            750
+          ],
+          [
+            280,
+            750
+          ]
+        ],
+        "planned": false,
+        "key": "3.0:response"
+      },
+      {
+        "id": "f59",
+        "source": "main-3-process",
+        "target": "main-3-store",
+        "label": "Job / candidate / review data",
+        "points": [
+          [
+            880,
+            700
+          ],
+          [
+            1200,
+            700
+          ]
+        ],
+        "planned": false,
+        "key": "3.0:store-out"
+      },
+      {
+        "id": "f61",
+        "source": "main-3-store",
+        "target": "main-3-process",
+        "label": "Saved sources / evidence",
+        "points": [
+          [
+            1200,
+            750
+          ],
+          [
+            880,
+            750
+          ]
+        ],
+        "planned": false,
+        "key": "3.0:store-in"
+      },
+      {
+        "id": "f75",
+        "source": "main-4-actor",
+        "target": "main-4-process",
+        "label": "Role-scoped layout requests",
+        "points": [
+          [
+            280,
+            920
+          ],
+          [
+            620,
+            920
+          ]
+        ],
+        "planned": false,
+        "key": "4.0:request"
+      },
+      {
+        "id": "f77",
+        "source": "main-4-process",
+        "target": "main-4-actor",
+        "label": "Layout / publication status",
+        "points": [
+          [
+            620,
+            970
+          ],
+          [
+            280,
+            970
+          ]
+        ],
+        "planned": false,
+        "key": "4.0:response"
+      },
+      {
+        "id": "f79",
+        "source": "main-4-process",
+        "target": "main-4-store",
+        "label": "Layouts / approved versions",
+        "points": [
+          [
+            880,
+            920
+          ],
+          [
+            1200,
+            920
+          ]
+        ],
+        "planned": false,
+        "key": "4.0:store-out"
+      },
+      {
+        "id": "f81",
+        "source": "main-4-store",
+        "target": "main-4-process",
+        "label": "Saved layouts / decisions",
+        "points": [
+          [
+            1200,
+            970
+          ],
+          [
+            880,
+            970
+          ]
+        ],
+        "planned": false,
+        "key": "4.0:store-in"
+      },
+      {
+        "id": "f95",
+        "source": "main-5-actor",
+        "target": "main-5-process",
+        "label": "Routing / measurement data",
+        "points": [
+          [
+            280,
+            1140
+          ],
+          [
+            620,
+            1140
+          ]
+        ],
+        "planned": false,
+        "key": "5.0:request"
+      },
+      {
+        "id": "f97",
+        "source": "main-5-process",
+        "target": "main-5-actor",
+        "label": "Paths / measured lengths",
+        "points": [
+          [
+            620,
+            1190
+          ],
+          [
+            280,
+            1190
+          ]
+        ],
+        "planned": false,
+        "key": "5.0:response"
+      },
+      {
+        "id": "f99",
+        "source": "main-5-process",
+        "target": "main-5-store",
+        "label": "Route / measurement records",
+        "points": [
+          [
+            880,
+            1140
+          ],
+          [
+            1200,
+            1140
+          ]
+        ],
+        "planned": false,
+        "key": "5.0:store-out"
+      },
+      {
+        "id": "f101",
+        "source": "main-5-store",
+        "target": "main-5-process",
+        "label": "Shared geometry / routes",
+        "points": [
+          [
+            1200,
+            1190
+          ],
+          [
+            880,
+            1190
+          ]
+        ],
+        "planned": false,
+        "key": "5.0:store-in"
+      },
+      {
+        "id": "f115",
+        "source": "main-6-actor",
+        "target": "main-6-process",
+        "label": "BOM / pricing / export requests",
+        "points": [
+          [
+            280,
+            1360
+          ],
+          [
+            620,
+            1360
+          ]
+        ],
+        "planned": false,
+        "key": "6.0:request"
+      },
+      {
+        "id": "f117",
+        "source": "main-6-process",
+        "target": "main-6-actor",
+        "label": "Costs / snapshots / downloads",
+        "points": [
+          [
+            620,
+            1410
+          ],
+          [
+            280,
+            1410
+          ]
+        ],
+        "planned": false,
+        "key": "6.0:response"
+      },
+      {
+        "id": "f119",
+        "source": "main-6-process",
+        "target": "main-6-store",
+        "label": "Catalog / captured cost data",
+        "points": [
+          [
+            880,
+            1360
+          ],
+          [
+            1200,
+            1360
+          ]
+        ],
+        "planned": false,
+        "key": "6.0:store-out"
+      },
+      {
+        "id": "f121",
+        "source": "main-6-store",
+        "target": "main-6-process",
+        "label": "Prices / historical snapshots",
+        "points": [
+          [
+            1200,
+            1410
+          ],
+          [
+            880,
+            1410
+          ]
+        ],
+        "planned": false,
+        "key": "6.0:store-in"
+      },
+      {
+        "id": "f123",
+        "source": "main-1-process",
+        "target": "main-2-process",
+        "label": "Authorized identity / roles",
+        "points": [
+          [
+            750,
+            340
+          ],
+          [
+            750,
+            450
+          ]
+        ],
+        "planned": false,
+        "key": null
+      },
+      {
+        "id": "f125",
+        "source": "main-2-process",
+        "target": "main-3-process",
+        "label": "Assigned plan context",
+        "points": [
+          [
+            750,
+            560
+          ],
+          [
+            750,
+            670
+          ]
+        ],
+        "planned": false,
+        "key": null
+      },
+      {
+        "id": "f127",
+        "source": "main-3-process",
+        "target": "main-4-process",
+        "label": "Saved review geometry",
+        "points": [
+          [
+            750,
+            780
+          ],
+          [
+            750,
+            890
+          ]
+        ],
+        "planned": false,
+        "key": null
+      },
+      {
+        "id": "f129",
+        "source": "main-4-process",
+        "target": "main-5-process",
+        "label": "Shared spatial geometry",
+        "points": [
+          [
+            750,
+            1000
+          ],
+          [
+            750,
+            1110
+          ]
+        ],
+        "planned": false,
+        "key": null
+      },
+      {
+        "id": "f131",
+        "source": "main-5-process",
+        "target": "main-6-process",
+        "label": "Measured route data",
+        "points": [
+          [
+            750,
+            1220
+          ],
+          [
+            750,
+            1330
+          ]
+        ],
+        "planned": false,
+        "key": null
+      },
+      {
+        "id": "f137",
+        "source": "main-1-process",
+        "target": "google",
+        "label": "OIDC request",
+        "points": [
+          [
+            680,
+            230
+          ],
+          [
+            680,
+            195
+          ],
+          [
+            390,
+            195
+          ],
+          [
+            390,
+            165
+          ]
+        ],
+        "planned": false,
+        "key": "oidc-out"
+      },
+      {
+        "id": "f139",
+        "source": "google",
+        "target": "main-1-process",
+        "label": "Verified claims",
+        "points": [
+          [
+            420,
+            165
+          ],
+          [
+            420,
+            180
+          ],
+          [
+            720,
+            180
+          ],
+          [
+            720,
+            230
+          ]
+        ],
+        "planned": false,
+        "key": "oidc-in"
+      },
+      {
+        "id": "f141",
+        "source": "main-1-process",
+        "target": "mail",
+        "label": "Verification mail",
+        "points": [
+          [
+            800,
+            230
+          ],
+          [
+            800,
+            195
+          ],
+          [
+            1080,
+            195
+          ],
+          [
+            1080,
+            165
+          ]
+        ],
+        "planned": false,
+        "key": "mail-out"
+      },
+      {
+        "id": "f143",
+        "source": "mail",
+        "target": "main-1-process",
+        "label": "Delivery status",
+        "points": [
+          [
+            1050,
+            165
+          ],
+          [
+            1050,
+            180
+          ],
+          [
+            760,
+            180
+          ],
+          [
+            760,
+            230
+          ]
+        ],
+        "planned": false,
+        "key": "mail-in"
+      },
+      {
+        "id": "f146",
+        "source": "main-4-process",
+        "target": "p-out",
+        "label": "Review references",
+        "points": [
+          [
+            680,
+            1000
+          ],
+          [
+            680,
+            1040
+          ],
+          [
+            500,
+            1040
+          ],
+          [
+            500,
+            1052
+          ]
+        ],
+        "planned": false,
+        "key": "review-refs"
+      },
+      {
+        "id": "f149",
+        "source": "p-in",
+        "target": "main-6-process",
+        "label": "Review references",
+        "points": [
+          [
+            500,
+            1318
+          ],
+          [
+            500,
+            1340
+          ],
+          [
+            620,
+            1340
+          ]
+        ],
+        "planned": false,
+        "key": "review-refs"
+      },
+      {
+        "id": "f152",
+        "source": "main-6-process",
+        "target": "e-out",
+        "label": "Captured costs",
+        "points": [
+          [
+            750,
+            1440
+          ],
+          [
+            750,
+            1512
+          ]
+        ],
+        "planned": false,
+        "key": "captured-costs"
+      },
+      {
+        "id": "f155",
+        "source": "e-in",
+        "target": "main-4-process",
+        "label": "Captured costs",
+        "points": [
+          [
+            1050,
+            863
+          ],
+          [
+            1050,
+            880
+          ],
+          [
+            820,
+            880
+          ],
+          [
+            820,
+            890
+          ]
+        ],
+        "planned": false,
+        "key": "captured-costs"
+      }
+    ]
+  },
+  {
+    "name": "Continuation - 1.0 Accounts and Sign-in Security",
+    "height": 1220,
+    "nodes": {
+      "d1-1-actor": {
+        "kind": "entity",
+        "label": "Administrator",
+        "x": 40,
+        "y": 155,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "d1-1-process": {
+        "kind": "process",
+        "label": "Provision / update\nmanaged accounts",
+        "x": 620,
+        "y": 155,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "1.1"
+      },
+      "d1-1-store": {
+        "kind": "store",
+        "label": "Accounts / roles /\ncredential and access records",
+        "x": 1200,
+        "y": 155,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D1"
+      },
+      "d1-2-actor": {
+        "kind": "entity",
+        "label": "Admin / Designer /\nClient",
+        "x": 40,
+        "y": 415,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "d1-2-process": {
+        "kind": "process",
+        "label": "Authenticate enabled\npassword / linked identity",
+        "x": 620,
+        "y": 415,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "1.2"
+      },
+      "d1-2-store": {
+        "kind": "store",
+        "label": "Credentials / linked identities /\nsession revisions",
+        "x": 1200,
+        "y": 415,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D1"
+      },
+      "d1-3-actor": {
+        "kind": "entity",
+        "label": "Admin / Designer /\nClient",
+        "x": 40,
+        "y": 675,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "d1-3-process": {
+        "kind": "process",
+        "label": "Manage verification,\nrecovery and sign-in methods",
+        "x": 620,
+        "y": 675,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "1.3"
+      },
+      "d1-3-store": {
+        "kind": "store",
+        "label": "Recovery emails / challenges /\ntrusted-device and link records",
+        "x": 1200,
+        "y": 675,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D1"
+      },
+      "d1-4-actor": {
+        "kind": "entity",
+        "label": "Administrator",
+        "x": 40,
+        "y": 935,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "d1-4-process": {
+        "kind": "process",
+        "label": "Revoke access /\narchive workspace safely",
+        "x": 620,
+        "y": 935,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "1.4"
+      },
+      "d1-4-store": {
+        "kind": "store",
+        "label": "Revoked access / archived\nprojects / backup and reset state",
+        "x": 1200,
+        "y": 935,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D1 / D2\n/ D8"
+      },
+      "google-detail": {
+        "kind": "entity",
+        "label": "Linked Google /\nOIDC Provider",
+        "x": 1200,
+        "y": 310,
+        "w": 360,
+        "h": 75,
+        "planned": false,
+        "number": ""
+      },
+      "mail-detail": {
+        "kind": "entity",
+        "label": "Configured SMTP /\nEmail Service",
+        "x": 1200,
+        "y": 570,
+        "w": 360,
+        "h": 75,
+        "planned": false,
+        "number": ""
+      }
+    },
+    "flows": [
+      {
+        "id": "f175",
+        "source": "d1-1-actor",
+        "target": "d1-1-process",
+        "label": "Account / role changes",
+        "points": [
+          [
+            280,
+            185
+          ],
+          [
+            620,
+            185
+          ]
+        ],
+        "planned": false,
+        "key": "1.1:request"
+      },
+      {
+        "id": "f177",
+        "source": "d1-1-process",
+        "target": "d1-1-actor",
+        "label": "Managed account status",
+        "points": [
+          [
+            620,
+            235
+          ],
+          [
+            280,
+            235
+          ]
+        ],
+        "planned": false,
+        "key": "1.1:response"
+      },
+      {
+        "id": "f179",
+        "source": "d1-1-process",
+        "target": "d1-1-store",
+        "label": "Account / credential changes",
+        "points": [
+          [
+            880,
+            185
+          ],
+          [
+            1200,
+            185
+          ]
+        ],
+        "planned": false,
+        "key": "1.1:store-out"
+      },
+      {
+        "id": "f181",
+        "source": "d1-1-store",
+        "target": "d1-1-process",
+        "label": "Existing accounts / roles",
+        "points": [
+          [
+            1200,
+            235
+          ],
+          [
+            880,
+            235
+          ]
+        ],
+        "planned": false,
+        "key": "1.1:store-in"
+      },
+      {
+        "id": "f195",
+        "source": "d1-2-actor",
+        "target": "d1-2-process",
+        "label": "Password / sign-in request",
+        "points": [
+          [
+            280,
+            445
+          ],
+          [
+            620,
+            445
+          ]
+        ],
+        "planned": false,
+        "key": "1.2:request"
+      },
+      {
+        "id": "f197",
+        "source": "d1-2-process",
+        "target": "d1-2-actor",
+        "label": "Session / verification state",
+        "points": [
+          [
+            620,
+            495
+          ],
+          [
+            280,
+            495
+          ]
+        ],
+        "planned": false,
+        "key": "1.2:response"
+      },
+      {
+        "id": "f199",
+        "source": "d1-2-process",
+        "target": "d1-2-store",
+        "label": "Identity / session lookup",
+        "points": [
+          [
+            880,
+            445
+          ],
+          [
+            1200,
+            445
+          ]
+        ],
+        "planned": false,
+        "key": "1.2:store-out"
+      },
+      {
+        "id": "f201",
+        "source": "d1-2-store",
+        "target": "d1-2-process",
+        "label": "Enabled account / role",
+        "points": [
+          [
+            1200,
+            495
+          ],
+          [
+            880,
+            495
+          ]
+        ],
+        "planned": false,
+        "key": "1.2:store-in"
+      },
+      {
+        "id": "f215",
+        "source": "d1-3-actor",
+        "target": "d1-3-process",
+        "label": "Verification / recovery data",
+        "points": [
+          [
+            280,
+            705
+          ],
+          [
+            620,
+            705
+          ]
+        ],
+        "planned": false,
+        "key": "1.3:request"
+      },
+      {
+        "id": "f217",
+        "source": "d1-3-process",
+        "target": "d1-3-actor",
+        "label": "Verified method / status",
+        "points": [
+          [
+            620,
+            755
+          ],
+          [
+            280,
+            755
+          ]
+        ],
+        "planned": false,
+        "key": "1.3:response"
+      },
+      {
+        "id": "f219",
+        "source": "d1-3-process",
+        "target": "d1-3-store",
+        "label": "Challenge / method changes",
+        "points": [
+          [
+            880,
+            705
+          ],
+          [
+            1200,
+            705
+          ]
+        ],
+        "planned": false,
+        "key": "1.3:store-out"
+      },
+      {
+        "id": "f221",
+        "source": "d1-3-store",
+        "target": "d1-3-process",
+        "label": "Stored security records",
+        "points": [
+          [
+            1200,
+            755
+          ],
+          [
+            880,
+            755
+          ]
+        ],
+        "planned": false,
+        "key": "1.3:store-in"
+      },
+      {
+        "id": "f235",
+        "source": "d1-4-actor",
+        "target": "d1-4-process",
+        "label": "Revoke / reset / cancel request",
+        "points": [
+          [
+            280,
+            965
+          ],
+          [
+            620,
+            965
+          ]
+        ],
+        "planned": false,
+        "key": "1.4:request"
+      },
+      {
+        "id": "f237",
+        "source": "d1-4-process",
+        "target": "d1-4-actor",
+        "label": "Backup / schedule / result",
+        "points": [
+          [
+            620,
+            1015
+          ],
+          [
+            280,
+            1015
+          ]
+        ],
+        "planned": false,
+        "key": "1.4:response"
+      },
+      {
+        "id": "f239",
+        "source": "d1-4-process",
+        "target": "d1-4-store",
+        "label": "Access / archive / reset changes",
+        "points": [
+          [
+            880,
+            965
+          ],
+          [
+            1200,
+            965
+          ]
+        ],
+        "planned": false,
+        "key": "1.4:store-out"
+      },
+      {
+        "id": "f241",
+        "source": "d1-4-store",
+        "target": "d1-4-process",
+        "label": "Scope / backup / job state",
+        "points": [
+          [
+            1200,
+            1015
+          ],
+          [
+            880,
+            1015
+          ]
+        ],
+        "planned": false,
+        "key": "1.4:store-in"
+      },
+      {
+        "id": "f245",
+        "source": "d1-2-process",
+        "target": "google-detail",
+        "label": "OIDC request",
+        "points": [
+          [
+            760,
+            415
+          ],
+          [
+            760,
+            365
+          ],
+          [
+            1200,
+            365
+          ]
+        ],
+        "planned": false,
+        "key": "oidc-out"
+      },
+      {
+        "id": "f247",
+        "source": "google-detail",
+        "target": "d1-2-process",
+        "label": "Verified claims",
+        "points": [
+          [
+            1200,
+            330
+          ],
+          [
+            720,
+            330
+          ],
+          [
+            720,
+            415
+          ]
+        ],
+        "planned": false,
+        "key": "oidc-in"
+      },
+      {
+        "id": "f251",
+        "source": "d1-3-process",
+        "target": "mail-detail",
+        "label": "Verification mail",
+        "points": [
+          [
+            760,
+            675
+          ],
+          [
+            760,
+            625
+          ],
+          [
+            1200,
+            625
+          ]
+        ],
+        "planned": false,
+        "key": "mail-out"
+      },
+      {
+        "id": "f253",
+        "source": "mail-detail",
+        "target": "d1-3-process",
+        "label": "Delivery status",
+        "points": [
+          [
+            1200,
+            590
+          ],
+          [
+            720,
+            590
+          ],
+          [
+            720,
+            675
+          ]
+        ],
+        "planned": false,
+        "key": "mail-in"
+      }
+    ]
+  },
+  {
+    "name": "Continuation - 2.0 Project Intake and Assignment",
+    "height": 1220,
+    "nodes": {
+      "d2-1-actor": {
+        "kind": "entity",
+        "label": "Client",
+        "x": 40,
+        "y": 155,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "d2-1-process": {
+        "kind": "process",
+        "label": "Receive pending Client\nrequests and originals",
+        "x": 620,
+        "y": 155,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "2.1"
+      },
+      "d2-1-store": {
+        "kind": "store",
+        "label": "Pending intake / budgets /\npreferred Designer / originals",
+        "x": 1200,
+        "y": 155,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D2"
+      },
+      "d2-2-actor": {
+        "kind": "entity",
+        "label": "Administrator",
+        "x": 40,
+        "y": 415,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "d2-2-process": {
+        "kind": "process",
+        "label": "Create / assign / archive\nClient projects",
+        "x": 620,
+        "y": 415,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "2.2"
+      },
+      "d2-2-store": {
+        "kind": "store",
+        "label": "Projects / Client associations /\nDesigner assignments",
+        "x": 1200,
+        "y": 415,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D2 / D1"
+      },
+      "d2-3-actor": {
+        "kind": "entity",
+        "label": "Electrical Designer",
+        "x": 40,
+        "y": 675,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "d2-3-process": {
+        "kind": "process",
+        "label": "Retrieve assigned\nClient project workspace",
+        "x": 620,
+        "y": 675,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "2.3"
+      },
+      "d2-3-store": {
+        "kind": "store",
+        "label": "Assigned projects / floors /\nsource files and layout types",
+        "x": 1200,
+        "y": 675,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D2"
+      },
+      "d2-4-actor": {
+        "kind": "entity",
+        "label": "Visitor / Client /\nDesigner / Admin",
+        "x": 40,
+        "y": 935,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "d2-4-process": {
+        "kind": "process",
+        "label": "Handle contact messages\nand scoped notifications",
+        "x": 620,
+        "y": 935,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "2.4"
+      },
+      "d2-4-store": {
+        "kind": "store",
+        "label": "Contact messages / replies /\nactivity and read marks",
+        "x": 1200,
+        "y": 935,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D7"
+      }
+    },
+    "flows": [
+      {
+        "id": "f273",
+        "source": "d2-1-actor",
+        "target": "d2-1-process",
+        "label": "Details / budget / original files",
+        "points": [
+          [
+            280,
+            185
+          ],
+          [
+            620,
+            185
+          ]
+        ],
+        "planned": false,
+        "key": "2.1:request"
+      },
+      {
+        "id": "f275",
+        "source": "d2-1-process",
+        "target": "d2-1-actor",
+        "label": "Pending intake / file status",
+        "points": [
+          [
+            620,
+            235
+          ],
+          [
+            280,
+            235
+          ]
+        ],
+        "planned": false,
+        "key": "2.1:response"
+      },
+      {
+        "id": "f277",
+        "source": "d2-1-process",
+        "target": "d2-1-store",
+        "label": "Request / original records",
+        "points": [
+          [
+            880,
+            185
+          ],
+          [
+            1200,
+            185
+          ]
+        ],
+        "planned": false,
+        "key": "2.1:store-out"
+      },
+      {
+        "id": "f279",
+        "source": "d2-1-store",
+        "target": "d2-1-process",
+        "label": "Stored intake / own files",
+        "points": [
+          [
+            1200,
+            235
+          ],
+          [
+            880,
+            235
+          ]
+        ],
+        "planned": false,
+        "key": "2.1:store-in"
+      },
+      {
+        "id": "f293",
+        "source": "d2-2-actor",
+        "target": "d2-2-process",
+        "label": "Project / assignment changes",
+        "points": [
+          [
+            280,
+            445
+          ],
+          [
+            620,
+            445
+          ]
+        ],
+        "planned": false,
+        "key": "2.2:request"
+      },
+      {
+        "id": "f295",
+        "source": "d2-2-process",
+        "target": "d2-2-actor",
+        "label": "Assignment / archive status",
+        "points": [
+          [
+            620,
+            495
+          ],
+          [
+            280,
+            495
+          ]
+        ],
+        "planned": false,
+        "key": "2.2:response"
+      },
+      {
+        "id": "f297",
+        "source": "d2-2-process",
+        "target": "d2-2-store",
+        "label": "Project / allocation records",
+        "points": [
+          [
+            880,
+            445
+          ],
+          [
+            1200,
+            445
+          ]
+        ],
+        "planned": false,
+        "key": "2.2:store-out"
+      },
+      {
+        "id": "f299",
+        "source": "d2-2-store",
+        "target": "d2-2-process",
+        "label": "Managed accounts / projects",
+        "points": [
+          [
+            1200,
+            495
+          ],
+          [
+            880,
+            495
+          ]
+        ],
+        "planned": false,
+        "key": "2.2:store-in"
+      },
+      {
+        "id": "f313",
+        "source": "d2-3-actor",
+        "target": "d2-3-process",
+        "label": "Assigned project query",
+        "points": [
+          [
+            280,
+            705
+          ],
+          [
+            620,
+            705
+          ]
+        ],
+        "planned": false,
+        "key": "2.3:request"
+      },
+      {
+        "id": "f315",
+        "source": "d2-3-process",
+        "target": "d2-3-actor",
+        "label": "Authorized workspace data",
+        "points": [
+          [
+            620,
+            755
+          ],
+          [
+            280,
+            755
+          ]
+        ],
+        "planned": false,
+        "key": "2.3:response"
+      },
+      {
+        "id": "f317",
+        "source": "d2-3-process",
+        "target": "d2-3-store",
+        "label": "Project / source selection",
+        "points": [
+          [
+            880,
+            705
+          ],
+          [
+            1200,
+            705
+          ]
+        ],
+        "planned": false,
+        "key": "2.3:store-out"
+      },
+      {
+        "id": "f319",
+        "source": "d2-3-store",
+        "target": "d2-3-process",
+        "label": "Assigned project / floor data",
+        "points": [
+          [
+            1200,
+            755
+          ],
+          [
+            880,
+            755
+          ]
+        ],
+        "planned": false,
+        "key": "2.3:store-in"
+      },
+      {
+        "id": "f333",
+        "source": "d2-4-actor",
+        "target": "d2-4-process",
+        "label": "Messages / replies / read marks",
+        "points": [
+          [
+            280,
+            965
+          ],
+          [
+            620,
+            965
+          ]
+        ],
+        "planned": false,
+        "key": "2.4:request"
+      },
+      {
+        "id": "f335",
+        "source": "d2-4-process",
+        "target": "d2-4-actor",
+        "label": "Authorized messages / notices",
+        "points": [
+          [
+            620,
+            1015
+          ],
+          [
+            280,
+            1015
+          ]
+        ],
+        "planned": false,
+        "key": "2.4:response"
+      },
+      {
+        "id": "f337",
+        "source": "d2-4-process",
+        "target": "d2-4-store",
+        "label": "Contact / read records",
+        "points": [
+          [
+            880,
+            965
+          ],
+          [
+            1200,
+            965
+          ]
+        ],
+        "planned": false,
+        "key": "2.4:store-out"
+      },
+      {
+        "id": "f339",
+        "source": "d2-4-store",
+        "target": "d2-4-process",
+        "label": "Scoped messages / activity",
+        "points": [
+          [
+            1200,
+            1015
+          ],
+          [
+            880,
+            1015
+          ]
+        ],
+        "planned": false,
+        "key": "2.4:store-in"
+      }
+    ]
+  },
+  {
+    "name": "Continuation - 3.0 Floor Plan Analysis and Review",
+    "height": 1220,
+    "nodes": {
+      "d3-1-actor": {
+        "kind": "entity",
+        "label": "Electrical Designer",
+        "x": 40,
+        "y": 155,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "d3-1-process": {
+        "kind": "process",
+        "label": "Validate sources and\nprepare page / region inputs",
+        "x": 620,
+        "y": 155,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "3.1"
+      },
+      "d3-1-store": {
+        "kind": "store",
+        "label": "Originals / source pages /\njob and artifact records",
+        "x": 1200,
+        "y": 155,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D2 / D3"
+      },
+      "d3-2-actor": {
+        "kind": "entity",
+        "label": "Electrical Designer",
+        "x": 40,
+        "y": 415,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "d3-2-process": {
+        "kind": "process",
+        "label": "Run local AI / CV\nwall and symbol analysis",
+        "x": 620,
+        "y": 415,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "3.2"
+      },
+      "d3-2-store": {
+        "kind": "store",
+        "label": "Jobs / evidence / candidates /\nsource-backed observations",
+        "x": 1200,
+        "y": 415,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D3"
+      },
+      "d3-3-actor": {
+        "kind": "entity",
+        "label": "Electrical Designer",
+        "x": 40,
+        "y": 675,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "d3-3-process": {
+        "kind": "process",
+        "label": "Review / correct and\npersist versioned results",
+        "x": 620,
+        "y": 675,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "3.3"
+      },
+      "d3-3-store": {
+        "kind": "store",
+        "label": "Immutable candidates /\neditable review revisions",
+        "x": 1200,
+        "y": 675,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D3"
+      },
+      "d3-4-actor": {
+        "kind": "entity",
+        "label": "Administrator",
+        "x": 40,
+        "y": 935,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "d3-4-process": {
+        "kind": "process",
+        "label": "Maintain approved legends\nand dataset authority",
+        "x": 620,
+        "y": 935,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "3.4"
+      },
+      "d3-4-store": {
+        "kind": "store",
+        "label": "Symbol legends / approved\nclasses / approver assignments",
+        "x": 1200,
+        "y": 935,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D1 / D3"
+      }
+    },
+    "flows": [
+      {
+        "id": "f359",
+        "source": "d3-1-actor",
+        "target": "d3-1-process",
+        "label": "Plan / page / region input",
+        "points": [
+          [
+            280,
+            185
+          ],
+          [
+            620,
+            185
+          ]
+        ],
+        "planned": false,
+        "key": "3.1:request"
+      },
+      {
+        "id": "f361",
+        "source": "d3-1-process",
+        "target": "d3-1-actor",
+        "label": "Validation / job status",
+        "points": [
+          [
+            620,
+            235
+          ],
+          [
+            280,
+            235
+          ]
+        ],
+        "planned": false,
+        "key": "3.1:response"
+      },
+      {
+        "id": "f363",
+        "source": "d3-1-process",
+        "target": "d3-1-store",
+        "label": "Page / preprocessing artifacts",
+        "points": [
+          [
+            880,
+            185
+          ],
+          [
+            1200,
+            185
+          ]
+        ],
+        "planned": false,
+        "key": "3.1:store-out"
+      },
+      {
+        "id": "f365",
+        "source": "d3-1-store",
+        "target": "d3-1-process",
+        "label": "Original / source metadata",
+        "points": [
+          [
+            1200,
+            235
+          ],
+          [
+            880,
+            235
+          ]
+        ],
+        "planned": false,
+        "key": "3.1:store-in"
+      },
+      {
+        "id": "f379",
+        "source": "d3-2-actor",
+        "target": "d3-2-process",
+        "label": "Analyze / retry request",
+        "points": [
+          [
+            280,
+            445
+          ],
+          [
+            620,
+            445
+          ]
+        ],
+        "planned": false,
+        "key": "3.2:request"
+      },
+      {
+        "id": "f381",
+        "source": "d3-2-process",
+        "target": "d3-2-actor",
+        "label": "Candidate geometry / evidence",
+        "points": [
+          [
+            620,
+            495
+          ],
+          [
+            280,
+            495
+          ]
+        ],
+        "planned": false,
+        "key": "3.2:response"
+      },
+      {
+        "id": "f383",
+        "source": "d3-2-process",
+        "target": "d3-2-store",
+        "label": "Job / analysis records",
+        "points": [
+          [
+            880,
+            445
+          ],
+          [
+            1200,
+            445
+          ]
+        ],
+        "planned": false,
+        "key": "3.2:store-out"
+      },
+      {
+        "id": "f385",
+        "source": "d3-2-store",
+        "target": "d3-2-process",
+        "label": "Saved jobs / source evidence",
+        "points": [
+          [
+            1200,
+            495
+          ],
+          [
+            880,
+            495
+          ]
+        ],
+        "planned": false,
+        "key": "3.2:store-in"
+      },
+      {
+        "id": "f399",
+        "source": "d3-3-actor",
+        "target": "d3-3-process",
+        "label": "Review edits / corrections",
+        "points": [
+          [
+            280,
+            705
+          ],
+          [
+            620,
+            705
+          ]
+        ],
+        "planned": false,
+        "key": "3.3:request"
+      },
+      {
+        "id": "f401",
+        "source": "d3-3-process",
+        "target": "d3-3-actor",
+        "label": "Saved review revision",
+        "points": [
+          [
+            620,
+            755
+          ],
+          [
+            280,
+            755
+          ]
+        ],
+        "planned": false,
+        "key": "3.3:response"
+      },
+      {
+        "id": "f403",
+        "source": "d3-3-process",
+        "target": "d3-3-store",
+        "label": "Reviewed geometry / revisions",
+        "points": [
+          [
+            880,
+            705
+          ],
+          [
+            1200,
+            705
+          ]
+        ],
+        "planned": false,
+        "key": "3.3:store-out"
+      },
+      {
+        "id": "f405",
+        "source": "d3-3-store",
+        "target": "d3-3-process",
+        "label": "Original candidate / history",
+        "points": [
+          [
+            1200,
+            755
+          ],
+          [
+            880,
+            755
+          ]
+        ],
+        "planned": false,
+        "key": "3.3:store-in"
+      },
+      {
+        "id": "f419",
+        "source": "d3-4-actor",
+        "target": "d3-4-process",
+        "label": "Legend / authority changes",
+        "points": [
+          [
+            280,
+            965
+          ],
+          [
+            620,
+            965
+          ]
+        ],
+        "planned": false,
+        "key": "3.4:request"
+      },
+      {
+        "id": "f421",
+        "source": "d3-4-process",
+        "target": "d3-4-actor",
+        "label": "Legend / authority status",
+        "points": [
+          [
+            620,
+            1015
+          ],
+          [
+            280,
+            1015
+          ]
+        ],
+        "planned": false,
+        "key": "3.4:response"
+      },
+      {
+        "id": "f423",
+        "source": "d3-4-process",
+        "target": "d3-4-store",
+        "label": "Legend / assignment records",
+        "points": [
+          [
+            880,
+            965
+          ],
+          [
+            1200,
+            965
+          ]
+        ],
+        "planned": false,
+        "key": "3.4:store-out"
+      },
+      {
+        "id": "f425",
+        "source": "d3-4-store",
+        "target": "d3-4-process",
+        "label": "Stored classes / assignments",
+        "points": [
+          [
+            1200,
+            1015
+          ],
+          [
+            880,
+            1015
+          ]
+        ],
+        "planned": false,
+        "key": "3.4:store-in"
+      }
+    ]
+  },
+  {
+    "name": "Continuation - 4.0 Layouts and Client Publication",
+    "height": 1220,
+    "nodes": {
+      "d4-1-actor": {
+        "kind": "entity",
+        "label": "Electrical Designer",
+        "x": 40,
+        "y": 155,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "d4-1-process": {
+        "kind": "process",
+        "label": "Edit / store shared\n2D and 3D layout versions",
+        "x": 620,
+        "y": 155,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "4.1"
+      },
+      "d4-1-store": {
+        "kind": "store",
+        "label": "Saved reviews / shared geometry /\nlayout revisions",
+        "x": 1200,
+        "y": 155,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D3 / D4"
+      },
+      "d4-2-actor": {
+        "kind": "entity",
+        "label": "Designer submits /\nAdmin decides",
+        "x": 40,
+        "y": 415,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "d4-2-process": {
+        "kind": "process",
+        "label": "Submit proposal and\nrecord Admin review decision",
+        "x": 620,
+        "y": 415,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "4.2"
+      },
+      "d4-2-store": {
+        "kind": "store",
+        "label": "Saved proposal references /\ncomments / review actions",
+        "x": 1200,
+        "y": 415,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D3 / D7"
+      },
+      "d4-3-actor": {
+        "kind": "entity",
+        "label": "Administrator",
+        "x": 40,
+        "y": 675,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "d4-3-process": {
+        "kind": "process",
+        "label": "Publish selected versions\nor withdraw Client visibility",
+        "x": 620,
+        "y": 675,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "4.3"
+      },
+      "d4-3-store": {
+        "kind": "store",
+        "label": "Approved layout / captured cost\nreferences / publication history",
+        "x": 1200,
+        "y": 675,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D4 / D6\n/ D7"
+      },
+      "d4-4-actor": {
+        "kind": "entity",
+        "label": "Client",
+        "x": 40,
+        "y": 935,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "d4-4-process": {
+        "kind": "process",
+        "label": "Serve associated Client\npublished snapshots",
+        "x": 620,
+        "y": 935,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "4.4"
+      },
+      "d4-4-store": {
+        "kind": "store",
+        "label": "Client association / published\nversions / captured cost snapshots",
+        "x": 1200,
+        "y": 935,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D2 / D4\nD6 / D7"
+      }
+    },
+    "flows": [
+      {
+        "id": "f445",
+        "source": "d4-1-actor",
+        "target": "d4-1-process",
+        "label": "Geometry / draft / save input",
+        "points": [
+          [
+            280,
+            185
+          ],
+          [
+            620,
+            185
+          ]
+        ],
+        "planned": false,
+        "key": "4.1:request"
+      },
+      {
+        "id": "f447",
+        "source": "d4-1-process",
+        "target": "d4-1-actor",
+        "label": "Synchronized 2D / 3D layout",
+        "points": [
+          [
+            620,
+            235
+          ],
+          [
+            280,
+            235
+          ]
+        ],
+        "planned": false,
+        "key": "4.1:response"
+      },
+      {
+        "id": "f449",
+        "source": "d4-1-process",
+        "target": "d4-1-store",
+        "label": "Saved draft / layout versions",
+        "points": [
+          [
+            880,
+            185
+          ],
+          [
+            1200,
+            185
+          ]
+        ],
+        "planned": false,
+        "key": "4.1:store-out"
+      },
+      {
+        "id": "f451",
+        "source": "d4-1-store",
+        "target": "d4-1-process",
+        "label": "Saved geometry / revisions",
+        "points": [
+          [
+            1200,
+            235
+          ],
+          [
+            880,
+            235
+          ]
+        ],
+        "planned": false,
+        "key": "4.1:store-in"
+      },
+      {
+        "id": "f465",
+        "source": "d4-2-actor",
+        "target": "d4-2-process",
+        "label": "Submission / decision / comment",
+        "points": [
+          [
+            280,
+            445
+          ],
+          [
+            620,
+            445
+          ]
+        ],
+        "planned": false,
+        "key": "4.2:request"
+      },
+      {
+        "id": "f467",
+        "source": "d4-2-process",
+        "target": "d4-2-actor",
+        "label": "Submission / decision status",
+        "points": [
+          [
+            620,
+            495
+          ],
+          [
+            280,
+            495
+          ]
+        ],
+        "planned": false,
+        "key": "4.2:response"
+      },
+      {
+        "id": "f469",
+        "source": "d4-2-process",
+        "target": "d4-2-store",
+        "label": "Submitted / approved / returned",
+        "points": [
+          [
+            880,
+            445
+          ],
+          [
+            1200,
+            445
+          ]
+        ],
+        "planned": false,
+        "key": "4.2:store-out"
+      },
+      {
+        "id": "f471",
+        "source": "d4-2-store",
+        "target": "d4-2-process",
+        "label": "Current proposal / decision",
+        "points": [
+          [
+            1200,
+            495
+          ],
+          [
+            880,
+            495
+          ]
+        ],
+        "planned": false,
+        "key": "4.2:store-in"
+      },
+      {
+        "id": "f485",
+        "source": "d4-3-actor",
+        "target": "d4-3-process",
+        "label": "Approve / return / publish data",
+        "points": [
+          [
+            280,
+            705
+          ],
+          [
+            620,
+            705
+          ]
+        ],
+        "planned": false,
+        "key": "4.3:request"
+      },
+      {
+        "id": "f487",
+        "source": "d4-3-process",
+        "target": "d4-3-actor",
+        "label": "Publication / withdrawal status",
+        "points": [
+          [
+            620,
+            755
+          ],
+          [
+            280,
+            755
+          ]
+        ],
+        "planned": false,
+        "key": "4.3:response"
+      },
+      {
+        "id": "f489",
+        "source": "d4-3-process",
+        "target": "d4-3-store",
+        "label": "Version-specific publication",
+        "points": [
+          [
+            880,
+            705
+          ],
+          [
+            1200,
+            705
+          ]
+        ],
+        "planned": false,
+        "key": "4.3:store-out"
+      },
+      {
+        "id": "f491",
+        "source": "d4-3-store",
+        "target": "d4-3-process",
+        "label": "Approved layouts / captured costs",
+        "points": [
+          [
+            1200,
+            755
+          ],
+          [
+            880,
+            755
+          ]
+        ],
+        "planned": false,
+        "key": "4.3:store-in"
+      },
+      {
+        "id": "f505",
+        "source": "d4-4-actor",
+        "target": "d4-4-process",
+        "label": "Assigned publication query",
+        "points": [
+          [
+            280,
+            965
+          ],
+          [
+            620,
+            965
+          ]
+        ],
+        "planned": false,
+        "key": "4.4:request"
+      },
+      {
+        "id": "f507",
+        "source": "d4-4-process",
+        "target": "d4-4-actor",
+        "label": "Published 2D/3D / costs / budget",
+        "points": [
+          [
+            620,
+            1015
+          ],
+          [
+            280,
+            1015
+          ]
+        ],
+        "planned": false,
+        "key": "4.4:response"
+      },
+      {
+        "id": "f509",
+        "source": "d4-4-process",
+        "target": "d4-4-store",
+        "label": "Publication / association lookup",
+        "points": [
+          [
+            880,
+            965
+          ],
+          [
+            1200,
+            965
+          ]
+        ],
+        "planned": false,
+        "key": "4.4:store-out"
+      },
+      {
+        "id": "f511",
+        "source": "d4-4-store",
+        "target": "d4-4-process",
+        "label": "Current authorized publication",
+        "points": [
+          [
+            1200,
+            1015
+          ],
+          [
+            880,
+            1015
+          ]
+        ],
+        "planned": false,
+        "key": "4.4:store-in"
+      }
+    ]
+  },
+  {
+    "name": "Continuation - 5.0 Routing and Measurements",
+    "height": 1220,
+    "nodes": {
+      "d5-1-actor": {
+        "kind": "entity",
+        "label": "Electrical Designer",
+        "x": 40,
+        "y": 155,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "d5-1-process": {
+        "kind": "process",
+        "label": "Set explicit circuit, panel,\nheight and scale inputs",
+        "x": 620,
+        "y": 155,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "5.1"
+      },
+      "d5-1-store": {
+        "kind": "store",
+        "label": "Shared geometry / source scale /\ncircuit and placement inputs",
+        "x": 1200,
+        "y": 155,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D4 / D5"
+      },
+      "d5-2-actor": {
+        "kind": "entity",
+        "label": "Electrical Designer",
+        "x": 40,
+        "y": 415,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "d5-2-process": {
+        "kind": "process",
+        "label": "Generate route and\nmissing-connection proposals",
+        "x": 620,
+        "y": 415,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "5.2"
+      },
+      "d5-2-store": {
+        "kind": "store",
+        "label": "Observed wiring / source evidence /\ngenerated route proposals",
+        "x": 1200,
+        "y": 415,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D4 / D5"
+      },
+      "d5-3-actor": {
+        "kind": "entity",
+        "label": "Electrical Designer",
+        "x": 40,
+        "y": 675,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "d5-3-process": {
+        "kind": "process",
+        "label": "Measure shared paths\nand inter-floor movement",
+        "x": 620,
+        "y": 675,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "5.3"
+      },
+      "d5-3-store": {
+        "kind": "store",
+        "label": "Scale / elevations / connectors /\nroute length provenance",
+        "x": 1200,
+        "y": 675,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D4 / D5"
+      },
+      "d5-4-actor": {
+        "kind": "entity",
+        "label": "Electrical Designer",
+        "x": 40,
+        "y": 935,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "d5-4-process": {
+        "kind": "process",
+        "label": "Confirm / save\nversioned planning routes",
+        "x": 620,
+        "y": 935,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "5.4"
+      },
+      "d5-4-store": {
+        "kind": "store",
+        "label": "Route versions / circuit\nconfiguration / lengths",
+        "x": 1200,
+        "y": 935,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D5"
+      }
+    },
+    "flows": [
+      {
+        "id": "f531",
+        "source": "d5-1-actor",
+        "target": "d5-1-process",
+        "label": "Panel / circuit / height inputs",
+        "points": [
+          [
+            280,
+            185
+          ],
+          [
+            620,
+            185
+          ]
+        ],
+        "planned": false,
+        "key": "5.1:request"
+      },
+      {
+        "id": "f533",
+        "source": "d5-1-process",
+        "target": "d5-1-actor",
+        "label": "Validated routing configuration",
+        "points": [
+          [
+            620,
+            235
+          ],
+          [
+            280,
+            235
+          ]
+        ],
+        "planned": false,
+        "key": "5.1:response"
+      },
+      {
+        "id": "f535",
+        "source": "d5-1-process",
+        "target": "d5-1-store",
+        "label": "Routing / placement inputs",
+        "points": [
+          [
+            880,
+            185
+          ],
+          [
+            1200,
+            185
+          ]
+        ],
+        "planned": false,
+        "key": "5.1:store-out"
+      },
+      {
+        "id": "f537",
+        "source": "d5-1-store",
+        "target": "d5-1-process",
+        "label": "Saved geometry / configuration",
+        "points": [
+          [
+            1200,
+            235
+          ],
+          [
+            880,
+            235
+          ]
+        ],
+        "planned": false,
+        "key": "5.1:store-in"
+      },
+      {
+        "id": "f551",
+        "source": "d5-2-actor",
+        "target": "d5-2-process",
+        "label": "Route / missing-device request",
+        "points": [
+          [
+            280,
+            445
+          ],
+          [
+            620,
+            445
+          ]
+        ],
+        "planned": false,
+        "key": "5.2:request"
+      },
+      {
+        "id": "f553",
+        "source": "d5-2-process",
+        "target": "d5-2-actor",
+        "label": "Observed / proposed paths",
+        "points": [
+          [
+            620,
+            495
+          ],
+          [
+            280,
+            495
+          ]
+        ],
+        "planned": false,
+        "key": "5.2:response"
+      },
+      {
+        "id": "f555",
+        "source": "d5-2-process",
+        "target": "d5-2-store",
+        "label": "Generated routing proposals",
+        "points": [
+          [
+            880,
+            445
+          ],
+          [
+            1200,
+            445
+          ]
+        ],
+        "planned": false,
+        "key": "5.2:store-out"
+      },
+      {
+        "id": "f557",
+        "source": "d5-2-store",
+        "target": "d5-2-process",
+        "label": "Existing geometry / routes",
+        "points": [
+          [
+            1200,
+            495
+          ],
+          [
+            880,
+            495
+          ]
+        ],
+        "planned": false,
+        "key": "5.2:store-in"
+      },
+      {
+        "id": "f571",
+        "source": "d5-3-actor",
+        "target": "d5-3-process",
+        "label": "Measurement / placement query",
+        "points": [
+          [
+            280,
+            705
+          ],
+          [
+            620,
+            705
+          ]
+        ],
+        "planned": false,
+        "key": "5.3:request"
+      },
+      {
+        "id": "f573",
+        "source": "d5-3-process",
+        "target": "d5-3-actor",
+        "label": "Measured / estimated lengths",
+        "points": [
+          [
+            620,
+            755
+          ],
+          [
+            280,
+            755
+          ]
+        ],
+        "planned": false,
+        "key": "5.3:response"
+      },
+      {
+        "id": "f575",
+        "source": "d5-3-process",
+        "target": "d5-3-store",
+        "label": "Measurement / provenance data",
+        "points": [
+          [
+            880,
+            705
+          ],
+          [
+            1200,
+            705
+          ]
+        ],
+        "planned": false,
+        "key": "5.3:store-out"
+      },
+      {
+        "id": "f577",
+        "source": "d5-3-store",
+        "target": "d5-3-process",
+        "label": "Geometry / scale / route data",
+        "points": [
+          [
+            1200,
+            755
+          ],
+          [
+            880,
+            755
+          ]
+        ],
+        "planned": false,
+        "key": "5.3:store-in"
+      },
+      {
+        "id": "f591",
+        "source": "d5-4-actor",
+        "target": "d5-4-process",
+        "label": "Confirm / save route input",
+        "points": [
+          [
+            280,
+            965
+          ],
+          [
+            620,
+            965
+          ]
+        ],
+        "planned": false,
+        "key": "5.4:request"
+      },
+      {
+        "id": "f593",
+        "source": "d5-4-process",
+        "target": "d5-4-actor",
+        "label": "Saved route revision",
+        "points": [
+          [
+            620,
+            1015
+          ],
+          [
+            280,
+            1015
+          ]
+        ],
+        "planned": false,
+        "key": "5.4:response"
+      },
+      {
+        "id": "f595",
+        "source": "d5-4-process",
+        "target": "d5-4-store",
+        "label": "Versioned route / measurements",
+        "points": [
+          [
+            880,
+            965
+          ],
+          [
+            1200,
+            965
+          ]
+        ],
+        "planned": false,
+        "key": "5.4:store-out"
+      },
+      {
+        "id": "f597",
+        "source": "d5-4-store",
+        "target": "d5-4-process",
+        "label": "Existing route / version state",
+        "points": [
+          [
+            1200,
+            1015
+          ],
+          [
+            880,
+            1015
+          ]
+        ],
+        "planned": false,
+        "key": "5.4:store-in"
+      }
+    ]
+  },
+  {
+    "name": "Continuation - 6.0 Materials, Costs and Exports",
+    "height": 1220,
+    "nodes": {
+      "d6-1-actor": {
+        "kind": "entity",
+        "label": "Administrator",
+        "x": 40,
+        "y": 155,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "d6-1-process": {
+        "kind": "process",
+        "label": "Maintain catalog prices,\nassemblies and pairings",
+        "x": 620,
+        "y": 155,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "6.1"
+      },
+      "d6-1-store": {
+        "kind": "store",
+        "label": "Catalog / prices / assemblies /\nwire-conduit defaults / activity",
+        "x": 1200,
+        "y": 155,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D6 / D7"
+      },
+      "d6-2-actor": {
+        "kind": "entity",
+        "label": "Admin / Designer",
+        "x": 40,
+        "y": 415,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "d6-2-process": {
+        "kind": "process",
+        "label": "Compute draft BOM\nand provisional costs",
+        "x": 620,
+        "y": 415,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "6.2"
+      },
+      "d6-2-store": {
+        "kind": "store",
+        "label": "Source quantities / geometry /\nroutes / selected product prices",
+        "x": 1200,
+        "y": 415,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D3-D6"
+      },
+      "d6-3-actor": {
+        "kind": "entity",
+        "label": "Designer estimates /\nAdmin publishes BOM",
+        "x": 40,
+        "y": 675,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "d6-3-process": {
+        "kind": "process",
+        "label": "Capture saved estimates\nand approved publication costs",
+        "x": 620,
+        "y": 675,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "6.3"
+      },
+      "d6-3-store": {
+        "kind": "store",
+        "label": "Layouts / routes / prices /\nimmutable estimate and BOM captures",
+        "x": 1200,
+        "y": 675,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D4-D7"
+      },
+      "d6-4-actor": {
+        "kind": "entity",
+        "label": "Admin / Designer",
+        "x": 40,
+        "y": 935,
+        "w": 240,
+        "h": 110,
+        "planned": false,
+        "number": ""
+      },
+      "d6-4-process": {
+        "kind": "process",
+        "label": "Export authorized\nBOM and cost documents",
+        "x": 620,
+        "y": 935,
+        "w": 260,
+        "h": 110,
+        "planned": false,
+        "number": "6.4"
+      },
+      "d6-4-store": {
+        "kind": "store",
+        "label": "Selected saved / draft quantities /\ncaptured historical costs",
+        "x": 1200,
+        "y": 935,
+        "w": 360,
+        "h": 110,
+        "planned": false,
+        "number": "D3-D6"
+      }
+    },
+    "flows": [
+      {
+        "id": "f617",
+        "source": "d6-1-actor",
+        "target": "d6-1-process",
+        "label": "Catalog / workbook / pairing input",
+        "points": [
+          [
+            280,
+            185
+          ],
+          [
+            620,
+            185
+          ]
+        ],
+        "planned": false,
+        "key": "6.1:request"
+      },
+      {
+        "id": "f619",
+        "source": "d6-1-process",
+        "target": "d6-1-actor",
+        "label": "Catalog / price / pairing status",
+        "points": [
+          [
+            620,
+            235
+          ],
+          [
+            280,
+            235
+          ]
+        ],
+        "planned": false,
+        "key": "6.1:response"
+      },
+      {
+        "id": "f621",
+        "source": "d6-1-process",
+        "target": "d6-1-store",
+        "label": "Catalog / price / activity changes",
+        "points": [
+          [
+            880,
+            185
+          ],
+          [
+            1200,
+            185
+          ]
+        ],
+        "planned": false,
+        "key": "6.1:store-out"
+      },
+      {
+        "id": "f623",
+        "source": "d6-1-store",
+        "target": "d6-1-process",
+        "label": "Stored catalog / default settings",
+        "points": [
+          [
+            1200,
+            235
+          ],
+          [
+            880,
+            235
+          ]
+        ],
+        "planned": false,
+        "key": "6.1:store-in"
+      },
+      {
+        "id": "f637",
+        "source": "d6-2-actor",
+        "target": "d6-2-process",
+        "label": "Draft / product / price inputs",
+        "points": [
+          [
+            280,
+            445
+          ],
+          [
+            620,
+            445
+          ]
+        ],
+        "planned": false,
+        "key": "6.2:request"
+      },
+      {
+        "id": "f639",
+        "source": "d6-2-process",
+        "target": "d6-2-actor",
+        "label": "Draft BOM / budget / missing flags",
+        "points": [
+          [
+            620,
+            495
+          ],
+          [
+            280,
+            495
+          ]
+        ],
+        "planned": false,
+        "key": "6.2:response"
+      },
+      {
+        "id": "f641",
+        "source": "d6-2-process",
+        "target": "d6-2-store",
+        "label": "Source / price selection",
+        "points": [
+          [
+            880,
+            445
+          ],
+          [
+            1200,
+            445
+          ]
+        ],
+        "planned": false,
+        "key": "6.2:store-out"
+      },
+      {
+        "id": "f643",
+        "source": "d6-2-store",
+        "target": "d6-2-process",
+        "label": "Stored geometry / prices",
+        "points": [
+          [
+            1200,
+            495
+          ],
+          [
+            880,
+            495
+          ]
+        ],
+        "planned": false,
+        "key": "6.2:store-in"
+      },
+      {
+        "id": "f657",
+        "source": "d6-3-actor",
+        "target": "d6-3-process",
+        "label": "Estimate / approved-BOM input",
+        "points": [
+          [
+            280,
+            705
+          ],
+          [
+            620,
+            705
+          ]
+        ],
+        "planned": false,
+        "key": "6.3:request"
+      },
+      {
+        "id": "f659",
+        "source": "d6-3-process",
+        "target": "d6-3-actor",
+        "label": "Captured estimate / BOM snapshot",
+        "points": [
+          [
+            620,
+            755
+          ],
+          [
+            280,
+            755
+          ]
+        ],
+        "planned": false,
+        "key": "6.3:response"
+      },
+      {
+        "id": "f661",
+        "source": "d6-3-process",
+        "target": "d6-3-store",
+        "label": "Immutable cost snapshots",
+        "points": [
+          [
+            880,
+            705
+          ],
+          [
+            1200,
+            705
+          ]
+        ],
+        "planned": false,
+        "key": "6.3:store-out"
+      },
+      {
+        "id": "f663",
+        "source": "d6-3-store",
+        "target": "d6-3-process",
+        "label": "Compatible routes / saved prices",
+        "points": [
+          [
+            1200,
+            755
+          ],
+          [
+            880,
+            755
+          ]
+        ],
+        "planned": false,
+        "key": "6.3:store-in"
+      },
+      {
+        "id": "f677",
+        "source": "d6-4-actor",
+        "target": "d6-4-process",
+        "label": "CSV / XLSX download request",
+        "points": [
+          [
+            280,
+            965
+          ],
+          [
+            620,
+            965
+          ]
+        ],
+        "planned": false,
+        "key": "6.4:request"
+      },
+      {
+        "id": "f679",
+        "source": "d6-4-process",
+        "target": "d6-4-actor",
+        "label": "CSV / XLSX document",
+        "points": [
+          [
+            620,
+            1015
+          ],
+          [
+            280,
+            1015
+          ]
+        ],
+        "planned": false,
+        "key": "6.4:response"
+      },
+      {
+        "id": "f681",
+        "source": "d6-4-process",
+        "target": "d6-4-store",
+        "label": "Selected source / snapshot query",
+        "points": [
+          [
+            880,
+            965
+          ],
+          [
+            1200,
+            965
+          ]
+        ],
+        "planned": false,
+        "key": "6.4:store-out"
+      },
+      {
+        "id": "f683",
+        "source": "d6-4-store",
+        "target": "d6-4-process",
+        "label": "Selected BOM / captured costs",
+        "points": [
+          [
+            1200,
+            1015
+          ],
+          [
+            880,
+            1015
+          ]
+        ],
+        "planned": false,
+        "key": "6.4:store-in"
+      }
+    ]
+  }
+]

@@ -1,0 +1,126 @@
+[
+  {
+    "path": "README.md",
+    "sha256": "27dcf9c6240a92023f1cce1baa05fc6bfcecb0dd7bb23b61d1e685ef308ae9ab"
+  },
+  {
+    "path": "backend/app/api/routes/manual_floor_plans.py",
+    "sha256": "b174ab0798ba8a3cc43e77d658167d9ba32daf854e7a9d88841dbd7d05280171"
+  },
+  {
+    "path": "backend/app/repositories/contact_repository.py",
+    "sha256": "edfaad484ca55add76b210b73542f67320614f1b3cc4ad970acd411710d531d4"
+  },
+  {
+    "path": "backend/app/services/client_intake_service.py",
+    "sha256": "e8d926a144d9b198622d51d6c49bb5e7ee1adde69cc9be1557019ac8daa43ac1"
+  },
+  {
+    "path": "backend/app/services/client_workflow_service.py",
+    "sha256": "1094200eadac05ac770644dc0988660506174243845b3a8e5951a482f3629d96"
+  },
+  {
+    "path": "backend/app/services/contact_service.py",
+    "sha256": "d8ca6232b63f47c8344d318d4bb17cd60f75ba9cde41ca561b58d9a826553687"
+  },
+  {
+    "path": "backend/app/services/legend_glyph_service.py",
+    "sha256": "3cda58b21d4b9a793ac3e5dbf26708fc3a88f3d7ce53d693201a1c2f1be53b40"
+  },
+  {
+    "path": "backend/app/services/manual_floor_plan_service.py",
+    "sha256": "2781f6f3acbcf05cdfe9b496cd5aaddada294b787d8e4a86799e90af4bf185e2"
+  },
+  {
+    "path": "backend/app/services/project_comments.py",
+    "sha256": "01278bb92dba3cd69ad9f5597073eaeac75558d094927667a19eafddb31b571f"
+  },
+  {
+    "path": "docs/ADMIN_DASHBOARD.md",
+    "sha256": "9e436ff82d531f8f704642c92fc5daef0a07ed1c41c232127b0f60606c956a52"
+  },
+  {
+    "path": "docs/ADMIN_UX_REFINEMENTS.md",
+    "sha256": "e14d5d289b984383b4b7226c2bbebebd4b9b098ec9c9c881ec0f8cd4c11b7855"
+  },
+  {
+    "path": "docs/CONTACT_AND_PDF_EXPORTS.md",
+    "sha256": "4783fec15230660d43ac4920fd7dbbcf7255bf3ad8f24d3f829e987e83522f0c"
+  },
+  {
+    "path": "docs/CREATE_FROM_SCRATCH.md",
+    "sha256": "afb5c203949d24a3873ea8024426419976720c848e5a164d37cb6a274fe02b7a"
+  },
+  {
+    "path": "docs/DEVICE_BRAND_REFINEMENTS.md",
+    "sha256": "1e5910a4b3a57d4a5cb484f897907a1b30e7f3e3d47ca5fa04ac8200b0a5c3b6"
+  },
+  {
+    "path": "docs/FUNCTIONAL_SPEC.md",
+    "sha256": "b1dbceef71c7bb3ff3b6722e952d3b46bab513c2a2d7e1dcb960f4d5e5ae6fa8"
+  },
+  {
+    "path": "docs/INBOX_UX_UPDATE.md",
+    "sha256": "5e0a844245e65e45a4f99c0c1d4ab637cff548d079efcc92570b7f151f3be83e"
+  },
+  {
+    "path": "docs/LEGEND_ARTWORK_AND_FLOOR_UI.md",
+    "sha256": "3e60ea9dee5a1ab137e0eb63456d0b5aadabc771bdcd5d36554f5e82ad0e2302"
+  },
+  {
+    "path": "docs/LOCAL_VLM_MIGRATION_PLAN.md",
+    "sha256": "dbbd67d0152c2183b9e01b32477694e9690ebde2edd473d74b0a1df732c3bcec"
+  },
+  {
+    "path": "docs/PRE_VLM_READINESS_REPORT.md",
+    "sha256": "1a5bc3e4c1ed2927a5e2e416b85c7088efb92cbaa20a6b437d0c0968d75855e2"
+  },
+  {
+    "path": "docs/PUBLICATION_20261030.md",
+    "sha256": "049244fda3cd490c75c729eef742ec85506433991d770942cf3d9e57de8e8258"
+  },
+  {
+    "path": "docs/U_VLM_PROGRESS.md",
+    "sha256": "b5395d895fc5e8b91f49870202aaab2521e5dac1d48fcba5e03a0335e706ec6c"
+  },
+  {
+    "path": "docs/WORKSPACE_SELECTION_AND_BRAND_VISUALS.md",
+    "sha256": "45026e238f8508a6bf6ec89c19f01fe7f73e4907210a4df36e0748081e47c98e"
+  },
+  {
+    "path": "frontend/package.json",
+    "sha256": "e2a46d79439a86814a38ac0ed656982005c56aae63c00a8e93cd2eb9a2a3834b"
+  },
+  {
+    "path": "frontend/src/features/admin/AdminDashboard.jsx",
+    "sha256": "6b502039f86234017813546f7c16b9da3a5b6a8ca860fb1d90e8d7a24ed82533"
+  },
+  {
+    "path": "frontend/src/features/detection-review/BatchSelectionEditor.jsx",
+    "sha256": "fc328258dcdcdb4196d3e224a858e675500090b9102f65325a38100823cdfb52"
+  },
+  {
+    "path": "frontend/src/features/detection-review/DeviceBrandEditor.jsx",
+    "sha256": "67f1b3356a8cf480313ae9646f20c573a2e722dc190cb36dbb1d0db79fe58bf9"
+  },
+  {
+    "path": "frontend/src/features/detection-review/legendArtwork.js",
+    "sha256": "cad5f2d3f3c24cb175fbd62526b730fc306c452c1f77f02d33207ec3c41ad2b5"
+  },
+  {
+    "path": "frontend/src/features/estimation/EstimateDocument.js",
+    "sha256": "a876d179925acf3020ac0b2d9f58ae45ec9ccb705fe907baeb583aa0e8008995"
+  },
+  {
+    "path": "frontend/src/features/estimation/PDFExportButton.jsx",
+    "sha256": "9d0d5ebf31102c02af6b23efc934c059393ea839a41bb9c6a47eba18a494d1b7"
+  },
+  {
+    "path": "frontend/src/features/projects/ApprovedClientBOM.jsx",
+    "sha256": "e41ab10237e827c4df765cc7ec7cef318768d6349d81b1cbfd7b68c039dd890d"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Downloads\\drive-download-20261103T172750Z-1-001.zip",
+    "sha256": "590914c55e000cbbf52fbc5225ed7a93e97bed13f34ee04c1afbc2d45888d73d"
+  }
+]

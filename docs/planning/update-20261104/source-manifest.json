@@ -1,0 +1,142 @@
+[
+  {
+    "path": "AGENTS.md",
+    "sha256": "886d095defaf2d629509ee733e276000b607d7c32352e61e319068978705459b"
+  },
+  {
+    "path": "backend/app/api/routes/client_workflow.py",
+    "sha256": "0ac58b1eef9e18f9de00b4e4b43d6ca6eb85b6b9a2d012b2a4774063b636fa59"
+  },
+  {
+    "path": "backend/app/models/client_workflow.py",
+    "sha256": "0c55905232418817177d461cecef725ac2deab896c8589d058150ebeeb05a205"
+  },
+  {
+    "path": "backend/app/models/contact_message.py",
+    "sha256": "1c8b2803ed7a7aba75f13b12e311e1056cfdcdfaeca8929bc153d6dfcf8bcd07"
+  },
+  {
+    "path": "backend/app/repositories/contact_repository.py",
+    "sha256": "edfaad484ca55add76b210b73542f67320614f1b3cc4ad970acd411710d531d4"
+  },
+  {
+    "path": "backend/app/services/client_intake_service.py",
+    "sha256": "e8d926a144d9b198622d51d6c49bb5e7ee1adde69cc9be1557019ac8daa43ac1"
+  },
+  {
+    "path": "backend/app/services/client_workflow_service.py",
+    "sha256": "1094200eadac05ac770644dc0988660506174243845b3a8e5951a482f3629d96"
+  },
+  {
+    "path": "backend/app/services/contact_service.py",
+    "sha256": "d8ca6232b63f47c8344d318d4bb17cd60f75ba9cde41ca561b58d9a826553687"
+  },
+  {
+    "path": "backend/app/services/draft_device_pricing.py",
+    "sha256": "cc28ff7891ee9f85638097fc03cfec1787807ac546798d42a7ce6ed6708bfd9f"
+  },
+  {
+    "path": "backend/app/services/local_accounts.py",
+    "sha256": "d6f1b5073e1badadb159904415e62cabc2a889bec209f76fb5d83f5f869655e5"
+  },
+  {
+    "path": "backend/app/services/manual_floor_plan_service.py",
+    "sha256": "2781f6f3acbcf05cdfe9b496cd5aaddada294b787d8e4a86799e90af4bf185e2"
+  },
+  {
+    "path": "backend/app/services/project_comments.py",
+    "sha256": "01278bb92dba3cd69ad9f5597073eaeac75558d094927667a19eafddb31b571f"
+  },
+  {
+    "path": "docs/ADMIN_DASHBOARD.md",
+    "sha256": "9e436ff82d531f8f704642c92fc5daef0a07ed1c41c232127b0f60606c956a52"
+  },
+  {
+    "path": "docs/ADMIN_UX_REFINEMENTS.md",
+    "sha256": "e14d5d289b984383b4b7226c2bbebebd4b9b098ec9c9c881ec0f8cd4c11b7855"
+  },
+  {
+    "path": "docs/CONTACT_AND_PDF_EXPORTS.md",
+    "sha256": "4783fec15230660d43ac4920fd7dbbcf7255bf3ad8f24d3f829e987e83522f0c"
+  },
+  {
+    "path": "docs/CREATE_FROM_SCRATCH.md",
+    "sha256": "afb5c203949d24a3873ea8024426419976720c848e5a164d37cb6a274fe02b7a"
+  },
+  {
+    "path": "docs/DEVICE_BRAND_REFINEMENTS.md",
+    "sha256": "1e5910a4b3a57d4a5cb484f897907a1b30e7f3e3d47ca5fa04ac8200b0a5c3b6"
+  },
+  {
+    "path": "docs/INBOX_UX_UPDATE.md",
+    "sha256": "5e0a844245e65e45a4f99c0c1d4ab637cff548d079efcc92570b7f151f3be83e"
+  },
+  {
+    "path": "docs/LEGEND_ARTWORK_AND_FLOOR_UI.md",
+    "sha256": "3e60ea9dee5a1ab137e0eb63456d0b5aadabc771bdcd5d36554f5e82ad0e2302"
+  },
+  {
+    "path": "docs/LOCAL_VLM_MIGRATION_PLAN.md",
+    "sha256": "dbbd67d0152c2183b9e01b32477694e9690ebde2edd473d74b0a1df732c3bcec"
+  },
+  {
+    "path": "docs/U_VLM_PROGRESS.md",
+    "sha256": "b5395d895fc5e8b91f49870202aaab2521e5dac1d48fcba5e03a0335e706ec6c"
+  },
+  {
+    "path": "docs/WORKSPACE_SELECTION_AND_BRAND_VISUALS.md",
+    "sha256": "45026e238f8508a6bf6ec89c19f01fe7f73e4907210a4df36e0748081e47c98e"
+  },
+  {
+    "path": "frontend/src/features/admin/AdminDashboard.jsx",
+    "sha256": "6b502039f86234017813546f7c16b9da3a5b6a8ca860fb1d90e8d7a24ed82533"
+  },
+  {
+    "path": "frontend/src/features/admin/useAdminOverview.js",
+    "sha256": "964d32f23cb335efcb5f7c26bea4017787def8010e181118ccdda301dbd57e4a"
+  },
+  {
+    "path": "frontend/src/features/detection-review/BatchSelectionEditor.jsx",
+    "sha256": "fc328258dcdcdb4196d3e224a858e675500090b9102f65325a38100823cdfb52"
+  },
+  {
+    "path": "frontend/src/features/detection-review/DemoInterpretationPage.jsx",
+    "sha256": "e0c4b2ea4bb8405ae5c216a2dc23fa96a60a0fe3a3bbbe8d689e2a64dc6e20e1"
+  },
+  {
+    "path": "frontend/src/features/detection-review/DeviceBrandEditor.jsx",
+    "sha256": "67f1b3356a8cf480313ae9646f20c573a2e722dc190cb36dbb1d0db79fe58bf9"
+  },
+  {
+    "path": "frontend/src/features/detection-review/legendArtwork.js",
+    "sha256": "cad5f2d3f3c24cb175fbd62526b730fc306c452c1f77f02d33207ec3c41ad2b5"
+  },
+  {
+    "path": "frontend/src/features/detection-review/wireLength.js",
+    "sha256": "50202551f7e0137b0909a0099392a81c0f12471a7cadc189eeac40d8c32794a9"
+  },
+  {
+    "path": "frontend/src/features/estimation/EstimateDocument.js",
+    "sha256": "a876d179925acf3020ac0b2d9f58ae45ec9ccb705fe907baeb583aa0e8008995"
+  },
+  {
+    "path": "frontend/src/features/estimation/PDFExportButton.jsx",
+    "sha256": "9d0d5ebf31102c02af6b23efc934c059393ea839a41bb9c6a47eba18a494d1b7"
+  },
+  {
+    "path": "frontend/src/features/estimation/pdfReportData.js",
+    "sha256": "f98d916ed79f8fc062d6768db2a1adf6ea61fd2dc50e32fd12d2d418edb10c1c"
+  },
+  {
+    "path": "frontend/src/features/projects/ApprovedClientBOM.jsx",
+    "sha256": "e41ab10237e827c4df765cc7ec7cef318768d6349d81b1cbfd7b68c039dd890d"
+  },
+  {
+    "path": "frontend/src/features/projects/ProjectFloorUploadPanel.jsx",
+    "sha256": "5d0303036072bdd007064981dc830c3e666c66882519489227fd0a8ef5163414"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Downloads\\SPRINT-20261103T165056Z-1-001.zip",
+    "sha256": "06f9cf8235be61f3bfa350f4e44f6fe1608b456759804562a83343198d2236be"
+  }
+]

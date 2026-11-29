@@ -1,0 +1,2139 @@
+{
+  "schema": "ved-planning-catalog-v1",
+  "checked": "2026-11-02",
+  "shipping_included": false,
+  "purpose": "Source-backed selectable brand choices. Unpriced until Admin quotes complete scope; no existing prices or defaults replaced.",
+  "offers": [
+    {
+      "code": "VED-SOURCE-ROYU-SW1",
+      "name": "One gang switch - Royu WD511 Wide set",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-OMNI-SW1",
+      "name": "One gang switch - Omni Designer series 1-device configuration",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://omnionline.shop/collections/designer-series",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-ROYU-SW2",
+      "name": "Two gang switch - Royu WD513 Wide set",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-OMNI-SW2",
+      "name": "Two gang switch - Omni Designer series 2-device configuration",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://omnionline.shop/collections/designer-series",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-ROYU-SW3",
+      "name": "Three gang switch - Royu WD515 Wide set",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-OMNI-SW3",
+      "name": "Three gang switch - Omni Designer series 3-device configuration",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://omnionline.shop/collections/designer-series",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-ROYU-SW3WAY",
+      "name": "Three way switch - Royu WD701 Wide set",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-OMNI-SW3WAY",
+      "name": "Three way switch - Omni DWS-223 Designer series",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://omnionline.shop/collections/designer-series",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-ROYU-SIMPLEX",
+      "name": "Simplex outlet - Royu WD111 universal set",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-ROYU-DUPLEX",
+      "name": "Duplex outlet - Royu WD913 grounded universal set",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-OMNI-DUPLEX",
+      "name": "Duplex outlet - Omni SP3-WG2 grounded stainless plate",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.omniphilippines.com.ph/product/sp3-wg2/",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-ROYU-DUPLEX-FLOOR",
+      "name": "Duplex floor-mounted outlet - Royu RWF62 grounded universal",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-OMNI-DUPLEX-FLOOR",
+      "name": "Duplex floor-mounted outlet - Omni WFM-003 grounded",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.omniphilippines.com.ph/product/wfm-003/",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-ROYU-DATA1",
+      "name": "Single data outlet - Royu RWX3 LAN module",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-ORBIT-DATA2-FLOOR",
+      "name": "Duplex floor-mounted data outlet - Orbit FLBPU-LL-SS",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.orbitelectric.com/flbpu-ll-ss.html",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-ROYU-VOICE",
+      "name": "Single voice telephone outlet - Royu WD211 modular jack set",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-OMNI-VOICE",
+      "name": "Single voice telephone outlet - Omni WWT-302",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.omniphilippines.com.ph/product/wwt-302/",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-DAHUA-CCTV",
+      "name": "CCTV camera - Dahua IPC-HDBW1230E-S-S4 IP dome",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://material.dahuasecurity.com/uploads/soft/20231129/IPC-HDBW1230E-S-S4.pdf",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-VIGI-CCTV",
+      "name": "CCTV camera - TP-Link VIGI C240 IP dome",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://static.tp-link.com/upload/document-and-bulletins/2025/202507/20250725/Datasheet-VIGI%20C240%282.8%204mm%291.0.pdf",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-PHILIPS-FL1",
+      "name": "1 x 40 watts fluorescent lamp - Philips TL-RSYL 40W/54-756",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://legacy.doe.gov.ph/sites/default/files/pdf/ertls/certified_lfl_december2013.pdf",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-GE-FL1",
+      "name": "1 x 40 watts fluorescent lamp - GE F40T12 DL",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://legacy.doe.gov.ph/sites/default/files/pdf/ertls/certified_lfl_december2013.pdf",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-PHILIPS-DOWN200",
+      "name": "200 mm LED recessed downlight - Philips DuraSlim 8718696760987",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.lighting.philips.co.in/consumer/p/functional-downlight/8718696760987",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-LEDVANCE-DOWN200",
+      "name": "200 mm LED recessed downlight - LEDVANCE DL ALU DN200",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.ledvance.com/en-asia/professional-lighting/products/luminaires/professional-luminaires/downlights/downlight-luminaires-with-aluminum-housing/downlight-luminaires-with-aluminum-housing-c8461?productId=123702",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-PANASONIC-TROFFER",
+      "name": "Troffer light - Panasonic LED 2x2 family",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://panasonic.net/electricworks/lighting/common/img/catalog/Professional_LED_Lighting_Catalogue_2025.pdf",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-PHILIPS-TROFFER",
+      "name": "Troffer light - Philips PowerBalance recessed HC family",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.signify.com/api/assets/v1/file/Signify/content/LP_CF_RC470BI_EU.en_AA.PROF.CF/Localized_commercial_leaflet_PowerBalance_recessed_HC_en_AA.pdf",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-HOCHIKI-SMOKE",
+      "name": "Conventional smoke detector - Hochiki SOC-24V",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.hochikiamerica.com/conventional-system-datasheets",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-SYSTEMSENSOR-SMOKE",
+      "name": "Conventional smoke detector - System Sensor 2W-B",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/literature-and-specs/engineering-specifications/2W-B_EngSpec.pdf?download=false",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-HORING-CALL",
+      "name": "Manual pull station - Horing Lih AH-9717 call point",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.horinglih.com/backend/?id=10008131&p_action_name=get-file",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-HOCHIKI-CALL",
+      "name": "Manual pull station - Hochiki HPS family",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.hochikiamerica.com/conventional-system-datasheets",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-HORING-HORN",
+      "name": "Horn with strobe - Horing Lih AH-03127-BS",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.horinglih.com/backend/?id=10008131&p_action_name=get-file",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-HORING-BELL",
+      "name": "Fire alarm bell - Horing Lih AH-0218",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.horinglih.com/backend/?id=10001000&p_action_name=get-file",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-PANASONIC-CHIME",
+      "name": "Door chime - Panasonic EBG888",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://panasonic.net/pglssid/catalog/pdf/WD_Catalog_Products_2022.pdf",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-OMNI-PUSH",
+      "name": "Push button switch - Omni WWB-201",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://omnionline.shop/products/b-wwb-201",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-HIKVISION-CONTACT",
+      "name": "Magnetic door contact - Hikvision DS-PD1-MC-WS",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://securitylab.hikvision.com/au-en/products/HiLook/hilook-alarm-products/ax-hybrid-pro-device-compatibility-list/",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-BOSCH-CONTACT",
+      "name": "Magnetic door contact - Bosch ISC-PMC-SF2S",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://cdn.commerce.boschsecurity.com/public/documents/ISC_PMC_SF2S_Data_sheet_enUS_9007200668052235.pdf",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-DAHUA-MOTION",
+      "name": "Motion detector - Dahua ARD1233 wired PIR",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.dahuasecurity.com/products/alarms/wired-alarm/detectors/ard1233",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-BOSCH-MOTION",
+      "name": "Motion detector - Bosch ISC-BPR2-W12",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://cdn.commerce.boschsecurity.com/public/documents/BlueLine_Gen_2_Data_sheet_enUS_2603228171.pdf",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-HIKVISION-MOTION",
+      "name": "Motion detector - Hikvision DS-PDP18-HM",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://securitylab.hikvision.com/au-en/products/HiLook/hilook-alarm-products/ax-hybrid-pro-device-compatibility-list/",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-DAHUA-KEYPAD",
+      "name": "Keypad - Dahua ARK30T-W2 wireless",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.dahuasecurity.com/products/Alarms/Wireless-Alarm/Accessories/ARK30T-W2",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-BOSCH-KEYPAD",
+      "name": "Keypad - Bosch B915 wired",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://resources-boschsecurity-cdn-avhrfearhpgyhucd.a02.azurefd.net/public/documents/B9512G_B8512G_Installation_Manual_enUS_18617552651.pdf",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-DAHUA-VIBRATION",
+      "name": "Vibration detector - Dahua ARD324-W2 shock contact",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://materialfile.dahuasecurity.com/uploads/soft/20250514/Dahua-AirShield-Wireless-Alarm-Brochure_2025_ENG.pdf",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-ROYU-UTILITY",
+      "name": "Utility box - Royu REMUB01A GA18",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-FUMACO-UTILITY",
+      "name": "Utility box - Fumaco 2 x 4 inch family",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://fumaco.com/collections/electrical-boxes",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-ORBIT-PULLBOX",
+      "name": "Pull box - Orbit 884-50 steel enclosure",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.orbitelectric.com/884-50.html",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-ROYU-PANEL",
+      "name": "Panelboard enclosure - Royu load-center family",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-OMNI-PANEL",
+      "name": "Panelboard enclosure - Omni MCB distribution box family",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://omniphilippines.com.ph/",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-EATON-BREAKER",
+      "name": "Enclosed circuit breaker NEMA-3R - Eaton Power Defense family",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.eaton.com/content/dam/eaton/products/low-voltage-power-distribution-controls-systems/swiching-devices/resources/eaton-power-defense-enclosed-circuit-breakers-catalogues-ca012004en-ca.pdf",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-SCHNEIDER-BREAKER",
+      "name": "Enclosed circuit breaker NEMA-3R - Schneider PowerPacT P / P1200R configuration",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.se.com/us/en/product/P1200R/circuit-breaker-enclosure-powerpact-p-600a-to-1200a-2-and-3-pole-nema-3r-steel/",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-SCHNEIDER-AIR",
+      "name": "Air circuit breaker - Schneider Masterpact MTZ family",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://productinfo.se.com/masterpact-mtz/",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-ABB-AIR",
+      "name": "Air circuit breaker - ABB SACE Emax 2 family",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.abb.com/global/en/areas/electrification/low-voltage/circuit-breakers/air-circuit-breakers",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-HORING-PANEL",
+      "name": "Fire alarm control panel - Horing Lih AH-03312 family",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.horinglih.com/backend/?id=10006203&p_action_name=get-file",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-HOCHIKI-PANEL",
+      "name": "Fire alarm control panel - Hochiki HCA family",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.hochikiamerica.com/conventional-system-datasheets",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-PANASONIC-FAN",
+      "name": "Fan control switch - Panasonic Roma Urban step regulator",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.lsin.panasonic.com/smart-homes-and-buildings/residential/roma-urban-smart-switches",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-LEGRAND-FAN",
+      "name": "Fan control switch - Legrand Belanko S 617683",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://assets.legrand.com/pim/DOCUMENT/ex223001_0671.pdf",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer product/family reference only. PHP quotation and complete installation scope required."
+    },
+    {
+      "code": "VED-SOURCE-OMNI-DUPLEX10",
+      "name": "Duplex grounded outlet - Omni WSG-002 surface 10A 250V",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://omnionline.shop/products/b-wsg-002",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer reference. Exact installation and local PHP quote required."
+    },
+    {
+      "code": "VED-SOURCE-MEIJI-GFCI",
+      "name": "Duplex outlet with GFCI - Meiji GF-260",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://meijielectric.ph/product/ground-fault-circuit-interrupter-gf-260/",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer reference. Exact installation and local PHP quote required."
+    },
+    {
+      "code": "VED-SOURCE-CLIPSAL-WP10",
+      "name": "Weatherproof grounded duplex outlet - Clipsal WSC227/2 10A 250V",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.clipsal.com/products/power-points-switches/weathershield/socket-twin-10a-250vac-ip54-wsc227-2?itemno=WSC227%2F2-RG",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer reference. Exact installation and local PHP quote required."
+    },
+    {
+      "code": "VED-SOURCE-BOSCH-HOLDUP",
+      "name": "Hold-up button switch - Bosch ISC-PB1-100",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://cdn.commerce.boschsecurity.com/public/documents/Bosch_Intrusion_Dete_Quick_Selection_Guide_enUS_18014401109203851.pdf",
+      "checked": "2026-11-02",
+      "notes": "Source-backed reference. Project-specific variant and local quote required."
+    },
+    {
+      "code": "VED-SOURCE-HONEYWELL-HOLDUP",
+      "name": "Hold-up button switch - Honeywell 269R",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/literature-and-specs/datasheets/hon-ba-269r270r269sndatasheet.pdf?download=false",
+      "checked": "2026-11-02",
+      "notes": "Source-backed reference. Project-specific variant and local quote required."
+    },
+    {
+      "code": "VED-SOURCE-LANDISGYR-METER",
+      "name": "Service meter - Landis+Gyr E450 family",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.landisgyr.com/webfoo/wp-content/uploads/product-files/D000028191_E450_f_en.pdf",
+      "checked": "2026-11-02",
+      "notes": "Source-backed reference. Project-specific variant and local quote required."
+    },
+    {
+      "code": "VED-SOURCE-ITRON-METER",
+      "name": "Service meter - Itron ACE6000 family",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://apps.itron.com/ItronGlossary/ItronGlossary.pdf",
+      "checked": "2026-11-02",
+      "notes": "Source-backed reference. Project-specific variant and local quote required."
+    },
+    {
+      "code": "VED-SOURCE-HAGER-FANSW",
+      "name": "Exhaust fan switch - Hager WMPS3PIF",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://hager.com/uk/products/h/wmps3pif-3-pole-isolator-switch-with-fan-symbol",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer reference; exact local configuration, complete scope and PHP quotation required."
+    },
+    {
+      "code": "VED-SOURCE-LEGRAND-FANSW",
+      "name": "Exhaust fan switch - Legrand Synergy 730009",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.legrand.com.sg/en/catalog/wiring-devices-connected-home-and-building-control/wiring-devices-ranges/synergy-british-standard/switch?current_tab=tab-A",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer reference; exact local configuration, complete scope and PHP quotation required."
+    },
+    {
+      "code": "VED-SOURCE-PANASONIC-SINGLE10",
+      "name": "Simplex grounded outlet - Panasonic WN1101-7",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://panasonic.net/pglssid/products/products01/fullcolorseries/details.html",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer reference; exact local configuration, complete scope and PHP quotation required."
+    },
+    {
+      "code": "VED-SOURCE-CLIPSAL-SINGLE10",
+      "name": "Simplex grounded outlet - Clipsal Standard 16F",
+      "unit": "piece",
+      "category": "Device components",
+      "price_php": null,
+      "source": "https://www.clipsal.com/products/power-points-switches/standard-series/single-switch-socket-outlet-250v-10a-skirt-mount-inline-termina-16f?itemno=16F-WE",
+      "checked": "2026-11-02",
+      "notes": "Manufacturer reference; exact local configuration, complete scope and PHP quotation required."
+    }
+  ],
+  "recipes": [
+    {
+      "code": "VED-BRAND-ROYU-SW1",
+      "name": "One gang switch - Royu WD511 Wide set",
+      "brand": "Royu",
+      "device_type": "switch_1gang",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "1 gang, 1 way, 10A 250V; set with plate. Box and installation parts require confirmation.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-ROYU-SW1",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-OMNI-SW1",
+      "name": "One gang switch - Omni Designer series 1-device configuration",
+      "brand": "Omni",
+      "device_type": "switch_1gang",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "1 gang, 1 way, 16A; matching Designer modules and plate to be specified.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://omnionline.shop/collections/designer-series"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-OMNI-SW1",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-ROYU-SW2",
+      "name": "Two gang switch - Royu WD513 Wide set",
+      "brand": "Royu",
+      "device_type": "switch_2gang",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "2 gang, 1 way, 10A 250V; set with plate. Box and installation parts require confirmation.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-ROYU-SW2",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-OMNI-SW2",
+      "name": "Two gang switch - Omni Designer series 2-device configuration",
+      "brand": "Omni",
+      "device_type": "switch_2gang",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "2 gang, 1 way, 16A; matching Designer modules and plate to be specified.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://omnionline.shop/collections/designer-series"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-OMNI-SW2",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-ROYU-SW3",
+      "name": "Three gang switch - Royu WD515 Wide set",
+      "brand": "Royu",
+      "device_type": "switch_3gang",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "3 gang, 1 way, 10A 250V; set with plate. Box and installation parts require confirmation.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-ROYU-SW3",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-OMNI-SW3",
+      "name": "Three gang switch - Omni Designer series 3-device configuration",
+      "brand": "Omni",
+      "device_type": "switch_3gang",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "3 gang, 1 way, 16A; matching Designer modules and plate to be specified.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://omnionline.shop/collections/designer-series"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-OMNI-SW3",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-ROYU-SW3WAY",
+      "name": "Three way switch - Royu WD701 Wide set",
+      "brand": "Royu",
+      "device_type": "switch_3way",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "3 way, 10A 250V; one switch set, not both ends of a circuit.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-ROYU-SW3WAY",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-OMNI-SW3WAY",
+      "name": "Three way switch - Omni DWS-223 Designer series",
+      "brand": "Omni",
+      "device_type": "switch_3way",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "3 way, 16A; matching plate and box to be confirmed.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://omnionline.shop/collections/designer-series"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-OMNI-SW3WAY",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-ROYU-SIMPLEX",
+      "name": "Simplex outlet - Royu WD111 universal set",
+      "brand": "Royu",
+      "device_type": "simplex_outlet",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "One universal receptacle, 15A 250V; grounding requirements must be checked.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-ROYU-SIMPLEX",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-ROYU-DUPLEX",
+      "name": "Duplex outlet - Royu WD913 grounded universal set",
+      "brand": "Royu",
+      "device_type": "duplex_outlet",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Grounded, shuttered, 15A 250V. Not a substitute for a drawing explicitly requiring 10A.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-ROYU-DUPLEX",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-OMNI-DUPLEX",
+      "name": "Duplex outlet - Omni SP3-WG2 grounded stainless plate",
+      "brand": "Omni",
+      "device_type": "duplex_outlet",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Grounded, 16A; complete plate set. Confirm supply voltage from ordered variant.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.omniphilippines.com.ph/product/sp3-wg2/"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-OMNI-DUPLEX",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-ROYU-DUPLEX-FLOOR",
+      "name": "Duplex floor-mounted outlet - Royu RWF62 grounded universal",
+      "brand": "Royu",
+      "device_type": "duplex_outlet",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Floor-mounted, grounded, 15A 250V; floor box assembly.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-ROYU-DUPLEX-FLOOR",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-OMNI-DUPLEX-FLOOR",
+      "name": "Duplex floor-mounted outlet - Omni WFM-003 grounded",
+      "brand": "Omni",
+      "device_type": "duplex_outlet",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Floor-mounted, grounded, 16A 250V; cast aluminum enclosure.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.omniphilippines.com.ph/product/wfm-003/"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-OMNI-DUPLEX-FLOOR",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-ROYU-DATA1",
+      "name": "Single data outlet - Royu RWX3 LAN module",
+      "brand": "Royu",
+      "device_type": "data_simplex",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "One LAN module; Ethernet category is not specified by this source. Matching plate and box required.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-ROYU-DATA1",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-ROYU-DATA2",
+      "name": "Duplex data outlet - Royu RWX3 two-module configuration",
+      "brand": "Royu",
+      "device_type": "data_duplex",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Two LAN modules; Ethernet category unspecified; matching plate and box required.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-ROYU-DATA1",
+          "quantity": "2"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-ORBIT-DATA2-FLOOR",
+      "name": "Duplex floor-mounted data outlet - Orbit FLBPU-LL-SS",
+      "brand": "Orbit",
+      "device_type": "data_duplex",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Floor-mounted pop-up with 2 RJ45 low-voltage ports; category and local supply to be confirmed.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.orbitelectric.com/flbpu-ll-ss.html"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-ORBIT-DATA2-FLOOR",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-ROYU-VOICE",
+      "name": "Single voice telephone outlet - Royu WD211 modular jack set",
+      "brand": "Royu",
+      "device_type": "voice_outlet",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Single modular telephone outlet with plate.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-ROYU-VOICE",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-OMNI-VOICE",
+      "name": "Single voice telephone outlet - Omni WWT-302",
+      "brand": "Omni",
+      "device_type": "voice_outlet",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "One telephone outlet module; plate and box to be confirmed.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.omniphilippines.com.ph/product/wwt-302/"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-OMNI-VOICE",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-DAHUA-CCTV",
+      "name": "CCTV camera - Dahua IPC-HDBW1230E-S-S4 IP dome",
+      "brand": "Dahua",
+      "device_type": "cctv",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "2MP IP dome, fixed 2.8/3.6mm variant. Confirm local availability, PoE and recording-system compatibility.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://material.dahuasecurity.com/uploads/soft/20231129/IPC-HDBW1230E-S-S4.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-DAHUA-CCTV",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-VIGI-CCTV",
+      "name": "CCTV camera - TP-Link VIGI C240 IP dome",
+      "brand": "TP-Link VIGI",
+      "device_type": "cctv",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "4MP IP dome; select the 2.8/4mm variant and verify recording-system compatibility.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://static.tp-link.com/upload/document-and-bulletins/2025/202507/20250725/Datasheet-VIGI%20C240%282.8%204mm%291.0.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-VIGI-CCTV",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-PHILIPS-FL1",
+      "name": "1 x 40 watts fluorescent lamp - Philips TL-RSYL 40W/54-756",
+      "brand": "Philips",
+      "device_type": "light_single",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Legacy 1 x 40W fluorescent tube specification. 1 tubes; fixture, ballast and current availability require quotation. Do not silently substitute an LED wattage.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://legacy.doe.gov.ph/sites/default/files/pdf/ertls/certified_lfl_december2013.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-PHILIPS-FL1",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-PHILIPS-FL2",
+      "name": "2 x 40 watts fluorescent lamp - Philips TL-RSYL 40W/54-756",
+      "brand": "Philips",
+      "device_type": "light_twin",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Legacy 2 x 40W fluorescent tube specification. 2 tubes; fixture, ballast and current availability require quotation. Do not silently substitute an LED wattage.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://legacy.doe.gov.ph/sites/default/files/pdf/ertls/certified_lfl_december2013.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-PHILIPS-FL1",
+          "quantity": "2"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-GE-FL1",
+      "name": "1 x 40 watts fluorescent lamp - GE F40T12 DL",
+      "brand": "GE",
+      "device_type": "light_single",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Legacy 1 x 40W fluorescent tube specification. 1 tubes; fixture, ballast and current availability require quotation. Do not silently substitute an LED wattage.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://legacy.doe.gov.ph/sites/default/files/pdf/ertls/certified_lfl_december2013.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-GE-FL1",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-GE-FL2",
+      "name": "2 x 40 watts fluorescent lamp - GE F40T12 DL",
+      "brand": "GE",
+      "device_type": "light_twin",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Legacy 2 x 40W fluorescent tube specification. 2 tubes; fixture, ballast and current availability require quotation. Do not silently substitute an LED wattage.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://legacy.doe.gov.ph/sites/default/files/pdf/ertls/certified_lfl_december2013.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-GE-FL1",
+          "quantity": "2"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-PHILIPS-DOWN200",
+      "name": "200 mm LED recessed downlight - Philips DuraSlim 8718696760987",
+      "brand": "Philips",
+      "device_type": "downlight",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "200 mm outer diameter, 185 mm cutout, 18W, 220-240V. Confirm whether the drawing dimension refers to outer diameter or cutout.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.lighting.philips.co.in/consumer/p/functional-downlight/8718696760987"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-PHILIPS-DOWN200",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-LEDVANCE-DOWN200",
+      "name": "200 mm LED recessed downlight - LEDVANCE DL ALU DN200",
+      "brand": "LEDVANCE",
+      "device_type": "downlight",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "200 mm ceiling cutout; DN200 family. Outer diameter, wattage and ordered variant require confirmation.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.ledvance.com/en-asia/professional-lighting/products/luminaires/professional-luminaires/downlights/downlight-luminaires-with-aluminum-housing/downlight-luminaires-with-aluminum-housing-c8461?productId=123702"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-LEDVANCE-DOWN200",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-PANASONIC-TROFFER",
+      "name": "Troffer light - Panasonic LED 2x2 family",
+      "brand": "Panasonic",
+      "device_type": "troffer",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Recessed troffer family. Choose exact wattage, CCT, driver and ceiling size.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://panasonic.net/electricworks/lighting/common/img/catalog/Professional_LED_Lighting_Catalogue_2025.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-PANASONIC-TROFFER",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-PHILIPS-TROFFER",
+      "name": "Troffer light - Philips PowerBalance recessed HC family",
+      "brand": "Philips",
+      "device_type": "troffer",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Recessed luminaire family. Size, output, driver and local supply require quotation.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.signify.com/api/assets/v1/file/Signify/content/LP_CF_RC470BI_EU.en_AA.PROF.CF/Localized_commercial_leaflet_PowerBalance_recessed_HC_en_AA.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-PHILIPS-TROFFER",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-HOCHIKI-SMOKE",
+      "name": "Conventional smoke detector - Hochiki SOC-24V",
+      "brand": "Hochiki",
+      "device_type": "smoke_detector",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Conventional photoelectric detector; matching base and control-panel compatibility to be confirmed.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.hochikiamerica.com/conventional-system-datasheets"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-HOCHIKI-SMOKE",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-SYSTEMSENSOR-SMOKE",
+      "name": "Conventional smoke detector - System Sensor 2W-B",
+      "brand": "System Sensor",
+      "device_type": "smoke_detector",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Conventional 2-wire photoelectric detector, nominal 12/24V; listed control-panel compatibility required.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/literature-and-specs/engineering-specifications/2W-B_EngSpec.pdf?download=false"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-SYSTEMSENSOR-SMOKE",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-HORING-CALL",
+      "name": "Manual pull station - Horing Lih AH-9717 call point",
+      "brand": "Horing Lih",
+      "device_type": "pull_station",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Conventional manual call point, 24V DC; base and panel interface to be confirmed.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.horinglih.com/backend/?id=10008131&p_action_name=get-file"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-HORING-CALL",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-HOCHIKI-CALL",
+      "name": "Manual pull station - Hochiki HPS family",
+      "brand": "Hochiki",
+      "device_type": "pull_station",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Conventional manual pull station family; choose action, mounting and matching panel.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.hochikiamerica.com/conventional-system-datasheets"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-HOCHIKI-CALL",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-HORING-HORN",
+      "name": "Horn with strobe - Horing Lih AH-03127-BS",
+      "brand": "Horing Lih",
+      "device_type": "horn_strobe",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Conventional electronic sounder beacon, 18-24V DC; confirm tone and control-panel compatibility.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.horinglih.com/backend/?id=10008131&p_action_name=get-file"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-HORING-HORN",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-HORING-BELL",
+      "name": "Fire alarm bell - Horing Lih AH-0218",
+      "brand": "Horing Lih",
+      "device_type": "fire_bell",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Conventional 24V DC motor bell; 6-inch version.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.horinglih.com/backend/?id=10001000&p_action_name=get-file"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-HORING-BELL",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-HORING-CALL-HORN",
+      "name": "Manual pull station with horn and strobe - Horing Lih AH-9717 / AH-03127-BS",
+      "brand": "Horing Lih",
+      "device_type": "pull_horn_strobe",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Conventional separate call point and sounder beacon, 24V DC; panel interface and wiring required.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.horinglih.com/backend/?id=10008131&p_action_name=get-file"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-HORING-CALL",
+          "quantity": "1"
+        },
+        {
+          "code": "VED-SOURCE-HORING-HORN",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-HORING-CALL-BELL",
+      "name": "Fire alarm bell and manual pull station - Horing Lih AH-0218 / AH-9717",
+      "brand": "Horing Lih",
+      "device_type": "bell_pull",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Conventional separate bell and call point, 24V DC; panel interface and wiring required.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.horinglih.com/backend/?id=10008131&p_action_name=get-file",
+        "https://www.horinglih.com/backend/?id=10001000&p_action_name=get-file"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-HORING-CALL",
+          "quantity": "1"
+        },
+        {
+          "code": "VED-SOURCE-HORING-BELL",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-PANASONIC-CHIME",
+      "name": "Door chime - Panasonic EBG888",
+      "brand": "Panasonic",
+      "device_type": "door_chime",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Wired door chime; 220V AC. Ordered market variant and frequency must match supply.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://panasonic.net/pglssid/catalog/pdf/WD_Catalog_Products_2022.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-PANASONIC-CHIME",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-OMNI-PUSH",
+      "name": "Push button switch - Omni WWB-201",
+      "brand": "Omni",
+      "device_type": "push_button",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Momentary push button, 10A; plate, box and supply rating require confirmation.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://omnionline.shop/products/b-wwb-201"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-OMNI-PUSH",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-HIKVISION-CONTACT",
+      "name": "Magnetic door contact - Hikvision DS-PD1-MC-WS",
+      "brand": "Hikvision",
+      "device_type": "magnetic_contact",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Wired surface magnetic contact. Confirm NC/NO and panel zone interface.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://securitylab.hikvision.com/au-en/products/HiLook/hilook-alarm-products/ax-hybrid-pro-device-compatibility-list/"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-HIKVISION-CONTACT",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-BOSCH-CONTACT",
+      "name": "Magnetic door contact - Bosch ISC-PMC-SF2S",
+      "brand": "Bosch",
+      "device_type": "magnetic_contact",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Wired flush/surface magnetic contact; verify circuit interface and mounting.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://cdn.commerce.boschsecurity.com/public/documents/ISC_PMC_SF2S_Data_sheet_enUS_9007200668052235.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-BOSCH-CONTACT",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-DAHUA-MOTION",
+      "name": "Motion detector - Dahua ARD1233 wired PIR",
+      "brand": "Dahua",
+      "device_type": "motion_detector",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Wired PIR, 9-24V DC; compatible zone and mounting required.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.dahuasecurity.com/products/alarms/wired-alarm/detectors/ard1233"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-DAHUA-MOTION",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-BOSCH-MOTION",
+      "name": "Motion detector - Bosch ISC-BPR2-W12",
+      "brand": "Bosch",
+      "device_type": "motion_detector",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Wired PIR, 9-15V DC; Blue Line Gen2. Match supply and zone interface.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://cdn.commerce.boschsecurity.com/public/documents/BlueLine_Gen_2_Data_sheet_enUS_2603228171.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-BOSCH-MOTION",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-HIKVISION-MOTION",
+      "name": "Motion detector - Hikvision DS-PDP18-HM",
+      "brand": "Hikvision",
+      "device_type": "motion_detector",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Wired PIR family. Confirm sensitivity, mounting and panel compatibility.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://securitylab.hikvision.com/au-en/products/HiLook/hilook-alarm-products/ax-hybrid-pro-device-compatibility-list/"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-HIKVISION-MOTION",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-DAHUA-KEYPAD",
+      "name": "Keypad - Dahua ARK30T-W2 wireless",
+      "brand": "Dahua",
+      "device_type": "keypad",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Wireless keypad; requires matching Dahua hub and regional radio frequency.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.dahuasecurity.com/products/Alarms/Wireless-Alarm/Accessories/ARK30T-W2"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-DAHUA-KEYPAD",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-BOSCH-KEYPAD",
+      "name": "Keypad - Bosch B915 wired",
+      "brand": "Bosch",
+      "device_type": "keypad",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Wired SDI2 keypad; requires compatible Bosch control panel.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://resources-boschsecurity-cdn-avhrfearhpgyhucd.a02.azurefd.net/public/documents/B9512G_B8512G_Installation_Manual_enUS_18617552651.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-BOSCH-KEYPAD",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-DAHUA-VIBRATION",
+      "name": "Vibration detector - Dahua ARD324-W2 shock contact",
+      "brand": "Dahua",
+      "device_type": "vibration_detector",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Wireless opening, shock and tilt detector. Requires matching AirShield hub; select regional radio version.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://materialfile.dahuasecurity.com/uploads/soft/20250514/Dahua-AirShield-Wireless-Alarm-Brochure_2025_ENG.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-DAHUA-VIBRATION",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-ROYU-UTILITY",
+      "name": "Utility box - Royu REMUB01A GA18",
+      "brand": "Royu",
+      "device_type": "utility_box",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Steel utility box, 4 x 2-1/8 x 2-1/8 inch; verify device fit and knockouts.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-ROYU-UTILITY",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-FUMACO-UTILITY",
+      "name": "Utility box - Fumaco 2 x 4 inch family",
+      "brand": "Fumaco",
+      "device_type": "utility_box",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Choose gauge and knockout variant; box only.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://fumaco.com/collections/electrical-boxes"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-FUMACO-UTILITY",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-ORBIT-PULLBOX",
+      "name": "Pull box - Orbit 884-50 steel enclosure",
+      "brand": "Orbit",
+      "device_type": "pull_box",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "8 x 8 x 4 inch NEMA 1 pull box; indoor screw cover.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.orbitelectric.com/884-50.html"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-ORBIT-PULLBOX",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-ROYU-PANEL",
+      "name": "Panelboard enclosure - Royu load-center family",
+      "brand": "Royu",
+      "device_type": "panelboard",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Configure number of ways, phase, main and branch devices from supplier; enclosure does not imply included breakers.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-ROYU-PANEL",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-OMNI-PANEL",
+      "name": "Panelboard enclosure - Omni MCB distribution box family",
+      "brand": "Omni",
+      "device_type": "panelboard",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "MCB enclosure family; ways, main and branch devices require selection.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://omniphilippines.com.ph/"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-OMNI-PANEL",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-EATON-BREAKER",
+      "name": "Enclosed circuit breaker NEMA-3R - Eaton Power Defense family",
+      "brand": "Eaton",
+      "device_type": "circuit_breaker",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "NEMA-3R configuration. Select complete breaker/enclosure assembly, poles, rating and regional certification.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.eaton.com/content/dam/eaton/products/low-voltage-power-distribution-controls-systems/swiching-devices/resources/eaton-power-defense-enclosed-circuit-breakers-catalogues-ca012004en-ca.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-EATON-BREAKER",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-SCHNEIDER-BREAKER",
+      "name": "Enclosed circuit breaker NEMA-3R - Schneider PowerPacT P / P1200R configuration",
+      "brand": "Schneider Electric",
+      "device_type": "circuit_breaker",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "NEMA-3R P1200R enclosure accepts specified PowerPacT P frames. Breaker is separately ordered; complete configuration and quote required.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.se.com/us/en/product/P1200R/circuit-breaker-enclosure-powerpact-p-600a-to-1200a-2-and-3-pole-nema-3r-steel/"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-SCHNEIDER-BREAKER",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-SCHNEIDER-AIR",
+      "name": "Air circuit breaker - Schneider Masterpact MTZ family",
+      "brand": "Schneider Electric",
+      "device_type": "circuit_breaker",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Air circuit breaker; complete switchboard enclosure and project rating to be engineered and quoted.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://productinfo.se.com/masterpact-mtz/"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-SCHNEIDER-AIR",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-ABB-AIR",
+      "name": "Air circuit breaker - ABB SACE Emax 2 family",
+      "brand": "ABB",
+      "device_type": "circuit_breaker",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Air circuit breaker family; project rating, trip unit, switchboard and enclosure quotation required.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.abb.com/global/en/areas/electrification/low-voltage/circuit-breakers/air-circuit-breakers"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-ABB-AIR",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-HORING-PANEL",
+      "name": "Fire alarm control panel - Horing Lih AH-03312 family",
+      "brand": "Horing Lih",
+      "device_type": "fire_panel",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Conventional panel family. Zone count, mains variant, batteries and field-device compatibility to be selected.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.horinglih.com/backend/?id=10006203&p_action_name=get-file"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-HORING-PANEL",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-HOCHIKI-PANEL",
+      "name": "Fire alarm control panel - Hochiki HCA family",
+      "brand": "Hochiki",
+      "device_type": "fire_panel",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Conventional panel family. Select mains variant, zones, batteries and compatible detectors.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.hochikiamerica.com/conventional-system-datasheets"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-HOCHIKI-PANEL",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-PANASONIC-FAN",
+      "name": "Fan control switch - Panasonic Roma Urban step regulator",
+      "brand": "Panasonic",
+      "device_type": "fan_controller",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "100W, 110-240V AC 50Hz; not suitable for BLDC fans. Local supply frequency and motor compatibility must be confirmed.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.lsin.panasonic.com/smart-homes-and-buildings/residential/roma-urban-smart-switches"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-PANASONIC-FAN",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-LEGRAND-FAN",
+      "name": "Fan control switch - Legrand Belanko S 617683",
+      "brand": "Legrand",
+      "device_type": "fan_controller",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "100W five-speed controller. Confirm the ordered motor/supply variant.",
+      "scope": "Product selection for planning. Admin must verify the exact model, installation parts and supplier PHP quotation. Shipping and labor excluded.",
+      "source_references": [
+        "https://assets.legrand.com/pim/DOCUMENT/ex223001_0671.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-LEGRAND-FAN",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-OMNI-DUPLEX10",
+      "name": "Duplex grounded outlet - Omni WSG-002 surface 10A 250V",
+      "brand": "Omni",
+      "device_type": "duplex_outlet",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Grounded, two outlets, 10A 250V. Surface-mounted body; confirm that surface mounting fits the drawing.",
+      "scope": "Product reference for planning. Exact mounting, plug pattern, installation parts and local PHP quotation require Admin/Designer review. Shipping and labor excluded.",
+      "source_references": [
+        "https://omnionline.shop/products/b-wsg-002"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-OMNI-DUPLEX10",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-MEIJI-GFCI",
+      "name": "Duplex outlet with GFCI - Meiji GF-260",
+      "brand": "Meiji",
+      "device_type": "duplex_outlet",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Grounded duplex universal GFCI, 20A 125-250V; Class A. Plate, utility box and ordered version require confirmation.",
+      "scope": "Product reference for planning. Exact mounting, plug pattern, installation parts and local PHP quotation require Admin/Designer review. Shipping and labor excluded.",
+      "source_references": [
+        "https://meijielectric.ph/product/ground-fault-circuit-interrupter-gf-260/"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-MEIJI-GFCI",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-CLIPSAL-WP10",
+      "name": "Weatherproof grounded duplex outlet - Clipsal WSC227/2 10A 250V",
+      "brand": "Clipsal",
+      "device_type": "duplex_outlet",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Weatherproof twin 10A 250V, IP54, AS/NZS Australian Type I plug pattern. International reference: Admin/Designer must confirm plug-pattern acceptance and local availability. Not a drop-in Philippine flat-pin substitute.",
+      "scope": "Product reference for planning. Exact mounting, plug pattern, installation parts and local PHP quotation require Admin/Designer review. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.clipsal.com/products/power-points-switches/weathershield/socket-twin-10a-250vac-ip54-wsc227-2?itemno=WSC227%2F2-RG"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-CLIPSAL-WP10",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-BOSCH-HOLDUP",
+      "name": "Hold-up button switch - Bosch ISC-PB1-100",
+      "brand": "Bosch",
+      "device_type": "hold_up_button",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Wired panic button, 12-30V DC; match the security panel zone/interface.",
+      "scope": "Planning reference. Project-specific device configuration, approval, installation parts and local PHP quotation require Admin/Designer review. Shipping and labor excluded.",
+      "source_references": [
+        "https://cdn.commerce.boschsecurity.com/public/documents/Bosch_Intrusion_Dete_Quick_Selection_Guide_enUS_18014401109203851.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-BOSCH-HOLDUP",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-HONEYWELL-HOLDUP",
+      "name": "Hold-up button switch - Honeywell 269R",
+      "brand": "Honeywell",
+      "device_type": "hold_up_button",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Hardwired DPDT hold-up switch; selectable latching/momentary. Verify security-panel compatibility and availability.",
+      "scope": "Planning reference. Project-specific device configuration, approval, installation parts and local PHP quotation require Admin/Designer review. Shipping and labor excluded.",
+      "source_references": [
+        "https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/literature-and-specs/datasheets/hon-ba-269r270r269sndatasheet.pdf?download=false"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-HONEYWELL-HOLDUP",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-LANDISGYR-METER",
+      "name": "Service meter - Landis+Gyr E450 family",
+      "brand": "Landis+Gyr",
+      "device_type": "service_meter",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Utility service meter family. Utility acceptance, phase, connection, supply voltage and local variant require approval and quotation.",
+      "scope": "Planning reference. Project-specific device configuration, approval, installation parts and local PHP quotation require Admin/Designer review. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.landisgyr.com/webfoo/wp-content/uploads/product-files/D000028191_E450_f_en.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-LANDISGYR-METER",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-ITRON-METER",
+      "name": "Service meter - Itron ACE6000 family",
+      "brand": "Itron",
+      "device_type": "service_meter",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Commercial/industrial service meter family. Utility acceptance, direct/CT connection, phase and supply configuration require approval and quotation.",
+      "scope": "Planning reference. Project-specific device configuration, approval, installation parts and local PHP quotation require Admin/Designer review. Shipping and labor excluded.",
+      "source_references": [
+        "https://apps.itron.com/ItronGlossary/ItronGlossary.pdf"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-ITRON-METER",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-HAGER-FANSW",
+      "name": "Exhaust fan switch - Hager WMPS3PIF",
+      "brand": "Hager",
+      "device_type": "fan_switch",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Fan isolator switch; 3-pole, 10A 250V, IP20, full plate. Confirm motor load, switching/isolation function, local box dimensions and supply availability. This is not a fan speed controller.",
+      "scope": "Planning reference. Exact device variant, approval, local mounting, installation parts and PHP quotation require Admin/Designer review. Shipping and labor excluded.",
+      "source_references": [
+        "https://hager.com/uk/products/h/wmps3pif-3-pole-isolator-switch-with-fan-symbol"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-HAGER-FANSW",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-LEGRAND-FANSW",
+      "name": "Exhaust fan switch - Legrand Synergy 730009",
+      "brand": "Legrand",
+      "device_type": "fan_switch",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Fan switch / isolator; 3-pole 10A 250V, full plate. Confirm motor load, operational/isolation function, box dimensions and local availability. This is not a fan speed controller.",
+      "scope": "Planning reference. Exact device variant, approval, local mounting, installation parts and PHP quotation require Admin/Designer review. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.legrand.com.sg/en/catalog/wiring-devices-connected-home-and-building-control/wiring-devices-ranges/synergy-british-standard/switch?current_tab=tab-A"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-LEGRAND-FANSW",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-PANASONIC-SINGLE10",
+      "name": "Simplex grounded outlet - Panasonic WN1101-7",
+      "brand": "Panasonic",
+      "device_type": "simplex_outlet",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Single grounding receptacle, 10A 250V, flat-pin regional WN1101-7 variant. Do not substitute Japanese WN1101 (15A 125V). Confirm exact plate, box and local variant.",
+      "scope": "Planning reference. Exact device variant, approval, local mounting, installation parts and PHP quotation require Admin/Designer review. Shipping and labor excluded.",
+      "source_references": [
+        "https://panasonic.net/pglssid/products/products01/fullcolorseries/details.html"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-PANASONIC-SINGLE10",
+          "quantity": "1"
+        }
+      ]
+    },
+    {
+      "code": "VED-BRAND-CLIPSAL-SINGLE10",
+      "name": "Simplex grounded outlet - Clipsal Standard 16F",
+      "brand": "Clipsal",
+      "device_type": "simplex_outlet",
+      "is_default": false,
+      "assumed": true,
+      "scope_complete": false,
+      "catalog_only": true,
+      "specifications": "Single grounded 3-pin switched socket, 10A 250V, AS/NZS 3112 Type I, skirt mounting. International reference, not a Philippine flat-pin replacement. Confirm plug pattern, mounting and local acceptance.",
+      "scope": "Planning reference. Exact device variant, approval, local mounting, installation parts and PHP quotation require Admin/Designer review. Shipping and labor excluded.",
+      "source_references": [
+        "https://www.clipsal.com/products/power-points-switches/standard-series/single-switch-socket-outlet-250v-10a-skirt-mount-inline-termina-16f?itemno=16F-WE"
+      ],
+      "components": [
+        {
+          "code": "VED-SOURCE-CLIPSAL-SINGLE10",
+          "quantity": "1"
+        }
+      ]
+    }
+  ]
+}

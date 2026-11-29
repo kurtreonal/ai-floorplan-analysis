@@ -315,7 +315,9 @@ class WiringRecoveryDevice(StrictCandidateModel):
 
 
 class WiringRecoveryReport(StrictCandidateModel):
-    version: Literal['targeted-source-recovery-v1', 'targeted-source-recovery-v2', 'targeted-source-recovery-v3', 'targeted-source-recovery-v4'] = 'targeted-source-recovery-v3'
+    # Retain historical reports while accepting the version emitted by the
+    # current recovery engine. Algorithm revisions must remain explicit.
+    version: Literal['targeted-source-recovery-v1', 'targeted-source-recovery-v2', 'targeted-source-recovery-v3', 'targeted-source-recovery-v4', 'targeted-source-recovery-v5'] = 'targeted-source-recovery-v3'
     stop_reason: Literal['running', 'converged', 'methods_exhausted', 'resource_limit']
     limit_reason: Literal['time_budget','window_budget','path_budget','input_budget'] | None = Field(default=None,exclude_if=lambda value:value is None)
     passes: Annotated[tuple[WiringRecoveryPass, ...], Field(max_length=2)] = ()

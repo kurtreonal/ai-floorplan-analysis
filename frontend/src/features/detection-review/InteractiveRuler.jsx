@@ -48,8 +48,8 @@ export function RulerControls({points, lengthMeters, onLengthChange, context={},
   }}>
     <header><strong><Ruler size={16} aria-hidden="true"/>Image ruler</strong><Button variant="ghost" size="icon" aria-label="Close ruler" onClick={onClose}><X size={16}/></Button></header>
     <p>Drag the ruler to move it. Drag either end to resize or rotate.</p>
-    {context.pixels_per_meter>0 && <strong>Measured span: {number(pixelLength/context.pixels_per_meter)} m</strong>}
-    <label>Known real-world length (m)<input autoFocus type="number" min="0.001" max="100000" step="any" required value={lengthMeters}
+    {context.pixels_per_meter>0 && <strong>Measured span: {number(pixelLength/context.pixels_per_meter)} mtrs</strong>}
+    <label>Known real-world length (mtrs)<input autoFocus type="number" min="0.001" max="100000" step="any" required value={lengthMeters}
       disabled={busy} onChange={event=>onLengthChange(event.target.value)}/></label>
     <small>Place both ends on a labelled dimension, enter its actual length, then set the image scale once.</small>
     {context.source_width_mm>0 && <small>Original page: {number(context.source_width_mm/10)} × {number(context.source_height_mm/10)} cm. Source scale 1:{number(context.scale_denominator || 100)}.</small>}

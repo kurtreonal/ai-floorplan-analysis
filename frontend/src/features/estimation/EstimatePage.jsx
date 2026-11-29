@@ -1,3 +1,4 @@
+import { displayUnit } from '../../utils/displayUnits.js'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { orderNamed } from '../../utils/listOrder.js'
 import { Calculator, Layers3, Receipt, ShieldCheck } from 'lucide-react'
@@ -6,6 +7,7 @@ import { getProjectHref } from '../../routes/projectRoutes.js'
 import { Button } from '../../components/ui/button.jsx'
 import { Input } from '../../components/ui/input.jsx'
 import { BOMPanel } from './BOMPanel.jsx'
+import { PDFExportButton } from './PDFExportButton.jsx'
 
 function money(value, currency) {
   return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(Number(value))
@@ -26,7 +28,7 @@ function failure(error) {
 }
 
 function MaterialSelect({ label, materials, value, onChange, required = true }) {
-  return <label className="studio-field"><span>{label}</span><select required={required} value={value} onChange={(event) => onChange(event.target.value)}><option value="">Choose priced material…</option>{orderNamed(materials).map((material) => <option key={material.id} value={material.id}>{material.code} · {material.name} ({material.unit})</option>)}</select></label>
+  return <label className="studio-field"><span>{label}</span><select required={required} value={value} onChange={(event) => onChange(event.target.value)}><option value="">Choose priced material…</option>{orderNamed(materials).map((material) => <option key={material.id} value={material.id}>{material.code} · {material.name} ({displayUnit(material.unit)})</option>)}</select></label>
 }
 
 function EstimateWorkspace({ projectId, session }) {
@@ -150,14 +152,14 @@ function EstimateWorkspace({ projectId, session }) {
     </div>
     <BOMPanel projectId={projectId} estimate={selected} refreshKey={attempt} designer={designer} onPriceVersionsChange={updatePriceVersions} onPricesApplied={applyClientPricing}/>
     <div className="studio-estimate-workbench">
-      <section className="studio-panel" aria-labelledby="estimate-history-title"><div className="studio-panel-heading"><h2 id="estimate-history-title">Estimate breakdown</h2><span className="mono">CAPTURED PRICES</span></div>
+      <section className="studio-panel" aria-labelledby="estimate-history-title"><div className="studio-panel-heading"><h2 id="estimate-history-title">Estimate breakdown</h2><PDFExportButton projectId={projectId} estimate={selected} subject="Project cost estimate" label="Export cost estimate PDF"/></div>
         {historyState === 'loading' && <p role="status">Loading saved estimates…</p>}
         {historyError && <p role="alert">{historyError}</p>}
         {selected && <p className="studio-panel-note">Captured price source: {selected.source?.project_pricing
           ? `Client version ${selected.source.project_pricing.version_number} · ${selected.source.project_pricing.filename}`
           : 'Shared Admin catalog'}{selected.source?.item_price_assignment_version ? ` + saved item choices (version ${selected.source.item_price_assignment_version})` : ''}</p>}
         {historyState === 'ready' && !records.length && <div className="project-empty-state"><Calculator size={28} aria-hidden="true" /><h3>No saved estimates yet.</h3><p>Save reviewed geometry and a measured route, then map materials to create a price snapshot.</p></div>}
-        {selected && <><label className="studio-field"><span>Estimate version</span><select value={selected.id} onChange={(event) => setSelectedId(Number(event.target.value))}>{records.map((record) => <option key={record.id} value={record.id}>Version {record.version_number} · {money(record.total, record.currency)}</option>)}</select></label><div className="studio-table-scroll"><table className="studio-estimate-table"><thead><tr><th>Material</th><th>Quantity</th><th>Unit price</th><th>Line total</th></tr></thead><tbody>{selected.items.map((item) => <tr key={item.line_number}><td><strong>{item.material_name}</strong><small>{item.material_code}</small></td><td>{item.quantity} {item.unit}</td><td>{money(item.captured_unit_price, selected.currency)}</td><td>{money(item.line_total, selected.currency)}</td></tr>)}</tbody><tfoot><tr><th colSpan="3">Captured total</th><td>{money(selected.total, selected.currency)}</td></tr></tfoot></table></div><p className="studio-panel-note">Snapshot #{selected.id}. Later material-price updates do not alter these captured amounts. Planning estimate, not professional approval.</p></>}
+        {selected && <><label className="studio-field"><span>Estimate version</span><select value={selected.id} onChange={(event) => setSelectedId(Number(event.target.value))}>{records.map((record) => <option key={record.id} value={record.id}>Version {record.version_number} · {money(record.total, record.currency)}</option>)}</select></label><div className="studio-table-scroll"><table className="studio-estimate-table"><thead><tr><th>Material</th><th>Quantity</th><th>Unit price</th><th>Line total</th></tr></thead><tbody>{selected.items.map((item) => <tr key={item.line_number}><td><strong>{item.material_name}</strong><small>{item.material_code}</small></td><td>{item.quantity} {displayUnit(item.unit)}</td><td>{money(item.captured_unit_price, selected.currency)}</td><td>{money(item.line_total, selected.currency)}</td></tr>)}</tbody><tfoot><tr><th colSpan="3">Captured total</th><td>{money(selected.total, selected.currency)}</td></tr></tfoot></table></div><p className="studio-panel-note">Snapshot #{selected.id}. Later material-price updates do not alter these captured amounts. Planning estimate, not professional approval.</p></>}
       </section>
       <aside className="studio-panel" aria-labelledby="estimate-inputs-title"><div className="studio-panel-heading"><h2 id="estimate-inputs-title">Generate snapshot</h2><span className="mono">EXPLICIT MAPPINGS</span></div>
         <label className="studio-field">Price source for next estimate<select value={priceVersion} disabled={!designer || saveState !== 'idle'} onChange={event => {
@@ -175,7 +177,7 @@ function EstimateWorkspace({ projectId, session }) {
             <MaterialSelect label="Conduit material" materials={lengthMaterials} value={conduit} onChange={setConduit} /><MaterialSelect label="Wire material" materials={lengthMaterials} value={wire} onChange={setWire} />
             {[[conduit, conduitUnitLength, setConduitUnitLength, 'Conduit'], [wire, wireUnitLength, setWireUnitLength, 'Wire']].map(([id, value, setValue, label]) => {
               const material = pricedMaterials.find((row) => row.id === Number(id))
-              return material && material.unit !== 'meter' ? <label className="studio-field" key={label}>Meters per {label.toLowerCase()} purchase unit ({material.unit})<Input type="number" required min="0.0001" max="100000" step="0.0001" value={value} onChange={(event) => setValue(event.target.value)} /></label> : null
+              return material && material.unit !== 'meter' ? <label className="studio-field" key={label}>mtrs per {label.toLowerCase()} purchase unit ({displayUnit(material.unit)})<Input type="number" required min="0.0001" max="100000" step="0.0001" value={value} onChange={(event) => setValue(event.target.value)} /></label> : null
             })}
             <details><summary>Additional BOM materials</summary>
               {additionalMaterials.map((row, index) => <div className="studio-material-binding" key={index}>

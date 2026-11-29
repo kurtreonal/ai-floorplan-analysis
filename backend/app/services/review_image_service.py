@@ -156,6 +156,7 @@ def retrieve_review_image(
                 database_session,
                 floor_plan_id=floor_plan_id,
                 processing_job_id=processing_job_id,
+                job_types=("floor_plan_analysis", "manual_drawing"),
             )
         elif role_name == "DESIGNER":
             owner_id = _positive_identifier(
@@ -167,6 +168,7 @@ def retrieve_review_image(
                 floor_plan_id=floor_plan_id,
                 processing_job_id=processing_job_id,
                 owner_id=owner_id,
+                job_types=("floor_plan_analysis", "manual_drawing"),
             )
         else:
             context = None

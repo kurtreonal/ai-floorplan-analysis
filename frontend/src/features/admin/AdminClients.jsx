@@ -1,3 +1,4 @@
+import { PasswordFields } from '../settings/PasswordFields.jsx'
 import { useEffect, useState } from 'react'
 import { workflowRequest } from '../../api/clientWorkflow.js'
 import { Button } from '../../components/ui/button.jsx'
@@ -28,8 +29,7 @@ export function AdminClients({ onChanged }) {
       <PersonFields/>
       <label className="studio-field">Email (optional)<input name="email" type="email" maxLength={320}/></label>
       <label className="studio-field">Username<input name="username" autoComplete="off" required minLength={3} maxLength={80} pattern="[A-Za-z0-9._@+\-]+"/></label>
-      <label className="studio-field">Password<input name="password" type="password" autoComplete="new-password" required minLength={15} maxLength={256}/><small>At least 15 characters. A memorable phrase works well.</small></label>
-      <label className="studio-field">Confirm password<input name="confirm_password" type="password" autoComplete="new-password" required minLength={15} maxLength={256}/></label>
+      <PasswordFields labelClassName="studio-field" disabled={busy}/>
       <Button disabled={busy} type="submit">{busy ? 'Creating…' : 'Create client account'}</Button>
     </form>
     {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}

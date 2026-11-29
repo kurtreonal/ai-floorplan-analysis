@@ -69,7 +69,7 @@ export function buildDraftRoomScene(draft, width, height, relativeHeight = 0.8, 
         ...(symbol.terminal_offset_meters!=null ? {terminal_offset_meters:symbol.terminal_offset_meters}:{})}} : {}),
       position: [symbol.center.x * scale, 0, symbol.center.y * scale], presentation: presentations[symbol.id] }))
   const scene = { width: width * scale, depth: height * scale, elevation: 0, sourceScale: scale,
-    unitsPerMeter, ceilingElevation: relativeHeight, mountingWalls: walls,
+    pixelsPerMeter:preview.pixelsPerMeter, unitsPerMeter, ceilingElevation: relativeHeight, mountingWalls: walls,
     floorElevationMeters: preview.floorElevationMeters,
     serviceHeightAboveFloor:preview.serviceHeightAboveFloor,
     automaticHeights:preview.automaticHeights,

@@ -1,0 +1,883 @@
+{
+  "chapter": 3,
+  "paragraphs": [
+    {
+      "i": 0,
+      "style": "normal",
+      "text": "METHODOLOGY",
+      "images": 0
+    },
+    {
+      "i": 1,
+      "style": "normal",
+      "text": "This chapter describes the methods used to plan, design, develop, test, deploy, and review \u201cVED Electrical Services: AI-Driven Floor Plan Analysis and 3D Visualization System for Automated Layout and Cost Estimation.\u201d The research follows an adapted Scrum-Based Agile process and distinguishes implemented application functions, development verification, planned PDF reporting, and formal respondent-based evaluation that remains pending. The implementation discussion is grounded in documented development records and distinguishes completed features from pending validation. `",
+      "images": 0
+    },
+    {
+      "i": 2,
+      "style": "normal",
+      "text": "Materials",
+      "images": 0
+    },
+    {
+      "i": 3,
+      "style": "normal",
+      "text": "The development of the proposed system uses three development and testing devices assigned to different project activities. The primary development device is equipped with an AMD Ryzen 7 7435HS processor, 16 GB of RAM, an NVIDIA GeForce RTX 3050 Laptop GPU, a 512 GB NVMe solid-state drive, and Microsoft Windows 11 Home Single Language 64-bit. This device is used for the main programming, debugging, integration, artificial-intelligence experimentation, 2D and 3D visualization work, and system testing.",
+      "images": 0
+    },
+    {
+      "i": 4,
+      "style": "normal",
+      "text": "The second device uses an 11th Gen Intel Core i3-1115G4 processor at 3.00 GHz, 8 GB of RAM, Intel UHD Graphics, approximately 477 GB of storage, and Microsoft Windows 11. It is primarily used for documentation, research, manuscript writing, and project-file management. The third device is a Dell Latitude 5300 with an Intel Core i3-8145U processor at 2.10 GHz, 8 GB of RAM, integrated Intel UHD Graphics 620, and Microsoft Windows 11 Pro. It is used for secondary development, coding, debugging, and testing. The storage capacity of the third device has not yet been documented and is therefore not stated in this revision.",
+      "images": 0
+    },
+    {
+      "i": 5,
+      "style": "normal",
+      "text": "For the software environment, The implementation uses React/Vite for the frontend, React-Konva for the 2D workspace, and Three.js with React Three Fiber for 3D visualization. The Python backend uses FastAPI 0.141.1 and Uvicorn 0.52.4 with SQLAlchemy 2.0.52, PyMySQL 1.2.0, and a MySQL database. Pillow, pypdfium2, and OpenCV support floor-plan rendering, normalization, and visual-evidence extraction. The repository retains YOLO-related detection and provides development interfaces for local multimodal interpretation; the presence of these components does not establish a trained or independently accepted production VLM. The frontend includes automated tests through Vitest, and backend tests are maintained in Python. ",
+      "images": 0
+    },
+    {
+      "i": 6,
+      "style": "normal",
+      "text": "Method",
+      "images": 0
+    },
+    {
+      "i": 7,
+      "style": "normal",
+      "text": "",
+      "images": 1
+    },
+    {
+      "i": 8,
+      "style": "normal",
+      "text": "Figure 2. Scrum-Based Agile Methodology for the proposed VED system",
+      "images": 0
+    },
+    {
+      "i": 9,
+      "style": "normal",
+      "text": "The study employs a Scrum-Based Agile Development Methodology for the design and development of the proposed system. The approach adapts Scrum practices appropriate to the project, including a working Product Backlog, Sprint Planning, sprint task boards, iterative development, review activities, and backlog refinement. The adapted Agile cycle is organized into six phases: Plan, Design, Develop, Test, Deploy, and Review. Requirements gathered from VED Electrical Services personnel are prioritized and distributed across six sprints according to their dependencies and development priority. Each sprint focuses on a defined set of requirements, design work, implementation tasks, and review activities so that the system can be developed and verified incrementally. The study uses the term Scrum-based because these practices were adapted to the academic project and does not claim that every formal Scrum role and ceremony was implemented.",
+      "images": 0
+    },
+    {
+      "i": 10,
+      "style": "normal",
+      "text": "The six sprint boards document the progression from discovery and backlog creation, prototyping and architecture, foundational engineering, AI and electrical-planning integration, quality assurance and optimization, to reporting, go-live, and evaluation. The sprint boards are used as development planning and progress references; a task shown in a later sprint is not treated as completed unless corresponding implementation or verification evidence is available. The six Agile phases do not correspond to the six sprints on a strict one-to-one basis; rather, the sprints organize the specific development work conducted across the phases. The Develop phase covers Sprints 3 and 4, while Sprint 6 includes activities associated with the Deploy and Review phases.",
+      "images": 0
+    },
+    {
+      "i": 12,
+      "style": "normal",
+      "text": "Plan",
+      "images": 0
+    },
+    {
+      "i": 13,
+      "style": "normal",
+      "text": "The Plan phase begins by examining the existing workflow and operational difficulties of VED Electrical Services. A series of four documented interviews and data-gathering sessions was conducted with personnel directly involved in electrical design, administration, and project coordination. Christian Gabuya, Electrical Designer, provided information on manual electrical-symbol counting, wire and conduit estimation, routing difficulties, processing time, editing requirements, and estimated outputs (see Appendix 2). Vanessa Kate D. Barcelino, Administrative Manager, provided information on company operations, blueprint handling, material-estimation concerns, documentation requirements, and the project-endorsement workflow (see Appendix 3). Engr. Vito E. Dunghit, REE, General Manager, provided information on client intake, project requirements, approvals and revisions, floor-plan sources, and site-assessment practices (see Appendix 4). The latest workflow interview further confirmed that the Administrator first receives and reviews the client requirements, endorses the project to the Electrical Designer for the necessary design work, and handles the final review and approval after the Designer completes the assigned work (see Appendix 5).",
+      "images": 0
+    },
+    {
+      "i": 14,
+      "style": "normal",
+      "text": "As part of the Plan phase, the researchers prepared Fishbone Diagrams to identify and organize the contributing causes of the problems stated in the Statement of the Problem and supported by the data-gathering results from VED Electrical Services. The diagrams focus on difficulties in manually analyzing electrical floor plans, maintaining accurate material quantity and cost estimates, and reducing the time and effort required in manual electrical project estimation. The identified causes were used as references in defining the system requirements and prioritizing items in the Product Backlog (see Appendix Figure 3). ",
+      "images": 0
+    },
+    {
+      "i": 19,
+      "style": "normal",
+      "text": "Figure 3 shows Sprint 1: Discovery and Backlog Creation. During this sprint, the results of the interviews and data-gathering activities were consolidated into documented system requirements and a prioritized Product Backlog. The backlog covered user and role requirements, project and floor-plan handling, AI-assisted analysis, 2D and 3D visualization, electrical routing, material and cost estimation, and planned report generation. This sprint established the requirements and priorities that served as the basis for the succeeding design and development sprints.",
+      "images": 0
+    },
+    {
+      "i": 21,
+      "style": "normal",
+      "text": "",
+      "images": 1
+    },
+    {
+      "i": 22,
+      "style": "normal",
+      "text": "Figure 3. Sprint 1: Discovery and Backlog Creation",
+      "images": 0
+    },
+    {
+      "i": 27,
+      "style": "normal",
+      "text": "Design",
+      "images": 0
+    },
+    {
+      "i": 28,
+      "style": "normal",
+      "text": "The researchers prepared several supporting system-design diagrams to represent the structure, workflow, interactions, and data processing of the proposed system. The Sequence Diagram (see Appendix Figure 1) presents the chronological interactions among the Designer, Client, Administrator, system modules, and MySQL database during user access, project and floor-plan management, AI-assisted analysis and detection, layout and visualization, electrical routing, and cost estimation and reporting. The Activity Diagram (see Appendix Figure 2) illustrates the step-by-step workflow of the Designer, Administrator, Client, and system modules from sign-in and project creation through floor-plan validation, analysis, detection review, layout generation, routing, estimation, and sharing of approved outputs. The Use Case Diagram (see Appendix Figure 4) identifies the system functions associated with the Administrator, Designer, and Client and shows how each actor interacts with the proposed system according to the intended workflow and access responsibilities. The Entity-Relationship Diagram (see Appendix Figure 5) presents the database entities, attributes, and relationships used to organize user accounts, projects, floor plans, processing records, detected and manual symbols, layout versions, routing data, materials, material prices, and estimate records. The Context Diagram (see Appendix Figure 6) shows the proposed system as a single central process and summarizes the information exchanged between the system and its external actors, namely the Designer, Administrator, and Client. The Data Flow Diagram (see Appendix Figure 7) provides a more detailed representation of how data moves through the major system processes, including access management, floor-plan analysis and review, 2D/3D layout management, routing and measurements, material and cost estimation, and the related data stores. Together, these diagrams serve as references for the system workflow, actor interactions, data movement, process relationships, and database structure. Figure 3 shows Sprint 2: Prototyping and Architecture, where the documented requirements were translated into interface layouts, system architecture, database relationships, and workflow diagrams that guided the succeeding implementation activities. ",
+      "images": 0
+    },
+    {
+      "i": 30,
+      "style": "normal",
+      "text": " Figure 4 shows Sprint 2: Prototyping and Architecture, where the documented requirements were translated into interface layouts, system architecture, database relationships, and workflow diagrams that guided the succeeding implementation activities.",
+      "images": 0
+    },
+    {
+      "i": 31,
+      "style": "normal",
+      "text": "",
+      "images": 1
+    },
+    {
+      "i": 32,
+      "style": "normal",
+      "text": "Figure 4. Sprint 2: Prototyping and Architecture",
+      "images": 0
+    },
+    {
+      "i": 35,
+      "style": "normal",
+      "text": "\tDevelop",
+      "images": 0
+    },
+    {
+      "i": 36,
+      "style": "normal",
+      "text": "The Develop phase covers the actual coding and integration of the web-based system. Completed work includes authentication and role-based access for Administrator and Designer accounts, project and floor management, JPEG/PNG/PDF floor-plan upload and preparation, computer-vision preprocessing, wall and symbol review functions, saved 2D layout editing, synchronized 3D visualization, A* electrical routing, material and pricing data foundations, and versioned estimate snapshots. Report generation and the final VLM interpretation/validation workflow are not yet treated as completed.",
+      "images": 0
+    },
+    {
+      "i": 37,
+      "style": "normal",
+      "text": "The implemented application uses React/Vite for the frontend and FastAPI/Uvicorn for the backend, with MySQL persistence through SQLAlchemy and PyMySQL. React-Konva is used for the saved 2D layout workspace, while Three.js and React Three Fiber are used for the 3D workspace. The routing implementation uses an obstacle-aware A* approach and stores route results so that the latest saved route can be displayed in the 2D and 3D views.",
+      "images": 0
+    },
+    {
+      "i": 38,
+      "style": "normal",
+      "text": "Development is tracked through Git and GitHub, while the research and development schedule is documented through the Gantt Chart in Appendix Table 1. Based on the current project records, the completed development areas include the system and database foundation, authentication and project management, floor-plan upload and processing framework, AI/computer-vision pipeline foundations, 2D geometry and layout editing, detection review and symbol correction, 3D visualization and 2D-3D synchronization, electrical routing, and materials and estimation data foundations. VLM interpretation, formal thesis testing and verification, test-case documentation, system checklists, and final report-generation activities remain incomplete or in planning. ",
+      "images": 0
+    },
+    {
+      "i": 42,
+      "style": "normal",
+      "text": "Figure 5 shows Sprint 3: Foundational Engineering. This sprint established the core frontend, backend, database, authentication, project, floor-plan, and data-handling foundations required by the succeeding AI, visualization, routing, and estimation work.",
+      "images": 0
+    },
+    {
+      "i": 43,
+      "style": "normal",
+      "text": "",
+      "images": 1
+    },
+    {
+      "i": 44,
+      "style": "normal",
+      "text": "Figure 5. Sprint 3: Foundational Engineering",
+      "images": 0
+    },
+    {
+      "i": 54,
+      "style": "normal",
+      "text": "Figure 6 shows Sprint 4: AI and Electrical Planning Integration. During this sprint, the floor-plan analysis and review workflow was integrated with the editable 2D layout, synchronized 3D visualization, electrical routing, and material and cost-estimation foundations. The sprint focused on connecting the major processing modules so that reviewed floor-plan information could be carried forward into layout, routing, and estimation activities. Final Multimodal Vision-Language Model interpretation and validation remain ongoing and are not presented as completed outputs.",
+      "images": 0
+    },
+    {
+      "i": 56,
+      "style": "normal",
+      "text": "Figure 6. Sprint 4: AI and Electrical Planning Integration",
+      "images": 1
+    },
+    {
+      "i": 62,
+      "style": "normal",
+      "text": "Test",
+      "images": 0
+    },
+    {
+      "i": 63,
+      "style": "normal",
+      "text": "The Test phase covers internal development verification of the implemented system. Internal development verification has been performed throughout implementation. The repository contains automated backend and frontend tests for implemented services and interfaces, together with lint and build checks used during development. These checks support code-level and integration verification but are not presented as the final thesis system evaluation.",
+      "images": 0
+    },
+    {
+      "i": 64,
+      "style": "normal",
+      "text": "The implemented 2D workspace supports viewing saved layout information and editing supported electrical symbol positions before saving a new layout version. The implemented 3D workspace reads the saved layout and provides floor/room geometry, reviewed walls and symbols, route overlays, and camera controls such as orbit, pan, zoom, top view, perspective view, reset, and reload. Automated tests exist for these functions; final user/browser acceptance is not claimed in this revision.",
+      "images": 0
+    },
+    {
+      "i": 65,
+      "style": "normal",
+      "text": "Development Testing. Automated backend and frontend test suites have been used to verify implemented services, validation rules, API behavior, interface components, routing, saved layouts, and estimate-related functions. The separate thesis Test Cases, Functional Testing sheets, and System Checklists are still identified as planning activities and are not presented as completed appendices.",
+      "images": 0
+    },
+    {
+      "i": 66,
+      "style": "normal",
+      "text": "Integration Verification. Development work has included checks across the React frontend, FastAPI backend, MySQL persistence, saved 2D/3D layout data, routing, and estimate-related APIs. Formal end-user acceptance and a complete production-environment integration test have not yet been conducted.",
+      "images": 0
+    },
+    {
+      "i": 67,
+      "style": "normal",
+      "text": "Remaining formal thesis testing documentation and the formal respondent-based evaluation have not yet been completed. The current Gantt Chart identifies Testing and Verification, Test Cases, Functional Testing, System Checklists, VLM Interpretation/Review/Validation, and Report Generation as activities that still require completion or final documentation. No final ISO/IEC 25010 ratings, respondent-based results, or completed functional-testing tables are reported in this Chapter 3 revision. ",
+      "images": 0
+    },
+    {
+      "i": 69,
+      "style": "normal",
+      "text": "Figure 6 shows Sprint 5: Quality Assurance and Optimization. This sprint focuses on reviewing implemented functions, verifying module integration, correcting identified issues, and improving system stability before the formal evaluation stage.",
+      "images": 0
+    },
+    {
+      "i": 70,
+      "style": "normal",
+      "text": "",
+      "images": 1
+    },
+    {
+      "i": 71,
+      "style": "normal",
+      "text": "Figure 7. Sprint 5: Quality Assurance and Optimization",
+      "images": 0
+    },
+    {
+      "i": 78,
+      "style": "normal",
+      "text": "Deploy",
+      "images": 0
+    },
+    {
+      "i": 79,
+      "style": "normal",
+      "text": "The Deploy phase covers the current deployment status of the proposed system. The system is currently available for local development and testing using the React/Vite frontend, FastAPI/Uvicorn backend, and MySQL database. The repository documentation also identifies a public Vercel deployment for the frontend only. A separately hosted public FastAPI backend and full production deployment have not yet been verified; therefore, this study does not claim a completed public end-to-end deployment.",
+      "images": 0
+    },
+    {
+      "i": 80,
+      "style": "normal",
+      "text": "Local development checks have included application startup, backend health checks, automated backend and frontend tests, linting, and frontend build verification. These development checks do not replace the formal final evaluation that will be conducted after the remaining testing documents and evaluation requirements are finalized.",
+      "images": 0
+    },
+    {
+      "i": 81,
+      "style": "normal",
+      "text": "At the time of this revision, the final production hosting arrangement has not yet been documented as completed. The paper therefore limits its deployment description to the verified local development setup and the frontend-only Vercel deployment. ",
+      "images": 0
+    },
+    {
+      "i": 92,
+      "style": "normal",
+      "text": "Figure 8 shows Sprint 6: Reporting, Go-Live and Evaluation. This sprint covers the remaining report-generation, audit, deployment, user-acceptance, and formal evaluation activities required before the system can be presented as fully completed. Activities without implementation or verification evidence remain planned.Figure 8. Sprint 6: Reporting, Go-Live and Evaluation",
+      "images": 1
+    },
+    {
+      "i": 93,
+      "style": "normal",
+      "text": "Review",
+      "images": 0
+    },
+    {
+      "i": 94,
+      "style": "normal",
+      "text": "The Review phase is the final phase of the adapted Scrum-Based Agile cycle. It focuses on formal system evaluation, consolidation of feedback, review of AI validation evidence, and comparison of the developed system with the documented requirements and acceptance criteria. Feedback from VED Electrical Services personnel, Information Technology professionals, and Client respondents will be used to identify remaining revisions. Requirements or functions that still need correction will be returned to the Product Backlog for refinement in a succeeding iteration, while accepted functions will be documented as completed. At the time of this revision, the formal respondent-based review and final model acceptance have not yet been completed; therefore, no final review ratings or acceptance results are reported.",
+      "images": 0
+    },
+    {
+      "i": 95,
+      "style": "normal",
+      "text": "Functional Suitability Evaluation. The formal evaluation will assess whether the implemented system functions conform to the documented requirements and intended workflow of VED Electrical Services. VED Electrical Services personnel and Information Technology professionals will provide the primary assessment of the relevant system functions. At the time of this revision, the formal functional-suitability evaluation has not yet been conducted; therefore, no final rating is reported.",
+      "images": 0
+    },
+    {
+      "i": 96,
+      "style": "normal",
+      "text": "Usability Evaluation. The usability evaluation will gather feedback from the approved respondents regarding the ease of use, clarity, and interaction with the system and its approved project outputs. Client respondents will particularly evaluate the presentation and usability of the reviewed 2D and 3D visualizations and corresponding cost information. At the time of this revision, the formal usability evaluation has not yet been conducted; therefore, no final usability score is reported.",
+      "images": 0
+    },
+    {
+      "i": 97,
+      "style": "normal",
+      "text": "Performance Evaluation. Performance efficiency will be evaluated using the applicable criteria identified in the study together with documented system measurements from the completed testing activities. At the time of this revision, the final thesis performance-evaluation procedure and acceptance results have not yet been completed; therefore, no final performance rating is reported.",
+      "images": 0
+    },
+    {
+      "i": 98,
+      "style": "normal",
+      "text": "AI Evaluation. YOLO-based detection experiments and development comparisons have been conducted, but these development results are distinguished from the final model-evaluation evidence. The final Multimodal VLM interpretation and validation work is still ongoing. During the Review phase, the available AI results will be examined together with the documented acceptance criteria and validation evidence. Consequently, this revision does not claim a final AI accuracy, production-ready VLM result, or completed model acceptance.",
+      "images": 0
+    },
+    {
+      "i": 100,
+      "style": "normal",
+      "text": "Participants of the Study",
+      "images": 0
+    },
+    {
+      "i": 101,
+      "style": "normal",
+      "text": "The study will involve a total of twenty-three (23) respondents for the formal system evaluation. Three (3) respondents will be personnel from VED Electrical Services whose roles provide direct knowledge of the processes covered by the study: Christian Gabuya, Electrical Designer; Vanessa Kate D. Barcelino, Administrative Manager; and Engr. Vito E. Dunghit, REE, General Manager. These participants were involved in the series of documented requirements-gathering interviews and provided information regarding the company's existing workflow, operational problems, system requirements, approval responsibilities, and expected outputs.",
+      "images": 0
+    },
+    {
+      "i": 102,
+      "style": "normal",
+      "text": "In addition, ten (10) Information Technology (IT) professionals will participate in the system evaluation. The IT professionals will be selected based on their relevant knowledge and experience in information technology, software systems, or system evaluation. They will provide technical assessment of the developed system, particularly in terms of the applicable ISO/IEC 25010 characteristics identified in the study.",
+      "images": 0
+    },
+    {
+      "i": 103,
+      "style": "normal",
+      "text": "Ten (10) Client respondents will also participate in the system evaluation. The Client respondents will provide end-user feedback on the presentation, clarity, and usability of approved project outputs, particularly the reviewed 2D and 3D visualizations and corresponding cost information available to the Client role. Thus, the proposed sample for the formal system evaluation consists of three (3) VED Electrical Services personnel, ten (10) Information Technology professionals, and ten (10) Client respondents, for a total of twenty-three (23) respondents.",
+      "images": 0
+    },
+    {
+      "i": 104,
+      "style": "normal",
+      "text": "Table 4 shows the respondents' breakdown for the system's evaluation. ",
+      "images": 0
+    },
+    {
+      "i": 105,
+      "style": "normal",
+      "text": "Table 4. Breakdown of the respondents on the evaluation. ",
+      "images": 0
+    },
+    {
+      "i": 107,
+      "style": "normal",
+      "text": "Sampling Technique",
+      "images": 0
+    },
+    {
+      "i": 108,
+      "style": "normal",
+      "text": "Purposive sampling is a non-probability technique where participants are selected based on specific characteristics and the objectives of the study. In this study, the respondent groups consist of VED Electrical Services personnel, Information Technology professionals, and Clients whose roles or experience are relevant to the evaluation of the proposed system. The VED personnel provide operational and workflow-based assessment, the IT professionals provide technical system assessment, and the Client respondents provide end-user feedback on approved project outputs. This approach aligns the selected participants with the specific evaluation perspectives required by the study. ",
+      "images": 0
+    },
+    {
+      "i": 110,
+      "style": "normal",
+      "text": "Statistical Treatment of Data ",
+      "images": 0
+    },
+    {
+      "i": 111,
+      "style": "normal",
+      "text": "After the researcher's manual tabulation of data, the following statistical tools were used: ",
+      "images": 0
+    },
+    {
+      "i": 112,
+      "style": "normal",
+      "text": "1. Percentage. Tabulation, presentation, and interpretation were used for the distribution. ",
+      "images": 1
+    },
+    {
+      "i": 113,
+      "style": "normal",
+      "text": "The formula is:\t ",
+      "images": 0
+    },
+    {
+      "i": 114,
+      "style": "normal",
+      "text": "Where:         \tP = percentage ",
+      "images": 0
+    },
+    {
+      "i": 115,
+      "style": "normal",
+      "text": "                       f = frequency ",
+      "images": 0
+    },
+    {
+      "i": 116,
+      "style": "normal",
+      "text": "                       n = total number of respondents",
+      "images": 0
+    },
+    {
+      "i": 117,
+      "style": "normal",
+      "text": "2. Weighted Mean. A weighted mean is average. Instead of each data point contributing equally to the final mean, some data points contribute more weight than others. If all weights are equal, then the weights are equal, then the weighted mean equals the arithmetic mean.  ",
+      "images": 1
+    },
+    {
+      "i": 118,
+      "style": "normal",
+      "text": "The formula is:  ",
+      "images": 0
+    },
+    {
+      "i": 119,
+      "style": "normal",
+      "text": "Where:         \tfi = frequency ",
+      "images": 0
+    },
+    {
+      "i": 120,
+      "style": "normal",
+      "text": "                       xi = weight ",
+      "images": 0
+    },
+    {
+      "i": 121,
+      "style": "normal",
+      "text": "                       N = total number of populations ",
+      "images": 0
+    },
+    {
+      "i": 123,
+      "style": "normal",
+      "text": "3.  Likert Scale. The study used the Likert Scale to evaluate the system software. The scale consisted of a number from 1 to 5, denoting a poor to excellent rating respectively. The respondents evaluated the software using a number scale from one to five, denoting a poor to excellent rating.",
+      "images": 0
+    },
+    {
+      "i": 124,
+      "style": "normal",
+      "text": "Table 5 shows that the study used the Five-Point Likert's Scale to interpret the data gathered from the participants. In a Likert Scale questionnaire, the participants should specify their level of agreement with the statements listed.  ",
+      "images": 0
+    },
+    {
+      "i": 125,
+      "style": "normal",
+      "text": "Table 5. Likert\u2019s Scale",
+      "images": 0
+    },
+    {
+      "i": 137,
+      "style": "normal",
+      "text": "APPENDICES",
+      "images": 0
+    },
+    {
+      "i": 138,
+      "style": "normal",
+      "text": "Appendix Table 1. Gantt Chart",
+      "images": 0
+    },
+    {
+      "i": 139,
+      "style": "normal",
+      "text": "",
+      "images": 1
+    },
+    {
+      "i": 140,
+      "style": "normal",
+      "text": "Research and Development Gantt Chart of the proposed VED Electrical Services system - January to June 2026",
+      "images": 0
+    },
+    {
+      "i": 141,
+      "style": "normal",
+      "text": "Appendix Table 1. Continuation",
+      "images": 0
+    },
+    {
+      "i": 142,
+      "style": "normal",
+      "text": "",
+      "images": 1
+    },
+    {
+      "i": 143,
+      "style": "normal",
+      "text": "Research and Development Gantt Chart of the proposed VED Electrical Services system - July to October 2026",
+      "images": 0
+    },
+    {
+      "i": 144,
+      "style": "normal",
+      "text": "Appendix Figure 1. Sequence Diagram",
+      "images": 0
+    },
+    {
+      "i": 145,
+      "style": "normal",
+      "text": "",
+      "images": 1
+    },
+    {
+      "i": 146,
+      "style": "normal",
+      "text": "Sequence Diagram of VED Electrical Services: AI-Driven Floor Plan Analysis and 3D Visualization System for Automated Layout and Cost Estimation ",
+      "images": 0
+    },
+    {
+      "i": 147,
+      "style": "normal",
+      "text": "Appendix Figure 2. Activity Diagram",
+      "images": 0
+    },
+    {
+      "i": 148,
+      "style": "normal",
+      "text": "",
+      "images": 1
+    },
+    {
+      "i": 149,
+      "style": "normal",
+      "text": "Activity Diagram 1: Project and Floor Plan Processing Workflow of VED Electrical Services ",
+      "images": 0
+    },
+    {
+      "i": 150,
+      "style": "normal",
+      "text": "Appendix Figure 2. Continuation",
+      "images": 0
+    },
+    {
+      "i": 151,
+      "style": "normal",
+      "text": "",
+      "images": 1
+    },
+    {
+      "i": 152,
+      "style": "normal",
+      "text": "Activity Diagram 2: AI Analysis, Layout, Routing, and Cost Estimation Workflow of VED Electrical Services ",
+      "images": 0
+    },
+    {
+      "i": 153,
+      "style": "normal",
+      "text": "Appendix Figure 3. Fishbone Diagram",
+      "images": 0
+    },
+    {
+      "i": 154,
+      "style": "normal",
+      "text": "",
+      "images": 1
+    },
+    {
+      "i": 155,
+      "style": "normal",
+      "text": "Fishbone Diagram 1: Causes of Difficulties in Manual Electrical Floor Plan Analysis ",
+      "images": 0
+    },
+    {
+      "i": 157,
+      "style": "normal",
+      "text": "Appendix Figure 3. Continuation",
+      "images": 0
+    },
+    {
+      "i": 158,
+      "style": "normal",
+      "text": "",
+      "images": 1
+    },
+    {
+      "i": 159,
+      "style": "normal",
+      "text": "Fishbone Diagram 2: Causes of Inaccurate Material Quantity and Cost Estimates ",
+      "images": 0
+    },
+    {
+      "i": 160,
+      "style": "normal",
+      "text": "Appendix Figure 3. Continuation",
+      "images": 0
+    },
+    {
+      "i": 161,
+      "style": "normal",
+      "text": "",
+      "images": 1
+    },
+    {
+      "i": 162,
+      "style": "normal",
+      "text": "Fishbone Diagram 3: Causes of Delays and Reduced Cost-Effectiveness in Manual Estimation ",
+      "images": 0
+    },
+    {
+      "i": 163,
+      "style": "normal",
+      "text": "Appendix Figure 4. Use Case Diagram",
+      "images": 0
+    },
+    {
+      "i": 164,
+      "style": "normal",
+      "text": "",
+      "images": 1
+    },
+    {
+      "i": 165,
+      "style": "normal",
+      "text": "Use Case Diagram of the proposed VED Electrical Services system",
+      "images": 0
+    },
+    {
+      "i": 166,
+      "style": "normal",
+      "text": "Appendix Figure 5. Entity Relationship Diagram",
+      "images": 0
+    },
+    {
+      "i": 167,
+      "style": "normal",
+      "text": "",
+      "images": 1
+    },
+    {
+      "i": 168,
+      "style": "normal",
+      "text": "Entity Relationship Diagram 1: Accounts and Projects ",
+      "images": 0
+    },
+    {
+      "i": 169,
+      "style": "normal",
+      "text": "Appendix Figure 5. Continuation",
+      "images": 0
+    },
+    {
+      "i": 170,
+      "style": "normal",
+      "text": "",
+      "images": 1
+    },
+    {
+      "i": 171,
+      "style": "normal",
+      "text": "Entity Relationship Diagram 2: Processing and AI ",
+      "images": 0
+    },
+    {
+      "i": 172,
+      "style": "normal",
+      "text": "Appendix Figure 5. Continuation",
+      "images": 0
+    },
+    {
+      "i": 173,
+      "style": "normal",
+      "text": "",
+      "images": 1
+    },
+    {
+      "i": 174,
+      "style": "normal",
+      "text": "Entity Relationship Diagram 3: Symbols and Layouts ",
+      "images": 0
+    },
+    {
+      "i": 175,
+      "style": "normal",
+      "text": "Appendix Figure 5. Continuation",
+      "images": 0
+    },
+    {
+      "i": 176,
+      "style": "normal",
+      "text": "",
+      "images": 1
+    },
+    {
+      "i": 177,
+      "style": "normal",
+      "text": "Entity Relationship Diagram 4: Routing and Estimates ",
+      "images": 0
+    },
+    {
+      "i": 178,
+      "style": "normal",
+      "text": "Appendix Figure 6. Context Diagram",
+      "images": 1
+    },
+    {
+      "i": 179,
+      "style": "normal",
+      "text": "Context Diagram of the proposed VED Electrical Services system",
+      "images": 0
+    },
+    {
+      "i": 184,
+      "style": "normal",
+      "text": "Appendix Figure 7. Data Flow Diagram",
+      "images": 1
+    },
+    {
+      "i": 185,
+      "style": "normal",
+      "text": "Data Flow Diagram 1: Level 1 Overview ",
+      "images": 0
+    },
+    {
+      "i": 186,
+      "style": "normal",
+      "text": "Appendix Figure 7. Continuation",
+      "images": 0
+    },
+    {
+      "i": 187,
+      "style": "normal",
+      "text": "",
+      "images": 1
+    },
+    {
+      "i": 188,
+      "style": "normal",
+      "text": "Data Flow Diagram 2: Level 1.1\u20131.3 Access ",
+      "images": 0
+    },
+    {
+      "i": 190,
+      "style": "normal",
+      "text": "Appendix Figure 7. Continuation",
+      "images": 0
+    },
+    {
+      "i": 191,
+      "style": "normal",
+      "text": "",
+      "images": 1
+    },
+    {
+      "i": 192,
+      "style": "normal",
+      "text": "Data Flow Diagram 3: Level 2.1\u20132.3 ",
+      "images": 0
+    },
+    {
+      "i": 195,
+      "style": "normal",
+      "text": "Appendix Figure 7. Continuation",
+      "images": 0
+    },
+    {
+      "i": 196,
+      "style": "normal",
+      "text": "",
+      "images": 1
+    },
+    {
+      "i": 197,
+      "style": "normal",
+      "text": "Data Flow Diagram 4: Level 3.1\u20133.2 ",
+      "images": 0
+    },
+    {
+      "i": 198,
+      "style": "normal",
+      "text": "Appendix Figure 7. Continuation",
+      "images": 0
+    },
+    {
+      "i": 199,
+      "style": "normal",
+      "text": "",
+      "images": 1
+    },
+    {
+      "i": 200,
+      "style": "normal",
+      "text": "Data Flow Diagram 5: Level 4.1\u20134.3 ",
+      "images": 0
+    },
+    {
+      "i": 202,
+      "style": "normal",
+      "text": "Appendix Figure 7. Continuation",
+      "images": 0
+    },
+    {
+      "i": 204,
+      "style": "normal",
+      "text": "",
+      "images": 1
+    },
+    {
+      "i": 205,
+      "style": "normal",
+      "text": "Data Flow Diagram 6: Level 5.1\u20135.3 ",
+      "images": 0
+    }
+  ],
+  "tables": [
+    {
+      "table": 0,
+      "rows": [
+        [
+          "CLASSIFICATION",
+          "FREQUENCY",
+          "PERCENTAGE"
+        ],
+        [
+          "IT Professionals",
+          "10",
+          "     43.48% "
+        ],
+        [
+          "  VED Electrical Services \n           Personnel                                          ",
+          "3",
+          "23.08% "
+        ],
+        [
+          "               Client",
+          "         10",
+          "43.48% "
+        ],
+        [
+          "TOTAL",
+          "23",
+          "100%"
+        ]
+      ]
+    },
+    {
+      "table": 1,
+      "rows": [
+        [
+          "RATE",
+          "EQUIVALENT ",
+          "VERBAL INTERPRETATION"
+        ],
+        [
+          "5",
+          "4.50 - 5.00",
+          "Excellent"
+        ],
+        [
+          "4",
+          "3.50 - 4.49",
+          "Very Good"
+        ],
+        [
+          "3",
+          "2.50 - 3.49",
+          "Good"
+        ],
+        [
+          "2",
+          "1.50 - 2.49",
+          "Fair"
+        ],
+        [
+          "1",
+          "1.00 - 1.49",
+          "Poor"
+        ]
+      ]
+    }
+  ],
+  "word_count": 3347,
+  "sections": [
+    {
+      "w": 8.268055555555556,
+      "h": 11.693055555555556,
+      "margins": [
+        1.0,
+        1.0,
+        1.5,
+        1.0
+      ]
+    }
+  ]
+}

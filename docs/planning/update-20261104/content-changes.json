@@ -1,0 +1,380 @@
+[
+  {
+    "page": 1,
+    "cell": "text-12",
+    "kind": "focus",
+    "before": "Focus: Requirements Analysis",
+    "after": "Focus: Workflow Requirements"
+  },
+  {
+    "page": 1,
+    "cell": "text-13",
+    "kind": "goal",
+    "before": "Goal: Define the VED workflow,\nusers, data requirements and\nprioritized product backlog.",
+    "after": "Goal: Update the VED backlog for\nmanaged accounts, project intake,\nmanual planning and approved\nClient access."
+  },
+  {
+    "page": 1,
+    "cell": "text-14",
+    "kind": "activity",
+    "before": "Review the project requirements and separate Admin and Designer\nresponsibilities.",
+    "after": "Define Admin, Designer and Client access, pending intake and\napproved-only project sharing."
+  },
+  {
+    "page": 1,
+    "cell": "text-15",
+    "kind": "activity",
+    "before": "Organize the upload, AI review, canonical geometry, routing, costing and\nreport workflow into small tickets.",
+    "after": "Include uploads, manual drawings, design review, routes, BOMs, PDFs\nand messaging in the backlog."
+  },
+  {
+    "page": 1,
+    "cell": "text-16",
+    "kind": "activity",
+    "before": "Define acceptance criteria for immutable originals, shared geometry,\nauthorization and historical prices.",
+    "after": "Set acceptance criteria for saved versions, preserved originals, captured\ncosts and private drafts."
+  },
+  {
+    "page": 1,
+    "cell": "text-17",
+    "kind": "milestone",
+    "before": "Prioritized VED product\nbacklog with ticket\ndependencies, scope\nboundaries and\ndocumented acceptance\ncriteria.",
+    "after": "Updated role and workflow\nbacklog with acceptance\ncriteria for intake, planning,\npublication and exports."
+  },
+  {
+    "page": 1,
+    "cell": "text-30",
+    "kind": "status",
+    "before": "Current: Documented",
+    "after": "Current: Documented; review pending"
+  },
+  {
+    "page": 1,
+    "cell": "text-44",
+    "kind": "snapshot",
+    "before": "VED Electrical Services | Snapshot: 12 Oct 2026 | Dates: recorded, proposed or TBD | Design reference: senior paper (reference.pdf)",
+    "after": "VED Electrical Services | Snapshot: 04 Nov 2026 | Local changes included | Sprint windows retained; final dates TBD"
+  },
+  {
+    "page": 2,
+    "cell": "text-57",
+    "kind": "focus",
+    "before": "Focus: User Design and System\nPlanning",
+    "after": "Focus: Workflow and Data\nContracts"
+  },
+  {
+    "page": 2,
+    "cell": "text-58",
+    "kind": "goal",
+    "before": "Goal: Model the user journey and\nthe shared data contracts before\nfeature integration.",
+    "after": "Goal: Align the architecture for\nClient sharing, manual drawings\nand versioned planning data."
+  },
+  {
+    "page": 2,
+    "cell": "text-59",
+    "kind": "activity",
+    "before": "Map authentication, projects, uploads, proposal review and saved 2D/3D\nworkspaces.",
+    "after": "Map managed sign-in, Client intake, Admin assignment and approved-only\nproject viewing."
+  },
+  {
+    "page": 2,
+    "cell": "text-60",
+    "kind": "activity",
+    "before": "Define the ERD, FastAPI service boundaries, candidate schema and\nversioned canonical geometry.",
+    "after": "Keep one geometry model for manual/uploaded plans, 2D/3D, routing and\ncaptured estimates."
+  },
+  {
+    "page": 2,
+    "cell": "text-61",
+    "kind": "activity",
+    "before": "Review workspace layouts and feedback paths with the intended Designer\nand Admin users.",
+    "after": "Align records and interfaces for source artwork, product choices, inbox\nthreads and PDF exports."
+  },
+  {
+    "page": 2,
+    "cell": "text-62",
+    "kind": "milestone",
+    "before": "System architecture,\ndatabase diagrams,\ngeometry contracts and\nworkspace designs ready\nfor implementation and\nreview.",
+    "after": "Updated workflow and data\ncontracts for account roles,\nshared geometry,\npublication, messaging and\nexports."
+  },
+  {
+    "page": 2,
+    "cell": "text-75",
+    "kind": "status",
+    "before": "Current: Implemented; review pending",
+    "after": "Current: Contracts in place; review pending"
+  },
+  {
+    "page": 2,
+    "cell": "text-89",
+    "kind": "snapshot",
+    "before": "VED Electrical Services | Snapshot: 12 Oct 2026 | Dates: recorded, proposed or TBD | Design reference: senior paper (reference.pdf)",
+    "after": "VED Electrical Services | Snapshot: 04 Nov 2026 | Local changes included | Sprint windows retained; final dates TBD"
+  },
+  {
+    "page": 3,
+    "cell": "text-102",
+    "kind": "focus",
+    "before": "Focus: Platform and Data\nFoundations",
+    "after": "Focus: Platform and Workflow\nFoundations"
+  },
+  {
+    "page": 3,
+    "cell": "text-103",
+    "kind": "goal",
+    "before": "Goal: Establish secure identity,\ndatabase persistence, source safety\nand durable processing controls.",
+    "after": "Goal: Support managed access,\nassigned projects, safe source\nhandling and durable workspace\nrecords."
+  },
+  {
+    "page": 3,
+    "cell": "text-104",
+    "kind": "activity",
+    "before": "Implement React/Vite and FastAPI with configurable MySQL connectivity\nand OAuth/OIDC access.",
+    "after": "Use Admin-managed passwords and linked Google sign-in; preserve role\nand session checks."
+  },
+  {
+    "page": 3,
+    "cell": "text-105",
+    "kind": "activity",
+    "before": "Build owner-scoped projects, floors and validated JPEG/PNG/PDF uploads\nwith unchanged originals.",
+    "after": "Capture Client requests, budgets, plan availability, Admin instructions and\nDesigner assignment."
+  },
+  {
+    "page": 3,
+    "cell": "text-106",
+    "kind": "activity",
+    "before": "Persist processing jobs, source pages, artifacts, review authority and\nconcurrent layout saves.",
+    "after": "Keep validated originals, job recovery, version checks and retry-safe\nmanual-plan creation."
+  },
+  {
+    "page": 3,
+    "cell": "text-107",
+    "kind": "activity",
+    "before": "Complete the PRE0-PRE12 readiness checks before model work.",
+    "after": "Reuse records for the Admin overview, comments and inbox."
+  },
+  {
+    "page": 3,
+    "cell": "text-108",
+    "kind": "milestone",
+    "before": "Working platform\nfoundations with durable\nrecords, preserved originals\nand a recorded PRE12\nreadiness gate.",
+    "after": "Managed access and\nproject intake with\npreserved sources, durable\nsaves, scoped messages\nand Admin oversight."
+  },
+  {
+    "page": 3,
+    "cell": "text-121",
+    "kind": "status",
+    "before": "Current: Implemented",
+    "after": "Current: Implemented; regression pending"
+  },
+  {
+    "page": 3,
+    "cell": "text-135",
+    "kind": "snapshot",
+    "before": "VED Electrical Services | Snapshot: 12 Oct 2026 | Dates: recorded, proposed or TBD | Design reference: senior paper (reference.pdf)",
+    "after": "VED Electrical Services | Snapshot: 04 Nov 2026 | Local changes included | Sprint windows retained; final dates TBD"
+  },
+  {
+    "page": 4,
+    "cell": "text-148",
+    "kind": "focus",
+    "before": "Focus: Iterative Development",
+    "after": "Focus: Planning Integration"
+  },
+  {
+    "page": 4,
+    "cell": "text-149",
+    "kind": "goal",
+    "before": "Goal: Connect reviewable floor-plan\nproposals to synchronized\ngeometry, routing and backend\nestimates.",
+    "after": "Goal: Connect manual/uploaded\nplans, shared 2D/3D editing,\nselected products, routing and\nbackend BOMs."
+  },
+  {
+    "page": 4,
+    "cell": "text-150",
+    "kind": "activity",
+    "before": "Prepare source views and validate wall, symbol and observed-wiring\nproposals with explicit provenance.",
+    "after": "Create endorsed blank drawings or review uploaded plans; keep AI\nproposals subject to Designer correction."
+  },
+  {
+    "page": 4,
+    "cell": "text-151",
+    "kind": "activity",
+    "before": "Support Designer corrections and shared versioned geometry for Konva\n2D and Three/R3F 3D.",
+    "after": "Use shared 2D/3D geometry, source legend artwork, multi-selection,\nbatch edits and measured wire paths."
+  },
+  {
+    "page": 4,
+    "cell": "text-152",
+    "kind": "activity",
+    "before": "Integrate obstacle-aware A*, service-level routes, vertical drops and\nexplicit multi-floor connectors.",
+    "after": "Save compatible brand/model choices with authored 3D previews; keep\nroutes and measurements explicit."
+  },
+  {
+    "page": 4,
+    "cell": "text-153",
+    "kind": "activity",
+    "before": "Use database materials and prices for draft BOMs and captured-price\nestimate snapshots.",
+    "after": "Generate backend BOMs from selected products and captured prices;\nlabel partial or unquoted costs."
+  },
+  {
+    "page": 4,
+    "cell": "text-154",
+    "kind": "milestone",
+    "before": "Integrated development\nworkflow from upload and\nreview through saved\nlayouts, electrical routes\nand versioned estimates.",
+    "after": "Integrated\nmanual/uploaded planning,\nshared 2D/3D editing,\ndevice selection, routing\nand priced BOMs."
+  },
+  {
+    "page": 4,
+    "cell": "text-167",
+    "kind": "status",
+    "before": "Current: In progress; quality gated",
+    "after": "Current: In progress; validation pending"
+  },
+  {
+    "page": 4,
+    "cell": "text-168",
+    "kind": "timeline",
+    "before": "October 2026",
+    "after": "October 2026\nUpdates recorded: Nov 2026"
+  },
+  {
+    "page": 4,
+    "cell": "text-181",
+    "kind": "snapshot",
+    "before": "VED Electrical Services | Snapshot: 12 Oct 2026 | Dates: recorded, proposed or TBD | Design reference: senior paper (reference.pdf)",
+    "after": "VED Electrical Services | Snapshot: 04 Nov 2026 | Local changes included | Sprint windows retained; final dates TBD"
+  },
+  {
+    "page": 5,
+    "cell": "text-194",
+    "kind": "focus",
+    "before": "Focus: Testing, Review and\nStabilization",
+    "after": "Focus: Regression Review and\nStabilization"
+  },
+  {
+    "page": 5,
+    "cell": "text-195",
+    "kind": "goal",
+    "before": "Goal: Make the current editing,\nsource-evidence and costing\nchanges reproducible and\nreviewable.",
+    "after": "Goal: Validate access, editing,\nproduct pricing, messaging and\nexports against the current\nworkflow."
+  },
+  {
+    "page": 5,
+    "cell": "text-196",
+    "kind": "activity",
+    "before": "Capture the dirty-tree baseline; run full backend/frontend, build and lint\ngates; resolve catalog lint debt.",
+    "after": "Regress blank-plan permissions, Client publication access, project\ninstructions and private conversations."
+  },
+  {
+    "page": 5,
+    "cell": "text-197",
+    "kind": "activity",
+    "before": "Integrate endpoint magnets, draft BOM pricing and source-backed\nevidence as scoped changes.",
+    "after": "Test multi-selection, batch edits, brand auto-save, undo/redo, save/reload\nand artwork visibility."
+  },
+  {
+    "page": 5,
+    "cell": "text-198",
+    "kind": "activity",
+    "before": "Verify native 2D/3D dragging, exact anchors, cancel/disconnect, undo/redo\nand save/reload.",
+    "after": "Check exact-product quote basis, partial BOM totals and CSV/XLSX/PDF\noutput against backend data."
+  },
+  {
+    "page": 5,
+    "cell": "text-199",
+    "kind": "activity",
+    "before": "Check pricing units, historical snapshots, stale routes and reanalysis\ndurability; align status documentation.",
+    "after": "Review Admin dashboard, password feedback and mobile dialogs; close\nfull-regression gaps."
+  },
+  {
+    "page": 5,
+    "cell": "text-200",
+    "kind": "milestone",
+    "before": "Reviewed integration\nchanges and recorded\nregression, live interaction,\npricing and\nsource-preservation\nevidence.",
+    "after": "Recorded authorization,\neditor, pricing, PDF and\nresponsive checks, with\nfailed or untested paths\nlisted."
+  },
+  {
+    "page": 5,
+    "cell": "text-213",
+    "kind": "status",
+    "before": "Current: In progress",
+    "after": "Current: In progress; full regression pending"
+  },
+  {
+    "page": 5,
+    "cell": "text-214",
+    "kind": "timeline",
+    "before": "October 2026",
+    "after": "October 2026\nUpdates recorded: Nov 2026"
+  },
+  {
+    "page": 5,
+    "cell": "text-227",
+    "kind": "snapshot",
+    "before": "VED Electrical Services | Snapshot: 12 Oct 2026 | Dates: recorded, proposed or TBD | Design reference: senior paper (reference.pdf)",
+    "after": "VED Electrical Services | Snapshot: 04 Nov 2026 | Local changes included | Sprint windows retained; final dates TBD"
+  },
+  {
+    "page": 6,
+    "cell": "text-240",
+    "kind": "focus",
+    "before": "Focus: Delivery and User\nAcceptance",
+    "after": "Focus: Delivery and User\nAcceptance"
+  },
+  {
+    "page": 6,
+    "cell": "text-241",
+    "kind": "goal",
+    "before": "Goal: Complete reporting, audit\ntraceability and evidence-based\nacceptance of the full VED\nworkflow.",
+    "after": "Goal: Complete delivery checks for\npublished outputs, PDF exports,\naudit history and user acceptance."
+  },
+  {
+    "page": 6,
+    "cell": "text-242",
+    "kind": "activity",
+    "before": "Implement Q1-Q4: version-linked PDF contracts, generation, protected\nretrieval and report history UI.",
+    "after": "Provide browser PDF exports for BOMs and cost estimates from backend\nor captured version data."
+  },
+  {
+    "page": 6,
+    "cell": "text-243",
+    "kind": "activity",
+    "before": "Implement R1-R3: safe workflow audit events and an Admin-only audit\nviewer.",
+    "after": "Include Admin overview, audit activity, review comments and private\nInbox/Sent in handover."
+  },
+  {
+    "page": 6,
+    "cell": "text-244",
+    "kind": "activity",
+    "before": "Prepare deployment and a complete login-to-report acceptance\nwalkthrough with approved real inputs.",
+    "after": "Run user acceptance across managed sign-in, project intake, blank\nplanning and approved Client views."
+  },
+  {
+    "page": 6,
+    "cell": "text-245",
+    "kind": "activity",
+    "before": "Close independent gold evaluation, model/runtime selection and signed\nU14 promotion/rollback gates.",
+    "after": "Confirm deployment and independent AI/release approval before marking\nthe system ready for go-live."
+  },
+  {
+    "page": 6,
+    "cell": "text-246",
+    "kind": "milestone",
+    "before": "Stored PDF reports, safe\naudit history, validated MVP\nacceptance and\ndocumented\ndeployment/release\nevidence.",
+    "after": "PDF exports and review\ncommunication in place;\nfinal user acceptance,\ndeployment and AI release\nevidence pending."
+  },
+  {
+    "page": 6,
+    "cell": "text-259",
+    "kind": "status",
+    "before": "Current: Planned; evidence gated",
+    "after": "Current: PDFs implemented; release pending"
+  },
+  {
+    "page": 6,
+    "cell": "text-273",
+    "kind": "snapshot",
+    "before": "VED Electrical Services | Snapshot: 12 Oct 2026 | Dates: recorded, proposed or TBD | Design reference: senior paper (reference.pdf)",
+    "after": "VED Electrical Services | Snapshot: 04 Nov 2026 | Local changes included | Sprint windows retained; final dates TBD"
+  }
+]

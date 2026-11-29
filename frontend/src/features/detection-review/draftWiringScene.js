@@ -1,3 +1,4 @@
+import {wirePlanMeasure} from './wireLength.js'
 import { devicePlacement, deviceConnector } from '../viewer-3d/devicePlacement.js'
 import { connectionLead } from '../viewer-3d/connectionGeometry.js'
 import { wiringComponents } from './connectedWiring.js'
@@ -56,7 +57,7 @@ export function draftWiringScene(wires, scene) {
         }
       }
     }
-    return [{ id: wire.id, networkId:networks.get(wire.id), points, segments, connectionAnchors:[...(wire.device_attachments || []),...(wire.junction_attachments || [])].map(a => points[a.point_index]).filter(Boolean),
+    return [{ id: wire.id, planLengthLabel:wirePlanMeasure(wire,scene.pixelsPerMeter)?.label, networkId:networks.get(wire.id), points, segments, connectionAnchors:[...(wire.device_attachments || []),...(wire.junction_attachments || [])].map(a => points[a.point_index]).filter(Boolean),
       deviceIds:[...attachedDevices], unmeasuredDeviceIds:[...unmeasuredDevices], illustrativeHeight: !knownHeight,
       installationMethod: wire.installation_method ?? 'unknown', lineStyle: wire.line_style ?? 'unknown',
       ...(wire.assignment_state ? {assignment_state:wire.assignment_state} : {}),

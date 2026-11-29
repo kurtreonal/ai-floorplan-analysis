@@ -12,6 +12,7 @@ from app.services.local_accounts import require_same_origin, create_client, crea
 from app.services.project_service import get_accessible_project
 from app.services import client_workflow_service as service
 from app.services.activity_log import record
+from app.services.activity_presentation import readable_summary
 from app.models.account_security import AdminActivity
 from app.models.client_workflow import AccountAccess
 from app.services.layout_materials import LayoutType
@@ -72,8 +73,9 @@ def accounts(user: User = Depends(require_roles('ADMIN')), db: Session = Depends
 @router.get('/admin/activity')
 def activity(user: User = Depends(require_roles('ADMIN')), db: Session = Depends(get_db)):
     rows = db.scalars(select(AdminActivity).order_by(AdminActivity.id.desc()).limit(200)).all()
+    actors = {person.id: person.display_name or person.email or 'VED user' for person in db.scalars(select(User).where(User.id.in_({row.actor_id for row in rows})))}
     return [{'id': x.id, 'action': x.action, 'target_type': x.target_type, 'target_id': x.target_id,
-             'actor_id': x.actor_id, 'summary': x.summary, 'created_at': x.created_at} for x in rows]
+             'actor_id': x.actor_id, 'actor_name': actors.get(x.actor_id, 'Former VED user'), 'summary': readable_summary(x), 'created_at': x.created_at} for x in rows]
 
 
 @router.post('/admin/clients', status_code=201)
@@ -173,4 +175,5 @@ def publish_approved_bom(project_id:int,request:Request,user:User=Depends(requir
 
 @router.get('/client/projects/{project_id}/publication')
 def publication(project_id: int, user: User = Depends(require_roles('CLIENT')), db: Session = Depends(get_db)):
-    return service.client_publication(db, user, project_id)
+    from app.services.legend_glyph_service import publication_artwork
+    return publication_artwork(db, service.client_publication(db, user, project_id))

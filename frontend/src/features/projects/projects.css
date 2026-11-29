@@ -251,15 +251,15 @@
 
 .project-floor-designer-tools {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: 22px;
-  margin-top: 24px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 18px;
 }
 
 .project-floor-create-block,
 .project-floor-upload-block,
 .project-floor-admin {
-  padding: 24px;
+  padding: 16px;
   border: 1px solid var(--paper-line);
   background: var(--white);
 }
@@ -282,6 +282,38 @@
   font: inherit;
 }
 .project-floor-selector { margin-bottom: 18px; }
+.project-floor-create-block > h3 { margin: 0 0 10px; font-size: 15px; }
+.project-floor-create-block .project-floor-create-form { grid-template-columns: minmax(180px,1fr) minmax(100px,150px) auto; align-items: end; gap: 12px; margin: 0; }
+.project-floor-create-block .project-floor-create-form small { font-weight: 400; color: var(--ink-soft); }
+.project-floor-create-block .project-floor-create-form label > span { display: flex; align-items: baseline; gap: 6px; }
+.project-floor-create-block .project-floor-create-form label > span small { display: inline; font-size: 12px; }
+.project-floor-create-block .project-floor-create-form .project-alert { grid-column: 1 / -1; order: 1; }
+.project-floor-create-block .project-floor-create-form button { min-height: 46px; padding: 10px 20px; white-space: nowrap; }
+.project-floor-toolbar { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
+.project-floor-toolbar .project-floor-selector { flex: 1; min-width: min(220px,100%); margin: 0; }
+.project-floor-toolbar > button { min-height: 46px; }
+.project-floor-upload-block > details { margin-top: 10px; }
+.project-plan-upload { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--paper-line); }
+.project-plan-upload[hidden] { display: none; }
+.project-plan-upload > h3 { margin: 0; font-size: 16px; }
+.project-plan-upload .floor-plan-upload-form { grid-template-columns: minmax(0,1fr) auto; align-items: end; }
+.project-plan-upload .floor-plan-upload-form > :not(label,button) { grid-column: 1 / -1; }
+.project-plan-upload .floor-plan-upload-form > button { min-height: 46px; }
+.project-plan-upload .layout-type-choices { margin: 0; padding: 10px 12px; }
+.project-plan-upload .layout-type-choices > div { display: flex; flex-wrap: wrap; gap: 12px 20px; }
+.project-plan-upload .layout-type-choices label { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.project-plan-upload .layout-type-choices input { width: 18px; min-height: 18px; height: 18px; }
+.project-floor-upload-block .manual-plan-create { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 20px; padding: 12px; margin: 12px 0 0; }
+.project-floor-upload-block .manual-plan-heading { flex: 1; min-width: min(220px,100%); }
+.project-floor-upload-block .manual-plan-heading h3 { font-size: 15px; margin: 0 0 4px; }
+.project-floor-upload-block .manual-plan-heading p { font-size: 12px; margin: 0; }
+.project-floor-upload-block .manual-plan-create > form { width: 100%; }
+@media(max-width:640px) {
+  .project-floor-create-block .project-floor-create-form { grid-template-columns: minmax(0,1fr) 110px; }
+  .project-floor-create-block .project-floor-create-form button { grid-column: 1 / -1; }
+  .project-plan-upload .floor-plan-upload-form { grid-template-columns: minmax(0,1fr); }
+  .project-floor-toolbar > button { width: 100%; }
+}
 .project-floor-create-form input:focus-visible,
 .floor-plan-upload-form input:focus-visible,
 .project-floor-selector select:focus-visible {

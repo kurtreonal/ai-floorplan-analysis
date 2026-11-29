@@ -1,0 +1,58 @@
+[
+  {
+    "path": "C:\\Users\\kupal\\Downloads\\SmartSpace-AR_-A-Personalized-Context-Aware-Augmented-Reality-Platform-for-Interactive-Interior-Design-and-Space-Optimization-Manuscript-1-5.pdf",
+    "sha256": "9582f180f905028a6ec8979fe07ef1990b4a8db252afcf24483d425c998bfc1e"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Downloads\\VED-Updated-DFD-2026-10-31.zip",
+    "sha256": "c0f1809aa2d301b88f89188021768f0fbead347f36711d523926d93291cc4500"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Downloads\\drive-download-20261030T184520Z-1-001.zip",
+    "sha256": "b49b569a33757f169327a39c7652341451f49fe5fb0537278c2fbbb470b66d55"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\docs\\dfd\\build_reference_dfd.py",
+    "sha256": "1ba33829237136142d4c7238675b3b3aaa22c0c3e00d7af7af42003e1687dc93"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\services\\local_accounts.py",
+    "sha256": "d6f1b5073e1badadb159904415e62cabc2a889bec209f76fb5d83f5f869655e5"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\services\\authentication.py",
+    "sha256": "030bd6fd87daa5e50ed4bcbaef657a126321640f347934efe774b66e0a210b9c"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\services\\client_intake_service.py",
+    "sha256": "d808416a2d53efb40561c1847dd4dd0b35e92aa1b5a3be8c53a792b265762392"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\services\\client_workflow_service.py",
+    "sha256": "a1f7529c6599685032d50e0492060a2aaea22c70a335ca201c0f1bb0de9337a9"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\services\\draft_approval_service.py",
+    "sha256": "502e51a81549d63bc5e7b9d1ab6b4bdcc99a2fe810373e981ea894ae4d810e53"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\services\\approved_bom_publication.py",
+    "sha256": "7d39798d5af9a8a4829db9659f617ed552ab11c4e57670ab7885e8bf584f8ede"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\services\\workspace_reset.py",
+    "sha256": "b7ea96c22cb7350f9bf3f7793f0ff2bf85f186a6e598db3a1593921641f99fd2"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\api\\routes\\estimates.py",
+    "sha256": "937e091a01dda26a724806ba2f1c3aaa9ae9e35b52142d41ed095d657d111a9e"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\api\\routes\\contact.py",
+    "sha256": "163153d6ef97cb388346e02331507b1a42e76b4fba8acd46bf115da7c9f477b7"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\api\\routes\\notifications.py",
+    "sha256": "66578c67c8ef9f5d3ca4b0c51f3686d6af0386bc2a27c986b75ffae0b1ae7017"
+  }
+]

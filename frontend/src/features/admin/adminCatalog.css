@@ -1,5 +1,9 @@
 .admin-catalog-toolbar { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin:16px 0; }
 .admin-workspace { max-width:1480px; margin:0 auto; }
+.admin-section-nav a { display:flex; align-items:center; gap:10px; width:100%; min-height:42px; margin:2px 0; padding:10px 12px; color:var(--ink); font-size:13px; font-weight:500; text-decoration:none; border-radius:6px; }
+.admin-section-nav a:hover { background:var(--paper); }
+.admin-section-nav a[aria-current="page"] { background:var(--orange-tint); color:var(--ink); box-shadow:inset 3px 0 var(--orange); }
+.admin-section-nav a:focus-visible { outline:2px solid var(--orange); outline-offset:2px; }
 .admin-workspace-heading { display:flex; justify-content:space-between; align-items:center; gap:24px; padding:8px 0 28px; }
 .admin-workspace-heading h1 { margin:6px 0 8px; font-size:clamp(1.4rem,2vw,2rem); }
 .admin-workspace-heading p { margin:0; color:var(--ink-soft); }
@@ -84,8 +88,8 @@
 .admin-assembly-form label>small { font-weight:400; font-size:12px; line-height:1.5; color:var(--text-secondary,var(--ink-soft)); }
 .admin-assembly-form input[type="checkbox"] { width:18px; height:18px; flex:0 0 18px; margin:0 8px 0 0; }
 .admin-legend-identity { display:flex; align-items:center; gap:12px; min-width:160px; }
-.admin-legend-preview { display:grid; place-items:center; flex:0 0 44px; width:44px; height:44px; border:1px solid var(--paper-line); border-radius:9px; background:#fff; color:#62696f; }
-.admin-legend-preview img { display:block; max-width:34px; max-height:34px; object-fit:contain; }
+.admin-legend-preview { display:grid; place-items:center; flex:0 0 64px; width:64px; height:64px; border:1px solid var(--paper-line); border-radius:9px; background:#fff; color:#62696f; }
+.admin-legend-preview img { display:block; max-width:54px; max-height:54px; object-fit:contain; }
 .legend-artwork-picker { display:grid; gap:12px; grid-column:1/-1; min-width:0; padding:16px; border:1px solid var(--paper-line); border-radius:10px; }
 .legend-artwork-picker label { display:grid; gap:7px; min-width:0; }
 .legend-artwork-picker select { width:100%; min-width:0; }

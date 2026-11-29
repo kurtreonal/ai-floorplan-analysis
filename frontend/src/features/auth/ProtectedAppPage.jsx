@@ -19,6 +19,8 @@ import { ClientPortal } from '../projects/ClientPortal.jsx'
 import '../projects/clientWorkflow.css'
 import { MutationNotifications } from '../../components/MutationNotifications.jsx'
 import { NotificationCenter } from '../../components/NotificationCenter.jsx'
+import { ContactCenter } from '../contact/ContactCenter.jsx'
+import { AdminWorkspace } from '../admin/AdminWorkspace.jsx'
 
 const Viewer3DPage = lazy(() => import('../viewer-3d/Viewer3DPage.jsx'))
 
@@ -54,7 +56,7 @@ export function ProtectedAppPage({ route, session }) {
     <div className={`project-app studio-shell${projectRoute.view === 'demo-interpretation' ? ' studio-canvas-first' : ''}`}>
       <WorkspaceSidebar projectRoute={projectRoute} session={session} navigationBlocked={navigationBlocked} />
       <div className="studio-content">
-      <header className="studio-topbar"><div className="studio-topbar-start">{projectRoute.view!=='demo-interpretation' && session.user.role==='DESIGNER' && <NotificationCenter/>}<span className="mono">VED / {projectRoute.projectId ? `PROJECT ${projectRoute.projectId}` : 'PROJECTS'}</span></div><span>Planning & estimation · review before use</span></header>
+      <header className="studio-topbar"><div className="studio-topbar-start">{projectRoute.view!=='demo-interpretation' && session.user.role==='DESIGNER' && <NotificationCenter/>}<span className="mono">VED / {projectRoute.projectId ? `PROJECT ${projectRoute.projectId}` : projectRoute.view === 'administration' ? 'ADMINISTRATION' : !projectRoute.section && projectRoute.view === 'dashboard' ? 'DASHBOARD' : 'WORKSPACE'}</span></div><ContactCenter isAdmin={session.user.role==='ADMIN'}/></header>
 
       {session.error && (
         <div className="auth-message auth-message-error project-shell-error" role="alert">
@@ -63,9 +65,10 @@ export function ProtectedAppPage({ route, session }) {
       )}
 
       <main className="project-app-main">
-        {projectRoute.view === 'settings' && <UserSettingsPage isAdmin={session.user.role==='ADMIN'}/>}
+        {projectRoute.view === 'settings' && <UserSettingsPage key={projectRoute.settingsSection} initialSection={projectRoute.settingsSection} isAdmin={session.user.role==='ADMIN'}/>}
         {session.user.role === 'CLIENT' && projectRoute.view !== 'settings' ? <ClientPortal/> : <>
         {projectRoute.view === 'dashboard' && <ProjectDashboardPage key={`${projectRoute.section || 'dashboard'}:${projectRoute.clientFilter || ''}`} session={session} initialSection={projectRoute.section} clientFilter={projectRoute.clientFilter} />}
+        {projectRoute.view === 'administration' && (session.user.role === 'ADMIN' ? <AdminWorkspace key={projectRoute.adminSection} initialView={projectRoute.adminSection}/> : <p role="alert">Only Admin can open administration.</p>)}
         {projectRoute.view === 'project' && (
           <ProjectDetailPage projectId={projectRoute.projectId} session={session} />
         )}

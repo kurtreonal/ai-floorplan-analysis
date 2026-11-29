@@ -23,7 +23,9 @@ def raster_configuration_versions():
     from app.ai.floor_plan_interpretation.wiring_recovery import VERSION as recovery_version, RecoveryLimits
     from dataclasses import asdict
     from app.ai.ocr.local_words import VERSION as ocr_version
+    from app.ai.floor_plan_interpretation.chromatic_walls import CONFIGURATION as chromatic_configuration
     return dict(geometry=cv_version, observed_wiring=wire_version, device_contacts=contact_version,dimension_ocr=ocr_version,
+                chromatic_walls=dict(chromatic_configuration),
                 fixture_axis=dict(fixture_configuration),recovery_version=recovery_version,recovery_limits=asdict(RecoveryLimits()))
 
 

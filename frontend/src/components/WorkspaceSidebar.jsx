@@ -8,11 +8,12 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from 
 function Navigation({ projectRoute, session, onNavigate }) {
   const { projectId, view } = projectRoute
   const links = [
-    { label: session.user.role==='ADMIN' ? 'Administration':session.user.role === 'CLIENT' ? 'My projects':'Dashboard', icon: LayoutDashboard, href: '#/app', active: view === 'dashboard' && !projectRoute.section },
+    { label: session.user.role === 'CLIENT' ? 'My projects':'Dashboard', icon: LayoutDashboard, href: '#/app', active: view === 'dashboard' && !projectRoute.section },
     ...(session.user.role === 'DESIGNER' ? [
       {label:'Clients',icon:Users,href:'#/app/clients',active:projectRoute.section === 'clients' || projectRoute.section === 'projects'},
     ] : []),
-    ...(session.user.role === 'ADMIN' ? [{label:'Clients',icon:Users,href:'#/app/clients',active:view === 'dashboard' && Boolean(projectRoute.section)}] : []),
+    ...(session.user.role === 'ADMIN' ? [{label:'Clients',icon:Users,href:'#/app/clients',active:view === 'dashboard' && Boolean(projectRoute.section)},
+      {label:'Administration',icon:ShieldCheck,href:'#/app/admin/users',active:view === 'administration'}] : []),
     { label: session.user.role==='ADMIN' ? 'Admin settings':'User settings', icon: Settings, href: '#/app/settings', active: view === 'settings' },
   ]
   return <>

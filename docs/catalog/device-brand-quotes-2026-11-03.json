@@ -1,0 +1,27 @@
+{
+  "checked": "2026-11-03",
+  "policy": "Preserve every existing VED price. Import only previously unpriced, exact component SKUs. These are dated reference quotes, not negotiated VED prices or guarantees of present availability. No exchange-rate conversions, shipping, labour or unspecified parts are included.",
+  "sources": {
+    "royu-2025": {"url": "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf", "date": "2025-05", "basis": "Manufacturer published SRP, May 2025; per pcs. Tax basis not stated. Shipping excluded."},
+    "omni-3way": {"url": "https://omnionline.shop/products/3-way-switch-in-ivory-16a-dws-223", "date": "2026-11-03", "basis": "Official Omni store PHP listing checked 2026-11-03; one switch module. Plate and box excluded; tax basis not stated; delivery excluded."},
+    "omni-surface": {"url": "https://omnionline.shop/products/b-wsg-002", "date": "2026-11-03", "basis": "Official Omni store PHP listing checked 2026-11-03; one surface outlet. Tax basis not stated; delivery excluded."},
+    "omni-push": {"url": "https://omnionline.shop/products/b-wwb-201", "date": "2026-11-03", "basis": "Official Omni store PHP listing checked 2026-11-03; one push-button module. Plate and box excluded; tax basis not stated; delivery excluded."},
+    "omni-voice": {"url": "https://omnionline.shop/products/b-wwt-302", "date": "2026-11-03", "basis": "Official Omni store PHP listing checked 2026-11-03; one telephone outlet. Matching plate and box excluded; tax basis not stated; delivery excluded."}
+  },
+  "quotes": [
+    {"component_code": "VED-SOURCE-ROYU-SW1", "sku": "WD511", "unit": "piece", "price_php": "78.00", "source": "royu-2025"},
+    {"component_code": "VED-SOURCE-ROYU-SW2", "sku": "WD513", "unit": "piece", "price_php": "127.00", "source": "royu-2025"},
+    {"component_code": "VED-SOURCE-ROYU-SW3", "sku": "WD515", "unit": "piece", "price_php": "176.00", "source": "royu-2025"},
+    {"component_code": "VED-SOURCE-ROYU-SW3WAY", "sku": "WD701", "unit": "piece", "price_php": "92.00", "source": "royu-2025"},
+    {"component_code": "VED-SOURCE-ROYU-SIMPLEX", "sku": "WD111", "unit": "piece", "price_php": "76.00", "source": "royu-2025"},
+    {"component_code": "VED-SOURCE-ROYU-DUPLEX", "sku": "WD913", "unit": "piece", "price_php": "164.00", "source": "royu-2025"},
+    {"component_code": "VED-SOURCE-ROYU-DUPLEX-FLOOR", "sku": "RWF62", "unit": "piece", "price_php": "1200.00", "source": "royu-2025"},
+    {"component_code": "VED-SOURCE-ROYU-DATA1", "sku": "RWX3", "unit": "piece", "price_php": "175.00", "source": "royu-2025"},
+    {"component_code": "VED-SOURCE-ROYU-VOICE", "sku": "WD211", "unit": "piece", "price_php": "76.00", "source": "royu-2025"},
+    {"component_code": "VED-SOURCE-ROYU-UTILITY", "sku": "REMUB01A", "unit": "piece", "price_php": "50.00", "source": "royu-2025"},
+    {"component_code": "VED-SOURCE-OMNI-SW3WAY", "sku": "DWS-223", "unit": "piece", "price_php": "99.00", "source": "omni-3way"},
+    {"component_code": "VED-SOURCE-OMNI-DUPLEX10", "sku": "WSG-002", "unit": "piece", "price_php": "139.00", "source": "omni-surface"},
+    {"component_code": "VED-SOURCE-OMNI-PUSH", "sku": "WWB-201", "unit": "piece", "price_php": "115.00", "source": "omni-push"},
+    {"component_code": "VED-SOURCE-OMNI-VOICE", "sku": "WWT-302", "unit": "piece", "price_php": "209.00", "source": "omni-voice"}
+  ]
+}

@@ -1,0 +1,322 @@
+[
+  {
+    "slide": 1,
+    "file": "image1.jpeg",
+    "name": "Freeform 2",
+    "description": null,
+    "x": 0.0,
+    "y": 0.0,
+    "w": 1920.0,
+    "h": 1080.0
+  },
+  {
+    "slide": 1,
+    "file": "image2.png",
+    "name": "Freeform 3",
+    "description": null,
+    "x": 75.08997375328084,
+    "y": 82.36346456692914,
+    "w": 220.3101312335958,
+    "h": 220.3101312335958
+  },
+  {
+    "slide": 1,
+    "file": "image2.png",
+    "name": "Freeform 6",
+    "description": null,
+    "x": 1652.0993175853018,
+    "y": 819.2371653543307,
+    "w": 220.3101312335958,
+    "h": 220.3101312335958
+  },
+  {
+    "slide": 2,
+    "file": "image4.jpeg",
+    "name": "Freeform 3",
+    "description": null,
+    "x": 0.0,
+    "y": 0.0,
+    "w": 84.92797900262467,
+    "h": 161.32325459317585
+  },
+  {
+    "slide": 2,
+    "file": "image5.jpeg",
+    "name": "Freeform 5",
+    "description": null,
+    "x": 0.0,
+    "y": 0.0,
+    "w": 84.92797900262467,
+    "h": 161.32325459317585
+  },
+  {
+    "slide": 2,
+    "file": "image6.png",
+    "name": "Freeform 12",
+    "description": null,
+    "x": -35.73826771653543,
+    "y": 832.9411023622047,
+    "w": 143.73826771653543,
+    "h": 213.22929133858267
+  },
+  {
+    "slide": 3,
+    "file": "image8.jpeg",
+    "name": "Freeform 3",
+    "description": null,
+    "x": 0.0,
+    "y": 0.0,
+    "w": 126.35496062992127,
+    "h": 204.6872440944882
+  },
+  {
+    "slide": 3,
+    "file": "image6.png",
+    "name": "Freeform 9",
+    "description": null,
+    "x": 67.08976377952756,
+    "y": 826.4096587926509,
+    "w": 143.73826771653543,
+    "h": 213.22929133858267
+  },
+  {
+    "slide": 4,
+    "file": "image9.jpeg",
+    "name": "Freeform 9",
+    "description": null,
+    "x": 0.0,
+    "y": 0.0,
+    "w": 48.57942257217848,
+    "h": 54.947191601049866
+  },
+  {
+    "slide": 4,
+    "file": "image10.jpeg",
+    "name": "Freeform 11",
+    "description": null,
+    "x": 0.0,
+    "y": 0.0,
+    "w": 48.57942257217848,
+    "h": 54.947191601049866
+  },
+  {
+    "slide": 4,
+    "file": "image11.jpeg",
+    "name": "Freeform 16",
+    "description": null,
+    "x": 0.0,
+    "y": 0.0,
+    "w": 48.57942257217848,
+    "h": 54.947191601049866
+  },
+  {
+    "slide": 4,
+    "file": "image6.png",
+    "name": "Freeform 22",
+    "description": null,
+    "x": -35.64010498687664,
+    "y": 107.67254593175853,
+    "w": 143.73826771653543,
+    "h": 213.22929133858267
+  },
+  {
+    "slide": 5,
+    "file": "image12.jpeg",
+    "name": "Freeform 12",
+    "description": null,
+    "x": 0.0,
+    "y": 0.0,
+    "w": 713.6146981627296,
+    "h": 491.8634120734908
+  },
+  {
+    "slide": 5,
+    "file": "image6.png",
+    "name": "Freeform 18",
+    "description": null,
+    "x": 16.463622047244094,
+    "y": -79.48,
+    "w": 143.73826771653543,
+    "h": 213.22929133858267
+  },
+  {
+    "slide": 6,
+    "file": "image13.jpeg",
+    "name": "Freeform 3",
+    "description": null,
+    "x": 0.0,
+    "y": 0.0,
+    "w": 84.92797900262467,
+    "h": 161.32325459317585
+  },
+  {
+    "slide": 6,
+    "file": "image4.jpeg",
+    "name": "Freeform 5",
+    "description": null,
+    "x": 0.0,
+    "y": 0.0,
+    "w": 84.92797900262467,
+    "h": 161.32325459317585
+  },
+  {
+    "slide": 6,
+    "file": "image6.png",
+    "name": "Freeform 8",
+    "description": null,
+    "x": -35.73826771653543,
+    "y": 832.9411023622047,
+    "w": 143.73826771653543,
+    "h": 213.22929133858267
+  },
+  {
+    "slide": 7,
+    "file": "image14.jpeg",
+    "name": "Freeform 3",
+    "description": null,
+    "x": 0.0,
+    "y": 0.0,
+    "w": 126.35496062992127,
+    "h": 204.6872440944882
+  },
+  {
+    "slide": 7,
+    "file": "image6.png",
+    "name": "Freeform 5",
+    "description": null,
+    "x": 67.08976377952756,
+    "y": 826.4096587926509,
+    "w": 143.73826771653543,
+    "h": 213.22929133858267
+  },
+  {
+    "slide": 8,
+    "file": "image15.jpeg",
+    "name": "Freeform 9",
+    "description": null,
+    "x": 0.0,
+    "y": 0.0,
+    "w": 48.57942257217848,
+    "h": 54.947191601049866
+  },
+  {
+    "slide": 8,
+    "file": "image16.jpeg",
+    "name": "Freeform 11",
+    "description": null,
+    "x": 0.0,
+    "y": 0.0,
+    "w": 48.57942257217848,
+    "h": 54.947191601049866
+  },
+  {
+    "slide": 8,
+    "file": "image17.jpeg",
+    "name": "Freeform 16",
+    "description": null,
+    "x": 0.0,
+    "y": 0.0,
+    "w": 48.57942257217848,
+    "h": 54.947191601049866
+  },
+  {
+    "slide": 8,
+    "file": "image6.png",
+    "name": "Freeform 22",
+    "description": null,
+    "x": -35.64010498687664,
+    "y": 107.67254593175853,
+    "w": 143.73826771653543,
+    "h": 213.22929133858267
+  },
+  {
+    "slide": 9,
+    "file": "image18.jpeg",
+    "name": "Freeform 12",
+    "description": null,
+    "x": 0.0,
+    "y": 0.0,
+    "w": 713.6146981627296,
+    "h": 459.1160104986877
+  },
+  {
+    "slide": 9,
+    "file": "image6.png",
+    "name": "Freeform 18",
+    "description": null,
+    "x": 16.463622047244094,
+    "y": -79.48,
+    "w": 143.73826771653543,
+    "h": 213.22929133858267
+  },
+  {
+    "slide": 10,
+    "file": "image19.jpeg",
+    "name": "Freeform 3",
+    "description": null,
+    "x": 0.0,
+    "y": 0.0,
+    "w": 84.92797900262467,
+    "h": 161.32325459317585
+  },
+  {
+    "slide": 10,
+    "file": "image20.jpeg",
+    "name": "Freeform 5",
+    "description": null,
+    "x": 0.0,
+    "y": 0.0,
+    "w": 84.92797900262467,
+    "h": 161.32325459317585
+  },
+  {
+    "slide": 10,
+    "file": "image6.png",
+    "name": "Freeform 12",
+    "description": null,
+    "x": -35.73826771653543,
+    "y": 832.9411023622047,
+    "w": 143.73826771653543,
+    "h": 213.22929133858267
+  },
+  {
+    "slide": 11,
+    "file": "image21.png",
+    "name": "Freeform 2",
+    "description": null,
+    "x": 590.7692388451444,
+    "y": 324.0,
+    "w": 738.4615223097113,
+    "h": 432.0
+  },
+  {
+    "slide": 11,
+    "file": "image23.png",
+    "name": "Freeform 3",
+    "description": null,
+    "x": 474.606719160105,
+    "y": 108.0,
+    "w": 970.78656167979,
+    "h": 864.0
+  },
+  {
+    "slide": 11,
+    "file": "image24.png",
+    "name": "Freeform 4",
+    "description": null,
+    "x": 592.8,
+    "y": 108.0,
+    "w": 734.4,
+    "h": 864.0
+  },
+  {
+    "slide": 11,
+    "file": "image25.png",
+    "name": "Freeform 5",
+    "description": null,
+    "x": 752.64,
+    "y": 324.0,
+    "w": 414.72,
+    "h": 432.0
+  }
+]

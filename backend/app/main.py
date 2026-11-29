@@ -165,6 +165,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(project_pricing_router)
     application.include_router(materials_router)
     application.include_router(floor_plans_router)
+    from app.api.routes.manual_floor_plans import router as manual_floor_plans_router
+    application.include_router(manual_floor_plans_router)
     application.include_router(processing_router)
     application.include_router(detections_router)
     application.include_router(manual_symbols_router)
@@ -175,6 +177,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(draft_approvals_router)
     from app.api.routes.notifications import router as notifications_router
     application.include_router(notifications_router)
+    from app.api.routes.contact import router as contact_router
+    application.include_router(contact_router)
     from app.api.routes.workspace_reset import router as workspace_reset_router
     application.include_router(workspace_reset_router)
     return application

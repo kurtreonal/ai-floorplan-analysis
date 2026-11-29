@@ -1,0 +1,339 @@
+﻿METHODOLOGY
+This chapter describes the methods used to plan, design, develop, test, deploy, and review VED Electrical Services: AI-Driven Floor Plan Analysis and 3D Visualization System for Automated Layout and Cost Estimation. The adapted Scrum-Based Agile process distinguishes implemented functions, recorded development checks, available BOM and estimate PDF exports, and formal respondent-based evaluation that remains planned.
+Materials
+The development of the proposed system uses three development and testing devices assigned to different project activities. The primary development device is equipped with an AMD Ryzen 7 7435HS processor, 16 GB of RAM, an NVIDIA GeForce RTX 3050 Laptop GPU, a 512 GB NVMe solid-state drive, and Microsoft Windows 11 Home Single Language 64-bit. This device is used for the main programming, debugging, integration, artificial-intelligence experimentation, 2D and 3D visualization work, and system testing.
+The second device uses an 11th Gen Intel Core i3-1115G4 processor at 3.00 GHz, 8 GB of RAM, Intel UHD Graphics, approximately 477 GB of storage, and Microsoft Windows 11. It is primarily used for documentation, research, manuscript writing, and project-file management. The third device is a Dell Latitude 5300 with an Intel Core i3-8145U processor at 2.10 GHz, 8 GB of RAM, integrated Intel UHD Graphics 620, and Microsoft Windows 11 Pro. It is used for secondary development, coding, debugging, and testing. The storage capacity of the third device has not yet been documented and is therefore not stated in this revision.
+The software environment uses React/Vite for the frontend, React-Konva for the 2D workspace, and Three.js with React Three Fiber for 3D visualization. The Python backend uses FastAPI 0.141.1, Uvicorn 0.52.4, SQLAlchemy 2.0.52, PyMySQL 1.2.0, and MySQL. Pillow, pypdfium2, and OpenCV support rendering, normalization, and visual-evidence extraction. React-PDF produces browser downloads of BOM and cost-estimate documents from saved data. The YOLO-related baseline and local multimodal development interfaces remain separate from a claim of an independently accepted production VLM. Frontend tests use Vitest, and backend tests are maintained in Python.
+Method
+  
+
+Figure 2. Scrum-Based Agile Methodology for the proposed VED system
+The study employs a Scrum-Based Agile Development Methodology for the design and development of the proposed system. The approach adapts Scrum practices appropriate to the project, including a working Product Backlog, Sprint Planning, sprint task boards, iterative development, review activities, and backlog refinement. The adapted Agile cycle is organized into six phases: Plan, Design, Develop, Test, Deploy, and Review. Requirements gathered from VED Electrical Services personnel are prioritized and distributed across six sprints according to their dependencies and development priority. Each sprint focuses on a defined set of requirements, design work, implementation tasks, and review activities so that the system can be developed and verified incrementally. The study uses the term Scrum-based because these practices were adapted to the academic project and does not claim that every formal Scrum role and ceremony was implemented.
+Six sprint boards organize discovery and backlog creation; prototyping and architecture; foundational engineering; AI and electrical-planning integration; quality assurance; and reporting, go-live, and evaluation. Their activity windows follow the corrected Gantt Chart: January-April for Sprint 1; May UI prototyping and September Week 1 diagram creation for Sprint 2; August for Sprint 3; August-November for Sprint 4; and September-November for Sprints 5 and 6. These windows can overlap and do not establish separately verified Scrum-ceremony dates. The Agile phases recur across the sprints rather than corresponding to them on a strict one-to-one basis.
+
+
+Plan
+The Plan phase begins by examining the existing workflow and operational difficulties of VED Electrical Services. A series of four documented interviews and data-gathering sessions was conducted with personnel directly involved in electrical design, administration, and project coordination. Christian Gabuya, Electrical Designer, provided information on manual electrical-symbol counting, wire and conduit estimation, routing difficulties, processing time, editing requirements, and estimated outputs (see Appendix 2). Vanessa Kate D. Barcelino, Administrative Manager, provided information on company operations, blueprint handling, material-estimation concerns, documentation requirements, and the project-endorsement workflow (see Appendix 3). Engr. Vito E. Dunghit, REE, General Manager, provided information on client intake, project requirements, approvals and revisions, floor-plan sources, and site-assessment practices (see Appendix 4). The latest workflow interview further confirmed that the Administrator first receives and reviews the client requirements, endorses the project to the Electrical Designer for the necessary design work, and handles the final review and approval after the Designer completes the assigned work (see Appendix 5).
+The planning scope includes the causal issues organized in the Fishbone Diagrams for the three research problems: difficulties in manual floor-plan interpretation, inaccuracies in quantities and cost estimates, and delays or repeated effort in estimation. These diagrams relate the documented operational issues to the requirements and backlog; their creation date is treated separately from the earlier requirements-gathering activities (see Appendix Figure 3).
+The collected information was translated into functional and technical requirements and organized into the Product Backlog. The requirements were grouped according to the four major modules of the proposed system: User and Access Management; Project, Floorplan, and Visualization; AI Analysis and Detection; and Electrical Routing, Cost Estimation, and Reporting. The backlog was then used during Sprint Planning to prioritize development tasks and identify which functions were to be addressed in each sprint. The confirmed Client → Administrator → Electrical Designer → Administrator workflow was also used to define role responsibilities, project endorsement, review points, and the Administrator's final-approval responsibility. 
+
+
+
+
+
+
+
+
+Figure 3 shows Sprint 1: Discovery and Backlog Creation. The Gantt activity window is January-April 2026 and covers literature review, adviser consultation, problem identification, requirements, data gathering, and analysis. The findings support the documented workflow and prioritized backlog for plan handling, analysis, layout editing, routing, quantities, estimates, and reporting. Creation of the Gantt and other system diagrams is assigned to Sprint 2 under the corrected diagram schedule.
+
+
+  
+
+Figure 3. Sprint 1: Discovery and Backlog Creation
+
+
+
+
+
+
+
+
+Design
+The design diagrams describe the system from complementary perspectives. The Sequence and Activity Diagrams show interactions and workflow across the Designer, Client, Administrator, modules, and database. The Use Case Diagram groups role-related functions. The ERD organizes accounts, project associations, sources, processing and review records, saved layouts, routes, pricing, estimates, and related administrative information. The Context Diagram summarizes exchanges with external actors, while the DFD describes access, analysis/review, layouts/publication, routing/measurement, and costing/export with their logical stores. These are module and data-flow views; current extensions such as endorsed manual drawings, private conversations, and browser PDF downloads are described in the implementation discussion.
+Client project requests, additional-file submission, authorized conversations, and published PDF downloads follow the current role restrictions. These functions do not grant Clients access to Designer drafts or administrative mutations.
+
+
+Figure 4 shows Sprint 2: Prototyping and Architecture. UI prototyping remains in May 2026. Architecture and diagram creation activities use September Week 1, or September 1-7, 2026, wherever an original creation date could not be confirmed. This is the stated scheduling assumption, not independent evidence of the originals' creation dates. Later exports and revisions do not establish first creation. The sprint includes the Gantt, sequence, activity, fishbone, use case, ERD, context, and data-flow diagrams alongside the system architecture and prototypes.
+  
+
+Figure 4. Sprint 2: Prototyping and Architecture
+
+
+
+
+        Develop
+The Develop phase covers coding and integration of the web-based system. Implemented functions include managed Administrator, Designer, and Client access; project requests and assignments; supported uploads; an endorsed manual-drawing path; computer-vision evidence and review; shared saved 2D/3D layouts; route proposals; product and material settings; backend BOMs; captured estimates; and PDF downloads. Additional interfaces include the Admin overview, shared defaults, review comments, source legend artwork, brand/model selection, batch editing, and private message threads. Independent VLM acceptance and formal respondent evaluation remain planned.
+The application uses React/Vite, FastAPI/Uvicorn, and MySQL through SQLAlchemy/PyMySQL. React-Konva and Three.js/React Three Fiber consume shared layout information rather than independent geometry models. The assigned Designer can correct reviewed elements or create a blank plan only when the Administrator has endorsed an unavailable source. Saved product choices and route measurements feed backend BOM and estimate calculations. The 3D Studio uses authored representative assets; a visual preview does not certify a product's exact physical dimensions or complete installed price.
+The Gantt Chart in Appendix Table 1 separates earlier research and UI design from August-November development and integration. Its completed implementation entries include the core planning functions and the October-November workflow, manual drawing, administrative, device, messaging, and PDF additions. Planned entries include VLM review/validation, formal testing and verification, test cases, functional testing, system checklists, broader report-generation work, and full regression and user acceptance. Completion of an implementation entry does not establish final respondent-based acceptance or a verified public end-to-end deployment.
+
+
+
+
+
+
+Figure 5 shows Sprint 3: Foundational Engineering in August 2026. It covers the system and database foundation, sign-in and project management, supported floor-plan uploads and processing framework, and initial system-preparation work. The Gantt marks these activities completed; the statement does not extend to final deployment or later model acceptance.
+  
+
+Figure 5. Sprint 3: Foundational Engineering
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 6 shows Sprint 4: AI and Electrical Planning Integration, with an August-November activity window. It combines reviewed analysis, shared 2D/3D editing, route proposals, materials, and estimates with the managed Client workflow, project archiving, Client requests, manual drawings, 3D Studio controls, source artwork, product choices, Admin defaults and comments, and private Inbox/Sent conversations. Brand/model choices and partial component quote coverage remain explicit. The Gantt retains VLM interpretation and validation as planned work.
+
+
+  
+
+Figure 6. Sprint 4: AI and Electrical Planning Integration
+
+
+
+
+
+
+
+
+
+
+Test
+The Test phase covers internal development verification of the implemented system. Internal development verification has been performed throughout implementation. The repository contains automated backend and frontend tests for implemented services and interfaces, together with lint and build checks used during development. These checks support code-level and integration verification but are not presented as the final thesis system evaluation.
+The 2D/3D workspace is checked for consistent saved geometry, source artwork, device placement, selection and batch edits, product choices, routes, and save/reload behavior. The 3D viewer provides camera controls and representative device presentation. Manual drawings must obey the same assignment, endorsement, saved-version, and publication rules as other supported project work. Existing development checks do not constitute final user acceptance of every interaction or supported device.
+Development Testing. Backend and frontend checks recorded during implementation cover validation, authorization, services, interfaces, routing, saved layouts, and estimates. The planned thesis test cases also cover Client requests and published access, blank-plan permissions, private conversations, product pricing, captured totals, and PDF downloads. Formal Test Cases, Functional Testing sheets, and System Checklists remain Planning activities in the Gantt rather than completed evaluation results.
+Integration Verification. Development records describe checks across the React interface, FastAPI services, MySQL records, shared layouts, routes, estimates, messages, and browser PDF generation. PDF adapters use backend quantities and captured totals rather than recalculating historical prices. Remaining regression work must examine both permitted operations and denied access to other users' drafts, records, conversations, and unpublished outputs.
+Formal thesis testing documents and respondent-based evaluation remain pending. The Gantt retains Testing and Verification, Test Cases, Functional Testing, System Checklists, VLM Interpretation/Review/Validation, broader Report Generation, and Full Regression and User Acceptance as planned activities. BOM and cost-estimate PDF exports are listed separately as implemented work. No final ISO/IEC 25010 ratings, respondent results, or completed formal testing tables are reported here.
+
+
+Figure 7 shows Sprint 5: Quality Assurance and Optimization, scheduled across the relevant September-November activities. It covers planned test cases, functional checks, system checklists, regression, and acceptance of the updated workflows. The board keeps these activities Planned and identifies the intended evaluation outputs without reporting a completed formal assessment.
+  
+
+Figure 7. Sprint 5: Quality Assurance and Optimization
+
+
+
+
+
+
+
+
+
+
+
+
+Deploy
+The Deploy phase covers the current deployment status of the proposed system. The system is currently available for local development and testing using the React/Vite frontend, FastAPI/Uvicorn backend, and MySQL database. The repository documentation also identifies a public Vercel deployment for the frontend only. A separately hosted public FastAPI backend and full production deployment have not yet been verified; therefore, this study does not claim a completed public end-to-end deployment.
+Local development checks have included application startup, backend health checks, automated backend and frontend tests, linting, and frontend build verification. These development checks do not replace the formal final evaluation that will be conducted after the remaining testing documents and evaluation requirements are finalized.
+The Gantt's completed system-preparation entries describe the recorded preparation scope. They do not independently confirm a publicly accessible FastAPI/MySQL deployment or completed production acceptance. The documented deployment boundary remains local development/testing and the frontend-only deployment; final hosting and operational readiness require separate verification.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 8 shows Sprint 6: Reporting, Go-Live and Evaluation for the relevant September-November activities. BOM and cost-estimate PDF downloads are implemented using saved data, including associated Client downloads from published outputs. Broader reporting, acceptance, and delivery-readiness work remain planned. The sprint distinguishes completed preparation and PDF functions from unverified full-system go-live and final respondent evaluation.
+  
+
+Figure 8. Sprint 6: Reporting, Go-Live and Evaluation
+Review
+The Review phase is the final phase of the adapted Scrum-Based Agile cycle. It focuses on formal system evaluation, consolidation of feedback, review of AI validation evidence, and comparison of the developed system with the documented requirements and acceptance criteria. Feedback from VED Electrical Services personnel, Information Technology professionals, and Client respondents will be used to identify remaining revisions. Requirements or functions that still need correction will be returned to the Product Backlog for refinement in a succeeding iteration, while accepted functions will be documented as completed. At the time of this revision, the formal respondent-based review and final model acceptance have not yet been completed; therefore, no final review ratings or acceptance results are reported.
+Functional Suitability Evaluation. The formal evaluation will assess whether the implemented system functions conform to the documented requirements and intended workflow of VED Electrical Services. VED Electrical Services personnel and Information Technology professionals will provide the primary assessment of the relevant system functions. At the time of this revision, the formal functional-suitability evaluation has not yet been conducted; therefore, no final rating is reported.
+Usability Evaluation. Approved respondents will assess the clarity and ease of using the relevant workflows. Client respondents will review their request/file-submission interfaces, authorized communication, and published layouts, costs, and available PDF downloads. Designer and administrative interactions will be assessed by the appropriate participant groups. The formal evaluation has not yet been conducted; no final usability score is reported.
+Performance Evaluation. Performance efficiency will be evaluated using the applicable criteria identified in the study together with documented system measurements from the completed testing activities. At the time of this revision, the final thesis performance-evaluation procedure and acceptance results have not yet been completed; therefore, no final performance rating is reported.
+AI Evaluation. YOLO-based detection experiments and development comparisons have been conducted, but these development results are distinguished from the final model-evaluation evidence. The final Multimodal VLM interpretation and validation work is still ongoing. During the Review phase, the available AI results will be examined together with the documented acceptance criteria and validation evidence. Consequently, this revision does not claim a final AI accuracy, production-ready VLM result, or completed model acceptance.
+
+
+Participants of the Study
+The study will involve a total of twenty-three (23) respondents for the formal system evaluation. Three (3) respondents will be personnel from VED Electrical Services whose roles provide direct knowledge of the processes covered by the study: Christian Gabuya, Electrical Designer; Vanessa Kate D. Barcelino, Administrative Manager; and Engr. Vito E. Dunghit, REE, General Manager. These participants were involved in the series of documented requirements-gathering interviews and provided information regarding the company's existing workflow, operational problems, system requirements, approval responsibilities, and expected outputs.
+In addition, ten (10) Information Technology (IT) professionals will participate in the system evaluation. The IT professionals will be selected based on their relevant knowledge and experience in information technology, software systems, or system evaluation. They will provide technical assessment of the developed system, particularly in terms of the applicable ISO/IEC 25010 characteristics identified in the study.
+Ten (10) Client respondents will also participate in the proposed evaluation. They will provide feedback on Client-facing request/file submission, authorized communication, published 2D/3D views, captured costs, and available PDF outputs. They will not receive Designer or Administrator permissions for the evaluation. The proposed sample remains three VED personnel, ten IT professionals, and ten Clients, totaling twenty-three (23) respondents.
+Table 4 presents the proposed respondent distribution for the formal evaluation. Percentages use the planned total of 23 respondents; the VED personnel group is 3/23, or 13.04%.
+Table 4. Proposed Respondent Distribution
+CLASSIFICATION
+	FREQUENCY
+	PERCENTAGE
+	IT Professionals
+	10
+	     43.48% 
+	  VED Electrical Services 
+           Personnel                                          
+	3
+	13.04%
+	               Client
+	         10
+	43.48% 
+	TOTAL
+	23
+	100%
+	
+
+Sampling Technique
+Purposive sampling is a non-probability technique where participants are selected based on specific characteristics and the objectives of the study. In this study, the respondent groups consist of VED Electrical Services personnel, Information Technology professionals, and Clients whose roles or experience are relevant to the evaluation of the proposed system. The VED personnel provide operational and workflow-based assessment, the IT professionals provide technical system assessment, and the Client respondents provide end-user feedback on approved project outputs. This approach aligns the selected participants with the specific evaluation perspectives required by the study. 
+
+
+Statistical Treatment of Data 
+After the formal evaluation data have been collected and checked, responses will be tabulated using the following statistical tools. These procedures describe the planned analysis and do not report completed survey results.
+1. Percentage. Frequencies and percentages will summarize the respondent distribution and applicable response categories. Each percentage uses the relevant valid-response total as its denominator.
+The formula is:         
+
+Where: P = percentage
+f = frequency in the category
+n = total valid respondents or responses for that distribution
+2. Weighted Mean. For each rated item, the frequency of each response will be multiplied by its numerical rating. The sum of these products will be divided by the total valid responses for the item. Group summaries will identify the respondent group and number of valid responses used.
+The formula is:  
+
+Where: fi = frequency of responses at rating i
+xi = numerical rating corresponding to category i
+N = total valid responses for the item, equal to the sum of the frequencies
+
+
+3. Likert Scale. The formal evaluation will use the five-point rating scale in Table 5, from 1 (Poor) to 5 (Excellent). Item means will be interpreted using the stated intervals. These planned ratings are not reported as completed system-evaluation findings.
+Table 5 presents the five-point rating scale that will be used to interpret the evaluation responses. The verbal descriptions indicate quality ratings rather than levels of agreement.
+Table 5. Five-Point Rating Scale
+RATE
+	EQUIVALENT 
+	VERBAL INTERPRETATION
+	5
+	4.50 - 5.00
+	Excellent
+	4
+	3.50 - 4.49
+	Very Good
+	3
+	2.50 - 3.49
+	Good
+	2
+	1.50 - 2.49
+	Fair
+	1
+	1.00 - 1.49
+	Poor
+	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+APPENDICES
+Appendix Table 1. Gantt Chart
+  
+
+Research and Development Gantt Chart of VED Electrical Services - Part 1, January to July 2026
+Appendix Table 1. Continuation
+  
+
+Research and Development Gantt Chart of VED Electrical Services - Part 2, August to November 2026; uncertain diagram creation dates use September Week 1.
+Appendix Figure 1. Sequence Diagram
+  
+
+Sequence Diagram of VED Electrical Services: AI-Driven Floor Plan Analysis and 3D Visualization System for Automated Layout and Cost Estimation 
+Appendix Figure 2. Activity Diagram
+  
+
+Activity Diagram 1: Project and Floor Plan Processing Workflow of VED Electrical Services 
+Appendix Figure 2. Continuation
+  
+
+Activity Diagram 2: Layout, Routing, and Cost Estimation. The report stage is conceptual; current PDFs are generated in the browser from authorized saved data.
+Appendix Figure 3. Fishbone Diagram
+  
+
+Fishbone Diagram 1: Causes of Difficulties in Manual Electrical Floor Plan Analysis 
+
+
+Appendix Figure 3. Continuation
+  
+
+Fishbone Diagram 2: Causes of Inaccurate Material Quantity and Cost Estimates 
+Appendix Figure 3. Continuation
+  
+
+Fishbone Diagram 3: Causes of Delays and Reduced Cost-Effectiveness in Manual Estimation 
+Appendix Figure 4. Use Case Diagram
+  
+
+Use Case Diagram. Admin assigns Designer projects and publishes Client outputs. Requests, manual plans, messages, and PDFs extend this view.
+Appendix Figure 5. Entity Relationship Diagram
+  
+
+Entity Relationship Diagram 1: Accounts and Projects 
+Appendix Figure 5. Continuation
+  
+
+Entity Relationship Diagram 2: Processing and AI 
+Appendix Figure 5. Continuation
+  
+
+Entity Relationship Diagram 3: Symbols and Layouts 
+Appendix Figure 5. Continuation
+  
+
+Entity Relationship Diagram 4: Routing and Estimates 
+Project intake, assignment instructions, publication references, and account-scoped conversations extend the project and administrative records. Conversation membership is checked independently of ordinary project visibility.
+Appendix Figure 6. Context Diagram
+  
+
+Context Diagram of the proposed VED Electrical Services system
+
+
+
+
+
+
+
+
+Appendix Figure 7. Data Flow Diagram
+  
+
+Data Flow Diagram 1: Accounts, Project Analysis, Layout Publication, Routing, and Costing Overview
+Appendix Figure 7. Continuation
+  
+
+Data Flow Diagram 2: Managed Sign-in, Account Access, Session Recovery, and Workspace Archiving (Processes 1.1-1.4)
+
+
+Appendix Figure 7. Continuation
+  
+
+Data Flow Diagram 3: Analysis and Review, Shared Layouts, and Client Publication (Processes 2.1-2.3 and 3.1-3.3)
+
+
+
+
+Appendix Figure 7. Continuation
+  
+
+Data Flow Diagram 4: Routing and Measurement, Costing, and Exports (Processes 4.1-4.3 and 5.1-5.3)
+PDF downloads use authorized saved or published BOM and estimate data and are generated in the browser. The data-flow view does not imply a separate server-side PDF-history endpoint. Manual drawing, product selection, and conversation extensions use the existing project-access boundaries.

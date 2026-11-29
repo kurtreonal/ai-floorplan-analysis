@@ -1,7 +1,11 @@
 import {WireHeightEditor} from './WireHeightEditor.jsx'
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import {BatchSelectionEditor} from './BatchSelectionEditor.jsx'
+import {selectionItems,toggleSelection,liveSelection} from './workspaceSelection.js'
+import {wirePlanMeasure} from './wireLength.js'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {RoomMeasurementSummary} from './RoomMeasurementSummary.jsx'
 import {listFloorPlans} from '../../api/floorPlans.js'
+import {fetchProject} from '../../api/projects.js'
 import { useUserPreferences } from '../settings/useUserPreferences.js'
 import { ViewportFrame } from '../../components/ViewportFrame.jsx'
 import { WorkspacePanel } from '../../components/WorkspacePanel.jsx'
@@ -47,7 +51,7 @@ import { WireJunctionEditor } from './WireJunctionEditor.jsx'
 import {saveMaterialSelection} from '../../api/materialSelection.js'
 import { WiringRecoveryStatus } from './WiringRecoveryStatus.jsx'
 import { updateWireNetwork, applyWireEdits } from './wireJunctions.js'
-import { DevicePicker } from './DevicePicker.jsx'
+import { DeviceLibrary } from './DeviceLibrary.jsx'
 import { commitWiringPath } from './connectedWiring.js'
 import { ObjectBrowser } from './ObjectBrowser.jsx'
 import { DraftSubmission } from './DraftSubmission.jsx'
@@ -171,9 +175,23 @@ export function DemoInterpretationPage({ projectId, projectFloorId, floorPlanId,
   const canEdit = session?.user?.role === 'DESIGNER'
   const [state, setState] = useState({ status: 'loading', record: null, image: null, legends: [], error: null })
   const [draft, setDraft] = useState(null)
-  const [studioBOM,setStudioBOM]=useState(null)
+  const [studioSnapshot,setStudioSnapshot]=useState(null)
+  const [productPreview,setProductPreview]=useState(null)
+  const [legendAvailability,setLegendAvailability]=useState(null)
+  const legendScope=`${floorPlanId}:${processingJobId}`
+  const studioBOM=studioSnapshot?.scope===legendScope?studioSnapshot.bom:null
+  const updateStudioBOM=useCallback(bom=>{
+    if(bom){
+      setStudioSnapshot({scope:legendScope,bom})
+      setProductPreview(current=>current?.scope===legendScope && bom.planning?.material_selection_revision>=current.version ? null : current)
+    }
+    const ids=bom?.planning?.allowed_symbol_legend_ids
+    if(Array.isArray(ids))setLegendAvailability(current=>current?.scope===legendScope && current.ids===ids?current:{scope:legendScope,ids})
+  },[legendScope])
+  const availableLegendIds=studioBOM?.planning?.allowed_symbol_legend_ids || (legendAvailability?.scope===legendScope?legendAvailability.ids:[])
   const [studioShowcase,setStudioShowcase]=useState(false)
   const [selected, setSelected] = useState(measurementTarget && ['wire-height','device-height','wiring'].includes(measurementAction) ? {kind:measurementAction==='device-height'?'symbol':'wiring',id:measurementTarget}:null)
+  const [viewportFocus, setViewportFocus] = useState(null)
   const [notes, setNotes] = useState('')
   const routeProduct=measurementAction?.startsWith('product')?measurementTarget:null
   const [productSelection,setProductSelection]=useState({request:routeProduct,id:routeProduct})
@@ -183,18 +201,38 @@ export function DemoInterpretationPage({ projectId, projectFloorId, floorPlanId,
   const materialField=materialFocus.request===measurementAction?materialFocus.field:routeMaterialField
   const productItem=draft?.symbols.find(s=>s.id===productId) || draft?.wirings.find(w=>w.id===productId)
   const productKind=draft?.symbols.some(s=>s.id===productId)?'symbol':'wiring'
-  const effectiveSelection=productItem?{kind:productKind,id:productId}:selected
+  const effectiveSelection=productItem?{kind:productKind,id:productId,...(productSelection.ids?{items:selectionItems(selected)}:{})}:selected
+  const batchItems=selectionItems(selected)
+  const multiple=batchItems.length>1
+  const productTargets=productSelection.request===routeProduct && productSelection.ids
+    ? draft?.[`${productKind}s`]?.filter(item=>productSelection.ids.includes(item.id) && item.disposition!=='rejected') : undefined
   useEffect(()=>{
     if(!productItem)return
     const frame=requestAnimationFrame(()=>document.querySelector('.studio-review-page .studio-viewport-frame')?.scrollIntoView({block:'start',behavior:'instant'}))
     return()=>cancelAnimationFrame(frame)
   },[productItem,measurementAction])
-  function closeProduct(){if(productItem)setSelected({kind:productKind,id:productItem.id});setProductSelection({request:routeProduct,id:null})}
+  function handleProductSaved(details){
+    if(details?.product){
+      const product=details.product
+      const preview={material_id:product.id,material_name:product.name,material_code:product.code,brand:product.brand,unit:product.unit,
+        unit_price:product.unit_price,currency:product.currency,client_product_name:null,client_price_only:false,
+        product_identity:{material_id:product.id,code:product.code,brand:product.brand}}
+      setProductPreview(current=>({scope:legendScope,version:details.version,products:{...(current?.scope===legendScope?current.products:{}),...Object.fromEntries(details.ids.map(id=>[id,preview]))}}))
+    }
+    setScaleRevision(n=>n+1)
+    setSaveState({status:'idle',message:'Product saved. The BOM refreshes automatically.'})
+  }
+  function closeProduct(){if(productItem && !productSelection.ids)setSelected({kind:productKind,id:productItem.id});if(productSelection.ids)setInspectorOpen(true);setProductSelection({request:routeProduct,id:null})}
   function closeMaterialDefaults(){setMaterialFocus({request:measurementAction,field:null})}
   function openProduct(item){
     if(drawingPending)return
     setSelected(item);setInspectorOpen(false);closeMaterialDefaults()
     setProductSelection({request:routeProduct,id:item.id})
+  }
+  function openBatchProduct(items,kind){
+    if(drawingPending || !items.length)return
+    closeMaterialDefaults();setInspectorOpen(false)
+    setProductSelection({request:routeProduct,id:items[0].id,ids:items.map(item=>item.id),kind})
   }
   function openMaterialDefaults(field='wire-product'){
     if(drawingPending)return
@@ -241,6 +279,7 @@ export function DemoInterpretationPage({ projectId, projectFloorId, floorPlanId,
   const [history, setHistory] = useState([])
   const [historyIndex, setHistoryIndex] = useState(-1)
   const pastePointer = useRef(null)
+  const placementCanvas = useRef(null)
   const staleRoomsWarning = Boolean(draft && history[0]
     && draft.rooms.some(room => room.id.startsWith('room-') && room.disposition !== 'rejected')
     && JSON.stringify(draft.walls) !== JSON.stringify(history[0].walls))
@@ -346,7 +385,8 @@ export function DemoInterpretationPage({ projectId, projectFloorId, floorPlanId,
       fetchReviewImage(floorPlanId, processingJobId, { signal: controller.signal }),
       fetchSymbolLegends({ signal: controller.signal }),
       listFloorPlans(projectId,{projectFloorId,signal:controller.signal}).catch(()=>[]),
-    ]).then(async ([record, blob, legends,plans]) => {
+      fetchProject(projectId,{signal:controller.signal}).catch(()=>null),
+    ]).then(async ([record, blob, legends,plans,project]) => {
       if (record.processing_job_id !== processingJobId) throw new DemoInterpretationApiError()
       objectUrl = URL.createObjectURL(blob)
       const image = await decodeImage(objectUrl)
@@ -356,7 +396,7 @@ export function DemoInterpretationPage({ projectId, projectFloorId, floorPlanId,
       }
       if (!active) return
       const initial = initialDraft(record,legends)
-      setState({ status: 'ready', record, image, legends, error: null,planName:plans.find(plan=>plan.id===floorPlanId)?.display_name || 'Pending' })
+      setState({ status: 'ready', record, image, legends, error: null,planName:plans.find(plan=>plan.id===floorPlanId)?.display_name || 'Pending',designerInstructions:project?.designer_instructions || '' })
       setRulerStatus({status:'idle',message:null})
       setDraft(initial)
       setHistory([initial])
@@ -388,7 +428,8 @@ export function DemoInterpretationPage({ projectId, projectFloorId, floorPlanId,
       if(productItem || materialField){
         if(e.key==='Escape'){
           e.preventDefault()
-          if(productItem)setSelected({kind:productKind,id:productItem.id})
+          if(productItem && !productSelection.ids)setSelected({kind:productKind,id:productItem.id})
+          if(productSelection.ids)setInspectorOpen(true)
           setProductSelection({request:routeProduct,id:null});setMaterialFocus({request:measurementAction,field:null})
         }
         return
@@ -428,7 +469,7 @@ export function DemoInterpretationPage({ projectId, projectFloorId, floorPlanId,
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [historyIndex, history, saveState.status,studioShowcase,view,productItem,materialField,productKind,routeProduct,measurementAction])
+  }, [historyIndex, history, saveState.status,studioShowcase,view,productItem,materialField,productKind,routeProduct,measurementAction,productSelection.ids])
 
   useDeviceClipboard({
     sourceKey: `${floorPlanId}:${processingJobId}`,
@@ -470,17 +511,30 @@ export function DemoInterpretationPage({ projectId, projectFloorId, floorPlanId,
   const savedBaseline = useMemo(() => state.record ? JSON.stringify(initialDraft(state.record,state.legends)) : '',[state.record,state.legends])
   const unsaved = useMemo(() => Boolean(draft && JSON.stringify(draft) !== savedBaseline),[draft,savedBaseline])
 
-  function selectItem(item) {
+  function selectItem(item,event) {
     closeProduct();closeMaterialDefaults()
-    setSelected(item)
-    if (item) setInspectorOpen(view!=='3d')
+    const next=toggleSelection(selected,item,event)
+    setSelected(next)
+    if (next) setInspectorOpen(selectionItems(next).length>1 || view!=='3d')
+  }
+
+  function locateItem(item,event) {
+    if (drawingPending || saveState.status === 'saving') return
+    selectItem(item,event)
+    if (!item) { setViewportFocus(null); return }
+    setLayers(current => ({ ...current, [`${item.kind}s`]: true }))
+    setTool('select')
+    if(event?.shiftKey || event?.evt?.shiftKey || event?.nativeEvent?.shiftKey){setInspectorOpen(true);return}
+    setViewportFocus(current => ({ ...item, request: (current?.request || 0) + 1 }))
+    setInspectorOpen(!window.matchMedia?.('(max-width: 700px)').matches)
+    requestAnimationFrame(() => document.querySelector('.studio-review-page .studio-viewport-frame')?.scrollIntoView({ block: 'start', behavior: 'instant' }))
   }
 
   function pushDraft(nextDraft, { autoConnect = true } = {}) {
     if (!canEdit) return
     if(studioShowcase && view==='3d')return
     if (saveState.status === 'saving' || nextDraft === draft) return
-    if (selected && !nextDraft[`${selected.kind}s`]?.some(item => item.id === selected.id && item.disposition !== 'rejected')) setSelected(null)
+    setSelected(current=>liveSelection(current,nextDraft))
     const nextPresentations = Object.fromEntries(nextDraft.symbols.map(s => [s.id, describeReviewSymbol(s,state.record,state.legends)]))
     if (autoConnect) nextDraft = connectTouchingWireEndpoints(nextDraft,nextPresentations)
     setHistory((prev) => [...prev.slice(0, historyIndex + 1), nextDraft])
@@ -498,6 +552,7 @@ export function DemoInterpretationPage({ projectId, projectFloorId, floorPlanId,
       const prev = history[historyIndex - 1]
       setHistoryIndex(historyIndex - 1)
       setDraft(prev)
+      setSelected(current=>liveSelection(current,prev))
       setSaveState({ status: 'idle', message: null })
       setReviewComplete(false)
       setApproveLayout(false)
@@ -511,6 +566,7 @@ export function DemoInterpretationPage({ projectId, projectFloorId, floorPlanId,
       const next = history[historyIndex + 1]
       setHistoryIndex(historyIndex + 1)
       setDraft(next)
+      setSelected(current=>liveSelection(current,next))
       setSaveState({ status: 'idle', message: null })
       setReviewComplete(false)
       setApproveLayout(false)
@@ -616,11 +672,12 @@ export function DemoInterpretationPage({ projectId, projectFloorId, floorPlanId,
     catch (error) { setSaveState({status:'error',message:error.message}) }
   }
 
-  function addEntity(kind) {
+  function addEntity(kind, legendId = '') {
     if(drawingPending){setSaveState({status:'error',message:'Finish wiring with Done or Enter first.'});return}
     if (kind === 'symbol') {
-      setInspectorOpen(true)
-      setTool('place-device'); setSelected(null); setPlacementLegendId(''); setView('2d')
+      if (!canEdit || saveState.status === 'saving') return
+      setInspectorOpen(false); closeProduct(); closeMaterialDefaults()
+      setTool('place-device'); setSelected(null); setPlacementLegendId(String(legendId)); setView('2d')
       setLayers(current => ({...current, symbols: true}))
       return
     }
@@ -703,19 +760,21 @@ export function DemoInterpretationPage({ projectId, projectFloorId, floorPlanId,
     <article className="detection-review-page demo-review-page studio-review-page">
       <h1 className="sr-only">Plan editor</h1>
       <PlanInformation title={`${state.planName || 'Pending'} · Plan ${floorPlanId}`}>
+      {state.record.candidate.provenance?.model_release_id==='manual_workspace_v1' && <p role="note">Created from scratch. Draw walls, rooms, devices and wiring using the tools. No AI detection was performed.</p>}
+      {state.designerInstructions && <section className="designer-instructions"><h3>Admin instructions</h3><p>{state.designerInstructions}</p></section>}
       <details><summary>Diagnostics</summary>
         <p>{activeWallsCount} walls · {activeRoomsCount} room proposals · analysis #{processingJobId}</p>
         <WiringRecoveryStatus report={state.record.candidate.payload.observed_routes?.recovery} presentations={presentations} />
         {truncated.length > 0 && <p>Detection limit reached: {truncated.join(', ')}.</p>}
       </details>
-      <details className="demo-detection-details"><summary>Detection details and limitations</summary>
+      {state.record.candidate.provenance?.model_release_id!=='manual_workspace_v1' && <details className="demo-detection-details"><summary>Detection details and limitations</summary>
       <p role="note">
         Automatic detection can mistake wiring, grids and dimensions for walls. All draft items are editable; saving does not certify the design.
       </p>
       {experimental && <p role="note">Experimental two-template Pull station detector; similarity is not calibrated confidence. Edit or remove incorrect devices. Other classes may be missing.</p>}
       {general && <p role="note">The shared development detector uses the trained legend catalog. Sparse or synthetic examples and conflicting labels limit results; independent accuracy remains unverified. Edit names and positions as needed.</p>}
       {(trained || linked) && <p role="note">Legacy limited-class detector. {linked ? 'Five classes with uneven same-source recall.' : 'Troffer, smoke detector and Pull station only.'} Independent-project accuracy is unverified.</p>}
-      </details>
+      </details>}
       {state.record.draft_wiring_limitations?.length > 0 && <details><summary>Wiring connectivity</summary>{state.record.draft_wiring_limitations.map(note => <p key={note}>{note}</p>)}</details>}
       {state.legends.length === 0 && <details><summary>Do I need a symbol legend?</summary><p>Not for wall review or 3D preview. Electrical-symbol approval requires an approved VED legend.</p></details>}
 
@@ -735,11 +794,19 @@ export function DemoInterpretationPage({ projectId, projectFloorId, floorPlanId,
       </div>
       <div className="studio-review-workbench studio-device-workbench">
       <WorkspacePanel title="Plan tools" className="studio-review-tools-panel" defaultOpen>
-      <div inert={studioShowcase && view==='3d' ? true : undefined} hidden={studioShowcase && view==='3d'}><ReviewToolRail readOnly={!canEdit} view={view} tool={tool} onToolChange={(nextTool) => {
+      <div inert={studioShowcase && view==='3d' ? true : undefined} hidden={studioShowcase && view==='3d'}><ReviewToolRail hideDeviceLibrary={studioShowcase && view==='3d'} readOnly={!canEdit} view={view} tool={tool} onToolChange={(nextTool) => {
         if(drawingPending){setSaveState({status:'error',message:'Finish wiring with Done or Enter first.'});return}
         setTool(nextTool); setEditingSession((value) => value + 1)
         if (nextTool === 'wire') setSelected(null)
       }} onAdd={addEntity}
+        deviceLibrary={() => <DeviceLibrary
+          legends={state.legends.filter(legend => availableLegendIds.includes(legend.id))}
+          symbols={draft.symbols} value={placementLegendId} active={tool === 'place-device'} view={view}
+          disabled={drawingPending || saveState.status === 'saving'} onCancel={() => setTool('select')}
+          onChange={id => {
+            addEntity('symbol', id)
+            requestAnimationFrame(() => placementCanvas.current?.focus({preventScroll:true}))
+          }} />}
         layers={layers} setLayers={setLayers} opacity={blueprintOpacity} onOpacityChange={setBlueprintOpacity} onDisplayLayout={()=>openScale('layout')}
         rooms={draft.rooms} selectedRoomId={layers.rooms && selected?.kind === 'room' ? selected.id : ''}
         onRoomSelect={id => { selectItem(id ? {kind:'room',id} : null); setLayers(current => ({...current,rooms:Boolean(id)})); setTool('select') }}
@@ -760,12 +827,13 @@ export function DemoInterpretationPage({ projectId, projectFloorId, floorPlanId,
             onChange={wirings => editWireNetwork(current => applyWireEdits(current,wirings))} />
         </>} /></div>
       </WorkspacePanel>
-      <section className="demo-preview-workspace" aria-label="Wall-first workspace">
+      <section ref={placementCanvas} tabIndex={-1} className="demo-preview-workspace" aria-label="Wall-first workspace">
 
-        {['wire','draw','place-device'].includes(tool) && <p className="demo-next-step">
-          {view === '2d'
-            ? tool === 'wire' ? 'Click to add points. Enter or Done finishes; Backspace removes the last point. Escape finishes without the preview.' : tool === 'draw' ? 'Click A → B → C to keep drawing walls. Escape finishes; Shift keeps it straight.' : 'Click a device or wire to edit. Save when ready.'
-            : ['wire','draw'].includes(tool) ? 'Configure the work plane, then click points. Done finishes; Escape cancels the active stroke.' : 'Click a wire and drag its blue points. Devices and wiring share the same 2D/3D draft.'}
+        {['wire','draw','place-device'].includes(tool) && <p className={`demo-next-step${tool === 'place-device' ? ' studio-device-placement-hint' : ''}`}>
+          <span>{view === '2d'
+            ? tool === 'wire' ? 'Click to add points. Enter or Done finishes; Backspace removes the last point. Escape finishes without the preview.' : tool === 'draw' ? 'Click A → B → C to keep drawing walls. Escape finishes; Shift keeps it straight.' : 'Click the plan to place another device.'
+            : ['wire','draw'].includes(tool) ? 'Configure the work plane, then click points. Done finishes; Escape cancels the active stroke.' : 'Click a wire and drag its blue points. Devices and wiring share the same 2D/3D draft.'}</span>
+          {tool === 'place-device' && <Button type="button" variant="outline" onClick={() => setTool('select')}>Stop placing</Button>}
         </p>}
 
         <div hidden={view !== '2d'}>
@@ -777,6 +845,7 @@ export function DemoInterpretationPage({ projectId, projectFloorId, floorPlanId,
               height={plane.height_pixels}
               draft={draft}
               selected={focusWiring && !repairPlacement ? {...effectiveSelection,repairPointIndex:repairEndpoint}:effectiveSelection}
+              focusRequest={viewportFocus}
               onSelect={selectItem}
               layers={layers}
               tool={tool}
@@ -806,10 +875,10 @@ export function DemoInterpretationPage({ projectId, projectFloorId, floorPlanId,
               onUpdateSymbol={canEdit ? updateSymbol : undefined}
               placementPresentation={placementLegendId ? describeReviewSymbol({id:'placement', symbol_legend_id:Number(placementLegendId), center:{x:0,y:0}},state.record,state.legends) : null}
               onPlaceDevice={(center) => {
-                if (saveState.status === 'saving' || !placementLegendId) return
+                if (!canEdit || saveState.status === 'saving' || !placementLegendId) return
                 const id = nextManualId(draft.symbols, 'manual-symbol')
                 pushDraft({...draft, symbols:[...draft.symbols,{id,center,disposition:'added',symbol_legend_id:Number(placementLegendId)}]})
-                selectItem({kind:'symbol',id}); setTool('select'); setPlacementLegendId('')
+                setSelected({kind:'symbol',id})
               }}
               onDeleteSymbol={canEdit ? removeSymbol : undefined}
               onMoveWirePoint={canEdit ? moveWirePoint : undefined}
@@ -824,14 +893,14 @@ export function DemoInterpretationPage({ projectId, projectFloorId, floorPlanId,
         {(opened3d || view === '3d') && <div hidden={view !== '3d'}>
           <Suspense fallback={<p role="status">Opening draft 3D preview…</p>}>
             <DraftRoomPreview draft={draft} layers={layers} width={plane.width_pixels} height={plane.height_pixels} projectId={projectId}
-              bom={studioBOM}
+              bom={studioBOM} productOverrides={productPreview?.scope===legendScope?productPreview.products:undefined}
               onEditProduct={canEdit?openProduct:undefined} productEditorOpen={Boolean(productItem || materialField || inspectorOpen)} onInspectItem={item=>{setSelected(item);setInspectorOpen(true)}}
               productEditTarget={productItem?{kind:productKind,id:productItem.id}:null}
               onShowcaseChange={setStudioShowcase}
               setupRevision={scaleRevision}
               onOpenMeasurements={()=>openScale()}
               routingContext={state.record.routing_context}
-              presentations={presentations} selected={effectiveSelection} onSelect={selectItem} onUpdateSymbol={canEdit ? updateSymbol : undefined}
+              presentations={presentations} selected={effectiveSelection} focusRequest={viewportFocus} onSelect={selectItem} onUpdateSymbol={canEdit ? updateSymbol : undefined}
               visibleRoomId={layers.rooms && selected?.kind === 'room' ? selected.id : null}
               onMoveWirePoint={canEdit ? moveWirePoint : undefined} navigationMode={view==='3d'?tool:'select'}
               onAddWire={canEdit ? handleAddWire : undefined} onAddWall={canEdit ? handleAddWall : undefined} onToolChange={setTool} editingSession={editingSession}
@@ -848,31 +917,22 @@ export function DemoInterpretationPage({ projectId, projectFloorId, floorPlanId,
       </section>
 
       {!(studioShowcase && view==='3d') && !productItem && !materialField && <WorkspacePanel title="Item inspector" className="demo-review-tools" labelledBy="demo-tools-title" open={inspectorOpen} onOpenChange={setInspectorOpen}>
-        {tool === 'place-device' && <fieldset><legend>Add device</legend>
-          <DevicePicker legends={state.legends.filter(legend=>!studioBOM?.planning?.allowed_symbol_legend_ids || studioBOM.planning.allowed_symbol_legend_ids.includes(legend.id))} value={placementLegendId} onChange={setPlacementLegendId}
-            disabled={saveState.status==='saving'} onCancel={()=>setTool('select')} />
-          <p>Click the blueprint to place one device. Escape cancels. Touching wire endpoints connect automatically.</p>
-          <Button variant="outline" onClick={() => setTool('select')}>Cancel placement</Button>
-        </fieldset>}
-        <h2 id="demo-tools-title">{canEdit ? 'Edit item' : 'Item details'}</h2><WorkspaceGuide section={selected?.kind==='symbol'?'device':selected?.kind==='wiring'?'wiring':'architecture'}/>
+        <p className="studio-device-provenance">Shift + click devices, wires or walls to edit a selection together.</p><h2 id="demo-tools-title">{canEdit ? 'Edit item' : 'Item details'}</h2><WorkspaceGuide section={selected?.kind==='symbol'?'device':selected?.kind==='wiring'?'wiring':'architecture'}/>
         {selected?.kind!=='room' && <ObjectBrowser key={`${floorPlanId}:${processingJobId}`} draft={draft} presentations={presentations}
-          selected={selected} disabled={drawingPending || saveState.status === 'saving'} onSelect={item => {
-            setSelected(item)
-            setLayers(current => ({ ...current, [`${item.kind}s`]: true }))
-          }} />}
+          selected={selected} disabled={drawingPending || saveState.status === 'saving'} onSelect={locateItem} />}
         <details><summary>All items / rooms</summary>
         <label>Select item
           <select disabled={drawingPending || saveState.status === 'saving'} value={selected ? `${selected.kind}:${selected.id}` : ''} onChange={(event) => {
             const [kind, id] = event.target.value.split(':')
-            setSelected(event.target.value ? { kind, id } : null)
-            if (event.target.value) setLayers((current) => ({ ...current, [`${kind}s`]: true }))
+            locateItem(event.target.value ? { kind, id } : null)
           }}>
             <option value="">Choose an item</option>
             {orderNamed(['symbol', 'wall', 'room', 'wiring'].flatMap(kind => draft[`${kind}s`].filter(item=>item.disposition!=='rejected').map(item => ({kind,item,id:`${kind}:${item.id}`,label:kind === 'symbol' ? presentations[item.id].label : item.name || `${kind} ${item.id}`}))), choice => choice.label).map(({kind,item,id,label}) => <option key={id} value={`${kind}:${item.id}`}>{label}{kind === 'symbol' ? ` · ${item.id}` : ''}{item.origin === 'generated' ? ' · Automatic A* draft' : ''}</option>)}
           </select>
         </label>
         </details>
-        {selectedEntity && <fieldset disabled={!canEdit} className="demo-selected-editor" style={{border:0,padding:0,minWidth:0}}>
+        {multiple && <BatchSelectionEditor key={batchItems.map(item=>`${item.kind}:${item.id}`).join('|')} selection={selected} draft={draft} pixelsPerMeter={state.record.routing_context?.pixels_per_meter} legends={groupLegendChoices(state.legends.filter(legend=>availableLegendIds.includes(legend.id) && !isWiringLegend(legend)))} disabled={!canEdit || saveState.status==='saving'} onApply={pushDraft} onProduct={openBatchProduct} onClear={()=>setSelected(null)}/>}
+        {selectedEntity && !multiple && <fieldset disabled={!canEdit} className="demo-selected-editor" style={{border:0,padding:0,minWidth:0}}>
           <h3>{selected.kind === 'symbol' ? presentations[selectedEntity.id].name : selected.kind==='room'?selectedEntity.name || 'Room':`${selected.kind} ${selectedEntity.id}`}</h3>
           {selected.kind === 'symbol' && <p className="studio-device-provenance">{presentations[selectedEntity.id].mapped ? 'Catalog class linked' : 'Choose the device symbol below'}. Symbol changes apply to {relatedSymbolIds(draft.symbols,selectedEntity.id,state.record).length} matching devices. Product changes affect only the selected device.</p>}
           {['symbol','wiring'].includes(selected.kind) && canEdit && <Button variant="outline" onClick={()=>openProduct(selected)}>Change {selected.kind==='symbol'?'brand / product':'wiring product'}</Button>}
@@ -882,7 +942,7 @@ export function DemoInterpretationPage({ projectId, projectFloorId, floorPlanId,
             && <p role="note">No source-supported wire connection was resolved for this device. Edit its wiring; nearby lines are not electrical connections.</p>}
           {selected.kind === 'wall' && (
             <>
-              <WallDimensionEditor key={selectedEntity.id} wall={selectedEntity} pixelsPerMeter={state.record.routing_context?.pixels_per_meter}
+              <WallDimensionEditor key={selectedEntity.id} wall={selectedEntity} pixelsPerMeter={state.record.routing_context?.pixels_per_meter} defaultHeight={state.record.routing_context?.ceiling_height_meters}
                 onUpdate={handleUpdateWall} onError={message=>setSaveState({status:'error',message})} />
               <NumericPoint label="Start point" value={selectedEntity.start} onChange={(start) => updateSelected({ ...selectedEntity, start })} />
               <NumericPoint label="End point" value={selectedEntity.end} onChange={(end) => updateSelected({ ...selectedEntity, end })} />
@@ -892,6 +952,7 @@ export function DemoInterpretationPage({ projectId, projectFloorId, floorPlanId,
             </>
           )}
           {selected.kind === 'wiring' && <>
+            <p className="workspace-wire-length"><strong>Plan path length: {wirePlanMeasure(selectedEntity,state.record.routing_context?.pixels_per_meter)?.label || 'Unavailable'}</strong><br/><small>Horizontal drawing length. The BOM includes any measured vertical runs and conductor quantities separately.</small></p>
             {focusWiring && <div className="wiring-fix-guide" role="status">
               <strong>{repairPlacement?'Choose where this wire runs':repairEndpoint!=null?`${repairEndpoint===0?'Start':'End'} point is not connected`:'Connection confirmation is missing'}</strong>
               <p>{repairPlacement?'Change the highlighted Wiring placement field to Ceiling or Under floor.':repairEndpoint!=null?'The orange point on the plan is the loose end. Choose its device in the highlighted connection box below, or drag it onto an existing wire.':'Both ends are attached. Confirm them below or use defaults for an estimated connection.'}</p>
@@ -930,7 +991,7 @@ export function DemoInterpretationPage({ projectId, projectFloorId, floorPlanId,
               {selectedEntity.points.map((point,index) => <NumericPoint key={index} label={`Wire point ${index+1}`} value={point}
                 onChange={p => moveWirePoint(selectedEntity.id,index,p)} />)}
             </details>
-            <details><summary>Building-level height · advanced</summary><small>Height from the project’s fixed reference, used for routing between floors.</small><label>Project-reference height (m)<input type="number" min="-1000" max="10000" step="0.1" value={selectedEntity.elevation_meters ?? ''}
+            <details><summary>Building-level height · advanced</summary><small>Height from the project’s fixed reference, used for routing between floors.</small><label>Project-reference height (mtrs)<input type="number" min="-1000" max="10000" step="0.1" value={selectedEntity.elevation_meters ?? ''}
               onChange={e => { const value = e.target.value === '' ? null : Number(e.target.value)
                 if (value === null || (Number.isFinite(value) && value >= -1000 && value <= 10000)) updateSelected({ ...selectedEntity, elevation_meters: value }) }} /></label>
             <small>Existing absolute elevations are preserved. Relative routing height takes priority when explicitly entered.</small></details>
@@ -967,7 +1028,7 @@ export function DemoInterpretationPage({ projectId, projectFloorId, floorPlanId,
             <label>Measure the height to<select value={selectedEntity.mounting_reference || 'legacy_unspecified'} onChange={event=>updateSymbol({...selectedEntity,mounting_reference:event.target.value,mounting_height_source:'designer'})}>
               <option value="device_center">Device center above finished floor</option><option value="box_bottom">Box bottom above finished floor</option><option value="connection_terminal">Connection terminal above finished floor</option><option value="legacy_unspecified">Previous reference not recorded</option>
             </select></label>
-            <label>Wire connection above / below this point (m)<input type="number" min="-10" max="10" step="0.001" value={selectedEntity.terminal_offset_meters ?? ''}
+            <label>Wire connection above / below this point (mtrs)<input type="number" min="-10" max="10" step="0.001" value={selectedEntity.terminal_offset_meters ?? ''}
               onChange={event=>{const value=event.target.value==='' ? null:Number(event.target.value);if(value===null || Number.isFinite(value)&&Math.abs(value)<=10)updateSymbol({...selectedEntity,terminal_offset_meters:value})}} /></label>
             <small>Positive is above; negative is below. Leave blank if the wire connects at the height entered.</small>
             <label>Mounting wall (optional)<select value={selectedEntity.mounting_wall_id ?? ''}
@@ -988,7 +1049,7 @@ export function DemoInterpretationPage({ projectId, projectFloorId, floorPlanId,
         </fieldset>}
         {!selectedEntity && <p className="studio-inspector-empty">Select an item to edit.</p>}
       </WorkspacePanel>}
-      {canEdit && productItem && !(studioShowcase && view==='3d') && <WorkspacePanel title="Product settings" className="demo-review-tools workspace-product-panel" open onOpenChange={closeProduct}><h2>{productKind==='symbol'?presentations[productItem.id]?.name:'Wiring product'}</h2><small>{productItem.id}</small>{studioBOM?.planning?<WorkspaceProductEditor key={`${productKind}:${productItem.id}:${studioBOM.planning.material_selection_revision}:${measurementAction}`} projectId={projectId} floorPlanId={floorPlanId} candidateRunId={state.record.candidate_run_id} item={productItem} kind={productKind} planning={studioBOM.planning} focusField={measurementAction?.startsWith('product-')?measurementAction.slice(8):productKind==='symbol'?'device':'wire'} onClose={closeProduct} onSaved={()=>{setScaleRevision(n=>n+1);setSaveState({status:'idle',message:'Product saved. BOM updated.'})}}/>:<p role="status">Loading compatible products…</p>}<Button variant="ghost" onClick={()=>openMaterialDefaults()}>Plan material defaults</Button></WorkspacePanel>}
+      {canEdit && productItem && !(studioShowcase && view==='3d') && <WorkspacePanel title="Product settings" className="demo-review-tools workspace-product-panel" open onOpenChange={closeProduct}><h2>{productKind==='symbol'?presentations[productItem.id]?.name:'Wiring product'}</h2><small>{productItem.id}</small>{studioBOM?.planning?<WorkspaceProductEditor key={`${productKind}:${productItem.id}:${productSelection.ids?.join(",") || "single"}:${studioBOM.planning.material_selection_revision}:${measurementAction}`} projectId={projectId} floorPlanId={floorPlanId} candidateRunId={state.record.candidate_run_id} item={productItem} targetItems={productTargets} kind={productKind} planning={studioBOM.planning} focusField={measurementAction?.startsWith('product-')?measurementAction.slice(8):productKind==='symbol'?'device':'wire'} onClose={closeProduct} onSaved={handleProductSaved}/>:<p role="status">Loading compatible products…</p>}<Button variant="ghost" onClick={()=>openMaterialDefaults()}>Plan material defaults</Button></WorkspacePanel>}
       {canEdit && materialField && !(studioShowcase && view==='3d') && <WorkspacePanel title="Plan material defaults" className="demo-review-tools workspace-product-panel" open onOpenChange={closeMaterialDefaults}><h2>Plan material defaults</h2><p>Defaults for this plan. Individual device and wiring choices take priority.</p>{studioBOM?.planning?<><ManualBOMSettings key={studioBOM.planning.material_selection_revision} options={studioBOM.planning} values={studioBOM.planning.material_selection} focusField={materialField} disabled={saveState.status==='pricing'} onChange={savePlanMaterials}/><IndividualPriceEditor projectId={projectId} floorPlanId={floorPlanId} onSaved={()=>setScaleRevision(n=>n+1)}/></>:<p role="status">Loading material settings…</p>}</WorkspacePanel>}
 
       </div>
@@ -1004,7 +1065,7 @@ export function DemoInterpretationPage({ projectId, projectFloorId, floorPlanId,
         onSaveDraft={()=>saveReview({draftOnly:true})}/>
       <section id="plan-bom" className="studio-review-estimation" aria-label="Plan estimation">
         <BOMPanel projectId={projectId} floorPlanId={floorPlanId} processingJobId={state.record.processing_job_id}
-          onBOMChange={setStudioBOM}
+          onBOMChange={updateStudioBOM}
           onEditWorkspaceMaterials={openMaterialDefaults}
           designer={session?.user?.role === 'DESIGNER'}
           unsaved={Boolean(draft && state.record && JSON.stringify(draft) !== JSON.stringify(initialDraft(state.record,state.legends)))}

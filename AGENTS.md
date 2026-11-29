@@ -8,6 +8,23 @@ These instructions apply to the whole repository unless a deeper `AGENTS.md` fil
 
 ---
 
+## 0. Before You Start (machine setup and current state)
+
+- **New or migrated machine:** follow `docs/MIGRATION_HANDOFF.md` before any
+  coding. Git does not carry the database, `.env` secrets, uploaded drawings
+  (`C:/VED-private/app-storage`) or trained detector weights
+  (`storage/training/`). The app can't analyze plans without them.
+- **Active branch:** `codex/vlm-localization-experiment` (ahead of `main`).
+- **Latest status summary:** `docs/MIGRATION_HANDOFF.md` §6. Per-feature docs
+  are in `docs/*.md`.
+- **Claude Code:** `CLAUDE.md` imports this file and adds Windows run and
+  verification commands.
+- **Tests:** run backend tests only through
+  `scripts/run_isolated_backend_tests.py`, against the isolated
+  `ved_electrical_verify` database, never the live `ved_electrical` database.
+
+---
+
 ## 1. Project Purpose
 
 This project is a web-based electrical planning and estimation system for VED Electrical Services.

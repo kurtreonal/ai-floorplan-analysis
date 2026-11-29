@@ -1,0 +1,158 @@
+{
+  "pages": 4,
+  "main_processes": 5,
+  "detail_processes": 16,
+  "main_process_positions_preserved": "PASS",
+  "crossings_and_collisions": [],
+  "text_fit": "PASS",
+  "native_editable_XML": "PASS",
+  "editable_PNG_metadata": "PASS",
+  "continuations": {
+    "overview": {
+      "K": [
+        [
+          "client-cost-in",
+          "Published cost query",
+          true
+        ],
+        [
+          "client-cost-in",
+          "Published cost query",
+          false
+        ]
+      ],
+      "R": [
+        [
+          "routing-handoff",
+          "Route data",
+          true
+        ],
+        [
+          "routing-handoff",
+          "Route data",
+          false
+        ]
+      ],
+      "V": [
+        [
+          "publication-refs",
+          "Publication refs",
+          true
+        ],
+        [
+          "publication-refs",
+          "Publication refs",
+          false
+        ]
+      ],
+      "E": [
+        [
+          "export-in",
+          "Export query",
+          true
+        ],
+        [
+          "export-in",
+          "Export query",
+          false
+        ]
+      ],
+      "X": [
+        [
+          "export-out",
+          "BOM",
+          true
+        ],
+        [
+          "export-out",
+          "BOM",
+          false
+        ]
+      ]
+    },
+    "details": {
+      "G": [
+        [
+          "geometry",
+          "Saved review geometry",
+          true
+        ],
+        [
+          "geometry",
+          "Saved review geometry",
+          false
+        ]
+      ],
+      "L": [
+        [
+          "metric-handoff",
+          "Metric geometry",
+          true
+        ],
+        [
+          "metric-handoff",
+          "Metric geometry",
+          false
+        ]
+      ],
+      "V": [
+        [
+          "publication-refs",
+          "Publication refs",
+          true
+        ],
+        [
+          "publication-refs",
+          "Publication refs",
+          false
+        ]
+      ],
+      "R": [
+        [
+          "routing-handoff",
+          "Route data",
+          true
+        ],
+        [
+          "routing-handoff",
+          "Route data",
+          false
+        ]
+      ],
+      "E": [
+        [
+          "export-in",
+          "Export query",
+          true
+        ],
+        [
+          "export-in",
+          "Export query",
+          false
+        ]
+      ],
+      "X": [
+        [
+          "export-out",
+          "BOM",
+          true
+        ],
+        [
+          "export-out",
+          "BOM",
+          false
+        ]
+      ]
+    }
+  },
+  "overview_detail_keys": "PASS",
+  "separate_Client_and_private_export_flows": "PASS",
+  "compacted_heights": [
+    1120,
+    730,
+    1300,
+    1310
+  ],
+  "native_drawio_application_import": "NOT TESTED",
+  "application_tests": "NOT TESTED - diagram-only change"
+}

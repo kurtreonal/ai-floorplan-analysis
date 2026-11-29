@@ -6,9 +6,9 @@ import { AdminWorkspaceReset } from '../admin/AdminWorkspaceReset.jsx'
 import { Button } from '../../components/ui/button.jsx'
 import { useState } from 'react'
 
-export function UserSettingsPage({isAdmin=false}) {
+export function UserSettingsPage({isAdmin=false, initialSection='account'}) {
   const { preferences, updatePreferences, storageError } = useUserPreferences()
-  const [section, setSection] = useState('account')
+  const [section, setSection] = useState(['account','preferences',...(isAdmin ? ['users','defaults','workspace-data'] : [])].includes(initialSection) ? initialSection : 'account')
   return <section className="studio-panel studio-settings" aria-labelledby="user-settings-title">
     <span className="project-kicker mono">{isAdmin ? 'ADMINISTRATION':'YOUR WORKSPACE'}</span>
     <h1 id="user-settings-title">{isAdmin ? 'Admin settings':'User settings'}</h1>
@@ -25,7 +25,7 @@ export function UserSettingsPage({isAdmin=false}) {
         <option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option>
       </select></label>
       <label className="studio-field">Display units<select value={preferences.units} onChange={(event) => updatePreferences({ units: event.target.value })}>
-        <option value="metric">Metric (m)</option><option value="imperial">Imperial (ft)</option>
+        <option value="metric">Metric (mtrs)</option><option value="imperial">Imperial (ft)</option>
       </select></label>
       <small>Display lengths only; coordinates and saved measurements remain in their original units.</small>
     </fieldset>
