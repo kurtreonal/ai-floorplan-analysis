@@ -26,12 +26,12 @@ function session(status = 'unauthenticated', extra = {}) {
 }
 
 describe('explicit sign-in and account switching', () => {
-  it('does not start OAuth until Sign in is clicked', () => {
+  it('does not start OAuth until Sign in with Google is clicked', () => {
     render(<SignInPage session={session()} />)
     expect(beginOAuthSignIn).not.toHaveBeenCalled()
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in with Google' }))
     expect(beginOAuthSignIn).toHaveBeenCalledTimes(1)
-    expect(screen.getByRole('button', { name: 'Redirecting…' }).disabled).toBe(true)
+    expect(screen.getByRole('button', { name: 'Connecting…' }).disabled).toBe(true)
   })
 
   it('does not start sign-in while restoring an existing session', () => {
@@ -58,9 +58,9 @@ describe('explicit sign-in and account switching', () => {
 
   it('shows a failed sign-out and keeps the current account switchable', () => {
     render(<SignInPage session={session('authenticated', {
-      error: 'We could not sign you out. Please try again.',
+      error: 'We couldn’t sign you out. Please try again.',
     })} />)
-    expect(screen.getByRole('alert').textContent).toContain('We could not sign you out.')
+    expect(screen.getByRole('alert').textContent).toMatch(/sign you out/)
     expect(screen.getByRole('button', { name: 'Switch account' }).disabled).toBe(false)
   })
 

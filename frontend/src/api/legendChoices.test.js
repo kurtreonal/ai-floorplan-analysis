@@ -30,5 +30,10 @@ it('never merges ratings, mounting, switch subtypes, unresolved marks or inactiv
   const rows = names.map((name, i) => row(i + 1, name))
   rows.push(row(20, 'Smoke detector', false), row(21, 'Switch subtype unresolved [sheet-10:L01]'),
     row(22, 'Switch subtype unresolved [sheet-13:L01]'))
-  expect(groupLegendChoices(rows)).toHaveLength(rows.length)
+  const grouped = groupLegendChoices(rows)
+  // A trailing (new)/(old) status is a display suffix: it groups with the base
+  // description but keeps every alias ID. Everything else stays separate.
+  expect(grouped).toHaveLength(rows.length - 1)
+  const smoke = grouped.find(item => item.displayName === 'Smoke detector' && item.is_active)
+  expect(smoke.aliases.map(alias => alias.id)).toEqual([8, 9])
 })

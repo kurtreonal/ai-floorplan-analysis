@@ -35,6 +35,9 @@ vi.mock('./Viewer3DCanvas.jsx', () => ({
   },
 }))
 
+// View tools and the inspector are collapsible panels that start closed.
+const openPanels = () => screen.queryAllByRole('button', { name: /^Reopen / }).forEach((button) => fireEvent.click(button))
+
 afterEach(() => {
   cleanup()
   vi.clearAllMocks()
@@ -52,6 +55,7 @@ describe('3D viewer page', () => {
     fetchCurrentLayout.mockResolvedValue({ id: 5, project_id: 15, project_floor_id: 2, version_number: 4, geometry })
     render(<Viewer3DPage projectId={15} projectFloorId={2} />)
     await screen.findByTestId('viewer-canvas')
+    openPanels()
     expect(screen.queryByLabelText(/Inspect underground paths/)).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Test circuit preview' }))
     expect(mocks.canvasInspection.mock.calls.at(-1)[0]).toBe(false)
@@ -61,6 +65,7 @@ describe('3D viewer page', () => {
     expect(screen.getByText(/X-ray inspection only/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Reload saved layout' }))
     await screen.findByTestId('viewer-canvas')
+    openPanels()
     expect(mocks.canvasInspection.mock.calls.at(-1)[0]).toBe(false)
     expect(screen.queryByLabelText(/Inspect underground paths/)).toBeNull()
   })
@@ -79,10 +84,11 @@ describe('3D viewer page', () => {
     fetchCurrentLayout.mockResolvedValue({ id: 5, project_id: 15, project_floor_id: 2, version_number: 4, geometry })
     render(<Viewer3DPage projectId={15} projectFloorId={2} />)
     await waitFor(() => expect(mocks.canvasRenders.mock.calls.at(-1)[0].symbols[0].installation?.elevation_meters).toBe(3))
+    openPanels()
     expect(mocks.canvasRoutes.mock.calls.at(-1)[0]).toEqual(record.result.segments)
     expect(mocks.canvasRenders.mock.calls.at(-1)[0].symbols[0].position).toEqual([target.position.x, geometry.floor.elevation_meters, target.position.y])
     fireEvent.change(screen.getByLabelText('Inspect device'), { target: { value: target.id } })
-    expect(screen.getByText(/Entered circuit elevation: 3 m absolute/)).toBeTruthy()
+    expect(screen.getByText(/Entered circuit elevation: 3 mtrs absolute/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Reload saved layout' }))
     await waitFor(() => expect(routingRequest).toHaveBeenCalledTimes(2))
     await waitFor(() => expect(mocks.canvasRenders.mock.calls.at(-1)[0].symbols[0].installation?.route_version_id).toBe(7))
@@ -97,6 +103,7 @@ describe('3D viewer page', () => {
     fetchCurrentLayout.mockResolvedValueOnce({ id: 5, project_id: 15, project_floor_id: 2, version_number: 4, geometry })
     render(<Viewer3DPage projectId={15} projectFloorId={2} />)
     await screen.findByTestId('viewer-canvas')
+    openPanels()
     fireEvent.click(screen.getByRole('button', { name: 'Test circuit preview' }))
     expect(mocks.canvasRoutes.mock.calls.at(-1)[0]).toEqual(segments)
     fetchCurrentLayout.mockResolvedValueOnce({ id: 8, project_id: 15, project_floor_id: 2, version_number: 5, geometry })
@@ -110,6 +117,7 @@ describe('3D viewer page', () => {
     fetchCurrentLayout.mockResolvedValueOnce({ version_number: 4, geometry, extension: extensionFixture, hasExtension: true })
     render(<Viewer3DPage projectId={15} projectFloorId={2} />)
     await screen.findByTestId('viewer-canvas')
+    openPanels()
     expect(mocks.canvasRenders.mock.calls.at(-1)[0].routeSegments[0]).toMatchObject({
       provenance: 'observed', installationMethod: 'unresolved', start: [.5, -1.5, .5], end: [2.5, 0, 1.5],
     })
@@ -127,6 +135,7 @@ describe('3D viewer page', () => {
     fetchCurrentLayout.mockResolvedValue({ version_number: 4, geometry })
     render(<Viewer3DPage projectId={15} projectFloorId={2} />)
     await screen.findByTestId('viewer-canvas')
+    openPanels()
     expect(screen.getByRole('heading', { name: '3D planning workspace' })).toBeTruthy()
     expect(screen.getByText(/FLOOR #2/)).toBeTruthy()
     expect(screen.getByText(/Saved version 4/)).toBeTruthy()
@@ -143,6 +152,7 @@ describe('3D viewer page', () => {
     fetchCurrentLayout.mockResolvedValue({ version_number: 4, geometry })
     render(<Viewer3DPage projectId={15} projectFloorId={2} />)
     await screen.findByTestId('viewer-canvas')
+    openPanels()
     const reset = screen.getByRole('button', { name: 'Reset view' })
     await waitFor(() => expect(reset.disabled).toBe(false))
     fireEvent.click(reset)
@@ -164,6 +174,7 @@ describe('3D viewer page', () => {
     fetchCurrentLayout.mockResolvedValueOnce({ version_number: 4, geometry })
     render(<Viewer3DPage projectId={15} projectFloorId={2} />)
     await screen.findByText(/Saved version 4/)
+    openPanels()
     const updated = structuredClone(geometry)
     updated.symbols[0].position = { x: 3, y: 2 }
     updated.symbols.pop()
@@ -182,6 +193,7 @@ describe('3D viewer page', () => {
     fetchCurrentLayout.mockResolvedValueOnce({ version_number: 4, geometry })
     render(<Viewer3DPage projectId={15} projectFloorId={2} />)
     await screen.findByTestId('viewer-canvas')
+    openPanels()
     fetchCurrentLayout.mockRejectedValueOnce({ status: 403 })
     fireEvent.click(screen.getByRole('button', { name: 'Reload saved layout' }))
     await screen.findByRole('alert')

@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { ViewportFrame } from './ViewportFrame.jsx'
+import { ViewportFrame, ViewportFullscreenButton } from './ViewportFrame.jsx'
 import { WorkspacePanel } from './WorkspacePanel.jsx'
 
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
@@ -14,7 +14,7 @@ it('keeps mounted viewport state through fallback fullscreen, Escape and panel c
     useEffect(() => { mounted(); return unmounted }, [])
     return <input aria-label="Draft position" value={value} onChange={(event) => setValue(event.target.value)} />
   }
-  render(<ViewportFrame title="2D editor" status="Unsaved changes"><WorkspacePanel title="Inspector"><Editor /></WorkspacePanel></ViewportFrame>)
+  render(<ViewportFrame title="2D editor" status="Unsaved changes"><ViewportFullscreenButton /><WorkspacePanel title="Inspector" defaultOpen><Editor /></WorkspacePanel></ViewportFrame>)
   fireEvent.change(screen.getByLabelText('Draft position'), { target: { value: 'edited position' } })
   fireEvent.click(screen.getByRole('button', { name: 'Fullscreen 2D editor' }))
   await waitFor(() => expect(document.querySelector('.is-expanded')).toBeTruthy())
@@ -30,15 +30,17 @@ it('keeps mounted viewport state through fallback fullscreen, Escape and panel c
   expect(unmounted).not.toHaveBeenCalled()
 })
 
-it('uses native fullscreen when available and restores controls on external exit', async () => {
+it('expands in the page instead of native fullscreen and restores the control on exit', async () => {
   const request = vi.fn().mockResolvedValue(undefined)
-  const view = render(<ViewportFrame title="3D viewer"><p>Same canvas</p></ViewportFrame>)
+  const view = render(<ViewportFrame title="3D viewer"><ViewportFullscreenButton /><p>Same canvas</p></ViewportFrame>)
   const frame = screen.getByRole('region', { name: '3D viewer' })
   frame.requestFullscreen = request
   fireEvent.click(screen.getByRole('button', { name: 'Fullscreen 3D viewer' }))
-  await waitFor(() => expect(request).toHaveBeenCalledTimes(1))
-  expect(screen.getByRole('button', { name: 'Exit fullscreen' })).toBeTruthy()
-  fireEvent(document, new Event('fullscreenchange'))
+  await waitFor(() => expect(frame.classList.contains('is-expanded')).toBe(true))
+  expect(request).not.toHaveBeenCalled()
+  expect(document.body.style.overflow).toBe('hidden')
+  fireEvent.click(screen.getByRole('button', { name: 'Exit fullscreen' }))
+  expect(frame.classList.contains('is-expanded')).toBe(false)
   expect(screen.getByRole('button', { name: 'Fullscreen 3D viewer' })).toBeTruthy()
   view.unmount()
   expect(document.body.style.overflow).toBe('')

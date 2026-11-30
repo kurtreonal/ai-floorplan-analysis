@@ -46,6 +46,9 @@ vi.mock('./CanonicalLayoutCanvas.jsx', () => ({
 
 const fixture = fixtureData
 
+// Layers and the device inspector are collapsible panels that start closed.
+const openPanel = (title) => fireEvent.click(screen.getByRole('button', { name: `Reopen ${title}` }))
+
 function layout(geometry = fixture, versionNumber = 3, id = 9) {
   return Object.freeze({
     id, project_id: 15, project_floor_id: 2, floor_plan_id: 81,
@@ -137,6 +140,7 @@ describe('layout editor page', () => {
   it('keeps every toggle local, preserves other layers, and announces visibility', async () => {
     render(<LayoutEditorPage projectId={15} projectFloorId={2} session={{ user: { role: 'DESIGNER' } }} />)
     await screen.findByTestId('canonical-canvas')
+    openPanel('Layers')
     for (const [label, key] of [
       ['Blueprint', 'blueprint'], ['Walls', 'walls'], ['Rooms', 'rooms'],
       ['Symbols', 'symbols'], ['Wiring / conduit', 'routes'],
@@ -226,8 +230,9 @@ describe('layout editor page', () => {
     expect(saveCurrentLayout).not.toHaveBeenCalled()
 
     fireEvent.click(screen.getByRole('button', { name: 'Canvas select detected:501' }))
-    const x = screen.getByLabelText('X position (meters)')
-    const y = screen.getByLabelText('Y position (meters)')
+    openPanel('Device inspector')
+    const x = screen.getByLabelText('X position (mtrs)')
+    const y = screen.getByLabelText('Y position (mtrs)')
     fireEvent.change(x, { target: { value: String(fixture.symbols[0].position.x) } })
     fireEvent.change(y, { target: { value: String(fixture.symbols[0].position.y) } })
     fireEvent.click(screen.getByRole('button', { name: 'Apply position' }))
@@ -237,9 +242,10 @@ describe('layout editor page', () => {
   it('saves the complete keyboard-edited draft once, adopts the server response, and reloads it', async () => {
     const view = render(<LayoutEditorPage projectId={15} projectFloorId={2} session={{ user: { role: 'DESIGNER' } }} />)
     await screen.findByTestId('canonical-canvas')
+    openPanel('Device inspector')
     fireEvent.click(screen.getAllByRole('button', { name: 'Select', pressed: false })[0])
-    fireEvent.change(screen.getByLabelText('X position (meters)'), { target: { value: '4.25' } })
-    fireEvent.change(screen.getByLabelText('Y position (meters)'), { target: { value: '1.75' } })
+    fireEvent.change(screen.getByLabelText('X position (mtrs)'), { target: { value: '4.25' } })
+    fireEvent.change(screen.getByLabelText('Y position (mtrs)'), { target: { value: '1.75' } })
     fireEvent.click(screen.getByRole('button', { name: 'Apply position' }))
     const save = screen.getByRole('button', { name: 'Save layout' })
     fireEvent.click(save)
@@ -259,9 +265,10 @@ describe('layout editor page', () => {
     fetchCurrentLayout.mockResolvedValueOnce(layout(sent, 4, 10))
     render(<LayoutEditorPage projectId={15} projectFloorId={2} session={{ user: { role: 'DESIGNER' } }} />)
     expect(await screen.findByText(/CURRENT CANONICAL LAYOUT · VERSION 4/)).toBeTruthy()
+    openPanel('Device inspector')
     fireEvent.click(screen.getAllByRole('button', { name: 'Select', pressed: false })[0])
-    expect(screen.getByLabelText('X position (meters)').value).toBe('4.25')
-    expect(screen.getByLabelText('Y position (meters)').value).toBe('1.75')
+    expect(screen.getByLabelText('X position (mtrs)').value).toBe('4.25')
+    expect(screen.getByLabelText('Y position (mtrs)').value).toBe('1.75')
   }, 15_000)
 
   it('retains a failed draft and reconciles an uncertain successful save before retry', async () => {
@@ -329,7 +336,8 @@ describe('layout editor page', () => {
     await screen.findByTestId('canonical-canvas')
     expect(screen.getByTestId('canonical-canvas').textContent).toContain('editable:false')
     expect(screen.queryByRole('button', { name: 'Save layout' })).toBeNull()
+    openPanel('Device inspector')
     fireEvent.click(screen.getAllByRole('button', { name: 'Select', pressed: false })[0])
-    expect(screen.queryByLabelText('X position (meters)')).toBeNull()
+    expect(screen.queryByLabelText('X position (mtrs)')).toBeNull()
   })
 })

@@ -85,7 +85,17 @@ function chooseFile(file = imageFile()) {
   return input
 }
 
+// In the floor panel the upload form sits behind its own "Upload floor plan" toggle.
+function openUploadForm() {
+  const toggle = document.querySelector('[aria-controls="project-plan-upload"][aria-expanded="false"]')
+  if (toggle) fireEvent.click(toggle)
+}
+
 function submitUpload() {
+  openUploadForm()
+  // Every upload declares at least one layout type for analysis.
+  const lighting = screen.getByRole('checkbox', { name: 'Lighting layout' })
+  if (!lighting.checked) fireEvent.click(lighting)
   fireEvent.click(screen.getByRole('button', { name: 'Upload floor plan' }))
 }
 
@@ -160,7 +170,11 @@ describe('project floor upload panel', () => {
     expect(await screen.findByText(/Analysis finished/)).toBeTruthy()
     expect(screen.getByText(UPLOAD.original_filename)).toBeTruthy()
     expect(screen.getByText('1')).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Review detections' }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: 'Open editor' }).getAttribute('href')).toBe(
+      '#/app/projects/7/floors/12/floor-plans/42/interpretation/31',
+    )
+    // The detection review link lives in the row's Options popover.
+    expect(screen.getByRole('link', { name: 'Review detections', hidden: true }).getAttribute('href')).toBe(
       '#/app/projects/7/floor-plans/42/detections/31',
     )
   })
@@ -170,7 +184,8 @@ describe('project floor upload panel', () => {
     listFloorPlans.mockResolvedValue([UPLOAD])
     listProcessingJobs.mockResolvedValue([])
     render(<ProjectFloorUploadPanel projectId={PROJECT_ID} session={ADMIN_SESSION} />)
-    expect(await screen.findByText('No analysis yet.')).toBeTruthy()
+    expect(await screen.findByText('Not analyzed')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Analyze' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Start processing' })).toBeNull()
   })
 
@@ -267,7 +282,7 @@ describe('project floor upload panel', () => {
     render(<ProjectFloorUploadPanel projectId={PROJECT_ID} session={DESIGNER_SESSION} />)
 
     expect(await screen.findByText('No project floors yet.')).toBeTruthy()
-    expect(screen.getByLabelText('Floor name')).toBeTruthy()
+    expect(screen.getByLabelText(/^Floor name/)).toBeTruthy()
     expect(screen.queryByLabelText('Floor-plan file')).toBeNull()
   })
 
@@ -302,29 +317,22 @@ describe('project floor upload panel', () => {
 
     render(<ProjectFloorUploadPanel projectId={PROJECT_ID} session={ADMIN_SESSION} />)
 
-    expect(await screen.findByText('Floor-plan uploads require a Designer account.')).toBeTruthy()
-    expect(screen.getAllByText('Ground Floor')).toHaveLength(2)
-    expect(screen.queryByLabelText('Floor name')).toBeNull()
+    const floor = await screen.findByRole('combobox', { name: 'Floor' })
+    expect(Array.from(floor.options).map((option) => option.textContent)).toEqual(['Ground Floor', 'Second Floor'])
+    expect(screen.queryByLabelText(/^Floor name/)).toBeNull()
     expect(screen.queryByLabelText('Floor-plan file')).toBeNull()
     expect(screen.queryByRole('button', { name: /upload floor plan/i })).toBeNull()
-    expect(screen.getAllByRole('link', { name: 'Open current 2D layout' }).map(
-      (link) => link.getAttribute('href'),
-    )).toEqual(['#/app/projects/7/floors/12/layout', '#/app/projects/7/floors/19/layout'])
-    expect(screen.getAllByRole('link', { name: 'Open 3D viewer' }).map(
-      (link) => link.getAttribute('href'),
-    )).toEqual(['#/app/projects/7/floors/12/viewer-3d', '#/app/projects/7/floors/19/viewer-3d'])
+    expect(screen.queryByRole('button', { name: 'Add floors' })).toBeNull()
   })
 
-  it('shows the Designer selected-floor layout link without requiring a session upload', async () => {
+  it('scopes saved plans to the selected floor without requiring a session upload', async () => {
     listProjectFloors.mockResolvedValue(FLOORS)
     render(<ProjectFloorUploadPanel projectId={PROJECT_ID} session={DESIGNER_SESSION} />)
-    const link = await screen.findByRole('link', { name: 'Open current 2D layout' })
-    const viewerLink = screen.getByRole('link', { name: 'Open 3D viewer' })
-    expect(link.getAttribute('href')).toBe('#/app/projects/7/floors/12/layout')
-    expect(viewerLink.getAttribute('href')).toBe('#/app/projects/7/floors/12/viewer-3d')
+    await screen.findByText('No floor plans on this floor.')
+    const lastFloor = () => String(listFloorPlans.mock.calls.at(-1)[1].projectFloorId)
+    expect(lastFloor()).toBe('12')
     fireEvent.change(screen.getByRole('combobox', { name: 'Project floor' }), { target: { value: '19' } })
-    expect(link.getAttribute('href')).toBe('#/app/projects/7/floors/19/layout')
-    expect(viewerLink.getAttribute('href')).toBe('#/app/projects/7/floors/19/viewer-3d')
+    await waitFor(() => expect(lastFloor()).toBe('19'))
     expect(screen.queryByText('Uploaded this session')).toBeNull()
   })
 
@@ -340,10 +348,10 @@ describe('project floor upload panel', () => {
     render(<ProjectFloorUploadPanel projectId={PROJECT_ID} session={DESIGNER_SESSION} />)
     await screen.findByText('No project floors yet.')
 
-    fireEvent.change(screen.getByLabelText('Floor name'), {
+    fireEvent.change(screen.getByLabelText(/^Floor name/), {
       target: { value: '  Ground Floor  ' },
     })
-    fireEvent.click(screen.getByRole('button', { name: 'Create floor' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Add floors' }))
 
     const selector = await screen.findByRole('combobox', { name: 'Project floor' })
     expect(selector.value).toBe('27')
@@ -363,7 +371,7 @@ describe('project floor upload panel', () => {
     const { container } = render(
       <CreateProjectFloorForm projectId={PROJECT_ID} onCreated={onCreated} />,
     )
-    fireEvent.change(screen.getByLabelText('Floor name'), {
+    fireEvent.change(screen.getByLabelText(/^Floor name/), {
       target: { value: 'Ground Floor' },
     })
     const form = container.querySelector('form')
@@ -371,7 +379,7 @@ describe('project floor upload panel', () => {
     fireEvent.submit(form)
     fireEvent.submit(form)
 
-    expect(screen.getByRole('button', { name: 'Creating floor…' }).disabled).toBe(true)
+    expect(screen.getByRole('button', { name: 'Adding floors…' }).disabled).toBe(true)
     expect(createProjectFloor).toHaveBeenCalledTimes(1)
     await act(async () => resolveCreation(FLOORS[0]))
     expect(onCreated).toHaveBeenCalledWith(FLOORS[0])
@@ -444,6 +452,7 @@ describe('floor plan upload form', () => {
       <FloorPlanUploadForm projectId={PROJECT_ID} projectFloorId={12} onUploaded={vi.fn()} />,
     )
     chooseFile()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Lighting layout' }))
     const form = container.querySelector('form')
 
     fireEvent.submit(form)

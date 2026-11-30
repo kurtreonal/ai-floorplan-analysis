@@ -15,9 +15,9 @@ function Fixture() {
 it('preserves remaining row values on removal and adds blank, required bounds', () => {
   render(<Fixture />)
   fireEvent.click(screen.getByRole('button', { name: 'Remove circuit obstacle 1' }))
-  expect(screen.getByLabelText('Circuit obstacle 1 minimum x (m)').value).toBe('2')
+  expect(screen.getByLabelText('Circuit obstacle 1 minimum x (mtrs)').value).toBe('2')
   fireEvent.click(screen.getByRole('button', { name: 'Add circuit obstacle' }))
-  const field = screen.getByLabelText('Circuit obstacle 2 minimum x (m)')
+  const field = screen.getByLabelText('Circuit obstacle 2 minimum x (mtrs)')
   expect(field.value).toBe('')
   expect(field.required).toBe(true)
   expect(field.getAttribute('aria-invalid')).toBe('true')
@@ -30,7 +30,7 @@ it('disables entry and removal during requests', () => {
   expect(screen.getByRole('button', { name: 'Add circuit obstacle' }).disabled).toBe(true)
   expect(screen.getByRole('button', { name: 'Remove circuit obstacle 1' }).disabled).toBe(true)
   fireEvent.click(screen.getByRole('button', { name: 'Add circuit obstacle' }))
-  fireEvent.change(screen.getByLabelText('Circuit obstacle 1 minimum x (m)'), { target: { value: '8' } })
+  fireEvent.change(screen.getByLabelText('Circuit obstacle 1 minimum x (mtrs)'), { target: { value: '8' } })
   expect(changed).not.toHaveBeenCalled()
 })
 

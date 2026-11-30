@@ -1,7 +1,8 @@
 /* @vitest-environment jsdom */
 
+import { useEffect } from 'react'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import { DemoInterpretationApiError, fetchDemoInterpretation, saveDemoLayout, saveDemoReview } from '../../api/demoInterpretation.js'
 import { fetchCurrentLayout } from '../../api/layouts.js'
@@ -60,6 +61,11 @@ const record = {
 }
 
 
+// Editing, drawing and saving are Designer-only (DemoInterpretationPage canEdit).
+const designer = { user: { role: 'DESIGNER' } }
+// BOM inputs are data; callback identities may change between renders.
+const dataProps = props => Object.fromEntries(Object.entries(props).filter(([, value]) => typeof value !== 'function'))
+
 class LoadedImage {
   naturalWidth = 400
   naturalHeight = 300
@@ -82,6 +88,9 @@ beforeEach(() => {
   }))
   saveDemoLayout.mockReset()
   vi.stubGlobal('Image', LoadedImage)
+  // jsdom has no layout engine; selecting an item scrolls the inspector into view.
+  Element.prototype.scrollIntoView ??= () => {}
+  vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })
   URL.createObjectURL = vi.fn(() => 'blob:demo')
   URL.revokeObjectURL = vi.fn()
 })
@@ -94,12 +103,12 @@ afterEach(() => {
 
 describe('unified demo interpretation review', () => {
   it('keeps plan diagnostics optional across view changes without selecting or approving items',async()=>{
-    render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     await screen.findByTestId('demo-canvas')
     const before=screen.getByTestId('demo-canvas').dataset.geometry
     const trigger=screen.getByLabelText('Plan information'),details=trigger.closest('details')
     expect(details.open).toBe(false)
-    expect(screen.queryByLabelText('VED legend class')).toBeNull()
+    expect(screen.queryByLabelText('Device symbol')).toBeNull()
     fireEvent.click(trigger)
     expect(details.open).toBe(true)
     fireEvent.keyDown(trigger,{key:'Escape'})
@@ -113,12 +122,12 @@ describe('unified demo interpretation review', () => {
     source.candidate.payload.symbols.items.push({id:'symbol-0002',center:{x:50,y:50}})
     source.candidate.payload.observed_routes={segments:[{id:'segment-0001',points:[{x:10,y:200},{x:100,y:200}]}]}
     fetchDemoInterpretation.mockResolvedValue(source)
-    render(<DemoInterpretationPage projectId={1} floorPlanId={3} processingJobId={4} />)
+    render(<DemoInterpretationPage session={designer} projectId={1} floorPlanId={3} processingJobId={4} />)
     await screen.findByText('Select first symbol')
     const reopen=screen.queryByRole('button',{name:'Reopen Item inspector'})
     if(reopen)fireEvent.click(reopen)
     const geometry=screen.getByTestId('demo-canvas').dataset.geometry
-    const bomInputs=BOMPanel.mock.calls.at(-1)[0]
+    const bomInputs=dataProps(BOMPanel.mock.calls.at(-1)[0])
     fireEvent.change(screen.getByLabelText('Search devices'),{target:{value:'symbol-0002'}})
     fireEvent.click(within(screen.getByRole('list',{name:'Devices results'})).getByRole('button',{name:/symbol-0002/}))
     expect(JSON.parse(screen.getByTestId('demo-canvas').dataset.selection)).toEqual({kind:'symbol',id:'symbol-0002'})
@@ -133,14 +142,14 @@ describe('unified demo interpretation review', () => {
     fireEvent.click(within(screen.getByRole('list',{name:'Walls results'})).getByRole('button'))
     expect(JSON.parse(canvas.dataset.selection)).toEqual({kind:'wall',id:'wall-0001'})
     expect(canvas.dataset.geometry).toBe(geometry)
-    expect(BOMPanel.mock.calls.at(-1)[0]).toEqual(bomInputs)
+    expect(dataProps(BOMPanel.mock.calls.at(-1)[0])).toEqual(bomInputs)
     expect(screen.getByRole('button',{name:'Undo'}).disabled).toBe(true)
     expect(saveDemoReview).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('tab',{name:'Devices'}))
     expect(screen.getByLabelText('Search devices').value).toBe('symbol-0002')
   })
   it('saves 3D strokes through shared commands, undo/redo and reload without approving source geometry',async()=>{
-    const view=render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    const view=render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     fireEvent.click(await screen.findByRole('button',{name:'3D · Draft preview'}))
     await screen.findByTestId('draft-3d')
     const flyout=screen.queryByRole('button',{name:'Wiring',exact:true})
@@ -160,9 +169,10 @@ describe('unified demo interpretation review', () => {
     const saved=await saveDemoReview.mock.results[0].value
     fetchDemoInterpretation.mockResolvedValue(saved)
     view.unmount()
-    render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     fireEvent.change(await screen.findByLabelText('Select item'),{target:{value:'wiring:manual-wiring-0001'}})
-    expect(screen.getByLabelText('Wire height (m, optional)').value).toBe('14.8')
+    // 14.8 is the stroke's absolute project-reference elevation, not a height above floor.
+    expect(screen.getByLabelText('Project-reference height (mtrs)').value).toBe('14.8')
     expect(saveDemoLayout).not.toHaveBeenCalled()
   })
   it('opens detection diagnostics explicitly while unfinished saving keeps uncertainty',async()=>{
@@ -171,7 +181,7 @@ describe('unified demo interpretation review', () => {
     source.candidate.payload.observed_routes={state:'partial',segments:[],recovery:{stop_reason:'resource_limit',
       passes:[],devices:[{symbol_id:'symbol-0001',state:'unresolved_observed',reason:'partial_source_evidence'}]}}
     fetchDemoInterpretation.mockResolvedValue(source)
-    render(<DemoInterpretationPage projectId={1} floorPlanId={3} processingJobId={4} />)
+    render(<DemoInterpretationPage session={designer} projectId={1} floorPlanId={3} processingJobId={4} />)
     await screen.findByText('Select first symbol')
     const summary=screen.getByText(/Source recovery/)
     const outer=summary.closest('details').parentElement.closest('details')
@@ -189,17 +199,17 @@ describe('unified demo interpretation review', () => {
     ]}
     fetchDemoInterpretation.mockResolvedValue(source)
     const props={projectId:1,floorPlanId:3,processingJobId:4}
-    const rendered=render(<DemoInterpretationPage {...props} />)
+    const rendered=render(<DemoInterpretationPage session={designer} {...props} />)
     await screen.findByText('Select first symbol')
     if(viewMode==='3d')fireEvent.click(screen.getByRole('button',{name:'3D · Draft preview'}))
     const reopen=screen.queryByRole('button',{name:'Reopen Item inspector'})
     if(reopen)fireEvent.click(reopen)
     fireEvent.change(screen.getByLabelText('Select item'),{target:{value:'wiring:segment-0002'}})
-    fireEvent.click(screen.getByText('Path vertices & junctions'))
+    fireEvent.click(screen.getByText('Bends & wire joins'))
     expect(screen.queryByRole('button',{name:'Connect junction'})).toBeNull()
     fireEvent.click(await screen.findByRole('button',{name:'Drag endpoint onto path'}))
     fireEvent.click(screen.getByRole('button',{name:'Undo'}))
-    expect(screen.queryByRole('button',{name:'Detach junction at vertex'})).toBeNull()
+    expect(screen.queryByRole('button',{name:'Disconnect this join'})).toBeNull()
     fireEvent.click(screen.getByRole('button',{name:'Redo'}))
     fireEvent.change(within(screen.getByRole('group',{name:'Wire point 1'})).getByLabelText('X'),{target:{value:'60'}})
     fireEvent.click(screen.getByRole('button',{name:'Save unfinished draft'}))
@@ -211,14 +221,14 @@ describe('unified demo interpretation review', () => {
     expect(body.approved_for_layout).toBe(false)
     const saved=await saveDemoReview.mock.results[0].value
     fetchDemoInterpretation.mockResolvedValue({...saved,candidate:source.candidate})
-    rendered.unmount();render(<DemoInterpretationPage {...props} />)
+    rendered.unmount();render(<DemoInterpretationPage session={designer} {...props} />)
     await screen.findByText('Select first symbol')
     const reopenSaved=screen.queryByRole('button',{name:'Reopen Item inspector'})
     if(reopenSaved)fireEvent.click(reopenSaved)
     fireEvent.change(screen.getByLabelText('Select item'),{target:{value:'wiring:segment-0002'}})
-    fireEvent.click(screen.getByText('Path vertices & junctions'))
-    fireEvent.click(screen.getByRole('button',{name:'Detach junction at vertex'}))
-    expect(screen.queryByRole('button',{name:'Detach junction at vertex'})).toBeNull()
+    fireEvent.click(screen.getByText('Bends & wire joins'))
+    fireEvent.click(screen.getByRole('button',{name:'Disconnect this join'}))
+    expect(screen.queryByRole('button',{name:'Disconnect this join'})).toBeNull()
   })
   it('device clipboard supports copy, repeated paste, undo/redo and draft save/reload without copying attachments', async () => {
     const source = structuredClone(record)
@@ -228,7 +238,7 @@ describe('unified demo interpretation review', () => {
       points: [{ x: 10, y: 50 }, { x: 50, y: 50 }], device_attachments: [{ symbol_id: 'symbol-0001', point_index: 1 }] }]
     fetchDemoInterpretation.mockResolvedValue(source)
     const props = { projectId: 1, floorPlanId: 3, processingJobId: 4 }
-    const view = render(<DemoInterpretationPage {...props} />)
+    const view = render(<DemoInterpretationPage session={designer} {...props} />)
     fireEvent.click(await screen.findByText('Select first symbol'))
     fireEvent.copy(window)
     expect(screen.getByRole('button', { name: 'Undo' }).disabled).toBe(true)
@@ -255,7 +265,7 @@ describe('unified demo interpretation review', () => {
     const saved = await saveDemoReview.mock.results[0].value
     fetchDemoInterpretation.mockResolvedValue(saved)
     view.unmount()
-    render(<DemoInterpretationPage {...props} />)
+    render(<DemoInterpretationPage session={designer} {...props} />)
     await screen.findByText('Select first symbol')
     expect(screen.getByTestId('demo-canvas').textContent).toContain('1/1/3')
     fireEvent.keyDown(window, { key: 'v', ctrlKey: true })
@@ -264,14 +274,14 @@ describe('unified demo interpretation review', () => {
   })
 
   it('device clipboard leaves native form editing alone and ignores repeat and unselected devices', async () => {
-    render(<DemoInterpretationPage projectId={1} floorPlanId={3} processingJobId={4} />)
+    render(<DemoInterpretationPage session={designer} projectId={1} floorPlanId={3} processingJobId={4} />)
     await screen.findByText('Select first symbol')
     fireEvent.keyDown(window, { key: 'c', ctrlKey: true })
     fireEvent.keyDown(window, { key: 'v', ctrlKey: true })
     expect(screen.getByTestId('demo-canvas').textContent).toContain('1/1/1')
     fireEvent.click(screen.getByText('Select first symbol'))
     fireEvent.keyDown(window, { key: 'c', ctrlKey: true })
-    for (const target of [screen.getByLabelText('VED legend class'), screen.getByLabelText('X', { selector: 'input' })]) {
+    for (const target of [screen.getByLabelText('Device symbol'), screen.getByLabelText('X', { selector: 'input' })]) {
       expect(fireEvent.keyDown(target, { key: 'v', ctrlKey: true })).toBe(true)
     }
     const editable = document.createElement('div')
@@ -283,7 +293,7 @@ describe('unified demo interpretation review', () => {
   })
 
   it('pastes at the pointer with distinct identities after undo and does not paste into a hidden 2D editor',async()=>{
-    render(<DemoInterpretationPage projectId={1} floorPlanId={3} processingJobId={4} />)
+    render(<DemoInterpretationPage session={designer} projectId={1} floorPlanId={3} processingJobId={4} />)
     fireEvent.click(await screen.findByText('Select first symbol'))
     fireEvent.keyDown(window,{key:'c',ctrlKey:true})
     fireEvent.click(screen.getByText('Point at copy position'))
@@ -306,7 +316,7 @@ describe('unified demo interpretation review', () => {
       { id: 'symbol-0002', center: { x: 80, y: 50 }, observed_label: 'Circuit home-run notation' },
     ]
     fetchDemoInterpretation.mockResolvedValue(source)
-    render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     await screen.findByText('Select first symbol')
     expect(screen.queryByText(/DEVICE PROPOSALS/)).toBeNull()
     expect(source.candidate.payload.symbols.items).toHaveLength(2)
@@ -319,7 +329,7 @@ describe('unified demo interpretation review', () => {
     source.candidate.payload.walls.items.push({id:'wall-0002',start:{x:100,y:10},end:{x:100,y:200}})
     fetchDemoInterpretation.mockResolvedValue(source)
     const props={projectId:1,floorPlanId:3,processingJobId:4}
-    const view=render(<DemoInterpretationPage {...props} />)
+    const view=render(<DemoInterpretationPage session={designer} {...props} />)
     fireEvent.change(await screen.findByLabelText('Select item'),{target:{value:'wall:wall-0001'}})
     fireEvent.change(screen.getByLabelText('Exact centerline length'),{target:{value:'2'}})
     fireEvent.click(screen.getByRole('button',{name:'Apply length'}))
@@ -328,8 +338,8 @@ describe('unified demo interpretation review', () => {
     expect(screen.getByText(/Centerline: 0.9 m/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button',{name:'Redo'}))
     expect(screen.getByText(/Centerline: 2 m/)).toBeTruthy()
-    fireEvent.change(screen.getByLabelText('Wall height (m, optional)'),{target:{value:'2.5'}})
-    fireEvent.change(screen.getByLabelText('Wall thickness (m)'),{target:{value:'0.2'}})
+    fireEvent.change(screen.getByLabelText('Wall height override (mtrs, optional)'),{target:{value:'2.5'}})
+    fireEvent.change(screen.getByLabelText('Wall thickness (mtrs)'),{target:{value:'0.2'}})
     fireEvent.click(screen.getByRole('button',{name:'Save unfinished draft'}))
     await screen.findByText('Review revision 1 saved.')
     const body=saveDemoReview.mock.calls[0][1]
@@ -337,10 +347,10 @@ describe('unified demo interpretation review', () => {
     expect(body.walls[1].start).toEqual(body.walls[0].end)
     const saved=await saveDemoReview.mock.results[0].value
     fetchDemoInterpretation.mockResolvedValue({...saved,routing_context:source.routing_context,candidate:source.candidate})
-    view.unmount();render(<DemoInterpretationPage {...props} />)
+    view.unmount();render(<DemoInterpretationPage session={designer} {...props} />)
     fireEvent.change(await screen.findByLabelText('Select item'),{target:{value:'wall:wall-0001'}})
     expect(screen.getByText(/Centerline: 2 m/)).toBeTruthy()
-    expect(screen.getByLabelText('Wall height (m, optional)').value).toBe('2.5')
+    expect(screen.getByLabelText('Wall height override (mtrs, optional)').value).toBe('2.5')
     expect(saveDemoLayout).not.toHaveBeenCalled()
     expect(source.candidate.payload.walls.items[0].end.x).toBe(100)
   })
@@ -351,7 +361,7 @@ describe('unified demo interpretation review', () => {
     fetchDemoInterpretation.mockResolvedValue(current)
     fetchSymbolLegends.mockResolvedValue([{id:9,class_id:4,name:'One gang device switch',is_active:true}])
     const props={projectId:1,floorPlanId:3,processingJobId:4}
-    const view=render(<DemoInterpretationPage {...props} />)
+    const view=render(<DemoInterpretationPage session={designer} {...props} />)
     fireEvent.click(await screen.findByText('Select first symbol'))
     expect(screen.getByText(/Assumed gang count: confirm the switch class/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button',{name:'Record switch class correction'}))
@@ -362,7 +372,7 @@ describe('unified demo interpretation review', () => {
     expect(body.review_complete).toBe(false);expect(body.approved_for_layout).toBe(false)
     view.unmount()
     fetchDemoInterpretation.mockResolvedValue({...current,review:{...body,revision_number:1}})
-    render(<DemoInterpretationPage {...props} />)
+    render(<DemoInterpretationPage session={designer} {...props} />)
     fireEvent.click(await screen.findByText('Select first symbol'))
     expect(screen.getByText(/Switch class correction recorded/)).toBeTruthy()
     expect(screen.queryByRole('button',{name:'Record switch class correction'})).toBeNull()
@@ -372,7 +382,7 @@ describe('unified demo interpretation review', () => {
     current.candidate.payload.walls.items.push({id:'wall-0002',start:{x:100,y:10},end:{x:100,y:100}})
     fetchDemoInterpretation.mockResolvedValue(current)
     const props={projectId:1,floorPlanId:3,processingJobId:4}
-    const view=render(<DemoInterpretationPage {...props} />)
+    const view=render(<DemoInterpretationPage session={designer} {...props} />)
     await screen.findByText('Move joined wall')
     fireEvent.click(screen.getByText('Move joined wall'))
     fireEvent.click(screen.getByRole('button',{name:'Save unfinished draft'}))
@@ -382,27 +392,32 @@ describe('unified demo interpretation review', () => {
     expect(body.walls[1].end).toEqual({x:100,y:100})
     view.unmount()
     fetchDemoInterpretation.mockResolvedValue({...current,review:{revision_number:1,...body}})
-    render(<DemoInterpretationPage {...props} />)
+    render(<DemoInterpretationPage session={designer} {...props} />)
     await screen.findByText('Move joined wall')
     fireEvent.click(screen.getByRole('button',{name:'Save unfinished draft'}))
     await screen.findByText('Review revision 1 saved.')
     expect(saveDemoReview.mock.calls[1][1].walls).toEqual(body.walls)
   })
   it('keeps wiring visibility and drawing options in the left rail and estimation below the workbench', async () => {
-    render(<DemoInterpretationPage projectId={1} floorPlanId={3} processingJobId={4} />)
+    render(<DemoInterpretationPage session={designer} projectId={1} floorPlanId={3} processingJobId={4} />)
     await screen.findByText('Select first symbol')
     const rail = screen.getByRole('complementary', {name:'Plan editing tools'})
+    const reopen = screen.queryByRole('button',{name:'Reopen Item inspector'})
+    if (reopen) fireEvent.click(reopen)
+    // Wiring visibility and drawing options sit in the rail's Wiring flyout.
+    fireEvent.click(within(rail).getByRole('button', {name:'Wiring', exact:true}))
     const visibility = within(rail).getByRole('checkbox', {name:'Show wiring'})
     expect(visibility.checked).toBe(true)
     fireEvent.click(visibility)
     expect(visibility.checked).toBe(false)
     fireEvent.click(within(rail).getByRole('button', {name:'Draw wiring'}))
-    expect(within(rail).getByLabelText('Wiring placement').value).toBe('concealed_in_ceiling')
+    // With no existing wiring to follow, new wiring placement starts unspecified.
+    expect(within(rail).getByLabelText('Wiring placement').value).toBe('unknown')
     expect(within(screen.getByRole('region', {name:'Edit item'})).queryByLabelText('Wiring placement')).toBeNull()
     const estimation = screen.getByRole('region', {name:'Plan estimation'})
     expect(within(estimation).getByText('Automatic draft BOM')).toBeTruthy()
     expect(estimation.closest('.studio-device-workbench')).toBeNull()
-    expect(estimation.previousElementSibling.textContent).toContain('Measured layout & estimates')
+    expect(estimation.previousElementSibling.textContent).toContain('Plan measurements')
     expect(estimation.parentElement.lastElementChild).toBe(estimation)
     fireEvent.click(screen.getByRole('button', {name:'3D · Draft preview'}))
     await screen.findByTestId('draft-3d')
@@ -416,12 +431,12 @@ describe('unified demo interpretation review', () => {
       {id:'symbol-0003',center:{x:250,y:250}})
     fetchDemoInterpretation.mockResolvedValue(source)
     fetchSymbolLegends.mockResolvedValue([{id:9,class_id:4,name:'Approved light'},{id:19,class_id:5,name:'Other light'}])
-    render(<DemoInterpretationPage projectId={1} floorPlanId={3} processingJobId={4} />)
+    render(<DemoInterpretationPage session={designer} projectId={1} floorPlanId={3} processingJobId={4} />)
     fireEvent.click(await screen.findByText('Select first symbol'))
-    expect(screen.getByLabelText('VED legend class').value).toBe('9')
-    expect(screen.getByText(/edits apply to 2 matching devices/)).toBeTruthy()
+    expect(screen.getByLabelText('Device symbol').value).toBe('9')
+    expect(screen.getByText(/Symbol changes apply to 2 matching devices/)).toBeTruthy()
     fireEvent.change(screen.getByLabelText('Custom device unit price (PHP, optional)'),{target:{value:'100'}})
-    fireEvent.change(screen.getByLabelText('VED legend class'),{target:{value:'19'}})
+    fireEvent.change(screen.getByLabelText('Device symbol'),{target:{value:'19'}})
     expect(screen.getByLabelText('Custom device unit price (PHP, optional)').value).toBe('')
     fireEvent.change(screen.getByLabelText('Custom device unit price (PHP, optional)'),{target:{value:'200'}})
     fireEvent.click(screen.getByRole('button',{name:'Save unfinished draft'}))
@@ -434,7 +449,7 @@ describe('unified demo interpretation review', () => {
     expect(source.candidate.payload.symbols.items[0].catalog_class_id).toBe(4)
   })
   it('saves and reloads a selected device custom price without approving it',async()=>{
-    render(<DemoInterpretationPage projectId={1} floorPlanId={3} processingJobId={4} />)
+    render(<DemoInterpretationPage session={designer} projectId={1} floorPlanId={3} processingJobId={4} />)
     fireEvent.click(await screen.findByText('Select first symbol'))
     fireEvent.change(screen.getByLabelText('Custom device unit price (PHP, optional)'),{target:{value:'123.45'}})
     fireEvent.click(screen.getByRole('button',{name:'Save unfinished draft'}))
@@ -448,7 +463,7 @@ describe('unified demo interpretation review', () => {
     const inherited=[{...record.candidate.payload.walls.items[0],disposition:'rejected'},
       {id:'manual-wall-0001',disposition:'added',start:{x:20.25,y:30.5},end:{x:20.25,y:90.5}}]
     fetchDemoInterpretation.mockResolvedValue({...structuredClone(record),draft_walls:inherited})
-    render(<DemoInterpretationPage projectId={1} floorId={2} floorPlanId={3} processingJobId={4} />)
+    render(<DemoInterpretationPage session={designer} projectId={1} floorId={2} floorPlanId={3} processingJobId={4} />)
     await screen.findByRole('button',{name:'Save unfinished draft'})
     fireEvent.click(screen.getByRole('button',{name:'Save unfinished draft'}))
     await waitFor(()=>expect(saveDemoReview).toHaveBeenCalled())
@@ -459,12 +474,21 @@ describe('unified demo interpretation review', () => {
     expect(payload.expected_revision_number).toBeNull()
     expect(record.candidate.payload.walls.items).toHaveLength(1)
   })
-  it('places one chosen device on canvas, exits placement and saves without inventing routing', async () => {
-    render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
-    fireEvent.click(await screen.findByRole('button',{name:'Add missing symbol'}))
+  it('places a chosen device on canvas, exits placement on cancel and saves without inventing routing', async () => {
+    // The device library offers only legends the BOM allows for this plan's layout type.
+    const allowed = { planning: { allowed_symbol_legend_ids: [9] } }
+    const defaultBOM = BOMPanel.getMockImplementation()
+    BOMPanel.mockImplementation(({ onBOMChange }) => { useEffect(() => { onBOMChange?.(allowed) }, [onBOMChange]); return <div>Automatic draft BOM</div> })
+    onTestFinished(() => BOMPanel.mockImplementation(defaultBOM))
+    render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    // Devices are chosen from the rail's Device library.
+    fireEvent.click(await screen.findByRole('button',{name:'Device library'}))
     expect(screen.queryByText('Place preview device')).toBeNull()
-    fireEvent.change(screen.getByLabelText('Device to place'),{target:{value:'9'}})
+    fireEvent.click(await screen.findByRole('button',{name:'Place Approved light'}))
     fireEvent.click(screen.getByText('Place preview device'))
+    // Placement stays active for repeated placement until the designer cancels it.
+    expect(screen.getByText('Place preview device')).toBeTruthy()
+    fireEvent.keyDown(screen.getByLabelText('Search available devices'),{key:'Escape'})
     expect(screen.queryByText('Place preview device')).toBeNull()
     fireEvent.click(screen.getByRole('button',{name:'Save unfinished draft'}))
     await screen.findByText('Review revision 1 saved.')
@@ -482,11 +506,11 @@ describe('unified demo interpretation review', () => {
       completeness:'partial',elevation_meters:null,algorithm:'astar',source_device_id:'symbol-0001',target_id:'symbol-0002',target_kind:'device' }
     source.generated_wiring=[wire]
     fetchDemoInterpretation.mockResolvedValue(source)
-    const view = render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    const view = render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     await screen.findByText('Wiring · 1 paths')
     expect(screen.queryByLabelText('Review decision')).toBeNull()
     fireEvent.change(screen.getByLabelText('Select item'),{target:{value:'wiring:manual-route-0001'}})
-    expect(screen.getByText('Automatic A* draft',{selector:'p'})).toBeTruthy()
+    expect(screen.getByText('Suggested route',{selector:'p'})).toBeTruthy()
     fireEvent.change(screen.getAllByLabelText('X')[0],{target:{value:'25'}})
     fireEvent.click(screen.getByRole('button',{name:'Save unfinished draft'}))
     await screen.findByText('Review revision 1 saved.')
@@ -498,20 +522,20 @@ describe('unified demo interpretation review', () => {
     const saved=await saveDemoReview.mock.results[0].value
     fetchDemoInterpretation.mockResolvedValue(saved)
     view.unmount()
-    render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     await screen.findByText('Wiring · 1 paths')
     expect(saveDemoLayout).not.toHaveBeenCalled()
   })
   it('starts continuous drawing from Add wall instead of inserting a default segment', async () => {
-    render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
-    fireEvent.click(await screen.findByRole('button',{ name: 'Add missing wall' }))
+    render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    fireEvent.click(await screen.findByRole('button',{ name: 'Draw walls' }))
     expect(screen.getByText(/Click A → B → C to keep drawing walls/)).toBeTruthy()
     expect(screen.getByTestId('demo-canvas').textContent).toMatch(/^1\/1\/1/)
     expect(saveDemoReview).not.toHaveBeenCalled()
   })
   it('explains why a superseded historical analysis cannot be saved', async () => {
     saveDemoReview.mockRejectedValue(new DemoInterpretationApiError('The demo interpretation operation could not be completed.',409,'STALE_INTERPRETATION_RUN'))
-    render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     fireEvent.click(await screen.findByRole('button',{ name: 'Save unfinished draft' }))
     expect(await screen.findByText(/This analysis has been superseded/)).toBeTruthy()
     expect(saveDemoLayout).not.toHaveBeenCalled()
@@ -521,11 +545,11 @@ describe('unified demo interpretation review', () => {
     source.candidate.payload.symbols.items[0].center = {x:50.125,y:50.75}
     source.candidate.payload.observed_routes = {state:'partial',segments:[{id:'segment-0001',points:[{x:10,y:20},{x:30,y:20}]}]}
     fetchDemoInterpretation.mockResolvedValue(source)
-    const rendered = render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    const rendered = render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     await screen.findByLabelText('Select item')
     if (view === '3d') fireEvent.click(screen.getByRole('button',{name:'3D · Draft preview'}))
     fireEvent.change(screen.getByLabelText('Select item'),{target:{value:'wiring:segment-0001'}})
-    fireEvent.click(screen.getByText('Device connections'))
+    fireEvent.click(screen.getByText('Start & end connections'))
     fireEvent.change(screen.getByLabelText('Start device'),{target:{value:'symbol-0001'}})
     expect(screen.getByLabelText('Start device').value).toBe('symbol-0001')
     fireEvent.click(screen.getByRole('button',{name:'Undo'}))
@@ -542,7 +566,7 @@ describe('unified demo interpretation review', () => {
     const saved = await saveDemoReview.mock.results[0].value
     fetchDemoInterpretation.mockResolvedValue({...saved,candidate:source.candidate})
     rendered.unmount()
-    render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     fireEvent.change(await screen.findByLabelText('Select item'),{target:{value:'wiring:segment-0001'}})
     expect(screen.getByLabelText('Start device').value).toBe('symbol-0001')
     fireEvent.click(screen.getByRole('button',{name:'Disconnect start'}))
@@ -554,7 +578,7 @@ describe('unified demo interpretation review', () => {
     const source = structuredClone(record)
     source.candidate.payload.observed_routes = { state: 'partial', segments: [{ id: 'segment-0001', points: [{ x: 10, y: 20 }, { x: 30, y: 20 }] }] }
     fetchDemoInterpretation.mockResolvedValue(source)
-    const view = render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    const view = render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     fireEvent.click(await screen.findByRole('button',{ name: '3D · Draft preview', exact: true }))
     fireEvent.click(await screen.findByText('Inspect 3D wire'))
     fireEvent.click(screen.getByText('Move 3D wire point'))
@@ -565,7 +589,7 @@ describe('unified demo interpretation review', () => {
     const saved = await saveDemoReview.mock.results[0].value
     fetchDemoInterpretation.mockResolvedValue(saved)
     view.unmount()
-    render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     await screen.findByText('Wiring · 1 paths')
     fireEvent.click(screen.getByText('Edit wiring points'))
     expect(screen.getByLabelText('Source-pixel points segment-0001').value).toBe('10,20\n70,30')
@@ -576,7 +600,7 @@ describe('unified demo interpretation review', () => {
     const source = structuredClone(record)
     source.candidate.payload.observed_routes = { state: 'partial', segments: [{ id: 'segment-0001', points: [{ x: 10, y: 20 }, { x: 30, y: 20 }] }] }
     fetchDemoInterpretation.mockResolvedValue(source)
-    const view = render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    const view = render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     await screen.findByText('Wiring · 1 paths')
     fireEvent.click(screen.getByText('Edit wiring points'))
     expect(screen.queryByLabelText('Review decision')).toBeNull()
@@ -595,7 +619,7 @@ describe('unified demo interpretation review', () => {
     expect(saved.review.observed_wiring[0]).toMatchObject({ disposition: 'rejected', points: [{ x: 10, y: 20 }, { x: 50, y: 20 }] })
     fetchDemoInterpretation.mockResolvedValue(saved)
     view.unmount()
-    render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     await screen.findByText('Wiring · 0 paths')
     fireEvent.click(screen.getByText('Edit wiring points'))
     expect(screen.queryByText(/Restore (item|wiring)/)).toBeNull()
@@ -607,11 +631,11 @@ describe('unified demo interpretation review', () => {
       { id: 19, class_id: 70, name: '2 x 40 watts fluorescent lamp [pdf-76f411c60b6d:p1:L02]' },
       { id: 20, class_id: 71, name: 'Raceway conduit concealed in ceiling [pdf-76f411c60b6d:p1:L10]' },
     ])
-    render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     fireEvent.click(await screen.findByText('Select first symbol'))
     expect(screen.getByRole('option', { name: /2 x 40 watts fluorescent lamp/ }).disabled).toBe(false)
     expect(screen.getByRole('option', { name: /Wiring reference, not a device/ }).disabled).toBe(true)
-    fireEvent.change(screen.getByLabelText('VED legend class'), { target: { value: '19' } })
+    fireEvent.change(screen.getByLabelText('Device symbol'), { target: { value: '19' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save unfinished draft' }))
     await screen.findByText('Review revision 1 saved.')
     expect(saveDemoReview.mock.calls[0][1].symbols[0].symbol_legend_id).toBe(19)
@@ -629,11 +653,11 @@ describe('unified demo interpretation review', () => {
       id: 1, revision_number: 1, ...body,
       symbols: body.symbols.map((symbol) => ({ ...symbol, class_id: 70, class_name: legend.name })),
     } }))
-    const view = render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    const view = render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     fireEvent.click(await screen.findByText('Select first symbol'))
     expect(screen.getByRole('heading', { name: 'Reviewed downlight' })).toBeTruthy()
     expect(screen.getByText(/Drawing entry: sheet-08:L01/)).toBeTruthy()
-    expect(screen.getByLabelText('VED legend class').value).toBe('19')
+    expect(screen.getByLabelText('Device symbol').value).toBe('19')
     expect(screen.queryByText('Use trained legend mapping')).toBeNull()
     expect(screen.queryByLabelText('Review decision')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Save unfinished draft' }))
@@ -643,9 +667,9 @@ describe('unified demo interpretation review', () => {
     expect(saveDemoReview.mock.calls[0][1].symbols[0].training_legend).toBeUndefined()
     fetchDemoInterpretation.mockResolvedValue(saved)
     view.unmount()
-    render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     fireEvent.click(await screen.findByText('Select first symbol'))
-    expect(screen.getByLabelText('VED legend class').value).toBe('19')
+    expect(screen.getByLabelText('Device symbol').value).toBe('19')
     expect(screen.queryByLabelText('Review decision')).toBeNull()
     expect(screen.getByText(/Drawing entry: sheet-08:L01/)).toBeTruthy()
     expect(source.candidate.payload.symbols.items[0].training_legend.model_class_id).toBe(0)
@@ -659,12 +683,15 @@ describe('unified demo interpretation review', () => {
     )
     const original = structuredClone(source)
     fetchDemoInterpretation.mockResolvedValue(source)
-    const view = render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    const view = render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     await screen.findByRole('heading', { name: 'Plan editor' })
     expect(screen.queryByRole('button', { name: 'Connect walls' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Select drawing region' })).toBeNull()
     expect(screen.queryByText('Reprocess a drawing region (optional)')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Wiring', exact: true }))
     fireEvent.click(screen.getByRole('button', { name: 'Draw wiring' }))
+    // With no wiring to follow, placement starts unspecified; the designer chooses Ceiling.
+    fireEvent.change(screen.getByLabelText('Wiring placement'),{target:{value:'concealed_in_ceiling'}})
     fireEvent.click(screen.getByRole('button', { name: 'Finish drawn wire' }))
     expect(screen.getByText('Wiring · 1 paths')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
@@ -688,15 +715,16 @@ describe('unified demo interpretation review', () => {
     const saved = await saveDemoReview.mock.results[1].value
     fetchDemoInterpretation.mockResolvedValue(saved)
     view.unmount()
-    render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     await screen.findByRole('heading', { name: 'Plan editor' })
     expect(screen.getByText('Wiring · 1 paths')).toBeTruthy()
     expect(source).toEqual(original)
     expect(saveDemoLayout).not.toHaveBeenCalled()
   })
   it('saves the left-rail underground choice with manually drawn wiring without approval', async () => {
-    render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     await screen.findByRole('heading', { name: 'Plan editor' })
+    fireEvent.click(screen.getByRole('button', { name: 'Wiring', exact: true }))
     fireEvent.click(screen.getByRole('button', {name:'Draw wiring'}))
     fireEvent.change(screen.getByLabelText('Wiring placement'),{target:{value:'concealed_under_floor'}})
     fireEvent.click(screen.getByRole('button',{name:'Finish drawn wire'}))
@@ -713,14 +741,18 @@ describe('unified demo interpretation review', () => {
     source.candidate.provenance = { model_release_id: 'development_multiclass56_yolo' }
     source.candidate.payload.symbols.items[0].observed_label = 'Troffer light'
     fetchDemoInterpretation.mockResolvedValue(source)
-    const view = render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    const view = render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     await screen.findByRole('heading', { name: 'Plan editor' })
     expect(screen.getByRole('complementary', { name: 'Plan editing tools' })).toBeTruthy()
+    const reopen = screen.queryByRole('button',{name:'Reopen Item inspector'})
+    if (reopen) fireEvent.click(reopen)
     expect(screen.getByRole('option', { name: /Troffer light/ })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: '3D · Draft preview' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Inspect 3D device' }))
+    // A single 3D selection keeps the side inspector closed until it is reopened.
+    fireEvent.click(screen.getByRole('button',{name:'Reopen Item inspector'}))
     expect(screen.getByRole('heading', { name: 'Troffer light' })).toBeTruthy()
-    fireEvent.change(screen.getByLabelText('VED legend class'), { target: { value: '9' } })
+    fireEvent.change(screen.getByLabelText('Device symbol'), { target: { value: '9' } })
     expect(screen.getByRole('heading', { name: 'Approved light' })).toBeTruthy()
     expect(screen.queryByLabelText('Review decision')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Move 3D device' }))
@@ -742,7 +774,7 @@ describe('unified demo interpretation review', () => {
     const saved = await saveDemoReview.mock.results[0].value
     fetchDemoInterpretation.mockResolvedValue({ ...saved, candidate: source.candidate })
     view.unmount()
-    render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     await screen.findByRole('heading', { name: 'Plan editor' })
     fireEvent.change(screen.getByLabelText('Select item'), { target: { value: 'symbol:symbol-0001' } })
     expect(screen.queryByText(/Restore (item|wiring)/)).toBeNull()
@@ -759,7 +791,7 @@ describe('unified demo interpretation review', () => {
       observed_wiring: [{ id: 'wiring-0001', disposition: 'unresolved', points: [{ x: 10, y: 10 }, { x: 50, y: 50 }], completeness: 'partial' }],
       openings: [], panels: [], scale_evidence: [], checklist: { symbols: 'pending', observed_wiring: 'pending' } }
     fetchDemoInterpretation.mockResolvedValue(saved)
-    render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     await screen.findByRole('heading', { name: 'Plan editor' })
     fireEvent.click(screen.getByRole('button', { name: 'Drag first symbol' }))
     fireEvent.click(screen.getByRole('button', { name: 'Save unfinished draft' }))
@@ -772,10 +804,10 @@ describe('unified demo interpretation review', () => {
     const experimental = structuredClone(record)
     experimental.candidate.provenance = { model_release_id: 'development_multiclass56_yolo' }
     fetchDemoInterpretation.mockResolvedValue(experimental)
-    const view = render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    const view = render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     await screen.findByText(/uses the trained legend catalog/i)
     fireEvent.click(screen.getByRole('button', { name: 'Select first symbol' }))
-    fireEvent.change(screen.getByLabelText('VED legend class'), { target: { value: '9' } })
+    fireEvent.change(screen.getByLabelText('Device symbol'), { target: { value: '9' } })
     fireEvent.change(screen.getByLabelText('X'), { target: { value: '75' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save unfinished draft' }))
     await screen.findByText('Review revision 1 saved.')
@@ -787,18 +819,18 @@ describe('unified demo interpretation review', () => {
     expect(experimental.candidate.payload.symbols.items[0].center).toEqual({ x: 50, y: 50 })
     fetchDemoInterpretation.mockResolvedValue(saved)
     view.unmount()
-    render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     await screen.findByText(/uses the trained legend catalog/i)
     fireEvent.click(screen.getByRole('button', { name: 'Select first symbol' }))
     expect(screen.getByLabelText('X').value).toBe('75')
-    expect(screen.getByLabelText('VED legend class').value).toBe('9')
+    expect(screen.getByLabelText('Device symbol').value).toBe('9')
     expect(screen.queryByLabelText('Review decision')).toBeNull()
     expect(saveDemoLayout).not.toHaveBeenCalled()
   })
 
   it('previews rooms in 3D with no legend or approval and saves only an unfinished draft', async () => {
     fetchSymbolLegends.mockResolvedValue([])
-    render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     await screen.findByRole('heading', { name: 'Plan editor' })
     fireEvent.click(screen.getByRole('button', { name: '3D · Draft preview' }))
     expect((await screen.findByTestId('draft-3d')).textContent).toContain('1 draft rooms')
@@ -808,28 +840,29 @@ describe('unified demo interpretation review', () => {
     expect(saveDemoReview.mock.calls[0][1]).toEqual(expect.objectContaining({ review_complete: false, approved_for_layout: false, wall_height_meters: null }))
     expect(saveDemoLayout).not.toHaveBeenCalled()
   })
-  it('loads aligned room wall and symbol proposals with explicit review controls', async () => {
-    render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+  it('loads aligned room wall and symbol proposals and leaves approval to the Admin submission', async () => {
+    render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     expect(await screen.findByRole('heading', { name: 'Plan editor' })).toBeTruthy()
     expect(screen.getByTestId('demo-canvas').textContent).toContain('1/1/1')
-    expect(screen.getByText(/Required normalized dimensions: 400 × 300/)).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Save shared canonical layout' }).disabled).toBe(true)
+    // Designers save drafts and submit them; they cannot write the canonical layout here.
+    expect(screen.queryByRole('button', { name: 'Save shared canonical layout' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Save & submit to Admin' })).toBeTruthy()
   })
 
   it('maps and corrects a symbol then saves a separate immutable review revision', async () => {
-    render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     await screen.findByRole('heading', { name: 'Plan editor' })
     fireEvent.click(screen.getByRole('button', { name: 'Select first symbol' }))
     expect(screen.queryByLabelText('Review decision')).toBeNull()
-    fireEvent.change(screen.getByLabelText('VED legend class'), { target: { value: '9' } })
-    fireEvent.change(screen.getByLabelText('Review evidence notes'), { target: { value: 'Reviewed visible geometry.' } })
-    fireEvent.click(screen.getByLabelText(/I reviewed every proposed/))
-    fireEvent.click(screen.getByRole('button', { name: 'Save review revision' }))
+    fireEvent.change(screen.getByLabelText('Device symbol'), { target: { value: '9' } })
+    expect(screen.queryByLabelText(/I reviewed every proposed/)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Save unfinished draft' }))
 
     await waitFor(() => expect(saveDemoReview).toHaveBeenCalledTimes(1))
     expect(saveDemoReview.mock.calls[0][0]).toBe(3)
+    // A Designer revision is never marked complete or approved from this page.
     expect(saveDemoReview.mock.calls[0][1]).toEqual(expect.objectContaining({
-      review_complete: true, approved_for_layout: false,
+      review_complete: false, approved_for_layout: false,
       symbols: [expect.objectContaining({ id: 'symbol-0001', symbol_legend_id: 9 })],
     }))
     expect(await screen.findByText('Review revision 1 saved.')).toBeTruthy()
@@ -839,7 +872,7 @@ describe('unified demo interpretation review', () => {
     const experimental = structuredClone(record)
     experimental.candidate.provenance = { model_release_id: 'experimental_pull_station_template' }
     fetchDemoInterpretation.mockResolvedValue(experimental)
-    render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     await screen.findByText(/Experimental two-template Pull station detector/)
     fireEvent.click(screen.getByRole('button', { name: 'Select first symbol' }))
     expect(screen.queryByLabelText('Review decision')).toBeNull()
@@ -859,7 +892,7 @@ describe('unified demo interpretation review', () => {
     const experimental = structuredClone(record)
     experimental.candidate.provenance = { model_release_id: provider }
     fetchDemoInterpretation.mockResolvedValue(experimental)
-    render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+    render(<DemoInterpretationPage session={designer} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
     await screen.findByText(note)
     fireEvent.click(screen.getByRole('button', { name: 'Select first symbol' }))
     expect(screen.queryByLabelText('Review decision')).toBeNull()

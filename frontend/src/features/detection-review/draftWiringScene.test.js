@@ -91,7 +91,8 @@ describe('whole-plan advisory wiring projection', () => {
     const scene=buildDraftRoomScene(source,800,400,.75)
     expect(scene.draftWires[0].points.every(p=>p[1]===0)).toBe(true)
     expect(scene.draftWires[0].installationMethod).toBe('concealed_under_floor')
-    expect(scene.draftWires[0].illustrativeHeight).toBe(true)
+    // Without a supplied depth, under-floor runs sit at the floor reference, a defined height.
+    expect(scene.draftWires[0].illustrativeHeight).toBe(false)
     expect(source).toEqual(before)
   })
   it('does not invent a measured drop at a touching wall-device endpoint', () => {

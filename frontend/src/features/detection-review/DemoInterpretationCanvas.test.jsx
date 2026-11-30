@@ -19,6 +19,7 @@ vi.mock('react-konva', () => {
     Rect: shape('Rect'),
     Circle: shape('Circle'),
     Text: shape('Text'),
+    Arrow: shape('Arrow'),
   }
 })
 
@@ -253,7 +254,7 @@ describe('DemoInterpretationCanvas', () => {
       origin: i ? 'generated' : undefined, installation_method: 'concealed_in_ceiling', line_style: 'solid',
       points: [{ x: 10, y: 20 }, { x: 50, y: 30 }] }))
     const { container, rerender } = render(<DemoInterpretationCanvas width={400} height={300}
-      draft={{ ...mockDraft, wirings: wires }} layers={{ wirings: true }} tool="wire" />)
+      draft={{ ...mockDraft, wirings: wires }} layers={{ wirings: true }} tool="wire" drawingWireMethod="concealed_in_ceiling" />)
     for (const wire of wires) expect(container.querySelector(`[name="observed-wiring-${wire.id}"]`).getAttribute('stroke')).toBe('#f05a28')
     const stage = container.querySelector('[data-konva="Stage"]')
     const realStage = { getPointerPosition: () => ({ x: 150, y: 150 }),
@@ -310,7 +311,11 @@ describe('DemoInterpretationCanvas', () => {
 
     expect(screen.getByRole('button', { name: 'Zoom In' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Zoom Out' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Fit to screen' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Fit sheet to screen' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Fit drawing to screen' })).toBeTruthy()
+    // Editing notes are collapsed behind the help toggle.
+    expect(screen.queryByText(/Walls use screen-space strokes/)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Editor help' }))
     expect(screen.getByText(/Walls use screen-space strokes/)).toBeTruthy()
     expect(screen.getByText(/Alt-drag moves a wall independently/)).toBeTruthy()
   })
@@ -350,8 +355,9 @@ describe('DemoInterpretationCanvas', () => {
     const wallGroup=container.querySelector('[name="wall-centerline-wall-0001"]').parentElement
     act(()=>wallGroup.konvaProps.onMouseEnter())
     expect(descriptions()).toHaveLength(0)
-    act(()=>wallGroup.konvaProps.onClick({cancelBubble:false}))
-    expect(onSelect).toHaveBeenCalledWith({kind:'wall',id:'wall-0001'})
+    const click={cancelBubble:false}
+    act(()=>wallGroup.konvaProps.onClick(click))
+    expect(onSelect).toHaveBeenCalledWith({kind:'wall',id:'wall-0001'},click)
     rerender(<DemoInterpretationCanvas {...props} tool="move" selected={{kind:'wall',id:'wall-0001'}} />)
     expect(descriptions()).toHaveLength(1)
     expect(descriptions()[0].textContent).toBe('200 px (unscaled)')
@@ -399,7 +405,7 @@ describe('DemoInterpretationCanvas', () => {
     expect(onDeleteWall).toHaveBeenCalledWith('wall-0001')
   })
 
-  it('handles Escape key to return to move tool', () => {
+  it('handles Escape key to return to the select tool', () => {
     const onToolChange = vi.fn()
     render(
       <DemoInterpretationCanvas
@@ -415,7 +421,7 @@ describe('DemoInterpretationCanvas', () => {
     )
 
     fireEvent.keyDown(window, { key: 'Escape' })
-    expect(onToolChange).toHaveBeenCalledWith('move')
+    expect(onToolChange).toHaveBeenCalledWith('select')
   })
   it('does not commit a wall after a pointer drag, and Escape also cancels from an input',()=>{
     const add=vi.fn(),change=vi.fn()
@@ -430,6 +436,6 @@ describe('DemoInterpretationCanvas', () => {
     act(()=>{stage.konvaProps.onMouseMove(event);stage.konvaProps.onMouseUp(event);stage.konvaProps.onClick(event)})
     expect(add).not.toHaveBeenCalled()
     fireEvent.keyDown(screen.getByLabelText('drawing length'),{key:'Escape'})
-    expect(change).toHaveBeenCalledWith('move')
+    expect(change).toHaveBeenCalledWith('select')
   })
 })

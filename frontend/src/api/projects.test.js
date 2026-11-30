@@ -72,6 +72,7 @@ describe('project API client', () => {
     })
     expect(JSON.parse(request.body)).toEqual({
       name: 'D4 Project',
+      designer_instructions: null,
       client_name: 'D4 Client',
       location: 'D4 Location',
     })

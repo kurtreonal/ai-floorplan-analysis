@@ -13,7 +13,7 @@ describe('3D device planar dragging', () => {
   })
   it('clamps to the source extent and ignores rays parallel to the editing plane', () => {
     const drag = startDeviceDrag(downRay(2, 3), [2, 0, 3])
-    expect(deviceDragPosition(downRay(-10, 20), drag, { width: 10, depth: 8 })).toEqual({ x: 0, z: 8 })
+    expect(deviceDragPosition(downRay(-10, 20), drag, { width: 10, depth: 8 })).toEqual({ x: 0, y: 0, z: 8 })
     const parallel = new Ray(new Vector3(0, 10, 0), new Vector3(1, 0, 0))
     expect(startDeviceDrag(parallel, [2, 0, 3])).toBeNull()
     expect(deviceDragPosition(parallel, drag, { width: 10, depth: 8 })).toBeNull()

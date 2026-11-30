@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { fetchDemoInterpretation } from '../../api/demoInterpretation.js'
 import { fetchReviewImage } from '../../api/reviewImages.js'
@@ -25,7 +25,7 @@ vi.mock('../../api/processingJobs.js', async () => ({
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.clearAllMocks(); canvas.props = null })
 
-it('automates drawing scope without exposing region selection, reprocessing or gap-repair controls', async () => {
+it('automates drawing scope without exposing region reprocessing or gap-repair controls', async () => {
   const record = { candidate_run_id: 'a'.repeat(32), processing_job_id: 4, floor_plan_id: 3,
     floor_plan_page_id: 8, review: null, candidate: {
       provenance: { model_release_id: 'demo_cv_baseline', source_artifact_sha256: 'b'.repeat(64) },
@@ -45,15 +45,18 @@ it('automates drawing scope without exposing region selection, reprocessing or g
   vi.stubGlobal('Image', LoadedImage)
   URL.createObjectURL = vi.fn(() => 'blob:drawing-wiring')
   URL.revokeObjectURL = vi.fn()
-  render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} />)
+  render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} session={{ user: { role: 'DESIGNER' } }} />)
   await screen.findByTestId('drawing-wiring-canvas')
-  expect(canvas.props.onAnalysisRegionChange).toBeUndefined()
-  expect(canvas.props.analysisRegion).toBeUndefined()
+  // A canvas region only chooses the plan view for measurements; nothing starts reprocessing.
+  expect(typeof canvas.props.onAnalysisRegionChange).toBe('function')
+  expect(canvas.props.analysisRegion).toBeNull()
   expect(screen.queryByRole('button', { name: 'Select two corners' })).toBeNull()
   expect(screen.queryByRole('button', { name: 'Process selected drawing' })).toBeNull()
   expect(screen.queryByRole('button', { name: 'Connect walls' })).toBeNull()
   expect(screen.queryByRole('button', { name: 'Select drawing region' })).toBeNull()
   expect(screen.queryByLabelText('Drawing region width')).toBeNull()
+  // Wiring drawing lives in the rail's Wiring flyout.
+  fireEvent.click(screen.getByRole('button', { name: 'Wiring' }))
   expect(screen.getByRole('button', { name: 'Draw wiring' })).toBeTruthy()
   expect(startDrawingRegionProcessing).not.toHaveBeenCalled()
 })

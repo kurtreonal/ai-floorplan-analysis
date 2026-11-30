@@ -46,7 +46,7 @@ it('does not join a crossing, incompatible circuit or old unspecified device ter
   const first=commitWiringPath(blank(),[v(0,20),v(100,20)],{circuit_id:'C1'})
   const crossing=commitWiringPath(first,[v(50,0),v(50,40)],{})
   expect(new Set(wiringComponents(crossing.wirings).values()).size).toBe(2)
-  expect(()=>commitWiringPath(first,[v(100,20,snap(first.wirings[0].id,100,20)),v(140,20)],{circuit_id:'C2'})).toThrow(/different circuits/)
+  expect(()=>commitWiringPath(first,[v(100,20,snap(first.wirings[0].id,100,20)),v(140,20)],{circuit_id:'C2'})).toThrow(/same circuit/)
   const old=[{id:'a',points:[p(0,0),p(30,0)],device_attachments:[{symbol_id:'s',point_index:1}]},
     {id:'b',points:[p(30,0),p(60,0)],device_attachments:[{symbol_id:'s',point_index:0}]}]
   expect(new Set(wiringComponents(old).values()).size).toBe(2)

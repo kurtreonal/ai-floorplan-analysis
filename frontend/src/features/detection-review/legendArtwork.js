@@ -50,6 +50,7 @@ export function useLegendArtwork(legendId, artworkSrc = null) {
     })
     return () => { active = false }
   }, [key, version])
-  const current = loaded?.id === key && loaded.version === version ? loaded : null
+  // No legend chosen means nothing is loaded; never read a version from null.
+  const current = loaded && loaded.id === key && loaded.version === version ? loaded : null
   return { image: current?.image || null, status: !key || current && !current.image ? 'unavailable' : current ? 'ready' : 'loading' }
 }

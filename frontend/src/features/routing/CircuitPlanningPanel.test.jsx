@@ -14,8 +14,8 @@ const record = { project_id: 1, layout_versions: { 2: 5 }, configuration: { floo
 function fill() {
   fireEvent.click(screen.getByLabelText('Include Troffer light · detected:1'))
   for (const [label, value] of [['Circuit identifier', 'C-LGT'], ['Installation method', 'ceiling_service'],
-    ['Circuit panel x (m)', '1'], ['Circuit panel y (m)', '1'], ['Circuit panel elevation (m)', '3'],
-    ['Circuit service elevation (m)', '3'], ['Elevation for detected:1 (m)', '3']]) {
+    ['Circuit panel x (mtrs)', '1'], ['Circuit panel y (mtrs)', '1'], ['Circuit panel elevation (mtrs)', '3'],
+    ['Circuit service elevation (mtrs)', '3'], ['Elevation for detected:1 (mtrs)', '3']]) {
     fireEvent.change(screen.getByLabelText(label), { target: { value } })
   }
   fireEvent.click(screen.getByLabelText(/I confirm this circuit membership/))
@@ -73,8 +73,8 @@ it('sends underground planning only with entered depth and explicit floor passag
   const rendered = render(<CircuitPlanningPanel layout={wallLayout} onPreview={onPreview} />)
   fireEvent.click(screen.getByLabelText('Include Troffer light · detected:1'))
   for (const [label, value] of [['Circuit identifier', 'C-POWER'], ['Installation method', 'underground'],
-    ['Circuit panel x (m)', '1'], ['Circuit panel y (m)', '1'], ['Circuit panel elevation (m)', '1.4'],
-    ['Circuit service elevation (m)', '-0.4'], ['Elevation for detected:1 (m)', '1.2'],
+    ['Circuit panel x (mtrs)', '1'], ['Circuit panel y (mtrs)', '1'], ['Circuit panel elevation (mtrs)', '1.4'],
+    ['Circuit service elevation (mtrs)', '-0.4'], ['Elevation for detected:1 (mtrs)', '1.2'],
     ['Circuit panel wall', '7'], ['Wall for detected:1', '7']]) fireEvent.change(screen.getByLabelText(label), { target: { value } })
   expect(screen.getByText(/below this saved floor \(0 m\)/)).toBeTruthy()
   fireEvent.click(screen.getByLabelText(/Use floor passages at the entered/))
@@ -89,7 +89,7 @@ it('sends underground planning only with entered depth and explicit floor passag
     floors: [{ ...saved.configuration.floors[0], service_elevation_meters: -.4 }] }
   rendered.rerender(<CircuitPlanningPanel layout={wallLayout} record={saved} onPreview={onPreview} />)
   expect(screen.getByLabelText('Installation method').value).toBe('underground')
-  expect(screen.getByLabelText('Circuit service elevation (m)').value).toBe('-0.4')
+  expect(screen.getByLabelText('Circuit service elevation (mtrs)').value).toBe('-0.4')
   expect(screen.getByLabelText(/Use floor passages at the entered/).checked).toBe(true)
   expect(screen.getByLabelText(/I confirm this circuit membership/).checked).toBe(false)
 })
@@ -106,7 +106,7 @@ it('selects named saved devices with explicit heights, shares 2D coordinates and
   expect(screen.getByText(/Not saved; no estimate/)).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Compare circuit in 2D' }))
   expect(screen.getByTestId('circuit-2d').textContent).toContain('ceiling_service')
-  fireEvent.change(screen.getByLabelText('Circuit service elevation (m)'), { target: { value: '4' } })
+  fireEvent.change(screen.getByLabelText('Circuit service elevation (mtrs)'), { target: { value: '4' } })
   expect(onPreview).toHaveBeenLastCalledWith(null)
   expect(screen.queryByTestId('circuit-2d')).toBeNull()
 })
@@ -171,15 +171,15 @@ it('restores saved membership and entered values after reload without reconfirmi
   rendered.rerender(<CircuitPlanningPanel layout={wallLayout} record={saved} onPreview={onPreview} onSaved={onSaved} />)
   expect(screen.getByLabelText('Include Troffer light · detected:1').checked).toBe(true)
   for (const [label, value] of [['Circuit identifier', 'C-SAVED'], ['Installation method', 'ceiling_service'],
-    ['Circuit panel x (m)', '0.8'], ['Circuit panel y (m)', '1.1'], ['Circuit panel elevation (m)', '1.4'],
-    ['Circuit service elevation (m)', '3.2'], ['Elevation for detected:1 (m)', '2.8'],
-    ['Circuit panel wall', '7'], ['Wall for detected:1', '7'], ['Circuit graph spacing (m)', '0.4']]) {
+    ['Circuit panel x (mtrs)', '0.8'], ['Circuit panel y (mtrs)', '1.1'], ['Circuit panel elevation (mtrs)', '1.4'],
+    ['Circuit service elevation (mtrs)', '3.2'], ['Elevation for detected:1 (mtrs)', '2.8'],
+    ['Circuit panel wall', '7'], ['Wall for detected:1', '7'], ['Circuit graph spacing (mtrs)', '0.4']]) {
     expect(screen.getByLabelText(label).value).toBe(value)
   }
   expect(screen.getByLabelText(/I confirm this circuit membership/).checked).toBe(false)
-  fireEvent.change(screen.getByLabelText('Circuit service elevation (m)'), { target: { value: '3.5' } })
+  fireEvent.change(screen.getByLabelText('Circuit service elevation (mtrs)'), { target: { value: '3.5' } })
   rendered.rerender(<CircuitPlanningPanel layout={{ ...wallLayout }} record={{ ...saved }} onPreview={onPreview} onSaved={onSaved} />)
-  expect(screen.getByLabelText('Circuit service elevation (m)').value).toBe('3.5')
+  expect(screen.getByLabelText('Circuit service elevation (mtrs)').value).toBe('3.5')
   previewCircuit.mockResolvedValue(record)
   fireEvent.click(screen.getByLabelText(/I confirm this circuit membership/))
   fireEvent.submit(screen.getByRole('button', { name: 'Preview shared circuit' }).closest('form'))
@@ -199,7 +199,7 @@ it.each([
 ])('leaves fields empty for a saved circuit with %s', (_reason, overrides) => {
   render(<CircuitPlanningPanel layout={wallLayout} record={savedCircuit(overrides)} onPreview={vi.fn()} />)
   expect(screen.getByLabelText('Circuit identifier').value).toBe('')
-  expect(screen.getByLabelText('Circuit service elevation (m)').value).toBe('')
+  expect(screen.getByLabelText('Circuit service elevation (mtrs)').value).toBe('')
   expect(screen.getByLabelText('Include Troffer light · detected:1').checked).toBe(false)
   expect(screen.getByText(/Saved circuit inputs do not match/)).toBeTruthy()
 })
@@ -239,11 +239,11 @@ it('restores explicit obstacle bounds and preserves them through preview and sav
   saveCircuit.mockResolvedValue(saved)
   const onPreview = vi.fn(), onSaved = vi.fn()
   const rendered = render(<CircuitPlanningPanel layout={wallLayout} record={saved} onPreview={onPreview} onSaved={onSaved} />)
-  expect(screen.getByLabelText('Circuit obstacle 1 minimum x (m)').value).toBe('1')
-  expect(screen.getByLabelText('Circuit obstacle 1 bottom elevation (m)').value).toBe('-1')
-  fireEvent.change(screen.getByLabelText('Circuit obstacle 1 top elevation (m)'), { target: { value: '2' } })
+  expect(screen.getByLabelText('Circuit obstacle 1 minimum x (mtrs)').value).toBe('1')
+  expect(screen.getByLabelText('Circuit obstacle 1 bottom elevation (mtrs)').value).toBe('-1')
+  fireEvent.change(screen.getByLabelText('Circuit obstacle 1 top elevation (mtrs)'), { target: { value: '2' } })
   rendered.rerender(<CircuitPlanningPanel layout={{ ...wallLayout }} record={{ ...saved }} onPreview={onPreview} onSaved={onSaved} />)
-  expect(screen.getByLabelText('Circuit obstacle 1 top elevation (m)').value).toBe('2')
+  expect(screen.getByLabelText('Circuit obstacle 1 top elevation (mtrs)').value).toBe('2')
   fireEvent.click(screen.getByLabelText(/I confirm this circuit membership/))
   fireEvent.submit(screen.getByRole('button', { name: 'Preview shared circuit' }).closest('form'))
   await waitFor(() => expect(previewCircuit).toHaveBeenCalled())
@@ -271,10 +271,10 @@ it('rejects reversed obstacle bounds without dropping the obstacle or calling in
   const saved = savedCircuit()
   saved.configuration.obstacles = [reviewedObstacle]
   render(<CircuitPlanningPanel layout={wallLayout} record={saved} onPreview={vi.fn()} />)
-  fireEvent.change(screen.getByLabelText('Circuit obstacle 1 minimum x (m)'), { target: { value: '5' } })
+  fireEvent.change(screen.getByLabelText('Circuit obstacle 1 minimum x (mtrs)'), { target: { value: '5' } })
   fireEvent.click(screen.getByLabelText(/I confirm this circuit membership/))
   fireEvent.submit(screen.getByRole('button', { name: 'Preview shared circuit' }).closest('form'))
   expect(await screen.findByRole('alert')).toBeTruthy()
   expect(previewCircuit).not.toHaveBeenCalled()
-  expect(screen.getByLabelText('Circuit obstacle 1 minimum x (m)').value).toBe('5')
+  expect(screen.getByLabelText('Circuit obstacle 1 minimum x (mtrs)').value).toBe('5')
 })

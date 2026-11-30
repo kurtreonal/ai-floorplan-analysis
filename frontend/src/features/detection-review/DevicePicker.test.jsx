@@ -23,7 +23,9 @@ it.each([['2 gang','2-gang switch'],['Single switch','1-gang switch'],['SW-1','1
 
 it('excludes inactive/unavailable entries, retains distinguishing specifications, and passes the approved ID into placement',()=>{
   render(<Picker/>)
-  expect(screen.queryByRole('option',{name:/Inactive|homerun|Raceway/})).toBeNull()
+  expect(screen.queryByRole('option',{name:/Inactive|Raceway/})).toBeNull()
+  // Circuit markers (annotations) are placeable devices; only inactive and wiring legends are excluded.
+  expect(screen.getByRole('option',{name:/Circuit homerun notation/})).toBeTruthy()
   expect(screen.getByRole('option',{name:/2 gangs, flush-mounted/})).toBeTruthy()
   fireEvent.change(screen.getByLabelText('Device to place'),{target:{value:'2'}})
   expect(screen.getByText(/Ready to place: 2-gang switch/)).toBeTruthy()
