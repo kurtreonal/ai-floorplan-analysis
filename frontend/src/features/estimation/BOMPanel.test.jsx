@@ -1,12 +1,14 @@
 /* @vitest-environment jsdom */
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { fetchBOM, downloadBOM, downloadDraftBOM } from '../../api/bom.js'
 import { BOMPanel } from './BOMPanel.jsx'
-import { uploadAutomaticPrices } from '../../api/projectPricing.js'
+import { listProjectPrices, uploadAutomaticPrices } from '../../api/projectPricing.js'
 vi.mock('../../api/bom.js', () => ({ fetchBOM: vi.fn(), downloadBOM: vi.fn(), downloadDraftBOM:vi.fn() }))
 vi.mock('../../api/projectPricing.js',()=>({uploadAutomaticPrices:vi.fn(),listProjectPrices:vi.fn().mockResolvedValue([])}))
 vi.mock('../../api/itemPricing.js',()=>({fetchItemPrices:vi.fn(),previewItemPrices:vi.fn(),applyItemPrices:vi.fn()}))
+// resetAllMocks clears the factory default, so restore it before every test.
+beforeEach(() => { listProjectPrices.mockResolvedValue([]) })
 afterEach(() => { cleanup(); vi.resetAllMocks(); vi.unstubAllGlobals() })
 it('keeps measurement details out of the BOM and shows one small warning',async()=>{
   const planning={items:[{kind:'path',name:'Wire/cable',quantity:10,unit:'meter',pricing_state:'measurement_incomplete',missing_vertical_inputs:['device-1: save device mounting height for the connected drop/rise']}],priced_subtotals:{},unpriced_items:1,basis:['Technical basis'],missing_inputs:['Technical scale note'],conduit_materials:[]}
@@ -70,7 +72,7 @@ it('alphabetizes compact rows without changing the source prices or identities',
   fetchBOM.mockResolvedValue({planning})
   render(<BOMPanel projectId={1} floorPlanId={3} />)
   await screen.findByRole('table')
-  expect(Array.from(screen.getByRole('table',{name:'Draft bill of materials'}).querySelectorAll('tbody tr')).map(row=>row.cells[0].textContent)).toEqual(['Lamp','Switch'])
+  expect(Array.from(screen.getByRole('table',{name:'Draft bill of materials'}).querySelectorAll('tbody tr:not(.bom-layout-heading)')).map(row=>row.cells[0].textContent)).toEqual(['Lamp','Switch'])
   expect(JSON.stringify(planning)).toBe(before)
 })
 it('shows reviewed quantities without needing a route and downloads only a saved snapshot', async () => {
@@ -80,10 +82,10 @@ it('shows reviewed quantities without needing a route and downloads only a saved
   const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
   const view = render(<BOMPanel projectId={1} estimate={null} />)
   await screen.findByText('Switch')
-  expect(screen.getByText('Download saved BOM').disabled).toBe(true)
+  expect(screen.getByText('Download estimate BOM').disabled).toBe(true)
   expect(screen.getByText(/await a current measured route/)).toBeTruthy()
   view.rerender(<BOMPanel projectId={1} estimate={{ id: 8, version_number: 2 }} />)
-  fireEvent.click(screen.getByText('Download saved BOM'))
+  fireEvent.click(screen.getByText('Download estimate BOM'))
   await waitFor(() => expect(click).toHaveBeenCalled())
   expect(downloadBOM).toHaveBeenCalledWith(1, 8, expect.objectContaining({ signal: expect.any(AbortSignal) }))
   click.mockRestore()
@@ -94,7 +96,7 @@ it('shows approved drawing wiring types separately without fabricating quantity 
   render(<BOMPanel projectId={1} estimate={null} />)
   await screen.findByText(/Raceway conduit concealed under floor/)
   expect(screen.getByText(/Draft types only/)).toBeTruthy()
-  expect(screen.getByText('Download saved BOM').disabled).toBe(true)
+  expect(screen.getByText('Download estimate BOM').disabled).toBe(true)
 })
 
 it('automatically shows priced draft devices and missing scale without approval controls', async () => {
@@ -108,13 +110,15 @@ it('automatically shows priced draft devices and missing scale without approval 
   await screen.findByText('Lamp')
   const table = screen.getByRole('table',{name:'Draft bill of materials'})
   expect(table.closest('[aria-label="Draft material costs"]').tabIndex).toBe(0)
-  expect(within(table).getAllByRole('columnheader')).toHaveLength(4)
+  expect(within(table.querySelector('thead')).getAllByRole('columnheader')).toHaveLength(4)
   expect(table.querySelector('tfoot').textContent).toContain('Priced subtotal (PHP)')
   expect(table.querySelector('tfoot').textContent).toContain('₱20.00')
-  expect(screen.getByText('Unmeasured')).toBeTruthy()
+  // An unscaled path shows measurement actions, never its source-pixel count as a quantity.
+  const pathRow=screen.getByText('Wiring path segment-0001').closest('tr')
+  expect(pathRow.cells[1].textContent).not.toMatch(/200|pixel/)
   expect(screen.queryByRole('checkbox')).toBeNull()
   expect(screen.getByText(/Any subtotal is partial/)).toBeTruthy()
-  fireEvent.click(screen.getByText('Download draft BOM'))
+  fireEvent.click(screen.getByText('Download BOM'))
   await waitFor(()=>expect(click).toHaveBeenCalled())
   expect(downloadDraftBOM).toHaveBeenCalledWith(1,expect.objectContaining({floorPlanId:3,processingJobId:4}))
   view.rerender(<BOMPanel projectId={1} floorPlanId={3} processingJobId={4} refreshKey={2} />)

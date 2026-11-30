@@ -64,7 +64,7 @@ describe('device presentation without class approval', () => {
   })
   it('shows the original detector name as provisional until a legend is linked', () => {
     const symbol = { id: 'symbol-0001', symbol_legend_id: null, disposition: 'unresolved' }
-    expect(describeReviewSymbol(symbol, record)).toEqual({ name: 'Troffer light', family: 'troffer', label: 'Troffer light', mapped: false, originalLabel: 'Troffer light' })
+    expect(describeReviewSymbol(symbol, record)).toEqual({ name: 'Troffer light', family: 'troffer', label: 'Troffer light', mapped: false, legendId: null, originalLabel: 'Troffer light' })
     expect(symbol.disposition).toBe('unresolved')
     const corrected = describeReviewSymbol({ ...symbol, symbol_legend_id: 9 }, record, [{ id: 9, class_id: 4, name: 'Power outlet' }])
     expect(corrected).toMatchObject({ name: 'Power outlet', family: 'outlet', mapped: true, originalLabel: 'Troffer light' })

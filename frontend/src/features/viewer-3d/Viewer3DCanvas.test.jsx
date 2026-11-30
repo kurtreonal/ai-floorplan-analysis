@@ -33,7 +33,7 @@ describe('3D canvas foundation', () => {
     expect(children().find(c=>c?.type===DraftWiring3D).props.onMoveWirePoint).toBeUndefined()
     const viewport=screen.getByRole('region',{name:'3D viewer'})
     fireEvent.pointerDown(viewport,{button:0,clientX:10,clientY:10});fireEvent.pointerUp(viewport,{button:0,clientX:10,clientY:10})
-    renderer().onSelectSymbol('s1',{delta:0,button:0});expect(select).toHaveBeenCalledExactlyOnceWith('s1')
+    renderer().onSelectSymbol('s1',{delta:0,button:0});expect(select).toHaveBeenCalledExactlyOnceWith('s1',{delta:0,button:0})
     fireEvent.pointerDown(viewport,{button:0,clientX:10,clientY:10});fireEvent.pointerUp(viewport,{button:0,clientX:40,clientY:10})
     renderer().onSelectSymbol('s2',{delta:30,button:0});expect(select).toHaveBeenCalledTimes(1)
     fireEvent.pointerDown(viewport,{button:0});fireEvent.pointerCancel(viewport)
@@ -68,7 +68,7 @@ describe('3D canvas foundation', () => {
     render(<Viewer3DCanvas controlsRef={{ current: null }} onControlsReady={vi.fn()} />)
     expect(screen.getByRole('region', { name: '3D viewer' })).toBeTruthy()
     expect(screen.getByTestId('r3f-canvas').dataset.frameloop).toBe('demand')
-    expect(screen.getByRole('status').textContent).toMatch(/WebGL canvas/)
+    expect(screen.getByRole('status').textContent).toMatch(/Interactive 3D plan showing architecture, devices and wiring/)
     expect(Canvas).toHaveBeenCalledWith(
       expect.objectContaining({
         frameloop: 'demand',

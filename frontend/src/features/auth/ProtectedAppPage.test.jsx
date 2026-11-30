@@ -7,6 +7,8 @@ import { ProtectedAppPage } from './ProtectedAppPage.jsx'
 
 const viewerState = vi.hoisted(() => ({ shouldThrow: false }))
 
+// The shell opens once shared defaults resolve; their content is not under test here.
+vi.mock('../../api/applicationDefaults.js', () => ({ applicationDefaults: vi.fn(() => Promise.resolve({ settings: {} })) }))
 vi.mock('../projects/ProjectDashboardPage.jsx', () => ({ ProjectDashboardPage: () => <p>dashboard</p> }))
 vi.mock('../projects/ProjectDetailPage.jsx', () => ({ ProjectDetailPage: () => <p>project</p> }))
 vi.mock('../detection-review/DemoInterpretationPage.jsx', () => ({
@@ -34,13 +36,13 @@ afterEach(() => {
 })
 
 describe('protected app detection route', () => {
-  it('passes the authenticated role to the workspace for BOM pricing controls', () => {
+  it('passes the authenticated role to the workspace for BOM pricing controls', async () => {
     const session = { status:'authenticated',user:{display_name:'Designer',role:'DESIGNER'},
       signOut:vi.fn(),retry:vi.fn(),error:null,isSigningOut:false }
     render(<ProtectedAppPage route="/app/projects/15/floors/2/floor-plans/81/interpretation/103" session={session} />)
-    expect(screen.getByText('workspace role DESIGNER')).toBeTruthy()
+    expect(await screen.findByText('workspace role DESIGNER')).toBeTruthy()
   })
-  it('renders the detection review view with parsed identifiers', () => {
+  it('renders the detection review view with parsed identifiers', async () => {
     const session = {
       status: 'authenticated', user: { display_name: 'Designer', role: 'DESIGNER' },
       signOut: vi.fn(), retry: vi.fn(), error: null, isSigningOut: false,
@@ -51,16 +53,16 @@ describe('protected app detection route', () => {
         session={session}
       />,
     )
-    expect(screen.getByText('review 15/81/103')).toBeTruthy()
+    expect(await screen.findByText('review 15/81/103')).toBeTruthy()
   })
 
-  it('renders the current layout view with parsed identifiers', () => {
+  it('renders the current layout view with parsed identifiers', async () => {
     const session = {
       status: 'authenticated', user: { display_name: 'Designer', role: 'DESIGNER' },
       signOut: vi.fn(), retry: vi.fn(), error: null, isSigningOut: false,
     }
     render(<ProtectedAppPage route="/app/projects/15/floors/2/layout" session={session} />)
-    expect(screen.getByText('layout 15/2')).toBeTruthy()
+    expect(await screen.findByText('layout 15/2')).toBeTruthy()
   })
 
   it('lazy-loads the 3D viewer inside the authenticated shell', async () => {
@@ -69,7 +71,7 @@ describe('protected app detection route', () => {
       signOut: vi.fn(), retry: vi.fn(), error: null, isSigningOut: false,
     }
     render(<ProtectedAppPage route="/app/projects/15/floors/2/viewer-3d" session={session} />)
-    expect(screen.getByRole('banner')).toBeTruthy()
+    expect(await screen.findByRole('banner')).toBeTruthy()
     expect(screen.getByRole('status').textContent).toMatch(/Loading the 3D viewer/)
     expect(await screen.findByText('viewer 15/2')).toBeTruthy()
   })
@@ -91,6 +93,6 @@ describe('protected app detection route', () => {
     view.unmount()
     viewerState.shouldThrow = false
     render(<ProtectedAppPage route="/app" session={session} />)
-    expect(screen.getByText('dashboard')).toBeTruthy()
+    expect(await screen.findByText('dashboard')).toBeTruthy()
   })
 })

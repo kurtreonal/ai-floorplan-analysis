@@ -45,8 +45,8 @@ describe('layout symbol editor', () => {
         onGeometryChange={onGeometryChange}
       />,
     )
-    fireEvent.change(screen.getByLabelText('X position (meters)'), { target: { value: '6.4' } })
-    fireEvent.change(screen.getByLabelText('Y position (meters)'), { target: { value: '0' } })
+    fireEvent.change(screen.getByLabelText('X position (mtrs)'), { target: { value: '6.4' } })
+    fireEvent.change(screen.getByLabelText('Y position (mtrs)'), { target: { value: '0' } })
     fireEvent.click(screen.getByRole('button', { name: 'Apply position' }))
     const next = onGeometryChange.mock.calls[0][0]
     expect(next.symbols[1].position).toEqual({ x: 6.4, y: 0 })
@@ -65,7 +65,7 @@ describe('layout symbol editor', () => {
         onGeometryChange={onGeometryChange}
       />,
     )
-    const x = screen.getByLabelText('X position (meters)')
+    const x = screen.getByLabelText('X position (mtrs)')
     fireEvent.change(x, { target: { value: '-' } })
     expect(x.value).toBe('-')
     fireEvent.click(screen.getByRole('button', { name: 'Apply position' }))
@@ -84,7 +84,7 @@ describe('layout symbol editor', () => {
       />,
     )
     expect(screen.getByText('Inspection only')).toBeTruthy()
-    expect(screen.queryByLabelText('X position (meters)')).toBeNull()
+    expect(screen.queryByLabelText('X position (mtrs)')).toBeNull()
     const empty = structuredClone(fixtureData); empty.symbols = []
     rerender(
       <LayoutSymbolEditor

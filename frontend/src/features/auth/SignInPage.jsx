@@ -63,8 +63,16 @@ export function SignInPage({ session }) {
 
         {hasError && (
           <div className="auth-message auth-message-error" role="alert">
-            {authReason === 'account-not-provisioned' ? 'This Google account is not connected to an enabled VED account. Sign in with your Admin-provided username and password, then connect Google in User settings.' : session.status === 'error' ? 'The sign-in service is temporarily unavailable. Try again in a moment.' : 'Google sign-in did not finish. You can retry or use your username and password.'}
+            {authReason === 'account-not-provisioned' ? 'This Google account is not connected to an enabled VED account. Sign in with your Admin-provided username and password, then connect Google in User settings.'
+              : session.status === 'error' ? 'The sign-in service is temporarily unavailable. Try again in a moment.'
+                // A failed sign-out keeps the session; never present it as a sign-in failure.
+                : isAuthenticated && session.error ? 'We couldn’t sign you out. Please try again.'
+                  : 'Google sign-in did not finish. You can retry or use your username and password.'}
           </div>
+        )}
+        {session.status === 'error' && session.retry && (
+          // Rechecks the existing session only; it never starts a new OAuth request.
+          <button className="btn btn-outline-dark" type="button" onClick={session.retry}>Try again</button>
         )}
 
         {session.status === 'loading' && (

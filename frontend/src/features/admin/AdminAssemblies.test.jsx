@@ -4,6 +4,8 @@ import { cleanup,fireEvent,render,screen,waitFor } from '@testing-library/react'
 import { AdminAssemblies } from './AdminAssemblies.jsx'
 import { adminAssemblies,adminMaterialCatalog } from '../../api/materialPrices.js'
 vi.mock('../../api/materialPrices.js',()=>({adminAssemblies:vi.fn(),adminMaterialCatalog:vi.fn()}))
+// jsdom has no layout engine; the editor scrolls its form into view.
+Element.prototype.scrollIntoView ??= ()=>{}
 afterEach(()=>{cleanup();vi.resetAllMocks()})
 
 it('saves a default whole-device recipe with component quantities, not shipping or a client-side total',async()=>{
@@ -12,16 +14,20 @@ it('saves a default whole-device recipe with component quantities, not shipping 
   render(<AdminAssemblies/> )
   const add=await screen.findByRole('button',{name:'Add assembly'})
   await waitFor(()=>expect(add.disabled).toBe(false));fireEvent.click(add)
-  fireEvent.change(screen.getByLabelText('Name'),{target:{value:'One gang switch — Panasonic'}})
+  // Device type first: choosing it replaces an untouched suggested name.
+  fireEvent.change(screen.getByLabelText(/^Device type/),{target:{value:'switch_1gang'}})
+  fireEvent.change(screen.getByLabelText(/^Assembly name/),{target:{value:'One gang switch — Panasonic'}})
   fireEvent.change(screen.getByLabelText('Code'),{target:{value:'ASSEMBLY-SWITCH'}})
-  fireEvent.change(screen.getByLabelText('Device type'),{target:{value:'switch_1gang'}})
   fireEvent.click(screen.getByLabelText('Use as the default for this device type'))
-  fireEvent.change(screen.getByLabelText('Component 1'),{target:{value:'1'}})
+  fireEvent.change(screen.getByLabelText(/^Component 1 material/),{target:{value:'1'}})
   fireEvent.change(screen.getByLabelText('Component quantity 1'),{target:{value:'2'}})
   fireEvent.click(screen.getByRole('button',{name:'Save assembly'}))
   await waitFor(()=>expect(adminAssemblies).toHaveBeenCalledWith(expect.objectContaining({brand:'Panasonic',device_type:'switch_1gang',
     is_default:true,components:[{material_id:1,quantity:'2'}]}),undefined))
-  expect(adminAssemblies.mock.calls.at(-1)[0]).not.toHaveProperty('unit_price')
+  // The save body is the only call with data; the follow-up reload has none.
+  const saves=adminAssemblies.mock.calls.filter(([data])=>data)
+  expect(saves).toHaveLength(1)
+  expect(saves[0][0]).not.toHaveProperty('unit_price')
   expect((await screen.findByRole('status')).textContent).toContain('Assembly saved')
 })
 

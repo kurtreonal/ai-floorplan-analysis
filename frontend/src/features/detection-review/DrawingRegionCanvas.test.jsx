@@ -19,8 +19,10 @@ describe('drawing selection in a panned and zoomed canvas', () => {
       selected={{ kind: 'wiring', id: 'w' }} onSelect={onSelect} onMoveWirePoint={onMoveWirePoint} />)
     const line = container.querySelector('[data-name="observed-wiring-w"]')
     expect(line.parentElement.konvaProps.listening).toBe(true)
-    line.konvaProps.onClick({ cancelBubble: false })
-    expect(onSelect).toHaveBeenCalledWith({ kind: 'wiring', id: 'w' })
+    const click = { cancelBubble: false }
+    line.konvaProps.onClick(click)
+    expect(onSelect).toHaveBeenCalledWith({ kind: 'wiring', id: 'w' }, click)
+    expect(click.cancelBubble).toBe(true)
     const target = { x: () => 180, y: () => 60, position: vi.fn() }
     container.querySelector('[data-name="wiring-point-1"]').konvaProps.onDragEnd({ target })
     expect(onMoveWirePoint).toHaveBeenCalledWith('w',1,{ x: 180, y: 60 })
@@ -41,7 +43,7 @@ describe('drawing selection in a panned and zoomed canvas', () => {
     expect(onAddWall.mock.calls[0][0]).toMatchObject({ start: { x: 50, y: 40 }, end: { x: 150, y: 40 } })
     expect(onAddWall.mock.calls[1][0]).toMatchObject({ start: { x: 150, y: 40 }, end: { x: 150, y: 140 } })
     fireEvent.keyDown(window,{ key: 'Escape' })
-    expect(onToolChange).toHaveBeenCalledWith('move')
+    expect(onToolChange).toHaveBeenCalledWith('select')
     rerender(<DemoInterpretationCanvas {...props} editingSession={1} />)
     pointer = { x: 200, y: 160 }; click()
     expect(onAddWall).toHaveBeenCalledTimes(2)
