@@ -20,6 +20,7 @@ from app.main import create_app
 from app.models import Project, Role, User
 from app.schemas.project import ProjectResponse
 from app.services.project_service import get_accessible_project
+from tests.managed_accounts import managed_accounts
 
 
 SESSION_COOKIE = "ved_session"
@@ -90,6 +91,9 @@ class ProjectCreationTests(unittest.TestCase):
             (cls.admin, cls.designer, cls.other_designer, cls.empty_designer)
         )
         cls.database_session.flush()
+        managed_accounts(
+            cls.database_session, cls.designer, cls.other_designer, cls.empty_designer
+        )
 
         cls.application = create_app(settings)
 

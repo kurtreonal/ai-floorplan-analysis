@@ -23,6 +23,7 @@ from tests.artifact_fixtures import (
     delete_artifact_identity_fixtures,
     register_normalized_fixture,
 )
+from tests.managed_accounts import delete_managed_accounts, managed_accounts
 
 
 SESSION_SECRET = "j1a-test-session-secret-with-sufficient-length"
@@ -183,6 +184,8 @@ class ReviewImageApiTests(unittest.TestCase):
             "admin": cls.admin.id,
             "unsupported": cls.unsupported_user.id,
         }
+        managed_accounts(cls.database_session, cls.designer, cls.other_designer, cls.unsupported_user)
+        cls.database_session.commit()
 
     @classmethod
     def _table_counts(cls) -> dict[str, int]:
@@ -205,6 +208,7 @@ class ReviewImageApiTests(unittest.TestCase):
             cls.database_session.execute(delete(FloorPlan).where(FloorPlan.id.in_(cls.created["floor_plans"])))
             cls.database_session.execute(delete(ProjectFloor).where(ProjectFloor.project_id.in_(cls.created["projects"])))
             cls.database_session.execute(delete(Project).where(Project.id.in_(cls.created["projects"])))
+            delete_managed_accounts(cls.database_session, tuple(cls.user_ids.values()))
             cls.database_session.execute(delete(User).where(User.oauth_provider == cls.marker))
             cls.database_session.execute(delete(Role).where(Role.id == cls.unsupported_role.id))
             cls.database_session.commit()

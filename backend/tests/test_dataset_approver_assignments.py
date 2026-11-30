@@ -23,6 +23,7 @@ from app.services.dataset_approver_assignment_service import (
     create_dataset_approver_assignment,
     deactivate_dataset_approver_assignment,
 )
+from tests.managed_accounts import delete_managed_accounts, managed_accounts
 
 
 SESSION_SECRET = "pre10-dataset-approver-test-secret"
@@ -66,6 +67,8 @@ class DatasetApproverAssignmentTests(unittest.TestCase):
                 "other_admin": cls.other_admin.id,
                 "designer": cls.designer.id,
             }
+            managed_accounts(session, cls.designer)
+            session.commit()
 
         settings = Settings(
             _env_file=None,
@@ -97,6 +100,7 @@ class DatasetApproverAssignmentTests(unittest.TestCase):
             session.execute(delete(DatasetApproverAssignment).where(
                 DatasetApproverAssignment.assignee_user_id.in_(tuple(cls.user_ids.values()))
             ))
+            delete_managed_accounts(session, tuple(cls.user_ids.values()))
             session.execute(delete(User).where(User.id.in_(tuple(cls.user_ids.values()))))
             session.commit()
         if cls._counts() != cls.baseline:

@@ -51,6 +51,7 @@ from tests.artifact_fixtures import (
     delete_artifact_identity_fixtures,
     register_normalized_fixture,
 )
+from tests.managed_accounts import delete_managed_accounts, managed_accounts
 
 
 SESSION_SECRET = "j5-test-session-secret-with-sufficient-length"
@@ -219,6 +220,8 @@ class ManualSymbolApiTests(unittest.TestCase):
             "designer": cls.designer.id, "other": cls.other.id,
             "admin": cls.admin.id, "unsupported": cls.unsupported.id,
         }
+        managed_accounts(cls.session, cls.designer, cls.other, cls.unsupported)
+        cls.session.commit()
 
     @classmethod
     def _image_path(cls, floor_plan_id, job_id):
@@ -247,6 +250,7 @@ class ManualSymbolApiTests(unittest.TestCase):
             cls.session.execute(delete(FloorPlan).where(FloorPlan.id.in_(cls.floor_plan_ids)))
             cls.session.execute(delete(ProjectFloor).where(ProjectFloor.project_id.in_(cls.project_ids)))
             cls.session.execute(delete(Project).where(Project.id.in_(cls.project_ids)))
+            delete_managed_accounts(cls.session, tuple(cls.users.values()))
             cls.session.execute(delete(User).where(User.oauth_provider == cls.marker))
             cls.session.execute(delete(Role).where(Role.id == cls.unsupported_role.id))
             cls.session.execute(delete(SymbolLegend).where(SymbolLegend.id.in_(cls.legend_ids)))

@@ -15,6 +15,7 @@ from app.core.config import Settings
 from app.core.database import get_db, get_engine
 from app.main import create_app
 from app.models import Base, FloorPlan, Project, ProjectFloor, Role, User
+from tests.managed_accounts import delete_managed_accounts, managed_accounts
 
 
 SESSION_SECRET = "pre1-test-session-secret-with-sufficient-length"
@@ -90,6 +91,7 @@ class FloorPlanDiscoveryApiTests(unittest.TestCase):
             )
         )
         cls.database_session.flush()
+        managed_accounts(cls.database_session, cls.designer, cls.other_designer)
         cls.later_first = FloorPlan(
             project_floor_id=cls.later_floor.id,
             original_filename="later-first.png",
@@ -169,6 +171,7 @@ class FloorPlanDiscoveryApiTests(unittest.TestCase):
             session.execute(delete(FloorPlan).where(FloorPlan.project_floor_id.in_(floor_ids)))
             session.execute(delete(ProjectFloor).where(ProjectFloor.id.in_(floor_ids)))
             session.execute(delete(Project).where(Project.id.in_(project_ids)))
+            delete_managed_accounts(session, (cls.designer.id, cls.other_designer.id))
             session.execute(delete(User).where(User.oauth_provider == cls.marker))
             session.commit()
         finally:

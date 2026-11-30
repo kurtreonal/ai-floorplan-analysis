@@ -34,6 +34,7 @@ from app.repositories.detection_result_repository import (
     list_current_walls,
     list_versioned_symbols,
 )
+from tests.managed_accounts import delete_managed_accounts, managed_accounts
 
 
 SESSION_SECRET = "j1-test-session-secret-with-sufficient-length"
@@ -247,6 +248,8 @@ class DetectionResultsApiTests(unittest.TestCase):
             "admin": cls.admin.id,
             "unsupported": cls.unsupported_user.id,
         }
+        managed_accounts(cls.database_session, cls.designer, cls.other_designer, cls.unsupported_user)
+        cls.database_session.commit()
         cls.created_ids = {
             "floor_plans": (cls.floor_plan.id, cls.other_floor_plan.id),
             "jobs": (
@@ -387,6 +390,7 @@ class DetectionResultsApiTests(unittest.TestCase):
             cls.database_session.execute(
                 delete(Project).where(Project.id.in_(cls.created_ids["projects"]))
             )
+            delete_managed_accounts(cls.database_session, tuple(cls.user_ids.values()))
             cls.database_session.execute(
                 delete(User).where(User.oauth_provider == cls.marker)
             )

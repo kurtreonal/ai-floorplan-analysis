@@ -20,7 +20,7 @@ def setup():
         oauth_provider='synthetic',oauth_client_id='navigation-test-client',
         oauth_client_secret='navigation-test-secret',oauth_redirect_uri='http://localhost:8000/api/auth/callback',
         oauth_discovery_url='https://provider.invalid/.well-known/openid-configuration',
-        oauth_scopes='openid profile email',session_secret='navigation-test-session-secret'))
+        oauth_scopes='openid profile email',session_secret='navigation-test-session-secret-32chars'))
     database=MagicMock()
     application.dependency_overrides[get_db]=lambda:database
     provider=AsyncMock()

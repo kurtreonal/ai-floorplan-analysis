@@ -32,6 +32,7 @@ from app.services.detection_classification_service import (
     DetectionClassificationServiceError,
     correct_detection_classification,
 )
+from tests.managed_accounts import delete_managed_accounts, managed_accounts
 
 
 SESSION_SECRET = "j4-test-session-secret-with-sufficient-length"
@@ -264,6 +265,8 @@ class DetectionClassificationApiTests(unittest.TestCase):
             "admin": cls.admin.id,
             "unsupported": cls.unsupported.id,
         }
+        managed_accounts(cls.database_session, cls.designer, cls.other_designer, cls.unsupported)
+        cls.database_session.commit()
         cls.symbol_ids = (
             cls.pending_symbol.id,
             cls.confirmed_symbol.id,
@@ -366,6 +369,7 @@ class DetectionClassificationApiTests(unittest.TestCase):
                 delete(ProjectFloor).where(ProjectFloor.project_id.in_(cls.project_ids))
             )
             session.execute(delete(Project).where(Project.id.in_(cls.project_ids)))
+            delete_managed_accounts(session, tuple(cls.user_ids.values()))
             session.execute(delete(User).where(User.oauth_provider == cls.marker))
             session.execute(delete(Role).where(Role.id == cls.unsupported_role.id))
             session.execute(
