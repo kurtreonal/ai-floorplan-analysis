@@ -6,7 +6,11 @@ Use the configured DATABASE_URL; this is not a production migration framework.
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'backend'))
+
 from sqlalchemy import create_engine, inspect, text
 from app.core.database import get_engine
 
