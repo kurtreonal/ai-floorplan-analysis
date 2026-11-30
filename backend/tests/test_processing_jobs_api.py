@@ -26,6 +26,7 @@ from app.services.processing_job_service import (
     SAFE_PROCESSING_FAILURE_MESSAGE,
     mark_processing_job_failed,
 )
+from tests.managed_accounts import delete_managed_accounts, managed_accounts
 
 
 SESSION_COOKIE = "ved_session"
@@ -183,6 +184,8 @@ class ProcessingJobApiTests(unittest.TestCase):
             "admin": cls.admin.id,
             "unsupported": cls.unsupported_user.id,
         }
+        managed_accounts(cls.database_session, cls.designer, cls.other_designer, cls.unsupported_user)
+        cls.database_session.commit()
         cls.floor_plan_ids = (
             cls.floor_plan.id,
             cls.second_floor_plan.id,
@@ -236,6 +239,7 @@ class ProcessingJobApiTests(unittest.TestCase):
                     Project.id.in_((cls.project.id, cls.other_project.id))
                 )
             )
+            delete_managed_accounts(cls.database_session, tuple(cls.user_ids.values()))
             cls.database_session.execute(
                 delete(User).where(User.oauth_provider == "f2-test")
             )

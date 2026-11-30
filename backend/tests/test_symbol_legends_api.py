@@ -15,6 +15,7 @@ from app.core.config import Settings
 from app.core.database import get_db, get_engine
 from app.main import create_app
 from app.models import Base, Role, SymbolLegend, User
+from tests.managed_accounts import delete_managed_accounts, managed_accounts
 
 
 SESSION_SECRET = "j3a-test-session-secret-with-sufficient-length"
@@ -164,6 +165,8 @@ class SymbolLegendApiTests(unittest.TestCase):
             "admin": cls.admin.id,
             "unsupported": cls.unsupported.id,
         }
+        managed_accounts(cls.database_session, cls.designer, cls.unsupported)
+        cls.database_session.commit()
         settings = Settings(
             _env_file=None,
             app_env="development",
@@ -203,6 +206,7 @@ class SymbolLegendApiTests(unittest.TestCase):
             session.execute(
                 delete(SymbolLegend).where(SymbolLegend.name.like(f"{cls.marker}%"))
             )
+            delete_managed_accounts(session, tuple(cls.user_ids.values()))
             session.execute(delete(User).where(User.oauth_provider == cls.marker))
             session.execute(delete(Role).where(Role.id == cls.unsupported_role.id))
             session.commit()

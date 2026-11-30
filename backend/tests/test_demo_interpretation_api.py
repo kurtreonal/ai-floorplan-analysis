@@ -41,9 +41,14 @@ from app.models import (
     SymbolLegend,
     User,
 )
+from tests.managed_accounts import (
+    delete_fixture_activity,
+    delete_managed_accounts,
+    managed_accounts,
+)
 
 
-SESSION_SECRET = "demo-interpretation-test-secret"
+SESSION_SECRET = "demo-interpretation-test-session-secret"
 
 
 def synthetic_plan():
@@ -100,6 +105,7 @@ class DemoInterpretationApiTests(unittest.TestCase):
             )
             session.add_all((floor_plan, cls.other, cls.admin))
             session.flush()
+            managed_accounts(session, cls.designer, cls.other)
             source = FloorPlanSource(
                 floor_plan_id=floor_plan.id,
                 original_sha256="1" * 64,
@@ -243,6 +249,8 @@ class DemoInterpretationApiTests(unittest.TestCase):
             session.execute(delete(ProjectFloor).where(ProjectFloor.id == cls.ids["floor"]))
             session.execute(delete(Project).where(Project.id == cls.ids["project"]))
             session.execute(delete(SymbolLegend).where(SymbolLegend.id == cls.ids["legend"]))
+            delete_fixture_activity(session, (cls.ids["designer"], cls.ids["other"], cls.ids["admin"]))
+            delete_managed_accounts(session, (cls.ids["designer"], cls.ids["other"]))
             session.execute(delete(User).where(User.id.in_((cls.ids["designer"], cls.ids["other"], cls.ids["admin"]))))
             session.commit()
         if cls._counts() != cls.baseline:
