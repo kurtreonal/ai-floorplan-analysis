@@ -96,8 +96,9 @@ def capture_review_annotations(session, *, floor_plan_id, review_id=None):
         candidate_sha256=run.candidate_sha256, source_sha256=provenance.source_sha256,
         source_artifact_id=artifact.record.id, source_artifact_sha256=artifact.record.sha256,
         source_plane=candidate.payload.source_plane.model_dump(),
+        # No dataset-approval flag: a designer's review document is not an approval
+        # authority, so reading one from it would only mislead (PRE10).
         review_complete=review.review_complete, approved_for_layout=review.approved_for_layout,
-        dataset_approval_recorded=bool(document.get('dataset_approval')),
         training_ready=False, production_approved=False, split='unassigned',
         limitations=['Correction archive only; independent dataset approval and complete page review required.',
                      'Point labels are not detector bounding boxes; no boxes inferred from icons.',

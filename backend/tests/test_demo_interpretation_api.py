@@ -816,6 +816,25 @@ class DemoInterpretationApiTests(unittest.TestCase):
             ).order_by(FloorPlanInterpretationReview.revision_number)).all()
             self.assertEqual(len(revisions), 2)
             self.assertNotEqual(revisions[0].review_json, revisions[1].review_json)
+    def test_review_save_rejects_client_supplied_dataset_approval(self):
+        # PRE10: only an assigned VED AI Dataset Approver records dataset approval.
+        self._login()
+        url = f"/api/floor-plans/{self.ids['floor_plan']}/interpretation/reviews"
+        before = self._counts()
+        payload = self._review_payload(complete=False, approved=False)
+        payload["dataset_approval"] = {
+            "decision": "approved", "assignment_id": 1, "approver_user_id": 1,
+            "decided_at": "2026-12-09T00:00:00+00:00", "decision_notes": "self-approved",
+        }
+        res = self.client.post(url, json=payload)
+        self.assertEqual(res.status_code, 422, res.text)
+        self.assertEqual(self._counts(), before)
+        # Explicit null stays valid: stored documents and internal callers send it.
+        payload["dataset_approval"] = None
+        saved = self.client.post(url, json=payload)
+        self.assertEqual(saved.status_code, 201, saved.text)
+        self.assertIsNone(saved.json()["review"]["dataset_approval"])
+
     def test_walls_only_layout_save_without_room_polygons(self):
         self._login()
         review_path = f"/api/floor-plans/{self.ids['floor_plan']}/interpretation/reviews"

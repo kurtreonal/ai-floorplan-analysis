@@ -197,22 +197,23 @@ the same test file, so they run one after the other.
   should give 422. They predate ticket 1 and need their own triage ticket. Each one
   must be judged: either the code regressed, or the test predates an intended change.
 
-**Ticket 2 — Reject client-supplied dataset approval** (finding 1)
-- Files: `backend/app/schemas/demo_interpretation.py`,
-  `backend/app/services/review_annotation_capture.py`, and
-  `tests/test_demo_interpretation_api.py`.
+**Ticket 2 — Reject client-supplied dataset approval** (finding 1) — **done, 9 Dec 2026, not committed**
+- Plan change: the field could not simply be removed. All 86 stored documents carry
+  `"dataset_approval": null`, `approved_bom_publication.preview` builds a request with
+  `dataset_approval=None`, and `scripts/repair_saved_wiring.py` re-submits stored
+  documents. Removing the field would make all of them fail `extra="forbid"`.
 - Change:
-  - Remove `dataset_approval` from `DemoReviewRequest`. `extra="forbid"` then returns
-    422 for any request that sends it.
-  - Keep the field on `DemoReviewResponse`, so stored documents still read back.
-  - In the capture manifest, stop reporting `dataset_approval_recorded` from the
-    designer's document.
-- Acceptance:
-  - POSTing a review with `dataset_approval` returns 422 and stores nothing.
-  - A normal review save is unchanged.
-  - `test_reanalysis_durability.py` and `test_reviewed_reference.py` still pass.
-- Note: dataset approval stays possible only through the U9 approver path, once U9 is
-  activated.
+  - `DemoReviewRequest` keeps the field but accepts only `null`. A model validator
+    rejects any value with "Dataset approval cannot be submitted with a review."
+    (HTTP 422). The same model guards `POST .../bom/preview`.
+  - `DemoReviewResponse` is unchanged.
+  - The capture manifest no longer has `dataset_approval_recorded`. No code or test
+    read it.
+- Tests: `test_review_save_rejects_client_supplied_dataset_approval`. A value gives 422
+  and leaves every table count unchanged. An explicit `null` still saves (201) and
+  reads back as `null`.
+- Checks: all 86 stored reviews still pass `approved_bom_publication.preview`
+  (read-only, rolled back).
 
 **Ticket 3 — Pin the live approval rules with tests** (finding 3)
 - Files: `tests/test_demo_interpretation_api.py` only. No code change.
