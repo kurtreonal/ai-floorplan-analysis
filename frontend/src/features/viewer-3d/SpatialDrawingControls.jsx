@@ -11,7 +11,7 @@ export function SpatialDrawingControls({drawing,tool,floorElevation,presentation
           placeholder={drawing.defaultRoutingHeight!=null?`Automatic · ${drawing.defaultRoutingHeight} m`:undefined}
           value={drawing.settings.elevation} onChange={e=>drawing.setOption('elevation',e.target.value)} /></label>
           :<><span>Floor elevation: {Number.isFinite(floorElevation)?`${floorElevation} m`:'not configured'}</span>
-            {[['thickness','Wall thickness (m)'],['height','Wall height (m)'],['length','Exact wall length (m, optional)']].map(([key,label])=>
+            {[['thickness','Wall thickness (mtrs)'],['height','Wall height (mtrs)'],['length','Exact wall length (m, optional)']].map(([key,label])=>
               <label key={key}>{label}<input type="number" min="0.001" max="1000" step="any" value={drawing.settings[key]} onChange={e=>drawing.setOption(key,e.target.value)} /></label>)}</>}
         {tool==='wire'&&<label>Circuit identifier (optional)<input maxLength={80} value={drawing.settings.circuit} onChange={e=>drawing.setOption('circuit',e.target.value)} /></label>}
         <label>Axis constraint<select value={drawing.settings.axis} onChange={e=>drawing.setOption('axis',e.target.value)}>

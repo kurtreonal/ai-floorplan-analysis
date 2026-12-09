@@ -1,6 +1,6 @@
 import { BLUEPRINT_AVAILABILITY, SERVICE_TYPES } from './projectIntake.js'
 
-export function ProjectIntakeFields({ values, onChange, disabled = false, hideClient = false }) {
+export function ProjectIntakeFields({ values, onChange, disabled = false, hideClient = false, adminInstructions = false }) {
   return <>
     <label><span>Project name</span><input name="name" value={values.name} onChange={onChange} required maxLength={255} autoComplete="off" disabled={disabled} /></label>
     {!hideClient && <label><span>Client name <small>Optional</small></span><input name="clientName" value={values.clientName} onChange={onChange} maxLength={255} autoComplete="organization" disabled={disabled} /></label>}
@@ -10,8 +10,9 @@ export function ProjectIntakeFields({ values, onChange, disabled = false, hideCl
     <fieldset className="project-services" disabled={disabled}><legend>Project / installation services</legend><p>Select all that apply.</p><div>{SERVICE_TYPES.map(([value,label])=><label key={value}><input type="checkbox" checked={(values.serviceTypes || []).includes(value)} onChange={event=>onChange({target:{name:'serviceTypes',value:event.target.checked?[...(values.serviceTypes || []),value]:(values.serviceTypes || []).filter(x=>x!==value)}})}/>{label}</label>)}</div></fieldset>
     {(values.serviceTypes || []).includes('other') && <label><span>Other service</span><input name="serviceTypeOther" value={values.serviceTypeOther} onChange={onChange} required maxLength={255} disabled={disabled} /></label>}
     <label><span>Preferred start date</span><input name="preferredStartDate" type="date" min="1000-01-01" max="9999-12-31" value={values.preferredStartDate} onChange={onChange} disabled={disabled} /></label>
-    <label><span>Blueprint availability</span><select name="blueprintAvailability" value={values.blueprintAvailability} onChange={onChange} disabled={disabled}>
-      <option value="">Not specified</option>{BLUEPRINT_AVAILABILITY.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+    <label><span>Floor-plan availability</span><select name="blueprintAvailability" required value={values.blueprintAvailability} onChange={onChange} disabled={disabled}>
+      <option value="">Choose availability</option>{BLUEPRINT_AVAILABILITY.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
     </select></label>
+    {adminInstructions && <label className="project-form-wide"><span>Instructions for the assigned Designer <small>Optional</small></span><textarea name="designerInstructions" rows={4} maxLength={2000} value={values.designerInstructions || ''} onChange={onChange} disabled={disabled} placeholder="Describe what the Designer should create, client requirements and measurements to confirm."/><small>The Designer can read these instructions in the project and drawing workspace. Admin can update them later.</small></label>}
   </>
 }

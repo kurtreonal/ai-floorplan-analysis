@@ -4,6 +4,7 @@ import { ProtectedAppPage } from './features/auth/ProtectedAppPage.jsx'
 import { SignInPage } from './features/auth/SignInPage.jsx'
 import { useAuthSession } from './features/auth/useAuthSession.js'
 import { useHashRoute } from './routes/useHashRoute.js'
+import { ContactForm } from './features/contact/ContactForm.jsx'
 
 
 const pipelineSteps = [
@@ -29,7 +30,7 @@ const pipelineSteps = [
   },
   {
     title: 'Spatial routing',
-    desc: 'An A* pathfinding algorithm routes wire runs around walls and totals the length in metres.',
+    desc: 'An A* pathfinding algorithm routes wire runs around walls and totals the length in mtrs.',
     tag: 'A* search',
   },
   {
@@ -79,9 +80,9 @@ const features = [
 ]
 
 const footerColumns = [
-  { title: 'PRODUCT', links: ['How it works', 'Features', 'Pricing'] },
-  { title: 'COMPANY', links: ['About', 'Contact', 'Careers'] },
-  { title: 'RESOURCES', links: ['Documentation', 'Support', 'Status'] },
+  { title: 'PLAN YOUR PROJECT', links: [['How it works', '#pipeline'], ['Planning tools', '#features']] },
+  { title: 'YOUR WORKSPACE', links: [['Sign in', '#/signin'], ['Open workspace', '#/app']] },
+  { title: 'GET IN TOUCH', links: [['Contact VED', '#contact'], ['Project enquiries', '#contact']] },
 ]
 
 function LandingPage({ authEnabled, session }) {
@@ -98,8 +99,7 @@ function LandingPage({ authEnabled, session }) {
             <nav className="nav-menu-links" aria-label="Tablet navigation">
               <a href="#pipeline">How it works</a>
               <a href="#features">Features</a>
-              <a href="#cta">Pricing</a>
-              <a href="#cta">Docs</a>
+              <a href="#contact">Contact VED</a>
             </nav>
           </details>
 
@@ -108,8 +108,7 @@ function LandingPage({ authEnabled, session }) {
           <nav className="nav-links" aria-label="Main navigation">
             <a href="#pipeline">How it works</a>
             <a href="#features">Features</a>
-            <a href="#cta">Pricing</a>
-            <a href="#cta">Docs</a>
+            <a href="#contact">Contact VED</a>
           </nav>
 
           <div className="nav-cta">
@@ -127,7 +126,7 @@ function LandingPage({ authEnabled, session }) {
         <section className="hero-section">
           <div className="hero-inner">
             <div className="hero-copy">
-              <div className="eyebrow mono">AI-POWERED FLOOR PLAN &amp; WIRING DESIGN</div>
+              <div className="eyebrow mono">VED ELECTRICAL PLANNING &amp; ESTIMATION</div>
               <h1>
                 Plan, analyze,
                 <br />
@@ -180,20 +179,20 @@ function LandingPage({ authEnabled, session }) {
                 <circle className="node node-4" cx="110" cy="255" r="5" />
                 <circle className="node node-5" cx="282" cy="255" r="5" />
                 <circle className="node node-6" cx="432" cy="255" r="5" />
-                <text x="238" y="27">11.50 m</text>
-                <text x="17" y="190" transform="rotate(-90 17 190)">9.00 m</text>
+                <text x="238" y="27">11.50 mtrs</text>
+                <text x="17" y="190" transform="rotate(-90 17 190)">9.00 mtrs</text>
                 <text x="128" y="82" textAnchor="middle">MASTER BEDROOM</text>
-                <text x="128" y="98" textAnchor="middle">4.00 m × 4.00 m</text>
+                <text x="128" y="98" textAnchor="middle">4.00 mtrs × 4.00 mtrs</text>
                 <text x="277" y="82" textAnchor="middle">BEDROOM 1</text>
-                <text x="277" y="98" textAnchor="middle">4.00 m × 3.50 m</text>
+                <text x="277" y="98" textAnchor="middle">4.00 mtrs × 3.50 mtrs</text>
                 <text x="410" y="82" textAnchor="middle">BEDROOM 2</text>
-                <text x="410" y="98" textAnchor="middle">4.00 m × 3.50 m</text>
+                <text x="410" y="98" textAnchor="middle">4.00 mtrs × 3.50 mtrs</text>
                 <text x="110" y="235" textAnchor="middle">KITCHEN</text>
-                <text x="110" y="251" textAnchor="middle">3.00 m × 3.80 m</text>
+                <text x="110" y="251" textAnchor="middle">3.00 mtrs × 3.80 mtrs</text>
                 <text x="282" y="235" textAnchor="middle">LIVING ROOM</text>
-                <text x="282" y="251" textAnchor="middle">5.00 m × 3.80 m</text>
+                <text x="282" y="251" textAnchor="middle">5.00 mtrs × 3.80 mtrs</text>
                 <text x="432" y="235" textAnchor="middle">CR</text>
-                <text x="432" y="251" textAnchor="middle">2.00 m × 2.50 m</text>
+                <text x="432" y="251" textAnchor="middle">2.00 mtrs × 2.50 mtrs</text>
               </svg>
             </div>
           </div>
@@ -203,7 +202,7 @@ function LandingPage({ authEnabled, session }) {
           <div className="wrap">
             <div className="section-head">
               <div className="eyebrow mono eyebrow-accent">HOW VED BUILDS YOUR LAYOUT</div>
-              <h2>From photo to wiring plan in six passes</h2>
+              <h2>From your floor plan to a reviewed estimate</h2>
               <p>Every plan moves through the same pipeline, whether you sketch it by hand or upload a scanned blueprint.</p>
             </div>
 
@@ -247,8 +246,8 @@ function LandingPage({ authEnabled, session }) {
           <div className="wrap">
             <div className="cta-box">
               <span className="mono">START A NEW PLAN</span>
-              <h2>Draw your first layout, free</h2>
-              <p>No CAD experience required. Start from a blank canvas or upload the plan you already have.</p>
+              <h2>Plan your next electrical project with VED</h2>
+              <p>Sign in to your VED account to share a floor plan, or contact our team below for help getting started.</p>
               <div className="cta-buttons">
                 <a href={authEnabled ? '#/app' : '#cta'} className="btn btn-outline-dark">Create a floor plan</a>
                 <a href={authEnabled ? '#/app' : '#cta'} className="btn btn-dark">Upload a floor plan</a>
@@ -265,8 +264,8 @@ function LandingPage({ authEnabled, session }) {
               {footerColumns.map((column) => (
                 <div key={column.title} className="foot-col">
                   <h4>{column.title}</h4>
-                  {column.links.map((link) => (
-                    <a key={link} href="#">{link}</a>
+                  {column.links.map(([label, href]) => (
+                    <a key={label} href={href}>{label}</a>
                   ))}
                 </div>
               ))}
@@ -277,10 +276,13 @@ function LandingPage({ authEnabled, session }) {
 
           <div className="foot-bottom mono">
             <span>© 2026 VED. All rights reserved.</span>
-            <span>Sample design — generated from VED wireframe</span>
+            <span>Electrical planning and cost estimation</span>
           </div>
         </div>
       </footer>
+      <section className="landing-contact" id="contact" aria-labelledby="landing-contact-title">
+        <div className="wrap landing-contact-grid"><div><span className="eyebrow mono">CONTACT VED ELECTRICAL SERVICES</span><h2 id="landing-contact-title">Let’s talk about your project</h2><p>Have a question about a floor plan, electrical installation or working with VED? Send our Admin team a message.</p><p>Already a Client or Designer? You can also use Contact Admin inside your workspace.</p></div><ContactForm publicForm/></div>
+      </section>
     </div>
   )
 }
@@ -305,6 +307,7 @@ function FooterBrand() {
 
 function App() {
   const route = useHashRoute()
+  const appPath = route.split('?')[0]
   const session = useAuthSession({ enabled: AUTH_ENABLED })
 
   if (AUTH_ENABLED && route === '/signin') {
@@ -313,7 +316,7 @@ function App() {
 
   if (
     AUTH_ENABLED
-    && (route === '/app' || route === '/app/settings' || route === '/app/clients' || route.startsWith('/app/clients/') || route === '/app/projects' || route.startsWith('/app/projects/'))
+    && (appPath === '/app' || appPath === '/app/settings' || appPath === '/app/clients' || appPath.startsWith('/app/clients/') || appPath === '/app/projects' || appPath.startsWith('/app/projects/') || appPath === '/app/admin' || appPath.startsWith('/app/admin/'))
   ) {
     return <ProtectedAppPage route={route} session={session} />
   }

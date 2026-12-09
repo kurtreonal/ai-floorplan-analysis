@@ -26,6 +26,7 @@ from app.models import (
     User,
 )
 from app.services.detection_review_service import review_detection
+from tests.managed_accounts import delete_managed_accounts, managed_accounts
 
 
 SESSION_SECRET = "j3-test-session-secret-with-sufficient-length"
@@ -178,6 +179,8 @@ class DetectionReviewApiTests(unittest.TestCase):
             "admin": cls.admin.id,
             "unsupported": cls.unsupported.id,
         }
+        managed_accounts(cls.database_session, cls.designer, cls.other_designer, cls.unsupported)
+        cls.database_session.commit()
         cls.job_ids = (cls.job.id, cls.other_job.id)
         cls.floor_plan_ids = (cls.floor_plan.id, cls.other_floor_plan.id)
         cls.project_ids = (cls.project.id, cls.other_project.id)
@@ -263,6 +266,7 @@ class DetectionReviewApiTests(unittest.TestCase):
                 delete(ProjectFloor).where(ProjectFloor.project_id.in_(cls.project_ids))
             )
             session.execute(delete(Project).where(Project.id.in_(cls.project_ids)))
+            delete_managed_accounts(session, tuple(cls.user_ids.values()))
             session.execute(delete(User).where(User.oauth_provider == cls.marker))
             session.execute(delete(Role).where(Role.id == cls.unsupported_role.id))
             session.commit()

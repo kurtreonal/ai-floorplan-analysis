@@ -1,7 +1,7 @@
 from copy import deepcopy
 from decimal import Decimal
 import pytest
-from app.services.draft_bom_service import document_takeoff, price_rows
+from app.services.draft_bom_service import decimal_quantities, document_takeoff, price_rows
 from types import SimpleNamespace as NS
 from app.services.draft_bom_service import name_draft_symbols
 from app.services.draft_bom_service import paper_scale, apply_conduit_choice, apply_wire_choice
@@ -311,3 +311,19 @@ def test_only_explicit_wire_purchase_length_is_read_from_product_label():
     assert price_rows(rows,[wire])['items'][-1]['line_total']==700
     assert wire_unit_length({**wire,'name':'Cable 16 AWG, max 75 C'}) is None
     assert wire_unit_length({**wire,'name':'Cable (100M) (200M)'}) is None
+
+
+def test_decimal_quantities_normalizes_pass_through_device_rows():
+    # Device rows with no symbol ids, or a count that differs from their ids, are left
+    # unchanged by split_devices and keep a plain int when no client pricing applies.
+    rows = [dict(kind='device', quantity=3, symbol_ids=[]),
+            dict(kind='device', quantity=2, symbol_ids=['symbol-1']),
+            dict(kind='path', quantity=Decimal('3.8000')),
+            dict(kind='path', quantity=7.5),
+            dict(kind='path', quantity=None)]
+    original = rows[2]['quantity']
+    decimal_quantities(rows)
+    assert [type(r['quantity']) for r in rows[:4]] == [Decimal] * 4
+    assert [r['quantity'] for r in rows[:4]] == [3, 2, Decimal('3.8'), Decimal('7.5')]
+    assert rows[2]['quantity'] is original
+    assert rows[4]['quantity'] is None

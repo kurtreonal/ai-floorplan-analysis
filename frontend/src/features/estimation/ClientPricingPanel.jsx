@@ -1,3 +1,4 @@
+import { displayUnit } from '../../utils/displayUnits.js'
 import { useEffect, useRef, useState } from 'react'
 import { applyProjectPrices, fetchProjectPrice, listProjectPrices, previewProjectPrices } from '../../api/projectPricing.js'
 import { Button } from '../../components/ui/button.jsx'
@@ -93,7 +94,7 @@ export function ClientPricingPanel({ projectId, designer, disabled = false, esti
         {detail.document.rows.filter(row => !row.excluded).map(row => {
           const comparison = detail.comparison?.find(item => item.row_id === row.row_id)
           return <tr key={row.row_id}><td>{row.name}<small>{row.specification}</small><small>{row.catalog_code} · {row.row_id}</small></td>
-            <td>{row.currency} {row.unit_price} / {row.unit}</td><td>{row.client_quantity ?? 'Not supplied'}</td>
+            <td>{row.currency} {row.unit_price} / {displayUnit(row.unit)}</td><td>{row.client_quantity ?? 'Not supplied'}</td>
             <td>{comparison?.calculated_quantity ?? 'Unavailable'} {comparison?.calculated_quantity != null ? row.unit : ''}<small>{comparison?.reason || (!estimateId ? 'Select a saved estimate to compare.' : '')}</small></td>
             <td>{comparison?.difference ?? '—'}</td></tr>
         })}

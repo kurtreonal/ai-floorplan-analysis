@@ -19,7 +19,7 @@ export function RoutingObstacles({ rows, onChange, disabled = false, scope = 'Ci
   }
   return <fieldset disabled={disabled} aria-label={`${scope} routing obstacles`}>
     <legend>{scope} routing obstacles</legend>
-    <p>Enter rectangular barriers in this floor’s saved x/y coordinates and absolute elevations, in meters. These bounds constrain the service path and vertical passages. Empty means no additional entered barriers.</p>
+    <p>Enter rectangular barriers in this floor’s saved x/y coordinates and absolute elevations, in mtrs. These bounds constrain the service path and vertical passages. Empty means no additional entered barriers.</p>
     <p>{rows.length}/{MAX_ROUTE_OBSTACLES} obstacles</p>
     {rows.map((row, index) => {
       const error = routeObstacleRowError(row)
@@ -27,7 +27,7 @@ export function RoutingObstacles({ rows, onChange, disabled = false, scope = 'Ci
       return <fieldset key={row.row_id} aria-describedby={error ? errorId : undefined}>
         <legend>{scope} obstacle {index + 1}</legend>
         {OBSTACLE_FIELDS.map((key) => <label className="studio-field" key={key}>
-          {scope} obstacle {index + 1} {LABELS[key]} (m)
+          {scope} obstacle {index + 1} {LABELS[key]} (mtrs)
           <input type="number" step="any" required value={row[key]}
             aria-invalid={Boolean(error)} aria-describedby={error ? errorId : undefined}
             onChange={(event) => change(row.row_id, key, event.target.value)} />

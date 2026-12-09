@@ -1,6 +1,7 @@
 import { useId, useMemo, useRef, useState } from 'react'
 import { orderNamed } from '../../utils/listOrder.js'
 import './objectBrowser.css'
+import {isSelected} from './workspaceSelection.js'
 
 const sections = [
   { kind: 'symbol', label: 'Devices' },
@@ -58,8 +59,8 @@ export function ObjectBrowser({ draft, presentations = {}, selected, onSelect, d
         <small>{matches.length} of {rows.length}</small>
         <ul aria-label={`${section.label} results`}>
           {matches.map(({ item, label, circuit }) => <li key={item.id}>
-            <button type="button" disabled={disabled} aria-pressed={selected?.kind === kind && selected.id === item.id}
-              onClick={() => onSelect({ kind, id: item.id })}>
+            <button type="button" disabled={disabled} aria-pressed={isSelected(selected,kind,item.id)}
+              onClick={event => onSelect({ kind, id: item.id },event)}>
               <span>{label}</span>
               <small>{item.id}{circuit != null && circuit !== '' ? ` · ${circuit}` : ''}</small>
             </button>

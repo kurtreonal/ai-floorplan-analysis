@@ -13,8 +13,8 @@ it('submits explicit elevations and saved target identity, displaying backend le
   routingRequest.mockResolvedValue(saved)
   const onSaved = vi.fn()
   render(<RoutingPanel layout={layout} record={saved} onSaved={onSaved} />)
-  expect(screen.getByText(/7.000 m total/)).toBeTruthy()
-  for (const [label, value] of [['Panel x (m)', '1'], ['Panel y (m)', '1'], ['Panel elevation (m)', '3'], ['Service elevation (m)', '3'], ['Target elevation (m)', '3']]) {
+  expect(screen.getByText(/7.000 mtrs total/)).toBeTruthy()
+  for (const [label, value] of [['Panel x (mtrs)', '1'], ['Panel y (mtrs)', '1'], ['Panel elevation (mtrs)', '3'], ['Service elevation (mtrs)', '3'], ['Target elevation (mtrs)', '3']]) {
     fireEvent.change(screen.getByLabelText(label), { target: { value } })
   }
   fireEvent.submit(screen.getByRole('button', { name: 'Calculate and save route' }).closest('form'))
@@ -31,7 +31,7 @@ it('aborts an obsolete layout request and never clears the newer circuit through
     geometry: { walls: [], symbols: [{ id: 'manual:1', class: { name: 'Outlet' }, position: { x: 2, y: 1 } }] } }
   const onSaved = vi.fn()
   const rendered = render(<RoutingPanel layout={layout} onSaved={onSaved} />)
-  for (const label of ['Panel x (m)', 'Panel y (m)', 'Panel elevation (m)', 'Service elevation (m)', 'Target elevation (m)']) {
+  for (const label of ['Panel x (mtrs)', 'Panel y (mtrs)', 'Panel elevation (mtrs)', 'Service elevation (mtrs)', 'Target elevation (mtrs)']) {
     fireEvent.change(screen.getByLabelText(label), { target: { value: '3' } })
   }
   fireEvent.submit(screen.getByRole('button', { name: 'Calculate and save route' }).closest('form'))
@@ -49,12 +49,12 @@ it('sends entered obstacles with the single-route request and retains invalid bo
     geometry: { walls: [], symbols: [{ id: 'manual:1', class: { name: 'Outlet' }, position: { x: 2, y: 1 } }] } }
   routingRequest.mockResolvedValue({ version_number: 4 })
   render(<RoutingPanel layout={layout} onSaved={vi.fn()} />)
-  for (const label of ['Panel x (m)', 'Panel y (m)', 'Panel elevation (m)', 'Service elevation (m)', 'Target elevation (m)']) {
+  for (const label of ['Panel x (mtrs)', 'Panel y (mtrs)', 'Panel elevation (mtrs)', 'Service elevation (mtrs)', 'Target elevation (mtrs)']) {
     fireEvent.change(screen.getByLabelText(label), { target: { value: '3' } })
   }
   fireEvent.click(screen.getByRole('button', { name: 'Add route obstacle' }))
   for (const [key, value] of [['minimum x', '1'], ['minimum y', '2'], ['maximum x', '3'], ['maximum y', '4'], ['bottom elevation', '-1'], ['top elevation', '0']]) {
-    fireEvent.change(screen.getByLabelText(`Route obstacle 1 ${key} (m)`), { target: { value } })
+    fireEvent.change(screen.getByLabelText(`Route obstacle 1 ${key} (mtrs)`), { target: { value } })
   }
   const form = screen.getByRole('button', { name: 'Calculate and save route' }).closest('form')
   fireEvent.submit(form)
@@ -63,12 +63,12 @@ it('sends entered obstacles with the single-route request and retains invalid bo
     { floor_id: 2, min_x: 1, min_y: 2, max_x: 3, max_y: 4, bottom: -1, top: 0 },
   ])
   routingRequest.mockClear()
-  fireEvent.change(screen.getByLabelText('Route obstacle 1 top elevation (m)'), { target: { value: '-2' } })
+  fireEvent.change(screen.getByLabelText('Route obstacle 1 top elevation (mtrs)'), { target: { value: '-2' } })
   fireEvent.submit(form)
   const alert = await screen.findByRole('alert')
   await waitFor(() => expect(document.activeElement).toBe(alert))
   expect(routingRequest).not.toHaveBeenCalled()
-  expect(screen.getByLabelText('Route obstacle 1 top elevation (m)').value).toBe('-2')
+  expect(screen.getByLabelText('Route obstacle 1 top elevation (mtrs)').value).toBe('-2')
 })
 
 const obstacleLayout = { id: 5, project_id: 1, project_floor_id: 2, version_number: 3,
@@ -81,11 +81,11 @@ const obstacleRecord = { id: 8, version_number: 4, project_id: 1, stale: false, 
 it('restores saved single-route obstacles on reload and preserves edits across a stable refresh', async () => {
   routingRequest.mockResolvedValue(obstacleRecord)
   const rendered = render(<RoutingPanel layout={obstacleLayout} record={obstacleRecord} onSaved={vi.fn()} />)
-  expect(screen.getByLabelText('Route obstacle 1 bottom elevation (m)').value).toBe('-1')
-  fireEvent.change(screen.getByLabelText('Route obstacle 1 top elevation (m)'), { target: { value: '2' } })
+  expect(screen.getByLabelText('Route obstacle 1 bottom elevation (mtrs)').value).toBe('-1')
+  fireEvent.change(screen.getByLabelText('Route obstacle 1 top elevation (mtrs)'), { target: { value: '2' } })
   rendered.rerender(<RoutingPanel layout={{ ...obstacleLayout }} record={{ ...obstacleRecord }} onSaved={vi.fn()} />)
-  expect(screen.getByLabelText('Route obstacle 1 top elevation (m)').value).toBe('2')
-  for (const label of ['Panel x (m)', 'Panel y (m)', 'Panel elevation (m)', 'Service elevation (m)', 'Target elevation (m)']) {
+  expect(screen.getByLabelText('Route obstacle 1 top elevation (mtrs)').value).toBe('2')
+  for (const label of ['Panel x (mtrs)', 'Panel y (mtrs)', 'Panel elevation (mtrs)', 'Service elevation (mtrs)', 'Target elevation (mtrs)']) {
     fireEvent.change(screen.getByLabelText(label), { target: { value: '3' } })
   }
   fireEvent.submit(screen.getByRole('button', { name: 'Calculate and save route' }).closest('form'))

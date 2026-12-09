@@ -28,5 +28,5 @@ export function readPreferences(userId) {
 
 export function formatDisplayLength(meters, units = 'metric', digits = 3) {
   if (!Number.isFinite(meters)) return 'Unavailable'
-  return units === 'imperial' ? `${(meters / 0.3048).toFixed(digits)} ft` : `${meters.toFixed(digits)} m`
+  return units === 'imperial' ? `${(meters / 0.3048).toFixed(digits)} ft` : `${meters.toFixed(digits)} mtrs`
 }

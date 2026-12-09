@@ -111,16 +111,17 @@ export function ProjectDetailPage({ projectId, session }) {
         </span></div>
       </div>
       <p className="project-detail-intro">
-        Review the project metadata, organize its floors, and upload original floor-plan files.
+        Review the project details, organize its floors, and upload a plan or create a drawing from scratch.
       </p>
       <ProjectDetailsTable project={project} formatTimestamp={formatTimestamp}/>
+      <section className="workflow-panel designer-instructions" aria-labelledby="designer-instructions-title"><h2 id="designer-instructions-title">Admin instructions for the Designer</h2><p>{project.designer_instructions || 'No instructions added yet.'}</p></section>
       {session?.user?.role === 'ADMIN' && <><ProjectIntakeEditor key={project.id} project={project} onSaved={setProject} onReload={() => setRefreshKey(key => key + 1)} /><AdminProjectWorkflow project={project} onChanged={() => setRefreshKey(key => key + 1)}/>
         <div className="workflow-panel"><Button variant="outline" className="workflow-danger" onClick={() => setDeleteOpen(!deleteOpen)}>Delete project</Button>
         {deleteOpen && <div role="alert"><p>Remove “{project.name}” from active projects? Original files and saved estimates will be retained.</p><Button disabled={deleting} onClick={removeProject}>{deleting ? 'Deleting…' : 'Confirm delete'}</Button> <Button variant="outline" onClick={() => setDeleteOpen(false)}>Cancel</Button></div>}{deleteError && <p role="alert">{deleteError}</p>}</div></>}
-      {session?.user?.role === 'DESIGNER' && project.blueprint_availability === 'available_now' && <Button variant="outline" onClick={() => {
+      {session?.user?.role === 'DESIGNER' && ['available_now', 'unavailable'].includes(project.blueprint_availability) && <Button variant="outline" onClick={() => {
         uploadPanel.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); uploadPanel.current?.focus({ preventScroll: true })
-      }}>Add floors &amp; upload blueprint</Button>}
-      {session && <div ref={uploadPanel} tabIndex={-1} aria-label="Floors and original uploads"><ProjectFloorUploadPanel projectId={project.id} session={session} /></div>}
+      }}>{project.blueprint_availability === 'unavailable' ? 'Add floors & create from scratch' : 'Add floors & upload blueprint'}</Button>}
+      {session && <div ref={uploadPanel} tabIndex={-1} aria-label="Floors and plans"><ProjectFloorUploadPanel projectId={project.id} project={project} session={session} /></div>}
       <footer className="project-estimate-footer"><div><h2>Overall project estimate</h2><p>Combine all floors and plans. Each floor plan keeps its own BOM.</p></div><Button asChild><a href={getEstimateHref(project.id)}><Calculator aria-hidden="true"/>Overall cost estimation</a></Button></footer>
     </article>
   )

@@ -8,13 +8,14 @@ import numpy as np
 from app.ai.floor_plan_interpretation.fixture_wiring import fixture_axis_traces
 from app.ai.floor_plan_interpretation.device_contact_evidence import with_device_contact_evidence
 from app.ai.floor_plan_interpretation.stroke_axis import chain_exact_traces
+from app.ai.floor_plan_interpretation.symbol_quality import source_connection_symbols
 
 from app.ai.floor_plan_interpretation.candidate import (
     CandidateCollection, CandidateWarning, FloorPlanInterpretationPayload, ObservedRoutes,
     ObservedRouteSegment, PixelPoint,
 )
 
-EVIDENCE_VERSION = "raw-source-validated-context-v18"
+EVIDENCE_VERSION = "raw-source-validated-context-v19"
 
 
 def with_fixture_wall_conflicts(payload):
@@ -384,9 +385,7 @@ def with_automatic_wiring(payload, image_rgb, *, maximum_segments=128):
             message="Automatic wiring exceeded its working limit; draw missing traces in the editor.").model_dump())
         return FloorPlanInterpretationPayload.model_validate(value)
     regions = [region for region in payload.regions if region.kind == "plan_region"]
-    symbols = [symbol for symbol in payload.symbols.items if symbol.bounds is not None
-               and not re.search(r"home.?run|circuit.*notation",
-                   (symbol.training_legend.name if symbol.training_legend else symbol.observed_label) or "", re.I)]
+    symbols = [symbol for symbol in source_connection_symbols(payload) if symbol.bounds is not None]
     if not regions or len(symbols) < 2:
         return payload
     height, width = image_rgb.shape[:2]

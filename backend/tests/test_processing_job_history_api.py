@@ -20,6 +20,7 @@ from app.services.processing_job_service import (
     FLOOR_PLAN_ANALYSIS_JOB_TYPE,
     SAFE_PROCESSING_STATUS_ERROR_MESSAGE,
 )
+from tests.managed_accounts import delete_managed_accounts, managed_accounts
 
 
 SESSION_SECRET = "pre2-test-session-secret-with-sufficient-length"
@@ -87,6 +88,7 @@ class ProcessingJobHistoryApiTests(unittest.TestCase):
         )
         cls.database_session.add_all((cls.admin, cls.floor_plan, cls.empty_floor_plan, cls.other_floor_plan))
         cls.database_session.flush()
+        managed_accounts(cls.database_session, cls.designer, cls.other_designer)
         now = datetime(2026, 1, 2, 3, 4, 5)
         cls.older_job = ProcessingJob(
             floor_plan_id=cls.floor_plan.id,
@@ -180,6 +182,7 @@ class ProcessingJobHistoryApiTests(unittest.TestCase):
             )
             session.execute(delete(ProjectFloor).where(ProjectFloor.id.in_((cls.project_floor.id, cls.other_floor.id))))
             session.execute(delete(Project).where(Project.id.in_((cls.project.id, cls.other_project.id))))
+            delete_managed_accounts(session, (cls.designer.id, cls.other_designer.id))
             session.execute(delete(User).where(User.oauth_provider == cls.marker))
             session.commit()
         finally:

@@ -1,9 +1,11 @@
 /* @vitest-environment jsdom */
 import {act,cleanup,renderHook,waitFor} from '@testing-library/react'
-import {afterEach,it,expect,vi} from 'vitest'
+import {afterEach,beforeEach,it,expect,vi} from 'vitest'
 import {useBOMPricing} from './useBOMPricing.js'
 import {uploadAutomaticPrices,listProjectPrices} from '../../api/projectPricing.js'
 vi.mock('../../api/projectPricing.js',()=>({listProjectPrices:vi.fn(),uploadAutomaticPrices:vi.fn()}))
+// The hook lists stored client price versions on mount.
+beforeEach(()=>{listProjectPrices.mockResolvedValue([])})
 afterEach(()=>{cleanup();vi.resetAllMocks()})
 const result={price_version_id:7,applied:3,skipped:[],skipped_rows:[]}
 it('uploads and applies without a review/selection stage and refreshes once',async()=>{

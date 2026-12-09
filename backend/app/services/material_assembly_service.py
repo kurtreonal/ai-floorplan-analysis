@@ -11,7 +11,7 @@ from app.repositories import material_catalog_repository as catalog
 from app.repositories import material_price_repository as prices
 from app.schemas.material_assembly import AssemblyWrite
 from app.schemas.material_price import MaterialPriceWrite
-from app.services.product_compatibility import specifications_match
+from app.services.product_compatibility import product_specification, specifications_match
 
 logger = logging.getLogger(__name__)
 
@@ -31,14 +31,18 @@ def _admin(user):
 
 
 NAME_EXAMPLES={'simplex_outlet': 'Simplex outlet', 'duplex_outlet': 'Duplex outlet', 'switch_1gang': '1-gang switch', 'switch_2gang': '2-gang switch', 'switch_3gang': '3-gang switch', 'switch_3way': '3-way switch', 'data_simplex': 'Single data outlet', 'data_duplex': 'Duplex data outlet', 'cctv': 'CCTV camera', 'light_single': 'Single-tube light', 'light_twin': 'Twin-tube light', 'downlight': 'Downlight', 'troffer': 'Troffer', 'smoke_detector': 'Smoke detector', 'heat_detector': 'Heat detector', 'pull_station': 'Pull station', 'horn_strobe': 'Horn / siren with strobe', 'pull_horn_strobe': 'Pull station with horn and strobe', 'fire_bell': 'Fire alarm bell', 'bell_pull': 'Fire alarm bell with pull station', 'door_chime': 'Door chime', 'push_button': 'Push button', 'magnetic_contact': 'Magnetic contact', 'motion_detector': 'Motion detector', 'keypad': 'Keypad', 'vibration_detector': 'Vibration detector', 'panelboard': 'Panelboard', 'circuit_breaker': 'Circuit breaker', 'fire_panel': 'Fire alarm control panel', 'voice_outlet': 'Telephone / voice outlet', 'utility_box': 'Utility box', 'pull_box': 'Pull box', 'fan_controller': 'Fan control switch'}
+NAME_EXAMPLES.update(hold_up_button='Hold-up button switch',service_meter='Service meter',fan_switch='Exhaust fan switch')
 
 def device_type(name):
     text = name.casefold()
     # Technical source suffixes carry no product specification.
     text = re.sub(r'\s*\[(?:pdf-[^\]]+|sheet-\d+:[^\]]+|u:[^\]]+)\]\s*$', '', text)
-    if re.search(r'\b(?:circuit|homerun|notation|ceiling outlet|light outlet|fan outlet)\b',text):
+    if re.search(r'\b(?:circuit|homerun|notation|ceiling outlet|light outlet|(?<!exhaust )fan outlet)\b',text):
         if not re.search(r'\bcircuit breaker\b',text): return None
     for kind,pattern in [
+        ('hold_up_button',r'\b(?:hold[ -]?up|panic) button\b'),
+        ('service_meter',r'\b(?:electric service|service) meter\b'),
+        ('fan_switch',r'\b(?:exhaust fan switch|fan isolator switch)\b'),
         ('pull_horn_strobe',r'pull station.*(?:horn|strobe|siren)'),
         ('bell_pull',r'fire alarm bell.*pull station'),
         ('smoke_detector',r'\bsmoke detector\b'),('heat_detector',r'\bheat detector\b'),
@@ -78,12 +82,21 @@ def device_type(name):
 
 def _protected_match(source, offered):
     # Defaults fill a missing brand only, not missing protection or a conflicting system.
+    offered=product_specification(offered)
     patterns = [r'\b(?:gfci|rcd|weatherproof|waterproof|grounded|ungrounded|addressable|conventional|wired|wireless|standalone)\b',
                 r'\b(?:floor[ -]mounted|wall[ -]mounted|surface[ -]mounted|flush[ -]mounted)\b',
                 r'\b(?:analog|hdtvi|tvi|ahd|cvi|ip|poe|ptz|dome|bullet|turret)\b',
                 r'\b(?:cat\s*[5678][ae]?)\b', r'\b\d+(?:\.\d+)?\s*mp\b',r'\b(?:one|two|three|four|1|2|3|4)[ -]*way\b']
-    source = source.casefold().replace('with ground','grounded').replace('with grounding','grounded')
-    offered = offered.casefold().replace('with ground','grounded').replace('with grounding','grounded')
+    def grounding(text):
+        text=re.sub(r'\bnon[ -]grounding\b','ungrounded',text.casefold())
+        return re.sub(r'\b(?:with ground(?:ing)?|grounding type|grounding(?= (?:receptacle|outlet|socket)\b))\b','grounded',text)
+    source=grounding(source)
+    offered=grounding(offered)
+    source=re.sub(r'\bfloor(?:[ -]mounted)?\s+(?=(?:duplex|simplex|data|voice|outlet|receptacle)\b)','floor-mounted ',source)
+    offered=re.sub(r'\bfloor(?:[ -]mounted)?\s+(?=(?:duplex|simplex|data|voice|outlet|receptacle)\b)','floor-mounted ',offered)
+    for description in (r'\bair circuit breaker\b',r'\bnema[ -]?3r\b'):
+        if re.search(description,source) and not re.search(description,offered):
+            return False
     words={'one':'1','two':'2','three':'3','four':'4'}
     source=re.sub(r'\b(one|two|three|four)(?=[ -]*way\b)',lambda m:words[m[0]],source)
     offered=re.sub(r'\b(one|two|three|four)(?=[ -]*way\b)',lambda m:words[m[0]],offered)
@@ -162,6 +175,9 @@ def refresh(session,user,records):
     for record in records:
         value=quote(session,record,lock=True)
         if value is None:
+            if record.document.get('catalog_only') and not record.is_default:
+                record.price_snapshot={}
+                continue
             raise AssemblyError('Every assembly component must have an active compatible price in one currency. Shipping is excluded.')
         previous=prices.last_revision(session,record.material_id)
         if not previous or (previous.unit_price,previous.currency)!=(Decimal(value['unit_price']),value['currency']):
@@ -171,7 +187,7 @@ def refresh(session,user,records):
     session.flush()
 
 
-def save(session,user,data,material_id=None,*,commit=True):
+def save(session,user,data,material_id=None,*,commit=True,catalog_only=False):
     _admin(user)
     if not repository.available(session):
         raise RuntimeError('Device assembly storage needs database administrator setup.')
@@ -204,6 +220,10 @@ def save(session,user,data,material_id=None,*,commit=True):
     if not material.is_active or material.unit!='piece':
         raise AssemblyError('Assembly material must be active and priced per piece.')
     document=data.model_dump(mode='json',include={'components','scope','specifications','source_references','assumed','scope_complete'})
+    if catalog_only or record and record.document.get('catalog_only'):
+        if not data.source_references or not all(url.startswith('https://') for url in data.source_references):
+            raise AssemblyError('A researched catalog option needs its manufacturer or supplier source links.')
+        document['catalog_only']=True
     document['specifications']=data.specifications
     if record:
         record.is_default=False
@@ -222,7 +242,7 @@ def save(session,user,data,material_id=None,*,commit=True):
     session.flush()
     refresh(session,user,[record])
     from app.services.activity_log import record as log_activity
-    log_activity(session,user,'ASSEMBLY_UPDATED','material',material.id,'Updated a device assembly and its current price. Saved estimates are unchanged.')
+    log_activity(session,user,'ASSEMBLY_UPDATED','material',material.id,'Updated a device assembly. '+('Admin pricing is required. ' if not record.price_snapshot else '')+'Saved estimates are unchanged.')
     if commit:
         session.commit()
     logger.info('MATERIAL_ASSEMBLY_UPDATED user_id=%s material_id=%s revision=%s',user.id,material.id,record.revision)
@@ -284,6 +304,10 @@ def annotate_catalog(session,materials):
             components=record.price_snapshot.get('components',[]))
         material['assembly']['assumed']=record.document.get('assumed',False)
         material['assembly']['scope_complete']=record.document.get('scope_complete',True)
+        material['assembly']['selectable_without_price']=bool(record.document.get('catalog_only') and all(
+            (component:=session.get(Material,part['material_id'])) is not None and component.is_active
+            and component.unit in ('piece','unit','set') for part in record.document['components']))
+        material['assembly']['source_references']=record.document.get('source_references',[])
         if not consistent:
             material.update(unit_price=None,currency=None,price_unavailable_reason='assembly_component_price_required')
             if 'has_price' in material:

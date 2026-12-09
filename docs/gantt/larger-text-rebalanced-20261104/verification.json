@@ -1,0 +1,34 @@
+{
+  "month_partition": {
+    "part_1": "January\u2013July",
+    "part_2": "August\u2013November"
+  },
+  "all_46_activity_rows_retained": "PASS",
+  "original_statuses_places_and_words": "PASS",
+  "existing_schedule_shading": "PASS",
+  "july_documentation_phase_shading_preserved": "PASS",
+  "legend": [
+    "No activity",
+    "Completed",
+    "Planning",
+    "Phase schedule"
+  ],
+  "minimum_font_size": 18,
+  "activity_label_font_size": 22,
+  "description_and_week_font_size": 18,
+  "text_fit": "PASS",
+  "native_xml_and_png_roundtrip": "PASS",
+  "pages": [
+    {
+      "width": 2076,
+      "height": 2066
+    },
+    {
+      "width": 2076,
+      "height": 3086
+    }
+  ],
+  "source_sha256": "5a0eddb47071e035bb10b9d86e8027f64a1c61160512f303f32596e3d93ffa94",
+  "visual_review": "PASS",
+  "application_tests": "NOT RUN - artifact-only task"
+}

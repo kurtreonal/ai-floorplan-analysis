@@ -1,0 +1,116 @@
+{
+  "parts": 4,
+  "tables": 51,
+  "columns": 435,
+  "foreign_keys": 93,
+  "added_tables": 18,
+  "added_columns_in_existing_tables": 7,
+  "direct_within_part": 37,
+  "continuation_relationships": 56,
+  "line_crossings": 0,
+  "line_table_collisions": 0,
+  "line_connector_collisions": 0,
+  "text_fit": "PASS",
+  "xml_parse": "PASS",
+  "complete_schema_coverage": "PASS",
+  "old_table_codes_and_columns": "PASS",
+  "old_field_order": "PASS",
+  "original_style": "PASS",
+  "diagrams_net_editor_import": "NOT TESTED",
+  "parts_directory": {
+    "A": {
+      "title": "Accounts and projects",
+      "tables": [
+        "roles",
+        "users",
+        "dataset_approver_assignments",
+        "contact_messages",
+        "local_credentials",
+        "account_access",
+        "projects",
+        "project_floors",
+        "floor_elevation_settings",
+        "email_challenges",
+        "account_emails",
+        "trusted_devices",
+        "floor_plans",
+        "floor_plan_sources",
+        "floor_plan_pages",
+        "page_scale_settings",
+        "admin_activity",
+        "linked_identities",
+        "project_assignments"
+      ],
+      "size": [
+        1520,
+        1960
+      ]
+    },
+    "B": {
+      "title": "Processing and AI",
+      "tables": [
+        "processing_jobs",
+        "processing_job_attempts",
+        "processing_job_cancellations",
+        "floor_plan_lifecycle_events",
+        "processing_artifacts",
+        "interpretation_page_outcomes",
+        "floor_plan_interpretation_reviews",
+        "floor_plan_interpretation_runs",
+        "interpretation_releases",
+        "processing_drawing_selections"
+      ],
+      "size": [
+        1520,
+        1616
+      ]
+    },
+    "C": {
+      "title": "Symbols and layouts",
+      "tables": [
+        "symbol_legends",
+        "symbol_legend_history",
+        "manual_symbols",
+        "legend_artwork",
+        "detected_symbols",
+        "detection_reviews",
+        "detection_class_corrections",
+        "walls",
+        "layout_versions",
+        "layout_save_requests",
+        "project_publications"
+      ],
+      "size": [
+        1520,
+        1776
+      ]
+    },
+    "D": {
+      "title": "Routing and estimates",
+      "tables": [
+        "materials",
+        "material_prices",
+        "material_assemblies",
+        "estimates",
+        "estimate_items",
+        "item_price_assignments",
+        "plan_measurement_settings",
+        "generated_route_versions",
+        "estimate_sources",
+        "project_price_versions",
+        "application_defaults"
+      ],
+      "size": [
+        1520,
+        1504
+      ]
+    }
+  },
+  "source_field_styles_verified": 303,
+  "source_header_styles_verified": 33,
+  "editable_png_metadata": "PASS",
+  "all_original_foreign_keys_retained": "PASS",
+  "unchanged_table_positions": 27,
+  "source_method": "Registered SQLAlchemy metadata, no database connection",
+  "application_runtime_tests": "NOT TESTED - diagram artifact only"
+}

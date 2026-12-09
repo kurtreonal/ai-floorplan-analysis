@@ -1,3 +1,4 @@
+import { displayUnit } from '../../utils/displayUnits.js'
 import { Canvas, events } from '@react-three/fiber'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { studioBounds } from './studioBounds.js'
@@ -31,8 +32,12 @@ function studioEvents(state) {
     .sort((a,b)=>Number(b.device)-Number(a.device) || a.index-b.index).map(item=>item.hit)}
 }
 
-export function Viewer3DCanvas({ controlsRef, onControlsReady, scene, showRoof = false, routeSegments = [], inspectUnderground = false, selectedSymbolId, onSelectSymbol, onSelectWall, onMoveSymbol, selectedWireId, selectedWallId, onSelectWire, onMoveWirePoint, onFindWireDeviceSnap, presentations = {}, navigationMode = 'select',drawing=null,floorElevation=null,projectLabel='VED plan',estimated=false,bom,onShowcaseChange,readOnlyPresentation=false,onEditProduct,productEditorOpen=false,onInspectItem }) {
-  const products=useMemo(()=>studioProductRows(bom),[bom])
+export function Viewer3DCanvas({ controlsRef, onControlsReady, scene, showRoof = false, routeSegments = [], selectedItems = [], inspectUnderground = false, selectedSymbolId, onSelectSymbol, onSelectWall, onMoveSymbol, selectedWireId, selectedWallId, onSelectWire, onMoveWirePoint, onFindWireDeviceSnap, presentations = {}, navigationMode = 'select',drawing=null,floorElevation=null,projectLabel='VED plan',estimated=false,bom,productOverrides,onShowcaseChange,readOnlyPresentation=false,onEditProduct,productEditorOpen=false,onInspectItem }) {
+  const products=useMemo(()=>{
+    const rows=studioProductRows(bom)
+    for(const [id,product] of Object.entries(productOverrides || {}))rows[id]={...rows[id],...product}
+    return rows
+  },[bom,productOverrides])
   const {preferences,updatePreferences}=useUserPreferences()
   const [showcase,setShowcase]=useState(readOnlyPresentation)
   const [inspectWiring,setInspectWiring]=useState(false)
@@ -92,9 +97,9 @@ export function Viewer3DCanvas({ controlsRef, onControlsReady, scene, showRoof =
   },[])
   const selectSymbol = (id,event) => {
     if (!gesture.current.canSelect(event)) return
-    onSelectSymbol?.(id)
-    // Only a direct click focuses the camera; dragging/orbiting and list selection do not.
-    if (navigationMode !== 'select') return
+    onSelectSymbol?.(id,event)
+    // Direct device clicks focus here; the workspace requests list focus separately.
+    if (navigationMode !== 'select' || event?.shiftKey || event?.nativeEvent?.shiftKey) return
     const symbol=scene?.symbols?.find(item=>item.id===id)
     if (!symbol) return
     const family=symbol.presentation?.family || 'unknown'
@@ -106,8 +111,8 @@ export function Viewer3DCanvas({ controlsRef, onControlsReady, scene, showRoof =
     const distance=(['linear-light','troffer'].includes(family)?2:family==='panel'?1.4:.85)*unit
     cameraControls.current?.focus(placement.position,distance,approach)
   }
-  const selectWire = (id,event) => { if (gesture.current.canSelect(event)) onSelectWire?.(id) }
-  const selectWall = (id,event) => { if (gesture.current.canSelect(event)) onSelectWall?.(id) }
+  const selectWire = (id,event) => { if (gesture.current.canSelect(event)) onSelectWire?.(id,event) }
+  const selectWall = (id,event) => { if (gesture.current.canSelect(event)) onSelectWall?.(id,event) }
   const fallback = (
     <div className="viewer-3d-webgl-fallback" role="status">
       Interactive 3D plan showing architecture, devices and wiring. Choose Edit 2D for the drawing view.
@@ -158,14 +163,14 @@ export function Viewer3DCanvas({ controlsRef, onControlsReady, scene, showRoof =
         <strong>{selectedDevice.presentation?.label || selectedDevice.classification?.name || selectedDevice.id}</strong>
         <small title="Illustrative visual only. The priced product and connection terminals are unchanged; a procedural preview is used if loading fails.">{studioAsset(selectedDevice,products[selectedSymbolId])?.status || 'Representative model'}</small>
         {products[selectedSymbolId] ? <><span>{products[selectedSymbolId].client_product_name || products[selectedSymbolId].material_name || 'No priced product assigned'}</span>
-          <small>{products[selectedSymbolId].unit_price!=null ? `${products[selectedSymbolId].currency || ''} ${products[selectedSymbolId].unit_price} / ${products[selectedSymbolId].unit}` : 'Price unavailable'} · backend takeoff</small></> : <small>Price details unavailable for this view.</small>}
+          <small>{products[selectedSymbolId].unit_price!=null ? `${products[selectedSymbolId].currency || ''} ${products[selectedSymbolId].unit_price} / ${displayUnit(products[selectedSymbolId].unit)}` : 'Price unavailable'} · backend takeoff</small></> : <small>Price details unavailable for this view.</small>}
         <button type="button" onClick={()=>setRevealed(v=>!v)}>{revealed ? 'Restore walls' : 'Reveal through walls'}</button>
         {onInspectItem && <button type="button" onClick={()=>onInspectItem({kind:'symbol',id:selectedSymbolId})}>More device settings</button>}
         {onEditProduct && <button type="button" onClick={()=>{onEditProduct({kind:'symbol',id:selectedSymbolId})}}>Change brand / product</button>}
       </aside>}
       {!showcase && !productEditorOpen && selectedWire && <aside className="ved-studio-inspector" aria-label="Selected wiring">
         {onInspectItem && <button type="button" onClick={()=>onInspectItem({kind:'wiring',id:selectedWireId})}>More wiring settings</button>}
-        <strong>{selectedWire.id}</strong><small>{selectedWire.networkId ? `Network ${selectedWire.networkId}` : 'Selected path'}</small>
+        <strong>{selectedWire.id}</strong><span>Plan path: {selectedWire.planLengthLabel || 'Unavailable'}</span><small>Horizontal path; BOM vertical runs and wire quantities are separate.</small><small>{selectedWire.networkId ? `Network ${selectedWire.networkId}` : 'Selected path'}</small>
         <button type="button" aria-pressed={focusNetwork} onClick={()=>{setFocusNetwork(v=>!v);cameraControls.current?.focus(selectedWire.points[0])}}>Focus network</button>
         {onEditProduct && <button type="button" onClick={()=>{onEditProduct({kind:'wiring',id:selectedWireId})}}>Change wiring product</button>}
       </aside>}
@@ -187,14 +192,14 @@ export function Viewer3DCanvas({ controlsRef, onControlsReady, scene, showRoof =
           shadow-camera-left={-bounds.extent} shadow-camera-right={bounds.extent} shadow-camera-top={bounds.extent} shadow-camera-bottom={-bounds.extent}
           shadow-camera-far={bounds.extent*5} shadow-normalBias={.015} shadow-bias={-.0001} />
         <directionalLight position={[-10, 8, -5]} intensity={.6} color="#e2eaf5" />
-        {scene && <CanonicalScene scene={scene} showRoof={visibility.roof} bounds={bounds} wallMode={wallMode} products={products}
+        {scene && <CanonicalScene selectedItems={showcase ? [] : selectedItems} scene={scene} showRoof={visibility.roof} bounds={bounds} wallMode={wallMode} products={products}
           showArchitecture={visibility.architecture} showDevices={visibility.devices} showWiring={visibility.wiring}
           selectedWallId={showcase ? null : selectedWallId} selectedSymbolId={showcase ? null : selectedSymbolId}
           onSelectSymbol={selectable ? selectSymbol : undefined} onSelectWall={selectable ? selectWall : undefined}
-          onMoveSymbol={moving ? onMoveSymbol : undefined} onDraggingChange={handleDragging} />}
+          onMoveSymbol={moving && selectedItems.length<2 ? onMoveSymbol : undefined} onDraggingChange={handleDragging} />}
         <RouteLines3D segments={visibility.wiring ? [...routeSegments, ...routeDeviceConnectors(scene,routeSegments)] : []} inspectUnderground={inspectUnderground || inspectWiring} />
-        {scene?.previewOnly && visibility.wiring && <DraftWiring3D scene={scene} technical={technical} focusNetwork={focusNetwork} selectedWireId={showcase ? null : selectedWireId} onSelectWire={selectable ? selectWire : undefined}
-          onMoveWirePoint={moving ? onMoveWirePoint : undefined} onFindWireDeviceSnap={onFindWireDeviceSnap}
+        {scene?.previewOnly && visibility.wiring && <DraftWiring3D selectedWireIds={showcase ? [] : selectedItems.filter(item=>item.kind==='wiring').map(item=>item.id)} scene={scene} technical={technical} focusNetwork={focusNetwork} selectedWireId={showcase ? null : selectedWireId} onSelectWire={selectable ? selectWire : undefined}
+          onMoveWirePoint={moving && selectedItems.length<2 ? onMoveWirePoint : undefined} onFindWireDeviceSnap={onFindWireDeviceSnap}
           onChooseWireTarget={(wireId,index,choices) => setPendingTarget({scene,selectionId:selectedWireId,wireId,index,choices})}
           onDraggingChange={handleDragging} />}
         {activeTarget?.highlighted?.displayPosition && <WiringTargetMarker3D position={activeTarget.highlighted.displayPosition} />}

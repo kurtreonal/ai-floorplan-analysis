@@ -636,7 +636,7 @@
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
 }
-.studio-canvas-first .demo-review-tools > .studio-panel-toggle {
+.studio-canvas-first .demo-review-tools[data-collapsed="false"] > .studio-panel-toggle {
   position: sticky;
   top: 0;
   right: auto;

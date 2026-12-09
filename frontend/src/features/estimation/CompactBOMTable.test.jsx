@@ -33,11 +33,11 @@ it('shows server-grouped quantities and costs with only a reference dropdown',()
     components:[{quantity:'2',unit:'piece',unit_price:'25',currency:'PHP'}],costs:{PHP:'50'},incomplete:false}]}
   const before=JSON.stringify(planning)
   render(<CompactBOMTable planning={planning}/>)
-  const row=screen.getByRole('table').querySelector('tbody tr')
-  expect(row.textContent).toContain('2 piece')
+  const row=screen.getByRole('table').querySelector('tbody tr:not(.bom-layout-heading)')
+  expect(row.textContent).toContain('2 pcs')
   expect(row.cells[3].textContent).toBe('₱50.00')
   const refs=screen.getByRole('combobox',{name:'Symbols in Lamp'})
-  expect(Array.from(refs.options).map(option=>option.textContent)).toEqual(['2 symbols','symbol-0001 · Plan 1','symbol-0002 · Plan 1'])
+  expect(Array.from(refs.options).map(option=>option.textContent)).toEqual(['All 2 symbols','symbol-0001 · Plan 1','symbol-0002 · Plan 1'])
   expect(screen.queryByText('Calculation basis')).toBeNull()
   expect(screen.getByRole('table').querySelector('tfoot').textContent).toBe('Total (PHP)₱50.00')
   expect(JSON.stringify(planning)).toBe(before)
@@ -49,7 +49,7 @@ it('pairs conduit and cable, displays combined backend costs and keeps currencie
     components:[{material_kind:'conduit',quantity:8,unit:'meter',unit_price:25,currency:'PHP'},
       {material_kind:'wire',quantity:8,unit:'meter',unit_price:12,currency:'PHP'}],
     costs:{PHP:296},incomplete:false}]}}/>)
-  const row=screen.getByRole('table').querySelector('tbody tr')
+  const row=screen.getByRole('table').querySelector('tbody tr:not(.bom-layout-heading)')
   expect(row.cells[3].textContent).toBe('₱296.00')
   expect(within(row).getByRole('combobox').options).toHaveLength(3)
   const footer=screen.getByRole('table').querySelector('tfoot')

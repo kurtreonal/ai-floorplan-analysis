@@ -1,6 +1,7 @@
 from sqlalchemy.orm import Session
+from sqlalchemy import select
 
-from app.models import ProcessingJob, User
+from app.models import ProcessingJob, ProcessingJobAttempt, User
 from app.repositories.floor_plan_repository import (
     find_floor_plan_by_id,
     find_floor_plan_by_id_and_owner,
@@ -25,6 +26,15 @@ FLOOR_PLAN_ANALYSIS_JOB_TYPE = "floor_plan_analysis"
 ACTIVE_PROCESSING_JOB_STATUSES = ("queued", "processing")
 SAFE_PROCESSING_FAILURE_MESSAGE = "Floor-plan processing could not be started."
 SAFE_PROCESSING_STATUS_ERROR_MESSAGE = "Floor-plan processing failed."
+PROCESSING_FAILURE_GUIDANCE = {
+    'PROCESSING_CONFIGURATION_CONFLICT': 'Analysis settings changed. Use Retry analysis to start with the current detector settings.',
+    'NORMALIZED_IMAGE_INVALID': 'The analysis image could not be read. Retry analysis to rebuild it from the preserved original.',
+    'ORIGINAL_INTEGRITY_FAILED': 'The original file does not match its upload record. Upload an intact copy of the floor plan.',
+    'MODEL_UNAVAILABLE': 'The detector is unavailable. Ask Admin to check its installation, then retry analysis.',
+    'MODEL_TIMEOUT': 'The detector exceeded its time limit. Retry analysis; if it repeats, ask Admin to check processing resources.',
+    'PROCESSING_RESOURCE_LIMIT': 'Analysis exceeded available processing resources. Ask Admin to check memory and retry analysis.',
+    'INTERPRETATION_OUTPUT_INVALID': 'The detector produced results that could not be validated. Ask Admin to inspect this analysis before retrying.',
+}
 DEFAULT_PROCESSING_JOB_HISTORY_LIMIT = 50
 MAXIMUM_PROCESSING_JOB_HISTORY_LIMIT = 100
 
@@ -72,7 +82,7 @@ def list_accessible_processing_jobs(
     return list_processing_jobs_for_floor_plan(
         database_session,
         floor_plan_id=floor_plan.id,
-        job_type=FLOOR_PLAN_ANALYSIS_JOB_TYPE,
+        job_type=(FLOOR_PLAN_ANALYSIS_JOB_TYPE, 'manual_drawing'),
         limit=limit,
     )
 
@@ -105,8 +115,26 @@ def get_accessible_processing_job(
 
 def get_safe_processing_error_message(
     processing_job: ProcessingJob,
+    database_session: Session | None = None,
 ) -> str | None:
     if processing_job.status == "failed":
+        if database_session is not None:
+            attempt = database_session.scalar(select(ProcessingJobAttempt)
+                .where(ProcessingJobAttempt.processing_job_id == processing_job.id)
+                .order_by(ProcessingJobAttempt.id.desc()).limit(1))
+            if attempt is not None:
+                guidance = PROCESSING_FAILURE_GUIDANCE.get(attempt.failure_code)
+                if guidance:
+                    return f'{guidance} Analysis #{processing_job.id}.'
+                stage = {
+                    'claimed': 'starting the analysis',
+                    'source_preparation': 'preparing the source image',
+                    'normalization': 'normalizing the image',
+                    'geometry_evidence': 'extracting walls and rooms',
+                    'symbol_evidence': 'extracting floor-plan features',
+                    'persistence': 'saving analysis results',
+                }.get(attempt.stage, 'processing the floor plan')
+                return f'Analysis stopped while {stage}. Retry analysis; if it repeats, contact Admin and quote analysis #{processing_job.id}.'
         return SAFE_PROCESSING_STATUS_ERROR_MESSAGE
     return None
 
@@ -129,6 +157,9 @@ def start_floor_plan_processing(
     )
     if floor_plan is None:
         raise FloorPlanNotFoundError
+    if database_session.scalar(select(ProcessingJob.id).where(ProcessingJob.floor_plan_id == floor_plan_id,
+            ProcessingJob.job_type == 'manual_drawing').limit(1)) is not None:
+        raise PageSelectionError('MANUAL_WORKSPACE_NO_ANALYSIS')
     if sum((experimental_pull_station, experimental_symbol_detector,
             experimental_linked_legend_detector)) > 1:
         raise PageSelectionError("EXPERIMENTAL_MODE_CONFLICT")

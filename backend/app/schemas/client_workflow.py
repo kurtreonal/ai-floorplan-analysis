@@ -101,7 +101,9 @@ class ContactEmailUpdate(LinkAccount):
 
 
 class ProjectAllocation(BaseModel):
-    model_config = ConfigDict(extra='forbid')
+    model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
+    blueprint_availability: Literal['available_now', 'later', 'unavailable'] | None = None
+    designer_instructions: str | None = Field(default=None, max_length=2000)
     client_id: int = Field(gt=0)
     designer_id: int = Field(gt=0)
     allocated_budget: Decimal | None=Field(default=None,ge=0,max_digits=14,decimal_places=2)

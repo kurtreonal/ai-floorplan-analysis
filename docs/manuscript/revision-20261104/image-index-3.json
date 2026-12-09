@@ -1,0 +1,292 @@
+[
+  {
+    "p": 7,
+    "rid": "rId7",
+    "part": "/word/media/image6.png",
+    "size": [
+      851,
+      592
+    ],
+    "next": "Figure 2. Scrum-Based Agile Methodology for the proposed VED system"
+  },
+  {
+    "p": 21,
+    "rid": "rId8",
+    "part": "/word/media/image25.png",
+    "size": [
+      1230,
+      925
+    ],
+    "next": "Figure 3. Sprint 1: Discovery and Backlog Creation"
+  },
+  {
+    "p": 31,
+    "rid": "rId9",
+    "part": "/word/media/image2.png",
+    "size": [
+      1230,
+      925
+    ],
+    "next": "Figure 4. Sprint 2: Prototyping and Architecture"
+  },
+  {
+    "p": 43,
+    "rid": "rId10",
+    "part": "/word/media/image11.png",
+    "size": [
+      1230,
+      925
+    ],
+    "next": "Figure 5. Sprint 3: Foundational Engineering"
+  },
+  {
+    "p": 56,
+    "rid": "rId11",
+    "part": "/word/media/image4.png",
+    "size": [
+      1230,
+      925
+    ],
+    "next": ""
+  },
+  {
+    "p": 70,
+    "rid": "rId12",
+    "part": "/word/media/image13.png",
+    "size": [
+      1230,
+      925
+    ],
+    "next": "Figure 7. Sprint 5: Quality Assurance and Optimization"
+  },
+  {
+    "p": 92,
+    "rid": "rId13",
+    "part": "/word/media/image3.png",
+    "size": [
+      1230,
+      925
+    ],
+    "next": "Review"
+  },
+  {
+    "p": 112,
+    "rid": "rId14",
+    "part": "/word/media/image24.gif",
+    "size": [
+      79,
+      36
+    ],
+    "next": "The formula is:\t "
+  },
+  {
+    "p": 117,
+    "rid": "rId15",
+    "part": "/word/media/image20.gif",
+    "size": [
+      69,
+      36
+    ],
+    "next": "The formula is:  "
+  },
+  {
+    "p": 139,
+    "rid": "rId16",
+    "part": "/word/media/image18.png",
+    "size": [
+      1580,
+      2034
+    ],
+    "next": "Research and Development Gantt Chart of the proposed VED Electrical Services system - January to June 2026"
+  },
+  {
+    "p": 142,
+    "rid": "rId17",
+    "part": "/word/media/image9.png",
+    "size": [
+      1553,
+      1948
+    ],
+    "next": "Research and Development Gantt Chart of the proposed VED Electrical Services system - July to October 2026"
+  },
+  {
+    "p": 145,
+    "rid": "rId18",
+    "part": "/word/media/image10.png",
+    "size": [
+      1652,
+      2027
+    ],
+    "next": "Sequence Diagram of VED Electrical Services: AI-Driven Floor Plan Analysis and 3D Visualization System for Automated Layout and Cost Estimation "
+  },
+  {
+    "p": 148,
+    "rid": "rId19",
+    "part": "/word/media/image27.png",
+    "size": [
+      1489,
+      1662
+    ],
+    "next": "Activity Diagram 1: Project and Floor Plan Processing Workflow of VED Electrical Services "
+  },
+  {
+    "p": 151,
+    "rid": "rId20",
+    "part": "/word/media/image28.png",
+    "size": [
+      1379,
+      1582
+    ],
+    "next": "Activity Diagram 2: AI Analysis, Layout, Routing, and Cost Estimation Workflow of VED Electrical Services "
+  },
+  {
+    "p": 154,
+    "rid": "rId21",
+    "part": "/word/media/image17.png",
+    "size": [
+      833,
+      484
+    ],
+    "next": "Fishbone Diagram 1: Causes of Difficulties in Manual Electrical Floor Plan Analysis "
+  },
+  {
+    "p": 158,
+    "rid": "rId22",
+    "part": "/word/media/image15.png",
+    "size": [
+      902,
+      474
+    ],
+    "next": "Fishbone Diagram 2: Causes of Inaccurate Material Quantity and Cost Estimates "
+  },
+  {
+    "p": 161,
+    "rid": "rId23",
+    "part": "/word/media/image16.png",
+    "size": [
+      902,
+      474
+    ],
+    "next": "Fishbone Diagram 3: Causes of Delays and Reduced Cost-Effectiveness in Manual Estimation "
+  },
+  {
+    "p": 164,
+    "rid": "rId24",
+    "part": "/word/media/image14.png",
+    "size": [
+      1438,
+      2048
+    ],
+    "next": "Use Case Diagram of the proposed VED Electrical Services system"
+  },
+  {
+    "p": 167,
+    "rid": "rId25",
+    "part": "/word/media/image26.png",
+    "size": [
+      1423,
+      870
+    ],
+    "next": "Entity Relationship Diagram 1: Accounts and Projects "
+  },
+  {
+    "p": 170,
+    "rid": "rId26",
+    "part": "/word/media/image19.png",
+    "size": [
+      1463,
+      1078
+    ],
+    "next": "Entity Relationship Diagram 2: Processing and AI "
+  },
+  {
+    "p": 173,
+    "rid": "rId27",
+    "part": "/word/media/image29.png",
+    "size": [
+      1453,
+      1285
+    ],
+    "next": "Entity Relationship Diagram 3: Symbols and Layouts "
+  },
+  {
+    "p": 176,
+    "rid": "rId28",
+    "part": "/word/media/image22.png",
+    "size": [
+      1394,
+      542
+    ],
+    "next": "Entity Relationship Diagram 4: Routing and Estimates "
+  },
+  {
+    "p": 178,
+    "rid": "rId29",
+    "part": "/word/media/image21.png",
+    "size": [
+      1461,
+      663
+    ],
+    "next": "Context Diagram of the proposed VED Electrical Services system"
+  },
+  {
+    "p": 184,
+    "rid": "rId30",
+    "part": "/word/media/image23.png",
+    "size": [
+      1156,
+      872
+    ],
+    "next": "Data Flow Diagram 1: Level 1 Overview "
+  },
+  {
+    "p": 187,
+    "rid": "rId31",
+    "part": "/word/media/image8.png",
+    "size": [
+      991,
+      502
+    ],
+    "next": "Data Flow Diagram 2: Level 1.1\u20131.3 Access "
+  },
+  {
+    "p": 191,
+    "rid": "rId32",
+    "part": "/word/media/image5.png",
+    "size": [
+      981,
+      452
+    ],
+    "next": "Data Flow Diagram 3: Level 2.1\u20132.3 "
+  },
+  {
+    "p": 196,
+    "rid": "rId33",
+    "part": "/word/media/image1.png",
+    "size": [
+      1071,
+      472
+    ],
+    "next": "Data Flow Diagram 4: Level 3.1\u20133.2 "
+  },
+  {
+    "p": 199,
+    "rid": "rId34",
+    "part": "/word/media/image12.png",
+    "size": [
+      1091,
+      502
+    ],
+    "next": "Data Flow Diagram 5: Level 4.1\u20134.3 "
+  },
+  {
+    "p": 204,
+    "rid": "rId35",
+    "part": "/word/media/image7.png",
+    "size": [
+      1060,
+      552
+    ],
+    "next": "Data Flow Diagram 6: Level 5.1\u20135.3 "
+  }
+]

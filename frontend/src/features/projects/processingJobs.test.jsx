@@ -25,6 +25,9 @@ vi.mock('../../api/processingJobs.js', async () => {
   }
 })
 
+// Analysis starts only after the plan's layout type is confirmed.
+vi.mock('../../api/clientWorkflow.js', () => ({ workflowRequest: vi.fn(async () => ({ layout_type: 'lighting' })) }))
+
 const FLOOR_PLAN_ID = 42
 const JOB_ID = 31
 const PROJECT_ID = 15
@@ -151,6 +154,8 @@ describe('processing job panel', () => {
     fireEvent.click(startButton)
 
     expect(screen.getByRole('button', { name: 'Starting…' }).disabled).toBe(true)
+    // The start request follows the layout-type check.
+    await settle()
     expect(startFloorPlanProcessing).toHaveBeenCalledTimes(1)
     await act(async () => resolveStart({ job_id: JOB_ID, status: 'queued' }))
   })
@@ -483,7 +488,6 @@ describe('processing job panel', () => {
   it.each([
     [403, 'You are not authorized to start floor-plan processing.'],
     [404, 'This floor plan is no longer available.'],
-    [422, 'This floor plan cannot be processed.'],
     [503, 'Floor-plan processing is temporarily unavailable.'],
   ])('shows a safe start message for status %s', async (status, expectedMessage) => {
     startFloorPlanProcessing.mockRejectedValueOnce(
@@ -498,7 +502,21 @@ describe('processing job panel', () => {
     expect(screen.queryByText('private server detail')).toBeNull()
   })
 
-  it('aborts a pending start request when unmounted', () => {
+  it.each([
+    ['Choose a layout type for this plan first.', 'Choose a layout type for this plan first.'],
+    ['', 'Choose this plan’s layout type in Options before analysis.'],
+  ])('shows the public 422 start reason %j or the layout prompt', async (publicMessage, expectedMessage) => {
+    // The API client keeps only the documented public error message (parseSafeError).
+    startFloorPlanProcessing.mockRejectedValueOnce(new ProcessingJobApiError(publicMessage, 422, 'SAFE_CODE'))
+    renderPanel()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start processing' }))
+    await settle()
+
+    expect(screen.getByText(expectedMessage)).toBeTruthy()
+  })
+
+  it('aborts a pending start request when unmounted', async () => {
     let requestSignal
     startFloorPlanProcessing.mockImplementation((_, { signal }) => {
       requestSignal = signal
@@ -506,6 +524,7 @@ describe('processing job panel', () => {
     })
     const view = renderPanel()
     fireEvent.click(screen.getByRole('button', { name: 'Start processing' }))
+    await settle()
 
     view.unmount()
 

@@ -1,0 +1,140 @@
+.admin-dashboard { max-width: 1440px; min-width: 0; margin: 0 auto; display: grid; gap: 24px; color: var(--ink); }
+.account-dialog:has(.project-create-panel.is-embedded) { width: min(800px,calc(100vw - 32px)); }
+.account-dialog .project-create-panel.is-embedded { padding: 0; margin: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.admin-dashboard a { text-decoration: none; }
+.admin-dashboard-heading, .admin-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+.admin-dashboard-heading h1 { margin: 6px 0; font-size: clamp(25px,2.6vw,34px); line-height: 1.2; letter-spacing: -.025em; }
+.admin-dashboard-heading p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--ink-soft); }
+.admin-dashboard-refresh { display: flex; flex-shrink: 0; align-items: center; gap: 12px; }
+.admin-dashboard-refresh small { color: var(--ink-soft); font-size: 11px; }
+.admin-dashboard-refresh button { min-height: 38px; }
+.admin-project-start { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(250px,1fr); gap: 36px; padding: 32px; background: var(--white); border: 1px solid var(--paper-line); border-radius: 14px; }
+.admin-step-label { display: inline-flex; align-items: center; gap: 8px; font-size: 10px; letter-spacing: .12em; font-weight: 600; color: var(--ink-soft); }
+.admin-project-start h2 { margin: 13px 0 10px; font-size: clamp(25px,2.6vw,34px); line-height: 1.15; letter-spacing: -.025em; }
+.admin-project-start-copy > p { margin: 0; max-width: 510px; font-size: 13px; line-height: 1.75; color: var(--ink-soft); }
+.admin-project-start-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; margin-top: 23px; }
+.admin-project-start-actions > button { min-height: 46px; padding: 12px 20px; font-size: 13px; font-weight: 600; }
+.admin-project-start-actions > a { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-soft); font-size: 12px; padding-block: 8px; }
+.admin-project-steps { display: grid; gap: 0; align-content: center; list-style: none; margin: 0; padding: 0 0 0 30px; border-left: 1px solid var(--paper-line); }
+.admin-project-steps li { display: flex; align-items: flex-start; gap: 13px; padding: 14px 0; }
+.admin-project-steps li > span { display: grid; place-items: center; flex: 0 0 28px; height: 28px; border: 1px solid var(--paper-line); border-radius: 50%; color: var(--ink-soft); font-size: 10px; }
+.admin-project-steps strong { display: block; font-size: 12px; margin-bottom: 4px; font-weight: 600; }
+.admin-project-steps small { color: var(--ink-soft); font-size: 11px; line-height: 1.5; }
+.admin-dashboard .admin-setup-note, .account-dialog .admin-setup-note { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--paper-line); font-size: 11px; color: var(--ink-soft); line-height: 1.6; }
+.admin-setup-note a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.admin-dashboard-metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; }
+.admin-metric { display: grid; gap: 14px; min-width: 0; padding: 20px; text-align: left; color: var(--ink); background: var(--white); border: 1px solid var(--paper-line); border-radius: 11px; font: inherit; cursor: pointer; }
+.admin-metric-label { display: flex; align-items: center; gap: 9px; font-size: 11px; font-weight: 500; color: var(--ink-soft); }
+.admin-metric-label > svg { flex-shrink: 0; }
+.admin-metric > strong { font-size: 30px; line-height: 1; font-weight: 600; letter-spacing: -.03em; }
+.admin-metric-detail { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10px; color: var(--ink-soft); line-height: 1.5; }
+.admin-dashboard-columns { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 20px; }
+.admin-overview-panel { min-width: 0; background: var(--white); border: 1px solid var(--paper-line); border-radius: 12px; }
+.admin-overview-panel > header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding: 22px 24px 18px; }
+.admin-section-label { display: block; margin-bottom: 5px; font-size: 9px; font-weight: 600; letter-spacing: .1em; color: var(--ink-soft); }
+.admin-dashboard h2 { font-weight: 600; }
+.admin-overview-panel h2, .admin-section-heading h2 { margin: 0; font-size: 17px; letter-spacing: -.015em; }
+.admin-overview-panel > header > a, .admin-section-heading > a, .admin-panel-actions > a { display: inline-flex; align-items: center; gap: 7px; color: var(--ink-soft); font-size: 11px; white-space: nowrap; }
+.admin-quiet-badge { display: inline-flex; align-items: center; min-height: 24px; padding: 4px 8px; font-size: 10px; line-height: 1.35; color: var(--ink-soft); background: var(--paper); border-radius: 5px; text-transform: capitalize; }
+.admin-attention-list { padding: 0 12px 12px; }
+.admin-attention-list > :is(a,button) { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; padding: 14px 12px; text-align: left; color: var(--ink); background: transparent; border: 0; border-radius: 8px; font: inherit; cursor: pointer; }
+.admin-action-icon { display: grid; flex-shrink: 0; place-items: center; width: 34px; height: 34px; color: var(--ink-soft); background: var(--paper); border: 1px solid var(--paper-line); border-radius: 8px; }
+.admin-attention-list > :is(a,button) > div { flex: 1; min-width: 0; }
+.admin-attention-list strong { display: block; font-size: 12px; font-weight: 500; }
+.admin-attention-list small { display: block; margin-top: 5px; font-size: 11px; line-height: 1.5; color: var(--ink-soft); }
+.admin-action-count { flex-shrink: 0; min-width: 22px; text-align: center; font-size: 13px; font-weight: 600; }
+.admin-attention-list > :is(a,button) > svg { flex-shrink: 0; color: var(--ink-soft); }
+.admin-endorsement-preview { margin: 0 24px 18px; border-top: 1px solid var(--paper-line); padding-top: 14px; }
+.admin-endorsement-preview h3 { margin: 0 0 8px; font-size: 11px; color: var(--ink-soft); font-weight: 500; }
+.admin-endorsement-preview > a { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; color: var(--ink); }
+.admin-endorsement-preview strong { font-size: 11px; }
+.admin-endorsement-preview small { display: block; margin-top: 4px; font-size: 10px; color: var(--ink-soft); }
+.admin-stage-list { display: grid; gap: 18px; padding: 4px 24px 10px; }
+.admin-stage-list > div { display: grid; grid-template-columns: 1fr auto; gap: 8px; font-size: 11px; }
+.admin-stage-list strong { font-weight: 500; }
+.admin-stage-track { grid-column: 1/-1; height: 5px; overflow: hidden; background: var(--paper); border-radius: 4px; }
+.admin-stage-track > span { display: block; height: 100%; background: var(--ink-soft); border-radius: inherit; }
+.admin-panel-note { margin: 12px 24px 20px; font-size: 11px; line-height: 1.7; color: var(--ink-soft); }
+.admin-panel-link { display: flex; align-items: center; gap: 8px; margin: 0 24px 20px; color: var(--ink-soft); font-size: 11px; }
+.admin-panel-link > svg:last-child { margin-left: auto; }
+.admin-panel-actions { display: flex; align-items: center; gap: 15px; }
+.admin-panel-actions select { min-height: 34px; max-width: 100%; padding: 6px 9px; font: inherit; font-size: 11px; color: var(--ink); background: var(--white); border: 1px solid var(--paper-line); border-radius: 6px; }
+.admin-recent-scroll { position: relative; overflow-x: auto; overscroll-behavior-x: contain; border-radius: 0 0 12px 12px; }
+.admin-recent-table { width: 100%; min-width: 680px; border-collapse: collapse; text-align: left; }
+.admin-recent-table th, .admin-recent-table td { padding: 16px 20px; font-size: 11px; border-top: 1px solid var(--paper-line); vertical-align: middle; }
+.admin-recent-table thead th { font-weight: 500; font-size: 10px; color: var(--ink-soft); background: var(--paper); }
+.admin-recent-table tbody th { min-width: 190px; max-width: 300px; font-weight: 500; overflow-wrap: anywhere; }
+.admin-recent-table tbody th > a { display: block; color: var(--ink); font-size: 12px; font-weight: 600; }
+.admin-recent-table small { display: block; margin-top: 6px; color: var(--ink-soft); font-size: 10px; font-weight: 400; }
+.admin-recent-table .project-age { display: inline-block; margin-top: 6px; font-size: 9px; }
+.admin-recent-table tr > :nth-last-child(2) { white-space: nowrap; }
+.admin-project-open { display: grid; place-items: center; width: 30px; height: 32px; color: var(--ink-soft); border: 1px solid var(--paper-line); border-radius: 6px; }
+.admin-dashboard-empty { display: grid; gap: 12px; justify-items: center; padding: 35px 24px; text-align: center; border-top: 1px solid var(--paper-line); color: var(--ink-soft); }
+.admin-dashboard-empty strong { font-size: 14px; color: var(--ink); }
+.admin-dashboard-empty p { max-width: 390px; margin: 0; font-size: 12px; line-height: 1.6; }
+.admin-dashboard-empty > button { margin-top: 4px; }
+.admin-section-heading { margin-bottom: 14px; }
+.admin-management-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.admin-management-grid > a { position: relative; display: grid; gap: 10px; padding: 20px; min-width: 0; background: var(--white); color: var(--ink); border: 1px solid var(--paper-line); border-radius: 10px; }
+.admin-management-grid strong { font-size: 12px; font-weight: 600; }
+.admin-management-grid small { font-size: 11px; line-height: 1.5; color: var(--ink-soft); }
+.admin-shortcut-arrow { position: absolute; top: 27px; right: 20px; color: var(--ink-soft); }
+.admin-activity-preview { list-style: none; margin: 0; padding: 0 24px 12px; }
+.admin-activity-preview li { display: flex; align-items: flex-start; gap: 12px; padding: 13px 0; border-top: 1px solid var(--paper-line); }
+.admin-activity-preview li > div { min-width: 0; }
+.admin-activity-preview strong { display: block; font-size: 11px; font-weight: 500; text-transform: capitalize; }
+.admin-activity-preview p { margin: 5px 0; font-size: 11px; line-height: 1.6; color: var(--ink-soft); overflow-wrap: anywhere; }
+.admin-activity-preview small { font-size: 10px; color: var(--ink-soft); }
+.admin-team-list { list-style: none; margin: 0; padding: 0 24px 12px; }
+.admin-team-list li { display: flex; align-items: center; gap: 11px; padding: 13px 0; border-top: 1px solid var(--paper-line); }
+.admin-team-avatar { display: grid; flex-shrink: 0; place-items: center; width: 32px; height: 32px; background: var(--paper); color: var(--ink-soft); border: 1px solid var(--paper-line); border-radius: 50%; font-size: 10px; }
+.admin-team-list li > div { flex: 1; min-width: 0; }
+.admin-team-list strong { display: block; font-size: 12px; overflow-wrap: anywhere; font-weight: 500; }
+.admin-team-list small { display: block; margin-top: 5px; font-size: 10px; color: var(--ink-soft); }
+.admin-team-list li > span:last-child { text-align: right; font-size: 14px; }
+.admin-team-footer { display: flex; align-items: flex-start; gap: 7px; margin: 6px 24px 20px; font-size: 10px; color: var(--ink-soft); line-height: 1.6; }
+.admin-team-footer > svg { flex-shrink: 0; margin-top: 2px; }
+.admin-overview-error { padding: 14px 18px; border: 1px solid var(--border-strong,var(--paper-line)); border-radius: 8px; background: var(--white); }
+.admin-overview-error strong { font-size: 12px; }
+.admin-overview-error p { margin: 5px 0 0; font-size: 11px; color: var(--ink-soft); line-height: 1.6; }
+.admin-dashboard :is(a,button):focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+.admin-dashboard :is(.admin-metric,.admin-management-grid > a,.admin-attention-list > a,.admin-attention-list > button):hover { background: var(--paper); border-color: var(--border-strong,var(--paper-line)); }
+.admin-recent-table tbody tr:hover { background: var(--paper); }
+#admin-attention { scroll-margin-top: 24px; }
+@media (max-width: 1150px) {
+  .admin-project-start { gap: 24px; padding: 26px; }
+  .admin-project-steps { padding-left: 24px; }
+  .admin-dashboard-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 950px) {
+  .admin-project-start { grid-template-columns: 1fr; }
+  .admin-project-steps { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 15px; border-left: 0; border-top: 1px solid var(--paper-line); padding: 10px 0 0; }
+  .admin-project-steps li { flex-direction: column; gap: 10px; padding-bottom: 0; }
+  .admin-dashboard-columns { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .admin-dashboard { gap: 18px; }
+  .admin-dashboard-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .admin-dashboard-refresh { width: 100%; justify-content: space-between; }
+  .admin-project-start { padding: 22px; gap: 22px; }
+  .admin-project-start h2 { font-size: 28px; }
+  .admin-project-start-actions { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .admin-project-start-actions > button { width: 100%; }
+  .admin-project-steps { grid-template-columns: 1fr; gap: 3px; }
+  .admin-project-steps li { flex-direction: row; padding: 9px 0; }
+  .admin-metric { padding: 16px; gap: 12px; }
+  .admin-metric-label { align-items: flex-start; font-size: 10px; line-height: 1.5; }
+  .admin-metric-detail { align-items: flex-end; }
+  .admin-overview-panel > header { padding: 19px 18px; }
+  .admin-overview-panel h2, .admin-section-heading h2 { font-size: 16px; }
+  .admin-attention-list { padding: 0 6px 8px; }
+  .admin-attention-list > :is(a,button) { gap: 9px; padding: 13px 12px; }
+  .admin-attention-list .admin-action-icon { width: 29px; height: 29px; }
+  .admin-management-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .admin-management-grid > a { padding: 17px; }
+  .admin-shortcut-arrow { right: 14px; top: 25px; }
+  .admin-activity-preview, .admin-team-list { padding-inline: 18px; }
+  .admin-panel-actions { flex-wrap: wrap; gap: 10px; width: 100%; justify-content: space-between; }
+  .admin-panel-actions select { min-height: 40px; font-size: 16px; }
+  .admin-section-heading { align-items: flex-start; }
+}

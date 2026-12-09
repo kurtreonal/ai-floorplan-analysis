@@ -14,6 +14,7 @@ from app.core.config import REPOSITORY_ROOT, get_settings
 from app.ai.floor_plan_interpretation import experimental_symbol_detector as shared
 from app.ai.floor_plan_interpretation.legend_equivalence import EQUIVALENCE_REVISION, model_class_groups
 from app.ai.floor_plan_interpretation.orientation_consensus import CONFIGURATION as ORIENTATION_CONFIGURATION
+from app.ai.floor_plan_interpretation.symbol_quality import CONFIGURATION as QUALITY_CONFIGURATION, with_symbol_quality_gate
 
 PROVIDER = "development_multiclass56_yolo"
 LEGACY_CHECKPOINT = REPOSITORY_ROOT / "storage/training/symbol-quality-20260929-run3/weights/best.pt"
@@ -197,6 +198,7 @@ def configuration_sha256():
              "complete_observation_required":True}, "alias_evidence":"score-warning-with-batched-references-v2"}
            if PROFILE == 'power80' else {}),
         "threshold": THRESHOLD,
+        "symbol_quality": QUALITY_CONFIGURATION,
         "tile": shared.TILE_SIZE, "stride": shared.TILE_STRIDE, "model_input": 320,
         "second_grid_offset": 128, "second_grid_policy": "only if total within existing 500-window cap",
         "batch": 8,
@@ -316,4 +318,4 @@ def with_proposals(payload, predictions, truncated=False):
             message='Shared experimental 80-entry development YOLO, not VLM or production. Recorded pre-fusion training-source checks: switches PDF 9/9, derivative 8/9, other PDF 3/4; lamps 20/20 in both related views. Seventeen entries have no real source boxes. Original replay: 802/830 versus recorded 806/830 baseline; three pages capped. Equivalent complete meanings now share spatial fusion; source IDs remain preserved. Precision and independent accuracy unverified. All proposals need review.')
         result=result.model_copy(update={'warnings':result.warnings+(warning,)})
     # model_copy is not validation; enforce warning/text/reference bounds after additions.
-    return type(result).model_validate(result.model_dump())
+    return with_symbol_quality_gate(type(result).model_validate(result.model_dump()))

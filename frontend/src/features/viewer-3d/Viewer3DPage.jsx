@@ -112,15 +112,15 @@ function SavedViewer({ projectId, projectFloorId }) {
           <option value="">Select a device</option>{orderNamed(layoutState.scene.symbols, symbol => symbol.classification.name).map((symbol) => <option key={symbol.id} value={symbol.id}>{symbol.classification.name} · {symbol.id}</option>)}
         </select></label>
         {displayScene.symbols.filter((symbol) => symbol.id === selectedSymbolId).map((symbol) => <div key={symbol.id}>
-          <h3>{symbol.classification.name}</h3><p>X {symbol.position[0]} m · Y {symbol.position[2]} m<br />{symbol.status} · {symbol.id}</p>
-          {symbol.installation && <p>Entered circuit elevation: {symbol.installation.elevation_meters} m absolute. {symbol.installation.state === 'saved_planning' ? 'Saved planning input' : 'Unsaved preview input'}; not engineering approval.</p>}
+          <h3>{symbol.classification.name}</h3><p>X {symbol.position[0]} mtrs · Y {symbol.position[2]} mtrs<br />{symbol.status} · {symbol.id}</p>
+          {symbol.installation && <p>Entered circuit elevation: {symbol.installation.elevation_meters} mtrs absolute. {symbol.installation.state === 'saved_planning' ? 'Saved planning input' : 'Unsaved preview input'}; not engineering approval.</p>}
           <p>This saved snapshot is inspection-only. Use the review workspace for classification or removal, or saved 2D for supported position edits.</p>
         </div>)}
       </>}
       {layoutState.status === 'ready' && <p role="note">Saved wiring uses its stored elevations; an unresolved installation type is not a ceiling or underground approval. Generated ceiling/service runs are orange; wall rises/drops are muted and dashed. Underground runs and floor passages are blue and dashed, using entered planning depth—not engineering approval.</p>}
       {layoutState.status === 'ready' && layoutState.scene.omittedRouteSegmentCount > 0 && <p role="note">{layoutState.scene.omittedRouteSegmentCount} cross-floor wiring segments are omitted until floor alignment is available.</p>}
       {layoutState.status === 'ready' && layoutState.layout.hasExtension && <p role="note">Additional openings and panels remain in saved review data and are not rendered here.</p>}
-      {layoutState.status === 'ready' && <p>Source plane: {layoutState.scene.width} × {layoutState.scene.depth} m; floor elevation: {layoutState.scene.elevation} m. The rectangle represents the source image extent; room surfaces follow saved boundaries.</p>}
+      {layoutState.status === 'ready' && <p>Source plane: {layoutState.scene.width} × {layoutState.scene.depth} mtrs; floor elevation: {layoutState.scene.elevation} mtrs. The rectangle represents the source image extent; room surfaces follow saved boundaries.</p>}
       {layoutState.status === 'ready' && layoutState.scene.omittedWallCount > 0 && <p role="note">{layoutState.scene.omittedWallCount} unverified or zero-length walls are omitted. Verified walls require stored height and thickness.</p>}
       <p className="sr-only" aria-live="polite">{announcement}</p>
 
@@ -128,7 +128,7 @@ function SavedViewer({ projectId, projectFloorId }) {
       {layoutState.status === 'ready' && <details>
         <summary>Reviewed electrical symbols ({layoutState.scene.symbols.length})</summary>
         <ul>{orderNamed(layoutState.scene.symbols, symbol => symbol.classification.name).map((symbol) => <li key={symbol.id}>
-          {symbol.classification.name} (class {symbol.classification.id}) — {symbol.id}; {symbol.status === 'manually_added' ? 'manually added' : 'confirmed'}; x {symbol.position[0]} m, y {symbol.position[2]} m.
+          {symbol.classification.name} (class {symbol.classification.id}) — {symbol.id}; {symbol.status === 'manually_added' ? 'manually added' : 'confirmed'}; x {symbol.position[0]} mtrs, y {symbol.position[2]} mtrs.
         </li>)}</ul>
       </details>}
       </WorkspacePanel>

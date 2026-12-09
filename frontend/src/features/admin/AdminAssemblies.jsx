@@ -1,3 +1,5 @@
+import { SearchableSelect } from './SearchableSelect.jsx'
+import { materialOptions } from './materialOptions.js'
 import { useEffect,useRef,useState } from 'react'
 import { adminAssemblies,adminMaterialCatalog,downloadAssemblyPriceList } from '../../api/materialPrices.js'
 import { Button } from '../../components/ui/button.jsx'
@@ -16,7 +18,8 @@ const types=[['simplex_outlet','Simplex outlet'],['duplex_outlet','Duplex outlet
   ['push_button','Push button'],['magnetic_contact','Magnetic contact'],['motion_detector','Motion detector'],
   ['keypad','Keypad'],['vibration_detector','Vibration detector'],['panelboard','Panelboard'],
   ['circuit_breaker','Circuit breaker'],['fire_panel','Fire alarm panel'],['voice_outlet','Telephone / voice outlet'],
-  ['utility_box','Utility box'],['pull_box','Pull box'],['fan_controller','Fan controller']]
+  ['utility_box','Utility box'],['pull_box','Pull box'],['fan_controller','Fan controller'],['fan_switch','Exhaust fan switch'],
+  ['hold_up_button','Hold-up button switch'],['service_meter','Service meter']]
 const blank=()=>({code:'',name:'',brand:'Panasonic',device_type:'simplex_outlet',is_default:false,
   expected_revision:0,specifications:'',scope:'Device and mounting parts. Shipping and labor excluded.',source_references:[],components:[{material_id:'',quantity:1}]})
 
@@ -72,7 +75,7 @@ export function AdminAssemblies(){
     </section>}
     {editing&&<form className="admin-assembly-form" ref={formRef} onSubmit={save}><fieldset disabled={busy}>
       <div className="admin-assembly-fields">
-        <label>Device type<select disabled={Boolean(editing.material_id)} value={editing.device_type} onChange={event=>changeType(event.target.value)}>{types.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
+        <SearchableSelect label="Device type" searchPlaceholder="Search switch, outlet, light…" options={types.map(([id,label])=>({id,label}))} disabled={Boolean(editing.material_id)} value={editing.device_type} onChange={changeType} required help={editing.material_id ? 'Device type is fixed for an existing assembly.' : 'Choose the device first; its assembly name should identify the same type.'}/>
         <label>Assembly name<input ref={nameRef} aria-invalid={Boolean(nameError)} aria-describedby="assembly-name-help" placeholder={example} required maxLength="255" value={editing.name} disabled={Boolean(editing.material_id)} onChange={event=>field('name',event.target.value)} /><small id="assembly-name-help">Include the device type. Example: {example}.</small>{nameError && <small className="admin-form-error">{nameError}</small>}{!editing.material_id && <Button type="button" variant="ghost" onClick={()=>field('name',example)}>Use suggested name</Button>}</label>
         <label>Code<input required pattern="[A-Za-z0-9._-]+" maxLength="64" value={editing.code} disabled={Boolean(editing.material_id)} onChange={event=>field('code',event.target.value)} /></label>
         <label>Brand<input required maxLength="80" value={editing.brand} onChange={event=>field('brand',event.target.value)} /></label>
@@ -82,7 +85,7 @@ export function AdminAssemblies(){
       <label><input type="checkbox" checked={editing.assumed||false} onChange={event=>field('assumed',event.target.checked)} />Representative planning assumption</label>
       <label><input type="checkbox" checked={editing.scope_complete!==false} onChange={event=>field('scope_complete',event.target.checked)} />All required device components included</label>
       <h3>Included parts</h3>{editing.components.map((part,index)=><div className="admin-assembly-part" key={index}>
-        <label>Material<select aria-label={`Component ${index+1}`} required value={part.material_id} onChange={event=>component(index,'material_id',event.target.value)}><option value="">Choose a part</option>{choices.map(row=><option key={row.id} value={row.id}>{row.name} · {row.currency} {row.unit_price} / {row.unit}</option>)}</select></label>
+        <SearchableSelect label={`Component ${index+1} material`} required value={part.material_id} onChange={value=>component(index,'material_id',value)} options={materialOptions(choices,true)} placeholder="Choose a component"/>
         <label>Quantity<input aria-label={`Component quantity ${index+1}`} type="number" min="0.0001" max="1000" step="0.0001" required value={part.quantity} onChange={event=>component(index,'quantity',event.target.value)} /></label>
         <Button variant="ghost" type="button" disabled={editing.components.length===1} onClick={()=>field('components',editing.components.filter((_,i)=>i!==index))}>Remove</Button>
       </div>)}

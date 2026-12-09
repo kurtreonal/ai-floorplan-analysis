@@ -13,7 +13,7 @@ export function drawingWorkPlane(tool, settings, context, scene, method='conceal
     || Math.abs(scene.sourceScale*ppm-scene.unitsPerMeter)>1e-8) throw new Error('The 3D view does not match the calibrated source plane.')
   const inheritHeight=relative && (settings.elevation==='' || settings.elevation==null) && method==='concealed_in_ceiling'
   const elevation=tool==='draw' ? floor : inheritHeight ? context.service_height_above_floor_meters : number(settings.elevation)
-  if (!Number.isFinite(elevation) || elevation < -1000 || elevation > 10000) throw new Error(relative ? 'Enter a route height above finished floor; under-floor depth is not assumed.':'Enter a service elevation in metres from the project datum.')
+  if (!Number.isFinite(elevation) || elevation < -1000 || elevation > 10000) throw new Error(relative ? 'Enter a route height above finished floor; under-floor depth is not assumed.':'Enter a service elevation in mtrs from the project datum.')
   const circuitId=settings.circuit?.trim() || null
   if(circuitId&&circuitId.length>80)throw new Error('Circuit identifiers must be at most 80 characters.')
   const config={elevation,sceneElevation:(relative ? elevation:elevation-floor)*scene.unitsPerMeter,ppm,axis:settings.axis || 'none',circuitId,

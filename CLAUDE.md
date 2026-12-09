@@ -1,0 +1,86 @@
+# CLAUDE.md — Claude Code entry point
+
+The binding repository rules for every agent are in `AGENTS.md`, imported
+below. They cover stack, layering, canonical geometry, privacy, pricing,
+ticket workflow and reporting. This file only adds a quick start for Claude
+Code and the Windows details that are easy to get wrong.
+
+@AGENTS.md
+
+---
+
+## Start here (new machine or new session)
+
+1. **New PC?** Read `docs/MIGRATION_HANDOFF.md` first. It lists the private
+   files Git does not carry: `C:/VED-private/`, `.env`,
+   `frontend/.env.local`, `storage/training/`, `models/vlm/` and the MySQL
+   dump. It also has the restore and verification steps. Don't start feature
+   work until its §4 checklist passes.
+2. **Branch:** work happens on `codex/vlm-localization-experiment`, not
+   `main`. Check `git status` before editing; the user may have uncommitted work.
+3. **Current state:** `docs/MIGRATION_HANDOFF.md` §6 is the latest summary.
+   Feature docs are in `docs/*.md`, and the older detailed log is
+   `docs/U_VLM_PROGRESS.md`.
+
+## Environment facts (Windows 11, PowerShell)
+
+| Thing | Value |
+|---|---|
+| Python | 3.13.7, venv at `backend/.venv`. Always call `backend\.venv\Scripts\python.exe`, never a bare `python`. |
+| Node | 22.19.0 portable at `%LOCALAPPDATA%\Programs\node-v22.19.0-win-x64`. In PowerShell use **`npm.cmd`**, not `npm`. |
+| DB | XAMPP MariaDB 10.4 on `127.0.0.1:3306`, database `ved_electrical`, app user `ved_app`. Credentials are only in the root `.env`. |
+| Private data root | `C:/VED-private/app-storage/*`, set by the `*_DIR` keys in `.env` |
+| Detector weights | `storage/training/power-quality-20261007-tail-contrast-v12/weights/last.pt` (profile `power80`). Git-ignored. |
+| MySQL client tools | `C:\xampp\mysql\bin\mysql.exe`, `mysqldump.exe` |
+
+## Run
+
+```powershell
+# Terminal 1 — API (run from backend/; MySQL must already be running)
+$env:APP_ENV='development'; $env:AUTO_START_INTERPRETATION_WORKER='true'
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+```powershell
+# Terminal 2 — frontend (run from frontend/)
+npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+App: `http://localhost:5173/`. API docs: `http://localhost:8000/docs`. Health
+check: `/health`. Don't start a second server on a port that is already in use.
+
+## Verify
+
+```powershell
+backend\.venv\Scripts\python.exe -m compileall -q backend/app backend/tests scripts
+backend\.venv\Scripts\python.exe scripts\run_isolated_backend_tests.py   # isolated ved_electrical_verify DB only
+```
+
+```powershell
+cd frontend; npm.cmd run lint; npm.cmd test; npm.cmd run build
+```
+
+- **Never** run backend tests against the real `ved_electrical` database.
+  `run_isolated_backend_tests.py` refuses to start unless `TEST_DATABASE_URL`
+  points to the restricted, empty `ved_electrical_verify` schema.
+- Both suites have a known failure backlog. As of 29 November 2026, frontend:
+  246 failed / 675 passed (label drift). Backend: 400 failed / 1586 passed,
+  mostly 401s from fixtures that predate the managed-account sign-in model.
+  Details are in `docs/MIGRATION_HANDOFF.md` §7. Compare against that
+  baseline; don't treat the backlog as something your change caused.
+- Report every acceptance criterion as PASS / FAIL / NOT TESTED / BLOCKED
+  (AGENTS.md §33). Never claim a run you didn't do.
+
+## Hard rules that are easy to break
+
+- JavaScript/JSX only. No TypeScript files or syntax.
+- Never commit `.env*` (except `.env.example`), private drawings, DB dumps,
+  `storage/**` or model weights. The pre-commit hook
+  (`scripts/install_git_hooks.ps1`) blocks `.env` files only, so check the rest
+  yourself.
+- Never overwrite original uploads, and never auto-train on production uploads.
+- Prices come from the database. No hard-coded prices anywhere.
+- No Alembic or migrations. Schema top-up is `python -m app.core.schema`,
+  which creates missing tables and is additive only.
+- Commit or push only when the user asks. End commit messages with the
+  attribution line that the session's system context gives you.

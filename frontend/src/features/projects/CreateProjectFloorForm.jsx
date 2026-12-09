@@ -77,7 +77,7 @@ export function CreateProjectFloorForm({ projectId, disabled = false, onCreated,
   return (
     <form className="project-floor-create-form" onSubmit={handleSubmit}>
       <label htmlFor="project-floor-name">
-        Floor name <small>Optional · name later</small>
+        <span>Floor name <small>Optional</small></span>
         <input
           id="project-floor-name"
           type="text"

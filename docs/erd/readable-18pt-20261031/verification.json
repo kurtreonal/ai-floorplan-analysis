@@ -1,0 +1,19 @@
+{
+  "pages": 4,
+  "tables": 51,
+  "fields": 435,
+  "foreign_keys": 93,
+  "font_size": 18,
+  "visible_text_cells": 740,
+  "outside_titles_paragraphs_notes_legends": 0,
+  "schema_and_relationships_unchanged": "PASS",
+  "table_codes_column_order_and_styles_retained": "PASS",
+  "text_fit": "PASS",
+  "line_crossings": 0,
+  "table_connector_collisions": 0,
+  "native_xml": "PASS",
+  "editable_PNG_metadata": "PASS",
+  "source": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\docs\\erd\\update-20261031\\VED-Updated-ERD-2026-10-31.drawio",
+  "source_sha256": "9916fff1ae2f0b2f32815f8d25dea1e291d17411d41931fa3a953b44fe7041c5",
+  "diagrams_net_editor_import": "NOT TESTED"
+}

@@ -1,0 +1,171 @@
+{
+  "old_tables": 33,
+  "current_tables": 51,
+  "current_columns": 435,
+  "current_foreign_keys": 93,
+  "added_tables": [
+    "account_access",
+    "account_emails",
+    "admin_activity",
+    "application_defaults",
+    "contact_messages",
+    "email_challenges",
+    "floor_plan_lifecycle_events",
+    "item_price_assignments",
+    "legend_artwork",
+    "linked_identities",
+    "local_credentials",
+    "material_assemblies",
+    "plan_measurement_settings",
+    "processing_drawing_selections",
+    "project_assignments",
+    "project_price_versions",
+    "project_publications",
+    "trusted_devices"
+  ],
+  "removed_tables": [],
+  "changed_tables": {
+    "estimate_items": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "estimates": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "floor_elevation_settings": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "detected_symbols": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "floor_plan_pages": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "roles": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "detection_class_corrections": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "page_scale_settings": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "layout_versions": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "users": {
+      "added_columns": [
+        "profile_details"
+      ],
+      "removed_columns": []
+    },
+    "symbol_legend_history": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "dataset_approver_assignments": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "manual_symbols": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "floor_plan_sources": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "generated_route_versions": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "material_prices": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "processing_artifacts": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "floor_plan_interpretation_reviews": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "floor_plan_interpretation_runs": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "project_floors": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "interpretation_releases": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "symbol_legends": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "detection_reviews": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "floor_plans": {
+      "added_columns": [
+        "display_name"
+      ],
+      "removed_columns": []
+    },
+    "processing_jobs": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "projects": {
+      "added_columns": [
+        "blueprint_availability",
+        "contact_number",
+        "preferred_start_date",
+        "service_type",
+        "service_type_other"
+      ],
+      "removed_columns": []
+    },
+    "interpretation_page_outcomes": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "materials": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "estimate_sources": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "walls": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "processing_job_cancellations": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "layout_save_requests": {
+      "added_columns": [],
+      "removed_columns": []
+    },
+    "processing_job_attempts": {
+      "added_columns": [],
+      "removed_columns": []
+    }
+  }
+}

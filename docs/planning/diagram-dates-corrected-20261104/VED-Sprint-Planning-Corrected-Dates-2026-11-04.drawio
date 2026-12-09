@@ -1,0 +1,891 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" pages="6" scale="1" border="0">
+  <diagram name="Sprint 1 - Discovery &amp; Backlog Creation" id="pNw58gGmbay31i340Q1l">
+    <mxGraphModel dx="1748" dy="910" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="980" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="text-1" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=42;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Sprint Planning Board" vertex="1">
+          <mxGeometry height="62" width="1228" x="86" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="text-2" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Plan, track, and complete VED sprint tasks efficiently" vertex="1">
+          <mxGeometry height="34" width="1227" x="87" y="113" as="geometry" />
+        </mxCell>
+        <mxCell id="panel-1-0" parent="1" style="group;" value="" vertex="1">
+          <mxGeometry height="446" width="304" x="86" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-3" parent="panel-1-0" style="rounded=1;arcSize=4;fillColor=white;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="446" width="304" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-6" parent="panel-1-0" style="rounded=0;arcSize=4;fillColor=#E9EDF3;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="78" width="304" as="geometry" />
+        </mxCell>
+        <mxCell id="text-7" parent="panel-1-0" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=0;" value="SPRINT 1: DISCOVERY &amp;&#10;BACKLOG CREATION" vertex="1">
+          <mxGeometry height="62" width="282" x="11" y="9" as="geometry" />
+        </mxCell>
+        <mxCell id="text-12" parent="panel-1-0" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Focus: Requirements Analysis" vertex="1">
+          <mxGeometry height="98" width="274" x="15" y="92" as="geometry" />
+        </mxCell>
+        <mxCell id="text-13" parent="panel-1-0" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Goal: Define the project&#10;requirements, user workflow and&#10;prioritized development backlog." vertex="1">
+          <mxGeometry height="302" width="274" x="15" y="129" as="geometry" />
+        </mxCell>
+        <mxCell id="panel-1-1" parent="1" style="group;" value="" vertex="1">
+          <mxGeometry height="446" width="600" x="414" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-4" parent="panel-1-1" style="rounded=1;arcSize=4;fillColor=white;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="446" width="600" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-8" parent="panel-1-1" style="rounded=0;arcSize=4;fillColor=#B8FA67;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="42" width="600" as="geometry" />
+        </mxCell>
+        <mxCell id="text-10" parent="panel-1-1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=0;" value="ACTIVITIES" vertex="1">
+          <mxGeometry height="28" width="600" y="7" as="geometry" />
+        </mxCell>
+        <mxCell id="text-14" parent="panel-1-1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Review literature, consult research advisers and observe the existing VED&#10;workflow." vertex="1">
+          <mxGeometry height="46" width="562" x="19" y="63" as="geometry" />
+        </mxCell>
+        <mxCell id="text-15" parent="panel-1-1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Identify the problem, gather data and define technical and system&#10;requirements." vertex="1">
+          <mxGeometry height="46" width="562" x="19" y="134" as="geometry" />
+        </mxCell>
+        <mxCell id="text-16" parent="panel-1-1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Analyze findings and plan the upload, layout, routing, costing and reporting&#10;backlog." vertex="1">
+          <mxGeometry height="46" width="562" x="19" y="205" as="geometry" />
+        </mxCell>
+        <mxCell id="panel-1-2" parent="1" style="group;" value="" vertex="1">
+          <mxGeometry height="446" width="276" x="1038" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-5" parent="panel-1-2" style="rounded=1;arcSize=4;fillColor=white;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="446" width="276" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-9" parent="panel-1-2" style="rounded=0;arcSize=4;fillColor=#B8FA67;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="42" width="276" as="geometry" />
+        </mxCell>
+        <mxCell id="text-11" parent="panel-1-2" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=0;" value="MILESTONE DELIVERABLE" vertex="1">
+          <mxGeometry height="28" width="276" y="7" as="geometry" />
+        </mxCell>
+        <mxCell id="text-17" parent="panel-1-2" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=19;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Completed research,&#10;problem analysis and&#10;requirements, with a&#10;prioritized VED&#10;development backlog." vertex="1">
+          <mxGeometry height="364" width="244" x="16" y="66" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-18" parent="1" style="rounded=0;arcSize=4;fillColor=white;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="219" width="1228" x="86" y="659" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-19" parent="1" style="rounded=0;arcSize=4;fillColor=#E9EDF3;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="219" width="310" x="416" y="659" as="geometry" />
+        </mxCell>
+        <mxCell id="text-20" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=top;spacing=0;" value="STATUS" vertex="1">
+          <mxGeometry height="25" width="330" x="86" y="668" as="geometry" />
+        </mxCell>
+        <mxCell id="text-21" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=top;spacing=0;" value="TIMELINE" vertex="1">
+          <mxGeometry height="25" width="310" x="416" y="668" as="geometry" />
+        </mxCell>
+        <mxCell id="text-22" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=top;spacing=0;" value="TEAM" vertex="1">
+          <mxGeometry height="25" width="588" x="726" y="668" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-23" parent="1" style="rounded=0;arcSize=4;fillColor=#E3E6EA;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="1" width="1228" x="86" y="702" as="geometry" />
+        </mxCell>
+        <mxCell id="circle-24" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#50DCE0;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="105" y="726" as="geometry" />
+        </mxCell>
+        <mxCell id="text-25" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="IN PROGRESS" vertex="1">
+          <mxGeometry height="23" width="273" x="129" y="723" as="geometry" />
+        </mxCell>
+        <mxCell id="circle-26" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#FFB547;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="105" y="758" as="geometry" />
+        </mxCell>
+        <mxCell id="text-27" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="PLANNED" vertex="1">
+          <mxGeometry height="23" width="273" x="129" y="755" as="geometry" />
+        </mxCell>
+        <mxCell id="circle-28" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#B8FA67;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="105" y="790" as="geometry" />
+        </mxCell>
+        <mxCell id="text-29" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="DONE" vertex="1">
+          <mxGeometry height="23" width="273" x="129" y="787" as="geometry" />
+        </mxCell>
+        <mxCell id="text-30" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Current: Done" vertex="1">
+          <mxGeometry height="46" width="296" x="103" y="825" as="geometry" />
+        </mxCell>
+        <mxCell id="text-31" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=0;" value="January - April 2026" vertex="1">
+          <mxGeometry height="146" width="274" x="434" y="715" as="geometry" />
+        </mxCell>
+        <mxCell id="text-44" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#4B5160;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="VED Electrical Services | Updated: 04 Nov 2026 | Corrected Gantt | Undated diagrams: September W1" vertex="1">
+          <mxGeometry height="27" width="1228" x="86" y="911" as="geometry" />
+        </mxCell>
+        <mxCell id="text-45" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#4B5160;fillColor=none;strokeColor=none;align=center;verticalAlign=top;spacing=0;" value="Sprint 1 of 6 | Discovery &amp; Backlog Creation" vertex="1">
+          <mxGeometry height="26" width="1228" x="86" y="945" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-1-cell-36" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="AG" vertex="1">
+          <mxGeometry height="28" width="28" x="742" y="717" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-1-cell-37" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Aldrin E. Generoso" vertex="1">
+          <mxGeometry height="42" width="240" x="781" y="716" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-1-cell-38" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="KP" vertex="1">
+          <mxGeometry height="28" width="28" x="1032" y="717" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-1-cell-39" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Kurt Isaiah R. Pascua" vertex="1">
+          <mxGeometry height="42" width="240" x="1071" y="716" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-1-cell-40" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="LP" vertex="1">
+          <mxGeometry height="28" width="28" x="742" y="768" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-1-cell-41" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Lester C. Pajarillo" vertex="1">
+          <mxGeometry height="42" width="240" x="781" y="767" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-1-cell-42" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="AM" vertex="1">
+          <mxGeometry height="28" width="28" x="1032" y="768" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-1-cell-43" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Angelo Luigi G. Matavia" vertex="1">
+          <mxGeometry height="42" width="240" x="1071" y="767" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-1-cell-44" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="KM" vertex="1">
+          <mxGeometry height="28" width="28" x="742" y="819" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-1-cell-45" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Kristian Kyle Elle P. Madridejo" vertex="1">
+          <mxGeometry height="42" width="240" x="781" y="818" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="Sprint 2 - Prototyping &amp; Architecture" id="7iVkxg3EYGRDwQID8UKb">
+    <mxGraphModel dx="1837" dy="956" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="980" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="text-46" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=42;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Sprint Planning Board" vertex="1">
+          <mxGeometry height="62" width="1228" x="86" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="text-47" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Plan, track, and complete VED sprint tasks efficiently" vertex="1">
+          <mxGeometry height="34" width="1227" x="87" y="113" as="geometry" />
+        </mxCell>
+        <mxCell id="panel-2-0" parent="1" style="group;" value="" vertex="1">
+          <mxGeometry height="446" width="304" x="86" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-48" parent="panel-2-0" style="rounded=1;arcSize=4;fillColor=white;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="446" width="304" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-51" parent="panel-2-0" style="rounded=0;arcSize=4;fillColor=#E9EDF3;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="78" width="304" as="geometry" />
+        </mxCell>
+        <mxCell id="text-52" parent="panel-2-0" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=0;" value="SPRINT 2: PROTOTYPING &amp;&#10;ARCHITECTURE" vertex="1">
+          <mxGeometry height="62" width="282" x="11" y="9" as="geometry" />
+        </mxCell>
+        <mxCell id="text-57" parent="panel-2-0" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Focus: User Design and System&#10;Planning" vertex="1">
+          <mxGeometry height="98" width="274" x="15" y="92" as="geometry" />
+        </mxCell>
+        <mxCell id="text-58" parent="panel-2-0" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Goal: Prepare the architecture,&#10;system diagrams and workspace&#10;prototypes for the VED workflow." vertex="1">
+          <mxGeometry height="279" width="274" x="15" y="152" as="geometry" />
+        </mxCell>
+        <mxCell id="panel-2-1" parent="1" style="group;" value="" vertex="1">
+          <mxGeometry height="446" width="600" x="414" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-49" parent="panel-2-1" style="rounded=1;arcSize=4;fillColor=white;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="446" width="600" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-53" parent="panel-2-1" style="rounded=0;arcSize=4;fillColor=#B8FA67;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="42" width="600" as="geometry" />
+        </mxCell>
+        <mxCell id="text-55" parent="panel-2-1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=0;" value="ACTIVITIES" vertex="1">
+          <mxGeometry height="28" width="600" y="7" as="geometry" />
+        </mxCell>
+        <mxCell id="text-59" parent="panel-2-1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Prepare the system architecture and Gantt chart for the VED workflow." vertex="1">
+          <mxGeometry height="46" width="562" x="19" y="63" as="geometry" />
+        </mxCell>
+        <mxCell id="text-60" parent="panel-2-1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Create the sequence, activity, fishbone, use case, ERD, context and data&#10;flow diagrams." vertex="1">
+          <mxGeometry height="46" width="562" x="19" y="134" as="geometry" />
+        </mxCell>
+        <mxCell id="text-61" parent="panel-2-1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Develop wireframes and workspace prototypes for uploads, layouts and&#10;estimates." vertex="1">
+          <mxGeometry height="46" width="562" x="19" y="205" as="geometry" />
+        </mxCell>
+        <mxCell id="panel-2-2" parent="1" style="group;" value="" vertex="1">
+          <mxGeometry height="446" width="276" x="1038" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-50" parent="panel-2-2" style="rounded=1;arcSize=4;fillColor=white;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="446" width="276" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-54" parent="panel-2-2" style="rounded=0;arcSize=4;fillColor=#B8FA67;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="42" width="276" as="geometry" />
+        </mxCell>
+        <mxCell id="text-56" parent="panel-2-2" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=0;" value="MILESTONE DELIVERABLE" vertex="1">
+          <mxGeometry height="28" width="276" y="7" as="geometry" />
+        </mxCell>
+        <mxCell id="text-62" parent="panel-2-2" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=19;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Completed architecture,&#10;system diagrams and UI&#10;prototypes supporting the&#10;VED implementation." vertex="1">
+          <mxGeometry height="364" width="244" x="16" y="66" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-63" parent="1" style="rounded=0;arcSize=4;fillColor=white;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="219" width="1228" x="86" y="659" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-64" parent="1" style="rounded=0;arcSize=4;fillColor=#E9EDF3;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="219" width="310" x="416" y="659" as="geometry" />
+        </mxCell>
+        <mxCell id="text-65" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=top;spacing=0;" value="STATUS" vertex="1">
+          <mxGeometry height="25" width="330" x="86" y="668" as="geometry" />
+        </mxCell>
+        <mxCell id="text-66" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=top;spacing=0;" value="TIMELINE" vertex="1">
+          <mxGeometry height="25" width="310" x="416" y="668" as="geometry" />
+        </mxCell>
+        <mxCell id="text-67" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=top;spacing=0;" value="TEAM" vertex="1">
+          <mxGeometry height="25" width="588" x="726" y="668" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-68" parent="1" style="rounded=0;arcSize=4;fillColor=#E3E6EA;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="1" width="1228" x="86" y="702" as="geometry" />
+        </mxCell>
+        <mxCell id="circle-69" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#50DCE0;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="105" y="726" as="geometry" />
+        </mxCell>
+        <mxCell id="text-70" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="IN PROGRESS" vertex="1">
+          <mxGeometry height="23" width="273" x="129" y="723" as="geometry" />
+        </mxCell>
+        <mxCell id="circle-71" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#FFB547;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="105" y="758" as="geometry" />
+        </mxCell>
+        <mxCell id="text-72" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="PLANNED" vertex="1">
+          <mxGeometry height="23" width="273" x="129" y="755" as="geometry" />
+        </mxCell>
+        <mxCell id="circle-73" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#B8FA67;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="105" y="790" as="geometry" />
+        </mxCell>
+        <mxCell id="text-74" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="DONE" vertex="1">
+          <mxGeometry height="23" width="273" x="129" y="787" as="geometry" />
+        </mxCell>
+        <mxCell id="text-75" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Current: Done" vertex="1">
+          <mxGeometry height="46" width="296" x="103" y="825" as="geometry" />
+        </mxCell>
+        <mxCell id="text-76" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=0;" value="May 2026&#10;September Week 1, 2026" vertex="1">
+          <mxGeometry height="146" width="274" x="434" y="715" as="geometry" />
+        </mxCell>
+        <mxCell id="text-89" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#4B5160;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="VED Electrical Services | Updated: 04 Nov 2026 | Corrected Gantt | Undated diagrams: September W1" vertex="1">
+          <mxGeometry height="27" width="1228" x="86" y="911" as="geometry" />
+        </mxCell>
+        <mxCell id="text-90" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#4B5160;fillColor=none;strokeColor=none;align=center;verticalAlign=top;spacing=0;" value="Sprint 2 of 6 | Prototyping &amp; Architecture" vertex="1">
+          <mxGeometry height="26" width="1228" x="86" y="945" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-2-cell-36" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="AG" vertex="1">
+          <mxGeometry height="28" width="28" x="742" y="717" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-2-cell-37" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Aldrin E. Generoso" vertex="1">
+          <mxGeometry height="42" width="240" x="781" y="716" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-2-cell-38" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="KP" vertex="1">
+          <mxGeometry height="28" width="28" x="1032" y="717" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-2-cell-39" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Kurt Isaiah R. Pascua" vertex="1">
+          <mxGeometry height="42" width="240" x="1071" y="716" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-2-cell-40" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="LP" vertex="1">
+          <mxGeometry height="28" width="28" x="742" y="768" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-2-cell-41" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Lester C. Pajarillo" vertex="1">
+          <mxGeometry height="42" width="240" x="781" y="767" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-2-cell-42" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="AM" vertex="1">
+          <mxGeometry height="28" width="28" x="1032" y="768" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-2-cell-43" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Angelo Luigi G. Matavia" vertex="1">
+          <mxGeometry height="42" width="240" x="1071" y="767" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-2-cell-44" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="KM" vertex="1">
+          <mxGeometry height="28" width="28" x="742" y="819" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-2-cell-45" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Kristian Kyle Elle P. Madridejo" vertex="1">
+          <mxGeometry height="42" width="240" x="781" y="818" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="Sprint 3 - Foundational Engineering" id="1HzOJ5P5Q3Nsq4R-WT8a">
+    <mxGraphModel dx="1837" dy="956" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="980" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="text-91" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=42;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Sprint Planning Board" vertex="1">
+          <mxGeometry height="62" width="1228" x="86" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="text-92" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Plan, track, and complete VED sprint tasks efficiently" vertex="1">
+          <mxGeometry height="34" width="1227" x="87" y="113" as="geometry" />
+        </mxCell>
+        <mxCell id="panel-3-0" parent="1" style="group;" value="" vertex="1">
+          <mxGeometry height="446" width="304" x="86" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-93" parent="panel-3-0" style="rounded=1;arcSize=4;fillColor=white;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="446" width="304" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-96" parent="panel-3-0" style="rounded=0;arcSize=4;fillColor=#E9EDF3;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="78" width="304" as="geometry" />
+        </mxCell>
+        <mxCell id="text-97" parent="panel-3-0" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=0;" value="SPRINT 3: FOUNDATIONAL&#10;ENGINEERING" vertex="1">
+          <mxGeometry height="62" width="282" x="11" y="9" as="geometry" />
+        </mxCell>
+        <mxCell id="text-102" parent="panel-3-0" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Focus: Platform and Data&#10;Foundations" vertex="1">
+          <mxGeometry height="98" width="274" x="15" y="92" as="geometry" />
+        </mxCell>
+        <mxCell id="text-103" parent="panel-3-0" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Goal: Establish the database,&#10;sign-in, project records, floor-plan&#10;uploads and processing framework." vertex="1">
+          <mxGeometry height="279" width="274" x="15" y="152" as="geometry" />
+        </mxCell>
+        <mxCell id="panel-3-1" parent="1" style="group;" value="" vertex="1">
+          <mxGeometry height="446" width="600" x="414" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-94" parent="panel-3-1" style="rounded=1;arcSize=4;fillColor=white;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="446" width="600" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-98" parent="panel-3-1" style="rounded=0;arcSize=4;fillColor=#B8FA67;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="42" width="600" as="geometry" />
+        </mxCell>
+        <mxCell id="text-100" parent="panel-3-1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=0;" value="ACTIVITIES" vertex="1">
+          <mxGeometry height="28" width="600" y="7" as="geometry" />
+        </mxCell>
+        <mxCell id="text-104" parent="panel-3-1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Set up the application foundation and MySQL database." vertex="1">
+          <mxGeometry height="46" width="562" x="19" y="63" as="geometry" />
+        </mxCell>
+        <mxCell id="text-105" parent="panel-3-1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Implement sign-in, project management and persistent project records." vertex="1">
+          <mxGeometry height="46" width="562" x="19" y="134" as="geometry" />
+        </mxCell>
+        <mxCell id="text-106" parent="panel-3-1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Validate and store floor-plan uploads; establish the processing framework." vertex="1">
+          <mxGeometry height="46" width="562" x="19" y="205" as="geometry" />
+        </mxCell>
+        <mxCell id="text-107" parent="panel-3-1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Complete the initial deployment and system-preparation tasks." vertex="1">
+          <mxGeometry height="23" width="562" x="19" y="276" as="geometry" />
+        </mxCell>
+        <mxCell id="panel-3-2" parent="1" style="group;" value="" vertex="1">
+          <mxGeometry height="446" width="276" x="1038" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-95" parent="panel-3-2" style="rounded=1;arcSize=4;fillColor=white;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="446" width="276" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-99" parent="panel-3-2" style="rounded=0;arcSize=4;fillColor=#B8FA67;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="42" width="276" as="geometry" />
+        </mxCell>
+        <mxCell id="text-101" parent="panel-3-2" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=0;" value="MILESTONE DELIVERABLE" vertex="1">
+          <mxGeometry height="28" width="276" y="7" as="geometry" />
+        </mxCell>
+        <mxCell id="text-108" parent="panel-3-2" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=19;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Working foundation,&#10;database, sign-in, projects,&#10;floor-plan uploads and initial&#10;system preparation." vertex="1">
+          <mxGeometry height="364" width="244" x="16" y="66" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-109" parent="1" style="rounded=0;arcSize=4;fillColor=white;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="219" width="1228" x="86" y="659" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-110" parent="1" style="rounded=0;arcSize=4;fillColor=#E9EDF3;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="219" width="310" x="416" y="659" as="geometry" />
+        </mxCell>
+        <mxCell id="text-111" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=top;spacing=0;" value="STATUS" vertex="1">
+          <mxGeometry height="25" width="330" x="86" y="668" as="geometry" />
+        </mxCell>
+        <mxCell id="text-112" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=top;spacing=0;" value="TIMELINE" vertex="1">
+          <mxGeometry height="25" width="310" x="416" y="668" as="geometry" />
+        </mxCell>
+        <mxCell id="text-113" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=top;spacing=0;" value="TEAM" vertex="1">
+          <mxGeometry height="25" width="588" x="726" y="668" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-114" parent="1" style="rounded=0;arcSize=4;fillColor=#E3E6EA;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="1" width="1228" x="86" y="702" as="geometry" />
+        </mxCell>
+        <mxCell id="circle-115" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#50DCE0;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="105" y="726" as="geometry" />
+        </mxCell>
+        <mxCell id="text-116" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="IN PROGRESS" vertex="1">
+          <mxGeometry height="23" width="273" x="129" y="723" as="geometry" />
+        </mxCell>
+        <mxCell id="circle-117" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#FFB547;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="105" y="758" as="geometry" />
+        </mxCell>
+        <mxCell id="text-118" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="PLANNED" vertex="1">
+          <mxGeometry height="23" width="273" x="129" y="755" as="geometry" />
+        </mxCell>
+        <mxCell id="circle-119" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#B8FA67;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="105" y="790" as="geometry" />
+        </mxCell>
+        <mxCell id="text-120" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="DONE" vertex="1">
+          <mxGeometry height="23" width="273" x="129" y="787" as="geometry" />
+        </mxCell>
+        <mxCell id="text-121" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Current: Done" vertex="1">
+          <mxGeometry height="46" width="296" x="103" y="825" as="geometry" />
+        </mxCell>
+        <mxCell id="text-122" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=0;" value="August 2026" vertex="1">
+          <mxGeometry height="146" width="274" x="434" y="715" as="geometry" />
+        </mxCell>
+        <mxCell id="text-135" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#4B5160;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="VED Electrical Services | Updated: 04 Nov 2026 | Corrected Gantt | Undated diagrams: September W1" vertex="1">
+          <mxGeometry height="27" width="1228" x="86" y="911" as="geometry" />
+        </mxCell>
+        <mxCell id="text-136" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#4B5160;fillColor=none;strokeColor=none;align=center;verticalAlign=top;spacing=0;" value="Sprint 3 of 6 | Foundational Engineering" vertex="1">
+          <mxGeometry height="26" width="1228" x="86" y="945" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-3-cell-37" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="AG" vertex="1">
+          <mxGeometry height="28" width="28" x="742" y="717" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-3-cell-38" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Aldrin E. Generoso" vertex="1">
+          <mxGeometry height="42" width="240" x="781" y="716" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-3-cell-39" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="KP" vertex="1">
+          <mxGeometry height="28" width="28" x="1032" y="717" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-3-cell-40" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Kurt Isaiah R. Pascua" vertex="1">
+          <mxGeometry height="42" width="240" x="1071" y="716" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-3-cell-41" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="LP" vertex="1">
+          <mxGeometry height="28" width="28" x="742" y="768" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-3-cell-42" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Lester C. Pajarillo" vertex="1">
+          <mxGeometry height="42" width="240" x="781" y="767" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-3-cell-43" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="AM" vertex="1">
+          <mxGeometry height="28" width="28" x="1032" y="768" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-3-cell-44" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Angelo Luigi G. Matavia" vertex="1">
+          <mxGeometry height="42" width="240" x="1071" y="767" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-3-cell-45" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="KM" vertex="1">
+          <mxGeometry height="28" width="28" x="742" y="819" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-3-cell-46" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Kristian Kyle Elle P. Madridejo" vertex="1">
+          <mxGeometry height="42" width="240" x="781" y="818" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="Sprint 4 - Ai &amp; Electrical Planning Integration" id="ErHWLpmqgvkYo6Zdahpu">
+    <mxGraphModel dx="1837" dy="956" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="980" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="text-137" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=42;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Sprint Planning Board" vertex="1">
+          <mxGeometry height="62" width="1228" x="86" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="text-138" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Plan, track, and complete VED sprint tasks efficiently" vertex="1">
+          <mxGeometry height="34" width="1227" x="87" y="113" as="geometry" />
+        </mxCell>
+        <mxCell id="panel-4-0" parent="1" style="group;" value="" vertex="1">
+          <mxGeometry height="446" width="304" x="86" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-139" parent="panel-4-0" style="rounded=1;arcSize=4;fillColor=white;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="446" width="304" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-142" parent="panel-4-0" style="rounded=0;arcSize=4;fillColor=#E9EDF3;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="78" width="304" as="geometry" />
+        </mxCell>
+        <mxCell id="text-143" parent="panel-4-0" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=0;" value="SPRINT 4: AI &amp; ELECTRICAL&#10;PLANNING INTEGRATION" vertex="1">
+          <mxGeometry height="62" width="282" x="11" y="9" as="geometry" />
+        </mxCell>
+        <mxCell id="text-148" parent="panel-4-0" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Focus: Integrated Planning" vertex="1">
+          <mxGeometry height="98" width="274" x="15" y="92" as="geometry" />
+        </mxCell>
+        <mxCell id="text-149" parent="panel-4-0" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Goal: Connect AI review, manual&#10;drawings, 2D/3D editing, routes,&#10;estimates and the managed Client&#10;workflow." vertex="1">
+          <mxGeometry height="302" width="274" x="15" y="129" as="geometry" />
+        </mxCell>
+        <mxCell id="panel-4-1" parent="1" style="group;" value="" vertex="1">
+          <mxGeometry height="446" width="600" x="414" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-140" parent="panel-4-1" style="rounded=1;arcSize=4;fillColor=white;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="446" width="600" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-144" parent="panel-4-1" style="rounded=0;arcSize=4;fillColor=#B8FA67;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="42" width="600" as="geometry" />
+        </mxCell>
+        <mxCell id="text-146" parent="panel-4-1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=0;" value="ACTIVITIES" vertex="1">
+          <mxGeometry height="28" width="600" y="7" as="geometry" />
+        </mxCell>
+        <mxCell id="text-150" parent="panel-4-1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Integrate AI review, 2D/3D, routing and material estimates; plan VLM&#10;review and validation." vertex="1">
+          <mxGeometry height="46" width="562" x="19" y="63" as="geometry" />
+        </mxCell>
+        <mxCell id="text-151" parent="panel-4-1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Add managed accounts, Client requests, assignments, approved views&#10;and project archiving." vertex="1">
+          <mxGeometry height="46" width="562" x="19" y="134" as="geometry" />
+        </mxCell>
+        <mxCell id="text-152" parent="panel-4-1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Add manual drawings, 3D Studio, source artwork, device brands and batch&#10;editing." vertex="1">
+          <mxGeometry height="46" width="562" x="19" y="205" as="geometry" />
+        </mxCell>
+        <mxCell id="text-153" parent="panel-4-1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Add Admin overview, shared defaults, review comments and private&#10;Inbox/Sent conversations." vertex="1">
+          <mxGeometry height="46" width="562" x="19" y="276" as="geometry" />
+        </mxCell>
+        <mxCell id="panel-4-2" parent="1" style="group;" value="" vertex="1">
+          <mxGeometry height="446" width="276" x="1038" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-141" parent="panel-4-2" style="rounded=1;arcSize=4;fillColor=white;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="446" width="276" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-145" parent="panel-4-2" style="rounded=0;arcSize=4;fillColor=#B8FA67;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="42" width="276" as="geometry" />
+        </mxCell>
+        <mxCell id="text-147" parent="panel-4-2" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=0;" value="MILESTONE DELIVERABLE" vertex="1">
+          <mxGeometry height="28" width="276" y="7" as="geometry" />
+        </mxCell>
+        <mxCell id="text-154" parent="panel-4-2" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=19;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Connected planning and&#10;Client workflows with device&#10;selection, component&#10;prices and messaging; VLM&#10;review remains planned." vertex="1">
+          <mxGeometry height="364" width="244" x="16" y="66" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-155" parent="1" style="rounded=0;arcSize=4;fillColor=white;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="219" width="1228" x="86" y="659" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-156" parent="1" style="rounded=0;arcSize=4;fillColor=#E9EDF3;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="219" width="310" x="416" y="659" as="geometry" />
+        </mxCell>
+        <mxCell id="text-157" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=top;spacing=0;" value="STATUS" vertex="1">
+          <mxGeometry height="25" width="330" x="86" y="668" as="geometry" />
+        </mxCell>
+        <mxCell id="text-158" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=top;spacing=0;" value="TIMELINE" vertex="1">
+          <mxGeometry height="25" width="310" x="416" y="668" as="geometry" />
+        </mxCell>
+        <mxCell id="text-159" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=top;spacing=0;" value="TEAM" vertex="1">
+          <mxGeometry height="25" width="588" x="726" y="668" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-160" parent="1" style="rounded=0;arcSize=4;fillColor=#E3E6EA;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="1" width="1228" x="86" y="702" as="geometry" />
+        </mxCell>
+        <mxCell id="circle-161" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#50DCE0;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="105" y="726" as="geometry" />
+        </mxCell>
+        <mxCell id="text-162" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="IN PROGRESS" vertex="1">
+          <mxGeometry height="23" width="273" x="129" y="723" as="geometry" />
+        </mxCell>
+        <mxCell id="circle-163" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#FFB547;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="105" y="758" as="geometry" />
+        </mxCell>
+        <mxCell id="text-164" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="PLANNED" vertex="1">
+          <mxGeometry height="23" width="273" x="129" y="755" as="geometry" />
+        </mxCell>
+        <mxCell id="circle-165" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#B8FA67;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="105" y="790" as="geometry" />
+        </mxCell>
+        <mxCell id="text-166" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="DONE" vertex="1">
+          <mxGeometry height="23" width="273" x="129" y="787" as="geometry" />
+        </mxCell>
+        <mxCell id="text-167" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Current: Done; VLM planned" vertex="1">
+          <mxGeometry height="46" width="296" x="103" y="825" as="geometry" />
+        </mxCell>
+        <mxCell id="text-168" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=0;" value="August - November 2026" vertex="1">
+          <mxGeometry height="146" width="274" x="434" y="715" as="geometry" />
+        </mxCell>
+        <mxCell id="text-181" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#4B5160;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="VED Electrical Services | Updated: 04 Nov 2026 | Corrected Gantt | Undated diagrams: September W1" vertex="1">
+          <mxGeometry height="27" width="1228" x="86" y="911" as="geometry" />
+        </mxCell>
+        <mxCell id="text-182" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#4B5160;fillColor=none;strokeColor=none;align=center;verticalAlign=top;spacing=0;" value="Sprint 4 of 6 | Ai &amp; Electrical Planning Integration" vertex="1">
+          <mxGeometry height="26" width="1228" x="86" y="945" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-4-cell-37" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="AG" vertex="1">
+          <mxGeometry height="28" width="28" x="742" y="717" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-4-cell-38" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Aldrin E. Generoso" vertex="1">
+          <mxGeometry height="42" width="240" x="781" y="716" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-4-cell-39" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="KP" vertex="1">
+          <mxGeometry height="28" width="28" x="1032" y="717" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-4-cell-40" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Kurt Isaiah R. Pascua" vertex="1">
+          <mxGeometry height="42" width="240" x="1071" y="716" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-4-cell-41" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="LP" vertex="1">
+          <mxGeometry height="28" width="28" x="742" y="768" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-4-cell-42" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Lester C. Pajarillo" vertex="1">
+          <mxGeometry height="42" width="240" x="781" y="767" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-4-cell-43" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="AM" vertex="1">
+          <mxGeometry height="28" width="28" x="1032" y="768" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-4-cell-44" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Angelo Luigi G. Matavia" vertex="1">
+          <mxGeometry height="42" width="240" x="1071" y="767" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-4-cell-45" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="KM" vertex="1">
+          <mxGeometry height="28" width="28" x="742" y="819" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-4-cell-46" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Kristian Kyle Elle P. Madridejo" vertex="1">
+          <mxGeometry height="42" width="240" x="781" y="818" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="Sprint 5 - Quality Assurance &amp; Optimization" id="x0RgcLtAfxC0A4pVZWXO">
+    <mxGraphModel dx="1837" dy="956" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="980" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="text-183" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=42;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Sprint Planning Board" vertex="1">
+          <mxGeometry height="62" width="1228" x="86" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="text-184" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Plan, track, and complete VED sprint tasks efficiently" vertex="1">
+          <mxGeometry height="34" width="1227" x="87" y="113" as="geometry" />
+        </mxCell>
+        <mxCell id="panel-5-0" parent="1" style="group;" value="" vertex="1">
+          <mxGeometry height="446" width="304" x="86" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-185" parent="panel-5-0" style="rounded=1;arcSize=4;fillColor=white;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="446" width="304" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-188" parent="panel-5-0" style="rounded=0;arcSize=4;fillColor=#E9EDF3;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="78" width="304" as="geometry" />
+        </mxCell>
+        <mxCell id="text-189" parent="panel-5-0" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=0;" value="SPRINT 5: QUALITY ASSURANCE &amp;&#10;OPTIMIZATION" vertex="1">
+          <mxGeometry height="62" width="282" x="11" y="9" as="geometry" />
+        </mxCell>
+        <mxCell id="text-194" parent="panel-5-0" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Focus: Testing and Stabilization" vertex="1">
+          <mxGeometry height="98" width="274" x="15" y="92" as="geometry" />
+        </mxCell>
+        <mxCell id="text-195" parent="panel-5-0" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Goal: Verify the integrated&#10;workflows and complete the checks&#10;marked Planning in the Gantt chart." vertex="1">
+          <mxGeometry height="279" width="274" x="15" y="152" as="geometry" />
+        </mxCell>
+        <mxCell id="panel-5-1" parent="1" style="group;" value="" vertex="1">
+          <mxGeometry height="446" width="600" x="414" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-186" parent="panel-5-1" style="rounded=1;arcSize=4;fillColor=white;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="446" width="600" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-190" parent="panel-5-1" style="rounded=0;arcSize=4;fillColor=#B8FA67;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="42" width="600" as="geometry" />
+        </mxCell>
+        <mxCell id="text-192" parent="panel-5-1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=0;" value="ACTIVITIES" vertex="1">
+          <mxGeometry height="28" width="600" y="7" as="geometry" />
+        </mxCell>
+        <mxCell id="text-196" parent="panel-5-1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Prepare test cases and system checklists for accounts, projects and&#10;Client access." vertex="1">
+          <mxGeometry height="46" width="562" x="19" y="63" as="geometry" />
+        </mxCell>
+        <mxCell id="text-197" parent="panel-5-1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Test AI review, 2D/3D editing, manual drawings, routes and saved device&#10;choices." vertex="1">
+          <mxGeometry height="46" width="562" x="19" y="134" as="geometry" />
+        </mxCell>
+        <mxCell id="text-198" parent="panel-5-1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Check prices, captured estimates, artwork and private message access." vertex="1">
+          <mxGeometry height="46" width="562" x="19" y="205" as="geometry" />
+        </mxCell>
+        <mxCell id="text-199" parent="panel-5-1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Run full regression and user acceptance for the new features; record&#10;results." vertex="1">
+          <mxGeometry height="46" width="562" x="19" y="276" as="geometry" />
+        </mxCell>
+        <mxCell id="panel-5-2" parent="1" style="group;" value="" vertex="1">
+          <mxGeometry height="446" width="276" x="1038" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-187" parent="panel-5-2" style="rounded=1;arcSize=4;fillColor=white;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="446" width="276" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-191" parent="panel-5-2" style="rounded=0;arcSize=4;fillColor=#B8FA67;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="42" width="276" as="geometry" />
+        </mxCell>
+        <mxCell id="text-193" parent="panel-5-2" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=0;" value="MILESTONE DELIVERABLE" vertex="1">
+          <mxGeometry height="28" width="276" y="7" as="geometry" />
+        </mxCell>
+        <mxCell id="text-200" parent="panel-5-2" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=19;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Test cases, functional&#10;checks, system checklists&#10;and acceptance results for&#10;the updated workflows." vertex="1">
+          <mxGeometry height="364" width="244" x="16" y="66" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-201" parent="1" style="rounded=0;arcSize=4;fillColor=white;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="219" width="1228" x="86" y="659" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-202" parent="1" style="rounded=0;arcSize=4;fillColor=#E9EDF3;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="219" width="310" x="416" y="659" as="geometry" />
+        </mxCell>
+        <mxCell id="text-203" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=top;spacing=0;" value="STATUS" vertex="1">
+          <mxGeometry height="25" width="330" x="86" y="668" as="geometry" />
+        </mxCell>
+        <mxCell id="text-204" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=top;spacing=0;" value="TIMELINE" vertex="1">
+          <mxGeometry height="25" width="310" x="416" y="668" as="geometry" />
+        </mxCell>
+        <mxCell id="text-205" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=top;spacing=0;" value="TEAM" vertex="1">
+          <mxGeometry height="25" width="588" x="726" y="668" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-206" parent="1" style="rounded=0;arcSize=4;fillColor=#E3E6EA;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="1" width="1228" x="86" y="702" as="geometry" />
+        </mxCell>
+        <mxCell id="circle-207" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#50DCE0;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="105" y="726" as="geometry" />
+        </mxCell>
+        <mxCell id="text-208" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="IN PROGRESS" vertex="1">
+          <mxGeometry height="23" width="273" x="129" y="723" as="geometry" />
+        </mxCell>
+        <mxCell id="circle-209" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#FFB547;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="105" y="758" as="geometry" />
+        </mxCell>
+        <mxCell id="text-210" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="PLANNED" vertex="1">
+          <mxGeometry height="23" width="273" x="129" y="755" as="geometry" />
+        </mxCell>
+        <mxCell id="circle-211" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#B8FA67;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="105" y="790" as="geometry" />
+        </mxCell>
+        <mxCell id="text-212" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="DONE" vertex="1">
+          <mxGeometry height="23" width="273" x="129" y="787" as="geometry" />
+        </mxCell>
+        <mxCell id="text-213" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Current: Planned" vertex="1">
+          <mxGeometry height="46" width="296" x="103" y="825" as="geometry" />
+        </mxCell>
+        <mxCell id="text-214" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=0;" value="September - November 2026" vertex="1">
+          <mxGeometry height="146" width="274" x="434" y="715" as="geometry" />
+        </mxCell>
+        <mxCell id="text-227" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#4B5160;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="VED Electrical Services | Updated: 04 Nov 2026 | Corrected Gantt | Undated diagrams: September W1" vertex="1">
+          <mxGeometry height="27" width="1228" x="86" y="911" as="geometry" />
+        </mxCell>
+        <mxCell id="text-228" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#4B5160;fillColor=none;strokeColor=none;align=center;verticalAlign=top;spacing=0;" value="Sprint 5 of 6 | Quality Assurance &amp; Optimization" vertex="1">
+          <mxGeometry height="26" width="1228" x="86" y="945" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-5-cell-37" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="AG" vertex="1">
+          <mxGeometry height="28" width="28" x="742" y="717" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-5-cell-38" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Aldrin E. Generoso" vertex="1">
+          <mxGeometry height="42" width="240" x="781" y="716" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-5-cell-39" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="KP" vertex="1">
+          <mxGeometry height="28" width="28" x="1032" y="717" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-5-cell-40" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Kurt Isaiah R. Pascua" vertex="1">
+          <mxGeometry height="42" width="240" x="1071" y="716" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-5-cell-41" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="LP" vertex="1">
+          <mxGeometry height="28" width="28" x="742" y="768" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-5-cell-42" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Lester C. Pajarillo" vertex="1">
+          <mxGeometry height="42" width="240" x="781" y="767" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-5-cell-43" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="AM" vertex="1">
+          <mxGeometry height="28" width="28" x="1032" y="768" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-5-cell-44" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Angelo Luigi G. Matavia" vertex="1">
+          <mxGeometry height="42" width="240" x="1071" y="767" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-5-cell-45" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="KM" vertex="1">
+          <mxGeometry height="28" width="28" x="742" y="819" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-5-cell-46" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Kristian Kyle Elle P. Madridejo" vertex="1">
+          <mxGeometry height="42" width="240" x="781" y="818" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="Sprint 6 - Reporting, Go-Live &amp; Evaluation" id="5fxkbuSgZ7vsw0cEBI9H">
+    <mxGraphModel dx="1837" dy="956" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="980" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="text-229" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=42;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Sprint Planning Board" vertex="1">
+          <mxGeometry height="62" width="1228" x="86" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="text-230" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Plan, track, and complete VED sprint tasks efficiently" vertex="1">
+          <mxGeometry height="34" width="1227" x="87" y="113" as="geometry" />
+        </mxCell>
+        <mxCell id="panel-6-0" parent="1" style="group;" value="" vertex="1">
+          <mxGeometry height="446" width="304" x="86" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-231" parent="panel-6-0" style="rounded=1;arcSize=4;fillColor=white;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="446" width="304" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-234" parent="panel-6-0" style="rounded=0;arcSize=4;fillColor=#E9EDF3;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="78" width="304" as="geometry" />
+        </mxCell>
+        <mxCell id="text-235" parent="panel-6-0" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=0;" value="SPRINT 6: REPORTING, GO-LIVE &amp;&#10;EVALUATION" vertex="1">
+          <mxGeometry height="62" width="282" x="11" y="9" as="geometry" />
+        </mxCell>
+        <mxCell id="text-240" parent="panel-6-0" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Focus: Reporting and Evaluation" vertex="1">
+          <mxGeometry height="98" width="274" x="15" y="92" as="geometry" />
+        </mxCell>
+        <mxCell id="text-241" parent="panel-6-0" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Goal: Deliver project and estimate&#10;PDFs and finish the remaining&#10;reporting and readiness checks." vertex="1">
+          <mxGeometry height="279" width="274" x="15" y="152" as="geometry" />
+        </mxCell>
+        <mxCell id="panel-6-1" parent="1" style="group;" value="" vertex="1">
+          <mxGeometry height="446" width="600" x="414" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-232" parent="panel-6-1" style="rounded=1;arcSize=4;fillColor=white;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="446" width="600" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-236" parent="panel-6-1" style="rounded=0;arcSize=4;fillColor=#B8FA67;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="42" width="600" as="geometry" />
+        </mxCell>
+        <mxCell id="text-238" parent="panel-6-1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=0;" value="ACTIVITIES" vertex="1">
+          <mxGeometry height="28" width="600" y="7" as="geometry" />
+        </mxCell>
+        <mxCell id="text-242" parent="panel-6-1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Complete the planned reporting work and retain the finished final-system&#10;preparation." vertex="1">
+          <mxGeometry height="46" width="562" x="19" y="63" as="geometry" />
+        </mxCell>
+        <mxCell id="text-243" parent="panel-6-1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Provide BOM and cost estimate PDFs using saved project data and&#10;captured prices." vertex="1">
+          <mxGeometry height="46" width="562" x="19" y="134" as="geometry" />
+        </mxCell>
+        <mxCell id="text-244" parent="panel-6-1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Allow Clients to download published BOM and estimate PDFs for their&#10;projects." vertex="1">
+          <mxGeometry height="46" width="562" x="19" y="205" as="geometry" />
+        </mxCell>
+        <mxCell id="text-245" parent="panel-6-1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Use the planned regression and acceptance results to confirm delivery&#10;readiness." vertex="1">
+          <mxGeometry height="46" width="562" x="19" y="276" as="geometry" />
+        </mxCell>
+        <mxCell id="panel-6-2" parent="1" style="group;" value="" vertex="1">
+          <mxGeometry height="446" width="276" x="1038" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-233" parent="panel-6-2" style="rounded=1;arcSize=4;fillColor=white;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="446" width="276" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-237" parent="panel-6-2" style="rounded=0;arcSize=4;fillColor=#B8FA67;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="42" width="276" as="geometry" />
+        </mxCell>
+        <mxCell id="text-239" parent="panel-6-2" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=0;" value="MILESTONE DELIVERABLE" vertex="1">
+          <mxGeometry height="28" width="276" y="7" as="geometry" />
+        </mxCell>
+        <mxCell id="text-246" parent="panel-6-2" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=19;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="BOM and estimate PDFs&#10;delivered; complete the&#10;planned reporting and&#10;confirm delivery readiness." vertex="1">
+          <mxGeometry height="364" width="244" x="16" y="66" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-247" parent="1" style="rounded=0;arcSize=4;fillColor=white;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="219" width="1228" x="86" y="659" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-248" parent="1" style="rounded=0;arcSize=4;fillColor=#E9EDF3;strokeColor=#E3E6EA;" value="" vertex="1">
+          <mxGeometry height="219" width="310" x="416" y="659" as="geometry" />
+        </mxCell>
+        <mxCell id="text-249" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=top;spacing=0;" value="STATUS" vertex="1">
+          <mxGeometry height="25" width="330" x="86" y="668" as="geometry" />
+        </mxCell>
+        <mxCell id="text-250" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=top;spacing=0;" value="TIMELINE" vertex="1">
+          <mxGeometry height="25" width="310" x="416" y="668" as="geometry" />
+        </mxCell>
+        <mxCell id="text-251" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=top;spacing=0;" value="TEAM" vertex="1">
+          <mxGeometry height="25" width="588" x="726" y="668" as="geometry" />
+        </mxCell>
+        <mxCell id="cell-252" parent="1" style="rounded=0;arcSize=4;fillColor=#E3E6EA;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="1" width="1228" x="86" y="702" as="geometry" />
+        </mxCell>
+        <mxCell id="circle-253" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#50DCE0;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="105" y="726" as="geometry" />
+        </mxCell>
+        <mxCell id="text-254" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="IN PROGRESS" vertex="1">
+          <mxGeometry height="23" width="273" x="129" y="723" as="geometry" />
+        </mxCell>
+        <mxCell id="circle-255" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#FFB547;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="105" y="758" as="geometry" />
+        </mxCell>
+        <mxCell id="text-256" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="PLANNED" vertex="1">
+          <mxGeometry height="23" width="273" x="129" y="755" as="geometry" />
+        </mxCell>
+        <mxCell id="circle-257" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#B8FA67;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=12;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="105" y="790" as="geometry" />
+        </mxCell>
+        <mxCell id="text-258" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="DONE" vertex="1">
+          <mxGeometry height="23" width="273" x="129" y="787" as="geometry" />
+        </mxCell>
+        <mxCell id="text-259" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Current: PDFs done; reporting planned" vertex="1">
+          <mxGeometry height="46" width="296" x="103" y="825" as="geometry" />
+        </mxCell>
+        <mxCell id="text-260" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#232833;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;spacing=0;" value="September - November 2026" vertex="1">
+          <mxGeometry height="146" width="274" x="434" y="715" as="geometry" />
+        </mxCell>
+        <mxCell id="text-273" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#4B5160;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="VED Electrical Services | Updated: 04 Nov 2026 | Corrected Gantt | Undated diagrams: September W1" vertex="1">
+          <mxGeometry height="27" width="1228" x="86" y="911" as="geometry" />
+        </mxCell>
+        <mxCell id="text-274" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#4B5160;fillColor=none;strokeColor=none;align=center;verticalAlign=top;spacing=0;" value="Sprint 6 of 6 | Reporting, Go-Live &amp; Evaluation" vertex="1">
+          <mxGeometry height="26" width="1228" x="86" y="945" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-6-cell-37" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="AG" vertex="1">
+          <mxGeometry height="28" width="28" x="742" y="717" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-6-cell-38" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Aldrin E. Generoso" vertex="1">
+          <mxGeometry height="42" width="240" x="781" y="716" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-6-cell-39" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="KP" vertex="1">
+          <mxGeometry height="28" width="28" x="1032" y="717" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-6-cell-40" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Kurt Isaiah R. Pascua" vertex="1">
+          <mxGeometry height="42" width="240" x="1071" y="716" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-6-cell-41" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="LP" vertex="1">
+          <mxGeometry height="28" width="28" x="742" y="768" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-6-cell-42" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Lester C. Pajarillo" vertex="1">
+          <mxGeometry height="42" width="240" x="781" y="767" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-6-cell-43" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="AM" vertex="1">
+          <mxGeometry height="28" width="28" x="1032" y="768" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-6-cell-44" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Angelo Luigi G. Matavia" vertex="1">
+          <mxGeometry height="42" width="240" x="1071" y="767" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-6-cell-45" parent="1" style="ellipse;whiteSpace=wrap;html=0;fillColor=#8EAF58;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;spacing=0;" value="KM" vertex="1">
+          <mxGeometry height="28" width="28" x="742" y="819" as="geometry" />
+        </mxCell>
+        <mxCell id="team-update-sprint-6-cell-46" parent="1" style="text;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#232833;fillColor=none;strokeColor=none;align=left;verticalAlign=top;spacing=0;" value="Kristian Kyle Elle P. Madridejo" vertex="1">
+          <mxGeometry height="42" width="240" x="781" y="818" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

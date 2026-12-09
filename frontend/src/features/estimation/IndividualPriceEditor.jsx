@@ -4,6 +4,7 @@ import { X } from 'lucide-react'
 import { Button } from '../../components/ui/button.jsx'
 import { fetchItemPrices, saveIndividualPrices } from '../../api/itemPricing.js'
 import { legendDescription } from '../../api/legendChoices.js'
+import { displayUnit } from '../../utils/displayUnits.js'
 
 const reference=row=>(row.symbol_ids || row.path_ids || [row.path_id]).filter(Boolean).join(', ')
 export function IndividualPriceEditor({projectId,floorPlanId,disabled,onSaved}) {
@@ -60,7 +61,7 @@ export function IndividualPriceEditor({projectId,floorPlanId,disabled,onSaved}) 
           <fieldset disabled={busy || uncertain}>
             <div className="bom-price-items">{rows.map(row=><div key={row.item_key} className="bom-price-item">
               <div><strong>{legendDescription(row.name)}</strong><small>{reference(row)} · {row.kind==='path' ? row.material_kind==='wire'?'Wire/cable':'Conduit':'Device'}</small></div>
-              <label>Price / {row.unit==='source pixel' ? 'meter':row.unit}<input aria-label={`Price ${row.item_key}`} type="number" min="0" max="1000000000" step="any" value={edits[row.item_key]?.price ?? row.unit_price ?? row.client_unit_price ?? ''} onChange={event=>change(row,'price',event.target.value)}/></label>
+              <label>Price / {displayUnit(row.unit==='source pixel' ? 'meter':row.unit)}<input aria-label={`Price ${row.item_key}`} type="number" min="0" max="1000000000" step="any" value={edits[row.item_key]?.price ?? row.unit_price ?? row.client_unit_price ?? ''} onChange={event=>change(row,'price',event.target.value)}/></label>
               <label>Currency<input aria-label={`Currency ${row.item_key}`} maxLength={3} pattern="[A-Z]{3}" value={edits[row.item_key]?.currency ?? row.currency ?? 'PHP'} onChange={event=>change(row,'currency',event.target.value.toUpperCase())}/></label>
             </div>)}</div>
           </fieldset>

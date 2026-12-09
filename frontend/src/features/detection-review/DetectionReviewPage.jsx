@@ -328,7 +328,7 @@ export function DetectionReviewPage({ projectId, floorPlanId, processingJobId })
             )}
             <div className={`detection-review-announcement is-${placement.status}`} role={placement.status === 'error' ? 'alert' : 'status'} aria-live="polite">{placement.message}</div>
           </section>
-          <DetectionReviewCanvas image={state.image} imageWidth={imageWidth} imageHeight={imageHeight} walls={results.walls} symbols={results.symbols} manualSymbols={results.manual_symbols} selectedKey={selectedKey} onSelect={setSelectedKey} placementMode={placement.mode} draft={placement.draft} onPlace={placeDraft} />
+          <DetectionReviewCanvas image={state.image} imageWidth={imageWidth} imageHeight={imageHeight} walls={results.walls} symbols={results.symbols} manualSymbols={results.manual_symbols} legends={state.legends} selectedKey={selectedKey} onSelect={setSelectedKey} placementMode={placement.mode} draft={placement.draft} onPlace={placeDraft} />
           <div className={`detection-review-announcement is-${reviewState.status}`} role={reviewState.status === 'error' ? 'alert' : 'status'} aria-live="polite">{reviewState.message}</div>
           <div className={`detection-review-announcement is-${classificationState.status}`} role={classificationState.status === 'error' ? 'alert' : 'status'} aria-live="polite">{classificationState.message}</div>
           <DetectionInspector symbols={results.symbols} manualSymbols={results.manual_symbols} legends={state.legends} selectedKey={selectedKey} onSelect={setSelectedKey} onReview={submitReview} reviewStatus={reviewState.status} onClassification={submitClassification} classificationStatus={classificationState.status} />

@@ -1,0 +1,1204 @@
+{
+  "checked": "2026-11-02",
+  "purpose": "Original Blender visual approximations from the existing catalog references. No downloaded meshes, official CAD claim, pricing or geometry changes.",
+  "products": [
+    {
+      "code": "VED-ASSEMBLY-SIMPLEX-PANA",
+      "name": "Simplex outlet — Panasonic 16A 250V",
+      "brand": "Panasonic",
+      "device_type": "simplex_outlet",
+      "sources": [
+        "https://ecm.mea.panasonic.com/product-category/wiring-devices/american-standard/full-color-wide-series/",
+        "https://electxelectrical.myshopify.com/products/panasonic-1-gang-universal-outlet-quick-connect",
+        "Supplied / Admin reference: Price-List-2025.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-DUPLEX10-PANA",
+      "name": "Duplex outlet — Panasonic grounded flat-pin 10A 250V",
+      "brand": "Panasonic",
+      "device_type": "duplex_outlet",
+      "sources": [
+        "https://ecm.mea.panasonic.com/product-category/wiring-devices/american-standard/full-color-wide-series/",
+        "https://electxelectrical.myshopify.com/collections/panasonic-electrical-products-philippines?page=7",
+        "Supplied / Admin reference: Price-List-2025.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-DUPLEX16-PANA",
+      "name": "Duplex outlet — Panasonic grounded 16A 250V",
+      "brand": "Panasonic",
+      "device_type": "duplex_outlet",
+      "sources": [
+        "https://ecm.mea.panasonic.com/product-category/wiring-devices/american-standard/full-color-wide-series/",
+        "https://electxelectrical.myshopify.com/products/panasonic-duplex-outlet-16a-250v",
+        "Supplied / Admin reference: Price-List-2025.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-SWITCH1-PANA",
+      "name": "One gang switch — Panasonic",
+      "brand": "Panasonic",
+      "device_type": "switch_1gang",
+      "sources": [
+        "https://ecm.mea.panasonic.com/product-category/wiring-devices/american-standard/full-color-wide-series/",
+        "https://buildwelldepot.com/products/panasonic-weg-5001",
+        "https://buildwelldepot.com/products/panasonic-switch-w-plate-wide-series?variant=42213249810627",
+        "Supplied / Admin reference: Price-List-2025.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-SWITCH2-PANA",
+      "name": "Two gang switch — Panasonic",
+      "brand": "Panasonic",
+      "device_type": "switch_2gang",
+      "sources": [
+        "https://ecm.mea.panasonic.com/product-category/wiring-devices/american-standard/full-color-wide-series/",
+        "https://buildwelldepot.com/products/panasonic-weg-5001",
+        "https://buildwelldepot.com/products/panasonic-switch-w-plate-wide-series?variant=42213249843395",
+        "Supplied / Admin reference: Price-List-2025.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-SWITCH3-PANA",
+      "name": "Three gang switch — Panasonic",
+      "brand": "Panasonic",
+      "device_type": "switch_3gang",
+      "sources": [
+        "https://ecm.mea.panasonic.com/product-category/wiring-devices/american-standard/full-color-wide-series/",
+        "https://buildwelldepot.com/products/panasonic-weg-5001",
+        "https://buildwelldepot.com/products/panasonic-switch-w-plate-wide-series?variant=42213249876163",
+        "Supplied / Admin reference: Price-List-2025.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-SWITCH3WAY-PANA",
+      "name": "Three way switch — Panasonic 16A 250V",
+      "brand": "Panasonic",
+      "device_type": "switch_3way",
+      "sources": [
+        "https://ecm.mea.panasonic.com/product-category/wiring-devices/american-standard/full-color-wide-series/",
+        "https://electxelectrical.myshopify.com/products/1-gang-3-way-switch-with-plate-cover-16a-250v-metallic-gray-panasonic-weg6801mh-1-weg5002hk-5",
+        "Supplied / Admin reference: Price-List-2025.pdf"
+      ],
+      "finish": "metallic-grey",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-DATA1-PANA",
+      "name": "Single data outlet — Panasonic CAT6",
+      "brand": "Panasonic",
+      "device_type": "data_simplex",
+      "sources": [
+        "https://ecm.mea.panasonic.com/product-category/wiring-devices/american-standard/full-color-wide-series/",
+        "https://buildwelldepot.com/products/panasonic-switch-w-plate-wide-series?variant=42213249810627",
+        "https://electxelectrical.myshopify.com/products/cat6-data-outlet-cat-6-data-outlet-lan-outlet-cat-6-cat6-data-modular-jack-weg24886-panasonic",
+        "Supplied / Admin reference: Price-List-2025.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-DATA1-BELDEN-CAT5E",
+      "name": "Single data outlet — Belden CAT5e",
+      "brand": "Belden",
+      "device_type": "data_simplex",
+      "sources": [
+        "Supplied / Admin reference: Price-List-2025.pdf",
+        "Supplied / Admin reference: Avesco-BELDEN-S.I-Price-2020-LTS-.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-DATA2-PANA",
+      "name": "Duplex data outlet — Panasonic CAT6",
+      "brand": "Panasonic",
+      "device_type": "data_duplex",
+      "sources": [
+        "https://ecm.mea.panasonic.com/product-category/wiring-devices/american-standard/full-color-wide-series/",
+        "https://buildwelldepot.com/products/panasonic-switch-w-plate-wide-series?variant=42213249843395",
+        "https://electxelectrical.myshopify.com/products/cat6-data-outlet-cat-6-data-outlet-lan-outlet-cat-6-cat6-data-modular-jack-weg24886-panasonic",
+        "Supplied / Admin reference: Price-List-2025.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-DATA2-BELDEN-CAT5E",
+      "name": "Duplex data outlet — Belden CAT5e",
+      "brand": "Belden",
+      "device_type": "data_duplex",
+      "sources": [
+        "Supplied / Admin reference: Price-List-2025.pdf",
+        "Supplied / Admin reference: Avesco-BELDEN-S.I-Price-2020-LTS-.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-CCTV-HIK-IP",
+      "name": "CCTV camera — Hikvision 2MP IP dome",
+      "brand": "Hikvision",
+      "device_type": "cctv",
+      "sources": [
+        "https://www.cctvpinoy.com/product/2mp-ir-dome-ip-camera/"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-CCTV-HIK-ANALOG",
+      "name": "CCTV camera — Hikvision 2MP analog bullet",
+      "brand": "Hikvision",
+      "device_type": "cctv",
+      "sources": [
+        "https://bermorzone.com.ph/shop/cctv-securities/cctv-camera/hikvision-ds-2ce16d0t-irpf-2mp-1080p-full-hd-turbo-hdtvi-outdoor-ir-bullet-cctv-analog-camera/"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-FL1-40",
+      "name": "1 x 40 watts fluorescent lamp — Firefly",
+      "brand": "Firefly",
+      "device_type": "light_single",
+      "sources": [
+        "https://starmarkph.com/firefly/"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-FL2-40",
+      "name": "2 x 40 watts fluorescent lamp — Ecolum / Firefly",
+      "brand": "Firefly",
+      "device_type": "light_twin",
+      "sources": [
+        "https://starmarkph.com/firefly/"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-SMOKE-CONV",
+      "name": "Conventional smoke detector — Horing Lih AH-8321",
+      "brand": "Horing Lih",
+      "device_type": "smoke_detector",
+      "sources": [
+        "https://electxelectrical.myshopify.com/collections/smoke-detector-conventional-or-addressable"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-PULL-CONV",
+      "name": "Manual pull station — Goal Team conventional 24V",
+      "brand": "Goal Team",
+      "device_type": "pull_station",
+      "sources": [
+        "https://watermeter.goalteam.net/product/24v-manual-pull-station-conventional/"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-HORN-STROBE24",
+      "name": "Horn with strobe light — Goal Team 24V",
+      "brand": "Goal Team",
+      "device_type": "horn_strobe",
+      "sources": [
+        "https://watermeter.goalteam.net/product/siren-with-strobe-light-red/"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-PULL-HORN24",
+      "name": "Manual pull station with horn and strobe — Goal Team",
+      "brand": "Goal Team",
+      "device_type": "pull_horn_strobe",
+      "sources": [
+        "https://watermeter.goalteam.net/product/24v-manual-pull-station-conventional/",
+        "https://watermeter.goalteam.net/product/siren-with-strobe-light-red/"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-FIRE-BELL24",
+      "name": "Fire alarm bell — Goal Star 24V",
+      "brand": "Goal Star",
+      "device_type": "fire_bell",
+      "sources": [
+        "https://watermeter.goalteam.net/product/goalstar-fire-alarm-bell/"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-BELL-PULL24",
+      "name": "Fire alarm bell and manual pull station — Goal Team",
+      "brand": "Goal Team",
+      "device_type": "bell_pull",
+      "sources": [
+        "https://watermeter.goalteam.net/product/goalstar-fire-alarm-bell/",
+        "https://watermeter.goalteam.net/product/24v-manual-pull-station-conventional/"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-DOOR-CHIME",
+      "name": "Doorbell / bell/chime — Royu RDOR2",
+      "brand": "Royu",
+      "device_type": "door_chime",
+      "sources": [
+        "https://shop.goldpeaktools.com.ph/products/royu-rdor2-doorbell-big-wide"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-PUSH-BUTTON",
+      "name": "Push button switch — Royu REDSW103",
+      "brand": "Royu",
+      "device_type": "push_button",
+      "sources": [
+        "https://shop.goldpeaktools.com.ph/products/royu-redsw103-surfacer-mounted-doorbell-push-button-switch"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-MAGNETIC-NC",
+      "name": "Magnetic door contact — MC-31 wired NC",
+      "brand": "Unbranded",
+      "device_type": "magnetic_contact",
+      "sources": [
+        "https://shopee.ph/MC-31-Surface-Mount-Wired-NC-Door-Contact-Sensor-Alarm-Magnetic-Reed-Switch-White-10pcs-i.438379041.19188374387"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-VIBRATION-VA06",
+      "name": "Vibration detector — Daytech VA06 wireless",
+      "brand": "Daytech",
+      "device_type": "vibration_detector",
+      "sources": [
+        "https://vmidirectph.com/products/daytech-va06-wireless-vibration-detector-glass-break-alarm"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-KEYPAD868",
+      "name": "Keypad — Hikvision DS-PKA-WLM-868 wireless",
+      "brand": "Hikvision",
+      "device_type": "keypad",
+      "sources": [
+        "https://wiredsystems.com/products/hikvision-wireless-keypad-ds-pka-wlm-868"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-UTILITY-BOX",
+      "name": "Utility box — steel gauge 16, 1/2-inch knockout",
+      "brand": "Unbranded",
+      "device_type": "utility_box",
+      "sources": [
+        "Supplied / Admin reference: Price-List-2025.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-PANEL-KTM8",
+      "name": "Panelboard enclosure — Koten KTM1-2P8B",
+      "brand": "Koten",
+      "device_type": "panelboard",
+      "sources": [
+        "https://electxelectrical.myshopify.com/collections/panel-board-distribution-panel-circuit-breakers"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-GFCI-WD933",
+      "name": "Duplex outlet with GFCI - Royu WD933 20A 250V with box",
+      "brand": "Royu",
+      "device_type": "duplex_outlet",
+      "sources": [
+        "https://shop.goldpeaktools.com.ph/products/royu-wd933-duplex-gfci-outlet-set-20a-wide"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-VOICE-PANA",
+      "name": "Single voice telephone outlet - Panasonic WEG2164 with plate and box",
+      "brand": "Panasonic",
+      "device_type": "voice_outlet",
+      "sources": [
+        "https://ecm.mea.panasonic.com/product-category/wiring-devices/american-standard/full-color-wide-series/",
+        "https://www.electxelectricalsupply.com/products/telephone-modular-jack-with-plate"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-PULLBOX-FUMACO",
+      "name": "Pull box - Fumaco 6 x 6 x 4 inch gauge 18 with cover",
+      "brand": "Fumaco",
+      "device_type": "pull_box",
+      "sources": [
+        "https://fumaco.com/products/fumaco-6x6-pull-box-gauge-18"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-WP-DUPLEX10-PANA",
+      "name": "Weatherproof grounded duplex convenience outlet - Panasonic 10A 250V with plate and box",
+      "brand": "Panasonic",
+      "device_type": "duplex_outlet",
+      "sources": [
+        "https://ecm.mea.panasonic.com/product-category/wiring-devices/american-standard/full-color-wide-series/",
+        "https://kaizenphilippines.com/products/panasonic-outlet-switches-weatherproof-cover-weg8981p-weg8881-for-wide-and-slim-art?variant=43256154652803",
+        "Supplied / Admin reference: existing catalog record"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-TROFFER-FUMACO8",
+      "name": "Troffer light - Fumaco TT00475 recessed 1 x 8W LED daylight",
+      "brand": "Fumaco",
+      "device_type": "troffer",
+      "sources": [
+        "https://fumaco.com/products/fumaco-fum-1191212-rtd-l-troffer?variant=46745074893033"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-DATA2-FLOOR-ROYU",
+      "name": "Duplex floor-mounted data outlet - Royu RWF60/2XRWX3 gold",
+      "brand": "Royu",
+      "device_type": "data_duplex",
+      "sources": [
+        "https://electxelectrical.myshopify.com/products/floor-outlet-2-gang-lan-royu-gold-silver?country=PH&currency=PHP&variant=41494208643147"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-BELDEN-POPUP-CAT5E",
+      "name": "Belden pop-up duplex data outlet CAT5E · loaded",
+      "brand": "Belden",
+      "device_type": "data_duplex",
+      "sources": [
+        "Supplied / Admin reference: Avesco-BELDEN-S.I-Price-2020-LTS-.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-ASSEMBLY-BELDEN-POPUP-CAT6",
+      "name": "Belden pop-up duplex data outlet CAT6 · loaded",
+      "brand": "Belden",
+      "device_type": "data_duplex",
+      "sources": [
+        "Supplied / Admin reference: Avesco-BELDEN-S.I-Price-2020-LTS-.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-ROYU-SW1",
+      "name": "One gang switch - Royu WD511 Wide set",
+      "brand": "Royu",
+      "device_type": "switch_1gang",
+      "sources": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-OMNI-SW1",
+      "name": "One gang switch - Omni Designer series 1-device configuration",
+      "brand": "Omni",
+      "device_type": "switch_1gang",
+      "sources": [
+        "https://omnionline.shop/collections/designer-series"
+      ],
+      "finish": "default",
+      "reference_status": "family-reference"
+    },
+    {
+      "code": "VED-BRAND-ROYU-SW2",
+      "name": "Two gang switch - Royu WD513 Wide set",
+      "brand": "Royu",
+      "device_type": "switch_2gang",
+      "sources": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-OMNI-SW2",
+      "name": "Two gang switch - Omni Designer series 2-device configuration",
+      "brand": "Omni",
+      "device_type": "switch_2gang",
+      "sources": [
+        "https://omnionline.shop/collections/designer-series"
+      ],
+      "finish": "default",
+      "reference_status": "family-reference"
+    },
+    {
+      "code": "VED-BRAND-ROYU-SW3",
+      "name": "Three gang switch - Royu WD515 Wide set",
+      "brand": "Royu",
+      "device_type": "switch_3gang",
+      "sources": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-OMNI-SW3",
+      "name": "Three gang switch - Omni Designer series 3-device configuration",
+      "brand": "Omni",
+      "device_type": "switch_3gang",
+      "sources": [
+        "https://omnionline.shop/collections/designer-series"
+      ],
+      "finish": "default",
+      "reference_status": "family-reference"
+    },
+    {
+      "code": "VED-BRAND-ROYU-SW3WAY",
+      "name": "Three way switch - Royu WD701 Wide set",
+      "brand": "Royu",
+      "device_type": "switch_3way",
+      "sources": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-OMNI-SW3WAY",
+      "name": "Three way switch - Omni DWS-223 Designer series",
+      "brand": "Omni",
+      "device_type": "switch_3way",
+      "sources": [
+        "https://omnionline.shop/collections/designer-series"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-ROYU-SIMPLEX",
+      "name": "Simplex outlet - Royu WD111 universal set",
+      "brand": "Royu",
+      "device_type": "simplex_outlet",
+      "sources": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-ROYU-DUPLEX",
+      "name": "Duplex outlet - Royu WD913 grounded universal set",
+      "brand": "Royu",
+      "device_type": "duplex_outlet",
+      "sources": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-OMNI-DUPLEX",
+      "name": "Duplex outlet - Omni SP3-WG2 grounded stainless plate",
+      "brand": "Omni",
+      "device_type": "duplex_outlet",
+      "sources": [
+        "https://www.omniphilippines.com.ph/product/sp3-wg2/"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-ROYU-DUPLEX-FLOOR",
+      "name": "Duplex floor-mounted outlet - Royu RWF62 grounded universal",
+      "brand": "Royu",
+      "device_type": "duplex_outlet",
+      "sources": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-OMNI-DUPLEX-FLOOR",
+      "name": "Duplex floor-mounted outlet - Omni WFM-003 grounded",
+      "brand": "Omni",
+      "device_type": "duplex_outlet",
+      "sources": [
+        "https://www.omniphilippines.com.ph/product/wfm-003/"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-ROYU-DATA1",
+      "name": "Single data outlet - Royu RWX3 LAN module",
+      "brand": "Royu",
+      "device_type": "data_simplex",
+      "sources": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-ROYU-DATA2",
+      "name": "Duplex data outlet - Royu RWX3 two-module configuration",
+      "brand": "Royu",
+      "device_type": "data_duplex",
+      "sources": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "family-reference"
+    },
+    {
+      "code": "VED-BRAND-ORBIT-DATA2-FLOOR",
+      "name": "Duplex floor-mounted data outlet - Orbit FLBPU-LL-SS",
+      "brand": "Orbit",
+      "device_type": "data_duplex",
+      "sources": [
+        "https://www.orbitelectric.com/flbpu-ll-ss.html"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-ROYU-VOICE",
+      "name": "Single voice telephone outlet - Royu WD211 modular jack set",
+      "brand": "Royu",
+      "device_type": "voice_outlet",
+      "sources": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-OMNI-VOICE",
+      "name": "Single voice telephone outlet - Omni WWT-302",
+      "brand": "Omni",
+      "device_type": "voice_outlet",
+      "sources": [
+        "https://www.omniphilippines.com.ph/product/wwt-302/"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-DAHUA-CCTV",
+      "name": "CCTV camera - Dahua IPC-HDBW1230E-S-S4 IP dome",
+      "brand": "Dahua",
+      "device_type": "cctv",
+      "sources": [
+        "https://material.dahuasecurity.com/uploads/soft/20231129/IPC-HDBW1230E-S-S4.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-VIGI-CCTV",
+      "name": "CCTV camera - TP-Link VIGI C240 IP dome",
+      "brand": "TP-Link VIGI",
+      "device_type": "cctv",
+      "sources": [
+        "https://static.tp-link.com/upload/document-and-bulletins/2025/202507/20250725/Datasheet-VIGI%20C240%282.8%204mm%291.0.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-PHILIPS-FL1",
+      "name": "1 x 40 watts fluorescent lamp - Philips TL-RSYL 40W/54-756",
+      "brand": "Philips",
+      "device_type": "light_single",
+      "sources": [
+        "https://legacy.doe.gov.ph/sites/default/files/pdf/ertls/certified_lfl_december2013.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-PHILIPS-FL2",
+      "name": "2 x 40 watts fluorescent lamp - Philips TL-RSYL 40W/54-756",
+      "brand": "Philips",
+      "device_type": "light_twin",
+      "sources": [
+        "https://legacy.doe.gov.ph/sites/default/files/pdf/ertls/certified_lfl_december2013.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-GE-FL1",
+      "name": "1 x 40 watts fluorescent lamp - GE F40T12 DL",
+      "brand": "GE",
+      "device_type": "light_single",
+      "sources": [
+        "https://legacy.doe.gov.ph/sites/default/files/pdf/ertls/certified_lfl_december2013.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-GE-FL2",
+      "name": "2 x 40 watts fluorescent lamp - GE F40T12 DL",
+      "brand": "GE",
+      "device_type": "light_twin",
+      "sources": [
+        "https://legacy.doe.gov.ph/sites/default/files/pdf/ertls/certified_lfl_december2013.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-PHILIPS-DOWN200",
+      "name": "200 mm LED recessed downlight - Philips DuraSlim 8718696760987",
+      "brand": "Philips",
+      "device_type": "downlight",
+      "sources": [
+        "https://www.lighting.philips.co.in/consumer/p/functional-downlight/8718696760987"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-LEDVANCE-DOWN200",
+      "name": "200 mm LED recessed downlight - LEDVANCE DL ALU DN200",
+      "brand": "LEDVANCE",
+      "device_type": "downlight",
+      "sources": [
+        "https://www.ledvance.com/en-asia/professional-lighting/products/luminaires/professional-luminaires/downlights/downlight-luminaires-with-aluminum-housing/downlight-luminaires-with-aluminum-housing-c8461?productId=123702"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-PANASONIC-TROFFER",
+      "name": "Troffer light - Panasonic LED 2x2 family",
+      "brand": "Panasonic",
+      "device_type": "troffer",
+      "sources": [
+        "https://panasonic.net/electricworks/lighting/common/img/catalog/Professional_LED_Lighting_Catalogue_2025.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "family-reference"
+    },
+    {
+      "code": "VED-BRAND-PHILIPS-TROFFER",
+      "name": "Troffer light - Philips PowerBalance recessed HC family",
+      "brand": "Philips",
+      "device_type": "troffer",
+      "sources": [
+        "https://www.signify.com/api/assets/v1/file/Signify/content/LP_CF_RC470BI_EU.en_AA.PROF.CF/Localized_commercial_leaflet_PowerBalance_recessed_HC_en_AA.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "family-reference"
+    },
+    {
+      "code": "VED-BRAND-HOCHIKI-SMOKE",
+      "name": "Conventional smoke detector - Hochiki SOC-24V",
+      "brand": "Hochiki",
+      "device_type": "smoke_detector",
+      "sources": [
+        "https://www.hochikiamerica.com/conventional-system-datasheets"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-SYSTEMSENSOR-SMOKE",
+      "name": "Conventional smoke detector - System Sensor 2W-B",
+      "brand": "System Sensor",
+      "device_type": "smoke_detector",
+      "sources": [
+        "https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/literature-and-specs/engineering-specifications/2W-B_EngSpec.pdf?download=false"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-HORING-CALL",
+      "name": "Manual pull station - Horing Lih AH-9717 call point",
+      "brand": "Horing Lih",
+      "device_type": "pull_station",
+      "sources": [
+        "https://www.horinglih.com/backend/?id=10008131&p_action_name=get-file"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-HOCHIKI-CALL",
+      "name": "Manual pull station - Hochiki HPS family",
+      "brand": "Hochiki",
+      "device_type": "pull_station",
+      "sources": [
+        "https://www.hochikiamerica.com/conventional-system-datasheets"
+      ],
+      "finish": "default",
+      "reference_status": "family-reference"
+    },
+    {
+      "code": "VED-BRAND-HORING-HORN",
+      "name": "Horn with strobe - Horing Lih AH-03127-BS",
+      "brand": "Horing Lih",
+      "device_type": "horn_strobe",
+      "sources": [
+        "https://www.horinglih.com/backend/?id=10008131&p_action_name=get-file"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-HORING-BELL",
+      "name": "Fire alarm bell - Horing Lih AH-0218",
+      "brand": "Horing Lih",
+      "device_type": "fire_bell",
+      "sources": [
+        "https://www.horinglih.com/backend/?id=10001000&p_action_name=get-file"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-HORING-CALL-HORN",
+      "name": "Manual pull station with horn and strobe - Horing Lih AH-9717 / AH-03127-BS",
+      "brand": "Horing Lih",
+      "device_type": "pull_horn_strobe",
+      "sources": [
+        "https://www.horinglih.com/backend/?id=10008131&p_action_name=get-file"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-HORING-CALL-BELL",
+      "name": "Fire alarm bell and manual pull station - Horing Lih AH-0218 / AH-9717",
+      "brand": "Horing Lih",
+      "device_type": "bell_pull",
+      "sources": [
+        "https://www.horinglih.com/backend/?id=10008131&p_action_name=get-file",
+        "https://www.horinglih.com/backend/?id=10001000&p_action_name=get-file"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-PANASONIC-CHIME",
+      "name": "Door chime - Panasonic EBG888",
+      "brand": "Panasonic",
+      "device_type": "door_chime",
+      "sources": [
+        "https://panasonic.net/pglssid/catalog/pdf/WD_Catalog_Products_2022.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-OMNI-PUSH",
+      "name": "Push button switch - Omni WWB-201",
+      "brand": "Omni",
+      "device_type": "push_button",
+      "sources": [
+        "https://omnionline.shop/products/b-wwb-201"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-HIKVISION-CONTACT",
+      "name": "Magnetic door contact - Hikvision DS-PD1-MC-WS",
+      "brand": "Hikvision",
+      "device_type": "magnetic_contact",
+      "sources": [
+        "https://securitylab.hikvision.com/au-en/products/HiLook/hilook-alarm-products/ax-hybrid-pro-device-compatibility-list/"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-BOSCH-CONTACT",
+      "name": "Magnetic door contact - Bosch ISC-PMC-SF2S",
+      "brand": "Bosch",
+      "device_type": "magnetic_contact",
+      "sources": [
+        "https://cdn.commerce.boschsecurity.com/public/documents/ISC_PMC_SF2S_Data_sheet_enUS_9007200668052235.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-DAHUA-MOTION",
+      "name": "Motion detector - Dahua ARD1233 wired PIR",
+      "brand": "Dahua",
+      "device_type": "motion_detector",
+      "sources": [
+        "https://www.dahuasecurity.com/products/alarms/wired-alarm/detectors/ard1233"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-BOSCH-MOTION",
+      "name": "Motion detector - Bosch ISC-BPR2-W12",
+      "brand": "Bosch",
+      "device_type": "motion_detector",
+      "sources": [
+        "https://cdn.commerce.boschsecurity.com/public/documents/BlueLine_Gen_2_Data_sheet_enUS_2603228171.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-HIKVISION-MOTION",
+      "name": "Motion detector - Hikvision DS-PDP18-HM",
+      "brand": "Hikvision",
+      "device_type": "motion_detector",
+      "sources": [
+        "https://securitylab.hikvision.com/au-en/products/HiLook/hilook-alarm-products/ax-hybrid-pro-device-compatibility-list/"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-DAHUA-KEYPAD",
+      "name": "Keypad - Dahua ARK30T-W2 wireless",
+      "brand": "Dahua",
+      "device_type": "keypad",
+      "sources": [
+        "https://www.dahuasecurity.com/products/Alarms/Wireless-Alarm/Accessories/ARK30T-W2"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-BOSCH-KEYPAD",
+      "name": "Keypad - Bosch B915 wired",
+      "brand": "Bosch",
+      "device_type": "keypad",
+      "sources": [
+        "https://resources-boschsecurity-cdn-avhrfearhpgyhucd.a02.azurefd.net/public/documents/B9512G_B8512G_Installation_Manual_enUS_18617552651.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-DAHUA-VIBRATION",
+      "name": "Vibration detector - Dahua ARD324-W2 shock contact",
+      "brand": "Dahua",
+      "device_type": "vibration_detector",
+      "sources": [
+        "https://materialfile.dahuasecurity.com/uploads/soft/20250514/Dahua-AirShield-Wireless-Alarm-Brochure_2025_ENG.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-ROYU-UTILITY",
+      "name": "Utility box - Royu REMUB01A GA18",
+      "brand": "Royu",
+      "device_type": "utility_box",
+      "sources": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-FUMACO-UTILITY",
+      "name": "Utility box - Fumaco 2 x 4 inch family",
+      "brand": "Fumaco",
+      "device_type": "utility_box",
+      "sources": [
+        "https://fumaco.com/collections/electrical-boxes"
+      ],
+      "finish": "default",
+      "reference_status": "family-reference"
+    },
+    {
+      "code": "VED-BRAND-ORBIT-PULLBOX",
+      "name": "Pull box - Orbit 884-50 steel enclosure",
+      "brand": "Orbit",
+      "device_type": "pull_box",
+      "sources": [
+        "https://www.orbitelectric.com/884-50.html"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-ROYU-PANEL",
+      "name": "Panelboard enclosure - Royu load-center family",
+      "brand": "Royu",
+      "device_type": "panelboard",
+      "sources": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "family-reference"
+    },
+    {
+      "code": "VED-BRAND-OMNI-PANEL",
+      "name": "Panelboard enclosure - Omni MCB distribution box family",
+      "brand": "Omni",
+      "device_type": "panelboard",
+      "sources": [
+        "https://omniphilippines.com.ph/"
+      ],
+      "finish": "default",
+      "reference_status": "family-reference"
+    },
+    {
+      "code": "VED-BRAND-EATON-BREAKER",
+      "name": "Enclosed circuit breaker NEMA-3R - Eaton Power Defense family",
+      "brand": "Eaton",
+      "device_type": "circuit_breaker",
+      "sources": [
+        "https://www.eaton.com/content/dam/eaton/products/low-voltage-power-distribution-controls-systems/swiching-devices/resources/eaton-power-defense-enclosed-circuit-breakers-catalogues-ca012004en-ca.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "family-reference"
+    },
+    {
+      "code": "VED-BRAND-SCHNEIDER-BREAKER",
+      "name": "Enclosed circuit breaker NEMA-3R - Schneider PowerPacT P / P1200R configuration",
+      "brand": "Schneider Electric",
+      "device_type": "circuit_breaker",
+      "sources": [
+        "https://www.se.com/us/en/product/P1200R/circuit-breaker-enclosure-powerpact-p-600a-to-1200a-2-and-3-pole-nema-3r-steel/"
+      ],
+      "finish": "default",
+      "reference_status": "family-reference"
+    },
+    {
+      "code": "VED-BRAND-SCHNEIDER-AIR",
+      "name": "Air circuit breaker - Schneider Masterpact MTZ family",
+      "brand": "Schneider Electric",
+      "device_type": "circuit_breaker",
+      "sources": [
+        "https://productinfo.se.com/masterpact-mtz/"
+      ],
+      "finish": "default",
+      "reference_status": "family-reference"
+    },
+    {
+      "code": "VED-BRAND-ABB-AIR",
+      "name": "Air circuit breaker - ABB SACE Emax 2 family",
+      "brand": "ABB",
+      "device_type": "circuit_breaker",
+      "sources": [
+        "https://www.abb.com/global/en/areas/electrification/low-voltage/circuit-breakers/air-circuit-breakers"
+      ],
+      "finish": "default",
+      "reference_status": "family-reference"
+    },
+    {
+      "code": "VED-BRAND-HORING-PANEL",
+      "name": "Fire alarm control panel - Horing Lih AH-03312 family",
+      "brand": "Horing Lih",
+      "device_type": "fire_panel",
+      "sources": [
+        "https://www.horinglih.com/backend/?id=10006203&p_action_name=get-file"
+      ],
+      "finish": "default",
+      "reference_status": "family-reference"
+    },
+    {
+      "code": "VED-BRAND-HOCHIKI-PANEL",
+      "name": "Fire alarm control panel - Hochiki HCA family",
+      "brand": "Hochiki",
+      "device_type": "fire_panel",
+      "sources": [
+        "https://www.hochikiamerica.com/conventional-system-datasheets"
+      ],
+      "finish": "default",
+      "reference_status": "family-reference"
+    },
+    {
+      "code": "VED-BRAND-PANASONIC-FAN",
+      "name": "Fan control switch - Panasonic Roma Urban step regulator",
+      "brand": "Panasonic",
+      "device_type": "fan_controller",
+      "sources": [
+        "https://www.lsin.panasonic.com/smart-homes-and-buildings/residential/roma-urban-smart-switches"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-LEGRAND-FAN",
+      "name": "Fan control switch - Legrand Belanko S 617683",
+      "brand": "Legrand",
+      "device_type": "fan_controller",
+      "sources": [
+        "https://assets.legrand.com/pim/DOCUMENT/ex223001_0671.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-OMNI-DUPLEX10",
+      "name": "Duplex grounded outlet - Omni WSG-002 surface 10A 250V",
+      "brand": "Omni",
+      "device_type": "duplex_outlet",
+      "sources": [
+        "https://omnionline.shop/products/b-wsg-002"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-MEIJI-GFCI",
+      "name": "Duplex outlet with GFCI - Meiji GF-260",
+      "brand": "Meiji",
+      "device_type": "duplex_outlet",
+      "sources": [
+        "https://meijielectric.ph/product/ground-fault-circuit-interrupter-gf-260/"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-CLIPSAL-WP10",
+      "name": "Weatherproof grounded duplex outlet - Clipsal WSC227/2 10A 250V",
+      "brand": "Clipsal",
+      "device_type": "duplex_outlet",
+      "sources": [
+        "https://www.clipsal.com/products/power-points-switches/weathershield/socket-twin-10a-250vac-ip54-wsc227-2?itemno=WSC227%2F2-RG"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-BOSCH-HOLDUP",
+      "name": "Hold-up button switch - Bosch ISC-PB1-100",
+      "brand": "Bosch",
+      "device_type": "hold_up_button",
+      "sources": [
+        "https://cdn.commerce.boschsecurity.com/public/documents/Bosch_Intrusion_Dete_Quick_Selection_Guide_enUS_18014401109203851.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-HONEYWELL-HOLDUP",
+      "name": "Hold-up button switch - Honeywell 269R",
+      "brand": "Honeywell",
+      "device_type": "hold_up_button",
+      "sources": [
+        "https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/literature-and-specs/datasheets/hon-ba-269r270r269sndatasheet.pdf?download=false"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-LANDISGYR-METER",
+      "name": "Service meter - Landis+Gyr E450 family",
+      "brand": "Landis+Gyr",
+      "device_type": "service_meter",
+      "sources": [
+        "https://www.landisgyr.com/webfoo/wp-content/uploads/product-files/D000028191_E450_f_en.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "family-reference"
+    },
+    {
+      "code": "VED-BRAND-ITRON-METER",
+      "name": "Service meter - Itron ACE6000 family",
+      "brand": "Itron",
+      "device_type": "service_meter",
+      "sources": [
+        "https://apps.itron.com/ItronGlossary/ItronGlossary.pdf"
+      ],
+      "finish": "default",
+      "reference_status": "family-reference"
+    },
+    {
+      "code": "VED-BRAND-HAGER-FANSW",
+      "name": "Exhaust fan switch - Hager WMPS3PIF",
+      "brand": "Hager",
+      "device_type": "fan_switch",
+      "sources": [
+        "https://hager.com/uk/products/h/wmps3pif-3-pole-isolator-switch-with-fan-symbol"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-LEGRAND-FANSW",
+      "name": "Exhaust fan switch - Legrand Synergy 730009",
+      "brand": "Legrand",
+      "device_type": "fan_switch",
+      "sources": [
+        "https://www.legrand.com.sg/en/catalog/wiring-devices-connected-home-and-building-control/wiring-devices-ranges/synergy-british-standard/switch?current_tab=tab-A"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-PANASONIC-SINGLE10",
+      "name": "Simplex grounded outlet - Panasonic WN1101-7",
+      "brand": "Panasonic",
+      "device_type": "simplex_outlet",
+      "sources": [
+        "https://ecm.mea.panasonic.com/product-category/wiring-devices/american-standard/full-color-wide-series/",
+        "https://panasonic.net/pglssid/products/products01/fullcolorseries/details.html"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    },
+    {
+      "code": "VED-BRAND-CLIPSAL-SINGLE10",
+      "name": "Simplex grounded outlet - Clipsal Standard 16F",
+      "brand": "Clipsal",
+      "device_type": "simplex_outlet",
+      "sources": [
+        "https://www.clipsal.com/products/power-points-switches/standard-series/single-switch-socket-outlet-250v-10a-skirt-mount-inline-termina-16f?itemno=16F-WE"
+      ],
+      "finish": "default",
+      "reference_status": "catalog-model-approximation"
+    }
+  ]
+}

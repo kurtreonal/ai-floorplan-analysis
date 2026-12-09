@@ -5,7 +5,8 @@ export const WIRING_COLORS = Object.freeze({
   underground: '#2563eb',
   riser: '#9c36b5',
   unresolved: '#8a5a00',
-  selected: '#2563eb',
+  selected: '#e03131',
+  connected: '#2563eb',
 })
 
 export function wiringDesign(wire, selected = false, segment = null) {

@@ -1,0 +1,1479 @@
+{
+  "source_gantt": "docs\\gantt\\diagram-dates-corrected-20261104\\VED-Gantt-Corrected-Diagram-Dates-2026-11-04.drawio",
+  "sprints": [
+    {
+      "focus": "Requirements Analysis",
+      "goal": "Define the project requirements, user workflow and prioritized development backlog.",
+      "activities": [
+        "Review literature, consult research advisers and observe the existing VED workflow.",
+        "Identify the problem, gather data and define technical and system requirements.",
+        "Analyze findings and plan the upload, layout, routing, costing and reporting backlog."
+      ],
+      "milestone": "Completed research, problem analysis and requirements, with a prioritized VED development backlog.",
+      "state": "Done",
+      "timeline": "January - April 2026",
+      "window_months": [
+        1,
+        4
+      ],
+      "gantt_activities": [
+        {
+          "id": "Gr74HVGsGGi-YRQ1j0Qf-98",
+          "months": [
+            1,
+            2
+          ],
+          "weeks": [
+            {
+              "month": 1,
+              "week": 1
+            },
+            {
+              "month": 1,
+              "week": 2
+            },
+            {
+              "month": 1,
+              "week": 3
+            },
+            {
+              "month": 1,
+              "week": 4
+            },
+            {
+              "month": 2,
+              "week": 1
+            },
+            {
+              "month": 2,
+              "week": 2
+            },
+            {
+              "month": 2,
+              "week": 3
+            },
+            {
+              "month": 2,
+              "week": 4
+            }
+          ],
+          "name": "Initial Research and Literature Review",
+          "status": "COMPLETED",
+          "detail": "Villa Esperanza, Molino 2, Bacoor, Cavite"
+        },
+        {
+          "id": "Gr74HVGsGGi-YRQ1j0Qf-128",
+          "months": [
+            1,
+            2,
+            3
+          ],
+          "weeks": [
+            {
+              "month": 1,
+              "week": 1
+            },
+            {
+              "month": 1,
+              "week": 2
+            },
+            {
+              "month": 1,
+              "week": 3
+            },
+            {
+              "month": 1,
+              "week": 4
+            },
+            {
+              "month": 2,
+              "week": 1
+            },
+            {
+              "month": 2,
+              "week": 2
+            },
+            {
+              "month": 2,
+              "week": 3
+            },
+            {
+              "month": 2,
+              "week": 4
+            },
+            {
+              "month": 3,
+              "week": 1
+            },
+            {
+              "month": 3,
+              "week": 2
+            },
+            {
+              "month": 3,
+              "week": 3
+            },
+            {
+              "month": 3,
+              "week": 4
+            }
+          ],
+          "name": "Consultation with Research Advisers",
+          "status": "COMPLETED",
+          "detail": "Cavite State University - Bacoor City Campus, City of Bacoor, Cavite"
+        },
+        {
+          "id": "Gr74HVGsGGi-YRQ1j0Qf-158",
+          "months": [
+            1,
+            2
+          ],
+          "weeks": [
+            {
+              "month": 1,
+              "week": 1
+            },
+            {
+              "month": 1,
+              "week": 2
+            },
+            {
+              "month": 1,
+              "week": 3
+            },
+            {
+              "month": 1,
+              "week": 4
+            },
+            {
+              "month": 2,
+              "week": 1
+            },
+            {
+              "month": 2,
+              "week": 2
+            },
+            {
+              "month": 2,
+              "week": 3
+            },
+            {
+              "month": 2,
+              "week": 4
+            }
+          ],
+          "name": "Empathize Stage (Design Thinking)",
+          "status": "COMPLETED",
+          "detail": "Villa Esperanza, Molino 2, Bacoor, Cavite"
+        },
+        {
+          "id": "Gr74HVGsGGi-YRQ1j0Qf-188",
+          "months": [
+            3
+          ],
+          "weeks": [
+            {
+              "month": 3,
+              "week": 1
+            },
+            {
+              "month": 3,
+              "week": 2
+            },
+            {
+              "month": 3,
+              "week": 3
+            },
+            {
+              "month": 3,
+              "week": 4
+            }
+          ],
+          "name": "Define Stage / Problem Identification",
+          "status": "COMPLETED",
+          "detail": "Villa Esperanza, Molino 2, Bacoor, Cavite"
+        },
+        {
+          "id": "Gr74HVGsGGi-YRQ1j0Qf-218",
+          "months": [
+            3,
+            4
+          ],
+          "weeks": [
+            {
+              "month": 3,
+              "week": 1
+            },
+            {
+              "month": 3,
+              "week": 2
+            },
+            {
+              "month": 3,
+              "week": 3
+            },
+            {
+              "month": 3,
+              "week": 4
+            },
+            {
+              "month": 4,
+              "week": 1
+            },
+            {
+              "month": 4,
+              "week": 2
+            },
+            {
+              "month": 4,
+              "week": 3
+            },
+            {
+              "month": 4,
+              "week": 4
+            }
+          ],
+          "name": "Technical Feasibility and System Requirements",
+          "status": "COMPLETED",
+          "detail": "B44 L22 Barium St., San Nicolas 3, Bacoor, Cavite"
+        },
+        {
+          "id": "Gr74HVGsGGi-YRQ1j0Qf-248",
+          "months": [
+            3,
+            4
+          ],
+          "weeks": [
+            {
+              "month": 3,
+              "week": 1
+            },
+            {
+              "month": 3,
+              "week": 2
+            },
+            {
+              "month": 3,
+              "week": 3
+            },
+            {
+              "month": 3,
+              "week": 4
+            },
+            {
+              "month": 4,
+              "week": 1
+            },
+            {
+              "month": 4,
+              "week": 2
+            },
+            {
+              "month": 4,
+              "week": 3
+            },
+            {
+              "month": 4,
+              "week": 4
+            }
+          ],
+          "name": "Data Gathering and Process Observation",
+          "status": "COMPLETED",
+          "detail": "VED Electrical Services"
+        },
+        {
+          "id": "Gr74HVGsGGi-YRQ1j0Qf-278",
+          "months": [
+            3,
+            4
+          ],
+          "weeks": [
+            {
+              "month": 3,
+              "week": 1
+            },
+            {
+              "month": 3,
+              "week": 2
+            },
+            {
+              "month": 3,
+              "week": 3
+            },
+            {
+              "month": 3,
+              "week": 4
+            },
+            {
+              "month": 4,
+              "week": 1
+            },
+            {
+              "month": 4,
+              "week": 2
+            },
+            {
+              "month": 4,
+              "week": 3
+            },
+            {
+              "month": 4,
+              "week": 4
+            }
+          ],
+          "name": "Analysis of Gathered Data / Problem Analysis",
+          "status": "COMPLETED",
+          "detail": "Villa Esperanza, Molino 2, Bacoor, Cavite"
+        }
+      ],
+      "source_status_counts": {
+        "COMPLETED": 7,
+        "PLANNING": 0
+      }
+    },
+    {
+      "focus": "User Design and System Planning",
+      "goal": "Prepare the architecture, system diagrams and workspace prototypes for the VED workflow.",
+      "activities": [
+        "Prepare the system architecture and Gantt chart for the VED workflow.",
+        "Create the sequence, activity, fishbone, use case, ERD, context and data flow diagrams.",
+        "Develop wireframes and workspace prototypes for uploads, layouts and estimates."
+      ],
+      "milestone": "Completed architecture, system diagrams and UI prototypes supporting the VED implementation.",
+      "state": "Done",
+      "timeline": "May 2026\nSeptember Week 1, 2026",
+      "window_months": [
+        5,
+        9
+      ],
+      "gantt_activities": [
+        {
+          "id": "Gr74HVGsGGi-YRQ1j0Qf-308",
+          "months": [
+            9
+          ],
+          "weeks": [
+            {
+              "month": 9,
+              "week": 1
+            }
+          ],
+          "name": "System Architecture and Documentation",
+          "status": "COMPLETED",
+          "detail": "Villa Esperanza, Molino 2, Bacoor, Cavite"
+        },
+        {
+          "id": "Gr74HVGsGGi-YRQ1j0Qf-338",
+          "months": [
+            5
+          ],
+          "weeks": [
+            {
+              "month": 5,
+              "week": 1
+            },
+            {
+              "month": 5,
+              "week": 2
+            },
+            {
+              "month": 5,
+              "week": 3
+            },
+            {
+              "month": 5,
+              "week": 4
+            }
+          ],
+          "name": "Wireframe Model / UI Prototyping",
+          "status": "COMPLETED",
+          "detail": "B44 L22 Barium St., San Nicolas 3, Bacoor, Cavite"
+        },
+        {
+          "id": "Gr74HVGsGGi-YRQ1j0Qf-427",
+          "months": [
+            9
+          ],
+          "weeks": [
+            {
+              "month": 9,
+              "week": 1
+            }
+          ],
+          "name": "Sequence Diagram",
+          "status": "COMPLETED",
+          "detail": "Villa Esperanza, Molino 2, Bacoor, Cavite"
+        },
+        {
+          "id": "Gr74HVGsGGi-YRQ1j0Qf-457",
+          "months": [
+            9
+          ],
+          "weeks": [
+            {
+              "month": 9,
+              "week": 1
+            }
+          ],
+          "name": "Activity Diagram",
+          "status": "COMPLETED",
+          "detail": "Villa Esperanza, Molino 2, Bacoor, Cavite"
+        },
+        {
+          "id": "Gr74HVGsGGi-YRQ1j0Qf-487",
+          "months": [
+            9
+          ],
+          "weeks": [
+            {
+              "month": 9,
+              "week": 1
+            }
+          ],
+          "name": "Fishbone Diagram",
+          "status": "COMPLETED",
+          "detail": "Villa Esperanza, Molino 2, Bacoor, Cavite"
+        },
+        {
+          "id": "Gr74HVGsGGi-YRQ1j0Qf-517",
+          "months": [
+            9
+          ],
+          "weeks": [
+            {
+              "month": 9,
+              "week": 1
+            }
+          ],
+          "name": "Use Case Diagram",
+          "status": "COMPLETED",
+          "detail": "Villa Esperanza, Molino 2, Bacoor, Cavite"
+        },
+        {
+          "id": "Gr74HVGsGGi-YRQ1j0Qf-547",
+          "months": [
+            9
+          ],
+          "weeks": [
+            {
+              "month": 9,
+              "week": 1
+            }
+          ],
+          "name": "Entity Relationship Diagram",
+          "status": "COMPLETED",
+          "detail": "Villa Esperanza, Molino 2, Bacoor, Cavite"
+        },
+        {
+          "id": "Gr74HVGsGGi-YRQ1j0Qf-577",
+          "months": [
+            9
+          ],
+          "weeks": [
+            {
+              "month": 9,
+              "week": 1
+            }
+          ],
+          "name": "Context Diagram",
+          "status": "COMPLETED",
+          "detail": "Villa Esperanza, Molino 2, Bacoor, Cavite"
+        },
+        {
+          "id": "Gr74HVGsGGi-YRQ1j0Qf-607",
+          "months": [
+            9
+          ],
+          "weeks": [
+            {
+              "month": 9,
+              "week": 1
+            }
+          ],
+          "name": "Data Flow Diagram",
+          "status": "COMPLETED",
+          "detail": "Villa Esperanza, Molino 2, Bacoor, Cavite"
+        },
+        {
+          "id": "Gr74HVGsGGi-YRQ1j0Qf-397",
+          "months": [
+            9
+          ],
+          "weeks": [
+            {
+              "month": 9,
+              "week": 1
+            }
+          ],
+          "name": "Gantt Chart",
+          "status": "COMPLETED",
+          "detail": "Villa Esperanza, Molino 2, Bacoor, Cavite"
+        }
+      ],
+      "source_status_counts": {
+        "COMPLETED": 10,
+        "PLANNING": 0
+      }
+    },
+    {
+      "focus": "Platform and Data Foundations",
+      "goal": "Establish the database, sign-in, project records, floor-plan uploads and processing framework.",
+      "activities": [
+        "Set up the application foundation and MySQL database.",
+        "Implement sign-in, project management and persistent project records.",
+        "Validate and store floor-plan uploads; establish the processing framework.",
+        "Complete the initial deployment and system-preparation tasks."
+      ],
+      "milestone": "Working foundation, database, sign-in, projects, floor-plan uploads and initial system preparation.",
+      "state": "Done",
+      "timeline": "August 2026",
+      "window_months": [
+        8,
+        8
+      ],
+      "gantt_activities": [
+        {
+          "id": "9FkHVfs-uU3c2wSfjnF9-67",
+          "months": [
+            8
+          ],
+          "weeks": [
+            {
+              "month": 8,
+              "week": 1
+            },
+            {
+              "month": 8,
+              "week": 2
+            },
+            {
+              "month": 8,
+              "week": 3
+            },
+            {
+              "month": 8,
+              "week": 4
+            }
+          ],
+          "name": "System Foundation and Database",
+          "status": "COMPLETED",
+          "detail": "B44 L22 Barium St., San Nicolas 3, Bacoor, Cavite"
+        },
+        {
+          "id": "9FkHVfs-uU3c2wSfjnF9-89",
+          "months": [
+            8
+          ],
+          "weeks": [
+            {
+              "month": 8,
+              "week": 1
+            },
+            {
+              "month": 8,
+              "week": 2
+            },
+            {
+              "month": 8,
+              "week": 3
+            },
+            {
+              "month": 8,
+              "week": 4
+            }
+          ],
+          "name": "Authentication and Project Management",
+          "status": "COMPLETED",
+          "detail": "B44 L22 Barium St., San Nicolas 3, Bacoor, Cavite"
+        },
+        {
+          "id": "9FkHVfs-uU3c2wSfjnF9-111",
+          "months": [
+            8
+          ],
+          "weeks": [
+            {
+              "month": 8,
+              "week": 1
+            },
+            {
+              "month": 8,
+              "week": 2
+            },
+            {
+              "month": 8,
+              "week": 3
+            },
+            {
+              "month": 8,
+              "week": 4
+            }
+          ],
+          "name": "Deployment / Final System Preparation (initial)",
+          "status": "COMPLETED",
+          "detail": "B44 L22 Barium St., San Nicolas 3, Bacoor, Cavite"
+        },
+        {
+          "id": "9FkHVfs-uU3c2wSfjnF9-133",
+          "months": [
+            8
+          ],
+          "weeks": [
+            {
+              "month": 8,
+              "week": 1
+            },
+            {
+              "month": 8,
+              "week": 2
+            },
+            {
+              "month": 8,
+              "week": 3
+            },
+            {
+              "month": 8,
+              "week": 4
+            }
+          ],
+          "name": "Floor Plan Upload and Processing Framework",
+          "status": "COMPLETED",
+          "detail": "B44 L22 Barium St., San Nicolas 3, Bacoor, Cavite"
+        }
+      ],
+      "source_status_counts": {
+        "COMPLETED": 4,
+        "PLANNING": 0
+      }
+    },
+    {
+      "focus": "Integrated Planning",
+      "goal": "Connect AI review, manual drawings, 2D/3D editing, routes, estimates and the managed Client workflow.",
+      "activities": [
+        "Integrate AI review, 2D/3D, routing and material estimates; plan VLM review and validation.",
+        "Add managed accounts, Client requests, assignments, approved views and project archiving.",
+        "Add manual drawings, 3D Studio, source artwork, device brands and batch editing.",
+        "Add Admin overview, shared defaults, review comments and private Inbox/Sent conversations."
+      ],
+      "milestone": "Connected planning and Client workflows with device selection, component prices and messaging; VLM review remains planned.",
+      "state": "Done; VLM planned",
+      "timeline": "August - November 2026",
+      "window_months": [
+        8,
+        11
+      ],
+      "gantt_activities": [
+        {
+          "id": "9FkHVfs-uU3c2wSfjnF9-155",
+          "months": [
+            8,
+            9
+          ],
+          "weeks": [
+            {
+              "month": 8,
+              "week": 1
+            },
+            {
+              "month": 8,
+              "week": 2
+            },
+            {
+              "month": 8,
+              "week": 3
+            },
+            {
+              "month": 8,
+              "week": 4
+            },
+            {
+              "month": 9,
+              "week": 1
+            },
+            {
+              "month": 9,
+              "week": 2
+            },
+            {
+              "month": 9,
+              "week": 3
+            },
+            {
+              "month": 9,
+              "week": 4
+            }
+          ],
+          "name": "AI / Computer Vision Pipeline",
+          "status": "COMPLETED",
+          "detail": "B44 L22 Barium St., San Nicolas 3, Bacoor, Cavite"
+        },
+        {
+          "id": "9FkHVfs-uU3c2wSfjnF9-177",
+          "months": [
+            8,
+            9
+          ],
+          "weeks": [
+            {
+              "month": 8,
+              "week": 1
+            },
+            {
+              "month": 8,
+              "week": 2
+            },
+            {
+              "month": 8,
+              "week": 3
+            },
+            {
+              "month": 8,
+              "week": 4
+            },
+            {
+              "month": 9,
+              "week": 1
+            },
+            {
+              "month": 9,
+              "week": 2
+            },
+            {
+              "month": 9,
+              "week": 3
+            },
+            {
+              "month": 9,
+              "week": 4
+            }
+          ],
+          "name": "2D Geometry and Layout Editor",
+          "status": "COMPLETED",
+          "detail": "B44 L22 Barium St., San Nicolas 3, Bacoor, Cavite"
+        },
+        {
+          "id": "9FkHVfs-uU3c2wSfjnF9-199",
+          "months": [
+            8
+          ],
+          "weeks": [
+            {
+              "month": 8,
+              "week": 1
+            },
+            {
+              "month": 8,
+              "week": 2
+            },
+            {
+              "month": 8,
+              "week": 3
+            },
+            {
+              "month": 8,
+              "week": 4
+            }
+          ],
+          "name": "Detection Review and Symbol Correction",
+          "status": "COMPLETED",
+          "detail": "B44 L22 Barium St., San Nicolas 3, Bacoor, Cavite"
+        },
+        {
+          "id": "9FkHVfs-uU3c2wSfjnF9-221",
+          "months": [
+            9
+          ],
+          "weeks": [
+            {
+              "month": 9,
+              "week": 1
+            },
+            {
+              "month": 9,
+              "week": 2
+            },
+            {
+              "month": 9,
+              "week": 3
+            },
+            {
+              "month": 9,
+              "week": 4
+            }
+          ],
+          "name": "3D Visualization and 2D-3D Synchronization",
+          "status": "COMPLETED",
+          "detail": "B44 L22 Barium St., San Nicolas 3, Bacoor, Cavite"
+        },
+        {
+          "id": "9FkHVfs-uU3c2wSfjnF9-243",
+          "months": [
+            9,
+            10
+          ],
+          "weeks": [
+            {
+              "month": 9,
+              "week": 1
+            },
+            {
+              "month": 9,
+              "week": 2
+            },
+            {
+              "month": 9,
+              "week": 3
+            },
+            {
+              "month": 9,
+              "week": 4
+            },
+            {
+              "month": 10,
+              "week": 1
+            },
+            {
+              "month": 10,
+              "week": 2
+            },
+            {
+              "month": 10,
+              "week": 3
+            },
+            {
+              "month": 10,
+              "week": 4
+            }
+          ],
+          "name": "VLM Interpretation, Review and Validation",
+          "status": "PLANNING",
+          "detail": "B44 L22 Barium St., San Nicolas 3, Bacoor, Cavite"
+        },
+        {
+          "id": "9FkHVfs-uU3c2wSfjnF9-265",
+          "months": [
+            9
+          ],
+          "weeks": [
+            {
+              "month": 9,
+              "week": 1
+            },
+            {
+              "month": 9,
+              "week": 2
+            },
+            {
+              "month": 9,
+              "week": 3
+            },
+            {
+              "month": 9,
+              "week": 4
+            }
+          ],
+          "name": "Electrical Routing",
+          "status": "COMPLETED",
+          "detail": "B44 L22 Barium St., San Nicolas 3, Bacoor, Cavite"
+        },
+        {
+          "id": "9FkHVfs-uU3c2wSfjnF9-287",
+          "months": [
+            9
+          ],
+          "weeks": [
+            {
+              "month": 9,
+              "week": 1
+            },
+            {
+              "month": 9,
+              "week": 2
+            },
+            {
+              "month": 9,
+              "week": 3
+            },
+            {
+              "month": 9,
+              "week": 4
+            }
+          ],
+          "name": "Materials and Estimation Data Foundation",
+          "status": "COMPLETED",
+          "detail": "B44 L22 Barium St., San Nicolas 3, Bacoor, Cavite"
+        },
+        {
+          "id": "9FkHVfs-uU3c2wSfjnF9-309",
+          "months": [
+            9
+          ],
+          "weeks": [
+            {
+              "month": 9,
+              "week": 1
+            },
+            {
+              "month": 9,
+              "week": 2
+            },
+            {
+              "month": 9,
+              "week": 3
+            },
+            {
+              "month": 9,
+              "week": 4
+            }
+          ],
+          "name": "Estimation Snapshots / Planning",
+          "status": "COMPLETED",
+          "detail": "B44 L22 Barium St., San Nicolas 3, Bacoor, Cavite"
+        },
+        {
+          "id": "combined-feature-0-0",
+          "months": [
+            10
+          ],
+          "weeks": [
+            {
+              "month": 10,
+              "week": 1
+            },
+            {
+              "month": 10,
+              "week": 2
+            },
+            {
+              "month": 10,
+              "week": 3
+            },
+            {
+              "month": 10,
+              "week": 4
+            }
+          ],
+          "name": "Managed Client, Admin and Designer Workflow",
+          "status": "COMPLETED",
+          "detail": "Admin accounts, assignments and published Client views"
+        },
+        {
+          "id": "combined-feature-1-0",
+          "months": [
+            10
+          ],
+          "weeks": [
+            {
+              "month": 10,
+              "week": 1
+            },
+            {
+              "month": 10,
+              "week": 2
+            },
+            {
+              "month": 10,
+              "week": 3
+            },
+            {
+              "month": 10,
+              "week": 4
+            }
+          ],
+          "name": "3D Studio and Device Focus Controls",
+          "status": "COMPLETED",
+          "detail": "Design / Showcase views and device focus"
+        },
+        {
+          "id": "combined-feature-2-0",
+          "months": [
+            10
+          ],
+          "weeks": [
+            {
+              "month": 10,
+              "week": 1
+            },
+            {
+              "month": 10,
+              "week": 2
+            },
+            {
+              "month": 10,
+              "week": 3
+            },
+            {
+              "month": 10,
+              "week": 4
+            }
+          ],
+          "name": "Project Archiving and Workspace Data Controls",
+          "status": "COMPLETED",
+          "detail": "Archive active projects while retaining saved history"
+        },
+        {
+          "id": "combined-feature-3-0",
+          "months": [
+            11
+          ],
+          "weeks": [
+            {
+              "month": 11,
+              "week": 1
+            },
+            {
+              "month": 11,
+              "week": 2
+            },
+            {
+              "month": 11,
+              "week": 3
+            },
+            {
+              "month": 11,
+              "week": 4
+            }
+          ],
+          "name": "Client Project Requests and Additional File Submission",
+          "status": "COMPLETED",
+          "detail": "Project-request and file-submission dialogs"
+        },
+        {
+          "id": "combined-feature-4-0",
+          "months": [
+            11
+          ],
+          "weeks": [
+            {
+              "month": 11,
+              "week": 1
+            },
+            {
+              "month": 11,
+              "week": 2
+            },
+            {
+              "month": 11,
+              "week": 3
+            },
+            {
+              "month": 11,
+              "week": 4
+            }
+          ],
+          "name": "Manual Floor Plan Creation / Create from Scratch",
+          "status": "COMPLETED",
+          "detail": "Assigned Designer draws when a plan is unavailable"
+        },
+        {
+          "id": "combined-feature-5-0",
+          "months": [
+            11
+          ],
+          "weeks": [
+            {
+              "month": 11,
+              "week": 1
+            },
+            {
+              "month": 11,
+              "week": 2
+            },
+            {
+              "month": 11,
+              "week": 3
+            },
+            {
+              "month": 11,
+              "week": 4
+            }
+          ],
+          "name": "Admin Dashboard, Shared Defaults and Review Comments",
+          "status": "COMPLETED",
+          "detail": "Project overview, settings and saved review feedback"
+        },
+        {
+          "id": "combined-feature-6-0",
+          "months": [
+            11
+          ],
+          "weeks": [
+            {
+              "month": 11,
+              "week": 1
+            },
+            {
+              "month": 11,
+              "week": 2
+            },
+            {
+              "month": 11,
+              "week": 3
+            },
+            {
+              "month": 11,
+              "week": 4
+            }
+          ],
+          "name": "Source Legend Artwork and Floor Controls",
+          "status": "COMPLETED",
+          "detail": "Original symbol artwork and compact floor controls"
+        },
+        {
+          "id": "combined-feature-7-0",
+          "months": [
+            11
+          ],
+          "weeks": [
+            {
+              "month": 11,
+              "week": 1
+            },
+            {
+              "month": 11,
+              "week": 2
+            },
+            {
+              "month": 11,
+              "week": 3
+            },
+            {
+              "month": 11,
+              "week": 4
+            }
+          ],
+          "name": "Device Brands, Batch Editing and Component Quote Display",
+          "status": "COMPLETED",
+          "detail": "Brand / model choices; partial component prices"
+        },
+        {
+          "id": "combined-feature-8-0",
+          "months": [
+            11
+          ],
+          "weeks": [
+            {
+              "month": 11,
+              "week": 1
+            },
+            {
+              "month": 11,
+              "week": 2
+            },
+            {
+              "month": 11,
+              "week": 3
+            },
+            {
+              "month": 11,
+              "week": 4
+            }
+          ],
+          "name": "Inbox / Sent and Private Message Conversations",
+          "status": "COMPLETED",
+          "detail": "Message history, replies and participant-only access"
+        }
+      ],
+      "source_status_counts": {
+        "COMPLETED": 16,
+        "PLANNING": 1
+      }
+    },
+    {
+      "focus": "Testing and Stabilization",
+      "goal": "Verify the integrated workflows and complete the checks marked Planning in the Gantt chart.",
+      "activities": [
+        "Prepare test cases and system checklists for accounts, projects and Client access.",
+        "Test AI review, 2D/3D editing, manual drawings, routes and saved device choices.",
+        "Check prices, captured estimates, artwork and private message access.",
+        "Run full regression and user acceptance for the new features; record results."
+      ],
+      "milestone": "Test cases, functional checks, system checklists and acceptance results for the updated workflows.",
+      "state": "Planned",
+      "timeline": "September - November 2026",
+      "window_months": [
+        9,
+        11
+      ],
+      "gantt_activities": [
+        {
+          "id": "9FkHVfs-uU3c2wSfjnF9-352",
+          "months": [
+            9,
+            10
+          ],
+          "weeks": [
+            {
+              "month": 9,
+              "week": 1
+            },
+            {
+              "month": 9,
+              "week": 2
+            },
+            {
+              "month": 9,
+              "week": 3
+            },
+            {
+              "month": 9,
+              "week": 4
+            },
+            {
+              "month": 10,
+              "week": 1
+            },
+            {
+              "month": 10,
+              "week": 2
+            },
+            {
+              "month": 10,
+              "week": 3
+            },
+            {
+              "month": 10,
+              "week": 4
+            }
+          ],
+          "name": "Testing and Verification",
+          "status": "PLANNING",
+          "detail": "B44 L22 Barium St., San Nicolas 3, Bacoor, Cavite"
+        },
+        {
+          "id": "combined-review-0-0",
+          "months": [
+            11
+          ],
+          "weeks": [
+            {
+              "month": 11,
+              "week": 1
+            },
+            {
+              "month": 11,
+              "week": 2
+            },
+            {
+              "month": 11,
+              "week": 3
+            },
+            {
+              "month": 11,
+              "week": 4
+            }
+          ],
+          "name": "Full Regression and User Acceptance of New Features",
+          "status": "PLANNING",
+          "detail": "Remaining end-to-end checks and acceptance review"
+        },
+        {
+          "id": "9FkHVfs-uU3c2wSfjnF9-439",
+          "months": [
+            9,
+            10
+          ],
+          "weeks": [
+            {
+              "month": 9,
+              "week": 1
+            },
+            {
+              "month": 9,
+              "week": 2
+            },
+            {
+              "month": 9,
+              "week": 3
+            },
+            {
+              "month": 9,
+              "week": 4
+            },
+            {
+              "month": 10,
+              "week": 1
+            },
+            {
+              "month": 10,
+              "week": 2
+            },
+            {
+              "month": 10,
+              "week": 3
+            },
+            {
+              "month": 10,
+              "week": 4
+            }
+          ],
+          "name": "Test Cases",
+          "status": "PLANNING",
+          "detail": "Villa Esperanza, Molino 2, Bacoor, Cavite"
+        },
+        {
+          "id": "9FkHVfs-uU3c2wSfjnF9-461",
+          "months": [
+            10
+          ],
+          "weeks": [
+            {
+              "month": 10,
+              "week": 1
+            },
+            {
+              "month": 10,
+              "week": 2
+            },
+            {
+              "month": 10,
+              "week": 3
+            },
+            {
+              "month": 10,
+              "week": 4
+            }
+          ],
+          "name": "Functional Testing",
+          "status": "PLANNING",
+          "detail": "B44 L22 Barium St., San Nicolas 3, Bacoor, Cavite"
+        },
+        {
+          "id": "9FkHVfs-uU3c2wSfjnF9-483",
+          "months": [
+            10
+          ],
+          "weeks": [
+            {
+              "month": 10,
+              "week": 1
+            },
+            {
+              "month": 10,
+              "week": 2
+            },
+            {
+              "month": 10,
+              "week": 3
+            },
+            {
+              "month": 10,
+              "week": 4
+            }
+          ],
+          "name": "System Checklists",
+          "status": "PLANNING",
+          "detail": "Villa Esperanza, Molino 2, Bacoor, Cavite"
+        }
+      ],
+      "source_status_counts": {
+        "COMPLETED": 0,
+        "PLANNING": 5
+      }
+    },
+    {
+      "focus": "Reporting and Evaluation",
+      "goal": "Deliver project and estimate PDFs and finish the remaining reporting and readiness checks.",
+      "activities": [
+        "Complete the planned reporting work and retain the finished final-system preparation.",
+        "Provide BOM and cost estimate PDFs using saved project data and captured prices.",
+        "Allow Clients to download published BOM and estimate PDFs for their projects.",
+        "Use the planned regression and acceptance results to confirm delivery readiness."
+      ],
+      "milestone": "BOM and estimate PDFs delivered; complete the planned reporting and confirm delivery readiness.",
+      "state": "PDFs done; reporting planned",
+      "timeline": "September - November 2026",
+      "window_months": [
+        9,
+        11
+      ],
+      "gantt_activities": [
+        {
+          "id": "combined-feature-9-0",
+          "months": [
+            11
+          ],
+          "weeks": [
+            {
+              "month": 11,
+              "week": 1
+            },
+            {
+              "month": 11,
+              "week": 2
+            },
+            {
+              "month": 11,
+              "week": 3
+            },
+            {
+              "month": 11,
+              "week": 4
+            }
+          ],
+          "name": "BOM and Cost Estimate PDF Exports",
+          "status": "COMPLETED",
+          "detail": "PDF downloads using saved project and estimate data"
+        },
+        {
+          "id": "9FkHVfs-uU3c2wSfjnF9-374",
+          "months": [
+            9
+          ],
+          "weeks": [
+            {
+              "month": 9,
+              "week": 1
+            },
+            {
+              "month": 9,
+              "week": 2
+            },
+            {
+              "month": 9,
+              "week": 3
+            },
+            {
+              "month": 9,
+              "week": 4
+            }
+          ],
+          "name": "Deployment / Final System Preparation (final)",
+          "status": "COMPLETED",
+          "detail": "B44 L22 Barium St., San Nicolas 3, Bacoor, Cavite"
+        },
+        {
+          "id": "9FkHVfs-uU3c2wSfjnF9-396",
+          "months": [
+            10
+          ],
+          "weeks": [
+            {
+              "month": 10,
+              "week": 1
+            },
+            {
+              "month": 10,
+              "week": 2
+            },
+            {
+              "month": 10,
+              "week": 3
+            },
+            {
+              "month": 10,
+              "week": 4
+            }
+          ],
+          "name": "Report Generation",
+          "status": "PLANNING",
+          "detail": "Villa Esperanza, Molino 2, Bacoor, Cavite"
+        }
+      ],
+      "source_status_counts": {
+        "COMPLETED": 2,
+        "PLANNING": 1
+      }
+    }
+  ]
+}

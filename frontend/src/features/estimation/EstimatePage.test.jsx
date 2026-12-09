@@ -148,7 +148,7 @@ it('captures explicit purchase-unit conversions and additional BOM materials', a
   createEstimate.mockResolvedValue(record)
   render(<EstimatePage projectId={15} session={designer} />)
   await fillMappings()
-  fireEvent.change(screen.getByLabelText('Meters per wire purchase unit (roll)'), { target: { value: '305' } })
+  fireEvent.change(screen.getByLabelText('mtrs per wire purchase unit (roll)'), { target: { value: '305' } })
   fireEvent.click(screen.getByText('Additional BOM materials'))
   fireEvent.click(screen.getByRole('button', { name: 'Add BOM material' }))
   fireEvent.change(screen.getByLabelText('Additional material 1'), { target: { value: '5' } })

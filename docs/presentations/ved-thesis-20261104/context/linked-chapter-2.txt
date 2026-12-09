@@ -1,0 +1,410 @@
+﻿REVIEW OF RELATED LITERATURE
+This chapter presents a review of related literature and studies that provide guidance for identifying the concepts, methods, challenges, and practices relevant to the development of the proposed system. The review covers foreign and local literature, related systems and empirical studies, and comparative features that inform the design of the VED Electrical Services system.
+Related Foreign Literature
+Automatic Floor Plan Analysis: Datasets, Methods, and Applications
+Xu et al. (2025) conducted a critical review of automatic floor plan analysis research published from 2000 to 2025. The authors categorized previous approaches into four major tasks: room-boundary detection, room-type detection, floor-plan-object detection, and floor-plan-text detection. The review examined the datasets, algorithms, and reported performance of methods used for these tasks and discussed the role of segmentation, detection, recognition, image processing, and deep-learning techniques in interpreting the heterogeneous information contained in floor plans.
+The review concluded that recent deep-learning approaches have produced promising results, although the technical challenges and research opportunities differ across the four categories of floor plan analysis. Xu et al. (2025) further explained that industrial applications may require several floor-plan analysis techniques to operate together because a complete floor plan contains structural boundaries, rooms, objects, text, dimensions, and other annotations. The authors identified the combination of segmentation, detection, and recognition as an important direction toward end-to-end automated floor plan analysis.
+Digital Technologies in Architecture, Engineering, and Construction
+Brozovsky et al. (2024) conducted a quantitative scoping review of digital technologies in the Architecture, Engineering, and Construction sector. The researchers analyzed 3,950 technology-related abstracts retrieved from the Scopus database to assess the size of the literature, geographic innovation hotspots, research gaps, and key concepts. They categorized the technologies according to their development in the literature and identified Building Information Modeling as the most dominant technology, while the Internet of Things, 3D printing, Artificial Intelligence, and Machine Learning were among the emerging technologies.
+The results showed that Building Information Modeling appeared in 1,852 studies, while 3D printing and the Internet of Things appeared in 311 and 227 studies, respectively. China and the United States produced the largest numbers of publications, with 687 and 566 articles. The authors also found that implementation of emerging digital technologies often requires new technical skill sets among AEC professionals and emphasized a stronger focus on these technologies in education together with closer collaboration between academic institutions and industry.
+
+
+A Taxonomy of Machine Learning Techniques for Construction Cost Estimation
+Karadimos and Anthopoulos (2024) conducted a systematic literature review of machine-learning techniques applied to construction cost estimation. The review included an in-depth analysis of 219 studies and examined both the intelligent techniques used and the construction domains in which those techniques were applied. The authors developed a taxonomy to organize the growing body of research on machine-learning-based construction cost estimation and to classify the relationships between specific techniques and their application areas.
+The taxonomy covers prominent approaches such as artificial neural networks, regression methods, case-based reasoning, support vector machines, fuzzy approaches, decision trees, random forests, and hybrid techniques used in different construction domains. The authors organized the review around the application areas, the machine-learning techniques, and the relationships between the two. They concluded that the resulting taxonomy can provide guidance for researchers and practitioners when comparing available approaches and selecting techniques for different construction cost-estimation problems.
+
+
+BIM and Digital Tools for State-of-the-Art Construction Cost Management
+Sepasgozar et al. (2022) reviewed current and state-of-the-art practices in construction cost management, with particular attention to cost overruns and the use of digital technologies. The researchers identified 176 papers to develop a construction cost management dataset and used a combination of systematic review methods, co-authorship network analysis, co-occurrence mapping covering 5,671 keywords, theme identification, and critical content review. The study also examined how Building Information Modeling and other digital tools are used for construction cost estimation and monitoring.
+The researchers critically reviewed 63 selected papers and organized them into four clusters: BIM adoption for cost estimation and quantity surveying; BIM implementation for bills of quantities, risk paths, and cost overruns; cost control and management; and BIM, virtual design, and value management. They also conducted a trend analysis using 16 themes across the reviewed literature. The content review identified the contributions and limitations of existing digital cost-management practices and used the identified research gaps to propose directions for future investigation.
+
+
+Artificial Intelligence and Machine Learning in BIM-Based Construction Cost Estimation
+Jafary et al. (2026) conducted a systematic literature review of Artificial Intelligence and Machine Learning applications in Building Information Modeling-based construction cost estimation. The review examined 77 papers in which AI techniques were integrated into one or more stages of the cost-estimation process while BIM served as a foundational source of project information. The authors organized the literature around building breakdown and component classification, semantic enrichment of BIM models, quantity take-off, material identification, and comprehensive cost estimation.
+The review described how AI and ML techniques are being applied to automate component classification and support quantity take-off by quantifying three-dimensional building components and identifying their corresponding materials. It also examined cost-estimation approaches that calculate direct total project costs or aggregate material, labor, and equipment costs. Jafary et al. (2026) identified continuing challenges and limitations in AI-BIM integration and outlined future research directions for data-driven construction cost estimation and three-dimensional digital modeling.
+
+
+Related Local Literature
+Adoption of Artificial Intelligence Technologies in the Philippine Construction Industry
+Santos and Jocson (2024) reviewed the adoption of Artificial Intelligence technologies in the Philippine construction industry. The review used the Technology-Organization-Environment framework, Technology Readiness Index, and diffusion of innovation theory and synthesized findings from 20 articles published between 2014 and 2024. The authors examined the extent and scope of AI adoption, factors influencing implementation, organizational and technological readiness, and the benefits and challenges associated with AI use in the local construction sector.
+The review described AI adoption in the Philippine construction industry as promising but varied. The authors identified improved cost management, enhanced decision-making, and higher quality standards as important drivers of adoption, while digital readiness, robust data management, and stakeholder engagement were associated with successful implementation. Reported benefits included improvements in productivity, cost efficiency, decision-making, sustainability, and safety, whereas major challenges included data quality, technological complexity, ethical concerns, and the need for a skilled workforce.
+
+
+Department Order No. 01, Series of 2023 
+The Department of Public Works and Highways (2023) issued Department Order No. 01, Series of 2023 to improve data quality, process integration, consistency, and standardization in establishing the Department’s quarterly Construction Materials Price Data. The order directed the use of the Construction Materials Price Data Module within the Cost Estimation Application and provided that the module would replace the Construction Cost Information System. It further specified that the Cost Estimation Application would be the application used for the creation, evaluation, and approval of the Construction Materials Price Data.
+The order states that the CMPD Module provides a comprehensive construction-material price database that supports the cost-estimation process from preparation and review or evaluation through approval of the Detailed Unit Price Analysis, Program of Works, and Approved Budget for the Contract. It also provided for rollout training to concerned implementing offices during the third quarter of 2023 and scheduled the use of the CMPD Module for establishing the quarterly Construction Materials Price Data to commence in the fourth quarter of 2023.
+
+
+Guidelines and Procedures for the Establishment and Utilization of Construction Material Prices, Labor Rates, and Equipment Rental Rates 
+The Department of Public Works and Highways (2025) issued Department Order No. 125, Series of 2025 to establish updated guidelines and procedures for construction material prices, labor rates, and equipment rental rates. The order provides a standardized framework for cost references used in preparing the Detailed Unit Price Analysis, Program of Works, and Approved Budget for the Contract of DPWH infrastructure projects. It assigns responsibilities to the Central Office, Regional Offices, and District Engineering Offices for the generation, validation, submission, and use of construction cost information.
+The guidelines require the responsible offices and price-monitoring committees to maintain the correctness and reasonableness of material unit prices generated, validated, and submitted to the Central Office. They also establish procedures for prescribed labor rates and equipment rental rates to support consistent cost-estimation references. Department Order No. 125 further superseded earlier issuances that were inconsistent with its provisions, including Department Order No. 226, Series of 2024; Department Order No. 49, Series of 2024; Department Order No. 148, Series of 2023; and Department Order No. 72, Series of 2018.
+
+
+Guidelines and Procedures for the Establishment of the Construction Materials Price Database 
+The Department of Public Works and Highways (2024) issued Department Order No. 49, Series of 2024 to enhance the procedures for establishing construction materials price data by region and to clarify the duties and responsibilities of the personnel involved. The order directed the Central Office, Regional Offices, and District Engineering Offices to adopt the attached guidelines and procedures and restructured the committees responsible for monitoring and implementing the Construction Materials Price Database process.
+Under the order, the Bureau of Construction was tasked with reviewing, evaluating, and validating Regional Office Construction Materials Price Data reports before finalizing, deliberating, approving, and publishing the Construction Materials Price Data. The order also specified the composition and functions of the Central Office Price Monitoring Committee and Central Office Technical Working Group to support the review and validation process. These procedures established an institutional process for regional price-data preparation, verification, approval, and publication.
+
+
+Building Information Modeling Adoption in the Philippine Architecture, Engineering, and Construction Industry
+Mata et al. (2024) examined factors influencing Building Information Modeling adoption in the Philippine Architecture, Engineering, and Construction industry by extending the Technology Acceptance Model. Their proposed model used system quality, user interface, and personal innovativeness as antecedent factors and was evaluated using partial least squares-structural equation modeling. The study involved 527 respondents and assessed how system characteristics and user-related factors influence perceived usefulness, perceived ease of use, attitude, and behavioral intention toward BIM.
+The path analysis supported 10 of the 14 hypothesized relationships in the proposed model. The authors reported that system interactivity, user-interface design, and personal innovativeness were significant to Technology Acceptance Model constructs associated with BIM use. Nearly half of the respondents were between 18 and 25 years old, which the researchers interpreted as evidence of a substantial group of digital-native AEC professionals with potential for BIM adoption. The study also outlined practical considerations for the strategic implementation of BIM in AEC organizations.
+
+
+Related Foreign Studies 
+Designing a Human-in-the-Loop System for Object Detection in Floor Plans
+Jakubik et al. (2022) conducted a study entitled Designing a Human-in-the-Loop System for Object Detection in Floor Plans. The study addressed the time-consuming and repetitive process of determining quantities from floor plans, which often requires considerable manual effort in the Architecture, Engineering, and Construction (AEC) industry. The researchers aimed to develop a human-in-the-loop approach that could automatically detect and classify symbols in floor plans while allowing human experts to assist the system in identifying symbols that were difficult to classify.
+The researchers developed a system that calculated an uncertainty measure for each detected symbol and used this measure to determine which symbols required additional input from human experts. The approach was evaluated using a real-world dataset provided by an industry partner. The results showed that selectively acquiring human expert knowledge improved the model's performance by up to 12.9%, achieving an overall average prediction accuracy of 92.1%. In addition, the researchers developed a pipeline for generating synthetic training data, allowing the system to be adapted to new construction projects with minimal manual effort.
+For the current study, Jakubik et al. (2022) provide a basis for treating detected symbols as proposals that require expert review. VED applies Designer confirmation, correction, deletion, and manual addition before supported reviewed information is used in later layouts and estimates. The recognition results reported by Jakubik et al. describe their dataset and method; they are not accuracy results for the VED implementation.
+Development and Implementation of a System for Electrical Engineering BIM Detailed Design in Construction Projects
+Yan et al. (2025) addressed the challenges encountered in electrical engineering design for construction projects, particularly inefficient model connectivity, lengthy drawing reviews, and difficulties in optimizing cable layouts. The study recognized that traditional electrical design processes often depend heavily on manual inputs, highly detailed BIM models, and experienced electrical engineers, resulting in increased time and resource requirements. To address these concerns, the researchers developed a Building Information Modeling (BIM)-based electrical engineering design system as a Revit plugin. The system was designed to improve electrical model connectivity, automate the evaluation of electrical parameters, and optimize cable detailed design within the BIM environment.
+The developed system consisted of three major components: the electrical model connection module, electrical model evaluation module, and cable detailed design module. The electrical model connection module introduced the “Path Quick Connect” and “Connectivity Check” functions to establish and verify connections between electrical components. The electrical model evaluation module automated the checking of electrical parameters and model accuracy based on rule-based specifications, while the cable detailed design module performed cable-routing optimization, cable tray fill-rate verification, and cable arrangement. The researchers validated the system through real-world construction projects, where the system demonstrated improved design and construction efficiency, reduced cable routing length, and contributed to cost optimization. The study reported a 100% connection success rate for the Path Quick Connect function and approximately 90% improvement in efficiency compared with manual adjustments.
+Yan et al. (2025) provide a reference for connecting electrical visualization, connectivity checks, and routing within one workflow. VED applies this integration principle through shared saved 2D/3D geometry and separate route proposals. The Revit-based evaluation in that study does not establish that VED imports BIM models, performs equivalent electrical parameter checks, or achieves the same efficiency improvements.
+AI-Driven Automation of Construction Cost Estimation: Integrating BIM with Large Language Models
+Abdelsalam et al. (2026) addressed the challenges associated with traditional construction cost estimation, particularly the time-consuming process of quantity take-off, cost database matching, and manual estimation. The researchers developed an AI-driven framework that integrates Building Information Modeling (BIM) with Large Language Models (LLMs) to automate the extraction of quantities from BIM models, matching of construction components with cost database items, and generation of construction cost estimates.
+The researchers implemented the framework using Autodesk Revit, an AI-powered Model Context Protocol (MCP) server, and construction cost databases. The system was evaluated through a case study involving an electrical system containing BIM elements such as receptacles, conduits, and panels. The framework automatically extracted quantities, matched electrical components with corresponding cost items, applied location-specific cost adjustments, and generated a detailed cost estimate. The results demonstrated substantial reductions in estimation time compared with the manual process, showing the potential of AI and BIM integration for improving the efficiency of construction cost estimation.
+Abdelsalam et al. (2026) provide a reference for traceable quantity extraction, component matching, and cost computation. VED uses reviewed layouts or endorsed manual drawings, compatible material mappings, and stored unit prices to produce backend quantities and estimates. Its current cost calculations are not free-form predictions generated by a language model. Captured estimate prices preserve the basis of historical outputs when catalog prices later change.
+Raster Image-Based House-Type Recognition and Three-Dimensional Reconstruction Technology
+Chang et al. (2025) developed a raster image-based house-type recognition and three-dimensional reconstruction system to address the difficulty of automatically interpreting two-dimensional house plans. The study focused on recognizing important architectural elements from raster floor-plan images and reconstructing the identified elements into three-dimensional models. The researchers constructed a dataset containing more than 5,000 raster floor plans and developed a recognition approach for architectural components such as walls, doors, windows, and scale indicators. The system aimed to reduce the manual effort required in interpreting floor plans while providing an interactive three-dimensional representation of the recognized house structure.
+The development of the system utilized computer vision and deep-learning techniques for the recognition and reconstruction process. The researchers applied key-point detection, geometric constraints, and post-processing to identify and organize architectural elements. YOLOv8, Shi–Tomasi corner detection, and optical character recognition were also incorporated for scale recognition. For the three-dimensional reconstruction component, the study developed a WebGL-based system that rendered the recognized walls, doors, and windows and allowed users to interact with the reconstructed model. The experimental results showed that the recognition approach achieved more than 87% precision and 88% recall, while the scale recognition process achieved more than 95% accuracy.
+Chang et al. (2025) provide a foundation for connecting interpreted 2D information with interactive 3D representations. VED uses one saved geometry model for its 2D and 3D workspaces and also accepts endorsed manual drawings when a source plan is unavailable. Its focus is reviewed electrical devices, route planning, material quantities, and preliminary costs. The architectural recognition metrics reported by Chang et al. do not establish VED's recognition accuracy or geometric accuracy.
+
+
+Attention-Based Framework for Automated Symbol Recognition and Wiring Design in Electrical Diagrams
+Ekeke et al. (2025) addressed the difficulty of manually analyzing electrical diagrams for symbol identification and wiring design. The study recognizes that electrical diagrams contain numerous symbols with similar visual characteristics, making automated recognition challenging. The researchers developed a deep learning framework that combines attention mechanisms for electrical symbol recognition with a graph-based algorithm for automated wiring design.
+The proposed framework incorporated attention mechanisms into a YOLOv8-based object detection system to improve the recognition of electrical symbols. Following symbol detection, a graph-based pathfinding algorithm was used to automatically generate wiring connections while considering spatial relationships, functional roles, boundary constraints, and electrical rules. The researchers reported that the Efficient Channel Attention mechanism improved mean average precision by 3.2%, while the wiring algorithm reduced bends and total wiring length by 43% compared with the baseline approach.
+Ekeke et al. (2025) provide a technical reference for combining symbol recognition with wiring design. In VED, reviewable device information and saved geometry support obstacle-aware route proposals and measured lengths. The referenced framework and its reported improvements are not adopted as proof that VED performs complete electrical engineering validation or achieves the same reductions in wire length.
+Related Local Studies
+Web-Concise (Website for Construction Computation, the Inventory of Suppliers, and Estimation) for Contractors, Construction Material Suppliers, and Estimators in Pampanga
+Sampang et al. (2024) developed Web-Concise, a web-based system intended to support contractors, construction material suppliers, and estimators in Pampanga. The study recognizes the need for digital tools that can assist construction professionals in obtaining construction-related information, computing quantities, identifying suppliers, and preparing estimates. The system was designed to centralize these functions within a single platform to improve accessibility and efficiency in construction-related computations.
+The developed system incorporated construction computation, supplier inventory, and estimation features into a web-based platform. It was specifically designed for contractors, material suppliers, and estimators and addressed construction-related activities through an integrated digital environment. The study demonstrates how construction computation and estimation processes can be organized into an accessible information system rather than relying solely on manual procedures.
+Web-Concise provides a local reference for organizing quantity and cost computation in a web-based platform. VED extends its own workflow with reviewed electrical layouts, controlled product choices, saved estimates, and project-specific Client publication. Administrator-maintained information and captured prices support traceability, while available BOM and estimate PDFs support communication of the reviewed results.
+BIM Cost Calculator: Contract Costing of Building Information Modeling Services Using Parametric Estimates for BIM-Based Projects in the Philippines 
+Beloso and Silva (2023) developed a study entitled BIM Cost Calculator: Contract Costing of Building Information Modeling Services Using Parametric Estimates for BIM-Based Projects in the Philippines. The study focused on addressing the complexity of estimating contract prices for design projects that utilize Building Information Modeling (BIM) technologies. Specifically, it aimed to develop a web-based cost estimation tool and establish a framework that could support the pricing of BIM-related services in the Philippines, particularly during the design and pre-construction or tender stages.
+The researchers used a quantitative survey to gather information from BIM professionals working in local and international companies based in the Philippines that were involved in BIM-based construction projects. The study identified key parameters that significantly contributed to cost estimation and determined the average project duration and manpower requirements for different project types and BIM Levels of Development. The researchers found that parametric cost estimating was commonly used due to its accuracy and appropriateness. These identified parameters were then incorporated into the development of the web-based BIM Cost Calculator, which produced consistent cost-estimation results and demonstrated its effectiveness as a costing tool.
+Beloso and Silva (2023) provide a basis for using explicit parameters in a web-based estimating tool. VED applies quantities, measured lengths, material mappings, compatible products, and captured prices to electrical material estimation. This differs from estimating the contract cost of BIM services. Labor, complete electrical design calculations, and automatic market-price synchronization are outside the defined material-estimation scope.
+Development of Low Rise Residential and Commercial Construction Cost Estimate Program Using Java
+Lucagbo et al. (2026) developed a construction cost estimate program for low-rise residential and commercial buildings to address the time-consuming and error-prone nature of traditional construction cost estimation. The researchers collected data from thirty existing low-rise building projects and gathered material prices from local hardware stores. The study also utilized secondary data from books and related articles to organize material parameters and estimating formulas. The researchers then developed a cost estimation software using Java, with the objective of providing a more convenient and reliable method for estimating construction material quantities and costs.
+The researchers developed the program through several phases, including the collection and organization of existing project data, development of the Java-based cost estimating program, and evaluation of its accuracy and functionality. The program allowed users to input project information based on architectural and structural plans and automatically calculated material quantities and costs. It also included features for adjusting material prices, viewing uploaded PDF plans, and exporting detailed estimation reports to XLSX format. To evaluate the program, the researchers compared its estimates with the actual Bill of Quantities from thirty low-rise residential and commercial projects and used a t-test to determine whether significant differences existed between the actual costs and the program-generated estimates. The researchers also conducted a satisfaction survey involving thirty civil engineers and experienced cost estimators. The results showed no significant difference between the actual construction costs and the program's estimates, while the software received an overall satisfaction mean of 4.55834, interpreted by the researchers as highly acceptable.
+Lucagbo et al. (2026) provide a local reference for validating computed quantities and costs against an independent project basis. This informs the planned evaluation of VED estimates using reviewed quantities and recorded unit prices. VED also supports saved-data PDF outputs and distinguishes partial component prices from complete assemblies. The significance test and satisfaction mean reported in the cited study are not results of the VED evaluation.
+Prototype of an Indoor Pathfinding Application with Obstacle Detection for the Visually Impaired
+Gorro et al. (2024) developed a prototype of an indoor pathfinding application that combines computer vision and pathfinding techniques. The study was designed to assist visually impaired users by detecting obstacles within indoor environments and determining appropriate paths around them. The research demonstrates how artificial intelligence can be combined with spatial pathfinding to interpret an environment and determine a suitable route based on detected objects.
+The system utilized the YOLOv8 algorithm for obstacle detection and the A* algorithm for path determination. A CCTV camera and computer server were used to process indoor video frames, which were divided into tiles representing nodes in the pathfinding environment. Nodes containing detected obstacles were assigned values that prevented the pathfinding algorithm from passing through them. The initial YOLOv8 model achieved a reported accuracy of 70%, while its mean average precision at an IoU threshold of 0.5 reached 0.993 across the classes evaluated.
+Gorro et al. (2024) provide a local reference for converting detected obstacles into information usable by A* pathfinding. VED applies spatial constraints to electrical route proposals, including explicit elevations and supported vertical connections. Navigation performance and detection metrics from the cited prototype cannot be treated as measurements of VED's route accuracy or AI performance.
+Development of a Contextualized Web-Based Calculator Estimating System for Concrete, Masonry, and Steel Materials in the Philippine Construction Industry
+Saladaga et al. (2026) developed a contextualized web-based calculator estimating system for concrete, masonry, and steel materials in response to limitations in traditional and existing digital construction estimation methods. The researchers identified concerns such as the time-consuming nature of estimation, susceptibility to human error, accessibility and compatibility issues, and the limited alignment of existing estimating tools with Philippine construction standards and practices. To address these concerns, the researchers developed a web-based system designed to work across different digital devices, calculate estimates using local standard construction materials, save estimates for future reference, and generate print-ready results.
+The researchers utilized the Waterfall Software Development Methodology in developing the system and employed a descriptive quantitative research design to evaluate its usability. The study involved 40 participants selected through purposive sampling, consisting of 10 construction estimation experts from Pagadian City and 30 non-expert respondents from Lakewood, Zamboanga del Sur. The system was evaluated using an adopted System Usability Scale (SUS) questionnaire, while the collected data were analyzed using mean and standard deviation. The developed system obtained a grand mean of 4.52 with a standard deviation of 0.52, which was interpreted as Very High Usability. The findings indicated that the system was perceived as intuitive, efficient, accessible, and easy to learn by both expert and non-expert users.
+Saladaga et al. (2026) provide a local reference for browser-based material estimation, saved estimates, print-ready outputs, and respondent-based evaluation. VED implements BOM and cost-estimate PDF downloads from saved data and adds reviewed electrical layouts and controlled Client publication. Its planned functional, usability, and performance evaluation remains separate from the usability findings reported in the cited study.
+Table 1 shows the comparison of the related foreign studies. It included the systems, author(s) and year, methodology objectives and contribution of the study.
+
+
+Table 1. Comparison of related foreign studies 
+
+
+System
+	Author(s)/Year
+	Methodology
+	Objectives
+	Contribution
+	Designing a Human-in-the-Loop System for Object Detection in Floor Plans
+	Jakubik, Hemmer, Vössing, Blumenstiel, Bartos, & Mohr (2022)
+	Human-in-the-Loop (HITL) Object Detection Method
+	Detect and classify floor plan symbols while obtaining expert input for uncertain detections.
+	Demonstrated that selective human expert input can improve floor plan symbol detection and support adaptation to new construction projects.
+	 
+Development and Implementation of a System for Electrical Engineering BIM Detailed Design in Construction Projects
+	 
+Yan, Wang, Zhang, Wu, Zang, Liu, Tang, & Ye (2025)
+	 
+BIM-Based Electrical Design and Cable Routing Optimization Method
+	 
+Develop a BIM-based electrical design system that improves electrical model connectivity, automates parameter evaluation, and optimizes cable layout.
+	 
+Demonstrated the integration of electrical model connectivity, automated validation, and cable-routing optimization within a Revit-based system.
+	 
+AI-Driven Automation of Construction Cost Estimation: Integrating BIM with Large Language Models
+	 
+Abdelsalam, El-Dakhakhni, & El-Sayegh (2026)
+	 
+Design Science Research (DSR)
+	 
+Automate quantity extraction, construction-component matching, and generation of construction cost estimates using BIM and AI.
+	 
+Demonstrated automated processing of electrical components such as receptacles, conduits, and panels for quantity extraction and detailed cost estimation.
+	
+
+
+
+Table 1. Continuation
+
+
+System
+	Author(s)/Year
+	Methodology
+	Objectives
+	Contribution
+	Raster Image-Based House-Type Recognition and Three-Dimensional Reconstruction Technology
+	Chang, Lv, Wang, Pang, & Liu (2025)
+	Computer Vision and 3D Reconstruction System Development
+	Automatically recognize architectural elements from 2D raster floor plans and reconstruct them into interactive three-dimensional models.
+	Demonstrated the integration of automated floor-plan recognition and WebGL-based 3D reconstruction, supporting the transformation of 2D plans into interactive digital models.
+	 
+Attention-Based Framework for Automated Symbol Recognition and Wiring Design in Electrical Diagrams
+	 
+Ekeke, Moreno-García, & Elyan (2025)
+	 
+Attention-Based Deep Learning and Graph-Based Wiring
+	 
+Automate electrical symbol recognition and wiring design.
+	 
+Integrated computer vision and wiring automation in one electrical-diagram workflow.
+	
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+Table 2 shows the comparison of the related local studies. It includes the system, complete author names and year, methodology, objectives, and contribution of each study.
+
+
+Table 2. Comparison of related local studies 
+
+
+System
+	Author(s)/Year
+	Methodology
+	Objectives
+	Contribution
+	WEB-CONCISE for Contractors, Construction Material Suppliers, and Estimators in Pampanga
+	Sampang, Guiao, Duya, Sales, San Roman, Sanchez, Santiago, Simbul, & Soliman (2024) 
+	Web-Based System Development
+	Provide web-based material listing, quantity estimation, pricing, and summary generation.
+	Demonstrated local web-based quantity and cost estimation with a PDF material summary.
+	
+
+BIM Cost Calculator: Contract Costing of Building Information Modeling Services Using Parametric Estimates for BIM-Based Projects in the Philippines
+	
+
+Beloso & Silva (2023)
+	
+
+Quantitative Survey and Web-Based Parametric Cost Tool Development 
+	
+
+Estimate contract cost for BIM services using project and service parameters.
+	
+
+Developed a Philippine web-based BIM Cost Calculator using identified cost parameters for BIM service contract estimation. 
+	
+
+Development of Low Rise Residential and Commercial Construction Cost Estimate Program Using Java
+	
+
+Lucagbo, Constantino, Antoniano, Requillo, Marcos, & Rodriguez (2026)
+	
+
+Java-Based System Development and Quantitative Validation
+	
+
+Develop a Java-based program that automatically calculates construction material quantities and costs from project information.
+	
+
+Demonstrated a locally developed cost-estimation program validated against actual Bills of Quantities and evaluated by construction professionals.
+	
+
+ 
+
+
+Table 2. Continuation
+
+
+System
+	Author(s)/Year
+	Methodology
+	Objectives
+	Contribution
+	Prototype of an Indoor Pathfinding Application with Obstacle Detection for the Visually Impaired
+	Gorro, Roble, Magana, Buot, Romano, Cando, Amper, Signe, & Ranolo (2024)
+	YOLOv8 Object Detection and A* Pathfinding
+	Detect indoor obstacles and determine an appropriate path around detected obstacles.
+	Demonstrated a local implementation that combines computer vision with A* pathfinding for automated route determination.
+	
+
+Development of a Contextualized Web-Based Calculator Estimating System for Concrete, Masonry, and Steel Materials in the Philippine Construction Industry
+	
+
+Saladaga, Branzuela Jr., & Vigor (2026)
+	
+
+Waterfall Software Development
+	
+
+Develop and evaluate a web-based estimating system for concrete, masonry, and steel materials based on Philippine construction practices.
+	
+
+Demonstrated a localized web-based material-estimation system with automated quantity and cost calculations, saved estimates, and print-ready results.
+	
+
+ 
+      
+        
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Table 3 compares the major features described in the reviewed studies with the VED scope. The comparison is limited to reported features; an unmarked entry is not proof that a feature is absent from every version of another system. The comparison does not establish a measured performance advantage for VED.
+
+
+Table 3. Comparison of the Developed Study to Other Existing Systems.
+
+
+Features
+	Existing Systems
+	PROPOSED
+	 
+	S1
+	S2
+	S3
+	S4
+	S5
+	S6
+	S7
+	S8
+	S9
+	S10
+	SYSTEM
+	Automated Floor Plan Object/ Symbol Detection 
+	✓
+	 
+	 
+	✓
+	✓
+	 
+	 
+	 
+	✓
+	 
+	✓
+	Electrical Symbol Recognition
+	 
+	 
+	 
+	 
+	✓
+	 
+	 
+	 
+	 
+	 
+	✓
+	Automated Wiring / Path Routing
+	 
+	✓
+	 
+	 
+	✓
+	 
+	 
+	 
+	✓
+	 
+	✓
+	Wire / Conduit Length
+	 
+	✓
+	 
+	 
+	✓
+	 
+	 
+	 
+	 
+	 
+	✓
+	Quantity Takeoff / BOM
+	 
+	 
+	✓
+	 
+	 
+	✓
+	 
+	✓
+	 
+	✓
+	✓
+	Automated Cost Estimation
+	 
+	 
+	✓
+	 
+	 
+	✓
+	✓
+	✓
+	 
+	✓
+	✓
+	2D Layout Visualization / Editing
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	 
+	✓
+	3D Visualization
+	 
+	 
+	 
+	✓
+	 
+	 
+	 
+	 
+	 
+	 
+	✓
+	
+
+Legend: 
+✓ - included in the system 
+S1 – Designing a Human-in-the-Loop System for Object Detection in Floor Plans
+S2 – Development and Implementation of a System for Electrical Engineering BIM Detailed Design in Construction Projects
+S3 – AI-Driven Automation of Construction Cost Estimation: Integrating BIM with Large Language Models
+S4 – Raster Image-Based House-Type Recognition and Three-Dimensional Reconstruction Technology
+S5 – Attention-Based Framework for Automated Symbol Recognition and Wiring Design in Electrical Diagrams
+S6 – Web-Concise (Website for Construction Computation, the Inventory of Suppliers, and Estimation) for Contractors, Construction Material Suppliers, and Estimators in Pampanga
+S7 – BIM Cost Calculator: Contract Costing of Building Information Modeling Services Using Parametric Estimates for BIM-Based Projects in the Philippines
+S8 – Development of Low Rise Residential and Commercial Construction Cost Estimate Program Using Java
+S9 – Prototype of an Indoor Pathfinding Application with Obstacle Detection for the Visually Impaired
+S10 – Development of a Contextualized Web-Based Calculator Estimating System for Concrete, Masonry, and Steel Materials in the Philippine Construction Industry
+Synthesis and Relevance to the Present Study
+The reviewed studies support combining visual evidence, spatial data, deterministic estimation, and expert review. In VED, machine proposals require Designer review and correction where needed. The manual-drawing path supports unavailable plans without implying that AI reconstructed missing source information.
+One saved geometry model connects 2D/3D views, routes, and quantities. Source artwork, batch edits, and compatible brand/model choices extend this workflow. Authored 3D assets are representative previews rather than certified manufacturer replicas.
+Traceable costs require supported quantities and recorded prices. VED preserves captured prices, marks partial or unquoted components, and generates PDFs from saved data. Admin-managed assignments, selected Client publication, review comments, and private conversations control how this information is shared.
+These sources inform the design and planned evaluation. Their published accuracy, efficiency, significance tests, and usability ratings are not VED findings. Formal respondent evaluation and independent production-model acceptance remain pending; readable PDFs or implemented features do not establish either result.

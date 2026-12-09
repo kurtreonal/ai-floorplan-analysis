@@ -1,3 +1,4 @@
+import { displayUnit } from '../../utils/displayUnits.js'
 import { useEffect, useRef, useState } from 'react'
 import { importMaterialPrices } from '../../api/materialPrices.js'
 import { orderNamed, orderList } from '../../utils/listOrder.js'
@@ -57,7 +58,7 @@ export function AdminMaterialImport() {
         <td><input aria-label={`Import ${row.row_id}`} type="checkbox" disabled={busy || !row.eligible} checked={row.row_id in selection} onChange={(event) => {
           setSelection((current) => { const next = { ...current }; if (event.target.checked) next[row.row_id] = row.version; else delete next[row.row_id]; return next }); setConfirmed(false)
         }} /></td><td title={row.code}><strong>{row.name}</strong>{row.reason && <small>{row.reason}</small>}</td>
-        <td>{row.unit}</td><td>{row.current_price === null ? 'Unpriced' : `${row.current_currency} ${row.current_price}`}</td><td>{currency} {row.unit_price}</td>
+        <td>{displayUnit(row.unit)}</td><td>{row.current_price === null ? 'Unpriced' : `${row.current_currency} ${row.current_price}`}</td><td>{currency} {row.unit_price}</td>
       </tr>)}</tbody></table></div>
       {preview.issues.length > 0 && <details><summary>Skipped rows ({preview.issues.length})</summary><ul>{orderList(preview.issues, row => row.row_id).map((row) => <li key={row.row_id}>{row.row_id}: {row.reason}</li>)}</ul></details>}
       <label className="studio-confirmation"><input type="checkbox" disabled={busy} checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} />I reviewed the selected prices, currency and purchase units.</label>

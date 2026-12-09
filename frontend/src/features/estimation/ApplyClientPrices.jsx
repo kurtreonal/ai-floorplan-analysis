@@ -1,3 +1,4 @@
+import { displayUnit } from '../../utils/displayUnits.js'
 import { useEffect, useRef, useState } from 'react'
 import { listProjectPrices, fetchProjectPrice } from '../../api/projectPricing.js'
 import { fetchItemPrices, previewItemPrices, applyItemPrices } from '../../api/itemPricing.js'
@@ -83,7 +84,7 @@ export function ApplyClientPrices({ projectId, floorId, disabled = false, onAppl
           <option value="">Choose an uploaded version</option>{loaded?.versions.map(row=><option key={row.id} value={row.id}>Version {row.version_number} · {row.filename}</option>)}
         </select></label>
         <label>Client price entry<select value={input.row} onChange={event=>change({row:event.target.value,keys:[],mode:'selected'})}>
-          <option value="">Choose a compatible entry</option>{entries.map(row=><option key={row.row_id} value={row.row_id}>{[row.catalog_code,row.name,row.specification,`${money(row.unit_price,row.currency)} / ${row.unit}`].filter(Boolean).join(' · ')}</option>)}
+          <option value="">Choose a compatible entry</option>{entries.map(row=><option key={row.row_id} value={row.row_id}>{[row.catalog_code,row.name,row.specification,`${money(row.unit_price,row.currency)} / ${displayUnit(row.unit)}`].filter(Boolean).join(' · ')}</option>)}
         </select></label>
         <label>Apply scope<select value={input.scope} onChange={event=>change({scope:event.target.value,keys:[],mode:'selected'})}>
           <option value="project">Entire project</option>{loaded?.inventory.floors.map(id=><option key={id} value={`floor:${id}`}>Floor {id}</option>)}
@@ -98,7 +99,7 @@ export function ApplyClientPrices({ projectId, floorId, disabled = false, onAppl
           disabled={!entry || row.material_id !== entry.material_id} checked={input.keys.includes(row.item_key)} onChange={event=>change({mode:'selected',keys:event.target.checked ? [...input.keys,row.item_key] : input.keys.filter(key=>key !== row.item_key)})}/></td>
           <td>{row.name}<small>{row.kind === 'path' ? `Wiring path · ${row.material_kind === 'wire' || row.item_kind === 'wire' ? 'Wire/cable' : row.material_kind === 'conduit' || row.item_kind === 'conduit' ? 'Conduit' : 'Material not assigned'}` : 'Device'}</small><small>{row.material_name}</small><small>{row.symbol_ids?.join(', ') || row.path_id || row.item_kind} · {row.floor_id ? `Floor ${row.floor_id}`:'Project route'}</small>
             {(!entry || row.material_id !== entry.material_id) && <small>{!entry ? 'Choose a price entry.' : !row.material_id ? 'Choose the matching product/size for this item first.' : 'This price entry is for a different product/size.'}</small>}</td>
-          <td>{row.quantity} {row.unit}<small>{money(row.unit_price,row.currency)} / {row.unit}</small></td></tr>)}
+          <td>{row.quantity} {displayUnit(row.unit)}<small>{money(row.unit_price,row.currency)} / {displayUnit(row.unit)}</small></td></tr>)}
       </tbody></table>{!visible.length && <p>No matching saved items.</p>}</div>
       <div className="item-price-actions"><Button type="button" variant="outline" disabled={!entry || !input.keys.length} onClick={()=>run()}>Preview selected ({input.keys.length})</Button>
         <Button type="button" variant="outline" disabled={!entry} onClick={()=>change({mode:'all_wiring',keys:[]})}>Apply to all existing wirings</Button>
@@ -106,7 +107,7 @@ export function ApplyClientPrices({ projectId, floorId, disabled = false, onAppl
     </fieldset>
     {preview && <section aria-label="Price application preview"><p>{preview.affected.length} compatible items · {preview.skipped.length} skipped · {currentFloor ? `Floor ${currentFloor}`:'Entire project'}. New items are not included.</p>
       <div className="client-price-table"><table><thead><tr><th>Item</th><th>Quantity</th><th>Previous price</th><th>Client price</th><th>Previous total</th><th>New total</th></tr></thead><tbody>
-        {preview.affected.map(row=><tr key={row.item_key}><td>{row.name}</td><td>{row.quantity} {row.unit}</td><td>{money(row.previous_price,row.previous_currency)}</td><td>{money(row.unit_price,row.currency)} / {row.unit}</td><td>{money(row.previous_total,row.previous_currency)}</td><td>{money(row.line_total,row.currency)}</td></tr>)}
+        {preview.affected.map(row=><tr key={row.item_key}><td>{row.name}</td><td>{row.quantity} {displayUnit(row.unit)}</td><td>{money(row.previous_price,row.previous_currency)}</td><td>{money(row.unit_price,row.currency)} / {displayUnit(row.unit)}</td><td>{money(row.previous_total,row.previous_currency)}</td><td>{money(row.line_total,row.currency)}</td></tr>)}
       </tbody></table></div>
       {preview.skipped.length > 0 && <details><summary>Skipped items ({preview.skipped.length})</summary><ul>{preview.skipped.map(row=><li key={row.item_key}>{row.name}: {row.reason}</li>)}</ul></details>}
       <Button type="button" disabled={busy || disabled || !preview.ready} onClick={()=>run(true)}>{uncertain ? 'Retry price application':`Apply prices to ${preview.affected.length} ${preview.affected.length === 1 ? 'item':'items'}`}</Button>

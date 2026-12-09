@@ -19,6 +19,7 @@ from app.core.config import Settings
 from app.core.database import get_db, get_engine
 from app.main import create_app
 from app.models import FloorPlan, Project, ProjectFloor, Role, User
+from tests.managed_accounts import managed_accounts
 
 
 SESSION_COOKIE = "ved_session"
@@ -116,6 +117,7 @@ class FloorPlanUploadApiTests(unittest.TestCase):
             )
         )
         cls.database_session.flush()
+        managed_accounts(cls.database_session, cls.designer, cls.other_designer)
         cls.database_session.commit()
 
         cls.storage_root = TemporaryDirectory()

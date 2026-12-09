@@ -21,7 +21,7 @@ export function ProjectIntakeEditor({ project, onSaved, onReload }) {
   async function save(event) {
     event.preventDefault()
     if (inFlight.current) return
-    const payload = retry.current || { ...intakePayload(values, true), expected_details_revision: project.details_revision }
+    const payload = retry.current || { ...intakePayload(values, true, true), expected_details_revision: project.details_revision }
     const controller = new AbortController(); request.current = controller
     inFlight.current = true; setBusy(true); setError(''); setMessage('')
     retry.current = payload
@@ -42,7 +42,7 @@ export function ProjectIntakeEditor({ project, onSaved, onReload }) {
   }
   return <details className="project-intake-editor"><summary>Edit project details</summary>
     <form className="project-form" onSubmit={save}>
-      <ProjectIntakeFields values={values} onChange={change} disabled={busy || uncertain} hideClient />
+      <ProjectIntakeFields values={values} onChange={change} disabled={busy || uncertain} hideClient adminInstructions/>
       <div className="project-form-wide project-detail-actions">
         <button className="btn btn-accent" type="submit" disabled={busy}>{busy ? 'Saving…' : uncertain ? 'Retry same details' : 'Save project details'}</button>
         <button className="btn btn-outline-dark" type="button" disabled={busy} onClick={onReload}>Discard edits &amp; reload</button>

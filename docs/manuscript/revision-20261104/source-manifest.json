@@ -1,0 +1,17 @@
+[
+  {
+    "chapter": 1,
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\docs\\manuscript\\revision-20261104\\source\\Chapter-1-Original.docx",
+    "sha256": "ecb8a34db3b4039002afed1c07d2e309a8292c6b9bbe8cd1abf78c4cb19aebf2"
+  },
+  {
+    "chapter": 2,
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\docs\\manuscript\\revision-20261104\\source\\Chapter-2-Original.docx",
+    "sha256": "a6943484294ee06aa9b9e595ed747700fce644705c338a382cfb3725d27ec355"
+  },
+  {
+    "chapter": 3,
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\docs\\manuscript\\revision-20261104\\source\\Chapter-3-Original.docx",
+    "sha256": "e1fb2a52ba59a5220a60841913c4997faf0002bcaa657a455ed24a28bc6a4d8f"
+  }
+]

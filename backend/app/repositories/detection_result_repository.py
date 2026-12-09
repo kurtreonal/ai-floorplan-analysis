@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session, load_only, raiseload
 from app.models import DetectedSymbol, FloorPlan, ProcessingJob, Project, ProjectFloor, Wall
 
 
-def _context_statement(*, floor_plan_id: int, processing_job_id: int):
+def _context_statement(*, floor_plan_id: int, processing_job_id: int, job_types: tuple[str, ...]):
     return (
         select(ProcessingJob)
         .join(FloorPlan, ProcessingJob.floor_plan_id == FloorPlan.id)
@@ -21,7 +21,7 @@ def _context_statement(*, floor_plan_id: int, processing_job_id: int):
         .where(
             ProcessingJob.id == processing_job_id,
             ProcessingJob.floor_plan_id == floor_plan_id,
-            ProcessingJob.job_type == "floor_plan_analysis",
+            ProcessingJob.job_type.in_(job_types),
         )
         .execution_options(populate_existing=True)
     )
@@ -32,11 +32,13 @@ def find_detection_context(
     *,
     floor_plan_id: int,
     processing_job_id: int,
+    job_types: tuple[str, ...] = ("floor_plan_analysis",),
 ) -> ProcessingJob | None:
     return database_session.scalar(
         _context_statement(
             floor_plan_id=floor_plan_id,
             processing_job_id=processing_job_id,
+            job_types=job_types,
         )
     )
 
@@ -47,11 +49,13 @@ def find_owned_detection_context(
     floor_plan_id: int,
     processing_job_id: int,
     owner_id: int,
+    job_types: tuple[str, ...] = ("floor_plan_analysis",),
 ) -> ProcessingJob | None:
     return database_session.scalar(
         _context_statement(
             floor_plan_id=floor_plan_id,
             processing_job_id=processing_job_id,
+            job_types=job_types,
         ).where(Project.owner_id == owner_id)
     )
 

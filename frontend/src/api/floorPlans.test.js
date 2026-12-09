@@ -34,7 +34,7 @@ describe('floor plan API client', () => {
     await expect(listFloorPlans(7, {
       projectFloorId: 12,
       signal: controller.signal,
-    })).resolves.toEqual(payload)
+    })).resolves.toEqual([{ ...payload[0], display_name: null }])
     expect(fetchMock).toHaveBeenCalledWith(
       'http://localhost:8000/api/projects/7/floor-plans?project_floor_id=12',
       {

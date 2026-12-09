@@ -36,6 +36,7 @@ from app.services.processing_execution_service import (
     recover_legacy_processing_job,
     request_processing_cancellation,
 )
+from tests.managed_accounts import delete_managed_accounts, managed_accounts
 
 
 SESSION_SECRET = "pre9-processing-execution-test-secret"
@@ -84,6 +85,8 @@ class ProcessingExecutionTests(unittest.TestCase):
                 "other": cls.other_designer.id,
                 "admin": cls.admin.id,
             }
+            managed_accounts(session, cls.designer, cls.other_designer)
+            session.commit()
             cls.project_id = project.id
             cls.floor_id = floor.id
             cls.floor_plan_id = cls.floor_plan.id
@@ -122,6 +125,7 @@ class ProcessingExecutionTests(unittest.TestCase):
             session.execute(delete(FloorPlan).where(FloorPlan.id == cls.floor_plan_id))
             session.execute(delete(ProjectFloor).where(ProjectFloor.id == cls.floor_id))
             session.execute(delete(Project).where(Project.id == cls.project_id))
+            delete_managed_accounts(session, tuple(cls.user_ids.values()))
             session.execute(delete(User).where(User.id.in_(tuple(cls.user_ids.values()))))
             session.commit()
         if cls._counts() != cls.baseline:

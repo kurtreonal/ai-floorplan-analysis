@@ -32,6 +32,7 @@ from app.models import (
 )
 from app.services.layout_service import LayoutServiceError, save_owned_layout
 from app.services.layout_version_service import LayoutVersionServiceError
+from tests.managed_accounts import managed_accounts
 
 
 SESSION_COOKIE = "ved_session"
@@ -122,6 +123,7 @@ class LayoutApiTests(unittest.TestCase):
             )
         )
         cls.database_session.flush()
+        managed_accounts(cls.database_session, cls.designer, cls.other_designer)
         cls.database_session.commit()
 
         cls.file_sandbox = TemporaryDirectory(prefix="ved-layout-regression-")

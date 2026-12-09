@@ -4,9 +4,11 @@ from datetime import UTC, datetime
 from hashlib import sha256
 from io import BytesIO
 import json
+import logging
 from pathlib import Path
 import re
 from uuid import uuid4
+from pydantic import ValidationError
 
 import cv2
 import numpy as np
@@ -17,7 +19,7 @@ from sqlalchemy.orm import Session
 from app.ai.floor_plan_interpretation.candidate import CandidateHostProvenance, CandidateWarning, InferenceParameter, build_candidate_envelope
 from app.ai.floor_plan_interpretation import interpret_floor_plan_demo
 from app.ai.floor_plan_interpretation.demo_cv import EVIDENCE_VERSION as CV_EVIDENCE_VERSION, preprocessing_configuration,DemoCVError, with_final_wall_rooms
-from app.ai.floor_plan_interpretation.chromatic_walls import with_chromatic_wall_evidence
+from app.ai.floor_plan_interpretation.chromatic_walls import CONFIGURATION as CHROMATIC_CONFIGURATION, with_chromatic_wall_evidence
 from app.ai.floor_plan_interpretation.switch_semantics import with_switch_gang_proposals
 from app.ai.floor_plan_interpretation.automatic_wiring import (
     EVIDENCE_VERSION as WIRING_EVIDENCE_VERSION, with_automatic_wiring, with_fixture_wall_conflicts,
@@ -119,6 +121,7 @@ LOCAL_PROVIDER = "local_vlm_gateway"
 LEASE_SECONDS = 300
 SAFE_ERROR_MESSAGE = "The interpretation processing job could not be completed."
 _GATEWAY_CACHE: dict[tuple[object, ...], LocalModelGateway] = {}
+logger = logging.getLogger(__name__)
 
 
 def _interpret_cv_scope(rgb, *, region, experimental, trained, general, linked, pdf_index=None):
@@ -742,6 +745,7 @@ def process_interpretation_job(
                         *((InferenceParameter(name="symbol-configuration-sha256", value=multiclass.configuration_sha256()),)
                           if general else ()),
                         InferenceParameter(name="geometry-evidence-version", value=CV_EVIDENCE_VERSION),
+                        InferenceParameter(name="chromatic-wall-evidence-version", value=CHROMATIC_CONFIGURATION['version']),
                         InferenceParameter(name="wiring-evidence-version", value=WIRING_EVIDENCE_VERSION),
                     ) + (
                         (
@@ -864,8 +868,28 @@ def process_interpretation_job(
         _finish_fenced_failure(session, claim=claim, worker_identity=worker_identity,
             page_outcome=page_outcome, failure_code=error.code)
         raise InterpretationProcessingError(error.code) from None
-    except Exception:
+    except Exception as error:
         session.rollback()
+        frame = error.__traceback__
+        while frame is not None and frame.tb_next is not None:
+            frame = frame.tb_next
+        # Diagnostics identify code and job, never exception payloads, source
+        # pixels, credentials or private absolute paths.
+        logger.error('Interpretation failure job_id=%s attempt_id=%s error_type=%s source=%s line=%s',
+            job_id, claim.attempt_id, type(error).__name__,
+            Path(frame.tb_frame.f_code.co_filename).name if frame else 'unknown',
+            frame.tb_lineno if frame else 0)
+        if isinstance(error, ValidationError):
+            # Log rule codes and schema locations, never rejected input values,
+            # exception contexts, source pixels or private paths.
+            details = [{'rule': item['type'], 'location': [
+                part if isinstance(part, int) else part if re.fullmatch(r'[a-z][a-z0-9_]{0,63}', str(part)) else '<field>'
+                for part in item['loc'][:8]]}
+                for item in error.errors(include_input=False, include_url=False, include_context=False)[:8]]
+            logger.error('Interpretation validation job_id=%s rules=%s', job_id, details)
+        code = ('PROCESSING_RESOURCE_LIMIT' if isinstance(error, MemoryError) else
+                'INTERPRETATION_OUTPUT_INVALID' if isinstance(error, ValidationError) else
+                'INTERPRETATION_PROCESSING_FAILED')
         _finish_fenced_failure(session, claim=claim, worker_identity=worker_identity,
-            page_outcome=page_outcome, failure_code="INTERPRETATION_PROCESSING_FAILED")
-        raise InterpretationProcessingError("INTERPRETATION_PROCESSING_FAILED") from None
+            page_outcome=page_outcome, failure_code=code)
+        raise InterpretationProcessingError(code) from None

@@ -20,7 +20,8 @@ it('applies the same ceiling/underground tube design to observed and generated p
     draftWires: [{ ...wires[0], installationMethod: 'concealed_under_floor' }] } }).props.children[0]
   expect(floor.props.children[0][0].props.color).toBe('#2563eb')
   expect(floor.props.children[0][0].props.xray).toBe(true)
-  expect(groups[0].props.children[0][0].props.xray).toBe(false)
+  // Draft wiring is always drawn through walls so concealed runs stay visible.
+  expect(groups[0].props.children[0][0].props.xray).toBe(true)
   expect(wires).toEqual(before)
 })
 

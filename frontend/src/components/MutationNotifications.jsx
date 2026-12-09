@@ -6,6 +6,9 @@ import { notify } from './notifications.js'
 
 function actionMessage(path, method) {
   if (/\/auth\/|\/notifications/.test(path)) return null
+  if (/\/contact\/\d+\/read$/.test(path)) return null
+  if (/\/contact\/\d+\/reply$/.test(path)) return 'Reply sent. The user can read it in Contact Admin.'
+  if (/\/contact$/.test(path)) return 'Message sent in VED.'
   if (/\/workspace-reset\/\d+\/cancel$/.test(path)) return 'Reset cancelled. Workspace data kept.'
   if (/\/workspace-reset$/.test(path)) return 'Reset scheduled. You have five minutes to cancel.'
   if (/\/client\/projects\/\d+\/floor-plans$/.test(path)) return 'Floor plan sent to Admin.'

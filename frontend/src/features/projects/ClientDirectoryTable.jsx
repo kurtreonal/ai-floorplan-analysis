@@ -3,6 +3,13 @@ import {compareLabels} from '../../utils/listOrder.js'
 import {workflowRequest} from '../../api/clientWorkflow.js'
 import {DeleteClientButton} from './DeleteClientButton.jsx'
 
+function openClientRow(event) {
+  // Links, action buttons and dialogs retain their own behavior, including portals.
+  if (event.defaultPrevented || event.button !== 0 || !event.currentTarget.contains(event.target)
+    || event.target.closest('a,button,input,select,textarea,label,summary,[role="button"]')) return
+  event.currentTarget.querySelector('a[data-client-link]')?.click()
+}
+
 export function ClientDirectoryTable({clients,search='',canDelete=false}) {
   const [sort,setSort]=useState('name')
   const [status,setStatus]=useState('all')
@@ -24,7 +31,7 @@ export function ClientDirectoryTable({clients,search='',canDelete=false}) {
   return <section className="client-directory client-directory-table" aria-label="Client list">
     <div className="client-directory-controls"><span>{visible.length} clients</span><label>Status<select value={status} onChange={e=>setStatus(e.target.value)}><option value="all">All clients</option><option value="review">Awaiting Admin review</option><option value="assigned">Assigned projects</option></select></label><label>Sort by<select value={sort} onChange={e=>setSort(e.target.value)}><option value="name">Client name</option><option value="recent">Recently updated</option><option value="projects">Most projects</option></select></label></div>
     <div className="studio-table-scroll"><table className="studio-project-table"><caption className="sr-only">Clients and assigned projects. Open a client to see their projects.</caption><thead><tr><th>Client</th><th>Projects</th><th>Status</th><th>Updated</th>{canDelete && <th>Delete</th>}</tr></thead><tbody>
-      {visible.map(client=><tr key={client.key}><th scope="row"><a href={`#/app/clients/${encodeURIComponent(client.key)}/projects`}>{client.name}</a><small className="client-directory-mobile-meta">{client.projects.length} {client.projects.length===1?'project':'projects'} · {client.projects.some(p=>p.intake_status==='pending_admin')?'Admin review':'Assigned'}</small></th><td>{client.projects.length}</td><td>{client.projects.some(p=>p.intake_status==='pending_admin')?'Admin review':'Assigned'}</td><td>{updated(client)?new Date(updated(client)).toLocaleDateString():'—'}</td>{canDelete && <td>{client.projects[0]?.client_id ? <DeleteClientButton clientId={client.projects[0].client_id} name={client.name} onDeleted={id=>setRemoved(current=>[...current,id])}/> : 'No account'}</td>}</tr>)}
+      {visible.map(client=><tr key={client.key} className="client-directory-row" onClick={openClientRow}><th scope="row"><a data-client-link href={`#/app/clients/${encodeURIComponent(client.key)}/projects`}>{client.name}</a><small className="client-directory-mobile-meta">{client.projects.length} {client.projects.length===1?'project':'projects'} · {client.projects.some(p=>p.intake_status==='pending_admin')?'Admin review':'Assigned'}</small></th><td>{client.projects.length}</td><td>{client.projects.some(p=>p.intake_status==='pending_admin')?'Admin review':'Assigned'}</td><td>{updated(client)?new Date(updated(client)).toLocaleDateString():'—'}</td>{canDelete && <td>{client.projects[0]?.client_id ? <DeleteClientButton clientId={client.projects[0].client_id} name={client.name} onDeleted={id=>setRemoved(current=>[...current,id])}/> : 'No account'}</td>}</tr>)}
       {!visible.length && <tr><td colSpan={canDelete?5:4}>No clients match these filters.</td></tr>}
     </tbody></table></div>
   </section>

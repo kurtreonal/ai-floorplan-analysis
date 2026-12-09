@@ -1,0 +1,98 @@
+{
+  "columns": [
+    "Feature",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7",
+    "S8",
+    "S9",
+    "S10",
+    "VED"
+  ],
+  "rows": [
+    {
+      "feature": "Automated Floor Plan Object/ Symbol Detection",
+      "included_in": [
+        "S1",
+        "S4",
+        "S5",
+        "S9"
+      ],
+      "VED_included": true
+    },
+    {
+      "feature": "Electrical Symbol Recognition",
+      "included_in": [
+        "S5"
+      ],
+      "VED_included": true
+    },
+    {
+      "feature": "Automated Wiring / Path Routing",
+      "included_in": [
+        "S2",
+        "S5",
+        "S9"
+      ],
+      "VED_included": true
+    },
+    {
+      "feature": "Wire / Conduit Length",
+      "included_in": [
+        "S2",
+        "S5"
+      ],
+      "VED_included": true
+    },
+    {
+      "feature": "Quantity Takeoff / BOM",
+      "included_in": [
+        "S3",
+        "S6",
+        "S8",
+        "S10"
+      ],
+      "VED_included": true
+    },
+    {
+      "feature": "Automated Cost Estimation",
+      "included_in": [
+        "S3",
+        "S6",
+        "S7",
+        "S8",
+        "S10"
+      ],
+      "VED_included": true
+    },
+    {
+      "feature": "2D Layout Visualization / Editing",
+      "included_in": [],
+      "VED_included": true
+    },
+    {
+      "feature": "3D Visualization",
+      "included_in": [
+        "S4"
+      ],
+      "VED_included": true
+    }
+  ],
+  "legend": {
+    "S1": "Jakubik et al. (2022)",
+    "S2": "Yan et al. (2025)",
+    "S3": "Abdelsalam et al. (2026)",
+    "S4": "Chang et al. (2025)",
+    "S5": "Ekeke et al. (2025)",
+    "S6": "Sampang et al. (2024), Web-Concise",
+    "S7": "Beloso and Silva (2023)",
+    "S8": "Lucagbo et al. (2026)",
+    "S9": "Gorro et al. (2024)",
+    "S10": "Saladaga et al. (2026)"
+  },
+  "note": "Reported features only. Unmarked does not prove absence. No measured VED performance advantage is established."
+}

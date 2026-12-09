@@ -2,12 +2,109 @@
 
 AI-driven floor plan analysis, 2D/3D visualization, electrical routing, material quantification, and cost estimation system for VED Electrical Services.
 
-The [30 October integration checkpoint](docs/PUBLICATION_20261030.md) describes
-the current Client–Admin–Designer workflow, 3D Studio, BOM integration and
-preservation-first workspace reset. Earlier ticket inventories below retain
-their original checkpoint context.
+> **Moving to a new PC or onboarding?** Start with
+> [`docs/MIGRATION_HANDOFF.md`](docs/MIGRATION_HANDOFF.md). It lists the
+> private data Git doesn't carry (database dump, `.env`, uploaded drawings,
+> detector weights) and how to restore it. AI agents: read [`AGENTS.md`](AGENTS.md)
+> (rules). Claude Code also loads [`CLAUDE.md`](CLAUDE.md).
 
-## Development Status
+## Current Status (November 2026)
+
+The local Client–Admin–Designer planning app works end to end: managed
+password and Google sign-in, Admin projects and assignments, floor-plan upload,
+AI room/wall/symbol/wiring proposals, Designer review and correction,
+synchronized Konva 2D / Three.js 3D workspace and 3D Studio, A* routing and
+wiring, catalog-driven BOM pricing with brand/model selection, Admin
+publication to Clients, a contact inbox and PDF exports. All outputs are
+**planning and estimation results**, not professionally approved electrical
+designs.
+
+- Active branch: `codex/vlm-localization-experiment`.
+- Latest summary: [`docs/MIGRATION_HANDOFF.md` §6](docs/MIGRATION_HANDOFF.md#6-where-development-stands-as-of-5-november-2026).
+- Integration checkpoint: [`docs/PUBLICATION_20261030.md`](docs/PUBLICATION_20261030.md).
+- Production hosting: frontend-only on Vercel. The FastAPI backend runs locally.
+
+## Developer Quick Start (Windows 11)
+
+**Prerequisites:** Git, Python **3.13.7**, Node.js **22.19.0** (npm 10.9),
+and XAMPP with MySQL/MariaDB running on `127.0.0.1:3306`.
+
+```powershell
+git clone https://github.com/kurtreonal/ai-floorplan-analysis.git
+cd ai-floorplan-analysis
+git checkout codex/vlm-localization-experiment
+```
+
+1. **Configuration.** Copy `.env.example` to `.env` at the repo root and fill
+   in `DATABASE_URL`, the OAuth keys, `SESSION_SECRET`, SMTP and storage
+   paths. Copy `frontend/.env.example` to `frontend/.env.local` and set
+   `VITE_AUTH_ENABLED=true`. Never commit either file.
+2. **Database.** Create `ved_electrical` (utf8mb4) and an app user. On an
+   existing install, restore the team's dump as described in
+   [`docs/MIGRATION_HANDOFF.md` §3.3](docs/MIGRATION_HANDOFF.md#33-restore-the-database).
+   There is no first-Admin command for an empty database.
+3. **Backend.**
+
+   ```powershell
+   cd backend
+   py -3.13 -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   .\.venv\Scripts\python.exe -m app.core.schema   # create missing tables only
+   ```
+
+4. **Frontend.**
+
+   ```powershell
+   cd frontend
+   npm.cmd ci
+   ```
+
+5. **Private assets.** AI symbol detection needs the Git-ignored trained
+   weights in `storage/training/`. Uploaded drawings live in the folders that
+   `.env` `*_DIR` points to. Copy both from an existing install.
+6. **Git hooks.** Run `powershell -File scripts/install_git_hooks.ps1` once per
+   clone.
+
+**Run** in two terminals:
+
+```powershell
+# backend/
+$env:APP_ENV='development'; $env:AUTO_START_INTERPRETATION_WORKER='true'
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+```powershell
+# frontend/
+npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+Open `http://localhost:5173/`. API docs are at `http://localhost:8000/docs`.
+
+**Verify:**
+
+```powershell
+backend\.venv\Scripts\python.exe scripts\validate_env.py
+backend\.venv\Scripts\python.exe scripts\run_isolated_backend_tests.py   # needs the isolated ved_electrical_verify DB
+```
+
+```powershell
+cd frontend; npm.cmd run lint; npm.cmd test; npm.cmd run build
+```
+
+In PowerShell, use `npm.cmd`; the `npm.ps1` shim may be blocked by the
+execution policy. Don't run backend tests against the live database.
+
+---
+
+## Development History
+
+The sections below are kept as the ticket-by-ticket record of earlier
+checkpoints (September–October 2026). Where they say a module is "not
+implemented", that was true at the time, and later work has since superseded
+it. Use the Current Status section above and `docs/MIGRATION_HANDOFF.md` for
+the current state.
+
+## Development Status (historical, September 2026)
 
 **Application roadmap implemented through M7; the PRE0-PRE12 readiness gate passes.**
 
@@ -159,7 +256,7 @@ needs no downloaded weights. Do not start a second server on an occupied port.
 
 ```powershell
 # API
-cd C:\Users\kupal\Documents\ai-floorplan-analysis\backend
+cd backend
 $env:APP_ENV = 'development'
 $env:AUTO_START_INTERPRETATION_WORKER = 'true'
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
@@ -167,7 +264,7 @@ $env:AUTO_START_INTERPRETATION_WORKER = 'true'
 
 ```powershell
 # Frontend
-cd C:\Users\kupal\Documents\ai-floorplan-analysis\frontend
+cd frontend
 $nodeDir = Join-Path $env:LOCALAPPDATA 'Programs\node-v22.19.0-win-x64'
 $env:Path = "$nodeDir;$env:Path"
 npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
@@ -296,6 +393,8 @@ Codex and contributors should use the documentation in this order:
 | File | Purpose | How Codex should use it |
 |---|---|---|
 | `AGENTS.md` | Repository-wide coding and agent rules | Read automatically / first. These rules control how work is performed. |
+| `CLAUDE.md` | Claude Code entry point (imports `AGENTS.md`) | Windows run and verify commands, and pitfalls. |
+| `docs/MIGRATION_HANDOFF.md` | New-machine setup, private-data restore, current status | Read first on a new PC or at the start of a handoff. |
 | `docs/FUNCTIONAL_SPEC.md` | Functional requirements, modules, tickets, acceptance criteria, development order | Primary implementation plan. Use the relevant ticket/section for the current task. |
 | `docs/ARCHITECTURE.md` | FastAPI architecture, workflow, technology choices, APIs, database and AI design | Use when a ticket needs architectural context. |
 | `docs/PRE_VLM_FOUNDATION_PLAN.md` | Evidence-backed non-model foundations required before U1 | Governing PRE0-PRE12 ticket plan. |
@@ -670,8 +769,8 @@ The folders that do not exist yet should be created by the appropriate developme
   `project_floors` has no elevation column; PRE6 persists reviewed elevation
   and page-scale revisions separately, and each K2 snapshot retains its explicit
   elevation inside its complete canonical document.
-- Electrical routing, material quantification, cost estimation, and PDF reports
-  are not implemented.
+- (Historical, September.) Routing, BOM/costing and PDF export have since been
+  implemented; see Current Status at the top.
 - The current Vercel deployment is frontend-only unless a separately hosted
   HTTPS FastAPI backend is configured.
 

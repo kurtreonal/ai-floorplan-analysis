@@ -100,7 +100,7 @@ def list_processing_job_history_endpoint(
             type=processing_job.job_type,
             status=processing_job.status,
             progress=processing_job.progress,
-            error_message=get_safe_processing_error_message(processing_job),
+            error_message=get_safe_processing_error_message(processing_job, database_session),
             source_connectivity=job_connectivity_summary(database_session,job_id=processing_job.id),
             page_outcomes=[
                 ProcessingPageOutcomeResponse(
@@ -241,7 +241,7 @@ def get_processing_job_status_endpoint(
         type=processing_job.job_type,
         status=processing_job.status,
         progress=processing_job.progress,
-        error_message=get_safe_processing_error_message(processing_job),
+        error_message=get_safe_processing_error_message(processing_job, database_session),
         source_connectivity=job_connectivity_summary(database_session,job_id=processing_job.id),
         page_outcomes=[
             ProcessingPageOutcomeResponse(

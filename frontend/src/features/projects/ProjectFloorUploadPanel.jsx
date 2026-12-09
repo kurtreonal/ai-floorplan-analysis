@@ -16,6 +16,8 @@ import { orderFloors, orderNamed } from '../../utils/listOrder.js'
 import { FloorPlanLifecycleControls, FloorPlanTrash } from './FloorPlanLifecycleControls.jsx'
 import {PlanNameEditor} from './PlanNameEditor.jsx'
 import {PlanLayoutSettings} from './PlanLayoutSettings.jsx'
+import {ManualFloorPlanForm} from './ManualFloorPlanForm.jsx'
+import {Button} from '../../components/ui/button.jsx'
 
 
 function getFloorListError(error) {
@@ -45,7 +47,7 @@ function getPlanListError(error) {
   return 'Persisted floor plans are temporarily unavailable.'
 }
 
-export function ProjectFloorUploadPanel({ projectId, session }) {
+export function ProjectFloorUploadPanel({ projectId, project, session }) {
   const [floors, setFloors] = useState([])
   const [selectedFloorId, setSelectedFloorId] = useState('')
   const [loadState, setLoadState] = useState('loading')
@@ -58,6 +60,7 @@ export function ProjectFloorUploadPanel({ projectId, session }) {
   const [planLoadState, setPlanLoadState] = useState('idle')
   const [planError, setPlanError] = useState(null)
   const [planRefreshKey, setPlanRefreshKey] = useState(0)
+  const [uploadFloor, setUploadFloor] = useState(null)
   const role = session?.user?.role
   const isDesigner = role === 'DESIGNER'
 
@@ -185,7 +188,7 @@ export function ProjectFloorUploadPanel({ projectId, session }) {
       <div className="project-section-heading">
         <span className="project-kicker mono">FLOOR PLANS</span>
         <h2 id="project-floor-panel-title">Project floor plans</h2>
-        <p>Add floors, choose a floor below, then upload its plans. Plan names stay Pending until the designer names them.</p>
+        <p>Choose a floor to view its saved plans, upload a file or start a drawing.</p>
       </div>
 
       {loadState === 'loading' && (
@@ -213,7 +216,7 @@ export function ProjectFloorUploadPanel({ projectId, session }) {
           {floors.length === 0 && (
             <div className="project-floor-empty">
               <h3>No project floors yet.</h3>
-              <p>Create the first floor before uploading a floor plan.</p>
+              <p>Create the first floor before uploading a plan or starting a drawing from scratch.</p>
             </div>
           )}
 
@@ -240,7 +243,7 @@ export function ProjectFloorUploadPanel({ projectId, session }) {
 
               {floors.length > 0 && (
                 <div className="project-floor-upload-block">
-                  <label className="project-floor-selector" htmlFor="project-floor-selector">
+                  <div className="project-floor-toolbar"><label className="project-floor-selector" htmlFor="project-floor-selector">
                     Project floor
                     <select
                       id="project-floor-selector"
@@ -252,9 +255,10 @@ export function ProjectFloorUploadPanel({ projectId, session }) {
                         <option key={floor.id} value={floor.id}>{floor.name}</option>
                       ))}
                     </select>
-                  </label>
+                  </label><Button type="button" variant="outline" disabled={isUploading} aria-expanded={uploadFloor === String(selectedFloorId)} aria-controls="project-plan-upload" onClick={()=>setUploadFloor(current=>current === String(selectedFloorId) ? null : String(selectedFloorId))}>{uploadFloor === String(selectedFloorId) ? 'Close upload' : 'Upload floor plan'}</Button></div>
                   <PlanNameEditor key={`floor-${selectedFloorId}-${selectedFloorName}`} floor projectId={projectId} item={{id:Number(selectedFloorId),name:selectedFloorName}} onSaved={name=>setFloors(current=>current.map(f=>String(f.id)===String(selectedFloorId)?{...f,name}:f))}/>
-                  <div className="studio-table-scroll"><table className="studio-floorplan-table plan-upload-table"><thead><tr><th>Plan name</th><th>Add floor-plan file</th></tr></thead><tbody><tr><td><span className="project-status">Pending designer name</span></td><td>
+                  {project?.blueprint_availability==='unavailable' && project.intake_status==='assigned' && <ManualFloorPlanForm key={`manual-${selectedFloorId}`} projectId={projectId} projectFloorId={selectedFloorId} disabled={isUploading} onBusyChange={setIsUploading} onCreated={()=>setPlanRefreshKey(key=>key+1)}/>}
+                  <div id="project-plan-upload" className="project-plan-upload" hidden={uploadFloor !== String(selectedFloorId)}><h3>Upload a floor plan</h3><p className="floor-plan-form-help">The Designer chooses the layout types for this file. Name it later in File details.</p>
                   <FloorPlanUploadForm
                     key={selectedFloorId}
                     projectId={projectId}
@@ -263,7 +267,7 @@ export function ProjectFloorUploadPanel({ projectId, session }) {
                     onUploadingChange={setIsUploading}
                     onUnavailable={() => setRefreshKey((key) => key + 1)}
                   />
-                  </td></tr></tbody></table></div>
+                  </div>
                 </div>
               )}
             </div>
@@ -293,7 +297,7 @@ export function ProjectFloorUploadPanel({ projectId, session }) {
           {planLoadState === 'ready' && visiblePlans.length === 0 && (
             <div className="project-floor-empty">
               <h3>No floor plans on this floor.</h3>
-              <p>Upload an original plan to begin analysis.</p>
+              <p>{project?.blueprint_availability === 'unavailable' ? isDesigner ? 'Use Create from scratch above to start this floor’s drawing.' : 'The assigned Designer can create this floor’s drawing from scratch.' : 'Upload an original plan to begin analysis.'}</p>
             </div>
           )}
 
@@ -317,9 +321,9 @@ export function ProjectFloorUploadPanel({ projectId, session }) {
                       originalFilename={upload.original_filename}
                       optionsContent={<PlanLayoutSettings projectId={projectId} planId={upload.id} canEdit={isDesigner} onSaved={()=>setPlanRefreshKey(key=>key+1)}/>}
                       initialJob={upload.latest_job}
-                      canStart={isDesigner}
+                      canStart={isDesigner && upload.latest_job?.type!=='manual_drawing'}
                     >
-                    <div className="plan-file-options"><a className="project-open-link" href={originalFloorPlanHref(projectId,upload.id)} target="_blank" rel="noopener noreferrer">Download original</a>{isDesigner && <PlanNameEditor key={`${upload.id}-${upload.display_name || ''}`} projectId={projectId} item={upload} onSaved={()=>setPlanRefreshKey(key=>key+1)}/>}</div>
+                    <div className="plan-file-options"><a className="project-open-link" href={originalFloorPlanHref(projectId,upload.id)} target="_blank" rel="noopener noreferrer">{upload.latest_job?.type === 'manual_drawing' ? 'Download blank reference' : 'Download original'}</a>{isDesigner && <PlanNameEditor key={`${upload.id}-${upload.display_name || ''}`} projectId={projectId} item={upload} onSaved={()=>setPlanRefreshKey(key=>key+1)}/>}</div>
                     <dl className="plan-file-details">
                       <div><dt>Floor</dt><dd>{upload.floor_name || selectedFloorName}</dd></div>
                       <div><dt>Upload status</dt><dd>{upload.processing_status}</dd></div>

@@ -20,8 +20,9 @@ from app.ai.floor_plan_interpretation.candidate import (
 )
 from app.ai.floor_plan_interpretation.device_contact_evidence import with_device_contact_evidence
 from app.ai.floor_plan_interpretation.stroke_centerlines import stroke_paths
+from app.ai.floor_plan_interpretation.symbol_quality import source_connection_symbols
 
-VERSION = 'targeted-source-recovery-v4'
+VERSION = 'targeted-source-recovery-v5'
 METHODS = ('native_local_strokes', 'contrast_local_strokes')
 
 
@@ -39,9 +40,7 @@ class RecoveryLimits:
 
 
 def device_symbols(payload):
-    return [s for s in payload.symbols.items if not re.search(
-        r'home.?run|circuit.*notation|raceway conduit',
-        s.training_legend.name if s.training_legend else s.observed_label or '', re.I)]
+    return source_connection_symbols(payload)
 
 
 def eligible_symbols(payload):

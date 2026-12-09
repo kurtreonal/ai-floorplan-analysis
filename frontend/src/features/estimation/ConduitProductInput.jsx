@@ -1,3 +1,4 @@
+import { displayUnit } from '../../utils/displayUnits.js'
 import {useId,useState} from 'react'
 
 const productText=m=>`${m.brand ? m.brand+' · ':''}${m.name.replace(/^EMT pipe/i,'EMT tubing')}`
@@ -33,7 +34,7 @@ export function ConduitProductInput({products,value,onChange,disabled}) {
     {open && <div id={id} role="listbox" aria-label="Available conduits" className="conduit-product-results">
       {results.map((m,index)=><button key={m.id} id={`${id}-${m.id}`} role="option" aria-selected={String(m.id)===String(value)} type="button"
         tabIndex={-1} className={index===active?'is-active':''} onMouseDown={e=>e.preventDefault()} onClick={()=>choose(m)}>
-        <span>{productText(m)}</span><small>{m.currency} {Number(m.unit_price).toLocaleString('en-PH',{minimumFractionDigits:2})} / {m.unit}</small>
+        <span>{productText(m)}</span><small>{m.currency} {Number(m.unit_price).toLocaleString('en-PH',{minimumFractionDigits:2})} / {displayUnit(m.unit)}</small>
       </button>)}
       {!results.length && <p>No matching conduit for this wire.</p>}
     </div>}

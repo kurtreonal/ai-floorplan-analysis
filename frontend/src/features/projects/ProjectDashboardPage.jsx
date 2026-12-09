@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { listProjects, ProjectApiError } from '../../api/projects.js'
 import { getProjectHref } from '../../routes/projectRoutes.js'
 import { CreateProjectForm } from './CreateProjectForm.jsx'
-import { AdminWorkspace } from '../admin/AdminWorkspace.jsx'
+import { AdminDashboard } from '../admin/AdminDashboard.jsx'
 import { Search, FolderOpen, SlidersHorizontal } from 'lucide-react'
 import { Input } from '../../components/ui/input.jsx'
 import { compareLabels } from '../../utils/listOrder.js'
@@ -46,6 +46,7 @@ export function ProjectDashboardPage({ session, initialSection, clientFilter = n
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [sort, setSort] = useState('name')
+  const createPanel = useRef(null)
   const isDesigner = session.user.role === 'DESIGNER'
   const administrationOnly = session.user.role === 'ADMIN' && !initialSection
   const section = clientFilter?'projects':'clients'
@@ -86,7 +87,16 @@ export function ProjectDashboardPage({ session, initialSection, clientFilter = n
   function handleCreated(project) {
     setProjects((current) => [project, ...current.filter((item) => item.id !== project.id)])
     setLoadState('ready')
+    setSearch('')
+    setStatusFilter('all')
+    setSort('updated')
+    if (createPanel.current) createPanel.current.open = false
+    const clientKey = project.client_id ? `id:${project.client_id}` : `name:${project.client_name || 'Unassigned client'}`
+    window.location.assign(`#/app/clients/${encodeURIComponent(clientKey)}/projects`)
   }
+
+  if (administrationOnly) return <AdminDashboard projects={projects} loadState={loadState} projectError={error}
+    onRefreshProjects={() => setRefreshKey(key => key + 1)} onProjectCreated={handleCreated}/>
 
   return (
     <>
@@ -102,9 +112,8 @@ export function ProjectDashboardPage({ session, initialSection, clientFilter = n
         </div>
       </section>}
 
-      {administrationOnly && <><AdminWorkspace /><p><a className="project-open-link" href="#/app/clients">Open clients & projects →</a></p></>}
       {!administrationOnly && <>
-      {!isDesigner && <details className="studio-create-project"><summary><FolderOpen size={18} aria-hidden="true" />Create a project<span>Client · project details · designer assignment</span></summary><CreateProjectForm onCreated={handleCreated} /></details>}
+      {!isDesigner && <details ref={createPanel} className="studio-create-project"><summary><FolderOpen size={18} aria-hidden="true" />Create a project<span>Client · project details · designer assignment</span></summary><CreateProjectForm onCreated={handleCreated} /></details>}
       {(!initialSection || !isDesigner) && loadState === 'ready' && <ProjectOverview projects={projects}/>}
       {section==='clients' && <label className="studio-search"><Search size={18} aria-hidden="true"/><Input aria-label="Search clients and projects" placeholder="Search clients, projects or locations…" value={search} onChange={event=>setSearch(event.target.value)}/></label>}
       {section === 'clients' && loadState === 'loading' && <p role="status">Loading assigned clients…</p>}

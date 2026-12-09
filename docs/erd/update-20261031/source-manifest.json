@@ -1,0 +1,186 @@
+[
+  {
+    "path": "C:\\Users\\kupal\\Downloads\\drive-download-20261031T123517Z-1-001.zip",
+    "sha256": "a2cee759f171c0a5530d999bc0fa8f5ce4f29b14ede9b3791c86bac7dae97757"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Downloads\\SmartSpace-AR_-A-Personalized-Context-Aware-Augmented-Reality-Platform-for-Interactive-Interior-Design-and-Space-Optimization-Manuscript-1-5.pdf",
+    "sha256": "9582f180f905028a6ec8979fe07ef1990b4a8db252afcf24483d425c998bfc1e"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\__init__.py",
+    "sha256": "6239bf14077711737f0f1720bcf0d687cf98201c53b7120f39700019e02edfbf"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\account_security.py",
+    "sha256": "e61be69ceb872e5372d160e46ee6dd81c6a62ad1afdf69b7709d54294cbadcda"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\analysis_settings.py",
+    "sha256": "aab3ceaf841e520f77b9132ad5a2170b189a24425fd1a63966de334cedcdca9e"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\application_defaults.py",
+    "sha256": "5dd3820016226a8642118ed0bb37db509be973c3283861aec45f2bd40e299083"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\base.py",
+    "sha256": "d0b5d2d1694baf52801c6667838e92994c096a6f26d80c550c1a8ad58cf0c7cc"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\client_workflow.py",
+    "sha256": "0c55905232418817177d461cecef725ac2deab896c8589d058150ebeeb05a205"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\contact_message.py",
+    "sha256": "3c3dc0b2d9b42f3fa93a648a6e1dcf1504ca41bc4c416ab4aecdb3c0a86214bf"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\dataset_approver_assignment.py",
+    "sha256": "ed683fa6747194d93f42c809117522554a615a202a3297c5f1efbcd235de2793"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\detected_symbol.py",
+    "sha256": "42334c46130fc27fba2b55066808891a5ef53f3c2d3d2bb933b930711bc6fdcd"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\detection_class_correction.py",
+    "sha256": "2bd4b37436fe5accc56fb647cbf046c2675dc918f47296d4185b480cbf5f7299"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\detection_review.py",
+    "sha256": "105c209e283e9d506db6335aada3013772bf0309d2ed1e83e844127a3bdff507"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\estimate.py",
+    "sha256": "4a681bbc51ccc43ec2dabf841e8a81d69c1092b2e1da35b29ec4c8be12b0bbb2"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\estimate_source.py",
+    "sha256": "09e5fdaf40ec14aaf0fe45957177b9d844e8d655e42bccab2a81a68b93048d3f"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\floor_plan.py",
+    "sha256": "fa29c92d6b1df6c8c21f35d313004c1a7e4430f59b57095868b7e40585e2ac1f"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\floor_plan_interpretation_review.py",
+    "sha256": "2c5f68500e7e4c79aabbb8089c727334afa090c7111f938017ce5e9a5fd24903"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\floor_plan_interpretation_run.py",
+    "sha256": "df0eacefcf22065a5ceae00024c787597f6d747c443b796f7aa0f1f0827955d3"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\floor_plan_lifecycle.py",
+    "sha256": "7b2b3c9bafc623812434cf46c118fc2c2286c53aaeeacca8b06833f6a785ed83"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\floor_plan_page.py",
+    "sha256": "68386aaf4ac04b4107bc4521ed5ca08a18a1eaa3b612a0471b2696e98b083a8c"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\floor_plan_source.py",
+    "sha256": "1be2b915667730d9988c56474604487866ed23800a378f33593408858c364160"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\generated_route.py",
+    "sha256": "77eeaa23cd6f2a51ac267f3ca873cd1ed9959985d5d7bbead86469547250a811"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\interpretation_page_outcome.py",
+    "sha256": "fc891c15101e728b3af6a6bc6986306601c8c073c6ab1fde9d942cec929ed593"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\interpretation_release.py",
+    "sha256": "bf7c8ad774f5099eb7fcdf07ccb4a0bb370fd19dc648284b23007c3b6c48f592"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\item_price_assignment.py",
+    "sha256": "1e11997625b355368c985d416035cc7fbf47c0f5bc67737d102e64bb2ec91aa1"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\layout_save_request.py",
+    "sha256": "43651a47f40097a4bc27df9fbd5479c2c6c80ab7c87b2008067e043e35f8df61"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\layout_version.py",
+    "sha256": "ed2c506d229e4a70955e5e3de67adbd8ef843644c3fde7000605e83f3d49ccc2"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\legend_artwork.py",
+    "sha256": "91e256d1f9119a397700a97aee5ae2d40d5654ef0d8aadb39a36d3835cdf87a9"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\manual_symbol.py",
+    "sha256": "1e3d751bdd926890b8675af30c441003193cbea55f437a5513334250d9d3714d"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\material.py",
+    "sha256": "d8027f1462e5315438b3d526737075cf2644ca1744edbef99e0fa296b78b01d6"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\material_assembly.py",
+    "sha256": "743eee860318223f2b5be33e379fb8739268b35fea9ceef683f74c5a4ec069f0"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\material_price.py",
+    "sha256": "3705a3782060ccc9fbe5e9428b8e6d7d242084714103fb502fbbdd322e3557eb"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\plan_measurement_setting.py",
+    "sha256": "287a8653944e56c359b2d6e15c0adf5ac1dfdd477c2130e78f7e5b3aa27ea35b"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\processing_artifact.py",
+    "sha256": "84c874749ae97aeb5267dca72c27156e5fd8446becb1035e7f706728cabb2ce2"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\processing_drawing_selection.py",
+    "sha256": "fc42e52ebd331ce56582e4ffdc9e7fa4d0fe62f965c02e9e6bad225b946a7454"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\processing_job.py",
+    "sha256": "e989ef729191b02c47b20e5d24cffabd393c79834fd22769f84b01e990e66d51"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\processing_job_attempt.py",
+    "sha256": "881c647341aba161f4b970fef469f5a567db0d1e8f82edde77f7eaa00e98a3ff"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\processing_job_cancellation.py",
+    "sha256": "85a3ad181b7f4a04962874ac016977a6a8ba49e00fb11ba153b1e505fcbe27a6"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\project.py",
+    "sha256": "e05fd6b04002c04e3087e64bf1432f86b96b7f2cc41b5a70abfc3a24541fec42"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\project_floor.py",
+    "sha256": "f54350b4fc3c994c9d844409611c097c1edf45012d2d34895acfa234a958cc7c"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\project_price_version.py",
+    "sha256": "2956d74e869d295c72d3068f416a9ce9dddeb62a36abd121aca8f7e2479b085c"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\role.py",
+    "sha256": "df53c8c205cc5d74ffa021e2f85dadf5e96fdca0f33284a492f6c0a7632cbe89"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\symbol_legend.py",
+    "sha256": "59bbf4aba18b269540fbae1d3161bce4891d374747c7af76199477b9830b3065"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\symbol_legend_history.py",
+    "sha256": "038ff151931860fdb23271067bd3086acefcea0e2eafa9b68339f92aaa5ff2b0"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\user.py",
+    "sha256": "12d5f1daeaf4d100fd2c6a6f75460e8d834b6bc754e97d82f2d4b2815846a7da"
+  },
+  {
+    "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\backend\\app\\models\\wall.py",
+    "sha256": "452b360525d47765d48ac0e7f1bbc551330736fbe17882d6b9e2a8f8d10e4c1a"
+  }
+]

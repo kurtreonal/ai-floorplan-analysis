@@ -33,6 +33,7 @@ def project_response(db, project):
     from app.services.intake_schema import details
     intake = details(db,assignment,'intake_details')
     result.layout_type = intake.get('layout_type')
+    result.designer_instructions = intake.get('designer_instructions')
     from app.services.project_budget import allocated
     result.allocated_budget=allocated(db,project.id)
     result.service_types = intake.get('service_types') or ([project.service_type] if project.service_type else [])

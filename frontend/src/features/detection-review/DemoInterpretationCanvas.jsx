@@ -4,15 +4,17 @@ import {wiringCheck} from './wiringCheck.js'
 import { ViewportFullscreenButton } from '../../components/ViewportFrame.jsx'
 import { Circle, Group, Image as KonvaImage, Layer, Line, Rect, Stage, Text } from 'react-konva'
 
-import { fitCanvas } from './detectionCanvasGeometry.js'
+import { fitCanvas, focusCanvasItem } from './detectionCanvasGeometry.js'
 import { LegendDeviceGlyph } from './LegendDeviceGlyph.jsx'
+import {isSelected,selectionItems} from './workspaceSelection.js'
+import {wirePlanMeasure} from './wireLength.js'
 import { CanvasMeasurements } from './CanvasMeasurements.jsx'
 import {WorkspaceGuide} from './WorkspaceGuide.jsx'
 import {roomMeasurements,roomMeasurementLabels} from './roomMeasurements.js'
 import { RulerOverlay, RulerControls } from './InteractiveRuler.jsx'
 import {sheetGeometry} from './sheetGeometry.js'
 import {Ruler} from 'lucide-react'
-import { wiringAppearance } from './wiringAppearance.js'
+import { wiringAppearance, WIRING_COLORS } from './wiringAppearance.js'
 import { snapWiringPoint } from './wireDrawing.js'
 import { findDeviceWireSnap } from './deviceConnections.js'
 import { findWireEndpointSnap, findWireEndpointTargets } from './wirePathSnap.js'
@@ -53,6 +55,7 @@ export function DemoInterpretationCanvas({
   height,
   draft,
   selected,
+  focusRequest = null,
   onSelect,
   layers = { source: true, rooms: false, walls: true, symbols: false },
   tool = 'select',
@@ -93,6 +96,7 @@ export function DemoInterpretationCanvas({
   const containerRef = useRef(null)
   const { preferences } = useUserPreferences()
   const stageRef = useRef(null)
+  const multiple=selectionItems(selected).length>1
   const [containerSize, setContainerSize] = useState({ width: 900, height: 600 })
   const paperFrame=sheetGeometry(width,height,sheetContext,sheetModel?.values)
   const contentFrame=useMemo(()=>readOnlyPresentation ? drawingBounds(draft,width,height) : {x:0,y:0,width,height},[readOnlyPresentation,draft,width,height])
@@ -111,6 +115,25 @@ export function DemoInterpretationCanvas({
 
   const [userTransform, setUserTransform] = useState(null)
   const stageTransform = userTransform || defaultFit
+  const focusedRequest = useRef(null)
+  useEffect(() => {
+    if (!active || !focusRequest || focusedRequest.current === focusRequest) return
+    const frame = requestAnimationFrame(() => {
+      const container = containerRef.current
+      if (!container) return
+      const bounds = container.getBoundingClientRect()
+      let right = containerSize.width - 40
+      // Keep the item in the exposed drawing, beside the floating inspector.
+      for (const panel of container.closest('.studio-device-workbench')?.querySelectorAll('.demo-review-tools[data-collapsed="false"]') || []) {
+        const rect = panel.getBoundingClientRect()
+        if (rect.left > bounds.left + 200 && rect.left < bounds.right && rect.bottom > bounds.top && rect.top < bounds.bottom) right = Math.min(right, rect.left - bounds.left - 24)
+      }
+      const transform = focusCanvasItem(draft, focusRequest, { x: 72, y: 92,
+        width: Math.max(64, right - 72), height: Math.max(64, containerSize.height - 160) }, Math.max(64, Math.min(width, height) * .08))
+      if (transform) { focusedRequest.current = focusRequest; setUserTransform(transform) }
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [active, focusRequest, draft, containerSize.width, containerSize.height, width, height])
   const [rulerState,setRulerState] = useState(null)
   const rulerRegion=sheetContext.measurement_binding?.region || {x:0,y:0,width:1,height:1}
   const ruler = rulerState?.image===image ? rulerState : {
@@ -223,8 +246,11 @@ export function DemoInterpretationCanvas({
           setPlacementPointer(null)
           setDeviceSnap(null)
           onToolChange?.('select')
+        } else {
+          onSelect?.(null)
         }
       } else if (event.key === 'Delete' || event.key === 'Backspace') {
+        if (selectionItems(selected).length>1) return
         if (tool === 'region' || tool === 'ruler') return
         if (selected?.kind === 'wall' && onDeleteWall) {
           event.preventDefault()
@@ -245,7 +271,7 @@ export function DemoInterpretationCanvas({
       window.removeEventListener('keydown', handleKeyDown)
       window.removeEventListener('keyup', handleKeyUp)
     }
-  }, [active,drawingStart, regionAnchor, tool, selected, onDeleteWall, onDeleteSymbol, onToolChange, wireVertices, editingSession,onAddWire,onDrawingPendingChange,activeWireTarget])
+  }, [active,drawingStart, regionAnchor, tool, selected, onSelect, onDeleteWall, onDeleteSymbol, onToolChange, wireVertices, editingSession,onAddWire,onDrawingPendingChange,activeWireTarget])
 
   // Map pointer to source-image pixels via stage inverse transform
   function getSourcePoint(stage) {
@@ -539,18 +565,18 @@ export function DemoInterpretationCanvas({
           {/* Walls Layer */}
           <Layer>
             {layers.walls && draft.walls.filter(wall => wall.disposition !== 'rejected').map((wall) => {
-              const isSelected = selected?.kind === 'wall' && selected?.id === wall.id
+              const wallSelected = isSelected(selected,'wall',wall.id)
               const isRejected = wall.disposition === 'rejected'
               const length = Math.hypot(wall.end.x - wall.start.x, wall.end.y - wall.start.y)
               const label=wallLabels.get(wall.id)
               const mid = label?.center || wallMidpoint(wall.start, wall.end)
               const dimText = formatWallMeasure(label?.length??length,scaleMeters,wallUnit)
-              const highlighted=isSelected||hoveredWall===wall.id
+              const highlighted=wallSelected||hoveredWall===wall.id
 
               return (
                 <Group
                   key={wall.id}
-                  draggable={Boolean(onUpdateWall) && movingWalls && isSelected && !isSpaceHeld}
+                  draggable={Boolean(onUpdateWall) && !multiple && !isShiftHeld && movingWalls && wallSelected && !isSpaceHeld}
                   onMouseEnter={()=>setHoveredWall(wall.id)}
                   onMouseLeave={()=>setHoveredWall(null)}
                   onDragEnd={(e) => {
@@ -582,7 +608,7 @@ export function DemoInterpretationCanvas({
                     if (tool === 'delete') {
                       onDeleteWall?.(wall.id)
                     } else {
-                      onSelect?.({ kind: 'wall', id: wall.id })
+                      onSelect?.({ kind: 'wall', id: wall.id },e)
                     }
                   }}
                   onTap={(e) => {
@@ -590,7 +616,7 @@ export function DemoInterpretationCanvas({
                     if (tool === 'delete') {
                       onDeleteWall?.(wall.id)
                     } else {
-                      onSelect?.({ kind: 'wall', id: wall.id })
+                      onSelect?.({ kind: 'wall', id: wall.id },e)
                     }
                   }}
                 >
@@ -619,7 +645,7 @@ export function DemoInterpretationCanvas({
                   />
 
                   {/* Measurements belong to the selected wall, not the editing tool. */}
-                  {!isRejected && isSelected && (
+                  {!isRejected && wallSelected && (
                     <Text
                       name={`wall-description-${wall.id}`}
                       x={mid.x}
@@ -647,7 +673,7 @@ export function DemoInterpretationCanvas({
 
           {/* Wall Endpoint Handles Layer (when a wall is selected in Move mode) */}
           <Layer>
-            {layers.walls && selected?.kind === 'wall' && draft.walls
+            {layers.walls && !multiple && selected?.kind === 'wall' && draft.walls
               .filter((wall) => wall.id === selected.id && wall.disposition !== 'rejected')
               .map((wall) => (
                 <Group key={`handles-${wall.id}`}>
@@ -791,8 +817,8 @@ export function DemoInterpretationCanvas({
                 name={`device-${symbol.id}`}
                 x={symbol.center.x}
                 y={symbol.center.y}
-                draggable={Boolean(onUpdateSymbol) && tool === 'select' && !isSpaceHeld}
-                onDragStart={(event) => { event.cancelBubble = true; onSelect?.({ kind: 'symbol', id: symbol.id }) }}
+                draggable={Boolean(onUpdateSymbol) && !multiple && !isShiftHeld && tool === 'select' && !isSpaceHeld}
+                onDragStart={(event) => { event.cancelBubble = true; onSelect?.({ kind: 'symbol', id: symbol.id },event) }}
                 onDragMove={(event) => {
                   const point = {x: event.target.x(), y: event.target.y()}
                   const target = preferences.snapping ? deviceWallSnap(point, symbol, draft, presentations[symbol.id], 28 / stageTransform.scale) : null
@@ -810,18 +836,19 @@ export function DemoInterpretationCanvas({
                 }}
                 onClick={(e) => {
                   e.cancelBubble = true
-                  onSelect?.({ kind: 'symbol', id: symbol.id })
+                  onSelect?.({ kind: 'symbol', id: symbol.id },e)
                 }}
                 onTap={(e) => {
                   e.cancelBubble = true
-                  onSelect?.({ kind: 'symbol', id: symbol.id })
+                  onSelect?.({ kind: 'symbol', id: symbol.id },e)
                 }}
               >
                 <Circle name={`device-hit-${symbol.id}`} radius={18 / stageTransform.scale} fill="transparent" />
-                {selected?.kind === 'symbol' && selected.id === symbol.id && <Circle radius={18 / stageTransform.scale}
+                {isSelected(selected,'symbol',symbol.id) && <Circle radius={18 / stageTransform.scale}
                   fill="#e3edff" stroke="#2563eb" strokeWidth={1.8 / stageTransform.scale} listening={false} />}
                 <LegendDeviceGlyph legendId={presentations[symbol.id]?.legendId} family={presentations[symbol.id]?.family || 'unknown'}
-                  label={presentations[symbol.id]?.label} color={selected?.kind === 'symbol' && selected.id === symbol.id ? '#2563eb' : '#af5837'} scale={stageTransform.scale} />
+                  artworkSrc={presentations[symbol.id]?.artworkSrc} sourceImage={image} sourceBounds={presentations[symbol.id]?.detectionBounds}
+                  label={presentations[symbol.id]?.label} color={isSelected(selected,'symbol',symbol.id) ? '#2563eb' : '#af5837'} scale={stageTransform.scale} />
                 {(layers.names !== false || selected?.id === symbol.id) && <Text x={18 / stageTransform.scale} y={-6 / stageTransform.scale}
                   text={presentations[symbol.id]?.label || 'Unclassified device · proposal'} fontSize={11 / stageTransform.scale}
                   fontFamily="IBM Plex Sans, sans-serif" fill="#0f2030" shadowColor="#fdfcf8" shadowBlur={3} listening={false} />}
@@ -838,11 +865,12 @@ export function DemoInterpretationCanvas({
               <Group key={wire.id} listening={['move', 'select'].includes(tool) && !isSpaceHeld}>
               <Line points={roomPoints(wire.points)} stroke="#fffdf8" strokeWidth={5 / stageTransform.scale} opacity={.8} listening={false} lineCap="round" lineJoin="round" />
               <Line name={`observed-wiring-${wire.id}`} points={roomPoints(wire.points)}
-                stroke={checkWiring ? '#c94c25':wiringAppearance(wire,selectedNetwork.has(wire.id)).color} strokeWidth={1.8 / stageTransform.scale}
+                stroke={isSelected(selected,'wiring',wire.id) ? WIRING_COLORS.selected : checkWiring ? '#c94c25' : selectedNetwork.has(wire.id) ? WIRING_COLORS.connected : wiringAppearance(wire).color}
+                strokeWidth={(isSelected(selected,'wiring',wire.id) ? 3.2 : 1.8) / stageTransform.scale}
                 hitStrokeWidth={12 / stageTransform.scale}
                 lineCap="round" lineJoin="round"
-                onClick={(event) => { event.cancelBubble = true; onSelect?.({ kind: 'wiring', id: wire.id }) }}
-                onTap={(event) => { event.cancelBubble = true; onSelect?.({ kind: 'wiring', id: wire.id }) }}
+                onClick={(event) => { event.cancelBubble = true; onSelect?.({ kind: 'wiring', id: wire.id },event) }}
+                onTap={(event) => { event.cancelBubble = true; onSelect?.({ kind: 'wiring', id: wire.id },event) }}
                 dash={wiringAppearance(wire).dash?.map(value => value / stageTransform.scale)} />
               </Group>
             ))}
@@ -851,9 +879,9 @@ export function DemoInterpretationCanvas({
               .flatMap(w=>(w.junction_attachments || []).map(a=>[a.junction_id,w.points[a.point_index]]))).entries()].map(([id,point])=>
               <Circle key={id} name={`wire-junction-${id}`} x={point.x} y={point.y} radius={3.5/stageTransform.scale}
                 fill="#2563eb" stroke="white" strokeWidth={1/stageTransform.scale} listening={false} />)}
-            {layers.wirings && (draft.wirings || []).filter(wire => selectedNetwork.has(wire.id)).flatMap(wire => wire.points.map((point,index) => (
+            {layers.wirings && !multiple && (draft.wirings || []).filter(wire => selectedNetwork.has(wire.id)).flatMap(wire => wire.points.map((point,index) => (
               <Circle key={`${wire.id}:${index}`} name={wire.id===selected?.id ? `wiring-point-${index}` : `wiring-point-${wire.id}-${index}`} x={point.x} y={point.y} radius={(wire.id===selected?.id && selected.repairPointIndex===index?9:5) / stageTransform.scale}
-                fill={wire.id===selected?.id && selected.repairPointIndex===index?'#f59d42':'#2563eb'} stroke={wire.id===selected?.id && selected.repairPointIndex===index?'#c94c25':'white'} strokeWidth={(wire.id===selected?.id && selected.repairPointIndex===index?3:1) / stageTransform.scale}
+                fill={wire.id===selected?.id && selected.repairPointIndex===index?'#f59d42':wire.id===selected?.id ? WIRING_COLORS.selected : WIRING_COLORS.connected} stroke={wire.id===selected?.id && selected.repairPointIndex===index?'#c94c25':'white'} strokeWidth={(wire.id===selected?.id && selected.repairPointIndex===index?3:1) / stageTransform.scale}
                 hitStrokeWidth={18 / stageTransform.scale} draggable={Boolean(onMoveWirePoint) && ['select','move'].includes(tool) && !isSpaceHeld}
                 onMouseDown={event => { event.cancelBubble = true }}
                 onTouchStart={event => { event.cancelBubble = true }}
@@ -884,6 +912,10 @@ export function DemoInterpretationCanvas({
                 }} />
             )))}
           </Layer>
+          <Layer listening={false}>{layers.wirings && (draft.wirings || []).filter(wire=>wire.disposition!=='rejected' && !wire.suppression_reason && isSelected(selected,'wiring',wire.id)).map(wire=>{
+            const measure=wirePlanMeasure(wire,scaleMeters)
+            return measure && <Group key={wire.id} x={measure.point.x} y={measure.point.y}><Rect x={-90/stageTransform.scale} y={-28/stageTransform.scale} width={180/stageTransform.scale} height={22/stageTransform.scale} cornerRadius={4/stageTransform.scale} fill="#fff4ed" stroke="#e65e2c" strokeWidth={1/stageTransform.scale}/><Text x={-88/stageTransform.scale} y={-24/stageTransform.scale} width={176/stageTransform.scale} text={measure.label} align="center" fontSize={12/stageTransform.scale} fill="#8c2e13"/></Group>
+          })}</Layer>
           {/* Room Handles (when room selected) */}
           <Layer>
             {layers.rooms && selected?.kind === 'room' && onUpdateRoom && draft.rooms

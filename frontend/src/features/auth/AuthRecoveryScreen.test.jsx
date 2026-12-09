@@ -27,10 +27,10 @@ it('disables repeated sign-in attempts while redirecting',()=>{
 it('turns the callback failure into a deliberate sign-in retry without echoing its data',()=>{
   window.location.hash='#/signin?auth_error=service-unavailable&error=private-technical-details'
   render(<SignInPage session={{status:'unauthenticated'}} />)
-  expect(screen.getByRole('heading',{name:'Temporarily unavailable'})).toBeTruthy()
+  expect(screen.getByRole('alert').textContent).toContain('Google sign-in did not finish')
   expect(document.body.textContent).not.toContain('private-technical-details')
   expect(beginOAuthSignIn).not.toHaveBeenCalled()
-  fireEvent.click(screen.getByRole('button',{name:'Try again'}))
+  fireEvent.click(screen.getByRole('button',{name:'Sign in with Google'}))
   expect(beginOAuthSignIn).toHaveBeenCalledTimes(1)
   expect(screen.getByRole('button',{name:'Connecting…'}).disabled).toBe(true)
 })

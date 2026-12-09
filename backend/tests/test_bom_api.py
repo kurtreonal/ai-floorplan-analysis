@@ -20,6 +20,20 @@ def test_bom_without_route_is_reviewed_and_access_checked(context):
     assert client.get(url).status_code == 401
 
 
+def test_planning_item_quantities_are_always_decimal_strings(context):
+    # Contract: planning quantities serialize as decimal strings, like measured path
+    # lengths. Device counts used to be plain integers unless a material binding
+    # applied, so the same field changed JSON type with configuration.
+    client, _, _, _, layout, *_ = context
+    result = client.get(f'/api/projects/{layout.project_id}/bom')
+    assert result.status_code == 200, result.text
+    items = result.json()['planning']['items']
+    devices = [row for row in items if row['kind'] == 'device']
+    assert devices, 'fixture must produce device rows'
+    assert all(isinstance(row['quantity'], str) for row in items if row['quantity'] is not None)
+    assert sum(Decimal(row['quantity']) for row in devices) == 2
+
+
 def test_canonical_wiring_and_vertical_length_remain_visible_in_bom_and_csv(context):
     from copy import deepcopy
     client,_,_,session,layout,*_=context

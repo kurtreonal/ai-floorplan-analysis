@@ -46,7 +46,10 @@ describe('explicit wire junction graph',()=>{
     expect(()=>deleteWireVertex(inserted,'segment-0001',2)).toThrow(/Disconnect/)
   })
   it.each(['circuit_id','elevation_meters','installation_method'])('refuses conflicting %s and never modifies source on failure',key=>{
-    const draft=fixture(), before=structuredClone(draft)
+    // An unset value may inherit; only two explicit, different values conflict.
+    const draft=fixture()
+    if(key==='elevation_meters')draft.wirings[0].elevation_meters=1
+    const before=structuredClone(draft)
     draft.wirings[1][key]=key==='elevation_meters'?3:'different'
     expect(()=>joinWireJunction(draft,'segment-0002',0,'segment-0001',0,.5)).toThrow(/must match/)
     expect(draft.wirings[0]).toEqual(before.wirings[0])

@@ -22,7 +22,7 @@ function getCreateErrorMessage(error) {
   return 'We could not create the project. Please try again.'
 }
 
-export function CreateProjectForm({ onCreated }) {
+export function CreateProjectForm({ onCreated, onBusyChange, embedded = false }) {
   const [values, setValues] = useState(INITIAL_VALUES)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState(null)
@@ -42,7 +42,7 @@ export function CreateProjectForm({ onCreated }) {
   async function handleSubmit(event) {
     event.preventDefault()
     const selections = new FormData(event.currentTarget)
-    const projectData = { ...intakePayload(values), client_id: Number(selections.get('client_id')), designer_id: Number(selections.get('designer_id')) }
+    const projectData = { ...intakePayload(values, false, true), client_id: Number(selections.get('client_id')), designer_id: Number(selections.get('designer_id')) }
 
     if (!projectData.name) {
       setError('Project name is required.')
@@ -52,6 +52,7 @@ export function CreateProjectForm({ onCreated }) {
     requestController.current?.abort()
     requestController.current = new AbortController()
     setIsSubmitting(true)
+    onBusyChange?.(true)
     setError(null)
     setCreatedProject(null)
 
@@ -68,21 +69,22 @@ export function CreateProjectForm({ onCreated }) {
       }
     } finally {
       setIsSubmitting(false)
+      onBusyChange?.(false)
     }
   }
 
   return (
-    <section className="project-create-panel" aria-labelledby="create-project-title">
-      <div className="project-section-heading">
+    <section className={`project-create-panel${embedded ? ' is-embedded' : ''}`} aria-label={embedded ? 'Project details' : undefined} aria-labelledby={embedded ? undefined : 'create-project-title'}>
+      {!embedded && <div className="project-section-heading">
         <span className="project-kicker mono">NEW PROJECT</span>
         <h2 id="create-project-title">Start a project workspace</h2>
         <p>Start with the project details. A blueprint is not required.</p>
-      </div>
+      </div>}
 
       <form className="project-form" onSubmit={handleSubmit}>
-        <label>Client account<select name="client_id" required disabled={isSubmitting}><option value="">Choose a client</option>{accounts.filter(x => x.role === 'CLIENT' && !x.disabled && x.username).map(x => <option key={x.id} value={x.id}>{x.label} · {x.username}</option>)}</select></label>
+        <label>Client account<select name="client_id" autoFocus={embedded} required disabled={isSubmitting}><option value="">Choose a client</option>{accounts.filter(x => x.role === 'CLIENT' && !x.disabled && x.username).map(x => <option key={x.id} value={x.id}>{x.label} · {x.username}</option>)}</select></label>
         <label>Assigned designer<select name="designer_id" required disabled={isSubmitting}><option value="">Choose a designer</option>{accounts.filter(x => x.role === 'DESIGNER' && !x.disabled && x.username).map(x => <option key={x.id} value={x.id}>{x.label} · #{x.id}</option>)}</select><small>{accounts.filter(x => x.role === 'DESIGNER' && !x.disabled && x.username).length} available designers. Set up new users in Admin settings → Users.</small></label>
-        <ProjectIntakeFields values={values} onChange={updateField} disabled={isSubmitting} hideClient />
+        <ProjectIntakeFields values={values} onChange={updateField} disabled={isSubmitting} hideClient adminInstructions/>
 
         {error && <div className="project-alert project-alert-error" role="alert">{error}</div>}
         {createdProject && (

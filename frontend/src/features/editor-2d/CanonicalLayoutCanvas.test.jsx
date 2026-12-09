@@ -49,12 +49,18 @@ describe('canonical layout canvas', () => {
     const initialScale = stage.konvaProps.scaleX
     fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }))
     expect(stage.konvaProps.scaleX).toBeCloseTo(initialScale * 1.25)
-    fireEvent.click(screen.getByRole('button', { name: 'Pan' }))
-    expect(stage.konvaProps.draggable).toBe(true)
-    expect([...container.querySelectorAll('[data-konva="Group"]')].every((group) => group.getAttribute('data-draggable') === 'false')).toBe(true)
-    const target = { getStage: () => target, x: () => 40, y: () => 70 }
-    act(() => stage.konvaProps.onDragEnd({ target }))
-    expect(stage.konvaProps.x).toBe(40)
+    // Panning is a right-drag on the canvas container; the stage itself is never draggable.
+    expect(stage.konvaProps.draggable).toBe(false)
+    const wrap = screen.getByTestId('layout-canvas-container')
+    wrap.setPointerCapture = vi.fn()
+    wrap.releasePointerCapture = vi.fn()
+    const zoomed = { x: stage.konvaProps.x, y: stage.konvaProps.y }
+    fireEvent.pointerDown(wrap, { button: 2, pointerId: 1, clientX: 10, clientY: 20 })
+    fireEvent.pointerMove(wrap, { pointerId: 1, clientX: 50, clientY: 90 })
+    fireEvent.pointerUp(wrap, { pointerId: 1, clientX: 50, clientY: 90 })
+    expect(stage.konvaProps.x).toBe(zoomed.x + 40)
+    expect(stage.konvaProps.y).toBe(zoomed.y + 70)
+    expect(wrap.releasePointerCapture).toHaveBeenCalledWith(1)
     const preventDefault = vi.fn()
     act(() => stage.konvaProps.onWheel({ evt: { preventDefault, deltaY: -1 }, target: { getStage: () => ({ getPointerPosition: () => ({ x: 100, y: 100 }) }) } }))
     expect(preventDefault).toHaveBeenCalled()

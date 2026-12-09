@@ -1,0 +1,25 @@
+Create the user's approved 22-slide VED Electrical Services thesis presentation for Chapters 1–3. User said: use the revised linked Chapters 1–3 as context; ANATOLENS is ONLY a guide to section order/topics; make your own design. The user has now approved the drafted outline and said "continue, generate the design". Generate exactly 22 slides in the supplied order. Do not omit, merge, reorder or add slides.
+
+ORIGINAL DESIGN: 16:9 landscape. Distinct engineering identity: deep navy #142B3B, warm white #FAF9F5, electrical amber #F3B229 and restrained teal #127A7A. Strong editorial typography (Montserrat headings and DM Sans body or similarly readable available sans fonts). Spacious flat compositions, restrained electrical-plan cues, large text, minimal decorative clutter. Do NOT imitate ANATOLENS' mint sidebars, pills or anatomy illustrations. No fake screenshots, fake company logo, generic stock metrics, or decorative dashboard grids. Any illustration is conceptual, not a real VED project or UI capture.
+
+EDITABILITY: all titles, body text, author names, tables, matrix marks, statistical formulas and the framework diagram must remain independently editable Canva elements, not full-slide raster images. Slides 13 and 14 each need the complete five-study, four-column comparison as an editable table. Slide 15 needs all eight source feature rows, all S1–S10 columns and VED, with EXACT feature marks supplied below. Use readable table type and concise study labels. Slide 19 must show all three participant groups and the total. Slide 20 must include both formulas and all five scale levels. Slide 5 must show three roles and precisely the four named modules. Do not let decorative arrows cross module labels.
+
+FACTUAL RULES: 23 is a PROPOSED evaluation sample (3 VED personnel/13.04%, 10 IT/43.48%, 10 Clients/43.48%). Evaluation has not been conducted; no final survey rating or AI accuracy may be invented. VLM production acceptance, formal testing documents, full regression and respondent acceptance remain planned. Existing YOLO/computer-vision work is a baseline, not proof of a validated final VLM. BOM and estimate PDFs are implemented browser downloads from saved data. Admin assigns Designer work and publishes selected saved outputs. Clients can submit requests/files and have authorized conversations, but cannot edit Designer drafts or prices. Manual drawings are only for assigned Designers after Admin endorsement of an unavailable source. Outputs are preliminary electrical material planning/estimation; do not imply permit-ready or professionally certified plans, labor costing, load calculations, or full code verification. Model previews are representative.
+
+Do not copy the ANATOLENS title, author/adviser names, nursing content, percentages, RAD methodology, or participant counts. Use only the VED authors and adviser in slide 1. No defense date or technical critic was supplied.
+
+SOURCE MATRIX FOR SLIDE 15 (a checkmark only where listed; otherwise leave blank). VED has a check on every row:
+Automated Floor Plan Object/ Symbol Detection: S1, S4, S5, S9; VED
+Electrical Symbol Recognition: S5; VED
+Automated Wiring / Path Routing: S2, S5, S9; VED
+Wire / Conduit Length: S2, S5; VED
+Quantity Takeoff / BOM: S3, S6, S8, S10; VED
+Automated Cost Estimation: S3, S6, S7, S8, S10; VED
+2D Layout Visualization / Editing: ; VED
+3D Visualization: S4; VED
+S1 Jakubik (2022), S2 Yan (2025), S3 Abdelsalam (2026), S4 Chang (2025), S5 Ekeke (2025), S6 Sampang/Web-Concise (2024), S7 Beloso & Silva (2023), S8 Lucagbo (2026), S9 Gorro (2024), S10 Saladaga (2026).
+Keep this visible caveat: "Reported features only; an unmarked entry does not prove absence. The matrix does not establish a measured VED advantage."
+
+Evidence in slide 3: 5–10 projects/services per month is a reported interview observation; 3–4 days applies to a LARGER MULTI-FLOOR project's MANUAL estimate. Do not present either as a measured system improvement. Make their interview attribution readable.
+
+Add source references in presenter notes when supported: Chapter 1 https://docs.google.com/document/d/1mKCWrnWCwYbDmCsJuPzwI8eCORo8ME9Qwu0Ni1IQVLM/edit; Chapter 2 https://docs.google.com/document/d/1fTe_bQ_ESjha14hwErA0KxvI_M8HaFL5KwaFM5qgxII/edit; Chapter 3 https://docs.google.com/document/d/1DlVrwJXXSj_IdZi-vvR143wwzOAyStYqq9FRAgA2Qt0/edit . The outline identifies the relevant sections and named cited literature. The planned/evidence limitations must be visible on the affected slides, not hidden solely in notes. Use concise presentation copy derived from the supplied outline.

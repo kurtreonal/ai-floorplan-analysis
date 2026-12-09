@@ -12,6 +12,7 @@ import {
   symbolPresentation,
   wallLinePoints,
 } from './detectionCanvasGeometry.js'
+import { LegendDeviceGlyph } from './LegendDeviceGlyph.jsx'
 
 export function DetectionReviewCanvas({
   image,
@@ -20,6 +21,7 @@ export function DetectionReviewCanvas({
   walls,
   symbols,
   manualSymbols = [],
+  legends = [],
   selectedKey,
   onSelect,
   placementMode = false,
@@ -91,15 +93,17 @@ export function DetectionReviewCanvas({
               return (
                 <Group key={`detected:${symbol.id}`} onClick={(event) => select(event, detectedSelectionKey(symbol.id))} onTap={(event) => select(event, detectedSelectionKey(symbol.id))}>
                   <Rect {...rectangle} stroke={style.color} strokeWidth={3 / stage.scale} dash={style.dash} fill={isDeleted ? 'rgba(107,114,128,0.22)' : 'rgba(255,255,255,0.08)'} opacity={isDeleted ? 0.72 : 1} />
-                  <Circle x={symbol.center.x} y={symbol.center.y} radius={4 / stage.scale} fill={style.color} />
+                  {!isDeleted && <Group x={symbol.center.x} y={symbol.center.y}>
+                    <LegendDeviceGlyph legendId={legends.find(legend=>legend.class_id===symbol.authoritative_class.id)?.id} color={style.color} scale={stage.scale}
+                      sourceImage={image} sourceBounds={symbol.original_class.id===symbol.authoritative_class.id && symbol.original_class.name===symbol.authoritative_class.name ? {x:rectangle.x,y:rectangle.y,width:rectangle.width,height:rectangle.height} : null}/>
+                  </Group>}
                 </Group>
               )
             })}
             {manualSymbols.map((symbol) => (
               <Group key={`manual:${symbol.id}`} onClick={(event) => select(event, manualSelectionKey(symbol.id))} onTap={(event) => select(event, manualSelectionKey(symbol.id))}>
-                <Circle x={symbol.center.x} y={symbol.center.y} radius={9 / stage.scale} fill="rgba(124,58,237,0.18)" stroke={MANUAL_PRESENTATION.color} strokeWidth={3 / stage.scale} />
-                <Line points={[symbol.center.x - 5 / stage.scale, symbol.center.y, symbol.center.x + 5 / stage.scale, symbol.center.y]} stroke={MANUAL_PRESENTATION.color} strokeWidth={2 / stage.scale} />
-                <Line points={[symbol.center.x, symbol.center.y - 5 / stage.scale, symbol.center.x, symbol.center.y + 5 / stage.scale]} stroke={MANUAL_PRESENTATION.color} strokeWidth={2 / stage.scale} />
+                <Circle x={symbol.center.x} y={symbol.center.y} radius={20 / stage.scale} fill="transparent"/>
+                <Group x={symbol.center.x} y={symbol.center.y}><LegendDeviceGlyph legendId={legends.find(legend=>legend.class_id===symbol.authoritative_class.id)?.id} color={MANUAL_PRESENTATION.color} scale={stage.scale}/></Group>
               </Group>
             ))}
           </Layer>

@@ -2,6 +2,7 @@ import json
 import unittest
 from base64 import b64encode
 from datetime import UTC, datetime
+from decimal import Decimal
 from hashlib import sha256
 from uuid import uuid4
 
@@ -41,9 +42,14 @@ from app.models import (
     SymbolLegend,
     User,
 )
+from tests.managed_accounts import (
+    delete_fixture_activity,
+    delete_managed_accounts,
+    managed_accounts,
+)
 
 
-SESSION_SECRET = "demo-interpretation-test-secret"
+SESSION_SECRET = "demo-interpretation-test-session-secret"
 
 
 def synthetic_plan():
@@ -100,6 +106,7 @@ class DemoInterpretationApiTests(unittest.TestCase):
             )
             session.add_all((floor_plan, cls.other, cls.admin))
             session.flush()
+            managed_accounts(session, cls.designer, cls.other)
             source = FloorPlanSource(
                 floor_plan_id=floor_plan.id,
                 original_sha256="1" * 64,
@@ -243,6 +250,8 @@ class DemoInterpretationApiTests(unittest.TestCase):
             session.execute(delete(ProjectFloor).where(ProjectFloor.id == cls.ids["floor"]))
             session.execute(delete(Project).where(Project.id == cls.ids["project"]))
             session.execute(delete(SymbolLegend).where(SymbolLegend.id == cls.ids["legend"]))
+            delete_fixture_activity(session, (cls.ids["designer"], cls.ids["other"], cls.ids["admin"]))
+            delete_managed_accounts(session, (cls.ids["designer"], cls.ids["other"]))
             session.execute(delete(User).where(User.id.in_((cls.ids["designer"], cls.ids["other"], cls.ids["admin"]))))
             session.commit()
         if cls._counts() != cls.baseline:
@@ -317,7 +326,8 @@ class DemoInterpretationApiTests(unittest.TestCase):
         url=f'/api/projects/{self.ids["project"]}/bom?floor_plan_id={self.ids["floor_plan"]}&processing_job_id={self.ids["job"]}'
         response=self.client.get(url)
         self.assertEqual(response.status_code,200,response.text)
-        self.assertEqual(sum(r['quantity'] for r in response.json()['planning']['items'] if r['kind']=='device'),1)
+        # Planning quantities are decimal strings in JSON, like every other BOM quantity.
+        self.assertEqual(sum(Decimal(r['quantity']) for r in response.json()['planning']['items'] if r['kind']=='device'),1)
         self.assertEqual(response.json()['planning']['sources'][0]['state'],'saved_draft')
         csv=self.client.get(url.replace('/bom?', '/bom.csv?'))
         self.assertEqual(csv.status_code,200,csv.text)
@@ -806,6 +816,74 @@ class DemoInterpretationApiTests(unittest.TestCase):
             ).order_by(FloorPlanInterpretationReview.revision_number)).all()
             self.assertEqual(len(revisions), 2)
             self.assertNotEqual(revisions[0].review_json, revisions[1].review_json)
+    def _reviews_url(self):
+        return f"/api/floor-plans/{self.ids['floor_plan']}/interpretation/reviews"
+
+    def test_layout_approval_without_accepted_wall_or_symbol_is_rejected(self):
+        # Rule relaxed in b02234f: approval needs at least one accepted wall OR symbol.
+        self._login()
+        payload = self._review_payload()
+        for key in ("walls", "rooms", "symbols"):
+            for item in payload[key]:
+                item["disposition"] = "rejected"
+        before = self._counts()
+        res = self.client.post(self._reviews_url(), json=payload)
+        self.assertEqual(res.status_code, 422, res.text)
+        self.assertEqual(res.json()["detail"]["error"]["code"], "APPROVED_GEOMETRY_EMPTY")
+        self.assertEqual(self._counts(), before)
+
+    def test_layout_approval_requires_both_wall_dimensions(self):
+        self._login()
+        before = self._counts()
+        for missing in ("wall_thickness_meters", "wall_height_meters"):
+            payload = self._review_payload()
+            payload[missing] = None
+            res = self.client.post(self._reviews_url(), json=payload)
+            self.assertEqual(res.status_code, 422, f"{missing}: {res.text}")
+            self.assertIn("explicit wall dimensions", res.text)
+        self.assertEqual(self._counts(), before)
+
+    def test_symbols_only_layout_approval_saves_without_walls(self):
+        self._login()
+        payload = self._review_payload()
+        for key in ("walls", "rooms"):
+            for item in payload[key]:
+                item["disposition"] = "rejected"
+        res = self.client.post(self._reviews_url(), json=payload)
+        self.assertEqual(res.status_code, 201, res.text)
+        self.assertTrue(res.json()["review"]["approved_for_layout"])
+        save_path = (f"/api/projects/{self.ids['project']}/floors/{self.ids['floor']}"
+                     f"/floor-plans/{self.ids['floor_plan']}/interpretation/layout")
+        saved = self.client.post(save_path, json={
+            "candidate_run_id": self.candidate.provenance.candidate_run_id,
+            "review_revision_number": 1,
+            "expected_layout_version_number": None,
+            "idempotency_key": str(uuid4()),
+        })
+        self.assertEqual(saved.status_code, 201, saved.text)
+        geometry = saved.json()["geometry"]
+        self.assertEqual(len(geometry["walls"]), 0)
+        self.assertGreater(len(geometry["symbols"]), 0)
+
+    def test_review_save_rejects_client_supplied_dataset_approval(self):
+        # PRE10: only an assigned VED AI Dataset Approver records dataset approval.
+        self._login()
+        url = f"/api/floor-plans/{self.ids['floor_plan']}/interpretation/reviews"
+        before = self._counts()
+        payload = self._review_payload(complete=False, approved=False)
+        payload["dataset_approval"] = {
+            "decision": "approved", "assignment_id": 1, "approver_user_id": 1,
+            "decided_at": "2026-12-09T00:00:00+00:00", "decision_notes": "self-approved",
+        }
+        res = self.client.post(url, json=payload)
+        self.assertEqual(res.status_code, 422, res.text)
+        self.assertEqual(self._counts(), before)
+        # Explicit null stays valid: stored documents and internal callers send it.
+        payload["dataset_approval"] = None
+        saved = self.client.post(url, json=payload)
+        self.assertEqual(saved.status_code, 201, saved.text)
+        self.assertIsNone(saved.json()["review"]["dataset_approval"])
+
     def test_walls_only_layout_save_without_room_polygons(self):
         self._login()
         review_path = f"/api/floor-plans/{self.ids['floor_plan']}/interpretation/reviews"

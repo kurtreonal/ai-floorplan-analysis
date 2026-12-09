@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { DraftRoomPreview } from './DraftRoomPreview.jsx'
 const capture = vi.hoisted(() => ({ props: null }))
@@ -11,8 +11,8 @@ it('uses the shared nominal scale for actual wire length without calling it appr
     routingContext={{pixels_per_meter:10,scale_basis:'ved_paper_ratio_draft',scale_approved:false}}/>)
   const scene=capture.props.scene,[start,end]=scene.draftWires[0].points
   expect(Math.hypot(...start.map((value,index)=>end[index]-value))/scene.unitsPerMeter).toBeCloseTo(10)
-  expect(screen.getByText(/Draft paper scale is active; not independently calibrated/)).toBeTruthy()
-  expect(screen.getByLabelText('Source page long side (m)').value).toBe('84.1')
+  expect(screen.getByText(/Source-sheet scale is active/)).toBeTruthy()
+  expect(screen.getByText(/They do not approve or calibrate this plan/)).toBeTruthy()
 })
 it('preserves exact wall selection through the shared preview without rebuilding geometry',()=>{
   const draft={rooms:[],walls:[{id:'wall-1',start:{x:10,y:20},end:{x:100,y:20}}],symbols:[],wirings:[]}
@@ -42,28 +42,23 @@ it('shows and edits a wire-only whole-page draft without a layout approval gate'
   expect(screen.getByText('Scene')).toBeTruthy()
   expect(capture.props.scene.draftWires[0].points).toEqual([[1,.75,1.25],[6.25,.75,3.75]])
   expect(capture.props.selectedWireId).toBe('wire')
-  capture.props.onSelectWire('wire')
-  expect(onSelect).toHaveBeenCalledWith({ kind: 'wiring', id: 'wire' })
+  const click = { button: 0 }
+  capture.props.onSelectWire('wire', click)
+  expect(onSelect).toHaveBeenCalledWith({ kind: 'wiring', id: 'wire' }, click)
   capture.props.onMoveWirePoint('wire',1,{ x: 5, y: 3 })
   expect(onMoveWirePoint).toHaveBeenCalledWith('wire',1,{ x: 200, y: 120 })
   rerender(<DraftRoomPreview draft={draft} width={400} height={200} layers={{ wirings: false }} />)
   expect(screen.queryByText('Scene')).toBeNull()
 })
-it('toggles the roof independently, rescales physical presets and preserves pixel-space dragging', () => {
+it('scales the ceiling from the planning height and preserves pixel-space dragging', () => {
   const draft = { rooms: [], walls: [{ id: 'w', start: { x: 10, y: 10 }, end: { x: 90, y: 10 } }], symbols: [{ id: 's', center: { x: 50, y: 50 } }] }
   const before = structuredClone(draft), onUpdateSymbol = vi.fn()
-  render(<DraftRoomPreview draft={draft} width={100} height={200} projectId={1} onUpdateSymbol={onUpdateSymbol} />)
-  expect(capture.props.showRoof).toBe(false)
+  const { rerender } = render(<DraftRoomPreview draft={draft} width={100} height={200} projectId={1} onUpdateSymbol={onUpdateSymbol} />)
+  // Default 3 m ceiling over the illustrative 40 m long side.
   expect(capture.props.scene.ceilingElevation).toBe(0.75)
-  fireEvent.click(screen.getByRole('button', { name: 'Show roof' }))
-  expect(capture.props.showRoof).toBe(true)
-  fireEvent.click(screen.getByRole('button', { name: 'Hide roof' }))
-  expect(capture.props.showRoof).toBe(false)
-  fireEvent.change(screen.getByLabelText('Source page long side (m)'), { target: { value: '20' } })
-  expect(capture.props.scene.unitsPerMeter).toBe(0.5)
-  expect(capture.props.scene.ceilingElevation).toBe(1.5)
-  fireEvent.change(screen.getByLabelText('Wall height (m)'), { target: { value: '4' } })
-  expect(capture.props.scene.ceilingElevation).toBe(2)
+  expect(screen.queryByLabelText(/long side|Wall height/)).toBeNull()
+  rerender(<DraftRoomPreview draft={draft} width={100} height={200} projectId={1} onUpdateSymbol={onUpdateSymbol} routingContext={{ ceiling_height_meters: 4 }} />)
+  expect(capture.props.scene.ceilingElevation).toBe(1)
   capture.props.onMoveSymbol('s', { x: 3, y: 4 })
   expect(onUpdateSymbol).toHaveBeenCalledWith({ ...draft.symbols[0], center: { x: 60, y: 80 } })
   expect(draft).toEqual(before)

@@ -1,0 +1,2207 @@
+{
+  "revision": 3,
+  "license": "Original VED mesh geometry; manufacturer photographs are not redistributed.",
+  "policy": "Reference-based authored previews. Family-only catalog entries are not exact SKU replicas. No pricing or canonical geometry is stored in these assets.",
+  "assets": {
+    "VED-ASSEMBLY-SIMPLEX-PANA": {
+      "key": "VED-ASSEMBLY-SIMPLEX-PANA",
+      "url": "/studio-devices/brands-v3/ved-assembly-simplex-pana.glb",
+      "brand": "Panasonic",
+      "deviceType": "simplex_outlet",
+      "productName": "Simplex outlet \u2014 Panasonic 16A 250V",
+      "status": "Panasonic \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://ecm.mea.panasonic.com/product-category/wiring-devices/american-standard/full-color-wide-series/",
+        "https://electxelectrical.myshopify.com/products/panasonic-1-gang-universal-outlet-quick-connect",
+        "Supplied / Admin reference: Price-List-2025.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 27600,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.03200000058859587
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-DUPLEX10-PANA": {
+      "key": "VED-ASSEMBLY-DUPLEX10-PANA",
+      "url": "/studio-devices/brands-v3/ved-assembly-duplex10-pana.glb",
+      "brand": "Panasonic",
+      "deviceType": "duplex_outlet",
+      "productName": "Duplex outlet \u2014 Panasonic grounded flat-pin 10A 250V",
+      "status": "Panasonic \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://ecm.mea.panasonic.com/product-category/wiring-devices/american-standard/full-color-wide-series/",
+        "https://electxelectrical.myshopify.com/collections/panasonic-electrical-products-philippines?page=7",
+        "Supplied / Admin reference: Price-List-2025.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 38484,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.03420000057667494
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-DUPLEX16-PANA": {
+      "key": "VED-ASSEMBLY-DUPLEX16-PANA",
+      "url": "/studio-devices/brands-v3/ved-assembly-duplex16-pana.glb",
+      "brand": "Panasonic",
+      "deviceType": "duplex_outlet",
+      "productName": "Duplex outlet \u2014 Panasonic grounded 16A 250V",
+      "status": "Panasonic \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://ecm.mea.panasonic.com/product-category/wiring-devices/american-standard/full-color-wide-series/",
+        "https://electxelectrical.myshopify.com/products/panasonic-duplex-outlet-16a-250v",
+        "Supplied / Admin reference: Price-List-2025.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 38484,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.03420000057667494
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-SWITCH1-PANA": {
+      "key": "VED-ASSEMBLY-SWITCH1-PANA",
+      "url": "/studio-devices/brands-v3/ved-assembly-switch1-pana.glb",
+      "brand": "Panasonic",
+      "deviceType": "switch_1gang",
+      "productName": "One gang switch \u2014 Panasonic",
+      "status": "Panasonic \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://ecm.mea.panasonic.com/product-category/wiring-devices/american-standard/full-color-wide-series/",
+        "https://buildwelldepot.com/products/panasonic-weg-5001",
+        "https://buildwelldepot.com/products/panasonic-switch-w-plate-wide-series?variant=42213249810627",
+        "Supplied / Admin reference: Price-List-2025.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 24296,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.034450000151991844
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-SWITCH2-PANA": {
+      "key": "VED-ASSEMBLY-SWITCH2-PANA",
+      "url": "/studio-devices/brands-v3/ved-assembly-switch2-pana.glb",
+      "brand": "Panasonic",
+      "deviceType": "switch_2gang",
+      "productName": "Two gang switch \u2014 Panasonic",
+      "status": "Panasonic \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://ecm.mea.panasonic.com/product-category/wiring-devices/american-standard/full-color-wide-series/",
+        "https://buildwelldepot.com/products/panasonic-weg-5001",
+        "https://buildwelldepot.com/products/panasonic-switch-w-plate-wide-series?variant=42213249843395",
+        "Supplied / Admin reference: Price-List-2025.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 29864,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.034450000151991844
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-SWITCH3-PANA": {
+      "key": "VED-ASSEMBLY-SWITCH3-PANA",
+      "url": "/studio-devices/brands-v3/ved-assembly-switch3-pana.glb",
+      "brand": "Panasonic",
+      "deviceType": "switch_3gang",
+      "productName": "Three gang switch \u2014 Panasonic",
+      "status": "Panasonic \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://ecm.mea.panasonic.com/product-category/wiring-devices/american-standard/full-color-wide-series/",
+        "https://buildwelldepot.com/products/panasonic-weg-5001",
+        "https://buildwelldepot.com/products/panasonic-switch-w-plate-wide-series?variant=42213249876163",
+        "Supplied / Admin reference: Price-List-2025.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 34620,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.034450000151991844
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-SWITCH3WAY-PANA": {
+      "key": "VED-ASSEMBLY-SWITCH3WAY-PANA",
+      "url": "/studio-devices/brands-v3/ved-assembly-switch3way-pana.glb",
+      "brand": "Panasonic",
+      "deviceType": "switch_3way",
+      "productName": "Three way switch \u2014 Panasonic 16A 250V",
+      "status": "Panasonic \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://ecm.mea.panasonic.com/product-category/wiring-devices/american-standard/full-color-wide-series/",
+        "https://electxelectrical.myshopify.com/products/1-gang-3-way-switch-with-plate-cover-16a-250v-metallic-gray-panasonic-weg6801mh-1-weg5002hk-5",
+        "Supplied / Admin reference: Price-List-2025.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 24248,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.034450000151991844
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-DATA1-PANA": {
+      "key": "VED-ASSEMBLY-DATA1-PANA",
+      "url": "/studio-devices/brands-v3/ved-assembly-data1-pana.glb",
+      "brand": "Panasonic",
+      "deviceType": "data_simplex",
+      "productName": "Single data outlet \u2014 Panasonic CAT6",
+      "status": "Panasonic \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://ecm.mea.panasonic.com/product-category/wiring-devices/american-standard/full-color-wide-series/",
+        "https://buildwelldepot.com/products/panasonic-switch-w-plate-wide-series?variant=42213249810627",
+        "https://electxelectrical.myshopify.com/products/cat6-data-outlet-cat-6-data-outlet-lan-outlet-cat-6-cat6-data-modular-jack-weg24886-panasonic",
+        "Supplied / Admin reference: Price-List-2025.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 21672,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.0343000004068017
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-DATA1-BELDEN-CAT5E": {
+      "key": "VED-ASSEMBLY-DATA1-BELDEN-CAT5E",
+      "url": "/studio-devices/brands-v3/ved-assembly-data1-belden-cat5e.glb",
+      "brand": "Belden",
+      "deviceType": "data_simplex",
+      "productName": "Single data outlet \u2014 Belden CAT5e",
+      "status": "Belden \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "Supplied / Admin reference: Price-List-2025.pdf",
+        "Supplied / Admin reference: Avesco-BELDEN-S.I-Price-2020-LTS-.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 20564,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.03129999991506338
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-DATA2-PANA": {
+      "key": "VED-ASSEMBLY-DATA2-PANA",
+      "url": "/studio-devices/brands-v3/ved-assembly-data2-pana.glb",
+      "brand": "Panasonic",
+      "deviceType": "data_duplex",
+      "productName": "Duplex data outlet \u2014 Panasonic CAT6",
+      "status": "Panasonic \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://ecm.mea.panasonic.com/product-category/wiring-devices/american-standard/full-color-wide-series/",
+        "https://buildwelldepot.com/products/panasonic-switch-w-plate-wide-series?variant=42213249843395",
+        "https://electxelectrical.myshopify.com/products/cat6-data-outlet-cat-6-data-outlet-lan-outlet-cat-6-cat6-data-modular-jack-weg24886-panasonic",
+        "Supplied / Admin reference: Price-List-2025.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 26092,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.0343000004068017
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-DATA2-BELDEN-CAT5E": {
+      "key": "VED-ASSEMBLY-DATA2-BELDEN-CAT5E",
+      "url": "/studio-devices/brands-v3/ved-assembly-data2-belden-cat5e.glb",
+      "brand": "Belden",
+      "deviceType": "data_duplex",
+      "productName": "Duplex data outlet \u2014 Belden CAT5e",
+      "status": "Belden \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "Supplied / Admin reference: Price-List-2025.pdf",
+        "Supplied / Admin reference: Avesco-BELDEN-S.I-Price-2020-LTS-.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 23256,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.03129999991506338
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-CCTV-HIK-IP": {
+      "key": "VED-ASSEMBLY-CCTV-HIK-IP",
+      "url": "/studio-devices/brands-v3/ved-assembly-cctv-hik-ip.glb",
+      "brand": "Hikvision",
+      "deviceType": "cctv",
+      "productName": "CCTV camera \u2014 Hikvision 2MP IP dome",
+      "status": "Hikvision \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.cctvpinoy.com/product/2mp-ir-dome-ip-camera/"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 39808,
+      "nominalDimensions": [
+        0.11100000143051147,
+        0.0859999991953373,
+        0.111200001090765
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-CCTV-HIK-ANALOG": {
+      "key": "VED-ASSEMBLY-CCTV-HIK-ANALOG",
+      "url": "/studio-devices/brands-v3/ved-assembly-cctv-hik-analog.glb",
+      "brand": "Hikvision",
+      "deviceType": "cctv",
+      "productName": "CCTV camera \u2014 Hikvision 2MP analog bullet",
+      "status": "Hikvision \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://bermorzone.com.ph/shop/cctv-securities/cctv-camera/hikvision-ds-2ce16d0t-irpf-2mp-1080p-full-hd-turbo-hdtvi-outdoor-ir-bullet-cctv-analog-camera/"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 33996,
+      "nominalDimensions": [
+        0.06400000303983688,
+        0.0650000050663948,
+        0.1600000038743019
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-FL1-40": {
+      "key": "VED-ASSEMBLY-FL1-40",
+      "url": "/studio-devices/brands-v3/ved-assembly-fl1-40.glb",
+      "brand": "Firefly",
+      "deviceType": "light_single",
+      "productName": "1 x 40 watts fluorescent lamp \u2014 Firefly",
+      "status": "Firefly \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://starmarkph.com/firefly/"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 14076,
+      "nominalDimensions": [
+        0.06499999761581421,
+        0.062300000339746475,
+        1.225000023841858
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-FL2-40": {
+      "key": "VED-ASSEMBLY-FL2-40",
+      "url": "/studio-devices/brands-v3/ved-assembly-fl2-40.glb",
+      "brand": "Firefly",
+      "deviceType": "light_twin",
+      "productName": "2 x 40 watts fluorescent lamp \u2014 Ecolum / Firefly",
+      "status": "Firefly \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://starmarkph.com/firefly/"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 19456,
+      "nominalDimensions": [
+        0.12999999523162842,
+        0.062300000339746475,
+        1.225000023841858
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-SMOKE-CONV": {
+      "key": "VED-ASSEMBLY-SMOKE-CONV",
+      "url": "/studio-devices/brands-v3/ved-assembly-smoke-conv.glb",
+      "brand": "Horing Lih",
+      "deviceType": "smoke_detector",
+      "productName": "Conventional smoke detector \u2014 Horing Lih AH-8321",
+      "status": "Horing Lih \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://electxelectrical.myshopify.com/products/horing-lih-smoke-alarm-24v-dc-photoelectric-smoke-detector-ah-8321",
+        "https://electxelectrical.myshopify.com/collections/smoke-detector-conventional-or-addressable"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 54728,
+      "nominalDimensions": [
+        0.10000000149011612,
+        0.052000001072883606,
+        0.10000000149011612
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-PULL-CONV": {
+      "key": "VED-ASSEMBLY-PULL-CONV",
+      "url": "/studio-devices/brands-v3/ved-assembly-pull-conv.glb",
+      "brand": "Goal Team",
+      "deviceType": "pull_station",
+      "productName": "Manual pull station \u2014 Goal Team conventional 24V",
+      "status": "Goal Team \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://watermeter.goalteam.net/product/24v-manual-pull-station-conventional/"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 15780,
+      "nominalDimensions": [
+        0.09000000357627869,
+        0.13500000536441803,
+        0.05049999989569187
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-HORN-STROBE24": {
+      "key": "VED-ASSEMBLY-HORN-STROBE24",
+      "url": "/studio-devices/brands-v3/ved-assembly-horn-strobe24.glb",
+      "brand": "Goal Team",
+      "deviceType": "horn_strobe",
+      "productName": "Horn with strobe light \u2014 Goal Team 24V",
+      "status": "Goal Team \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://watermeter.goalteam.net/product/siren-with-strobe-light-red/"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 40816,
+      "nominalDimensions": [
+        0.08799999952316284,
+        0.16500000655651093,
+        0.06250000186264515
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-PULL-HORN24": {
+      "key": "VED-ASSEMBLY-PULL-HORN24",
+      "url": "/studio-devices/brands-v3/ved-assembly-pull-horn24.glb",
+      "brand": "Goal Team",
+      "deviceType": "pull_horn_strobe",
+      "productName": "Manual pull station with horn and strobe \u2014 Goal Team",
+      "status": "Goal Team \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://watermeter.goalteam.net/product/24v-manual-pull-station-conventional/",
+        "https://watermeter.goalteam.net/product/siren-with-strobe-light-red/"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 50064,
+      "nominalDimensions": [
+        0.09000000357627869,
+        0.3449999988079071,
+        0.06250000186264515
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-FIRE-BELL24": {
+      "key": "VED-ASSEMBLY-FIRE-BELL24",
+      "url": "/studio-devices/brands-v3/ved-assembly-fire-bell24.glb",
+      "brand": "Goal Star",
+      "deviceType": "fire_bell",
+      "productName": "Fire alarm bell \u2014 Goal Star 24V",
+      "status": "Goal Star \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://watermeter.goalteam.net/product/goalstar-fire-alarm-bell/"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 12516,
+      "nominalDimensions": [
+        0.15199999511241913,
+        0.15199999511241913,
+        0.058500004932284355
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-BELL-PULL24": {
+      "key": "VED-ASSEMBLY-BELL-PULL24",
+      "url": "/studio-devices/brands-v3/ved-assembly-bell-pull24.glb",
+      "brand": "Goal Team",
+      "deviceType": "bell_pull",
+      "productName": "Fire alarm bell and manual pull station \u2014 Goal Team",
+      "status": "Goal Team \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://watermeter.goalteam.net/product/goalstar-fire-alarm-bell/",
+        "https://watermeter.goalteam.net/product/24v-manual-pull-station-conventional/"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 22352,
+      "nominalDimensions": [
+        0.15199999511241913,
+        0.28850000351667404,
+        0.0690000019967556
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-DOOR-CHIME": {
+      "key": "VED-ASSEMBLY-DOOR-CHIME",
+      "url": "/studio-devices/brands-v3/ved-assembly-door-chime.glb",
+      "brand": "Royu",
+      "deviceType": "door_chime",
+      "productName": "Doorbell / bell/chime \u2014 Royu RDOR2",
+      "status": "Royu \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://shop.goldpeaktools.com.ph/products/royu-rdor2-doorbell-big-wide"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 9280,
+      "nominalDimensions": [
+        0.08500000089406967,
+        0.14499999582767487,
+        0.03700000047683716
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-PUSH-BUTTON": {
+      "key": "VED-ASSEMBLY-PUSH-BUTTON",
+      "url": "/studio-devices/brands-v3/ved-assembly-push-button.glb",
+      "brand": "Royu",
+      "deviceType": "push_button",
+      "productName": "Push button switch \u2014 Royu REDSW103",
+      "status": "Royu \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://shop.goldpeaktools.com.ph/products/royu-redsw103-surfacer-mounted-doorbell-push-button-switch"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 9936,
+      "nominalDimensions": [
+        0.04399999976158142,
+        0.07500000298023224,
+        0.028999999165534973
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-MAGNETIC-NC": {
+      "key": "VED-ASSEMBLY-MAGNETIC-NC",
+      "url": "/studio-devices/brands-v3/ved-assembly-magnetic-nc.glb",
+      "brand": "Unbranded",
+      "deviceType": "magnetic_contact",
+      "productName": "Magnetic door contact \u2014 MC-31 wired NC",
+      "status": "Unbranded \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://shopee.ph/MC-31-Surface-Mount-Wired-NC-Door-Contact-Sensor-Alarm-Magnetic-Reed-Switch-White-10pcs-i.438379041.19188374387"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 14724,
+      "nominalDimensions": [
+        0.033440000377595425,
+        0.071000000461936,
+        0.014949999749660492
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-VIBRATION-VA06": {
+      "key": "VED-ASSEMBLY-VIBRATION-VA06",
+      "url": "/studio-devices/brands-v3/ved-assembly-vibration-va06.glb",
+      "brand": "Daytech",
+      "deviceType": "vibration_detector",
+      "productName": "Vibration detector \u2014 Daytech VA06 wireless",
+      "status": "Daytech \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://vmidirectph.com/products/daytech-va06-wireless-vibration-detector-glass-break-alarm"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 17856,
+      "nominalDimensions": [
+        0.09399999678134918,
+        0.09400000050663948,
+        0.041500004939734936
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-KEYPAD868": {
+      "key": "VED-ASSEMBLY-KEYPAD868",
+      "url": "/studio-devices/brands-v3/ved-assembly-keypad868.glb",
+      "brand": "Hikvision",
+      "deviceType": "keypad",
+      "productName": "Keypad \u2014 Hikvision DS-PKA-WLM-868 wireless",
+      "status": "Hikvision \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.hikvision.com/content/dam/hikvision/products/S000000001/S000000601/S000000933/S000000935/OFR001821/M000007548/Data_Sheet/_DS-PKA-WLM-Wireless-Keypad__V1.0_RTF-SPEC-HQ_en-US_2020630.pdf",
+        "https://wiredsystems.com/products/hikvision-wireless-keypad-ds-pka-wlm-868"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 10960,
+      "nominalDimensions": [
+        0.1315000057220459,
+        0.1315000057220459,
+        0.024200002662837505
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-UTILITY-BOX": {
+      "key": "VED-ASSEMBLY-UTILITY-BOX",
+      "url": "/studio-devices/brands-v3/ved-assembly-utility-box.glb",
+      "brand": "Unbranded",
+      "deviceType": "utility_box",
+      "productName": "Utility box \u2014 steel gauge 16, 1/2-inch knockout",
+      "status": "Unbranded \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "Supplied / Admin reference: Price-List-2025.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 25016,
+      "nominalDimensions": [
+        0.05493000149726868,
+        0.10159999877214432,
+        0.05598000017926097
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-PANEL-KTM8": {
+      "key": "VED-ASSEMBLY-PANEL-KTM8",
+      "url": "/studio-devices/brands-v3/ved-assembly-panel-ktm8.glb",
+      "brand": "Koten",
+      "deviceType": "panelboard",
+      "productName": "Panelboard enclosure \u2014 Koten KTM1-2P8B",
+      "status": "Koten \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://electxelectrical.myshopify.com/collections/panel-board-distribution-panel-circuit-breakers"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 13960,
+      "nominalDimensions": [
+        0.27000001072883606,
+        0.36000001430511475,
+        0.10700000077486038
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-GFCI-WD933": {
+      "key": "VED-ASSEMBLY-GFCI-WD933",
+      "url": "/studio-devices/brands-v3/ved-assembly-gfci-wd933.glb",
+      "brand": "Royu",
+      "deviceType": "duplex_outlet",
+      "productName": "Duplex outlet with GFCI - Royu WD933 20A 250V with box",
+      "status": "Royu \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://shop.goldpeaktools.com.ph/products/royu-wd933-duplex-gfci-outlet-set-20a-wide"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 47044,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.03440000023692846
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-VOICE-PANA": {
+      "key": "VED-ASSEMBLY-VOICE-PANA",
+      "url": "/studio-devices/brands-v3/ved-assembly-voice-pana.glb",
+      "brand": "Panasonic",
+      "deviceType": "voice_outlet",
+      "productName": "Single voice telephone outlet - Panasonic WEG2164 with plate and box",
+      "status": "Panasonic \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://ecm.mea.panasonic.com/product-category/wiring-devices/american-standard/full-color-wide-series/",
+        "https://www.electxelectricalsupply.com/products/telephone-modular-jack-with-plate"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 20836,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.03129999991506338
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-PULLBOX-FUMACO": {
+      "key": "VED-ASSEMBLY-PULLBOX-FUMACO",
+      "url": "/studio-devices/brands-v3/ved-assembly-pullbox-fumaco.glb",
+      "brand": "Fumaco",
+      "deviceType": "pull_box",
+      "productName": "Pull box - Fumaco 6 x 6 x 4 inch gauge 18 with cover",
+      "status": "Fumaco \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://fumaco.com/products/fumaco-6x6-pull-box-gauge-18"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 16672,
+      "nominalDimensions": [
+        0.15440000593662262,
+        0.15440000593662262,
+        0.10404999903403223
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-WP-DUPLEX10-PANA": {
+      "key": "VED-ASSEMBLY-WP-DUPLEX10-PANA",
+      "url": "/studio-devices/brands-v3/ved-assembly-wp-duplex10-pana.glb",
+      "brand": "Panasonic",
+      "deviceType": "duplex_outlet",
+      "productName": "Weatherproof grounded duplex convenience outlet - Panasonic 10A 250V with plate and box",
+      "status": "Panasonic \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://ecm.mea.panasonic.com/product-category/wiring-devices/american-standard/full-color-wide-series/",
+        "https://kaizenphilippines.com/products/panasonic-outlet-switches-weatherproof-cover-weg8981p-weg8881-for-wide-and-slim-art?variant=43256154652803",
+        "Supplied / Admin reference: existing catalog record"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 54800,
+      "nominalDimensions": [
+        0.07400000095367432,
+        0.12799999490380287,
+        0.09273205325007439
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-TROFFER-FUMACO8": {
+      "key": "VED-ASSEMBLY-TROFFER-FUMACO8",
+      "url": "/studio-devices/brands-v3/ved-assembly-troffer-fumaco8.glb",
+      "brand": "Fumaco",
+      "deviceType": "troffer",
+      "productName": "Troffer light - Fumaco TT00475 recessed 1 x 8W LED daylight",
+      "status": "Fumaco \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://fumaco.com/products/fumaco-fum-1191212-rtd-l-troffer?variant=46745074893033"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 11392,
+      "nominalDimensions": [
+        0.3188000023365021,
+        0.08400001004338264,
+        0.6236000061035156
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-DATA2-FLOOR-ROYU": {
+      "key": "VED-ASSEMBLY-DATA2-FLOOR-ROYU",
+      "url": "/studio-devices/brands-v3/ved-assembly-data2-floor-royu.glb",
+      "brand": "Royu",
+      "deviceType": "data_duplex",
+      "productName": "Duplex floor-mounted data outlet - Royu RWF60/2XRWX3 gold",
+      "status": "Royu \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://electxelectrical.myshopify.com/products/floor-outlet-2-gang-lan-royu-gold-silver?country=PH&currency=PHP&variant=41494208643147"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 26876,
+      "nominalDimensions": [
+        0.11999999731779099,
+        0.11999999731779099,
+        0.15327303111553192
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-BELDEN-POPUP-CAT5E": {
+      "key": "VED-ASSEMBLY-BELDEN-POPUP-CAT5E",
+      "url": "/studio-devices/brands-v3/ved-assembly-belden-popup-cat5e.glb",
+      "brand": "Belden",
+      "deviceType": "data_duplex",
+      "productName": "Belden pop-up duplex data outlet CAT5E \u00b7 loaded",
+      "status": "Belden \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://apsindustrial.com.au/wp-content/uploads/2022/03/Belden-APAC-Enterprise-Cabling-Solution-Master-Catalog_High-Res_version_ENG_Mar-2022-small.pdf",
+        "Supplied / Admin reference: Avesco-BELDEN-S.I-Price-2020-LTS-.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 26304,
+      "nominalDimensions": [
+        0.11999999731779099,
+        0.11999999731779099,
+        0.15327303111553192
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-ASSEMBLY-BELDEN-POPUP-CAT6": {
+      "key": "VED-ASSEMBLY-BELDEN-POPUP-CAT6",
+      "url": "/studio-devices/brands-v3/ved-assembly-belden-popup-cat6.glb",
+      "brand": "Belden",
+      "deviceType": "data_duplex",
+      "productName": "Belden pop-up duplex data outlet CAT6 \u00b7 loaded",
+      "status": "Belden \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://apsindustrial.com.au/wp-content/uploads/2022/03/Belden-APAC-Enterprise-Cabling-Solution-Master-Catalog_High-Res_version_ENG_Mar-2022-small.pdf",
+        "Supplied / Admin reference: Avesco-BELDEN-S.I-Price-2020-LTS-.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 26304,
+      "nominalDimensions": [
+        0.11999999731779099,
+        0.11999999731779099,
+        0.15327303111553192
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-ROYU-SW1": {
+      "key": "VED-BRAND-ROYU-SW1",
+      "url": "/studio-devices/brands-v3/ved-brand-royu-sw1.glb",
+      "brand": "Royu",
+      "deviceType": "switch_1gang",
+      "productName": "One gang switch - Royu WD511 Wide set",
+      "status": "Royu \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 23484,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.03444213420152664
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-OMNI-SW1": {
+      "key": "VED-BRAND-OMNI-SW1",
+      "url": "/studio-devices/brands-v3/ved-brand-omni-sw1.glb",
+      "brand": "Omni",
+      "deviceType": "switch_1gang",
+      "productName": "One gang switch - Omni Designer series 1-device configuration",
+      "status": "Omni \u00b7 exact model needs specification",
+      "revision": 3,
+      "referenceSources": [
+        "https://omnionline.shop/collections/designer-series"
+      ],
+      "referenceStatus": "family-reference",
+      "bytes": 21096,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.03387652989476919
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-ROYU-SW2": {
+      "key": "VED-BRAND-ROYU-SW2",
+      "url": "/studio-devices/brands-v3/ved-brand-royu-sw2.glb",
+      "brand": "Royu",
+      "deviceType": "switch_2gang",
+      "productName": "Two gang switch - Royu WD513 Wide set",
+      "status": "Royu \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 29136,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.03434999939054251
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-OMNI-SW2": {
+      "key": "VED-BRAND-OMNI-SW2",
+      "url": "/studio-devices/brands-v3/ved-brand-omni-sw2.glb",
+      "brand": "Omni",
+      "deviceType": "switch_2gang",
+      "productName": "Two gang switch - Omni Designer series 2-device configuration",
+      "status": "Omni \u00b7 exact model needs specification",
+      "revision": 3,
+      "referenceSources": [
+        "https://omnionline.shop/collections/designer-series"
+      ],
+      "referenceStatus": "family-reference",
+      "bytes": 25672,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.03387652989476919
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-ROYU-SW3": {
+      "key": "VED-BRAND-ROYU-SW3",
+      "url": "/studio-devices/brands-v3/ved-brand-royu-sw3.glb",
+      "brand": "Royu",
+      "deviceType": "switch_3gang",
+      "productName": "Three gang switch - Royu WD515 Wide set",
+      "status": "Royu \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 33940,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.03434999939054251
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-OMNI-SW3": {
+      "key": "VED-BRAND-OMNI-SW3",
+      "url": "/studio-devices/brands-v3/ved-brand-omni-sw3.glb",
+      "brand": "Omni",
+      "deviceType": "switch_3gang",
+      "productName": "Three gang switch - Omni Designer series 3-device configuration",
+      "status": "Omni \u00b7 exact model needs specification",
+      "revision": 3,
+      "referenceSources": [
+        "https://omnionline.shop/collections/designer-series"
+      ],
+      "referenceStatus": "family-reference",
+      "bytes": 29392,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.03387652989476919
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-ROYU-SW3WAY": {
+      "key": "VED-BRAND-ROYU-SW3WAY",
+      "url": "/studio-devices/brands-v3/ved-brand-royu-sw3way.glb",
+      "brand": "Royu",
+      "deviceType": "switch_3way",
+      "productName": "Three way switch - Royu WD701 Wide set",
+      "status": "Royu \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 21100,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.03387652989476919
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-OMNI-SW3WAY": {
+      "key": "VED-BRAND-OMNI-SW3WAY",
+      "url": "/studio-devices/brands-v3/ved-brand-omni-sw3way.glb",
+      "brand": "Omni",
+      "deviceType": "switch_3way",
+      "productName": "Three way switch - Omni DWS-223 Designer series",
+      "status": "Omni \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://omnionline.shop/collections/designer-series"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 21096,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.03387652989476919
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-ROYU-SIMPLEX": {
+      "key": "VED-BRAND-ROYU-SIMPLEX",
+      "url": "/studio-devices/brands-v3/ved-brand-royu-simplex.glb",
+      "brand": "Royu",
+      "deviceType": "simplex_outlet",
+      "productName": "Simplex outlet - Royu WD111 universal set",
+      "status": "Royu \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 27104,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.03200000058859587
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-ROYU-DUPLEX": {
+      "key": "VED-BRAND-ROYU-DUPLEX",
+      "url": "/studio-devices/brands-v3/ved-brand-royu-duplex.glb",
+      "brand": "Royu",
+      "deviceType": "duplex_outlet",
+      "productName": "Duplex outlet - Royu WD913 grounded universal set",
+      "status": "Royu \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 39200,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.03200000058859587
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-OMNI-DUPLEX": {
+      "key": "VED-BRAND-OMNI-DUPLEX",
+      "url": "/studio-devices/brands-v3/ved-brand-omni-duplex.glb",
+      "brand": "Omni",
+      "deviceType": "duplex_outlet",
+      "productName": "Duplex outlet - Omni SP3-WG2 grounded stainless plate",
+      "status": "Omni \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.omniphilippines.com.ph/product/sp3-wg2/"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 37940,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.03200000058859587
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-ROYU-DUPLEX-FLOOR": {
+      "key": "VED-BRAND-ROYU-DUPLEX-FLOOR",
+      "url": "/studio-devices/brands-v3/ved-brand-royu-duplex-floor.glb",
+      "brand": "Royu",
+      "deviceType": "duplex_outlet",
+      "productName": "Duplex floor-mounted outlet - Royu RWF62 grounded universal",
+      "status": "Royu \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 29172,
+      "nominalDimensions": [
+        0.11999999731779099,
+        0.11999999731779099,
+        0.15327303111553192
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-OMNI-DUPLEX-FLOOR": {
+      "key": "VED-BRAND-OMNI-DUPLEX-FLOOR",
+      "url": "/studio-devices/brands-v3/ved-brand-omni-duplex-floor.glb",
+      "brand": "Omni",
+      "deviceType": "duplex_outlet",
+      "productName": "Duplex floor-mounted outlet - Omni WFM-003 grounded",
+      "status": "Omni \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.omniphilippines.com.ph/product/wfm-003/"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 30324,
+      "nominalDimensions": [
+        0.11999999731779099,
+        0.11999999731779099,
+        0.15327303111553192
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-ROYU-DATA1": {
+      "key": "VED-BRAND-ROYU-DATA1",
+      "url": "/studio-devices/brands-v3/ved-brand-royu-data1.glb",
+      "brand": "Royu",
+      "deviceType": "data_simplex",
+      "productName": "Single data outlet - Royu RWX3 LAN module",
+      "status": "Royu \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 20388,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.03129999991506338
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-ROYU-DATA2": {
+      "key": "VED-BRAND-ROYU-DATA2",
+      "url": "/studio-devices/brands-v3/ved-brand-royu-data2.glb",
+      "brand": "Royu",
+      "deviceType": "data_duplex",
+      "productName": "Duplex data outlet - Royu RWX3 two-module configuration",
+      "status": "Royu \u00b7 exact model needs specification",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "referenceStatus": "family-reference",
+      "bytes": 23080,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.03129999991506338
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-ORBIT-DATA2-FLOOR": {
+      "key": "VED-BRAND-ORBIT-DATA2-FLOOR",
+      "url": "/studio-devices/brands-v3/ved-brand-orbit-data2-floor.glb",
+      "brand": "Orbit",
+      "deviceType": "data_duplex",
+      "productName": "Duplex floor-mounted data outlet - Orbit FLBPU-LL-SS",
+      "status": "Orbit \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.orbitelectric.com/flbpu-ll-ss.html"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 26976,
+      "nominalDimensions": [
+        0.11999999731779099,
+        0.11999999731779099,
+        0.15327303111553192
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-ROYU-VOICE": {
+      "key": "VED-BRAND-ROYU-VOICE",
+      "url": "/studio-devices/brands-v3/ved-brand-royu-voice.glb",
+      "brand": "Royu",
+      "deviceType": "voice_outlet",
+      "productName": "Single voice telephone outlet - Royu WD211 modular jack set",
+      "status": "Royu \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 20336,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.03129999991506338
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-OMNI-VOICE": {
+      "key": "VED-BRAND-OMNI-VOICE",
+      "url": "/studio-devices/brands-v3/ved-brand-omni-voice.glb",
+      "brand": "Omni",
+      "deviceType": "voice_outlet",
+      "productName": "Single voice telephone outlet - Omni WWT-302",
+      "status": "Omni \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.omniphilippines.com.ph/product/wwt-302/"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 20360,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.03129999991506338
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-DAHUA-CCTV": {
+      "key": "VED-BRAND-DAHUA-CCTV",
+      "url": "/studio-devices/brands-v3/ved-brand-dahua-cctv.glb",
+      "brand": "Dahua",
+      "deviceType": "cctv",
+      "productName": "CCTV camera - Dahua IPC-HDBW1230E-S-S4 IP dome",
+      "status": "Dahua \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://material.dahuasecurity.com/uploads/soft/20231129/IPC-HDBW1230E-S-S4.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 39684,
+      "nominalDimensions": [
+        0.10989999771118164,
+        0.0859999991953373,
+        0.11009999737143517
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-VIGI-CCTV": {
+      "key": "VED-BRAND-VIGI-CCTV",
+      "url": "/studio-devices/brands-v3/ved-brand-vigi-cctv.glb",
+      "brand": "TP-Link VIGI",
+      "deviceType": "cctv",
+      "productName": "CCTV camera - TP-Link VIGI C240 IP dome",
+      "status": "TP-Link VIGI \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://static.tp-link.com/upload/document-and-bulletins/2025/202507/20250725/Datasheet-VIGI%20C240%282.8%204mm%291.0.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 33872,
+      "nominalDimensions": [
+        0.11500000208616257,
+        0.0859999991953373,
+        0.11520000174641609
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-PHILIPS-FL1": {
+      "key": "VED-BRAND-PHILIPS-FL1",
+      "url": "/studio-devices/brands-v3/ved-brand-philips-fl1.glb",
+      "brand": "Philips",
+      "deviceType": "light_single",
+      "productName": "1 x 40 watts fluorescent lamp - Philips TL-RSYL 40W/54-756",
+      "status": "Philips \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://legacy.doe.gov.ph/sites/default/files/pdf/ertls/certified_lfl_december2013.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 14076,
+      "nominalDimensions": [
+        0.06499999761581421,
+        0.062300000339746475,
+        1.225000023841858
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-PHILIPS-FL2": {
+      "key": "VED-BRAND-PHILIPS-FL2",
+      "url": "/studio-devices/brands-v3/ved-brand-philips-fl2.glb",
+      "brand": "Philips",
+      "deviceType": "light_twin",
+      "productName": "2 x 40 watts fluorescent lamp - Philips TL-RSYL 40W/54-756",
+      "status": "Philips \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://legacy.doe.gov.ph/sites/default/files/pdf/ertls/certified_lfl_december2013.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 19456,
+      "nominalDimensions": [
+        0.12999999523162842,
+        0.062300000339746475,
+        1.225000023841858
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-GE-FL1": {
+      "key": "VED-BRAND-GE-FL1",
+      "url": "/studio-devices/brands-v3/ved-brand-ge-fl1.glb",
+      "brand": "GE",
+      "deviceType": "light_single",
+      "productName": "1 x 40 watts fluorescent lamp - GE F40T12 DL",
+      "status": "GE \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://legacy.doe.gov.ph/sites/default/files/pdf/ertls/certified_lfl_december2013.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 14076,
+      "nominalDimensions": [
+        0.06499999761581421,
+        0.062300000339746475,
+        1.225000023841858
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-GE-FL2": {
+      "key": "VED-BRAND-GE-FL2",
+      "url": "/studio-devices/brands-v3/ved-brand-ge-fl2.glb",
+      "brand": "GE",
+      "deviceType": "light_twin",
+      "productName": "2 x 40 watts fluorescent lamp - GE F40T12 DL",
+      "status": "GE \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://legacy.doe.gov.ph/sites/default/files/pdf/ertls/certified_lfl_december2013.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 19456,
+      "nominalDimensions": [
+        0.12999999523162842,
+        0.062300000339746475,
+        1.225000023841858
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-PHILIPS-DOWN200": {
+      "key": "VED-BRAND-PHILIPS-DOWN200",
+      "url": "/studio-devices/brands-v3/ved-brand-philips-down200.glb",
+      "brand": "Philips",
+      "deviceType": "downlight",
+      "productName": "200 mm LED recessed downlight - Philips DuraSlim 8718696760987",
+      "status": "Philips \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.lighting.philips.co.in/consumer/p/functional-downlight/8718696760987"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 19748,
+      "nominalDimensions": [
+        0.20000000298023224,
+        0.013999999966472387,
+        0.20000000298023224
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-LEDVANCE-DOWN200": {
+      "key": "VED-BRAND-LEDVANCE-DOWN200",
+      "url": "/studio-devices/brands-v3/ved-brand-ledvance-down200.glb",
+      "brand": "LEDVANCE",
+      "deviceType": "downlight",
+      "productName": "200 mm LED recessed downlight - LEDVANCE DL ALU DN200",
+      "status": "LEDVANCE \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.ledvance.com/en-asia/professional-lighting/products/luminaires/professional-luminaires/downlights/downlight-luminaires-with-aluminum-housing/downlight-luminaires-with-aluminum-housing-c8461?productId=123702"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 19692,
+      "nominalDimensions": [
+        0.22499999403953552,
+        0.047999998554587364,
+        0.22499999403953552
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-PANASONIC-TROFFER": {
+      "key": "VED-BRAND-PANASONIC-TROFFER",
+      "url": "/studio-devices/brands-v3/ved-brand-panasonic-troffer.glb",
+      "brand": "Panasonic",
+      "deviceType": "troffer",
+      "productName": "Troffer light - Panasonic LED 2x2 family",
+      "status": "Panasonic \u00b7 exact model needs specification",
+      "revision": 3,
+      "referenceSources": [
+        "https://panasonic.net/electricworks/lighting/common/img/catalog/Professional_LED_Lighting_Catalogue_2025.pdf"
+      ],
+      "referenceStatus": "family-reference",
+      "bytes": 5868,
+      "nominalDimensions": [
+        0.6140000224113464,
+        0.057500001043081284,
+        0.6140000224113464
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-PHILIPS-TROFFER": {
+      "key": "VED-BRAND-PHILIPS-TROFFER",
+      "url": "/studio-devices/brands-v3/ved-brand-philips-troffer.glb",
+      "brand": "Philips",
+      "deviceType": "troffer",
+      "productName": "Troffer light - Philips PowerBalance recessed HC family",
+      "status": "Philips \u00b7 exact model needs specification",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.signify.com/api/assets/v1/file/Signify/content/LP_CF_RC470BI_EU.en_AA.PROF.CF/Localized_commercial_leaflet_PowerBalance_recessed_HC_en_AA.pdf"
+      ],
+      "referenceStatus": "family-reference",
+      "bytes": 19096,
+      "nominalDimensions": [
+        0.6140000224113464,
+        0.06000000052154064,
+        0.6140000224113464
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-HOCHIKI-SMOKE": {
+      "key": "VED-BRAND-HOCHIKI-SMOKE",
+      "url": "/studio-devices/brands-v3/ved-brand-hochiki-smoke.glb",
+      "brand": "Hochiki",
+      "deviceType": "smoke_detector",
+      "productName": "Conventional smoke detector - Hochiki SOC-24V",
+      "status": "Hochiki \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.hochikiasiapacific.com/storage/product_resources/soc-24v-1563256571.pdf",
+        "https://www.hochikiamerica.com/conventional-system-datasheets"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 24268,
+      "nominalDimensions": [
+        0.10000000149011612,
+        0.052000001072883606,
+        0.10000000149011612
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-SYSTEMSENSOR-SMOKE": {
+      "key": "VED-BRAND-SYSTEMSENSOR-SMOKE",
+      "url": "/studio-devices/brands-v3/ved-brand-systemsensor-smoke.glb",
+      "brand": "System Sensor",
+      "deviceType": "smoke_detector",
+      "productName": "Conventional smoke detector - System Sensor 2W-B",
+      "status": "System Sensor \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/I56-1800-08R_A.pdf",
+        "https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/literature-and-specs/engineering-specifications/2W-B_EngSpec.pdf?download=false"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 35524,
+      "nominalDimensions": [
+        0.1340000033378601,
+        0.05000000074505806,
+        0.1340000033378601
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-HORING-CALL": {
+      "key": "VED-BRAND-HORING-CALL",
+      "url": "/studio-devices/brands-v3/ved-brand-horing-call.glb",
+      "brand": "Horing Lih",
+      "deviceType": "pull_station",
+      "productName": "Manual pull station - Horing Lih AH-9717 call point",
+      "status": "Horing Lih \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.horinglih.com/backend/?id=10001018&p_action_name=get-file",
+        "https://www.horinglih.com/backend/?id=10008131&p_action_name=get-file"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 20000,
+      "nominalDimensions": [
+        0.14000000059604645,
+        0.14000000059604645,
+        0.048500003293156624
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-HOCHIKI-CALL": {
+      "key": "VED-BRAND-HOCHIKI-CALL",
+      "url": "/studio-devices/brands-v3/ved-brand-hochiki-call.glb",
+      "brand": "Hochiki",
+      "deviceType": "pull_station",
+      "productName": "Manual pull station - Hochiki HPS family",
+      "status": "Hochiki \u00b7 exact model needs specification",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.hochikiamerica.com/conventional-system-datasheets"
+      ],
+      "referenceStatus": "family-reference",
+      "bytes": 15780,
+      "nominalDimensions": [
+        0.09000000357627869,
+        0.13500000536441803,
+        0.05049999989569187
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-HORING-HORN": {
+      "key": "VED-BRAND-HORING-HORN",
+      "url": "/studio-devices/brands-v3/ved-brand-horing-horn.glb",
+      "brand": "Horing Lih",
+      "deviceType": "horn_strobe",
+      "productName": "Horn with strobe - Horing Lih AH-03127-BS",
+      "status": "Horing Lih \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.horinglih.com/backend/?id=10008131&p_action_name=get-file"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 78968,
+      "nominalDimensions": [
+        0.09279999881982803,
+        0.11149999871850014,
+        0.09279999881982803
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-HORING-BELL": {
+      "key": "VED-BRAND-HORING-BELL",
+      "url": "/studio-devices/brands-v3/ved-brand-horing-bell.glb",
+      "brand": "Horing Lih",
+      "deviceType": "fire_bell",
+      "productName": "Fire alarm bell - Horing Lih AH-0218",
+      "status": "Horing Lih \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.horinglih.com/backend/?id=10001000&p_action_name=get-file"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 12520,
+      "nominalDimensions": [
+        0.15199999511241913,
+        0.15199999511241913,
+        0.058500004932284355
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-HORING-CALL-HORN": {
+      "key": "VED-BRAND-HORING-CALL-HORN",
+      "url": "/studio-devices/brands-v3/ved-brand-horing-call-horn.glb",
+      "brand": "Horing Lih",
+      "deviceType": "pull_horn_strobe",
+      "productName": "Manual pull station with horn and strobe - Horing Lih AH-9717 / AH-03127-BS",
+      "status": "Horing Lih \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.horinglih.com/backend/?id=10008131&p_action_name=get-file"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 90116,
+      "nominalDimensions": [
+        0.14000000059604645,
+        0.32200001180171967,
+        0.09279999881982803
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-HORING-CALL-BELL": {
+      "key": "VED-BRAND-HORING-CALL-BELL",
+      "url": "/studio-devices/brands-v3/ved-brand-horing-call-bell.glb",
+      "brand": "Horing Lih",
+      "deviceType": "bell_pull",
+      "productName": "Fire alarm bell and manual pull station - Horing Lih AH-0218 / AH-9717",
+      "status": "Horing Lih \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.horinglih.com/backend/?id=10008131&p_action_name=get-file",
+        "https://www.horinglih.com/backend/?id=10001000&p_action_name=get-file"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 27572,
+      "nominalDimensions": [
+        0.15199999511241913,
+        0.29100000113248825,
+        0.07050000503659248
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-PANASONIC-CHIME": {
+      "key": "VED-BRAND-PANASONIC-CHIME",
+      "url": "/studio-devices/brands-v3/ved-brand-panasonic-chime.glb",
+      "brand": "Panasonic",
+      "deviceType": "door_chime",
+      "productName": "Door chime - Panasonic EBG888",
+      "status": "Panasonic \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://panasonic.net/pglssid/catalog/pdf/WD_Catalog_Products_2022.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 16612,
+      "nominalDimensions": [
+        0.0860000029206276,
+        0.11999999731779099,
+        0.03974999859929085
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-OMNI-PUSH": {
+      "key": "VED-BRAND-OMNI-PUSH",
+      "url": "/studio-devices/brands-v3/ved-brand-omni-push.glb",
+      "brand": "Omni",
+      "deviceType": "push_button",
+      "productName": "Push button switch - Omni WWB-201",
+      "status": "Omni \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://omnionline.shop/products/b-wwb-201"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 6804,
+      "nominalDimensions": [
+        0.035999998450279236,
+        0.023000000044703484,
+        0.027999999932944775
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-HIKVISION-CONTACT": {
+      "key": "VED-BRAND-HIKVISION-CONTACT",
+      "url": "/studio-devices/brands-v3/ved-brand-hikvision-contact.glb",
+      "brand": "Hikvision",
+      "deviceType": "magnetic_contact",
+      "productName": "Magnetic door contact - Hikvision DS-PD1-MC-WS",
+      "status": "Hikvision \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://securitylab.hikvision.com/au-en/products/HiLook/hilook-alarm-products/ax-hybrid-pro-device-compatibility-list/"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 12104,
+      "nominalDimensions": [
+        0.033440000377595425,
+        0.06400000303983688,
+        0.014949999749660492
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-BOSCH-CONTACT": {
+      "key": "VED-BRAND-BOSCH-CONTACT",
+      "url": "/studio-devices/brands-v3/ved-brand-bosch-contact.glb",
+      "brand": "Bosch",
+      "deviceType": "magnetic_contact",
+      "productName": "Magnetic door contact - Bosch ISC-PMC-SF2S",
+      "status": "Bosch \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://cdn.commerce.boschsecurity.com/public/documents/ISC_PMC_SF2S_Data_sheet_enUS_9007200668052235.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 12152,
+      "nominalDimensions": [
+        0.02464000042527914,
+        0.05999999865889549,
+        0.014949999749660492
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-DAHUA-MOTION": {
+      "key": "VED-BRAND-DAHUA-MOTION",
+      "url": "/studio-devices/brands-v3/ved-brand-dahua-motion.glb",
+      "brand": "Dahua",
+      "deviceType": "motion_detector",
+      "productName": "Motion detector - Dahua ARD1233 wired PIR",
+      "status": "Dahua \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.dahuasecurity.com/products/alarms/wired-alarm/detectors/ard1233"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 16096,
+      "nominalDimensions": [
+        0.061000000685453415,
+        0.10000000149011612,
+        0.04094499908387661
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-BOSCH-MOTION": {
+      "key": "VED-BRAND-BOSCH-MOTION",
+      "url": "/studio-devices/brands-v3/ved-brand-bosch-motion.glb",
+      "brand": "Bosch",
+      "deviceType": "motion_detector",
+      "productName": "Motion detector - Bosch ISC-BPR2-W12",
+      "status": "Bosch \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://cdn.commerce.boschsecurity.com/public/documents/BlueLine_Gen_2_Data_sheet_enUS_2603228171.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 9652,
+      "nominalDimensions": [
+        0.061000000685453415,
+        0.10499999672174454,
+        0.049104999750852585
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-HIKVISION-MOTION": {
+      "key": "VED-BRAND-HIKVISION-MOTION",
+      "url": "/studio-devices/brands-v3/ved-brand-hikvision-motion.glb",
+      "brand": "Hikvision",
+      "deviceType": "motion_detector",
+      "productName": "Motion detector - Hikvision DS-PDP18-HM",
+      "status": "Hikvision \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://securitylab.hikvision.com/au-en/products/HiLook/hilook-alarm-products/ax-hybrid-pro-device-compatibility-list/"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 11348,
+      "nominalDimensions": [
+        0.054999999701976776,
+        0.10000000149011612,
+        0.04502500034868717
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-DAHUA-KEYPAD": {
+      "key": "VED-BRAND-DAHUA-KEYPAD",
+      "url": "/studio-devices/brands-v3/ved-brand-dahua-keypad.glb",
+      "brand": "Dahua",
+      "deviceType": "keypad",
+      "productName": "Keypad - Dahua ARK30T-W2 wireless",
+      "status": "Dahua \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.dahuasecurity.com/products/Alarms/Wireless-Alarm/Accessories/ARK30T-W2"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 12516,
+      "nominalDimensions": [
+        0.0860000029206276,
+        0.1459999978542328,
+        0.018800000194460154
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-BOSCH-KEYPAD": {
+      "key": "VED-BRAND-BOSCH-KEYPAD",
+      "url": "/studio-devices/brands-v3/ved-brand-bosch-keypad.glb",
+      "brand": "Bosch",
+      "deviceType": "keypad",
+      "productName": "Keypad - Bosch B915 wired",
+      "status": "Bosch \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://cdn.commerce.boschsecurity.com/public/documents/B915_Data_sheet_enUS_15485450635.pdf",
+        "https://resources-boschsecurity-cdn-avhrfearhpgyhucd.a02.azurefd.net/public/documents/B9512G_B8512G_Installation_Manual_enUS_18617552651.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 30896,
+      "nominalDimensions": [
+        0.11800000071525574,
+        0.13899999856948853,
+        0.028499999083578587
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-DAHUA-VIBRATION": {
+      "key": "VED-BRAND-DAHUA-VIBRATION",
+      "url": "/studio-devices/brands-v3/ved-brand-dahua-vibration.glb",
+      "brand": "Dahua",
+      "deviceType": "vibration_detector",
+      "productName": "Vibration detector - Dahua ARD324-W2 shock contact",
+      "status": "Dahua \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://materialfile.dahuasecurity.com/uploads/soft/20250514/Dahua-AirShield-Wireless-Alarm-Brochure_2025_ENG.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 8256,
+      "nominalDimensions": [
+        0.04400000162422657,
+        0.08500000089406967,
+        0.01817999966442585
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-ROYU-UTILITY": {
+      "key": "VED-BRAND-ROYU-UTILITY",
+      "url": "/studio-devices/brands-v3/ved-brand-royu-utility.glb",
+      "brand": "Royu",
+      "deviceType": "utility_box",
+      "productName": "Utility box - Royu REMUB01A GA18",
+      "status": "Royu \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 25020,
+      "nominalDimensions": [
+        0.05493000149726868,
+        0.10159999877214432,
+        0.05598000017926097
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-FUMACO-UTILITY": {
+      "key": "VED-BRAND-FUMACO-UTILITY",
+      "url": "/studio-devices/brands-v3/ved-brand-fumaco-utility.glb",
+      "brand": "Fumaco",
+      "deviceType": "utility_box",
+      "productName": "Utility box - Fumaco 2 x 4 inch family",
+      "status": "Fumaco \u00b7 exact model needs specification",
+      "revision": 3,
+      "referenceSources": [
+        "https://fumaco.com/collections/electrical-boxes"
+      ],
+      "referenceStatus": "family-reference",
+      "bytes": 25020,
+      "nominalDimensions": [
+        0.05493000149726868,
+        0.10159999877214432,
+        0.05598000017926097
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-ORBIT-PULLBOX": {
+      "key": "VED-BRAND-ORBIT-PULLBOX",
+      "url": "/studio-devices/brands-v3/ved-brand-orbit-pullbox.glb",
+      "brand": "Orbit",
+      "deviceType": "pull_box",
+      "productName": "Pull box - Orbit 884-50 steel enclosure",
+      "status": "Orbit \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.orbitelectric.com/884-50.html"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 16332,
+      "nominalDimensions": [
+        0.20520000159740448,
+        0.20520000159740448,
+        0.10404999903403223
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-ROYU-PANEL": {
+      "key": "VED-BRAND-ROYU-PANEL",
+      "url": "/studio-devices/brands-v3/ved-brand-royu-panel.glb",
+      "brand": "Royu",
+      "deviceType": "panelboard",
+      "productName": "Panelboard enclosure - Royu load-center family",
+      "status": "Royu \u00b7 exact model needs specification",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf"
+      ],
+      "referenceStatus": "family-reference",
+      "bytes": 13872,
+      "nominalDimensions": [
+        0.27000001072883606,
+        0.36000001430511475,
+        0.10700000077486038
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-OMNI-PANEL": {
+      "key": "VED-BRAND-OMNI-PANEL",
+      "url": "/studio-devices/brands-v3/ved-brand-omni-panel.glb",
+      "brand": "Omni",
+      "deviceType": "panelboard",
+      "productName": "Panelboard enclosure - Omni MCB distribution box family",
+      "status": "Omni \u00b7 exact model needs specification",
+      "revision": 3,
+      "referenceSources": [
+        "https://omniphilippines.com.ph/"
+      ],
+      "referenceStatus": "family-reference",
+      "bytes": 11576,
+      "nominalDimensions": [
+        0.27000001072883606,
+        0.36000001430511475,
+        0.11000000312924385
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-EATON-BREAKER": {
+      "key": "VED-BRAND-EATON-BREAKER",
+      "url": "/studio-devices/brands-v3/ved-brand-eaton-breaker.glb",
+      "brand": "Eaton",
+      "deviceType": "circuit_breaker",
+      "productName": "Enclosed circuit breaker NEMA-3R - Eaton Power Defense family",
+      "status": "Eaton \u00b7 exact model needs specification",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.eaton.com/content/dam/eaton/products/low-voltage-power-distribution-controls-systems/swiching-devices/resources/eaton-power-defense-enclosed-circuit-breakers-catalogues-ca012004en-ca.pdf"
+      ],
+      "referenceStatus": "family-reference",
+      "bytes": 17724,
+      "nominalDimensions": [
+        0.2879999876022339,
+        0.37219999730587006,
+        0.11400000378489494
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-SCHNEIDER-BREAKER": {
+      "key": "VED-BRAND-SCHNEIDER-BREAKER",
+      "url": "/studio-devices/brands-v3/ved-brand-schneider-breaker.glb",
+      "brand": "Schneider Electric",
+      "deviceType": "circuit_breaker",
+      "productName": "Enclosed circuit breaker NEMA-3R - Schneider PowerPacT P / P1200R configuration",
+      "status": "Schneider Electric \u00b7 exact model needs specification",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.se.com/us/en/product/P1200R/circuit-breaker-enclosure-powerpact-p-600a-to-1200a-2-and-3-pole-nema-3r-steel/"
+      ],
+      "referenceStatus": "family-reference",
+      "bytes": 18308,
+      "nominalDimensions": [
+        0.2879999876022339,
+        0.37219999730587006,
+        0.11400000378489494
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-SCHNEIDER-AIR": {
+      "key": "VED-BRAND-SCHNEIDER-AIR",
+      "url": "/studio-devices/brands-v3/ved-brand-schneider-air.glb",
+      "brand": "Schneider Electric",
+      "deviceType": "circuit_breaker",
+      "productName": "Air circuit breaker - Schneider Masterpact MTZ family",
+      "status": "Schneider Electric \u00b7 exact model needs specification",
+      "revision": 3,
+      "referenceSources": [
+        "https://productinfo.se.com/masterpact-mtz/"
+      ],
+      "referenceStatus": "family-reference",
+      "bytes": 24204,
+      "nominalDimensions": [
+        0.30000001192092896,
+        0.3636000007390976,
+        0.2279999926686287
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-ABB-AIR": {
+      "key": "VED-BRAND-ABB-AIR",
+      "url": "/studio-devices/brands-v3/ved-brand-abb-air.glb",
+      "brand": "ABB",
+      "deviceType": "circuit_breaker",
+      "productName": "Air circuit breaker - ABB SACE Emax 2 family",
+      "status": "ABB \u00b7 exact model needs specification",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.abb.com/global/en/areas/electrification/low-voltage/circuit-breakers/air-circuit-breakers"
+      ],
+      "referenceStatus": "family-reference",
+      "bytes": 24576,
+      "nominalDimensions": [
+        0.30000001192092896,
+        0.3636000007390976,
+        0.2279999926686287
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-HORING-PANEL": {
+      "key": "VED-BRAND-HORING-PANEL",
+      "url": "/studio-devices/brands-v3/ved-brand-horing-panel.glb",
+      "brand": "Horing Lih",
+      "deviceType": "fire_panel",
+      "productName": "Fire alarm control panel - Horing Lih AH-03312 family",
+      "status": "Horing Lih \u00b7 exact model needs specification",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.horinglih.com/backend/?id=10006203&p_action_name=get-file"
+      ],
+      "referenceStatus": "family-reference",
+      "bytes": 26368,
+      "nominalDimensions": [
+        0.3199999928474426,
+        0.4000000059604645,
+        0.10400000214576721
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-HOCHIKI-PANEL": {
+      "key": "VED-BRAND-HOCHIKI-PANEL",
+      "url": "/studio-devices/brands-v3/ved-brand-hochiki-panel.glb",
+      "brand": "Hochiki",
+      "deviceType": "fire_panel",
+      "productName": "Fire alarm control panel - Hochiki HCA family",
+      "status": "Hochiki \u00b7 exact model needs specification",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.hochikiamerica.com/conventional-system-datasheets"
+      ],
+      "referenceStatus": "family-reference",
+      "bytes": 27288,
+      "nominalDimensions": [
+        0.3199999928474426,
+        0.4000000059604645,
+        0.10400000214576721
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-PANASONIC-FAN": {
+      "key": "VED-BRAND-PANASONIC-FAN",
+      "url": "/studio-devices/brands-v3/ved-brand-panasonic-fan.glb",
+      "brand": "Panasonic",
+      "deviceType": "fan_controller",
+      "productName": "Fan control switch - Panasonic Roma Urban step regulator",
+      "status": "Panasonic \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.lsin.panasonic.com/smart-homes-and-buildings/residential/roma-urban-smart-switches"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 10372,
+      "nominalDimensions": [
+        0.0860000029206276,
+        0.0860000029206276,
+        0.04899999871850014
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-LEGRAND-FAN": {
+      "key": "VED-BRAND-LEGRAND-FAN",
+      "url": "/studio-devices/brands-v3/ved-brand-legrand-fan.glb",
+      "brand": "Legrand",
+      "deviceType": "fan_controller",
+      "productName": "Fan control switch - Legrand Belanko S 617683",
+      "status": "Legrand \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://assets.legrand.com/pim/DOCUMENT/ex223001_0671.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 10336,
+      "nominalDimensions": [
+        0.0860000029206276,
+        0.0860000029206276,
+        0.04899999871850014
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-OMNI-DUPLEX10": {
+      "key": "VED-BRAND-OMNI-DUPLEX10",
+      "url": "/studio-devices/brands-v3/ved-brand-omni-duplex10.glb",
+      "brand": "Omni",
+      "deviceType": "duplex_outlet",
+      "productName": "Duplex grounded outlet - Omni WSG-002 surface 10A 250V",
+      "status": "Omni \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://omnionline.shop/products/b-wsg-002"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 37996,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.037500000558793545
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-MEIJI-GFCI": {
+      "key": "VED-BRAND-MEIJI-GFCI",
+      "url": "/studio-devices/brands-v3/ved-brand-meiji-gfci.glb",
+      "brand": "Meiji",
+      "deviceType": "duplex_outlet",
+      "productName": "Duplex outlet with GFCI - Meiji GF-260",
+      "status": "Meiji \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://meijielectric.ph/product/ground-fault-circuit-interrupter-gf-260/"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 47276,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.03440000023692846
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-CLIPSAL-WP10": {
+      "key": "VED-BRAND-CLIPSAL-WP10",
+      "url": "/studio-devices/brands-v3/ved-brand-clipsal-wp10.glb",
+      "brand": "Clipsal",
+      "deviceType": "duplex_outlet",
+      "productName": "Weatherproof grounded duplex outlet - Clipsal WSC227/2 10A 250V",
+      "status": "Clipsal \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.clipsal.com/products/power-points-switches/weathershield/socket-twin-10a-250vac-ip54-wsc227-2?itemno=WSC227%2F2-RG"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 36968,
+      "nominalDimensions": [
+        0.07500000298023224,
+        0.12799999490380287,
+        0.09273205325007439
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-BOSCH-HOLDUP": {
+      "key": "VED-BRAND-BOSCH-HOLDUP",
+      "url": "/studio-devices/brands-v3/ved-brand-bosch-holdup.glb",
+      "brand": "Bosch",
+      "deviceType": "hold_up_button",
+      "productName": "Hold-up button switch - Bosch ISC-PB1-100",
+      "status": "Bosch \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://cdn.commerce.boschsecurity.com/public/documents/Bosch_Intrusion_Dete_Quick_Selection_Guide_enUS_18014401109203851.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 9560,
+      "nominalDimensions": [
+        0.03400000184774399,
+        0.07999999821186066,
+        0.025500000454485416
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-HONEYWELL-HOLDUP": {
+      "key": "VED-BRAND-HONEYWELL-HOLDUP",
+      "url": "/studio-devices/brands-v3/ved-brand-honeywell-holdup.glb",
+      "brand": "Honeywell",
+      "deviceType": "hold_up_button",
+      "productName": "Hold-up button switch - Honeywell 269R",
+      "status": "Honeywell \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/literature-and-specs/datasheets/hon-ba-269r270r269sndatasheet.pdf?download=false"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 17000,
+      "nominalDimensions": [
+        0.05000000074505806,
+        0.08500000089406967,
+        0.026000000536441803
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-LANDISGYR-METER": {
+      "key": "VED-BRAND-LANDISGYR-METER",
+      "url": "/studio-devices/brands-v3/ved-brand-landisgyr-meter.glb",
+      "brand": "Landis+Gyr",
+      "deviceType": "service_meter",
+      "productName": "Service meter - Landis+Gyr E450 family",
+      "status": "Landis+Gyr \u00b7 exact model needs specification",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.landisgyr.com/webfoo/wp-content/uploads/product-files/D000028191_E450_f_en.pdf"
+      ],
+      "referenceStatus": "family-reference",
+      "bytes": 24224,
+      "nominalDimensions": [
+        0.17000000178813934,
+        0.27000001072883606,
+        0.0852000005543232
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-ITRON-METER": {
+      "key": "VED-BRAND-ITRON-METER",
+      "url": "/studio-devices/brands-v3/ved-brand-itron-meter.glb",
+      "brand": "Itron",
+      "deviceType": "service_meter",
+      "productName": "Service meter - Itron ACE6000 family",
+      "status": "Itron \u00b7 exact model needs specification",
+      "revision": 3,
+      "referenceSources": [
+        "https://apps.itron.com/ItronGlossary/ItronGlossary.pdf"
+      ],
+      "referenceStatus": "family-reference",
+      "bytes": 23636,
+      "nominalDimensions": [
+        0.18000000715255737,
+        0.30000001192092896,
+        0.09560000151395798
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-HAGER-FANSW": {
+      "key": "VED-BRAND-HAGER-FANSW",
+      "url": "/studio-devices/brands-v3/ved-brand-hager-fansw.glb",
+      "brand": "Hager",
+      "deviceType": "fan_switch",
+      "productName": "Exhaust fan switch - Hager WMPS3PIF",
+      "status": "Hager \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://hager.com/uk/products/h/wmps3pif-3-pole-isolator-switch-with-fan-symbol"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 14384,
+      "nominalDimensions": [
+        0.0860000029206276,
+        0.0860000029206276,
+        0.03299999888986349
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-LEGRAND-FANSW": {
+      "key": "VED-BRAND-LEGRAND-FANSW",
+      "url": "/studio-devices/brands-v3/ved-brand-legrand-fansw.glb",
+      "brand": "Legrand",
+      "deviceType": "fan_switch",
+      "productName": "Exhaust fan switch - Legrand Synergy 730009",
+      "status": "Legrand \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.legrand.com.sg/en/catalog/wiring-devices-connected-home-and-building-control/wiring-devices-ranges/synergy-british-standard/switch?current_tab=tab-A"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 14496,
+      "nominalDimensions": [
+        0.0860000029206276,
+        0.0860000029206276,
+        0.03299999888986349
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-PANASONIC-SINGLE10": {
+      "key": "VED-BRAND-PANASONIC-SINGLE10",
+      "url": "/studio-devices/brands-v3/ved-brand-panasonic-single10.glb",
+      "brand": "Panasonic",
+      "deviceType": "simplex_outlet",
+      "productName": "Simplex grounded outlet - Panasonic WN1101-7",
+      "status": "Panasonic \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://ecm.mea.panasonic.com/product-category/wiring-devices/american-standard/full-color-wide-series/",
+        "https://panasonic.net/pglssid/products/products01/fullcolorseries/details.html"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 25796,
+      "nominalDimensions": [
+        0.07000000029802322,
+        0.11999999731779099,
+        0.03200000058859587
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-CLIPSAL-SINGLE10": {
+      "key": "VED-BRAND-CLIPSAL-SINGLE10",
+      "url": "/studio-devices/brands-v3/ved-brand-clipsal-single10.glb",
+      "brand": "Clipsal",
+      "deviceType": "simplex_outlet",
+      "productName": "Simplex grounded outlet - Clipsal Standard 16F",
+      "status": "Clipsal \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://www.clipsal.com/products/power-points-switches/standard-series/single-switch-socket-outlet-250v-10a-skirt-mount-inline-termina-16f?itemno=16F-WE"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 24936,
+      "nominalDimensions": [
+        0.07500000298023224,
+        0.11500000208616257,
+        0.03200000058859587
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-VIGI-C240-28": {
+      "key": "VED-BRAND-VIGI-C240-28",
+      "url": "/studio-devices/brands-v3/ved-brand-vigi-c240-28.glb",
+      "brand": "TP-Link VIGI",
+      "deviceType": "cctv",
+      "productName": "CCTV camera - TP-Link VIGI C240 2.8mm 4MP IP dome",
+      "status": "TP-Link VIGI \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://static.tp-link.com/upload/document-and-bulletins/2025/202507/20250725/Datasheet-VIGI%20C240%282.8%204mm%291.0.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 33816,
+      "nominalDimensions": [
+        0.11500000208616257,
+        0.0859999991953373,
+        0.11520000174641609
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    },
+    "VED-BRAND-VIGI-C240-4": {
+      "key": "VED-BRAND-VIGI-C240-4",
+      "url": "/studio-devices/brands-v3/ved-brand-vigi-c240-4.glb",
+      "brand": "TP-Link VIGI",
+      "deviceType": "cctv",
+      "productName": "CCTV camera - TP-Link VIGI C240 4mm 4MP IP dome",
+      "status": "TP-Link VIGI \u00b7 detailed reference-based model",
+      "revision": 3,
+      "referenceSources": [
+        "https://static.tp-link.com/upload/document-and-bulletins/2025/202507/20250725/Datasheet-VIGI%20C240%282.8%204mm%291.0.pdf"
+      ],
+      "referenceStatus": "photo-referenced-authored-model",
+      "bytes": 33860,
+      "nominalDimensions": [
+        0.11500000208616257,
+        0.0859999991953373,
+        0.11520000174641609
+      ],
+      "authoring": "scripts/author_brand_devices_v3.py; Blender glTF 2.0"
+    }
+  }
+}

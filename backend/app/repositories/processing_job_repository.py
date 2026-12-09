@@ -86,7 +86,7 @@ def list_processing_jobs_for_floor_plan(
     database_session: Session,
     *,
     floor_plan_id: int,
-    job_type: str,
+    job_type: str | tuple[str, ...],
     limit: int,
 ) -> list[ProcessingJob]:
     return list(
@@ -95,7 +95,7 @@ def list_processing_jobs_for_floor_plan(
             .options(*_processing_job_read_options())
             .where(
                 ProcessingJob.floor_plan_id == floor_plan_id,
-                ProcessingJob.job_type == job_type,
+                ProcessingJob.job_type.in_(job_type if isinstance(job_type, tuple) else (job_type,)),
             )
             .order_by(
                 ProcessingJob.created_at.desc(),

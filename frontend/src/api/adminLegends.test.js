@@ -1,3 +1,4 @@
+/* @vitest-environment jsdom */
 import { afterEach, expect, it, vi } from 'vitest'
 import { importTrainedLegends, importApprovedPdfLegends, listAdminLegends, saveAdminLegend } from './adminLegends.js'
 afterEach(() => vi.unstubAllGlobals())

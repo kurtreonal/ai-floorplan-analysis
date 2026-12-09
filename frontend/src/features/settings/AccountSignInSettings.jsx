@@ -1,3 +1,4 @@
+import { PasswordFields } from './PasswordFields.jsx'
 import { useEffect, useState } from 'react'
 import { workflowRequest } from '../../api/clientWorkflow.js'
 import { beginOAuthSignIn } from '../../api/auth.js'
@@ -53,8 +54,7 @@ export function AccountSignInSettings() {
         {editing === 'password' && <label>Username<input name="username" defaultValue={methods.username || ''} required minLength={3} maxLength={80} pattern="[A-Za-z0-9._@+\-]+" autoComplete="username"/></label>}
         {editing === 'email' && <label>Email address<input name="email" type="email" maxLength={320} defaultValue={methods.email || ''} autoComplete="email"/></label>}
         {methods.username && <label>Current password<input name="current_password" type="password" required autoComplete="current-password"/></label>}
-        {editing === 'password' && <label>New password<input name="password" type="password" autoComplete="new-password" required minLength={15} maxLength={256}/><small>At least 15 characters.</small></label>}
-        {editing === 'password' && <label>Confirm new password<input name="confirm_password" type="password" autoComplete="new-password" required minLength={15} maxLength={256}/></label>}
+        {editing === 'password' && <PasswordFields passwordLabel="New password" confirmLabel="Confirm new password" disabled={busy}/>}
         {editing === 'google' && methods.google_linked && <p className="account-warning">{methods.username ? 'Disconnecting removes Google sign-in and signs out other sessions. Your password will still work.' : 'Set a username and password first so you do not lose access.'}</p>}
         {error && <p role="alert">{error}</p>}<footer className="account-actions"><Button variant="outline" type="button" onClick={() => setEditing(null)} disabled={busy}>Cancel</Button><Button type="submit" disabled={busy || (editing === 'google' && methods.google_linked && !methods.username)}>{busy ? 'Please wait…' : editing === 'password' ? 'Save password' : editing === 'email' ? 'Save email' : methods.google_linked ? 'Disconnect Google' : 'Continue to Google'}</Button></footer>
       </form>

@@ -17,7 +17,9 @@ it('collapses preview assumptions without changing scene geometry or approval st
   fireEvent.click(settings)
   expect(details.open).toBe(true)
   expect(screen.getByText(/They do not approve or calibrate/)).toBeTruthy()
-  expect(screen.getByLabelText('Source page long side (m)').value).toBe('40')
+  // Without a confirmed scale, the preview stays illustrative and says so.
+  expect(screen.getByText(/Ceiling height: 3 mtrs · custom \/ illustrative/)).toBeTruthy()
+  expect(screen.getByRole('status').textContent).toBe('Illustrative preview')
   fireEvent.click(settings)
   expect(capture.props.scene).toBe(scene)
   expect(draft).toEqual(original)
@@ -25,7 +27,9 @@ it('collapses preview assumptions without changing scene geometry or approval st
 it('retains confirmed scale requirements and actionable invalid-geometry errors',()=>{
   const draft={rooms:[],walls:[],symbols:[{id:'bad',center:{x:NaN,y:20}}],wirings:[]}
   render(<DraftRoomPreview draft={draft} width={400} height={300} layers={{walls:true}} routingContext={{pixels_per_meter:20}} />)
-  expect(screen.getByLabelText('Source page long side (m)').disabled).toBe(true)
-  expect(screen.getByLabelText('Source page long side (m)').value).toBe('20')
+  // A confirmed scale replaces the illustrative framing; no editable long side is offered.
+  expect(screen.getByText(/Source-sheet scale is active/)).toBeTruthy()
+  expect(screen.queryByText('Illustrative preview')).toBeNull()
+  expect(screen.queryByLabelText(/long side/)).toBeNull()
   expect(screen.getByRole('alert').textContent).toMatch(/invalid device positions.*Correct/)
 })

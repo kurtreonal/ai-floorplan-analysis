@@ -1,3 +1,4 @@
+import { displayUnit } from '../../utils/displayUnits.js'
 import { Button } from '../../components/ui/button.jsx'
 import { useState } from 'react'
 import {ConduitProductInput} from './ConduitProductInput.jsx'
@@ -63,15 +64,15 @@ export function ManualBOMSettings({ options, values, onChange, disabled,editorId
         <div className="studio-bom-setting"><h3>1 · Wire / cable</h3>
           <label className="studio-field">Wire / cable product<select data-material-field="wire-product" autoFocus={focusField==='wire-product'} name="wire" value={wire} onChange={e => chooseWire(e.target.value)}>
             <option value="">Choose the wire / cable product</option>
-            {(options.wire_materials || []).map(m => <option key={m.id} value={m.id}>{m.name} · {money(m)} / {m.unit}</option>)}
+            {(options.wire_materials || []).map(m => <option key={m.id} value={m.id}>{m.name} · {money(m)} / {displayUnit(m.unit)}</option>)}
           </select></label>
           {(selectedWire || currentWire) && <small className="bom-selected-product">{selectedWire?.name || currentWire.client_product_name || currentWire.material_name || 'Current uploaded wire price'}</small>}
-          <label className="studio-field">Wire / cable price / {wireUnit === 'meter' ? 'metre' : wireUnit} (PHP)<input type="number" min="0" max="1000000000" step="any" placeholder="Use current price" value={wireDisplayPrice} onChange={e => setWirePrice(e.target.value)}/></label>
-          {(/\b(?:THHN|THW|single[ -]?core|single conductor)\b/i.test(priceWire?.name || '') || focusField==='conductor-count') && <label className="studio-field">Default individual wires per path<input data-material-field="conductor-count" autoFocus={focusField==='conductor-count'} type="number" min="1" max="1000" step="1" required value={conductorCount} onChange={e=>{setConductorCount(e.target.value);setCountEdited(true)}}/><small>Filled from the plan setup. Three separate wires on a 10 m path need 30 m of wire. Individual path settings take priority.</small></label>}
-          {normalizedWireRate && wireFactor > 0 && wirePrice === '' && <small>Current metre rate × {wireFactor} m / {wireUnit}. Applying an edited price uses whole purchase units.</small>}
+          <label className="studio-field">Wire / cable price / {displayUnit(wireUnit)} (PHP)<input type="number" min="0" max="1000000000" step="any" placeholder="Use current price" value={wireDisplayPrice} onChange={e => setWirePrice(e.target.value)}/></label>
+          {(/\b(?:THHN|THW|single[ -]?core|single conductor)\b/i.test(priceWire?.name || '') || focusField==='conductor-count') && <label className="studio-field">Default individual wires per path<input data-material-field="conductor-count" autoFocus={focusField==='conductor-count'} type="number" min="1" max="1000" step="1" required value={conductorCount} onChange={e=>{setConductorCount(e.target.value);setCountEdited(true)}}/><small>Filled from the plan setup. Three separate wires on a 10 mtrs path need 30 mtrs of wire. Individual path settings take priority.</small></label>}
+          {normalizedWireRate && wireFactor > 0 && wirePrice === '' && <small>Current mtrs rate × {wireFactor} mtrs / {displayUnit(wireUnit)}. Applying an edited price uses whole purchase units.</small>}
           {wireQuote?.currency && wireQuote.currency !== 'PHP' && <small>Current price is in {wireQuote.currency}. Enter a PHP override only if needed.</small>}
-          {wireUnit !== 'meter' && <label className="studio-field">Metres per {wireUnit}<input autoFocus={focusField==='wire-length'} data-material-field="wire-length" aria-describedby="wire-length-help" type="number" min="0.0001" max="100000" step="any" placeholder="Length printed on the roll / pack" value={wireLength || priceWire?.meters_per_unit || pair?.wire_meters_per_unit || currentWire?.purchase_meters_per_unit || ''} onChange={e => setWireLength(e.target.value)}/></label>}
-          {wireUnit!=='meter' && !(wireFactor>0) && <small id="wire-length-help" className="bom-required-input">Enter the metres in one {wireUnit} to calculate its cost. This length is missing from the supplied price sheet. You can save the product now and fill this in later.</small>}
+          {wireUnit !== 'meter' && <label className="studio-field">mtrs per {displayUnit(wireUnit)}<input autoFocus={focusField==='wire-length'} data-material-field="wire-length" aria-describedby="wire-length-help" type="number" min="0.0001" max="100000" step="any" placeholder="Length printed on the roll / pack" value={wireLength || priceWire?.meters_per_unit || pair?.wire_meters_per_unit || currentWire?.purchase_meters_per_unit || ''} onChange={e => setWireLength(e.target.value)}/></label>}
+          {wireUnit!=='meter' && !(wireFactor>0) && <small id="wire-length-help" className="bom-required-input">Enter the mtrs in one {displayUnit(wireUnit)} to calculate its cost. This length is missing from the supplied price sheet. You can save the product now and fill this in later.</small>}
         </div>
         <div className="studio-bom-setting"><h3>2 · Compatible conduit</h3>
           <label className="studio-field">Conduit product<ConduitProductInput products={conduits} value={displayedConduitId} disabled={!pair}
@@ -81,8 +82,8 @@ export function ManualBOMSettings({ options, values, onChange, disabled,editorId
           {conduit && /\b(?:EMT|PVC)\b/i.test(conduit.name) && <small>Fittings are priced separately.</small>}
           {!pair && <small>Choose a wire product to see conduit sizes.</small>}
           {pair && <small>{pair.assumed ? 'Estimated pair · Editable by Admin' : 'Admin-specified pair'}</small>}
-          {conduit && <><label className="studio-field">Conduit price / {conduitUnit === 'meter' ? 'metre' : conduitUnit} (PHP)<input type="number" min="0" max="1000000000" step="any" value={conduitDisplayPrice} onChange={e => setConduitPrice(e.target.value)}/></label>
-            {conduitUnit !== 'meter' && <label className="studio-field">Metres per {conduitUnit}<input data-material-field="conduit-length" autoFocus={focusField==='conduit-length'} type="number" min="0.0001" max="100000" step="any" required value={conduitLength || conduit?.meters_per_unit || pairConduitLength || ''} onChange={e => setConduitLength(e.target.value)}/></label>}</>}
+          {conduit && <><label className="studio-field">Conduit price / {displayUnit(conduitUnit)} (PHP)<input type="number" min="0" max="1000000000" step="any" value={conduitDisplayPrice} onChange={e => setConduitPrice(e.target.value)}/></label>
+            {conduitUnit !== 'meter' && <label className="studio-field">mtrs per {displayUnit(conduitUnit)}<input data-material-field="conduit-length" autoFocus={focusField==='conduit-length'} type="number" min="0.0001" max="100000" step="any" required value={conduitLength || conduit?.meters_per_unit || pairConduitLength || ''} onChange={e => setConduitLength(e.target.value)}/></label>}</>}
           <small>{conduitId ? `Selected for ${options.scope==='plan'?'this plan':'project defaults'}.`:`Current ${underFloor?'under-floor':'ceiling / general'} default shown. Type a size or brand to change it.`}</small>
         </div>
         <div className="studio-bom-setting bom-device-setting"><h3>Devices</h3>

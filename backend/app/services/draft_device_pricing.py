@@ -23,19 +23,23 @@ def selections(value):
 
 
 def compatible(row,material):
-    if row.get('class_id') is None or material.get('unit_price') is None:
+    if row.get('class_id') is None or (material.get('unit_price') is None and not material.get('assembly',{}).get('selectable_without_price')):
         return False
     if material.get('category','').casefold()=='device components':
         return False
     # A previous client/default product is not a new requirement on the drawing.
     source=dict(row,material_id=None,material_name=None)
-    if not compatible_product(source,material):
-        return False
     assembly=material.get('assembly')
+    if not compatible_product(source,material,specifications=(assembly or {}).get('specifications','')):
+        return False
+    offered=material['name']+' '+(assembly or {}).get('specifications','')
+    if not _protected_match(row['name'],offered):
+        return False
+    expected_type=device_type(row['name'])
     if assembly:
-        return (device_type(row['name'])==assembly['device_type'] and
-            _protected_match(row['name'],material['name']+' '+assembly['specifications']))
-    return True
+        return expected_type==assembly['device_type']
+    actual_type=device_type(material['name'])
+    return expected_type is None or actual_type is None or expected_type==actual_type
 
 
 def apply_choices(rows,materials,chosen):
@@ -57,8 +61,8 @@ def apply_choices(rows,materials,chosen):
                 row.pop(key,None)
             row.update(material_id=material_id,material_name=material['name'],unit_price=material['unit_price'],
                 currency=material['currency'],price_revision_id=material['price_revision_id'],
-                price_source='manual_catalog',pricing_state='priced',
-                line_total=Decimal(str(row['quantity']))*material['unit_price'])
+                price_source='manual_catalog',pricing_state='priced' if material['unit_price'] is not None else 'missing_price',
+                line_total=Decimal(str(row['quantity']))*material['unit_price'] if material['unit_price'] is not None else None)
             row['basis']+=' Explicit approved product for this draft calculation; client prices and saved estimates are unchanged.'
             if material.get('assembly'):
                 row.update(assembly_id=material_id,assembly=material['assembly'])
@@ -79,7 +83,9 @@ def groups(rows,materials):
         if key not in result:
             result[key]=dict(class_id=key,name=row['name'],quantity=0,selected_material_id=row.get('material_id'),
                 materials=[dict({k:m[k] for k in ('id','name','unit','unit_price','currency')},brand=product_brand(m),code=m.get('code'))
-                    for m in materials if compatible(row,m)])
+                    | dict(price_required=m['unit_price'] is None, specifications=m.get('assembly',{}).get('specifications',''),
+                        scope=m.get('assembly',{}).get('scope',''),scope_complete=m.get('assembly',{}).get('scope_complete',True),
+                        source_references=m.get('assembly',{}).get('source_references',[])) for m in materials if compatible(row,m)])
         else:
             if result[key]['selected_material_id']!=row.get('material_id'):result[key]['selected_material_id']=None
             result[key]['materials']=[m for m in result[key]['materials'] if compatible(row,by_id[m['id']])]

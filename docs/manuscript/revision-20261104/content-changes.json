@@ -1,0 +1,950 @@
+[
+  {
+    "chapter": 1,
+    "location": "paragraph 75",
+    "kind": "text",
+    "before": "The development workflow involves three roles. A Client may submit project information and supported floor-plan files; the Administrator manages accounts, reviews project intake, assigns a Designer, and approves project outputs for Client access; and the Designer reviews floor-plan analysis, edits 2D/3D layouts, plans routing, and prepares material estimates. Approved layout and cost snapshots are made available to the associated Client. The implementation uses an existing computer-vision and YOLO-based detection path while the local Multimodal Vision-Language Model (VLM) is being evaluated. PDF report generation is part of the proposed scope and is not presented as a completed function.",
+    "after": "The development workflow involves three roles. A Client may submit project information and supported floor-plan files; the Administrator manages accounts, reviews project intake, assigns a Designer, and approves selected saved outputs for Client access; and the Designer reviews analysis, edits layouts, plans routing, and prepares estimates. When a source plan is unavailable, an assigned Designer may create a manual drawing after Administrator endorsement. Associated Clients can view published layouts and costs and download the available BOM and cost-estimate PDFs without editing the working design. The system retains its computer-vision and YOLO-based baseline while local Multimodal Vision-Language Model (VLM) interpretation remains subject to model selection and independent validation."
+  },
+  {
+    "chapter": 1,
+    "location": "paragraph 87",
+    "kind": "text",
+    "before": "2. Analyze the current floor-plan analysis and estimation workflow of VED Electrical Services by examining its existing procedures and the information gathered through interviews and data-gathering questionnaires, including user access and project approval requirements, floor-plan handling, electrical-symbol identification, wiring and conduit routing, material quantity determination, cost estimation, and review or correction of project outputs.",
+    "after": "2. Analyze the current floor-plan analysis and estimation workflow of VED Electrical Services by examining its existing procedures and the information gathered through interviews and data-gathering questionnaires, including user access, Client intake, project endorsement and assignment, uploaded or manually created plans, electrical-symbol review, routing, product selection, material quantities, captured prices, publication, communication, and project outputs."
+  },
+  {
+    "chapter": 1,
+    "location": "paragraph 89",
+    "kind": "text",
+    "before": "4. Develop and integrate the system using React.js and React-Konva for its web-based and interactive 2D interfaces, Three.js and React Three Fiber for 3D visualization, Python FastAPI and Uvicorn for the backend, MySQL for data management, OpenCV-based floor-plan preparation, a YOLO-based detection baseline, and obstacle-aware A* routing. Investigate a locally hosted Multimodal VLM as the target for AI-assisted floor-plan interpretation while retaining the existing detection pipeline for comparison and review.",
+    "after": "4. Develop and integrate the system using React.js and React-Konva for its web-based and interactive 2D interfaces, Three.js and React Three Fiber for 3D visualization, Python FastAPI and Uvicorn for the backend, MySQL for data management, OpenCV-based floor-plan preparation, a YOLO-based detection baseline, obstacle-aware A* routing, and React-PDF for BOM and estimate downloads. Investigate locally hosted Multimodal VLM interpretation while retaining the existing detection path for comparison and rollback."
+  },
+  {
+    "chapter": 1,
+    "location": "paragraph 96",
+    "kind": "text",
+    "before": "User and Access Management Module handles authorized Administrator, Designer, and Client accounts, sign-in methods, project association, and role-based permissions. The current system provides Administrator-managed accounts and credentials, with optional linked Google sign-in, rather than unrestricted self-registration. The Administrator assigns Designers to projects and controls project-publication decisions. Clients are restricted to their own submissions and authorized published information; Designers access assigned project workspaces, while administrative account and approval actions remain restricted to the Administrator.",
+    "after": "User and Access Management Module handles authorized Administrator, Designer, and Client accounts, sign-in methods, project association, and role-based permissions. The system uses Administrator-managed credentials with optional linked Google sign-in rather than unrestricted self-registration. The Administrator creates accounts, assigns Designers, manages access, and controls publication decisions. Clients may manage their own sign-in methods and access only their associated requests and published information. Designers access assigned workspaces. Private conversations and administrative actions remain restricted by server-side authorization."
+  },
+  {
+    "chapter": 1,
+    "location": "paragraph 97",
+    "kind": "text",
+    "before": "Project, Floorplan, and Visualization Module organizes client-linked projects, assigned Designers, supported JPEG/PNG/PDF uploads, preserved source files, reviewed drafts, and versioned layout records. The Client can submit project details and applicable floor-plan files; the Administrator reviews intake and assigns the work; and the Designer performs floor-plan processing and layout editing. The 2D and 3D workspaces use shared saved geometry, including reviewed elements and routing information. The Administrator may publish selected saved outputs to the Client, whose published view is read-only. This maintains a separation between working revisions and the versions approved for presentation.",
+    "after": "Project, Floorplan, and Visualization Module organizes client-linked projects, Designer assignments, JPEG/PNG/PDF uploads, preserved originals, reviewed drafts, and saved layouts. A Client may submit a project request, provide files later, and communicate with the Administrator. If the Administrator endorses a project with an unavailable source plan, the assigned Designer can create a blank drawing using specified dimensions and layout types; this path does not invoke AI detection. Uploaded and manually created plans use the shared 2D/3D workspace, source legend artwork, saved product choices, and review workflow. Only selected published outputs are exposed to the associated Client; working drafts remain private."
+  },
+  {
+    "chapter": 1,
+    "location": "paragraph 98",
+    "kind": "text",
+    "before": "AI Analysis and Detection Module prepares uploaded floor-plan images using PDF rendering, image normalization, and computer-vision evidence extraction, then provides an advisory room, wall, symbol, and related candidates for Designer review. The repository retains YOLO-based detection and includes work toward local multimodal interpretation, but independent accuracy validation and a final production VLM release are not established. A Designer can correct, add, exclude, or confirm supported proposals, while the original source and review history remain traceable. An approved electrical-symbol legend catalog helps constrain class corrections; a catalog entry is not itself evidence of model training or symbol-recognition accuracy.",
+    "after": "AI Analysis and Detection Module prepares uploaded floor-plan images through PDF rendering, image normalization, and computer-vision evidence extraction, then presents advisory wall, room, symbol, and related proposals for Designer review. The system retains its YOLO-based detection baseline and local multimodal development interfaces, but these components do not establish a trained or independently accepted production VLM. A Designer may correct, add, exclude, or confirm supported proposals while source evidence and review history remain traceable. The approved electrical-symbol legend constrains class choices; an available legend image is not proof of recognition accuracy or model training."
+  },
+  {
+    "chapter": 1,
+    "location": "paragraph 99",
+    "kind": "text",
+    "before": "Electrical Routing, Cost Estimation, and Reporting Module combines reviewed layout information, source-supported wiring evidence, and separate generated route proposals. The implemented routing service uses obstacle-aware A* logic with recorded constraints and versioned results. Material quantities and preliminary BOM costs use stored material catalogs, selected products, recorded purchase lengths, and project-specific pricing where supported; incomplete measurements or incompatible material choices remain explicit. The system provides itemized cost views and CSV/XLSX-related export functions. A formal PDF report-generation and management workflow remains a proposed function rather than a verified completed output. The Administrator controls approved pricing data and publication of saved layouts and estimate snapshots for Client viewing.",
+    "after": "Electrical Routing, Cost Estimation, and Reporting Module combines reviewed layouts, source-supported wiring evidence, and separate generated route proposals. Obstacle-aware A* routing uses recorded constraints and saved results. Backend BOMs and estimates use stored material catalogs, compatible product choices, measured lengths, and captured unit prices. Brand/model selection and batch editing update the shared workspace, while partial assemblies and missing component quotes remain identified. BOM and cost-estimate PDF downloads are implemented using saved project and estimate data; historical outputs are not repriced using later catalog changes. The Administrator maintains pricing and publishes selected saved results for Client viewing. Application publication does not constitute professional electrical certification."
+  },
+  {
+    "chapter": 1,
+    "location": "paragraph 105",
+    "kind": "text",
+    "before": "For Electrical Designers. The system will provide assisted floor-plan analysis and detection, editable 2D layouts, 3D visualization, electrical route generation, material estimation, and report generation. These functions are intended to support, rather than replace, professional review and project-specific judgment.",
+    "after": "For Electrical Designers. The system provides assisted floor-plan review, an endorsed manual-drawing option, editable 2D layouts, synchronized 3D visualization, source legend artwork, device brand/model selection, electrical routing, material estimation, and PDF downloads. These functions support professional review and project-specific judgment; they do not replace them."
+  },
+  {
+    "chapter": 1,
+    "location": "paragraph 106",
+    "kind": "text",
+    "before": "For Administrators. The system will provide centralized control over authorized user access and roles, project approval and monitoring, approved datasets and electrical legends, material prices, and report records. This will help authorized personnel maintain the information used by the system and review the status of submitted projects and generated outputs.",
+    "after": "For Administrators. The system provides account and role management, Client intake review, project creation and Designer assignment, an administrative overview, shared plan defaults, review comments, approved legends, and material-price maintenance. Administrators can publish selected saved outputs and archive active projects while retaining relevant originals and history. These functions support oversight of project work and the information used in estimates."
+  },
+  {
+    "chapter": 1,
+    "location": "paragraph 107",
+    "kind": "text",
+    "before": "For Clients. The system may provide a clearer presentation of approved project outputs through 2D and 3D layout visualization and corresponding cost information, helping clients better understand the proposed electrical arrangement and estimated material requirements.",
+    "after": "For Clients. The system provides project-request and additional-file submission, communication with the Administrator, and access to associated published 2D/3D layouts and captured cost information. Available BOM and estimate PDFs support review of the proposed work. Client access does not permit editing Designer drafts, changing prices, or approving project outputs."
+  },
+  {
+    "chapter": 1,
+    "location": "paragraph 113",
+    "kind": "text",
+    "before": "The system development activities were primarily conducted at B44 L22 Barium St., San Nicolas 3, Bacoor, Cavite. These activities included the development of the system foundation and database, authentication and project-management functions, floor-plan upload and processing framework, AI and computer-vision pipeline, 2D geometry and layout editor, detection review and symbol correction, 3D visualization and 2D\u20133D synchronization, VLM interpretation and validation, electrical routing, material and estimation data foundation, estimation planning, deployment preparation, and functional testing. These development activities were scheduled mainly from August to October 2026, as reflected in the study\u2019s Gantt Chart.",
+    "after": "System development activities were primarily conducted at B44 L22 Barium St., San Nicolas 3, Bacoor, Cavite. The Gantt Chart places development and integration from August through November 2026. Earlier work covers the database, authentication, projects, uploads, analysis foundations, reviewed layouts, routing, and estimates. October-November additions include managed Client-Administrator-Designer workflows, 3D Studio controls, archiving, Client requests, manual drawings, the Admin overview and comments, source artwork, device selection, private conversations, and PDF exports. VLM validation, formal testing documents, and user acceptance remain separate planned activities."
+  },
+  {
+    "chapter": 1,
+    "location": "paragraph 114",
+    "kind": "text",
+    "before": "Documentation-related activities were primarily completed at Villa Esperanza, Molino 2, Bacoor, Cavite. These included the preparation and revision of the thesis manuscript, system architecture documentation, Gantt Chart, test-case documents, system checklists, report-generation documentation, and supporting diagrams such as the sequence diagram, activity diagram, fishbone diagram, use case diagram, entity-relationship diagram, context diagram, and data-flow diagram. Academic consultation and thesis-related activities requiring faculty coordination were conducted at Cavite State University \u2013 Bacoor City Campus.",
+    "after": "Research writing and diagram documentation were primarily prepared at Villa Esperanza, Molino 2, Bacoor, Cavite, with academic consultation at Cavite State University - Bacoor City Campus. The supporting diagrams include the architecture, Gantt Chart, sequence, activity, fishbone, use case, entity-relationship, context, and data-flow diagrams. Where original creation dates could not be established, the corrected Gantt Chart assigns September Week 1, or September 1-7, 2026, as the scheduling reference. This assumption does not independently verify the originals' historical creation dates; later export or revision timestamps are not treated as first creation."
+  },
+  {
+    "chapter": 1,
+    "location": "paragraph 115",
+    "kind": "text",
+    "before": "Testing, validation, and refinement activities that required direct system operation were conducted at the system-development location, while testing records and supporting documentation were prepared at the documentation location. Activities that required confirmation of business processes, project requirements, or generated outputs were coordinated with authorized VED Electrical Services personnel. The detailed sequence and schedule of research, development, testing, and documentation activities are presented in the study\u2019s Gantt Chart in Appendix D.",
+    "after": "Internal development checks were conducted for implemented services and interfaces, while supporting records and manuscript revisions were prepared at the documentation location. Business-process confirmation and review of project requirements were coordinated with authorized VED Electrical Services personnel. The Gantt Chart retains planned formal testing, checklists, broader reporting, and respondent-based acceptance work. Appendix Table 1 presents January-July and August-November 2026, and the sprint boards follow the corresponding activity windows rather than asserting separately verified sprint-ceremony dates."
+  },
+  {
+    "chapter": 1,
+    "location": "paragraph 119",
+    "kind": "text",
+    "before": "The Client can submit project requests and supported plan files, after which the Administrator reviews the intake and assigns a Designer. The assigned Designer can work with JPEG, PNG, or PDF floor plans, inspect and correct AI-assisted room/wall/symbol proposals, edit supported 2D and 3D layout elements, review or generate routing proposals, and prepare preliminary BOM and cost-estimation outputs. Current exports include supported tabular formats; PDF report generation remains a planned deliverable. DWG files and hard-copy drawings require conversion or digitization into a supported format.",
+    "after": "A Client may submit project requests and supported plan files for Administrator review and Designer assignment. The assigned Designer can process JPEG, PNG, or PDF plans, review advisory wall/room/symbol proposals, edit supported 2D/3D elements, plan routes, select compatible products, and prepare preliminary quantities and estimates. For an endorsed project whose blueprint is marked unavailable, the Designer can create a manual drawing without AI detection. Tabular exports and browser-generated BOM and cost-estimate PDFs are available. DWG and hard-copy sources require conversion or digitization before upload."
+  },
+  {
+    "chapter": 1,
+    "location": "paragraph 120",
+    "kind": "text",
+    "before": "The Administrator can manage Client and Designer accounts, project association and assignments, material catalogs and compatible pricing settings, and approval or publication of selected saved layouts and estimates. Clients can inspect only associated published outputs, including authorized project presentations and captured cost information; they cannot change Designer layouts, material pricing, or approval records. The implementation separates working drafts, review decisions, and published versions rather than automatically sharing every change.",
+    "after": "The Administrator manages Client and Designer accounts, project details and assignments, shared defaults, approved legends, material catalogs, pricing, review comments, and publication of selected saved layouts and estimates. The dashboard summarizes authorized administrative records, while archiving removes projects from active lists without discarding their retained content. Clients can inspect only their associated published outputs, download the available published PDFs, and use authorized project and message functions. They cannot change Designer layouts, prices, approval decisions, or other users' private conversations."
+  },
+  {
+    "chapter": 1,
+    "location": "paragraph 123",
+    "kind": "text",
+    "before": "The study will focus on preliminary material planning and estimation. It will not perform electrical load computation, wire sizing, protective-device sizing, panel scheduling, full electrical code-compliance checking, or preparation of final permit drawings. The cost-estimation process will use material prices maintained by VED Electrical Services and will not automatically reflect market changes unless the Administrator updates the stored prices. Labor cost estimation will remain outside the defined material-cost scope.",
+    "after": "The study focuses on preliminary material planning and estimation. It does not perform electrical load computation, wire sizing, protective-device sizing, panel scheduling, full electrical code-compliance checking, or preparation of final permit drawings. Material costs use controlled catalog, project, or captured estimate prices rather than automatically synchronized market prices. Listed brand/model component quotes may cover only part of an assembly; missing installation items and unpriced options remain explicit. Authored 3D previews are representative visual assets, not certified manufacturer replicas. Labor estimation remains outside the defined material-cost scope."
+  },
+  {
+    "chapter": 1,
+    "location": "paragraph 129",
+    "kind": "text",
+    "before": "2D Visualization. Refers to the interactive two-dimensional representation of the uploaded floor plan, detected electrical symbols, layout elements, and route overlays used for review and editing by the Designer.",
+    "after": "2D Visualization. Refers to the interactive two-dimensional representation of a supported uploaded or manually created plan, reviewed electrical devices, layout elements, and route overlays used by the Designer."
+  },
+  {
+    "chapter": 1,
+    "location": "paragraph 130",
+    "kind": "text",
+    "before": "3D Visualization. Refers to the interactive three-dimensional representation generated from extracted floor-plan geometry and electrical-component information for spatial review and project presentation.",
+    "after": "3D Visualization. Refers to the interactive three-dimensional representation that consumes the same saved geometry and product selections used by the 2D workspace for spatial review and presentation."
+  },
+  {
+    "chapter": 1,
+    "location": "paragraph 134",
+    "kind": "text",
+    "before": "Automated Cost Estimation. Refers to the computation of estimated electrical material cost by combining confirmed material quantities and route lengths with unit prices maintained in the system database.",
+    "after": "Automated Cost Estimation. Refers to backend computation of preliminary electrical material costs from supported quantities, measured routes, compatible material mappings, and captured unit prices. Incomplete or unquoted components remain identified rather than being treated as fully priced work."
+  },
+  {
+    "chapter": 1,
+    "location": "paragraph 136",
+    "kind": "text",
+    "before": "Client. Refers to an authorized project stakeholder who may submit project information and supported source plans and inspect associated Administrator-published layouts and cost information without editing the Designer\u2019s working layout or administrative records. ",
+    "after": "Client. Refers to an authorized project stakeholder who may submit project information and supported files, communicate through authorized conversations, and inspect or download associated Administrator-published layouts and cost outputs without editing Designer drafts or administrative records."
+  },
+  {
+    "chapter": 1,
+    "location": "paragraph 138",
+    "kind": "text",
+    "before": "Designer. Refers to the assigned technical user who reviews and revises floor-plan proposals, manages floor-specific layout work, configures routing, and prepares material quantities and estimates for administrative review and publication. ",
+    "after": "Designer. Refers to the assigned technical user who reviews proposals, creates an endorsed manual plan when required, edits shared layouts and device selections, configures routes, and prepares quantities and estimates for Administrator review and publication."
+  },
+  {
+    "chapter": 1,
+    "location": "paragraph 144",
+    "kind": "text",
+    "before": "Multimodal Vision-Language Model (VLM). Refers to the AI component used to assist in interpreting visual and contextual information from floor plans. In this study, the VLM complements the YOLO-based symbol detector rather than replacing it, and its specific model and implementation configuration will be documented in the system methodology. ",
+    "after": "Multimodal Vision-Language Model (VLM). Refers to an image-and-text model investigated for local floor-plan interpretation. Production model selection and independent acceptance remain pending. The YOLO-based path is retained for comparison and rollback; the study does not assume that both models are required in every processing run."
+  },
+  {
+    "chapter": 1,
+    "location": "definition after 143",
+    "kind": "added_paragraph",
+    "before": "",
+    "after": "Manual Floor Plan. Refers to an explicitly marked drawing created by the assigned Designer after the Administrator endorses a project whose source plan is unavailable. It uses entered dimensions and the existing layout workspace without invoking AI detection."
+  },
+  {
+    "chapter": 1,
+    "location": "definition after 135",
+    "kind": "added_paragraph",
+    "before": "",
+    "after": "Captured Unit Price. Refers to the stored price basis used for an estimate item so that later catalog updates do not silently change that saved estimate."
+  },
+  {
+    "chapter": 1,
+    "location": "definition after 145",
+    "kind": "added_paragraph",
+    "before": "",
+    "after": "Private Conversation. Refers to a message thread visible to its permitted participants under the application access rules."
+  },
+  {
+    "chapter": 1,
+    "location": "definition after 145",
+    "kind": "added_paragraph",
+    "before": "",
+    "after": "Published Output. Refers to a selected saved layout or cost version made available by the Administrator to an associated Client; it is separate from a Designer draft."
+  },
+  {
+    "chapter": 2,
+    "location": "paragraph 47",
+    "kind": "text",
+    "before": "For the current study, the work of Jakubik et al. (2022) provides a foundation for the AI-driven analysis of floor plans in the proposed VED Electrical Services system. Their approach to automatically detecting and classifying symbols demonstrates how computer vision can be applied to interpret information contained in floor plans and reduce reliance on manual identification. This informs the current study's development of an AI-based floor plan analysis component that will identify relevant electrical elements from uploaded floor plans as a basis for the succeeding layout and cost-estimation processes.",
+    "after": "For the current study, Jakubik et al. (2022) provide a basis for treating detected symbols as proposals that require expert review. VED applies Designer confirmation, correction, deletion, and manual addition before supported reviewed information is used in later layouts and estimates. The recognition results reported by Jakubik et al. describe their dataset and method; they are not accuracy results for the VED implementation."
+  },
+  {
+    "chapter": 2,
+    "location": "paragraph 51",
+    "kind": "text",
+    "before": "The study of Yan et al. (2025) demonstrates the potential of integrating BIM with automated electrical design processes to reduce manual work and improve the accuracy and efficiency of construction-related electrical planning. The use of a Revit-based system and automated optimization functions provides a relevant reference for the current study, particularly in developing a system that can process electrical design information and generate more efficient design outputs. It also highlights the importance of combining visualization, automated validation, and optimization within a single system. Thus, the study informs the current research by demonstrating how BIM and system automation can be integrated to support more efficient electrical design and planning processes.",
+    "after": "Yan et al. (2025) provide a reference for connecting electrical visualization, connectivity checks, and routing within one workflow. VED applies this integration principle through shared saved 2D/3D geometry and separate route proposals. The Revit-based evaluation in that study does not establish that VED imports BIM models, performs equivalent electrical parameter checks, or achieves the same efficiency improvements."
+  },
+  {
+    "chapter": 2,
+    "location": "paragraph 55",
+    "kind": "text",
+    "before": "The study of Abdelsalam et al. (2026) provides a relevant reference for the current study because it demonstrates how AI and BIM can be integrated to automate construction cost estimation. Its use of automated quantity extraction, component matching, and cost computation is particularly relevant to the proposed VED Electrical Services system, which aims to analyze electrical layouts and generate automated cost estimates. Thus, the study informs the current research by demonstrating an approach for integrating AI-based processing with BIM information to reduce manual estimation work and improve the efficiency of electrical construction cost estimation.",
+    "after": "Abdelsalam et al. (2026) provide a reference for traceable quantity extraction, component matching, and cost computation. VED uses reviewed layouts or endorsed manual drawings, compatible material mappings, and stored unit prices to produce backend quantities and estimates. Its current cost calculations are not free-form predictions generated by a language model. Captured estimate prices preserve the basis of historical outputs when catalog prices later change."
+  },
+  {
+    "chapter": 2,
+    "location": "paragraph 59",
+    "kind": "text",
+    "before": "The study by Chang et al. (2025) demonstrates the potential of combining computer vision, automated floor-plan recognition, and three-dimensional reconstruction to transform information from two-dimensional plans into interactive digital models. Its use of automated recognition and 3D visualization provides a relevant foundation for the current study, which also analyzes two-dimensional floor plans and generates three-dimensional representations. However, while Chang et al. focused primarily on architectural elements such as walls, doors, windows, and scales, the current study extends the application toward electrical symbol recognition, electrical layout visualization, wire and conduit routing, and automated material and cost estimation.",
+    "after": "Chang et al. (2025) provide a foundation for connecting interpreted 2D information with interactive 3D representations. VED uses one saved geometry model for its 2D and 3D workspaces and also accepts endorsed manual drawings when a source plan is unavailable. Its focus is reviewed electrical devices, route planning, material quantities, and preliminary costs. The architectural recognition metrics reported by Chang et al. do not establish VED's recognition accuracy or geometric accuracy."
+  },
+  {
+    "chapter": 2,
+    "location": "paragraph 64",
+    "kind": "text",
+    "before": "The study is closely related to the present research because it demonstrates the feasibility of combining artificial intelligence-based symbol recognition with automated electrical wiring design. While Ekeke et al. focused on electrical diagrams rather than architectural floor plans and cost estimation, the study provides a technical reference for the electrical analysis component of VED. The findings support the integration of symbol detection and automated wiring generation as part of a system intended to transform visual electrical information into a usable electrical layout.",
+    "after": "Ekeke et al. (2025) provide a technical reference for combining symbol recognition with wiring design. In VED, reviewable device information and saved geometry support obstacle-aware route proposals and measured lengths. The referenced framework and its reported improvements are not adopted as proof that VED performs complete electrical engineering validation or achieves the same reductions in wire length."
+  },
+  {
+    "chapter": 2,
+    "location": "paragraph 69",
+    "kind": "text",
+    "before": "The study is relevant to VED because both systems aim to support construction-related estimation through digital technologies. However, Web-Concise focuses primarily on computation, supplier information, and estimation, while VED extends the process by using AI-driven floor plan analysis as an input for electrical layout generation and cost estimation. The study therefore provides a local reference for integrating construction computation and estimation functions into a digital platform.",
+    "after": "Web-Concise provides a local reference for organizing quantity and cost computation in a web-based platform. VED extends its own workflow with reviewed electrical layouts, controlled product choices, saved estimates, and project-specific Client publication. Administrator-maintained information and captured prices support traceability, while available BOM and estimate PDFs support communication of the reviewed results."
+  },
+  {
+    "chapter": 2,
+    "location": "paragraph 73",
+    "kind": "text",
+    "before": "For the current study, the work of Beloso and Silva (2023) provides a relevant basis for integrating automated cost estimation into the proposed VED Electrical Services system. Similar to their web-based BIM Cost Calculator, the proposed system aims to reduce the complexity of manual cost estimation by using predefined parameters and automatically generating estimated costs. However, while Beloso and Silva focused on the costing of BIM services, the current study applies automated estimation specifically to electrical layouts and materials derived from analyzed floor plans. Their use of parametric estimation and a web-based costing tool therefore informs the development of the cost-estimation component of the proposed system.",
+    "after": "Beloso and Silva (2023) provide a basis for using explicit parameters in a web-based estimating tool. VED applies quantities, measured lengths, material mappings, compatible products, and captured prices to electrical material estimation. This differs from estimating the contract cost of BIM services. Labor, complete electrical design calculations, and automatic market-price synchronization are outside the defined material-estimation scope."
+  },
+  {
+    "chapter": 2,
+    "location": "paragraph 77",
+    "kind": "text",
+    "before": "The study of Lucagbo et al. (2026) provides a relevant local reference for the current study because it demonstrates the development and validation of a software-based construction cost estimation system using actual Philippine project data. Its automated calculation of material quantities and costs, together with its validation against existing Bills of Quantities, is relevant to the proposed VED Electrical Services system, particularly in its cost estimation component. Furthermore, the study's recommendation to expand the program to include electrical and other building systems highlights an area that can be addressed by the current research, which focuses specifically on electrical layout analysis and automated cost estimation. Thus, the study informs the current research by demonstrating a locally developed approach to automating construction cost estimation while providing a basis for further development of specialized electrical estimation functionality.",
+    "after": "Lucagbo et al. (2026) provide a local reference for validating computed quantities and costs against an independent project basis. This informs the planned evaluation of VED estimates using reviewed quantities and recorded unit prices. VED also supports saved-data PDF outputs and distinguishes partial component prices from complete assemblies. The significance test and satisfaction mean reported in the cited study are not results of the VED evaluation."
+  },
+  {
+    "chapter": 2,
+    "location": "paragraph 81",
+    "kind": "text",
+    "before": "The study is relevant to VED because it demonstrates a local application of object detection and A* pathfinding for spatial analysis. Although its application is intended for indoor navigation rather than electrical layout generation, its approach illustrates how detected objects can be converted into spatial information and subsequently used for automated path determination. For the present study, this provides a local reference for integrating object detection and pathfinding techniques into an automated floor plan-based system.",
+    "after": "Gorro et al. (2024) provide a local reference for converting detected obstacles into information usable by A* pathfinding. VED applies spatial constraints to electrical route proposals, including explicit elevations and supported vertical connections. Navigation performance and detection metrics from the cited prototype cannot be treated as measurements of VED's route accuracy or AI performance."
+  },
+  {
+    "chapter": 2,
+    "location": "paragraph 85",
+    "kind": "text",
+    "before": "The study of Saladaga et al. (2026) provides a relevant local reference for the current study because it demonstrates the development and evaluation of a web-based construction estimation system adapted to Philippine construction practices. Its automated calculation of material quantities and costs, device compatibility, and generation of construction estimates are relevant to the proposed VED Electrical Services system. Furthermore, the study's recommendation for expanded material coverage and AI-assisted features provides a basis for further development of construction estimation systems. Thus, the study informs the current research by demonstrating how a localized digital estimating system can be developed and evaluated for practical construction use, while the current study extends this concept toward AI-driven electrical layout analysis and automated cost estimation",
+    "after": "Saladaga et al. (2026) provide a local reference for browser-based material estimation, saved estimates, print-ready outputs, and respondent-based evaluation. VED implements BOM and cost-estimate PDF downloads from saved data and adds reviewed electrical layouts and controlled Client publication. Its planned functional, usability, and performance evaluation remains separate from the usability findings reported in the cited study."
+  },
+  {
+    "chapter": 2,
+    "location": "paragraph 123",
+    "kind": "text",
+    "before": "Table 3 compares the developed study with the existing systems using only the major and distinguishing features that are directly related to the proposed system.",
+    "after": "Table 3 compares the major features described in the reviewed studies with the VED scope. The comparison is limited to reported features; an unmarked entry is not proof that a feature is absent from every version of another system. The comparison does not establish a measured performance advantage for VED."
+  },
+  {
+    "chapter": 2,
+    "location": "synthesis heading",
+    "kind": "added_paragraph",
+    "before": "",
+    "after": "Synthesis and Relevance to the Present Study"
+  },
+  {
+    "chapter": 2,
+    "location": "synthesis",
+    "kind": "added_paragraph",
+    "before": "",
+    "after": "The reviewed studies support combining visual evidence, spatial data, deterministic estimation, and expert review. In VED, machine proposals require Designer review and correction where needed. The manual-drawing path supports unavailable plans without implying that AI reconstructed missing source information."
+  },
+  {
+    "chapter": 2,
+    "location": "synthesis",
+    "kind": "added_paragraph",
+    "before": "",
+    "after": "One saved geometry model connects 2D/3D views, routes, and quantities. Source artwork, batch edits, and compatible brand/model choices extend this workflow. Authored 3D assets are representative previews rather than certified manufacturer replicas."
+  },
+  {
+    "chapter": 2,
+    "location": "synthesis",
+    "kind": "added_paragraph",
+    "before": "",
+    "after": "Traceable costs require supported quantities and recorded prices. VED preserves captured prices, marks partial or unquoted components, and generates PDFs from saved data. Admin-managed assignments, selected Client publication, review comments, and private conversations control how this information is shared."
+  },
+  {
+    "chapter": 2,
+    "location": "synthesis",
+    "kind": "added_paragraph",
+    "before": "",
+    "after": "These sources inform the design and planned evaluation. Their published accuracy, efficiency, significance tests, and usability ratings are not VED findings. Formal respondent evaluation and independent production-model acceptance remain pending; readable PDFs or implemented features do not establish either result."
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 1",
+    "kind": "text",
+    "before": "This chapter describes the methods used to plan, design, develop, test, deploy, and review \u201cVED Electrical Services: AI-Driven Floor Plan Analysis and 3D Visualization System for Automated Layout and Cost Estimation.\u201d The research follows an adapted Scrum-Based Agile process and distinguishes implemented application functions, development verification, planned PDF reporting, and formal respondent-based evaluation that remains pending. The implementation discussion is grounded in documented development records and distinguishes completed features from pending validation. `",
+    "after": "This chapter describes the methods used to plan, design, develop, test, deploy, and review VED Electrical Services: AI-Driven Floor Plan Analysis and 3D Visualization System for Automated Layout and Cost Estimation. The adapted Scrum-Based Agile process distinguishes implemented functions, recorded development checks, available BOM and estimate PDF exports, and formal respondent-based evaluation that remains planned."
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 5",
+    "kind": "text",
+    "before": "For the software environment, The implementation uses React/Vite for the frontend, React-Konva for the 2D workspace, and Three.js with React Three Fiber for 3D visualization. The Python backend uses FastAPI 0.141.1 and Uvicorn 0.52.4 with SQLAlchemy 2.0.52, PyMySQL 1.2.0, and a MySQL database. Pillow, pypdfium2, and OpenCV support floor-plan rendering, normalization, and visual-evidence extraction. The repository retains YOLO-related detection and provides development interfaces for local multimodal interpretation; the presence of these components does not establish a trained or independently accepted production VLM. The frontend includes automated tests through Vitest, and backend tests are maintained in Python. ",
+    "after": "The software environment uses React/Vite for the frontend, React-Konva for the 2D workspace, and Three.js with React Three Fiber for 3D visualization. The Python backend uses FastAPI 0.141.1, Uvicorn 0.52.4, SQLAlchemy 2.0.52, PyMySQL 1.2.0, and MySQL. Pillow, pypdfium2, and OpenCV support rendering, normalization, and visual-evidence extraction. React-PDF produces browser downloads of BOM and cost-estimate documents from saved data. The YOLO-related baseline and local multimodal development interfaces remain separate from a claim of an independently accepted production VLM. Frontend tests use Vitest, and backend tests are maintained in Python."
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 10",
+    "kind": "text",
+    "before": "The six sprint boards document the progression from discovery and backlog creation, prototyping and architecture, foundational engineering, AI and electrical-planning integration, quality assurance and optimization, to reporting, go-live, and evaluation. The sprint boards are used as development planning and progress references; a task shown in a later sprint is not treated as completed unless corresponding implementation or verification evidence is available. The six Agile phases do not correspond to the six sprints on a strict one-to-one basis; rather, the sprints organize the specific development work conducted across the phases. The Develop phase covers Sprints 3 and 4, while Sprint 6 includes activities associated with the Deploy and Review phases.",
+    "after": "Six sprint boards organize discovery and backlog creation; prototyping and architecture; foundational engineering; AI and electrical-planning integration; quality assurance; and reporting, go-live, and evaluation. Their activity windows follow the corrected Gantt Chart: January-April for Sprint 1; May UI prototyping and September Week 1 diagram creation for Sprint 2; August for Sprint 3; August-November for Sprint 4; and September-November for Sprints 5 and 6. These windows can overlap and do not establish separately verified Scrum-ceremony dates. The Agile phases recur across the sprints rather than corresponding to them on a strict one-to-one basis."
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 14",
+    "kind": "text",
+    "before": "As part of the Plan phase, the researchers prepared Fishbone Diagrams to identify and organize the contributing causes of the problems stated in the Statement of the Problem and supported by the data-gathering results from VED Electrical Services. The diagrams focus on difficulties in manually analyzing electrical floor plans, maintaining accurate material quantity and cost estimates, and reducing the time and effort required in manual electrical project estimation. The identified causes were used as references in defining the system requirements and prioritizing items in the Product Backlog (see Appendix Figure 3). ",
+    "after": "The planning scope includes the causal issues organized in the Fishbone Diagrams for the three research problems: difficulties in manual floor-plan interpretation, inaccuracies in quantities and cost estimates, and delays or repeated effort in estimation. These diagrams relate the documented operational issues to the requirements and backlog; their creation date is treated separately from the earlier requirements-gathering activities (see Appendix Figure 3)."
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 19",
+    "kind": "text",
+    "before": "Figure 3 shows Sprint 1: Discovery and Backlog Creation. During this sprint, the results of the interviews and data-gathering activities were consolidated into documented system requirements and a prioritized Product Backlog. The backlog covered user and role requirements, project and floor-plan handling, AI-assisted analysis, 2D and 3D visualization, electrical routing, material and cost estimation, and planned report generation. This sprint established the requirements and priorities that served as the basis for the succeeding design and development sprints.",
+    "after": "Figure 3 shows Sprint 1: Discovery and Backlog Creation. The Gantt activity window is January-April 2026 and covers literature review, adviser consultation, problem identification, requirements, data gathering, and analysis. The findings support the documented workflow and prioritized backlog for plan handling, analysis, layout editing, routing, quantities, estimates, and reporting. Creation of the Gantt and other system diagrams is assigned to Sprint 2 under the corrected diagram schedule."
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 28",
+    "kind": "text",
+    "before": "The researchers prepared several supporting system-design diagrams to represent the structure, workflow, interactions, and data processing of the proposed system. The Sequence Diagram (see Appendix Figure 1) presents the chronological interactions among the Designer, Client, Administrator, system modules, and MySQL database during user access, project and floor-plan management, AI-assisted analysis and detection, layout and visualization, electrical routing, and cost estimation and reporting. The Activity Diagram (see Appendix Figure 2) illustrates the step-by-step workflow of the Designer, Administrator, Client, and system modules from sign-in and project creation through floor-plan validation, analysis, detection review, layout generation, routing, estimation, and sharing of approved outputs. The Use Case Diagram (see Appendix Figure 4) identifies the system functions associated with the Administrator, Designer, and Client and shows how each actor interacts with the proposed system according to the intended workflow and access responsibilities. The Entity-Relationship Diagram (see Appendix Figure 5) presents the database entities, attributes, and relationships used to organize user accounts, projects, floor plans, processing records, detected and manual symbols, layout versions, routing data, materials, material prices, and estimate records. The Context Diagram (see Appendix Figure 6) shows the proposed system as a single central process and summarizes the information exchanged between the system and its external actors, namely the Designer, Administrator, and Client. The Data Flow Diagram (see Appendix Figure 7) provides a more detailed representation of how data moves through the major system processes, including access management, floor-plan analysis and review, 2D/3D layout management, routing and measurements, material and cost estimation, and the related data stores. Together, these diagrams serve as references for the system workflow, actor interactions, data movement, process relationships, and database structure. Figure 3 shows Sprint 2: Prototyping and Architecture, where the documented requirements were translated into interface layouts, system architecture, database relationships, and workflow diagrams that guided the succeeding implementation activities. ",
+    "after": "The design diagrams describe the system from complementary perspectives. The Sequence and Activity Diagrams show interactions and workflow across the Designer, Client, Administrator, modules, and database. The Use Case Diagram groups role-related functions. The ERD organizes accounts, project associations, sources, processing and review records, saved layouts, routes, pricing, estimates, and related administrative information. The Context Diagram summarizes exchanges with external actors, while the DFD describes access, analysis/review, layouts/publication, routing/measurement, and costing/export with their logical stores. These are module and data-flow views; current extensions such as endorsed manual drawings, private conversations, and browser PDF downloads are described in the implementation discussion."
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 30",
+    "kind": "text",
+    "before": " Figure 4 shows Sprint 2: Prototyping and Architecture, where the documented requirements were translated into interface layouts, system architecture, database relationships, and workflow diagrams that guided the succeeding implementation activities.",
+    "after": "Figure 4 shows Sprint 2: Prototyping and Architecture. UI prototyping remains in May 2026. Architecture and diagram creation activities use September Week 1, or September 1-7, 2026, wherever an original creation date could not be confirmed. This is the stated scheduling assumption, not independent evidence of the originals' creation dates. Later exports and revisions do not establish first creation. The sprint includes the Gantt, sequence, activity, fishbone, use case, ERD, context, and data-flow diagrams alongside the system architecture and prototypes."
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 36",
+    "kind": "text",
+    "before": "The Develop phase covers the actual coding and integration of the web-based system. Completed work includes authentication and role-based access for Administrator and Designer accounts, project and floor management, JPEG/PNG/PDF floor-plan upload and preparation, computer-vision preprocessing, wall and symbol review functions, saved 2D layout editing, synchronized 3D visualization, A* electrical routing, material and pricing data foundations, and versioned estimate snapshots. Report generation and the final VLM interpretation/validation workflow are not yet treated as completed.",
+    "after": "The Develop phase covers coding and integration of the web-based system. Implemented functions include managed Administrator, Designer, and Client access; project requests and assignments; supported uploads; an endorsed manual-drawing path; computer-vision evidence and review; shared saved 2D/3D layouts; route proposals; product and material settings; backend BOMs; captured estimates; and PDF downloads. Additional interfaces include the Admin overview, shared defaults, review comments, source legend artwork, brand/model selection, batch editing, and private message threads. Independent VLM acceptance and formal respondent evaluation remain planned."
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 37",
+    "kind": "text",
+    "before": "The implemented application uses React/Vite for the frontend and FastAPI/Uvicorn for the backend, with MySQL persistence through SQLAlchemy and PyMySQL. React-Konva is used for the saved 2D layout workspace, while Three.js and React Three Fiber are used for the 3D workspace. The routing implementation uses an obstacle-aware A* approach and stores route results so that the latest saved route can be displayed in the 2D and 3D views.",
+    "after": "The application uses React/Vite, FastAPI/Uvicorn, and MySQL through SQLAlchemy/PyMySQL. React-Konva and Three.js/React Three Fiber consume shared layout information rather than independent geometry models. The assigned Designer can correct reviewed elements or create a blank plan only when the Administrator has endorsed an unavailable source. Saved product choices and route measurements feed backend BOM and estimate calculations. The 3D Studio uses authored representative assets; a visual preview does not certify a product's exact physical dimensions or complete installed price."
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 38",
+    "kind": "text",
+    "before": "Development is tracked through Git and GitHub, while the research and development schedule is documented through the Gantt Chart in Appendix Table 1. Based on the current project records, the completed development areas include the system and database foundation, authentication and project management, floor-plan upload and processing framework, AI/computer-vision pipeline foundations, 2D geometry and layout editing, detection review and symbol correction, 3D visualization and 2D-3D synchronization, electrical routing, and materials and estimation data foundations. VLM interpretation, formal thesis testing and verification, test-case documentation, system checklists, and final report-generation activities remain incomplete or in planning. ",
+    "after": "The Gantt Chart in Appendix Table 1 separates earlier research and UI design from August-November development and integration. Its completed implementation entries include the core planning functions and the October-November workflow, manual drawing, administrative, device, messaging, and PDF additions. Planned entries include VLM review/validation, formal testing and verification, test cases, functional testing, system checklists, broader report-generation work, and full regression and user acceptance. Completion of an implementation entry does not establish final respondent-based acceptance or a verified public end-to-end deployment."
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 42",
+    "kind": "text",
+    "before": "Figure 5 shows Sprint 3: Foundational Engineering. This sprint established the core frontend, backend, database, authentication, project, floor-plan, and data-handling foundations required by the succeeding AI, visualization, routing, and estimation work.",
+    "after": "Figure 5 shows Sprint 3: Foundational Engineering in August 2026. It covers the system and database foundation, sign-in and project management, supported floor-plan uploads and processing framework, and initial system-preparation work. The Gantt marks these activities completed; the statement does not extend to final deployment or later model acceptance."
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 54",
+    "kind": "text",
+    "before": "Figure 6 shows Sprint 4: AI and Electrical Planning Integration. During this sprint, the floor-plan analysis and review workflow was integrated with the editable 2D layout, synchronized 3D visualization, electrical routing, and material and cost-estimation foundations. The sprint focused on connecting the major processing modules so that reviewed floor-plan information could be carried forward into layout, routing, and estimation activities. Final Multimodal Vision-Language Model interpretation and validation remain ongoing and are not presented as completed outputs.",
+    "after": "Figure 6 shows Sprint 4: AI and Electrical Planning Integration, with an August-November activity window. It combines reviewed analysis, shared 2D/3D editing, route proposals, materials, and estimates with the managed Client workflow, project archiving, Client requests, manual drawings, 3D Studio controls, source artwork, product choices, Admin defaults and comments, and private Inbox/Sent conversations. Brand/model choices and partial component quote coverage remain explicit. The Gantt retains VLM interpretation and validation as planned work."
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 64",
+    "kind": "text",
+    "before": "The implemented 2D workspace supports viewing saved layout information and editing supported electrical symbol positions before saving a new layout version. The implemented 3D workspace reads the saved layout and provides floor/room geometry, reviewed walls and symbols, route overlays, and camera controls such as orbit, pan, zoom, top view, perspective view, reset, and reload. Automated tests exist for these functions; final user/browser acceptance is not claimed in this revision.",
+    "after": "The 2D/3D workspace is checked for consistent saved geometry, source artwork, device placement, selection and batch edits, product choices, routes, and save/reload behavior. The 3D viewer provides camera controls and representative device presentation. Manual drawings must obey the same assignment, endorsement, saved-version, and publication rules as other supported project work. Existing development checks do not constitute final user acceptance of every interaction or supported device."
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 65",
+    "kind": "text",
+    "before": "Development Testing. Automated backend and frontend test suites have been used to verify implemented services, validation rules, API behavior, interface components, routing, saved layouts, and estimate-related functions. The separate thesis Test Cases, Functional Testing sheets, and System Checklists are still identified as planning activities and are not presented as completed appendices.",
+    "after": "Development Testing. Backend and frontend checks recorded during implementation cover validation, authorization, services, interfaces, routing, saved layouts, and estimates. The planned thesis test cases also cover Client requests and published access, blank-plan permissions, private conversations, product pricing, captured totals, and PDF downloads. Formal Test Cases, Functional Testing sheets, and System Checklists remain Planning activities in the Gantt rather than completed evaluation results."
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 66",
+    "kind": "text",
+    "before": "Integration Verification. Development work has included checks across the React frontend, FastAPI backend, MySQL persistence, saved 2D/3D layout data, routing, and estimate-related APIs. Formal end-user acceptance and a complete production-environment integration test have not yet been conducted.",
+    "after": "Integration Verification. Development records describe checks across the React interface, FastAPI services, MySQL records, shared layouts, routes, estimates, messages, and browser PDF generation. PDF adapters use backend quantities and captured totals rather than recalculating historical prices. Remaining regression work must examine both permitted operations and denied access to other users' drafts, records, conversations, and unpublished outputs."
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 67",
+    "kind": "text",
+    "before": "Remaining formal thesis testing documentation and the formal respondent-based evaluation have not yet been completed. The current Gantt Chart identifies Testing and Verification, Test Cases, Functional Testing, System Checklists, VLM Interpretation/Review/Validation, and Report Generation as activities that still require completion or final documentation. No final ISO/IEC 25010 ratings, respondent-based results, or completed functional-testing tables are reported in this Chapter 3 revision. ",
+    "after": "Formal thesis testing documents and respondent-based evaluation remain pending. The Gantt retains Testing and Verification, Test Cases, Functional Testing, System Checklists, VLM Interpretation/Review/Validation, broader Report Generation, and Full Regression and User Acceptance as planned activities. BOM and cost-estimate PDF exports are listed separately as implemented work. No final ISO/IEC 25010 ratings, respondent results, or completed formal testing tables are reported here."
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 69",
+    "kind": "text",
+    "before": "Figure 6 shows Sprint 5: Quality Assurance and Optimization. This sprint focuses on reviewing implemented functions, verifying module integration, correcting identified issues, and improving system stability before the formal evaluation stage.",
+    "after": "Figure 7 shows Sprint 5: Quality Assurance and Optimization, scheduled across the relevant September-November activities. It covers planned test cases, functional checks, system checklists, regression, and acceptance of the updated workflows. The board keeps these activities Planned and identifies the intended evaluation outputs without reporting a completed formal assessment."
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 81",
+    "kind": "text",
+    "before": "At the time of this revision, the final production hosting arrangement has not yet been documented as completed. The paper therefore limits its deployment description to the verified local development setup and the frontend-only Vercel deployment. ",
+    "after": "The Gantt's completed system-preparation entries describe the recorded preparation scope. They do not independently confirm a publicly accessible FastAPI/MySQL deployment or completed production acceptance. The documented deployment boundary remains local development/testing and the frontend-only deployment; final hosting and operational readiness require separate verification."
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 92",
+    "kind": "text",
+    "before": "Figure 8 shows Sprint 6: Reporting, Go-Live and Evaluation. This sprint covers the remaining report-generation, audit, deployment, user-acceptance, and formal evaluation activities required before the system can be presented as fully completed. Activities without implementation or verification evidence remain planned.Figure 8. Sprint 6: Reporting, Go-Live and Evaluation",
+    "after": "Figure 8 shows Sprint 6: Reporting, Go-Live and Evaluation for the relevant September-November activities. BOM and cost-estimate PDF downloads are implemented using saved data, including associated Client downloads from published outputs. Broader reporting, acceptance, and delivery-readiness work remain planned. The sprint distinguishes completed preparation and PDF functions from unverified full-system go-live and final respondent evaluation."
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 96",
+    "kind": "text",
+    "before": "Usability Evaluation. The usability evaluation will gather feedback from the approved respondents regarding the ease of use, clarity, and interaction with the system and its approved project outputs. Client respondents will particularly evaluate the presentation and usability of the reviewed 2D and 3D visualizations and corresponding cost information. At the time of this revision, the formal usability evaluation has not yet been conducted; therefore, no final usability score is reported.",
+    "after": "Usability Evaluation. Approved respondents will assess the clarity and ease of using the relevant workflows. Client respondents will review their request/file-submission interfaces, authorized communication, and published layouts, costs, and available PDF downloads. Designer and administrative interactions will be assessed by the appropriate participant groups. The formal evaluation has not yet been conducted; no final usability score is reported."
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 103",
+    "kind": "text",
+    "before": "Ten (10) Client respondents will also participate in the system evaluation. The Client respondents will provide end-user feedback on the presentation, clarity, and usability of approved project outputs, particularly the reviewed 2D and 3D visualizations and corresponding cost information available to the Client role. Thus, the proposed sample for the formal system evaluation consists of three (3) VED Electrical Services personnel, ten (10) Information Technology professionals, and ten (10) Client respondents, for a total of twenty-three (23) respondents.",
+    "after": "Ten (10) Client respondents will also participate in the proposed evaluation. They will provide feedback on Client-facing request/file submission, authorized communication, published 2D/3D views, captured costs, and available PDF outputs. They will not receive Designer or Administrator permissions for the evaluation. The proposed sample remains three VED personnel, ten IT professionals, and ten Clients, totaling twenty-three (23) respondents."
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 104",
+    "kind": "text",
+    "before": "Table 4 shows the respondents' breakdown for the system's evaluation. ",
+    "after": "Table 4 presents the proposed respondent distribution for the formal evaluation. Percentages use the planned total of 23 respondents; the VED personnel group is 3/23, or 13.04%."
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 111",
+    "kind": "text",
+    "before": "After the researcher's manual tabulation of data, the following statistical tools were used: ",
+    "after": "After the formal evaluation data have been collected and checked, responses will be tabulated using the following statistical tools. These procedures describe the planned analysis and do not report completed survey results."
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 112",
+    "kind": "text",
+    "before": "1. Percentage. Tabulation, presentation, and interpretation were used for the distribution. ",
+    "after": "1. Percentage. Frequencies and percentages will summarize the respondent distribution and applicable response categories. Each percentage uses the relevant valid-response total as its denominator."
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 114",
+    "kind": "text",
+    "before": "Where:         \tP = percentage ",
+    "after": "Where: P = percentage"
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 115",
+    "kind": "text",
+    "before": "                       f = frequency ",
+    "after": "f = frequency in the category"
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 116",
+    "kind": "text",
+    "before": "                       n = total number of respondents",
+    "after": "n = total valid respondents or responses for that distribution"
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 117",
+    "kind": "text",
+    "before": "2. Weighted Mean. A weighted mean is average. Instead of each data point contributing equally to the final mean, some data points contribute more weight than others. If all weights are equal, then the weights are equal, then the weighted mean equals the arithmetic mean.  ",
+    "after": "2. Weighted Mean. For each rated item, the frequency of each response will be multiplied by its numerical rating. The sum of these products will be divided by the total valid responses for the item. Group summaries will identify the respondent group and number of valid responses used."
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 119",
+    "kind": "text",
+    "before": "Where:         \tfi = frequency ",
+    "after": "Where: fi = frequency of responses at rating i"
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 120",
+    "kind": "text",
+    "before": "                       xi = weight ",
+    "after": "xi = numerical rating corresponding to category i"
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 121",
+    "kind": "text",
+    "before": "                       N = total number of populations ",
+    "after": "N = total valid responses for the item, equal to the sum of the frequencies"
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 123",
+    "kind": "text",
+    "before": "3.  Likert Scale. The study used the Likert Scale to evaluate the system software. The scale consisted of a number from 1 to 5, denoting a poor to excellent rating respectively. The respondents evaluated the software using a number scale from one to five, denoting a poor to excellent rating.",
+    "after": "3. Likert Scale. The formal evaluation will use the five-point rating scale in Table 5, from 1 (Poor) to 5 (Excellent). Item means will be interpreted using the stated intervals. These planned ratings are not reported as completed system-evaluation findings."
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 124",
+    "kind": "text",
+    "before": "Table 5 shows that the study used the Five-Point Likert's Scale to interpret the data gathered from the participants. In a Likert Scale questionnaire, the participants should specify their level of agreement with the statements listed.  ",
+    "after": "Table 5 presents the five-point rating scale that will be used to interpret the evaluation responses. The verbal descriptions indicate quality ratings rather than levels of agreement."
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 140",
+    "kind": "text",
+    "before": "Research and Development Gantt Chart of the proposed VED Electrical Services system - January to June 2026",
+    "after": "Research and Development Gantt Chart of VED Electrical Services - Part 1, January to July 2026"
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 143",
+    "kind": "text",
+    "before": "Research and Development Gantt Chart of the proposed VED Electrical Services system - July to October 2026",
+    "after": "Research and Development Gantt Chart of VED Electrical Services - Part 2, August to November 2026; uncertain diagram creation dates use September Week 1."
+  },
+  {
+    "chapter": 3,
+    "location": "caption for Sprint-1.drawio.png",
+    "kind": "caption_for_updated_figure",
+    "before": "Figure 3. Sprint 1: Discovery and Backlog Creation",
+    "after": "Figure 3. Sprint 1: Discovery and Backlog Creation"
+  },
+  {
+    "chapter": 3,
+    "kind": "figure_replaced",
+    "source_image": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\docs\\planning\\diagram-dates-corrected-20261104\\Sprint-1.drawio.png",
+    "sha256": "81063fcb51fc8a373db66a7129c9bd719a055ba4b5e70d2497e3958fbf66b97e",
+    "caption_highlighted": true
+  },
+  {
+    "chapter": 3,
+    "location": "caption for Sprint-2.drawio.png",
+    "kind": "caption_for_updated_figure",
+    "before": "Figure 4. Sprint 2: Prototyping and Architecture",
+    "after": "Figure 4. Sprint 2: Prototyping and Architecture"
+  },
+  {
+    "chapter": 3,
+    "kind": "figure_replaced",
+    "source_image": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\docs\\planning\\diagram-dates-corrected-20261104\\Sprint-2.drawio.png",
+    "sha256": "2550fb8f00405e7164103ccf9c0d8d912cd23c6cbf5e37ed17c67528d92d11b3",
+    "caption_highlighted": true
+  },
+  {
+    "chapter": 3,
+    "location": "caption for Sprint-3.drawio.png",
+    "kind": "caption_for_updated_figure",
+    "before": "Figure 5. Sprint 3: Foundational Engineering",
+    "after": "Figure 5. Sprint 3: Foundational Engineering"
+  },
+  {
+    "chapter": 3,
+    "kind": "figure_replaced",
+    "source_image": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\docs\\planning\\diagram-dates-corrected-20261104\\Sprint-3.drawio.png",
+    "sha256": "f959c979f04a267b7ca5e367d51a8a906d60be66a588a9b0bb5293dfa99938bd",
+    "caption_highlighted": true
+  },
+  {
+    "chapter": 3,
+    "location": "caption for Sprint-5.drawio.png",
+    "kind": "caption_for_updated_figure",
+    "before": "Figure 7. Sprint 5: Quality Assurance and Optimization",
+    "after": "Figure 7. Sprint 5: Quality Assurance and Optimization"
+  },
+  {
+    "chapter": 3,
+    "kind": "figure_replaced",
+    "source_image": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\docs\\planning\\diagram-dates-corrected-20261104\\Sprint-5.drawio.png",
+    "sha256": "1e8a4ff3deed2306455dfb6296485697891926ccd45edd6d1df74247bd12c5ec",
+    "caption_highlighted": true
+  },
+  {
+    "chapter": 3,
+    "location": "separate Figure 6 image and caption",
+    "kind": "text",
+    "before": "Figure 6. Sprint 4: AI and Electrical Planning Integration",
+    "after": ""
+  },
+  {
+    "chapter": 3,
+    "location": "Figure 6 caption",
+    "kind": "added_paragraph",
+    "before": "",
+    "after": "Figure 6. Sprint 4: AI and Electrical Planning Integration"
+  },
+  {
+    "chapter": 3,
+    "location": "caption for Sprint-4.drawio.png",
+    "kind": "caption_for_updated_figure",
+    "before": "Figure 6. Sprint 4: AI and Electrical Planning Integration",
+    "after": "Figure 6. Sprint 4: AI and Electrical Planning Integration"
+  },
+  {
+    "chapter": 3,
+    "kind": "figure_replaced",
+    "source_image": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\docs\\planning\\diagram-dates-corrected-20261104\\Sprint-4.drawio.png",
+    "sha256": "9ac3d6e66044ff972514a0c535bdc4d79c310380e61976f786f0a428361fda96",
+    "caption_highlighted": true
+  },
+  {
+    "chapter": 3,
+    "location": "Figure 8 caption",
+    "kind": "added_paragraph",
+    "before": "",
+    "after": "Figure 8. Sprint 6: Reporting, Go-Live and Evaluation"
+  },
+  {
+    "chapter": 3,
+    "location": "caption for Sprint-6.drawio.png",
+    "kind": "caption_for_updated_figure",
+    "before": "Figure 8. Sprint 6: Reporting, Go-Live and Evaluation",
+    "after": "Figure 8. Sprint 6: Reporting, Go-Live and Evaluation"
+  },
+  {
+    "chapter": 3,
+    "kind": "figure_replaced",
+    "source_image": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\docs\\planning\\diagram-dates-corrected-20261104\\Sprint-6.drawio.png",
+    "sha256": "526ef913525c9234a87c72a740853ff9247e25271f0977297bf3380923179478",
+    "caption_highlighted": true
+  },
+  {
+    "chapter": 3,
+    "location": "caption for Gantt-Part-1.drawio.png",
+    "kind": "caption_for_updated_figure",
+    "before": "Research and Development Gantt Chart of VED Electrical Services - Part 1, January to July 2026",
+    "after": "Research and Development Gantt Chart of VED Electrical Services - Part 1, January to July 2026"
+  },
+  {
+    "chapter": 3,
+    "kind": "figure_replaced",
+    "source_image": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\docs\\gantt\\diagram-dates-corrected-20261104\\Gantt-Part-1.drawio.png",
+    "sha256": "1e7cc4e7d6c248eddebfe14f26e49ee9f99cb48b54e63da9ce2bff9ffd26d32f",
+    "caption_highlighted": true
+  },
+  {
+    "chapter": 3,
+    "location": "caption for Gantt-Part-2.drawio.png",
+    "kind": "caption_for_updated_figure",
+    "before": "Research and Development Gantt Chart of VED Electrical Services - Part 2, August to November 2026; uncertain diagram creation dates use September Week 1.",
+    "after": "Research and Development Gantt Chart of VED Electrical Services - Part 2, August to November 2026; uncertain diagram creation dates use September Week 1."
+  },
+  {
+    "chapter": 3,
+    "kind": "figure_replaced",
+    "source_image": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\docs\\gantt\\diagram-dates-corrected-20261104\\Gantt-Part-2.drawio.png",
+    "sha256": "ba7e097e3ebe0c54bca36f0cc822364102876b0125b917bbe8ce6f40641a21bb",
+    "caption_highlighted": true
+  },
+  {
+    "chapter": 3,
+    "location": "caption for part-a.drawio.png",
+    "kind": "caption_for_updated_figure",
+    "before": "Entity Relationship Diagram 1: Accounts and Projects ",
+    "after": "Entity Relationship Diagram 1: Accounts and Projects "
+  },
+  {
+    "chapter": 3,
+    "kind": "figure_replaced",
+    "source_image": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\docs\\erd\\readable-18pt-20261031\\part-a.drawio.png",
+    "sha256": "f9db713154e524c5bc363c61f6aa4bffacc4dc7f83bb1b7c4c73107ae821ba24",
+    "caption_highlighted": true
+  },
+  {
+    "chapter": 3,
+    "location": "caption for part-b.drawio.png",
+    "kind": "caption_for_updated_figure",
+    "before": "Entity Relationship Diagram 2: Processing and AI ",
+    "after": "Entity Relationship Diagram 2: Processing and AI "
+  },
+  {
+    "chapter": 3,
+    "kind": "figure_replaced",
+    "source_image": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\docs\\erd\\readable-18pt-20261031\\part-b.drawio.png",
+    "sha256": "ca14b7a9cdf80cb87155fe3da8d9054c32845fa990c1f8ad0b99d698574cb80e",
+    "caption_highlighted": true
+  },
+  {
+    "chapter": 3,
+    "location": "caption for part-c.drawio.png",
+    "kind": "caption_for_updated_figure",
+    "before": "Entity Relationship Diagram 3: Symbols and Layouts ",
+    "after": "Entity Relationship Diagram 3: Symbols and Layouts "
+  },
+  {
+    "chapter": 3,
+    "kind": "figure_replaced",
+    "source_image": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\docs\\erd\\readable-18pt-20261031\\part-c.drawio.png",
+    "sha256": "c2721374054334b1b63f6e65f29844b4095e2464238393e0b8f0d7cb56b6b01f",
+    "caption_highlighted": true
+  },
+  {
+    "chapter": 3,
+    "location": "caption for part-d.drawio.png",
+    "kind": "caption_for_updated_figure",
+    "before": "Entity Relationship Diagram 4: Routing and Estimates ",
+    "after": "Entity Relationship Diagram 4: Routing and Estimates "
+  },
+  {
+    "chapter": 3,
+    "kind": "figure_replaced",
+    "source_image": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\docs\\erd\\readable-18pt-20261031\\part-d.drawio.png",
+    "sha256": "f8de0a97486e23f1940d44e7629788ab90280f04452bf788e7e45ca1e2620327",
+    "caption_highlighted": true
+  },
+  {
+    "chapter": 3,
+    "location": "ERD extension description",
+    "kind": "added_paragraph",
+    "before": "",
+    "after": "Project intake, assignment instructions, publication references, and account-scoped conversations extend the project and administrative records. Conversation membership is checked independently of ordinary project visibility."
+  },
+  {
+    "chapter": 3,
+    "location": "Client use-case clarification",
+    "kind": "added_paragraph",
+    "before": "",
+    "after": "Client project requests, additional-file submission, authorized conversations, and published PDF downloads follow the current role restrictions. These functions do not grant Clients access to Designer drafts or administrative mutations."
+  },
+  {
+    "chapter": 3,
+    "location": "use-case current access clarification",
+    "kind": "text",
+    "before": "Use Case Diagram of the proposed VED Electrical Services system",
+    "after": "Use Case Diagram. Admin assigns Designer projects and publishes Client outputs. Requests, manual plans, messages, and PDFs extend this view."
+  },
+  {
+    "chapter": 3,
+    "location": "activity report-stage clarification",
+    "kind": "text",
+    "before": "Activity Diagram 2: AI Analysis, Layout, Routing, and Cost Estimation Workflow of VED Electrical Services ",
+    "after": "Activity Diagram 2: Layout, Routing, and Cost Estimation. The report stage is conceptual; current PDFs are generated in the browser from authorized saved data."
+  },
+  {
+    "chapter": 3,
+    "location": "DFD caption 185",
+    "kind": "text",
+    "before": "Data Flow Diagram 1: Level 1 Overview ",
+    "after": "Data Flow Diagram 1: Accounts, Project Analysis, Layout Publication, Routing, and Costing Overview"
+  },
+  {
+    "chapter": 3,
+    "location": "caption for 01-level1.drawio.png",
+    "kind": "caption_for_updated_figure",
+    "before": "Data Flow Diagram 1: Accounts, Project Analysis, Layout Publication, Routing, and Costing Overview",
+    "after": "Data Flow Diagram 1: Accounts, Project Analysis, Layout Publication, Routing, and Costing Overview"
+  },
+  {
+    "chapter": 3,
+    "kind": "figure_replaced",
+    "source_image": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\docs\\dfd\\paper-revision\\01-level1.drawio.png",
+    "sha256": "26ee4999caf39bb11b646dfed04adcba260b746b245eb06a8b48e94dcf201d78",
+    "caption_highlighted": true
+  },
+  {
+    "chapter": 3,
+    "location": "DFD caption 188",
+    "kind": "text",
+    "before": "Data Flow Diagram 2: Level 1.1\u20131.3 Access ",
+    "after": "Data Flow Diagram 2: Managed Sign-in, Account Access, Session Recovery, and Workspace Archiving (Processes 1.1-1.4)"
+  },
+  {
+    "chapter": 3,
+    "location": "caption for 02-access.drawio.png",
+    "kind": "caption_for_updated_figure",
+    "before": "Data Flow Diagram 2: Managed Sign-in, Account Access, Session Recovery, and Workspace Archiving (Processes 1.1-1.4)",
+    "after": "Data Flow Diagram 2: Managed Sign-in, Account Access, Session Recovery, and Workspace Archiving (Processes 1.1-1.4)"
+  },
+  {
+    "chapter": 3,
+    "kind": "figure_replaced",
+    "source_image": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\docs\\dfd\\paper-revision\\02-access.drawio.png",
+    "sha256": "0202b07ab465e337e4a175c131119c5cdd9848a8a4d53c63556324a3ca2333f3",
+    "caption_highlighted": true
+  },
+  {
+    "chapter": 3,
+    "location": "DFD caption 192",
+    "kind": "text",
+    "before": "Data Flow Diagram 3: Level 2.1\u20132.3 ",
+    "after": "Data Flow Diagram 3: Analysis and Review, Shared Layouts, and Client Publication (Processes 2.1-2.3 and 3.1-3.3)"
+  },
+  {
+    "chapter": 3,
+    "location": "caption for 03-analysis-layout.drawio.png",
+    "kind": "caption_for_updated_figure",
+    "before": "Data Flow Diagram 3: Analysis and Review, Shared Layouts, and Client Publication (Processes 2.1-2.3 and 3.1-3.3)",
+    "after": "Data Flow Diagram 3: Analysis and Review, Shared Layouts, and Client Publication (Processes 2.1-2.3 and 3.1-3.3)"
+  },
+  {
+    "chapter": 3,
+    "kind": "figure_replaced",
+    "source_image": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\docs\\dfd\\paper-revision\\03-analysis-layout.drawio.png",
+    "sha256": "cfd4ed22e5548e2ba0e3524c09b1dbad6bdbcc4234fe24ef202fd74668acb0d5",
+    "caption_highlighted": true
+  },
+  {
+    "chapter": 3,
+    "location": "DFD caption 197",
+    "kind": "text",
+    "before": "Data Flow Diagram 4: Level 3.1\u20133.2 ",
+    "after": "Data Flow Diagram 4: Routing and Measurement, Costing, and Exports (Processes 4.1-4.3 and 5.1-5.3)"
+  },
+  {
+    "chapter": 3,
+    "location": "caption for 04-routing-cost.drawio.png",
+    "kind": "caption_for_updated_figure",
+    "before": "Data Flow Diagram 4: Routing and Measurement, Costing, and Exports (Processes 4.1-4.3 and 5.1-5.3)",
+    "after": "Data Flow Diagram 4: Routing and Measurement, Costing, and Exports (Processes 4.1-4.3 and 5.1-5.3)"
+  },
+  {
+    "chapter": 3,
+    "kind": "figure_replaced",
+    "source_image": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\docs\\dfd\\paper-revision\\04-routing-cost.drawio.png",
+    "sha256": "8b9d57365ca78ddeff475b24eb82efdd3b2ceed5ed6c1d371e19ce887314d89d",
+    "caption_highlighted": true
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 198",
+    "kind": "superseded_DFD_continuation_removed",
+    "before": "Appendix Figure 7. Continuation",
+    "after": "covered by merged routing/cost continuation"
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 199",
+    "kind": "superseded_DFD_continuation_removed",
+    "before": "",
+    "after": "covered by merged routing/cost continuation"
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 200",
+    "kind": "superseded_DFD_continuation_removed",
+    "before": "Data Flow Diagram 5: Level 4.1\u20134.3 ",
+    "after": "covered by merged routing/cost continuation"
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 201",
+    "kind": "superseded_DFD_continuation_removed",
+    "before": "",
+    "after": "covered by merged routing/cost continuation"
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 202",
+    "kind": "superseded_DFD_continuation_removed",
+    "before": "Appendix Figure 7. Continuation",
+    "after": "covered by merged routing/cost continuation"
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 203",
+    "kind": "superseded_DFD_continuation_removed",
+    "before": "",
+    "after": "covered by merged routing/cost continuation"
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 204",
+    "kind": "superseded_DFD_continuation_removed",
+    "before": "",
+    "after": "covered by merged routing/cost continuation"
+  },
+  {
+    "chapter": 3,
+    "location": "paragraph 205",
+    "kind": "superseded_DFD_continuation_removed",
+    "before": "Data Flow Diagram 6: Level 5.1\u20135.3 ",
+    "after": "covered by merged routing/cost continuation"
+  },
+  {
+    "chapter": 3,
+    "location": "DFD extension description",
+    "kind": "added_paragraph",
+    "before": "",
+    "after": "PDF downloads use authorized saved or published BOM and estimate data and are generated in the browser. The data-flow view does not imply a separate server-side PDF-history endpoint. Manual drawing, product selection, and conversation extensions use the existing project-access boundaries."
+  },
+  {
+    "chapter": 3,
+    "location": "Table 4 VED personnel percentage",
+    "kind": "text",
+    "before": "23.08% ",
+    "after": "13.04%"
+  },
+  {
+    "chapter": 3,
+    "location": "Table 4 caption",
+    "kind": "text",
+    "before": "Table 4. Breakdown of the respondents on the evaluation. ",
+    "after": "Table 4. Proposed Respondent Distribution"
+  },
+  {
+    "chapter": 3,
+    "location": "Table 5 caption",
+    "kind": "text",
+    "before": "Table 5. Likert\u2019s Scale",
+    "after": "Table 5. Five-Point Rating Scale"
+  },
+  {
+    "chapter": 3,
+    "location": "native statistical formula",
+    "kind": "added_paragraph",
+    "before": "",
+    "after": ""
+  },
+  {
+    "chapter": 3,
+    "kind": "native_equation",
+    "formula": "percentage"
+  },
+  {
+    "chapter": 3,
+    "location": "native statistical formula",
+    "kind": "added_paragraph",
+    "before": "",
+    "after": ""
+  },
+  {
+    "chapter": 3,
+    "kind": "native_equation",
+    "formula": "weighted mean"
+  }
+]

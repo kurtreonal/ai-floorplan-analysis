@@ -274,7 +274,16 @@ class DemoReviewRequest(DemoSchema):
     observed_wiring: Annotated[list[DemoObservedWiringReview], Field(max_length=2048)] = []
     generated_wiring: Annotated[list[DemoGeneratedWiringReview], Field(max_length=2048)] = []
     checklist: DemoCompletenessChecklist | None = None
+    # Kept only so stored documents and internal callers that send null still validate.
+    # Dataset approval is PRE10 authority: an assigned VED AI Dataset Approver records
+    # it separately. A review save must never carry one (AGENTS.md section 12).
     dataset_approval: DemoDatasetApprovalDecision | None = None
+
+    @model_validator(mode="after")
+    def dataset_approval_is_not_client_authority(self):
+        if self.dataset_approval is not None:
+            raise ValueError("Dataset approval cannot be submitted with a review.")
+        return self
 
     @model_validator(mode="after")
     def approval_is_explicit(self):

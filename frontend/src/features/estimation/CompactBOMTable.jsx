@@ -1,3 +1,4 @@
+import { displayUnit } from '../../utils/displayUnits.js'
 import { groupBOMRows } from './bomPricingRows.js'
 import { orderNamed } from '../../utils/listOrder.js'
 import { legendDescription } from '../../api/legendChoices.js'
@@ -35,8 +36,8 @@ export function CompactBOMTable({planning,onUseRuler,onEditScale,onEditMaterials
           </td>
           <td>{group.components.map((row,index)=><div className="bom-component" key={index}>{group.kind==='path' && <small>{label(row)}</small>}{row.unit==='source pixel'
             ? <MeasurementLinks row={row} planning={planning} members={members} selected={selectedMember} onEditScale={onEditScale} onUseRuler={onUseRuler} action={row.electrical_assignment_required?'wiring':needsView(row)?'view':'scale'}/>
-            : <>{row.shared_purchase && Number(row.quantity)===0 ? 'Included in shared purchase':`${new Intl.NumberFormat(undefined,{maximumFractionDigits:4}).format(Number(row.quantity))} ${row.unit}`}{row.measured_meters != null && (row.unit !== 'meter' || row.purchase_increment_meters) && <small>{Number(row.measured_meters).toFixed(2)} m needed · {row.purchase_increment_meters ? `order in ${row.purchase_increment_meters} m lengths`:`${row.purchase_meters_per_unit} m / ${row.unit}`}</small>}
-              {row.shared_purchase && Number(row.quantity)>0 && Number(row.shared_purchase_meters)>Number(row.measured_meters)+.01 && <small>Purchase covers {Number(row.shared_purchase_meters).toFixed(2)} m on this floor.</small>}
+            : <>{row.shared_purchase && Number(row.quantity)===0 ? 'Included in shared purchase':`${new Intl.NumberFormat(undefined,{maximumFractionDigits:4}).format(Number(row.quantity))} ${displayUnit(row.unit)}`}{row.measured_meters != null && (row.unit !== 'meter' || row.purchase_increment_meters) && <small>{Number(row.measured_meters).toFixed(2)} mtrs needed · {row.purchase_increment_meters ? `order in ${row.purchase_increment_meters} mtrs lengths`:`${row.purchase_meters_per_unit} mtrs / ${displayUnit(row.unit)}`}</small>}
+              {row.shared_purchase && Number(row.quantity)>0 && Number(row.shared_purchase_meters)>Number(row.measured_meters)+.01 && <small>Purchase covers {Number(row.shared_purchase_meters).toFixed(2)} mtrs on this floor.</small>}
               {index===0 && row.missing_vertical_inputs?.length>0 && <MeasurementLinks row={row} planning={planning} members={members} selected={selectedMember} onEditScale={onEditScale} action="heights"/>}
             </>}</div>)}</td>
           <td>{group.components.map((row,index)=><div className="bom-component" key={index}>{group.kind==='path' && <small>{label(row)}</small>}{money(row.unit_price ?? row.client_unit_price ?? row.catalog_unit_price,row.unit_price!=null || row.client_unit_price!=null ? row.currency:row.catalog_currency)}{row.unit_price==null ? ` ${row.client_unit_price!=null ? '/ '+row.client_price_unit:row.catalog_unit_price!=null ? '/ '+row.catalog_price_unit:''}`:''}
@@ -68,7 +69,7 @@ function MeasurementLinks({row,planning,members,selected,onEditScale,onUseRuler,
   const target=action==='device-height'?repair?.symbol_id:action==='wiring'?connectionTarget || selected?.id || row.path_ids?.[0] || row.path_id:repair?.path_id || selected?.id || row.path_ids?.[0] || row.path_id
   const labels={view:'Choose plan area',scale:'Set measurements',wiring:'Check this wire’s connections',heights:'Set route / device heights',
     'wire-height':row.installation_method==='concealed_under_floor'?'Set depth below floor':'Set wire height','device-height':'Set device height',
-    'material-wire':'Choose wire product','material-wire-length':'Enter metres per roll','material-conduit-length':'Enter metres per length','material-conductor-count':'Set conductor count'}
+    'material-wire':'Choose wire product','material-wire-length':'Enter mtrs per roll','material-conduit-length':'Enter mtrs per length','material-conductor-count':'Set conductor count'}
   const heightTargets=action==='wire-height' ? [...new Set((selected?[selected]:members).map(member=>member.id).filter(Boolean))]:[]
   if(heightTargets.length>1)labels['wire-height']=row.installation_method==='concealed_under_floor'?`Set depths for ${heightTargets.length} paths`:`Set heights for ${heightTargets.length} paths`
   if(onEditScale)return <button type="button" className="bom-use-ruler" onClick={()=>onEditScale(action,target,heightTargets)}>{labels[action]}</button>
@@ -93,7 +94,7 @@ function PurchaseInputFix({row,planning,members,selected,onEditMaterials,planSco
   const field=row.purchase_input_required || (missingRoll?'wire-length':row.material_kind==='wire' && !row.material_id && row.unit_price==null && row.client_unit_price==null?'wire-product':null)
   if(!field)return null
   const action=field==='wire-product'?'material-wire':field==='wire-length'?'material-wire-length':'material-conduit-length'
-  const title=field==='wire-product'?'Choose wire product':field==='wire-length'?`Enter metres per ${product?.unit || 'roll'}`:'Enter metres per length'
+  const title=field==='wire-product'?'Choose wire product':field==='wire-length'?`Enter mtrs per ${product?.unit || 'roll'}`:'Enter mtrs per length'
   if((selected || members[0])?.id && planning.sources?.some(source=>source.floor_plan_id===(selected || members[0]).floor_plan_id && source.processing_job_id))return <WorkspaceProductLink group={{kind:'path'}} planning={planning} member={selected || members[0]} field={field==='wire-product'?'wire':field==='wire-length'?'wire-length':'conduit-length'} text={title}/>
   if(onEditMaterials && (planScope===row.floor_plan_id || !row.floor_plan_id))return <button type="button" className="bom-use-ruler" onClick={()=>onEditMaterials(field)}>{title}</button>
   return <MeasurementLinks row={row} planning={planning} members={members} selected={selected} action={action}/>

@@ -5,11 +5,11 @@ import { ROUTE_DISPLAY_RADIUS } from '../routing/routeMesh.js'
 import { displayWiringRuns, wiringRuns } from '../routing/wiringPresentation.js'
 import { WiringTube3D } from '../routing/WiringTube3D.jsx'
 import { startDeviceDrag, deviceDragPosition } from './deviceDrag.js'
-import { wiringAppearance } from '../detection-review/wiringAppearance.js'
+import { wiringAppearance, WIRING_COLORS } from '../detection-review/wiringAppearance.js'
 import { deviceConnector, devicePlacement } from './devicePlacement.js'
 import { wireHandleRadius } from './wireHandleProjection.js'
 
-export function WireHandle({ position, scene, onMove, onFindSnap, onChooseTarget, onDraggingChange }) {
+export function WireHandle({ position, scene, onMove, onFindSnap, onChooseTarget, onDraggingChange, selected = false }) {
   const ref = useRef(null), drag = useRef(null)
   const magnetRef = useRef(null)
   const { invalidate, camera, pointer, size } = useThree()
@@ -93,7 +93,7 @@ export function WireHandle({ position, scene, onMove, onFindSnap, onChooseTarget
       ref.current?.position.set(snap ? snap.point.x*scene.sourceScale : point.x,position[1],
         snap ? snap.point.y*scene.sourceScale : point.z); invalidate()
     }} onPointerUp={e => finish(e,true)} onPointerCancel={e => finish(e,false)} onLostPointerCapture={e => finish(e,false)}>
-    <sphereGeometry args={[1,12,8]} /><meshBasicMaterial color={snapPreview ? '#13816c' : '#2563eb'} depthTest={false} />
+    <sphereGeometry args={[1,12,8]} /><meshBasicMaterial color={snapPreview ? '#13816c' : selected ? WIRING_COLORS.selected : WIRING_COLORS.connected} depthTest={false} />
   </mesh>{snapPreview && <mesh ref={magnetRef} name="wire-device-magnet-3d" position={snapPreview.position}
     scale={wireHandleRadius(snapPreview.position,camera,size.height,10)} renderOrder={10} raycast={() => null}>
     <sphereGeometry args={[1,16,12]} />
@@ -101,7 +101,7 @@ export function WireHandle({ position, scene, onMove, onFindSnap, onChooseTarget
   </mesh>}</group>
 }
 
-export function DraftWiring3D({ scene, selectedWireId, onSelectWire, onMoveWirePoint, onFindWireDeviceSnap, onChooseWireTarget, onDraggingChange,technical=true,focusNetwork=false }) {
+export function DraftWiring3D({ scene, selectedWireIds=[], selectedWireId, onSelectWire, onMoveWirePoint, onFindWireDeviceSnap, onChooseWireTarget, onDraggingChange,technical=true,focusNetwork=false }) {
   const selectedNetwork=scene.draftWires?.find(w=>w.id===selectedWireId)?.networkId
   // Scale tubing with the devices, not the arbitrary source-page preview size.
   // This is visual thickness only, never a conduit diameter or quantity input.
@@ -118,9 +118,9 @@ export function DraftWiring3D({ scene, selectedWireId, onSelectWire, onMoveWireP
       proposal={wire.origin==='generated' && wire.assignment_state==='unresolved'}
       opacity={focusNetwork && selectedWireId && wire.id!==selectedWireId && (!selectedNetwork || wire.networkId!==selectedNetwork) ? .18 : 1}
       xray
-      color={technical || wire.origin==='generated' || wire.illustrativeHeight ? wiringAppearance(wire,selectedWireId===wire.id || Boolean(selectedNetwork && wire.networkId===selectedNetwork),run.segment).color : '#929b9d'}
+      color={(selectedWireId===wire.id || selectedWireIds.includes(wire.id)) ? WIRING_COLORS.selected : selectedNetwork && wire.networkId===selectedNetwork ? WIRING_COLORS.connected : technical || wire.origin==='generated' || wire.illustrativeHeight ? wiringAppearance(wire,false,run.segment).color : '#929b9d'}
       onClick={onSelectWire ? event=>{event.stopPropagation();onSelectWire(wire.id,event)} : undefined} />)}
-    {onMoveWirePoint && (selectedWireId === wire.id || Boolean(selectedNetwork && wire.networkId===selectedNetwork)) && wire.points.map((p,index) => <WireHandle key={index} position={p} scene={scene}
+    {onMoveWirePoint && (selectedWireId === wire.id || Boolean(selectedNetwork && wire.networkId===selectedNetwork)) && wire.points.map((p,index) => <WireHandle key={index} position={p} scene={scene} selected={selectedWireId===wire.id}
       onFindSnap={onFindWireDeviceSnap ? (point,distance,threshold,pathDistance,allTargets) => onFindWireDeviceSnap(wire.id,index,point,distance,threshold,pathDistance,allTargets) : undefined}
       onChooseTarget={choices => onChooseWireTarget?.(wire.id,index,choices)}
       onMove={onMoveWirePoint ? (point,snap) => snap ? onMoveWirePoint(wire.id,index,point,snap) : onMoveWirePoint(wire.id,index,point) : undefined} onDraggingChange={onDraggingChange} />)}

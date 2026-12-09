@@ -16,9 +16,9 @@ it('hiding advanced vertex tools does not mutate existing connections and expose
   const wire={id:'segment-0001',points:[{x:0,y:0},{x:30,y:0}],junction_attachments:[{junction_id:'junction-0001',point_index:0}]}
   const before=structuredClone(wire),edit=vi.fn()
   render(<WireJunctionEditor wire={wire} onEdit={edit} />)
-  fireEvent.click(screen.getByText('Path vertices & junctions'))
-  expect(screen.getByRole('button',{name:'Detach junction at vertex'})).toBeTruthy()
+  fireEvent.click(screen.getByText('Bends & wire joins'))
+  expect(screen.getByRole('button',{name:'Disconnect this join'})).toBeTruthy()
   expect(screen.queryByText('Connect junction')).toBeNull()
-  fireEvent.click(screen.getByText('Path vertices & junctions'))
+  fireEvent.click(screen.getByText('Bends & wire joins'))
   expect(wire).toEqual(before);expect(edit).not.toHaveBeenCalled()
 })

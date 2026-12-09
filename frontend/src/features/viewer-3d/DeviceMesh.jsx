@@ -55,7 +55,7 @@ export function DeviceMesh({ symbol, scene, selected, onSelect, onMove, onDraggi
     onPointerOut={() => setHovered(false)}
     onClick={(event) => { if (!onSelect) return; event.stopPropagation(); onSelect(symbol.id,event) }}
     onPointerDown={(event) => {
-      if (event.button !== 0) return
+      if (event.button !== 0 || event.shiftKey || event.nativeEvent?.shiftKey) return
       if (!onMove || !selected) return
       event.stopPropagation()
       const normal = placement.mount === 'wall' ? [Math.sin(placement.rotation), 0, Math.cos(placement.rotation)] : undefined
@@ -82,7 +82,7 @@ export function DeviceMesh({ symbol, scene, selected, onSelect, onMove, onDraggi
     onLostPointerCapture={(event) => finishDrag(event, false)}>
     <group scale={placement.size} rotation={[0, placement.rotation, 0]}>
       {onSelect && <mesh name="device-pick-target"><boxGeometry args={[1.4,1.4,1.8]}/><meshBasicMaterial visible={false}/></mesh>}
-      <StudioDeviceAsset asset={studioAsset(symbol,product)} family={family} label={name} selected={selected} />
+      <StudioDeviceAsset asset={studioAsset(symbol,product)} envelope={placement.size} family={family} label={name} selected={selected} />
       {(selected || hovered) && <DeviceOutline selected={selected}/>}
     </group>
   </group>

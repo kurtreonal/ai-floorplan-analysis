@@ -1,0 +1,4568 @@
+{
+  "source": "Registered SQLAlchemy model metadata; no database connection",
+  "tables": [
+    {
+      "name": "account_access",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "disabled",
+          "type": "BOOLEAN",
+          "nullable": false
+        },
+        {
+          "name": "session_revision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "updated_by_user_id",
+          "type": "BIGINT",
+          "nullable": true
+        }
+      ],
+      "primary_key": [
+        "user_id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "updated_by_user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [],
+      "indexes": []
+    },
+    {
+      "name": "account_emails",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "email",
+          "type": "VARCHAR(320)",
+          "nullable": false
+        },
+        {
+          "name": "verified",
+          "type": "BOOLEAN",
+          "nullable": false
+        },
+        {
+          "name": "primary",
+          "type": "BOOLEAN",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_account_email",
+          "column_names": [
+            "user_id",
+            "email"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_account_emails_user_id",
+          "column_names": [
+            "user_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "admin_activity",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "actor_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "action",
+          "type": "VARCHAR(80)",
+          "nullable": false
+        },
+        {
+          "name": "target_type",
+          "type": "VARCHAR(40)",
+          "nullable": false
+        },
+        {
+          "name": "target_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "summary",
+          "type": "VARCHAR(500)",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "actor_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [],
+      "indexes": [
+        {
+          "name": "ix_admin_activity_actor_id",
+          "column_names": [
+            "actor_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "application_defaults",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "revision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "document",
+          "type": "JSON",
+          "nullable": false
+        },
+        {
+          "name": "updated_by_user_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "updated_by_user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [],
+      "indexes": []
+    },
+    {
+      "name": "contact_messages",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "sender_id",
+          "type": "BIGINT",
+          "nullable": true
+        },
+        {
+          "name": "sender_name",
+          "type": "VARCHAR(255)",
+          "nullable": false
+        },
+        {
+          "name": "sender_email",
+          "type": "VARCHAR(320)",
+          "nullable": false
+        },
+        {
+          "name": "source",
+          "type": "VARCHAR(16)",
+          "nullable": false
+        },
+        {
+          "name": "subject",
+          "type": "VARCHAR(120)",
+          "nullable": false
+        },
+        {
+          "name": "message",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "is_read",
+          "type": "BOOLEAN",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        },
+        {
+          "name": "reply",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "replied_by",
+          "type": "BIGINT",
+          "nullable": true
+        },
+        {
+          "name": "replied_at",
+          "type": "DATETIME",
+          "nullable": true
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "sender_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "replied_by"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [],
+      "indexes": [
+        {
+          "name": "ix_contact_messages_is_read",
+          "column_names": [
+            "is_read"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_contact_messages_sender_id",
+          "column_names": [
+            "sender_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "dataset_approver_assignments",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "assignee_user_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "assigned_by_user_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "deactivated_by_user_id",
+          "type": "BIGINT",
+          "nullable": true
+        },
+        {
+          "name": "authority_scope",
+          "type": "VARCHAR(32) COLLATE \"ascii_bin\"",
+          "nullable": false
+        },
+        {
+          "name": "qualification_category",
+          "type": "VARCHAR(16) COLLATE \"ascii_bin\"",
+          "nullable": false
+        },
+        {
+          "name": "professional_reference",
+          "type": "VARCHAR(64)",
+          "nullable": false
+        },
+        {
+          "name": "active_marker",
+          "type": "BOOLEAN",
+          "nullable": true
+        },
+        {
+          "name": "active_from",
+          "type": "DATETIME",
+          "nullable": false
+        },
+        {
+          "name": "inactive_at",
+          "type": "DATETIME",
+          "nullable": true
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "assigned_by_user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "assignee_user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "deactivated_by_user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_dataset_approver_assignments_active_marker",
+          "column_names": [
+            "active_marker"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_dataset_approver_assignments_deactivated_by_user_id",
+          "column_names": [
+            "deactivated_by_user_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_dataset_approver_assignments_assigned_by_user_id",
+          "column_names": [
+            "assigned_by_user_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_dataset_approver_assignments_assignee_user_id",
+          "column_names": [
+            "assignee_user_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "detected_symbols",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "floor_plan_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "processing_job_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "prediction_index",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(32)",
+          "nullable": false
+        },
+        {
+          "name": "original_class_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "original_class_name",
+          "type": "VARCHAR(255)",
+          "nullable": false
+        },
+        {
+          "name": "original_confidence",
+          "type": "DOUBLE",
+          "nullable": false
+        },
+        {
+          "name": "confidence_threshold",
+          "type": "DOUBLE",
+          "nullable": false
+        },
+        {
+          "name": "image_width_pixels",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "image_height_pixels",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "bounding_box_x_min_pixels",
+          "type": "DOUBLE",
+          "nullable": false
+        },
+        {
+          "name": "bounding_box_y_min_pixels",
+          "type": "DOUBLE",
+          "nullable": false
+        },
+        {
+          "name": "bounding_box_x_max_pixels",
+          "type": "DOUBLE",
+          "nullable": false
+        },
+        {
+          "name": "bounding_box_y_max_pixels",
+          "type": "DOUBLE",
+          "nullable": false
+        },
+        {
+          "name": "center_x_pixels",
+          "type": "DOUBLE",
+          "nullable": false
+        },
+        {
+          "name": "center_y_pixels",
+          "type": "DOUBLE",
+          "nullable": false
+        },
+        {
+          "name": "maximum_detections",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "detection_limit_reached",
+          "type": "BOOLEAN",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "floor_plan_id"
+          ],
+          "referred_table": "floor_plans",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "processing_job_id"
+          ],
+          "referred_table": "processing_jobs",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_detected_symbols_job_prediction",
+          "column_names": [
+            "processing_job_id",
+            "prediction_index"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_detected_symbols_floor_plan_id",
+          "column_names": [
+            "floor_plan_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_detected_symbols_processing_job_id",
+          "column_names": [
+            "processing_job_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "detection_class_corrections",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "detected_symbol_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "reviewer_user_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "sequence_number",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "old_symbol_legend_id",
+          "type": "BIGINT",
+          "nullable": true
+        },
+        {
+          "name": "old_class_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "old_class_name",
+          "type": "VARCHAR(255) COLLATE \"utf8mb4_bin\"",
+          "nullable": false
+        },
+        {
+          "name": "new_symbol_legend_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "new_class_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "new_class_name",
+          "type": "VARCHAR(255) COLLATE \"utf8mb4_bin\"",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "new_symbol_legend_id"
+          ],
+          "referred_table": "symbol_legends",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "old_symbol_legend_id"
+          ],
+          "referred_table": "symbol_legends",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "reviewer_user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "detected_symbol_id"
+          ],
+          "referred_table": "detected_symbols",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_detection_class_corrections_symbol_sequence",
+          "column_names": [
+            "detected_symbol_id",
+            "sequence_number"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_detection_class_corrections_detected_symbol_id",
+          "column_names": [
+            "detected_symbol_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_detection_class_corrections_reviewer_user_id",
+          "column_names": [
+            "reviewer_user_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_detection_class_corrections_new_symbol_legend_id",
+          "column_names": [
+            "new_symbol_legend_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_detection_class_corrections_old_symbol_legend_id",
+          "column_names": [
+            "old_symbol_legend_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "detection_reviews",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "detected_symbol_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "reviewer_user_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "sequence_number",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "decision",
+          "type": "VARCHAR(16)",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "reviewer_user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "detected_symbol_id"
+          ],
+          "referred_table": "detected_symbols",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_detection_reviews_symbol_sequence",
+          "column_names": [
+            "detected_symbol_id",
+            "sequence_number"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_detection_reviews_reviewer_user_id",
+          "column_names": [
+            "reviewer_user_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_detection_reviews_detected_symbol_id",
+          "column_names": [
+            "detected_symbol_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "email_challenges",
+      "columns": [
+        {
+          "name": "id",
+          "type": "VARCHAR(32)",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "email_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "purpose",
+          "type": "VARCHAR(32)",
+          "nullable": false
+        },
+        {
+          "name": "code_digest",
+          "type": "VARCHAR(64)",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        },
+        {
+          "name": "expires_at",
+          "type": "DATETIME",
+          "nullable": false
+        },
+        {
+          "name": "attempts",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "used",
+          "type": "BOOLEAN",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "email_id"
+          ],
+          "referred_table": "account_emails",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [],
+      "indexes": [
+        {
+          "name": "ix_email_challenges_user_id",
+          "column_names": [
+            "user_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "estimate_items",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "estimate_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "line_number",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "material_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "material_code",
+          "type": "VARCHAR(64)",
+          "nullable": false
+        },
+        {
+          "name": "material_name",
+          "type": "VARCHAR(255)",
+          "nullable": false
+        },
+        {
+          "name": "quantity",
+          "type": "NUMERIC(16, 4)",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "VARCHAR(32)",
+          "nullable": false
+        },
+        {
+          "name": "captured_unit_price",
+          "type": "NUMERIC(16, 4)",
+          "nullable": false
+        },
+        {
+          "name": "line_total",
+          "type": "NUMERIC(30, 8)",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "material_id"
+          ],
+          "referred_table": "materials",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "estimate_id"
+          ],
+          "referred_table": "estimates",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_estimate_item_line",
+          "column_names": [
+            "estimate_id",
+            "line_number"
+          ]
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "name": "estimate_sources",
+      "columns": [
+        {
+          "name": "estimate_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "project_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "request_id",
+          "type": "VARCHAR(36)",
+          "nullable": false
+        },
+        {
+          "name": "request_hash",
+          "type": "VARCHAR(64)",
+          "nullable": false
+        },
+        {
+          "name": "snapshot",
+          "type": "JSON",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "estimate_id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "project_id"
+          ],
+          "referred_table": "projects",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "estimate_id"
+          ],
+          "referred_table": "estimates",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_estimate_request",
+          "column_names": [
+            "project_id",
+            "request_id"
+          ]
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "name": "estimates",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "project_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "version_number",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "created_by_user_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "currency",
+          "type": "VARCHAR(3)",
+          "nullable": false
+        },
+        {
+          "name": "total",
+          "type": "NUMERIC(30, 8)",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "project_id"
+          ],
+          "referred_table": "projects",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "created_by_user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_estimate_project_version",
+          "column_names": [
+            "project_id",
+            "version_number"
+          ]
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "name": "floor_elevation_settings",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "project_floor_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "elevation_meters",
+          "type": "NUMERIC(15, 9)",
+          "nullable": true
+        },
+        {
+          "name": "evidence_notes",
+          "type": "VARCHAR(1000)",
+          "nullable": false
+        },
+        {
+          "name": "reviewed_by_user_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "project_floor_id"
+          ],
+          "referred_table": "project_floors",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "reviewed_by_user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [],
+      "indexes": [
+        {
+          "name": "ix_floor_elevation_settings_project_floor_id",
+          "column_names": [
+            "project_floor_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_floor_elevation_settings_reviewed_by_user_id",
+          "column_names": [
+            "reviewed_by_user_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "floor_plan_interpretation_reviews",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "interpretation_run_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "revision_number",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "reviewed_by_user_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "review_complete",
+          "type": "BOOLEAN",
+          "nullable": false
+        },
+        {
+          "name": "approved_for_layout",
+          "type": "BOOLEAN",
+          "nullable": false
+        },
+        {
+          "name": "review_sha256",
+          "type": "VARCHAR(64)",
+          "nullable": false
+        },
+        {
+          "name": "review_json",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "reviewed_by_user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "interpretation_run_id"
+          ],
+          "referred_table": "floor_plan_interpretation_runs",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_floor_plan_interpretation_reviews_run_revision",
+          "column_names": [
+            "interpretation_run_id",
+            "revision_number"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_floor_plan_interpretation_reviews_interpretation_run_id",
+          "column_names": [
+            "interpretation_run_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "floor_plan_interpretation_runs",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "candidate_run_id",
+          "type": "VARCHAR(32)",
+          "nullable": false
+        },
+        {
+          "name": "processing_job_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "floor_plan_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "floor_plan_page_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "source_artifact_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "provider",
+          "type": "VARCHAR(64)",
+          "nullable": false
+        },
+        {
+          "name": "candidate_sha256",
+          "type": "VARCHAR(64)",
+          "nullable": false
+        },
+        {
+          "name": "candidate_json",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "floor_plan_id"
+          ],
+          "referred_table": "floor_plans",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "processing_job_id"
+          ],
+          "referred_table": "processing_jobs",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "floor_plan_page_id"
+          ],
+          "referred_table": "floor_plan_pages",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "source_artifact_id"
+          ],
+          "referred_table": "processing_artifacts",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_interpretation_job_page",
+          "column_names": [
+            "processing_job_id",
+            "floor_plan_page_id"
+          ]
+        },
+        {
+          "name": null,
+          "column_names": [
+            "candidate_run_id"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_floor_plan_interpretation_runs_floor_plan_id",
+          "column_names": [
+            "floor_plan_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "floor_plan_lifecycle_events",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "floor_plan_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "revision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "action",
+          "type": "VARCHAR(16)",
+          "nullable": false
+        },
+        {
+          "name": "request_id",
+          "type": "VARCHAR(36) COLLATE \"ascii_bin\"",
+          "nullable": false
+        },
+        {
+          "name": "actor_user_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "actor_user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "floor_plan_id"
+          ],
+          "referred_table": "floor_plans",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_plan_lifecycle_revision",
+          "column_names": [
+            "floor_plan_id",
+            "revision"
+          ]
+        },
+        {
+          "name": "uq_plan_lifecycle_request",
+          "column_names": [
+            "floor_plan_id",
+            "request_id"
+          ]
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "name": "floor_plan_pages",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "floor_plan_source_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "page_number",
+          "type": "INTEGER",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "floor_plan_source_id"
+          ],
+          "referred_table": "floor_plan_sources",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_floor_plan_pages_source_number",
+          "column_names": [
+            "floor_plan_source_id",
+            "page_number"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_floor_plan_pages_floor_plan_source_id",
+          "column_names": [
+            "floor_plan_source_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "floor_plan_sources",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "floor_plan_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "original_sha256",
+          "type": "VARCHAR(64)",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "floor_plan_id"
+          ],
+          "referred_table": "floor_plans",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": null,
+          "column_names": [
+            "floor_plan_id"
+          ]
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "name": "floor_plans",
+      "columns": [
+        {
+          "name": "display_name",
+          "type": "VARCHAR(255)",
+          "nullable": true
+        },
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "project_floor_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "original_filename",
+          "type": "VARCHAR(255)",
+          "nullable": false
+        },
+        {
+          "name": "storage_path",
+          "type": "VARCHAR(500)",
+          "nullable": false
+        },
+        {
+          "name": "mime_type",
+          "type": "VARCHAR(100)",
+          "nullable": false
+        },
+        {
+          "name": "file_size",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "processing_status",
+          "type": "VARCHAR(32)",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "project_floor_id"
+          ],
+          "referred_table": "project_floors",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [],
+      "indexes": [
+        {
+          "name": "ix_floor_plans_project_floor_id",
+          "column_names": [
+            "project_floor_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "generated_route_versions",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "project_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "version_number",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "created_by_user_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "layout_versions",
+          "type": "JSON",
+          "nullable": false
+        },
+        {
+          "name": "configuration",
+          "type": "JSON",
+          "nullable": false
+        },
+        {
+          "name": "result",
+          "type": "JSON",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "project_id"
+          ],
+          "referred_table": "projects",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "created_by_user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": null,
+          "column_names": [
+            "project_id",
+            "version_number"
+          ]
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "name": "interpretation_page_outcomes",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "processing_job_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "floor_plan_page_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "page_number",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "selection_state",
+          "type": "VARCHAR(16)",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(16)",
+          "nullable": false
+        },
+        {
+          "name": "progress",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "failure_code",
+          "type": "VARCHAR(64)",
+          "nullable": true
+        },
+        {
+          "name": "candidate_run_id",
+          "type": "VARCHAR(32)",
+          "nullable": true
+        },
+        {
+          "name": "source_artifact_id",
+          "type": "BIGINT",
+          "nullable": true
+        },
+        {
+          "name": "provider",
+          "type": "VARCHAR(64)",
+          "nullable": true
+        },
+        {
+          "name": "model_release_id",
+          "type": "VARCHAR(128)",
+          "nullable": true
+        },
+        {
+          "name": "configuration_sha256",
+          "type": "VARCHAR(64)",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "source_artifact_id"
+          ],
+          "referred_table": "processing_artifacts",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "processing_job_id"
+          ],
+          "referred_table": "processing_jobs",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "floor_plan_page_id"
+          ],
+          "referred_table": "floor_plan_pages",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_interpretation_outcome_job_page",
+          "column_names": [
+            "processing_job_id",
+            "floor_plan_page_id"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_interpretation_page_outcomes_floor_plan_page_id",
+          "column_names": [
+            "floor_plan_page_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_interpretation_page_outcomes_processing_job_id",
+          "column_names": [
+            "processing_job_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "interpretation_releases",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "release_id",
+          "type": "VARCHAR(128)",
+          "nullable": false
+        },
+        {
+          "name": "provider",
+          "type": "VARCHAR(64)",
+          "nullable": false
+        },
+        {
+          "name": "model_revision",
+          "type": "VARCHAR(128)",
+          "nullable": false
+        },
+        {
+          "name": "adapter_revision",
+          "type": "VARCHAR(128)",
+          "nullable": true
+        },
+        {
+          "name": "manifest_sha256",
+          "type": "VARCHAR(64)",
+          "nullable": false
+        },
+        {
+          "name": "evaluation_report_sha256",
+          "type": "VARCHAR(64)",
+          "nullable": true
+        },
+        {
+          "name": "shadow_report_sha256",
+          "type": "VARCHAR(64)",
+          "nullable": true
+        },
+        {
+          "name": "shadow_report_json",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(16)",
+          "nullable": false
+        },
+        {
+          "name": "active_marker",
+          "type": "BOOLEAN",
+          "nullable": true
+        },
+        {
+          "name": "signed_decision_ref",
+          "type": "VARCHAR(255)",
+          "nullable": true
+        },
+        {
+          "name": "signed_decision_sha256",
+          "type": "VARCHAR(64)",
+          "nullable": true
+        },
+        {
+          "name": "rollback_target_release_id",
+          "type": "VARCHAR(128)",
+          "nullable": true
+        },
+        {
+          "name": "rollback_reason",
+          "type": "VARCHAR(1000)",
+          "nullable": true
+        },
+        {
+          "name": "created_by_user_id",
+          "type": "BIGINT",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        },
+        {
+          "name": "shadowed_at",
+          "type": "DATETIME",
+          "nullable": true
+        },
+        {
+          "name": "activated_at",
+          "type": "DATETIME",
+          "nullable": true
+        },
+        {
+          "name": "rolled_back_at",
+          "type": "DATETIME",
+          "nullable": true
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "unique_constraints": [
+        {
+          "name": null,
+          "column_names": [
+            "release_id"
+          ]
+        },
+        {
+          "name": "uq_interpretation_releases_active_marker",
+          "column_names": [
+            "active_marker"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_interpretation_releases_created_by_user_id",
+          "column_names": [
+            "created_by_user_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "item_price_assignments",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "project_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "version_number",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "created_by_user_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        },
+        {
+          "name": "request_id",
+          "type": "VARCHAR(36)",
+          "nullable": false
+        },
+        {
+          "name": "request_hash",
+          "type": "VARCHAR(64)",
+          "nullable": false
+        },
+        {
+          "name": "document",
+          "type": "JSON",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "project_id"
+          ],
+          "referred_table": "projects",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "created_by_user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_item_price_version",
+          "column_names": [
+            "project_id",
+            "version_number"
+          ]
+        },
+        {
+          "name": "uq_item_price_request",
+          "column_names": [
+            "project_id",
+            "request_id"
+          ]
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "name": "layout_save_requests",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "project_floor_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "idempotency_key",
+          "type": "VARCHAR(36) COLLATE \"ascii_bin\"",
+          "nullable": false
+        },
+        {
+          "name": "expected_version_number",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "geometry_sha256",
+          "type": "VARCHAR(64) COLLATE \"ascii_bin\"",
+          "nullable": false
+        },
+        {
+          "name": "created_by_user_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "layout_version_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "layout_version_id"
+          ],
+          "referred_table": "layout_versions",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "created_by_user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "project_floor_id"
+          ],
+          "referred_table": "project_floors",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_layout_save_requests_floor_key",
+          "column_names": [
+            "project_floor_id",
+            "idempotency_key"
+          ]
+        },
+        {
+          "name": null,
+          "column_names": [
+            "layout_version_id"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_layout_save_requests_project_floor_id",
+          "column_names": [
+            "project_floor_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_layout_save_requests_created_by_user_id",
+          "column_names": [
+            "created_by_user_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "layout_versions",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "project_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "project_floor_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "floor_plan_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "version_number",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "schema_version",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "geometry_document",
+          "type": "JSON",
+          "nullable": false
+        },
+        {
+          "name": "is_current",
+          "type": "BOOLEAN",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "project_id"
+          ],
+          "referred_table": "projects",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "project_floor_id"
+          ],
+          "referred_table": "project_floors",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "floor_plan_id"
+          ],
+          "referred_table": "floor_plans",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_layout_versions_floor_current",
+          "column_names": [
+            "project_floor_id",
+            "is_current"
+          ]
+        },
+        {
+          "name": "uq_layout_versions_floor_version",
+          "column_names": [
+            "project_floor_id",
+            "version_number"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_layout_versions_project_floor_id",
+          "column_names": [
+            "project_id",
+            "project_floor_id",
+            "id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "legend_artwork",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "legend_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "png",
+          "type": "BLOB",
+          "nullable": false
+        },
+        {
+          "name": "sha256",
+          "type": "VARCHAR(64)",
+          "nullable": false
+        },
+        {
+          "name": "created_by_user_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "legend_id"
+          ],
+          "referred_table": "symbol_legends",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "created_by_user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [],
+      "indexes": [
+        {
+          "name": "ix_legend_artwork_legend_id",
+          "column_names": [
+            "legend_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "linked_identities",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "provider",
+          "type": "VARCHAR(64)",
+          "nullable": false
+        },
+        {
+          "name": "subject",
+          "type": "VARCHAR(255) COLLATE \"utf8mb4_bin\"",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_linked_identity",
+          "column_names": [
+            "provider",
+            "subject"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_linked_identities_user_id",
+          "column_names": [
+            "user_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "local_credentials",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "username",
+          "type": "VARCHAR(80) COLLATE \"utf8mb4_bin\"",
+          "nullable": false
+        },
+        {
+          "name": "password_hash",
+          "type": "VARCHAR(512)",
+          "nullable": false
+        },
+        {
+          "name": "failed_attempts",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "locked_until",
+          "type": "DATETIME",
+          "nullable": true
+        }
+      ],
+      "primary_key": [
+        "user_id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": null,
+          "column_names": [
+            "username"
+          ]
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "name": "manual_symbols",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "floor_plan_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "processing_job_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "created_by_user_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "symbol_legend_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "placement_request_id",
+          "type": "VARCHAR(36) COLLATE \"utf8mb4_bin\"",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(32)",
+          "nullable": false
+        },
+        {
+          "name": "class_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "class_name",
+          "type": "VARCHAR(255) COLLATE \"utf8mb4_bin\"",
+          "nullable": false
+        },
+        {
+          "name": "center_x_pixels",
+          "type": "DOUBLE",
+          "nullable": false
+        },
+        {
+          "name": "center_y_pixels",
+          "type": "DOUBLE",
+          "nullable": false
+        },
+        {
+          "name": "image_width_pixels",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "image_height_pixels",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "processing_job_id"
+          ],
+          "referred_table": "processing_jobs",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "symbol_legend_id"
+          ],
+          "referred_table": "symbol_legends",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "created_by_user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "floor_plan_id"
+          ],
+          "referred_table": "floor_plans",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_manual_symbols_creator_request",
+          "column_names": [
+            "created_by_user_id",
+            "placement_request_id"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_manual_symbols_symbol_legend_id",
+          "column_names": [
+            "symbol_legend_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_manual_symbols_floor_plan_job_id",
+          "column_names": [
+            "floor_plan_id",
+            "processing_job_id",
+            "id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_manual_symbols_created_by_user_id",
+          "column_names": [
+            "created_by_user_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "material_assemblies",
+      "columns": [
+        {
+          "name": "material_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "brand",
+          "type": "VARCHAR(80)",
+          "nullable": false
+        },
+        {
+          "name": "device_type",
+          "type": "VARCHAR(40)",
+          "nullable": false
+        },
+        {
+          "name": "default_key",
+          "type": "VARCHAR(40)",
+          "nullable": true
+        },
+        {
+          "name": "revision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "document",
+          "type": "JSON",
+          "nullable": false
+        },
+        {
+          "name": "price_snapshot",
+          "type": "JSON",
+          "nullable": false
+        },
+        {
+          "name": "updated_by_user_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "material_id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "updated_by_user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "material_id"
+          ],
+          "referred_table": "materials",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": null,
+          "column_names": [
+            "default_key"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_material_assemblies_device_type",
+          "column_names": [
+            "device_type"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "material_prices",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "material_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "version_number",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "unit_price",
+          "type": "NUMERIC(16, 4)",
+          "nullable": false
+        },
+        {
+          "name": "currency",
+          "type": "VARCHAR(3)",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "VARCHAR(32)",
+          "nullable": false
+        },
+        {
+          "name": "effective_at",
+          "type": "DATETIME",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        },
+        {
+          "name": "changed_by_user_id",
+          "type": "BIGINT",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "material_id"
+          ],
+          "referred_table": "materials",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "changed_by_user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_material_price_version",
+          "column_names": [
+            "material_id",
+            "version_number"
+          ]
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "name": "materials",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "code",
+          "type": "VARCHAR(64)",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(255)",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "VARCHAR(32)",
+          "nullable": false
+        },
+        {
+          "name": "category",
+          "type": "VARCHAR(100)",
+          "nullable": false
+        },
+        {
+          "name": "is_active",
+          "type": "BOOLEAN",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "unique_constraints": [
+        {
+          "name": null,
+          "column_names": [
+            "code"
+          ]
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "name": "page_scale_settings",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "floor_plan_page_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "pixels_per_meter",
+          "type": "NUMERIC(16, 9)",
+          "nullable": true
+        },
+        {
+          "name": "reference_width_pixels",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "reference_height_pixels",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "evidence_notes",
+          "type": "VARCHAR(1000)",
+          "nullable": false
+        },
+        {
+          "name": "reviewed_by_user_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "reviewed_by_user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "floor_plan_page_id"
+          ],
+          "referred_table": "floor_plan_pages",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [],
+      "indexes": [
+        {
+          "name": "ix_page_scale_settings_floor_plan_page_id",
+          "column_names": [
+            "floor_plan_page_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_page_scale_settings_reviewed_by_user_id",
+          "column_names": [
+            "reviewed_by_user_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "plan_measurement_settings",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "floor_plan_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "revision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "request_id",
+          "type": "VARCHAR(36)",
+          "nullable": false
+        },
+        {
+          "name": "actor_user_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "document",
+          "type": "JSON",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "actor_user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "floor_plan_id"
+          ],
+          "referred_table": "floor_plans",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": "CASCADE"
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_plan_measurement_revision",
+          "column_names": [
+            "floor_plan_id",
+            "revision"
+          ]
+        },
+        {
+          "name": "uq_plan_measurement_request",
+          "column_names": [
+            "floor_plan_id",
+            "request_id"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_plan_measurement_settings_floor_plan_id",
+          "column_names": [
+            "floor_plan_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "processing_artifacts",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "processing_job_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "floor_plan_page_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "artifact_kind",
+          "type": "VARCHAR(32)",
+          "nullable": false
+        },
+        {
+          "name": "relative_path",
+          "type": "VARCHAR(500)",
+          "nullable": false
+        },
+        {
+          "name": "mime_type",
+          "type": "VARCHAR(100)",
+          "nullable": false
+        },
+        {
+          "name": "byte_size",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "sha256",
+          "type": "VARCHAR(64)",
+          "nullable": false
+        },
+        {
+          "name": "pixel_width",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "pixel_height",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "processing_job_id"
+          ],
+          "referred_table": "processing_jobs",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "floor_plan_page_id"
+          ],
+          "referred_table": "floor_plan_pages",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_processing_artifacts_relative_path",
+          "column_names": [
+            "relative_path"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_processing_artifacts_processing_job_id",
+          "column_names": [
+            "processing_job_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_processing_artifacts_floor_plan_page_id",
+          "column_names": [
+            "floor_plan_page_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "processing_drawing_selections",
+      "columns": [
+        {
+          "name": "processing_job_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "source_run_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "requested_by_user_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "request_id",
+          "type": "VARCHAR(36)",
+          "nullable": false
+        },
+        {
+          "name": "source_artifact_sha256",
+          "type": "VARCHAR(64)",
+          "nullable": false
+        },
+        {
+          "name": "selection_sha256",
+          "type": "VARCHAR(64)",
+          "nullable": false
+        },
+        {
+          "name": "x_pixels",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "y_pixels",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "width_pixels",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "height_pixels",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "processing_job_id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "processing_job_id"
+          ],
+          "referred_table": "processing_jobs",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "source_run_id"
+          ],
+          "referred_table": "floor_plan_interpretation_runs",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "requested_by_user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_drawing_selection_request",
+          "column_names": [
+            "requested_by_user_id",
+            "request_id"
+          ]
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "name": "processing_job_attempts",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "processing_job_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "attempt_number",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "worker_identity",
+          "type": "VARCHAR(128) COLLATE \"ascii_bin\"",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(32)",
+          "nullable": false
+        },
+        {
+          "name": "stage",
+          "type": "VARCHAR(32)",
+          "nullable": false
+        },
+        {
+          "name": "active_marker",
+          "type": "BOOLEAN",
+          "nullable": true
+        },
+        {
+          "name": "lease_expires_at",
+          "type": "DATETIME",
+          "nullable": false
+        },
+        {
+          "name": "heartbeat_at",
+          "type": "DATETIME",
+          "nullable": false
+        },
+        {
+          "name": "started_at",
+          "type": "DATETIME",
+          "nullable": false
+        },
+        {
+          "name": "finished_at",
+          "type": "DATETIME",
+          "nullable": true
+        },
+        {
+          "name": "failure_code",
+          "type": "VARCHAR(64)",
+          "nullable": true
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "processing_job_id"
+          ],
+          "referred_table": "processing_jobs",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_processing_job_attempts_job_number",
+          "column_names": [
+            "processing_job_id",
+            "attempt_number"
+          ]
+        },
+        {
+          "name": "uq_processing_job_attempts_job_active",
+          "column_names": [
+            "processing_job_id",
+            "active_marker"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_processing_job_attempts_processing_job_id",
+          "column_names": [
+            "processing_job_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "processing_job_cancellations",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "processing_job_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "requested_by_user_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "mode",
+          "type": "VARCHAR(32)",
+          "nullable": false
+        },
+        {
+          "name": "requested_at",
+          "type": "DATETIME",
+          "nullable": false
+        },
+        {
+          "name": "resolved_at",
+          "type": "DATETIME",
+          "nullable": true
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "requested_by_user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "processing_job_id"
+          ],
+          "referred_table": "processing_jobs",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": null,
+          "column_names": [
+            "processing_job_id"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_processing_job_cancellations_requested_by_user_id",
+          "column_names": [
+            "requested_by_user_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "processing_jobs",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "floor_plan_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "type",
+          "type": "VARCHAR(64)",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(32)",
+          "nullable": false
+        },
+        {
+          "name": "progress",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "error_message",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "floor_plan_id"
+          ],
+          "referred_table": "floor_plans",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [],
+      "indexes": [
+        {
+          "name": "ix_processing_jobs_floor_plan_id",
+          "column_names": [
+            "floor_plan_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "project_assignments",
+      "columns": [
+        {
+          "name": "intake_details",
+          "type": "JSON",
+          "nullable": true
+        },
+        {
+          "name": "project_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "client_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "created_by_user_id",
+          "type": "BIGINT",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "project_id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "client_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "project_id"
+          ],
+          "referred_table": "projects",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "created_by_user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [],
+      "indexes": [
+        {
+          "name": "ix_project_assignments_client_id",
+          "column_names": [
+            "client_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "project_floors",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "project_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(100)",
+          "nullable": false
+        },
+        {
+          "name": "sort_order",
+          "type": "INTEGER",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "project_id"
+          ],
+          "referred_table": "projects",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [],
+      "indexes": [
+        {
+          "name": "ix_project_floors_project_id",
+          "column_names": [
+            "project_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "project_price_versions",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "project_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "version_number",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "created_by_user_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        },
+        {
+          "name": "request_id",
+          "type": "VARCHAR(36)",
+          "nullable": false
+        },
+        {
+          "name": "request_hash",
+          "type": "VARCHAR(64)",
+          "nullable": false
+        },
+        {
+          "name": "filename",
+          "type": "VARCHAR(255)",
+          "nullable": false
+        },
+        {
+          "name": "file_sha256",
+          "type": "VARCHAR(64)",
+          "nullable": false
+        },
+        {
+          "name": "kind",
+          "type": "VARCHAR(16)",
+          "nullable": false
+        },
+        {
+          "name": "document",
+          "type": "JSON",
+          "nullable": false
+        },
+        {
+          "name": "source_bytes",
+          "type": "BLOB",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "project_id"
+          ],
+          "referred_table": "projects",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "created_by_user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_project_price_request",
+          "column_names": [
+            "project_id",
+            "request_id"
+          ]
+        },
+        {
+          "name": "uq_project_price_version",
+          "column_names": [
+            "project_id",
+            "version_number"
+          ]
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "name": "project_publications",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "project_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "approved_by_user_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "layout_version_ids",
+          "type": "JSON",
+          "nullable": false
+        },
+        {
+          "name": "estimate_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "approved_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "approved_by_user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "project_id"
+          ],
+          "referred_table": "projects",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "estimate_id"
+          ],
+          "referred_table": "estimates",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [],
+      "indexes": [
+        {
+          "name": "ix_project_publications_project_id",
+          "column_names": [
+            "project_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "projects",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "owner_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(255)",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(32)",
+          "nullable": false
+        },
+        {
+          "name": "client_name",
+          "type": "VARCHAR(255)",
+          "nullable": true
+        },
+        {
+          "name": "location",
+          "type": "VARCHAR(500)",
+          "nullable": true
+        },
+        {
+          "name": "contact_number",
+          "type": "VARCHAR(64)",
+          "nullable": true
+        },
+        {
+          "name": "service_type",
+          "type": "VARCHAR(40)",
+          "nullable": true
+        },
+        {
+          "name": "service_type_other",
+          "type": "VARCHAR(255)",
+          "nullable": true
+        },
+        {
+          "name": "preferred_start_date",
+          "type": "DATE",
+          "nullable": true
+        },
+        {
+          "name": "blueprint_availability",
+          "type": "VARCHAR(24)",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "owner_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [],
+      "indexes": [
+        {
+          "name": "ix_projects_owner_id",
+          "column_names": [
+            "owner_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "roles",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(32)",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "unique_constraints": [
+        {
+          "name": null,
+          "column_names": [
+            "name"
+          ]
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "name": "symbol_legend_history",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "symbol_legend_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "sequence",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "action",
+          "type": "VARCHAR(16)",
+          "nullable": false
+        },
+        {
+          "name": "old_class_id",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "name": "old_name",
+          "type": "VARCHAR(255) COLLATE \"utf8mb4_bin\"",
+          "nullable": true
+        },
+        {
+          "name": "old_is_active",
+          "type": "BOOLEAN",
+          "nullable": true
+        },
+        {
+          "name": "new_class_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "new_name",
+          "type": "VARCHAR(255) COLLATE \"utf8mb4_bin\"",
+          "nullable": false
+        },
+        {
+          "name": "new_is_active",
+          "type": "BOOLEAN",
+          "nullable": false
+        },
+        {
+          "name": "actor_user_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "symbol_legend_id"
+          ],
+          "referred_table": "symbol_legends",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "actor_user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_symbol_legend_history_sequence",
+          "column_names": [
+            "symbol_legend_id",
+            "sequence"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_symbol_legend_history_actor_user_id",
+          "column_names": [
+            "actor_user_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_symbol_legend_history_symbol_legend_id",
+          "column_names": [
+            "symbol_legend_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "symbol_legends",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "class_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(255) COLLATE \"utf8mb4_bin\"",
+          "nullable": false
+        },
+        {
+          "name": "is_active",
+          "type": "BOOLEAN",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "unique_constraints": [
+        {
+          "name": "uq_symbol_legends_name",
+          "column_names": [
+            "name"
+          ]
+        },
+        {
+          "name": "uq_symbol_legends_class_id",
+          "column_names": [
+            "class_id"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_symbol_legends_active_class_order",
+          "column_names": [
+            "is_active",
+            "class_id",
+            "id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "trusted_devices",
+      "columns": [
+        {
+          "name": "token_digest",
+          "type": "VARCHAR(64)",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "account_revision",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "expires_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "token_digest"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "user_id"
+          ],
+          "referred_table": "users",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [],
+      "indexes": [
+        {
+          "name": "ix_trusted_devices_user_id",
+          "column_names": [
+            "user_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "users",
+      "columns": [
+        {
+          "name": "profile_details",
+          "type": "JSON",
+          "nullable": true
+        },
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "oauth_provider",
+          "type": "VARCHAR(64)",
+          "nullable": false
+        },
+        {
+          "name": "oauth_subject",
+          "type": "VARCHAR(255) COLLATE \"utf8mb4_bin\"",
+          "nullable": false
+        },
+        {
+          "name": "email",
+          "type": "VARCHAR(320)",
+          "nullable": true
+        },
+        {
+          "name": "display_name",
+          "type": "VARCHAR(255)",
+          "nullable": true
+        },
+        {
+          "name": "avatar_url",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "role_id",
+          "type": "BIGINT",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "role_id"
+          ],
+          "referred_table": "roles",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_users_oauth_provider_subject",
+          "column_names": [
+            "oauth_provider",
+            "oauth_subject"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_users_role_id",
+          "column_names": [
+            "role_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "walls",
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "floor_plan_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "processing_job_id",
+          "type": "BIGINT",
+          "nullable": false
+        },
+        {
+          "name": "candidate_id",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(32)",
+          "nullable": false
+        },
+        {
+          "name": "pixels_per_meter",
+          "type": "NUMERIC(20, 9)",
+          "nullable": false
+        },
+        {
+          "name": "raw_start_x",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "raw_start_y",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "raw_end_x",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "raw_end_y",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "name": "raw_length_pixels",
+          "type": "NUMERIC(20, 6)",
+          "nullable": false
+        },
+        {
+          "name": "canonical_start_x",
+          "type": "NUMERIC(20, 9)",
+          "nullable": false
+        },
+        {
+          "name": "canonical_start_y",
+          "type": "NUMERIC(20, 9)",
+          "nullable": false
+        },
+        {
+          "name": "canonical_end_x",
+          "type": "NUMERIC(20, 9)",
+          "nullable": false
+        },
+        {
+          "name": "canonical_end_y",
+          "type": "NUMERIC(20, 9)",
+          "nullable": false
+        },
+        {
+          "name": "canonical_length_meters",
+          "type": "NUMERIC(20, 9)",
+          "nullable": false
+        },
+        {
+          "name": "angle_degrees",
+          "type": "NUMERIC(9, 6)",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "constrained_columns": [
+            "floor_plan_id"
+          ],
+          "referred_table": "floor_plans",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        },
+        {
+          "constrained_columns": [
+            "processing_job_id"
+          ],
+          "referred_table": "processing_jobs",
+          "referred_columns": [
+            "id"
+          ],
+          "name": null,
+          "ondelete": null
+        }
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_walls_floor_plan_candidate",
+          "column_names": [
+            "floor_plan_id",
+            "candidate_id"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ix_walls_processing_job_id",
+          "column_names": [
+            "processing_job_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "ix_walls_floor_plan_id",
+          "column_names": [
+            "floor_plan_id"
+          ],
+          "unique": false
+        }
+      ]
+    }
+  ]
+}

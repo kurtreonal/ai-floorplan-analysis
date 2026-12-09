@@ -33,16 +33,16 @@ describe('reviewed metric settings', () => {
     render(<AnalysisSettingsPanel projectId={1} floorId={2} canEdit />)
     expect(fetchAnalysisSettings).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: 'Review scale and elevation' }))
-    const elevation = await screen.findByLabelText('Floor elevation (meters from project datum)')
+    const elevation = await screen.findByLabelText('Floor elevation (mtrs from project datum)')
     expect(elevation.value).toBe('')
-    expect(screen.getByLabelText('Scale (pixels per meter)').value).toBe('')
+    expect(screen.getByLabelText('Scale (pixels per mtrs)').value).toBe('')
     expect(screen.getAllByText('Unresolved — requires Designer review')).toHaveLength(2)
   })
 
   it('saves explicit zero elevation and evidence without client reviewer identity', async () => {
     saveFloorElevation.mockResolvedValue({ ...fixture.elevation, revision_id: 8, state: 'approved', elevation_meters: 0, evidence_notes: 'Survey datum', reviewed_by_user_id: 9, created_at: '2026-09-05T00:00:00' })
     await open()
-    const form = screen.getByLabelText('Floor elevation (meters from project datum)').closest('form')
+    const form = screen.getByLabelText('Floor elevation (mtrs from project datum)').closest('form')
     fireEvent.change(within(form).getByRole('spinbutton'), { target: { value: '0' } })
     fireEvent.change(within(form).getByLabelText('Evidence notes'), { target: { value: 'Survey datum' } })
     fireEvent.submit(form)
@@ -53,8 +53,8 @@ describe('reviewed metric settings', () => {
   it('saves page scale with both reference dimensions and permits unresolved state', async () => {
     savePageScale.mockResolvedValue({ ...fixture.pages[0].scale, revision_id: 10 })
     await open()
-    const form = screen.getByLabelText('Scale (pixels per meter)').closest('form')
-    fireEvent.change(within(form).getByLabelText('Scale (pixels per meter)'), { target: { value: '100' } })
+    const form = screen.getByLabelText('Scale (pixels per mtrs)').closest('form')
+    fireEvent.change(within(form).getByLabelText('Scale (pixels per mtrs)'), { target: { value: '100' } })
     fireEvent.change(within(form).getByLabelText('Reference image width (pixels)'), { target: { value: '1000' } })
     fireEvent.change(within(form).getByLabelText('Reference image height (pixels)'), { target: { value: '500' } })
     fireEvent.change(within(form).getByLabelText('Evidence notes'), { target: { value: 'Measured 500 pixels over 5 meters' } })
@@ -65,16 +65,16 @@ describe('reviewed metric settings', () => {
   it('renders Admin inspection without a save action', async () => {
     await open(false)
     expect(screen.queryByRole('button', { name: 'Save reviewed settings' })).toBeNull()
-    expect(screen.getByLabelText('Scale (pixels per meter)').closest('fieldset').disabled).toBe(true)
+    expect(screen.getByLabelText('Scale (pixels per mtrs)').closest('fieldset').disabled).toBe(true)
     expect(savePageScale).not.toHaveBeenCalled()
   })
 
   it('sends a known dimension to the backend rather than treating printed scale as pixels', async () => {
     savePageScale.mockResolvedValue({ ...fixture.pages[0].scale, revision_id: 10, pixels_per_meter: 100 })
     await open()
-    const form = screen.getByLabelText('Scale (pixels per meter)').closest('form')
+    const form = screen.getByLabelText('Scale (pixels per mtrs)').closest('form')
     fireEvent.click(within(form).getByLabelText('Calibrate from a known dimension'))
-    for (const [label, value] of [['Measured span (source pixels)', '500'], ['Known real length (meters)', '5'],
+    for (const [label, value] of [['Measured span (source pixels)', '500'], ['Known real length (mtrs)', '5'],
       ['Reference image width (pixels)', '1000'], ['Reference image height (pixels)', '500'], ['Evidence notes', 'Surveyed wall']]) {
       fireEvent.change(within(form).getByLabelText(label), { target: { value } })
     }
@@ -88,7 +88,7 @@ describe('reviewed metric settings', () => {
   it('shows safe save failures and preserves the editable measurement', async () => {
     saveFloorElevation.mockRejectedValue(new AnalysisSettingsError(503))
     await open()
-    const input = screen.getByLabelText('Floor elevation (meters from project datum)')
+    const input = screen.getByLabelText('Floor elevation (mtrs from project datum)')
     fireEvent.change(input, { target: { value: '3' } })
     fireEvent.change(within(input.closest('form')).getByLabelText('Evidence notes'), { target: { value: 'Survey' } })
     fireEvent.submit(input.closest('form'))

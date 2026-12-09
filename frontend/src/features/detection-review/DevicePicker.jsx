@@ -4,10 +4,10 @@ import { isWiringLegend } from '../../api/symbolLegends.js'
 import { deviceFamily } from './devicePresentation.js'
 import { Button } from '../../components/ui/button.jsx'
 import './devicePicker.css'
-import { API_BASE_URL } from '../../api/auth.js'
+import { useLegendArtwork } from './legendArtwork.js'
 
 const normalized = legendSearchText
-const familyName = item => item.category || item.type || deviceFamily(item.displayName).replaceAll('-',' ')
+const familyName = item => deviceFamily(item.displayName) === 'annotation' ? 'Circuit markers' : item.category || item.type || deviceFamily(item.displayName).replaceAll('-',' ')
 const detail = item => [item.catalog_code || item.code,item.specification,familyName(item) === 'unknown' ? null : familyName(item)].filter(Boolean).join(' · ')
 
 export function DevicePicker({ legends, value, onChange, onCancel, disabled = false }) {
@@ -15,14 +15,15 @@ export function DevicePicker({ legends, value, onChange, onCancel, disabled = fa
   const searchId = useId()
   const search = useRef(null), picker = useRef(null)
   const choices = groupLegendChoices(legends,{selectedId:Number(value) || null}).filter(item=>
-    item.is_active !== false && !isWiringLegend(item) && deviceFamily(item.displayName) !== 'annotation')
+    item.is_active !== false && !isWiringLegend(item))
   const words = normalized(query).split(' ').filter(Boolean)
   const matches = choices.filter(item=>{
     const text = normalized([item.displayName,detail(item),item.class_id,...item.aliases.flatMap(alias=>
       [alias.name,alias.catalog_code,alias.code,...(Array.isArray(alias.aliases) ? alias.aliases.filter(a=>typeof a === 'string') : [])])].join(' '))
     return words.every(word=>text.includes(word))
   })
-  const chosen = choices.find(item=>String(item.id) === value)
+  const chosen = choices.find(item=>String(item.id) === String(value))
+  const {image,status}=useLegendArtwork(chosen?.id)
   function keyboard(event) {
     if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onCancel?.() }
     if (event.key === 'Enter' && event.target === picker.current) { event.preventDefault(); event.stopPropagation(); picker.current?.blur() }
@@ -42,6 +43,6 @@ export function DevicePicker({ legends, value, onChange, onCancel, disabled = fa
       {matches.map(item=><option key={item.id} value={item.id} title={[item.displayName,item.specification].filter(Boolean).join(' · ')} aria-label={[item.displayName,item.specification].filter(Boolean).join(' · ')}>{deviceChoiceName(item.displayName)}</option>)}
     </select></label>
     {!matches.length && <p role="status">No matching approved devices.</p>}
-    {chosen && <div><img key={chosen.id} alt={`Drawing symbol for ${deviceChoiceName(chosen.displayName)}`} src={`${API_BASE_URL}/api/symbol-legends/${chosen.id}/glyph.png`} crossOrigin="use-credentials" style={{maxWidth:64,maxHeight:48,objectFit:'contain'}} onError={event=>{event.currentTarget.hidden=true}}/><p role="status">Ready to place: {deviceChoiceName(chosen.displayName)}</p></div>}
+    {chosen && <div>{image ? <img alt={`Drawing symbol for ${deviceChoiceName(chosen.displayName)}`} src={image.src} style={{maxWidth:80,maxHeight:72,objectFit:'contain'}}/> : <small>{status==='loading'?'Loading symbol image…':'Source image unavailable'}</small>}<p role="status">Ready to place: {deviceChoiceName(chosen.displayName)}</p></div>}
   </div>
 }

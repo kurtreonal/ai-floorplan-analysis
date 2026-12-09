@@ -1,3 +1,5 @@
+import { PasswordFields } from '../settings/PasswordFields.jsx'
+import './adminForms.css'
 import { useEffect, useState } from 'react'
 import { Plus, Search, Users } from 'lucide-react'
 import { workflowRequest } from '../../api/clientWorkflow.js'
@@ -24,7 +26,7 @@ export function AdminUsers({ onChanged }) {
     event.preventDefault(); setBusy(true); setFormError(''); setNotice('')
     const data = Object.fromEntries(new FormData(event.currentTarget))
     if((data.password || data.confirm_password) && data.password!==data.confirm_password){setFormError('The passwords do not match.');setBusy(false);return}
-    const body = { first_name:data.first_name,last_name:data.last_name,middle_name:data.middle_name || null,phone_number:data.phone_number,location:data.location,email: data.email || null, role: data.role, username: data.username || null,
+    const body = { first_name:data.first_name,last_name:data.last_name,middle_name:data.middle_name || null,phone_number:data.phone_number,location:data.location,email: data.email || null, role: data.role || editor.role, username: data.username || null,
       ...(data.password ? { password: data.password,confirm_password:data.confirm_password } : {}),
       ...(editor.id ? { disabled: data.disabled === 'on', expected_revision: editor.revision } : {}) }
     try {
@@ -53,11 +55,10 @@ export function AdminUsers({ onChanged }) {
     {editor && <AccountDialog title={editor.id ? `Edit ${editor.label}` : 'Add a user'} description={editor.id ? 'Changes affect access immediately. Role changes require reassigning active projects first.' : 'Choose a role and provide the initial username and password.'} busy={busy} onClose={() => setEditor(null)}>
       <form className="account-form" onSubmit={save}>
         {editor.id && <p className="account-warning">Saving signs out this user’s current sessions. Their project history is preserved.</p>}
-        <PersonFields person={editor}/><label>Role<select name="role" defaultValue={editor.role}><option value="DESIGNER">Designer</option><option value="CLIENT">Client</option></select></label>
+        <PersonFields person={editor}/><fieldset className="admin-role-options" disabled={busy || Boolean(editor.id && editor.assigned_projects)}><legend>Account role</legend>{[['DESIGNER','Designer','Creates layouts, routing and estimates.'],['CLIENT','Client','Submits requirements and views approved project results.']].map(([value,label,help])=><label className="admin-role-option" key={value}><input type="radio" name="role" value={value} defaultChecked={editor.role===value} required/><span><strong>{label}</strong><small>{help}</small></span></label>)}{editor.id && editor.assigned_projects>0 && <small>Reassign this user's active projects before changing their role.</small>}</fieldset>
         <label>Contact email <span className="account-secondary">Optional · not automatically verified or linked</span><input name="email" type="email" defaultValue={editor.email || ''} maxLength={320}/></label>
         <label>Username<input name="username" defaultValue={editor.username || ''} required minLength={3} maxLength={80} pattern="[A-Za-z0-9._@+\-]+" autoComplete="off"/></label>
-        <label>{editor.id && editor.username ? 'Reset password (optional)' : 'Initial password'}<input name="password" type="password" required={!editor.id || !editor.username} minLength={15} maxLength={256} autoComplete="new-password"/><small>At least 15 characters. Share privately, never in project notes.</small></label>
-        <label>Confirm password<input name="confirm_password" type="password" required={!editor.id || !editor.username} minLength={15} maxLength={256} autoComplete="new-password"/><small>Leave both password fields empty to keep the current password.</small></label>
+        <PasswordFields passwordLabel={editor.id && editor.username ? 'Reset password (optional)' : 'Initial password'} required={!editor.id || !editor.username} disabled={busy} passwordHelp="At least 15 characters. Share privately, never in project notes." confirmHelp={editor.id && editor.username ? 'Leave both password fields empty to keep the current password.' : undefined}/>
         {editor.id && <><label className="account-check"><input name="disabled" type="checkbox" defaultChecked={editor.disabled}/>Remove sign-in access</label><label className="account-check"><input type="checkbox" required/>I understand these changes affect this user’s access.</label></>}
         {formError && <p role="alert">{formError}</p>}<footer className="account-actions"><Button type="button" variant="outline" disabled={busy} onClick={() => setEditor(null)}>Cancel</Button><Button type="submit" disabled={busy}>{busy ? 'Saving…' : editor.id ? 'Confirm changes' : 'Create account'}</Button></footer>
       </form>

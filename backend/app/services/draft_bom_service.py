@@ -289,6 +289,20 @@ def validate_preview(session, user, floor_plan_id, processing_job_id, payload):
         raise ValueError('Canvas geometry leaves its source page.')
 
 
+def decimal_quantities(rows):
+    """Planning item quantities are Decimal, so JSON always carries decimal strings.
+
+    Most rows already are (measured paths, split or bound device rows). A device row
+    that split_devices passes through unchanged and apply_prices does not expand would
+    otherwise keep a plain int, so the field's JSON type would depend on pricing state.
+    """
+    for row in rows:
+        quantity = row.get('quantity')
+        if quantity is not None and not isinstance(quantity, Decimal):
+            row['quantity'] = Decimal(str(quantity))
+    return rows
+
+
 def price_rows(rows, materials, *, canvas_preview=False, device_defaults=True):
     """Exact identities first, then explicitly configured compatible device defaults."""
     index = {}
@@ -725,6 +739,7 @@ def planning_bom(session, user, project_id, *, components, layouts, floor_plan_i
                 brand=product_brand(product),
                 device_type=(product.get('assembly') or {}).get('device_type'),
                 components=(product.get('assembly') or {}).get('components', []))
+    decimal_quantities(result['items'])
     from app.services.project_budget import comparison
     budget=comparison(session,project_id,result['priced_subtotals'],incomplete=bool(result['unpriced_items'] or any(r.get('missing_vertical_inputs') or r.get('trace_incomplete') for r in result['items']))) if floor_plan_id is None else None
     return dict(result,project_id=project_id,budget_comparison=budget, sources=sources, calculated_at=now.isoformat(), project_pricing=project_pricing,

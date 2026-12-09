@@ -1,0 +1,207 @@
+﻿VED ELECTRICAL SERVICES: AI-DRIVEN FLOOR PLAN ANALYSIS
+AND 3D VISUALIZATION SYSTEM FOR AUTOMATED LAYOUT AND
+COST ESTIMATION
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Undergraduate Thesis
+Submitted to the Faculty of the
+Department of Computer Studies
+Cavite State University – Bacoor City Campus
+City of Bacoor, Cavite
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+In partial fulfillment of the requirements for the degree
+Bachelor of Science in Computer Science
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ALDRIN E. GENEROSO
+KURT ISAIAH R. PASCUA
+LESTER C. PAJARILLO
+ANGELO LUIGI G. MATAVIA
+KRISTIAN KYLE ELLE P. MADRIDEJO
+May 2027
+________________
+VED ELECTRICAL SERVICES: AI-DRIVEN FLOOR PLAN ANALYSIS AND
+3D VISUALIZATION SYSTEM FOR AUTOMATED LAYOUT
+AND COST ESTIMATION
+
+
+
+
+Aldrin E. Generoso
+Kurt Isaiah R. Pascua
+Lester C. Pajarillo
+Angelo Luigi G. Matavia
+Kristian Kyle Elle P. Madridejo
+
+
+An undergraduate thesis manuscript submitted to the faculty of the Department of Computer Studies, Cavite State University – Bacoor City Campus, City of Bacoor, Cavite, in partial fulfillment of the requirements for the degree of Bachelor of Science in Computer Science with Contribution No. _____________. Prepared under the supervision of Ms. Donnalyn B. Montallana.
+
+
+
+
+INTRODUCTION
+
+
+In the construction industry, electrical planning and estimation involve preparing layouts, identifying electrical components, determining material requirements, and estimating project costs. Recent studies reviewed in this research have explored the use of computer vision, automated floor-plan analysis, electrical-design automation, and digital cost estimation to reduce repetitive manual processing in construction-related workflows (Jakubik et al., 2022; Yan et al., 2025; Abdelsalam et al., 2026). At VED Electrical Services, however, many of these activities are still performed manually. According to Christian Gabuya, an Electrical Designer at VED Electrical Services, the process becomes more difficult as project size increases (C. Gabuya, personal communication, April 1, 2026).
+VED Electrical Services, owned by Engr. Bong Elmido Dunghit, was established on September 22, 2017. The company handles approximately five to ten projects or services per month and receives electrical plans in PDF, DWG, image, and hard-copy formats (V. K. D. Barcelino, personal communication, September 9, 2026). These plans may contain dimensions, text labels, furniture, gridlines, and architectural features that can interfere with the identification of electrical symbols. Printed plans may also require digitization before they can be processed in a web-based system.
+Manual estimation presents additional difficulties when wiring routes are not clearly represented in the blueprint. Gabuya reported that concealed or vertical wiring may require additional wires and roughing-ins, while a larger multi-floor project may take about three to four days to estimate manually (C. Gabuya, personal communication, April 1, 2026). Barcelino likewise reported that actual wiring distances may be longer than the distances shown in the blueprint, which affects the required quantities of wire and conduit (V. K. D. Barcelino, personal communication, September 9, 2026).
+To address these concerns, the study proposes “VED Electrical Services: AI-Driven Floor Plan Analysis and 3D Visualization System for Automated Layout and Cost Estimation,” a web-based tool intended to support the interpretation of electrical floor plans, the preparation of reviewed layouts, wiring and conduit planning, material quantity takeoff, and cost estimation. The system combines computer-vision evidence and human review with 2D/3D visualization and project-based estimating. Its generated results remain preliminary planning outputs that require review by qualified personnel.
+The development workflow involves three roles. A Client may submit project information and supported floor-plan files; the Administrator manages accounts, reviews project intake, assigns a Designer, and approves selected saved outputs for Client access; and the Designer reviews analysis, edits layouts, plans routing, and prepares estimates. When a source plan is unavailable, an assigned Designer may create a manual drawing after Administrator endorsement. Associated Clients can view published layouts and costs and download the available BOM and cost-estimate PDFs without editing the working design. The system retains its computer-vision and YOLO-based baseline while local Multimodal Vision-Language Model (VLM) interpretation remains subject to model selection and independent validation.
+
+
+Statement of the Problem
+VED Electrical Services currently relies on manual interpretation of electrical floor plans for identifying electrical symbols, determining wiring and conduit routes, and establishing the material requirements of a project. The company receives floor plans that may contain dimensions, gridlines, text labels, furniture, and other architectural elements that can make electrical information more difficult to interpret. In addition, some wiring routes, particularly concealed and vertical connections, may not be completely represented in the blueprint. These conditions require electrical personnel to manually review, measure, and interpret the available plan information. In view of these conditions, the study seeks to answer the question: What difficulties does VED Electrical Services encounter in manually analyzing electrical floor plans for the identification of electrical components, wiring and conduit routes, and material requirements?
+The manual process may also affect the accuracy of electrical planning and estimation. Actual wiring distances may be longer than those represented in the plan, while changes in electrical device placement, routing, and project requirements may require quantities and estimates to be recalculated. Such conditions may result in differences between the initially estimated and actual material requirements. Therefore, the study seeks to determine: What problems does VED Electrical Services encounter in ensuring the accuracy of material quantity and cost estimates when actual routes, plan information, or project requirements vary?
+Furthermore, manual floor-plan analysis and estimation require considerable time and effort, particularly for larger and multi-floor projects. Repeated counting, measurement, computation, and revision may increase processing time and affect the efficiency and cost-effectiveness of preparing project estimates. Thus, the study seeks to answer: How does the existing manual process affect the processing time and cost-effectiveness of preparing electrical project estimates, particularly when revisions or changes are required?
+
+
+Objectives of the Study
+Generally, this study aims to develop VED Electrical Services: AI-Driven Floor Plan Analysis and 3D Visualization System for Automated Layout and Cost Estimation to assist VED Electrical Services in analyzing supported digital floor plans, preparing electrical layouts, determining wiring and conduit requirements, and producing material cost estimates and project reports.
+
+
+Specifically, the study aims to:
+1. Identify the existing problems encountered by VED Electrical Services in the manual interpretation of electrical floor plans, identification and counting of electrical symbols, determination of wiring and conduit requirements, and preparation of material quantities and cost estimates through interviews and data-gathering questionnaires conducted with VED Electrical Services personnel.
+2. Analyze the current floor-plan analysis and estimation workflow of VED Electrical Services by examining its existing procedures and the information gathered through interviews and data-gathering questionnaires, including user access, Client intake, project endorsement and assignment, uploaded or manually created plans, electrical-symbol review, routing, product selection, material quantities, captured prices, publication, communication, and project outputs.
+3. Design the proposed web-based system architecture, user interfaces, database structure, and four processing modules—User and Access Management; Project, Floorplan, and Visualization; AI Analysis and Detection; and Electrical Routing, Cost Estimation, and Reporting—using the adapted Scrum-Based Agile approach, iterative planning, system design, and stakeholder feedback drawn from the requirements-gathering activities.
+4. Develop and integrate the system using React.js and React-Konva for its web-based and interactive 2D interfaces, Three.js and React Three Fiber for 3D visualization, Python FastAPI and Uvicorn for the backend, MySQL for data management, OpenCV-based floor-plan preparation, a YOLO-based detection baseline, obstacle-aware A* routing, and React-PDF for BOM and estimate downloads. Investigate locally hosted Multimodal VLM interpretation while retaining the existing detection path for comparison and rollback.
+5. Evaluate the developed system in terms of functional suitability, usability, and performance efficiency using the applicable characteristics of ISO/IEC 25010, with validation from authorized VED Electrical Services personnel.
+Theoretical Framework
+The framework presents the proposed system architecture and the interactions among three actors: Administrator, Designer, and Client. In the implemented workflow, the Client submits project information and may upload supported floor-plan files; the Administrator manages user accounts, reviews project intake, assigns a Designer, and reviews or publishes project outputs; and the assigned Designer works on the floor plan, layout, routing, and estimation. The Client can inspect authorized published results without changing the working design. Four interconnected modules organize the functions: User and Access Management; Project, Floorplan, and Visualization; AI Analysis and Detection; and Electrical Routing, Cost Estimation, and Reporting. 
+  
+
+Figure 1. Theoretical Framework of VED Electrical Services: AI-Driven Floor Plan Analysis and 3D Visualization System for Automated Layout and Cost Estimation
+
+
+User and Access Management Module handles authorized Administrator, Designer, and Client accounts, sign-in methods, project association, and role-based permissions. The system uses Administrator-managed credentials with optional linked Google sign-in rather than unrestricted self-registration. The Administrator creates accounts, assigns Designers, manages access, and controls publication decisions. Clients may manage their own sign-in methods and access only their associated requests and published information. Designers access assigned workspaces. Private conversations and administrative actions remain restricted by server-side authorization.
+Project, Floorplan, and Visualization Module organizes client-linked projects, Designer assignments, JPEG/PNG/PDF uploads, preserved originals, reviewed drafts, and saved layouts. A Client may submit a project request, provide files later, and communicate with the Administrator. If the Administrator endorses a project with an unavailable source plan, the assigned Designer can create a blank drawing using specified dimensions and layout types; this path does not invoke AI detection. Uploaded and manually created plans use the shared 2D/3D workspace, source legend artwork, saved product choices, and review workflow. Only selected published outputs are exposed to the associated Client; working drafts remain private.
+AI Analysis and Detection Module prepares uploaded floor-plan images through PDF rendering, image normalization, and computer-vision evidence extraction, then presents advisory wall, room, symbol, and related proposals for Designer review. The system retains its YOLO-based detection baseline and local multimodal development interfaces, but these components do not establish a trained or independently accepted production VLM. A Designer may correct, add, exclude, or confirm supported proposals while source evidence and review history remain traceable. The approved electrical-symbol legend constrains class choices; an available legend image is not proof of recognition accuracy or model training.
+Electrical Routing, Cost Estimation, and Reporting Module combines reviewed layouts, source-supported wiring evidence, and separate generated route proposals. Obstacle-aware A* routing uses recorded constraints and saved results. Backend BOMs and estimates use stored material catalogs, compatible product choices, measured lengths, and captured unit prices. Brand/model selection and batch editing update the shared workspace, while partial assemblies and missing component quotes remain identified. BOM and cost-estimate PDF downloads are implemented using saved project and estimate data; historical outputs are not repriced using later catalog changes. The Administrator maintains pricing and publishes selected saved results for Client viewing. Application publication does not constitute professional electrical certification.
+
+
+
+
+Significance of the Study
+The study will be beneficial to the following: 
+For VED Electrical Services. The proposed system is expected to reduce the time spent on repetitive floor-plan interpretation, symbol counting, route measurement, and preparation of preliminary material estimates. It will also provide a structured environment for project records, approved datasets and legends, material-price maintenance, and generated reports.
+For Electrical Designers. The system provides assisted floor-plan review, an endorsed manual-drawing option, editable 2D layouts, synchronized 3D visualization, source legend artwork, device brand/model selection, electrical routing, material estimation, and PDF downloads. These functions support professional review and project-specific judgment; they do not replace them.
+For Administrators. The system provides account and role management, Client intake review, project creation and Designer assignment, an administrative overview, shared plan defaults, review comments, approved legends, and material-price maintenance. Administrators can publish selected saved outputs and archive active projects while retaining relevant originals and history. These functions support oversight of project work and the information used in estimates.
+For Clients. The system provides project-request and additional-file submission, communication with the Administrator, and access to associated published 2D/3D layouts and captured cost information. Available BOM and estimate PDFs support review of the proposed work. Client access does not permit editing Designer drafts, changing prices, or approving project outputs.
+For Future Researchers. The study may serve as a reference for future work involving floor-plan analysis, electrical-symbol detection, interactive 2D and 3D visualization, electrical routing, project approval workflows, and automated material or cost estimation. Future work may extend the system to additional drawing types, larger projects, or more advanced electrical and construction-analysis functions.
+
+
+
+
+Time and Place of the Study
+The study was initiated in January 2026 in coordination with Cavite State University – Bacoor City Campus and VED Electrical Services. Initial research activities included the review of related literature, consultation with research advisers, problem identification, technical feasibility and requirements analysis, data gathering, and analysis of the existing floor-plan interpretation and material-estimation workflow of VED Electrical Services. Data gathering and process observation were coordinated with VED Electrical Services, while most research writing, analysis, and thesis documentation were conducted at Villa Esperanza, Molino 2, Bacoor, Cavite.
+System development activities were primarily conducted at B44 L22 Barium St., San Nicolas 3, Bacoor, Cavite. The Gantt Chart places development and integration from August through November 2026. Earlier work covers the database, authentication, projects, uploads, analysis foundations, reviewed layouts, routing, and estimates. October-November additions include managed Client-Administrator-Designer workflows, 3D Studio controls, archiving, Client requests, manual drawings, the Admin overview and comments, source artwork, device selection, private conversations, and PDF exports. VLM validation, formal testing documents, and user acceptance remain separate planned activities.
+Research writing and diagram documentation were primarily prepared at Villa Esperanza, Molino 2, Bacoor, Cavite, with academic consultation at Cavite State University - Bacoor City Campus. The supporting diagrams include the architecture, Gantt Chart, sequence, activity, fishbone, use case, entity-relationship, context, and data-flow diagrams. Where original creation dates could not be established, the corrected Gantt Chart assigns September Week 1, or September 1-7, 2026, as the scheduling reference. This assumption does not independently verify the originals' historical creation dates; later export or revision timestamps are not treated as first creation.
+Internal development checks were conducted for implemented services and interfaces, while supporting records and manuscript revisions were prepared at the documentation location. Business-process confirmation and review of project requirements were coordinated with authorized VED Electrical Services personnel. The Gantt Chart retains planned formal testing, checklists, broader reporting, and respondent-based acceptance work. Appendix Table 1 presents January-July and August-November 2026, and the sprint boards follow the corresponding activity windows rather than asserting separately verified sprint-ceremony dates.
+
+
+Scope and Limitation of the Study
+The study covers the development of a web-based electrical planning and material-estimation system for supported residential and small commercial floor plans. Its scope is organized into User and Access Management; Project, Floorplan, and Visualization; AI Analysis and Detection; and Electrical Routing, Cost Estimation, and Reporting. The following descriptions distinguish implemented functions from the proposed capabilities that still require validation or completion.
+A Client may submit project requests and supported plan files for Administrator review and Designer assignment. The assigned Designer can process JPEG, PNG, or PDF plans, review advisory wall/room/symbol proposals, edit supported 2D/3D elements, plan routes, select compatible products, and prepare preliminary quantities and estimates. For an endorsed project whose blueprint is marked unavailable, the Designer can create a manual drawing without AI detection. Tabular exports and browser-generated BOM and cost-estimate PDFs are available. DWG and hard-copy sources require conversion or digitization before upload.
+The Administrator manages Client and Designer accounts, project details and assignments, shared defaults, approved legends, material catalogs, pricing, review comments, and publication of selected saved layouts and estimates. The dashboard summarizes authorized administrative records, while archiving removes projects from active lists without discarding their retained content. Clients can inspect only their associated published outputs, download the available published PDFs, and use authorized project and message functions. They cannot change Designer layouts, prices, approval decisions, or other users' private conversations.
+The image-analysis component uses computer-vision preprocessing and an existing YOLO-related detection baseline to provide candidates for manual review. The system also includes development work toward locally hosted multimodal floor-plan interpretation; this is not evidence that a final VLM model has passed independent acceptance testing. Unclear, unfamiliar, hand-drawn, or overlapping symbols may remain unresolved and require Designer correction. The original uploaded plan is retained without modification.
+The system handles floor-plan images using explicitly reviewed measurements and spatial assumptions. A* routing supports defined obstacles, elevations, and some multi-floor routing inputs, but site conditions, missing dimensions, and concealed connections not shown in the plan require Designer-supplied information or professional judgment. Resulting wire/conduit lengths and cost figures are preliminary planning estimates rather than certified field quantities.
+The study focuses on preliminary material planning and estimation. It does not perform electrical load computation, wire sizing, protective-device sizing, panel scheduling, full electrical code-compliance checking, or preparation of final permit drawings. Material costs use controlled catalog, project, or captured estimate prices rather than automatically synchronized market prices. Listed brand/model component quotes may cover only part of an assembly; missing installation items and unpriced options remain explicit. Authored 3D previews are representative visual assets, not certified manufacturer replicas. Labor estimation remains outside the defined material-cost scope.
+System performance may vary depending on the quality and completeness of the uploaded floor plan. Hand-drawn plans, low-quality scans, overlapping annotations, or unclear symbols may reduce the accuracy of computer-vision wall extraction, YOLO-based electrical-symbol detection, and VLM-assisted floor-plan interpretation and may require manual review and correction by the Designer. Floor plans that are severely unreadable or do not contain sufficient visual information for reliable analysis may not be processed accurately by the system. Because the proposed platform is web based, access to the application will require a compatible modern web browser and network connectivity to the system backend. Generated layouts, routes, quantities, estimates, and reports will remain subject to review by qualified project personnel before use in actual construction activities. 
+
+
+
+
+Definition of Terms
+For the purpose of clarity and consistency, the following terms are defined according to their usage in this study.
+2D Visualization. Refers to the interactive two-dimensional representation of a supported uploaded or manually created plan, reviewed electrical devices, layout elements, and route overlays used by the Designer.
+3D Visualization. Refers to the interactive three-dimensional representation that consumes the same saved geometry and product selections used by the 2D workspace for spatial review and presentation.
+A* Pathfinding Algorithm. Refers to the routing algorithm used by the system to determine an efficient path between defined electrical points while avoiding mapped spatial constraints within the processed floor plan.
+Administrator. Refers to the authorized role responsible for account administration, Client/project intake review, Designer assignment, material and pricing configuration, and approval or publication of selected project outputs.
+AI Analysis and Detection. Refers to the preparation and interpretation of floor-plan image evidence, including computer-vision preprocessing and the implemented YOLO-related baseline, with local multimodal interpretation as an ongoing development target. Machine-generated proposals require Designer review before use as approved project information.
+Automated Cost Estimation. Refers to backend computation of preliminary electrical material costs from supported quantities, measured routes, compatible material mappings, and captured unit prices. Incomplete or unquoted components remain identified rather than being treated as fully priced work.
+Bill of Materials (BOM). Refers to the itemized list of electrical materials and corresponding quantities derived from confirmed components and calculated wiring or conduit requirements.
+Captured Unit Price. Refers to the stored price basis used for an estimate item so that later catalog updates do not silently change that saved estimate.
+Client. Refers to an authorized project stakeholder who may submit project information and supported files, communicate through authorized conversations, and inspect or download associated Administrator-published layouts and cost outputs without editing Designer drafts or administrative records.
+Computer Vision (CV). Refers to the computational processing of floor-plan images to extract visual information such as wall geometry and electrical symbols for succeeding system functions.
+Designer. Refers to the assigned technical user who reviews proposals, creates an endorsed manual plan when required, edits shared layouts and device selections, configures routes, and prepares quantities and estimates for Administrator review and publication.
+Designer Validation. Refers to the review, confirmation, and correction of AI-generated detections, placements, layouts, routes, quantities, and estimates before the outputs are accepted for project use.
+Electrical Routing. Refers to the system process that applies A* pathfinding to generate wiring or conduit routes and calculate their estimated lengths for material planning and cost estimation.
+Floor Plan Analysis. Refers to the process of extracting usable wall geometry, electrical symbols, and other spatial information from a supported digital floor-plan image.
+Konva.js. Refers to the JavaScript library used to render and manipulate interactive two-dimensional floor-plan elements within the web interface.
+Layout and Visualization. Refers to the system process that converts reviewed floor-plan information and electrical-symbol positions into editable 2D layout elements and corresponding 3D visual representations.
+Manual Floor Plan. Refers to an explicitly marked drawing created by the assigned Designer after the Administrator endorses a project whose source plan is unavailable. It uses entered dimensions and the existing layout workspace without invoking AI detection.
+Multimodal Vision-Language Model (VLM). Refers to an image-and-text model investigated for local floor-plan interpretation. Production model selection and independent acceptance remain pending. The YOLO-based path is retained for comparison and rollback; the study does not assume that both models are required in every processing run.
+OpenCV. Refers to the computer-vision library used by the system for image preprocessing and extraction of floor-plan information before YOLO-based symbol detection and Multimodal VLM-assisted interpretation. 
+Private Conversation. Refers to a message thread visible to its permitted participants under the application access rules.
+Published Output. Refers to a selected saved layout or cost version made available by the Administrator to an associated Client; it is separate from a Designer draft.
+Roughing-ins. Refers to conduits, boxes, and related electrical materials installed during the preliminary stage of electrical installation before finishing work. Selected roughing-in quantities may be included in the material estimate when represented by the system workflow.
+Three.js. Refers to the JavaScript-based 3D rendering library used by the system to display interactive structural and electrical elements in the browser.
+YOLO (You Only Look Once). Refers to the object-detection approach used by the system to detect, classify, and localize supported electrical symbols in processed floor-plan images before Designer review and correction. The exact YOLO model version and checkpoint will be documented after final model selection and validation.

@@ -2,9 +2,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useThree } from '@react-three/fiber'
 import { Box3, Vector3 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
 import { DeviceBody } from './DeviceBody.jsx'
 
 const cache=new Map()
+const decoder=new DRACOLoader().setDecoderPath('/studio-devices/draco/').setWorkerLimit(2)
+const loader=new GLTFLoader().setDRACOLoader(decoder)
 const foregroundFrames=new WeakMap()
 function beginDevicePass(renderer) {
   const frame=renderer.info.render.frame
@@ -15,7 +18,7 @@ function beginDevicePass(renderer) {
   foregroundFrames.set(renderer,frame)
 }
 function loadAsset(url) {
-  if(!cache.has(url))cache.set(url,new GLTFLoader().loadAsync(url).then(gltf=>{
+  if(!cache.has(url))cache.set(url,loader.loadAsync(url).then(gltf=>{
     const root=gltf.scene
     root.traverse(object=>{if(object.isMesh){object.castShadow=true;object.receiveShadow=true}})
     root.updateMatrixWorld(true)
@@ -30,7 +33,7 @@ function loadAsset(url) {
   return cache.get(url)
 }
 
-export function StudioDeviceAsset({asset,family,label,selected}) {
+export function StudioDeviceAsset({asset,family,label,selected,envelope}) {
   const {invalidate}=useThree()
   const [loaded,setLoaded]=useState(null)
   const visual = useRef(null)
@@ -62,7 +65,10 @@ export function StudioDeviceAsset({asset,family,label,selected}) {
     return()=>{active=false}
   },[asset?.url]) // eslint-disable-line react-hooks/exhaustive-deps
   if(!asset || loaded?.url!==asset.url)return <group ref={visual}><DeviceBody family={family} label={label} selected={selected}/></group>
-  return <group ref={visual} scale={[1/loaded.size.x,1/loaded.size.y,1/loaded.size.z]}>
+  const fit=asset.revision>=2 && envelope?.every(value=>Number.isFinite(value)&&value>0)
+    ? Math.min(envelope[0]/loaded.size.x,envelope[1]/loaded.size.y,envelope[2]/loaded.size.z) : null
+  const scale=fit!=null ? envelope.map(value=>fit/value) : [1/loaded.size.x,1/loaded.size.y,1/loaded.size.z]
+  return <group ref={visual} scale={scale}>
     <primitive object={loaded.root} dispose={null}/>
   </group>
 }

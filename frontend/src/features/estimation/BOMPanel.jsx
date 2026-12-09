@@ -8,6 +8,7 @@ import { useBOMPricing } from './useBOMPricing.js'
 import { BOMPricingControls } from './BOMPricingControls.jsx'
 import { BOMTable } from './BOMTable.jsx'
 import {LAYOUT_TYPES} from '../projects/projectIntake.js'
+import { PDFExportButton } from './PDFExportButton.jsx'
 
 const pricingLabels = {
   compatible_conduit_required:'Admin must configure a compatible wire / conduit pair',
@@ -90,6 +91,7 @@ export function BOMPanel({ projectId, floorPlanId, processingJobId, estimate, re
     {designer && <Button variant="outline" disabled={!planningOptions} onClick={()=>openMaterialEditor('wire-product')}>Material settings in workspace</Button>}
     <Button variant="ghost" disabled={busy} onClick={()=>setPricingRevision(n=>n+1)}>Refresh BOM</Button>
     <Button variant="outline" disabled={!bom?.planning || busy} onClick={() => exportSnapshot(true)}>Download BOM</Button>
+    <PDFExportButton projectId={projectId} planning={bom?.planning} disabled={busy} subject={floorPlanId ? `Bill of materials - Plan ${floorPlanId}` : 'Project bill of materials'}/>
     {!floorPlanId && <Button variant="outline" disabled={!estimate || busy} onClick={() => exportSnapshot()}>{busy ? 'Downloading…' : 'Download estimate BOM'}</Button>}</div></div>
     {planningOptions && <div className="bom-layout-choice"><strong>{layoutValues(planningOptions.layout_type).map(type=>LAYOUT_TYPES.find(([key])=>key===type)?.[1]).filter(Boolean).join(' / ') || 'Layout type not set'}</strong><small>Material choices follow the layout selected before analysis. Change it in the saved floor plan’s Options.</small></div>}
     {unsaved && <p role="status">{draftPreview ? 'Live draft quantities; saved estimate snapshots are unchanged.' : 'Unsaved changes: this BOM shows saved items. Save to refresh quantities.'}</p>}
@@ -105,7 +107,7 @@ export function BOMPanel({ projectId, floorPlanId, processingJobId, estimate, re
       {bom.components.length > 0 ? <div className="studio-table-scroll"><table className="studio-estimate-table"><thead><tr><th>Floor</th><th>Reviewed device</th><th>Quantity</th></tr></thead>
         <tbody>{orderList(bom.components, row => row.floor_id, row => row.name).map((row) => <tr key={`${row.floor_id}:${row.class_id}`}><td>{row.floor_id}</td><td>{row.name}</td><td>{row.quantity}</td></tr>)}</tbody></table></div>
         : <p>No reviewed device quantities yet. Save a reviewed canonical layout to populate the BOM.</p>}
-      <p>{bom.route_lengths ? `Measured conduit path: ${bom.route_lengths.conduit_meters} m.` : 'Wire and conduit quantities await a current measured route and conductor inputs.'}</p>
+      <p>{bom.route_lengths ? `Measured conduit path: ${bom.route_lengths.conduit_meters} mtrs.` : 'Wire and conduit quantities await a current measured route and conductor inputs.'}</p>
       {bom.wiring_types?.length > 0 && <div><h3>Drawing wiring types</h3>
         <ul>{orderList(bom.wiring_types, row => row.floor_plan_id, row => row.name).map(row => <li key={`${row.floor_plan_id}:${row.wiring_legend_id}`}>
           {row.name.replace(/ \[pdf-.*$/, '')} · Plan {row.floor_plan_id}

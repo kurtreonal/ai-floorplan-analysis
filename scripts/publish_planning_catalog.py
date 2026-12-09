@@ -32,9 +32,10 @@ def publish(db, admin, data):
             if (material.name,material.unit)!=(offer['name'],offer['unit']): raise ValueError('An existing SKU has a different identity.')
             continue  # Admin changes to existing prices always win over a rerun.
         material=catalog.create(db,{k:offer[k] for k in ('code','name','unit','category')})
-        update_material_price(db,current_user=admin,material_id=material.id,
-            request=MaterialPriceWrite(unit_price=Decimal(offer['price_php']),currency='PHP',effective_at=datetime.now(timezone.utc)))
-        record(db,admin,'CATALOG_QUOTE_IMPORTED','material',material.id,
+        if offer.get('price_php') is not None:
+            update_material_price(db,current_user=admin,material_id=material.id,
+                request=MaterialPriceWrite(unit_price=Decimal(offer['price_php']),currency='PHP',effective_at=datetime.now(timezone.utc)))
+        record(db,admin,'CATALOG_QUOTE_IMPORTED' if offer.get('price_php') is not None else 'CATALOG_REFERENCE_IMPORTED','material',material.id,
             f"{offer['checked']}: {offer['source']} | {offer.get('notes','')}"[:500])
         created+=1
     for recipe in data['recipes']:
@@ -44,9 +45,9 @@ def publish(db, admin, data):
             material=catalog.by_code(db,part['code'])
             if not material: raise ValueError('A recipe component SKU is missing.')
             components.append(dict(material_id=material.id,quantity=part['quantity']))
-        payload={k:v for k,v in recipe.items() if k!='components'}
+        payload={k:v for k,v in recipe.items() if k not in ('components','catalog_only')}
         payload.update(expected_revision=0,components=components)
-        save_assembly(db,admin,AssemblyWrite.model_validate(payload),commit=False)
+        save_assembly(db,admin,AssemblyWrite.model_validate(payload),commit=False,catalog_only=recipe.get('catalog_only',False))
         recipes+=1
     return dict(created_products=created,created_recipes=recipes,existing_prices_replaced=False)
 

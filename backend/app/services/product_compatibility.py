@@ -33,6 +33,8 @@ def source_specification(row):
 
 
 def family(text):
+    if re.search(r'\b(?:hold[ -]?up|panic) button\b',text,re.I):return 'security'
+    if re.search(r'\b(?:electric service|service) meter\b',text,re.I):return 'meter'
     if re.search(r'\b(?:voice|telephone).*outlet\b',text,re.I):
         return 'voice'
     if re.search(r'\b(?:data|datacom|telephone|network|rj45)\b',text,re.I) and not re.search(r'\b(?:wire|wiring|cable|conduit|pipe)\b',text,re.I):
@@ -44,7 +46,7 @@ def family(text):
             ('box',r'\b(?:utility box|pull box)\b'),('chime',r'\b(?:bell/chime|doorbell|door chime)\b'),
             ('cctv',r'\b(?:cctv|surveillance camera)\b'),
             ('panel',r'\b(?:panelboard|panel board|distribution board|electrical panel)\b'),
-            ('switch',r'\bswitch(?:es)?\b'),('outlet',r'\b(?:outlet|receptacle|socket)\b'),
+            ('breaker',r'\bcircuit breaker\b'),('switch',r'\b(?:switch(?:es)?|push button)\b'),('outlet',r'\b(?:outlet|receptacle|socket)\b'),
             ('light',r'\b(?:light|lighting|lamp|troffer|luminaire|downlight|spotlight|floodlight|fluorescent)\b'),('data',r'\b(?:data|datacom)\b')]:
         if re.search(pattern,text,re.I): return kind
 
@@ -63,7 +65,14 @@ def ratings(text):
     return result
 
 
+def product_specification(text):
+    """A warning such as 'not a substitute for 10A' is not a product rating."""
+    return re.sub(r'\b(?:not|without|never|except|excluding|incompatible)\b.*?(?=;|\.\s+|$)',
+                  '',text,flags=re.I)
+
+
 def specifications_match(source, offered):
+    offered=product_specification(offered)
     known, available=ratings(source),ratings(offered)
     explicit=set(re.findall(r'\b(?:pvc|emt|imc|rsc|rmc|thhn|thwn|xlpe|copper|aluminum|duplex|simplex|cat[5678](?:[ae])?)\b',source.casefold()))
     products=set(re.findall(r'\b(?:pvc|emt|imc|rsc|rmc|thhn|thwn|xlpe|copper|aluminum|duplex|simplex|cat[5678](?:[ae])?)\b',offered.casefold()))
@@ -73,7 +82,7 @@ def specifications_match(source, offered):
             and all(key in available and values<=available[key] for key,values in known.items()))
 
 
-def compatible_product(row, material):
+def compatible_product(row, material, *, specifications=''):
     if row.get('material_conflict') or row.get('electrical_assignment_required'):
         return False
     if row.get('material_id') == material['id']:
@@ -83,10 +92,10 @@ def compatible_product(row, material):
     source=source_specification(row)
     expected=row.get('material_kind') if row['kind']=='path' else family(source)
     actual=family(material.get('category','')+' '+material['name'])
-    if expected not in ('wire','conduit','switch','outlet','light','data','panel','cctv','alarm','security','voice','box','chime') or actual!=expected:
+    if expected not in ('wire','conduit','switch','outlet','light','data','panel','breaker','meter','cctv','alarm','security','voice','box','chime') or actual!=expected:
         return False
     if row['unit']=='piece' and material['unit'] not in ('piece','unit'):
         return False
     if row['unit']=='meter' and material['unit']!='meter':
         return False  # Other purchase units need an explicit stored conversion.
-    return specifications_match(source,material['name'])
+    return specifications_match(source,material['name']+' '+specifications)

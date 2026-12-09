@@ -183,6 +183,11 @@ def store_floor_plan_upload(
     identity = verified_source_identity(content=content, validated=validated)
 
     try:
+        # Every authenticated upload snapshots the same Admin planning defaults,
+        # including Client submissions without a measurement_settings form field.
+        if measurement_settings is None and actor_user_id is not None:
+            from app.schemas.plan_measurement import PlanMeasurementInput
+            measurement_settings = PlanMeasurementInput()
         if measurement_settings is not None and measurement_settings.floor_elevation_meters is not None:
             from app.repositories.plan_measurement_repository import lock_floor
             # Acquire the parent write lock before the new plan's FK insert.
