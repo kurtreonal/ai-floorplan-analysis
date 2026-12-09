@@ -1,0 +1,15 @@
+# Gitleaks configuration for the Security checks workflow.
+# Keeps every default rule and only allowlists known non-secret values.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "VED device asset identifiers stored under JSON fields named 'key'"
+# The studio device manifests and deviceVisualAssets.json name each asset with a
+# "key" field such as VED-ASSEMBLY-SWITCH1-PANA. generic-api-key matches the field
+# name; the value is a public asset identifier, not a credential.
+regexTarget = "secret"
+regexes = [
+  '''^VED-(ASSEMBLY|BRAND)-[A-Z0-9-]+$''',
+]
