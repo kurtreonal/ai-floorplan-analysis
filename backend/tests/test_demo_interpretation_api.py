@@ -2,6 +2,7 @@ import json
 import unittest
 from base64 import b64encode
 from datetime import UTC, datetime
+from decimal import Decimal
 from hashlib import sha256
 from uuid import uuid4
 
@@ -325,7 +326,8 @@ class DemoInterpretationApiTests(unittest.TestCase):
         url=f'/api/projects/{self.ids["project"]}/bom?floor_plan_id={self.ids["floor_plan"]}&processing_job_id={self.ids["job"]}'
         response=self.client.get(url)
         self.assertEqual(response.status_code,200,response.text)
-        self.assertEqual(sum(r['quantity'] for r in response.json()['planning']['items'] if r['kind']=='device'),1)
+        # Planning quantities are decimal strings in JSON, like every other BOM quantity.
+        self.assertEqual(sum(Decimal(r['quantity']) for r in response.json()['planning']['items'] if r['kind']=='device'),1)
         self.assertEqual(response.json()['planning']['sources'][0]['state'],'saved_draft')
         csv=self.client.get(url.replace('/bom?', '/bom.csv?'))
         self.assertEqual(csv.status_code,200,csv.text)
