@@ -2,3 +2,5 @@
 8aa14cb7f9ac2e665d55f4d17531296486aead4b:docs/dfd/update-20261031/source-manifest.json:generic-api-key:6
 8aa14cb7f9ac2e665d55f4d17531296486aead4b:docs/dfd/update-20261031/source-manifest.json:generic-api-key:18
 8aa14cb7f9ac2e665d55f4d17531296486aead4b:docs/dfd/update-20261031/source-manifest.json:generic-api-key:32
+# Minified token in the vendored Google Draco decoder (Apache-2.0, third-party code).
+8aa14cb7f9ac2e665d55f4d17531296486aead4b:frontend/public/studio-devices/draco/draco_decoder.js:generic-api-key:21
