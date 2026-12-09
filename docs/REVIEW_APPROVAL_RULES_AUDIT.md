@@ -132,15 +132,15 @@ This decides how much each finding matters, so it was checked before planning.
 
 | Rule or behaviour | Pseudo-label tests | Demo tests |
 |---|---|---|
-| `APPROVED_GEOMETRY_EMPTY` | none | none |
+| `APPROVED_GEOMETRY_EMPTY` | none | `test_layout_approval_without_accepted_wall_or_symbol_is_rejected` (ticket 3) |
 | Walls-only approval and layout save | none | `test_walls_only_layout_save_without_room_polygons` |
-| Wall dimensions required for approval | none | none |
+| Wall dimensions required for approval | none | `test_layout_approval_requires_both_wall_dimensions` (ticket 3) |
 | `CHECKLIST_PENDING`, unresolved items | `test_incomplete_review_and_checklist_enforcement` | none |
 | Stale revision | `test_stale_review_revision_conflict` | `test_review_is_immutable_stale_safe_and_preserves_candidate` |
 | Symbol mapping | none | 2 tests |
 | Observed wiring completeness and elevation | none | `test_observed_wiring_revision_save_reload_and_elevation_gate` |
 | Dataset approver authority, self-approval | `test_pre10_dataset_approver_authority_and_self_approval_denial` | none |
-| Client-supplied `dataset_approval` rejected | none | none |
+| Client-supplied `dataset_approval` rejected | none | `test_review_save_rejects_client_supplied_dataset_approval` (ticket 2) |
 | Export with a demo-shaped review present | none | none |
 
 Baseline run (isolated `ved_electrical_verify` database, 9 Dec 2026):
@@ -215,14 +215,19 @@ the same test file, so they run one after the other.
 - Checks: all 86 stored reviews still pass `approved_bom_publication.preview`
   (read-only, rolled back).
 
-**Ticket 3 — Pin the live approval rules with tests** (finding 3)
+**Ticket 3 — Pin the live approval rules with tests** (finding 3) — **done, 9 Dec 2026, not committed**
 - Files: `tests/test_demo_interpretation_api.py` only. No code change.
-- Add tests:
-  - `approved_for_layout` with no accepted wall and no accepted symbol returns
-    `APPROVED_GEOMETRY_EMPTY`.
-  - Approval without wall thickness or height returns 422.
-  - Approval with symbols only and no walls succeeds.
-- Acceptance: the new tests pass, and the rest of the file is unchanged.
+- Tests added:
+  - `test_layout_approval_without_accepted_wall_or_symbol_is_rejected`: 422
+    `APPROVED_GEOMETRY_EMPTY`, no table counts change.
+  - `test_layout_approval_requires_both_wall_dimensions`: 422 when either thickness or
+    height is missing, no writes.
+  - `test_symbols_only_layout_approval_saves_without_walls`: the review saves, and the
+    layout save returns canonical geometry with no walls and at least one symbol.
+- Mutation check: with the pre-`b02234f` rule put back temporarily, the symbols-only
+  test fails, so the tests catch a return to the stricter rule. The file was restored
+  from git.
+- Result: the five affected files report 93 passed, 3 failed. The 3 are follow-up A.
 
 ### U9 activation checklist (not tickets now)
 

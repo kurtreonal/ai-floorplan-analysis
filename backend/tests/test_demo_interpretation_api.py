@@ -816,6 +816,55 @@ class DemoInterpretationApiTests(unittest.TestCase):
             ).order_by(FloorPlanInterpretationReview.revision_number)).all()
             self.assertEqual(len(revisions), 2)
             self.assertNotEqual(revisions[0].review_json, revisions[1].review_json)
+    def _reviews_url(self):
+        return f"/api/floor-plans/{self.ids['floor_plan']}/interpretation/reviews"
+
+    def test_layout_approval_without_accepted_wall_or_symbol_is_rejected(self):
+        # Rule relaxed in b02234f: approval needs at least one accepted wall OR symbol.
+        self._login()
+        payload = self._review_payload()
+        for key in ("walls", "rooms", "symbols"):
+            for item in payload[key]:
+                item["disposition"] = "rejected"
+        before = self._counts()
+        res = self.client.post(self._reviews_url(), json=payload)
+        self.assertEqual(res.status_code, 422, res.text)
+        self.assertEqual(res.json()["detail"]["error"]["code"], "APPROVED_GEOMETRY_EMPTY")
+        self.assertEqual(self._counts(), before)
+
+    def test_layout_approval_requires_both_wall_dimensions(self):
+        self._login()
+        before = self._counts()
+        for missing in ("wall_thickness_meters", "wall_height_meters"):
+            payload = self._review_payload()
+            payload[missing] = None
+            res = self.client.post(self._reviews_url(), json=payload)
+            self.assertEqual(res.status_code, 422, f"{missing}: {res.text}")
+            self.assertIn("explicit wall dimensions", res.text)
+        self.assertEqual(self._counts(), before)
+
+    def test_symbols_only_layout_approval_saves_without_walls(self):
+        self._login()
+        payload = self._review_payload()
+        for key in ("walls", "rooms"):
+            for item in payload[key]:
+                item["disposition"] = "rejected"
+        res = self.client.post(self._reviews_url(), json=payload)
+        self.assertEqual(res.status_code, 201, res.text)
+        self.assertTrue(res.json()["review"]["approved_for_layout"])
+        save_path = (f"/api/projects/{self.ids['project']}/floors/{self.ids['floor']}"
+                     f"/floor-plans/{self.ids['floor_plan']}/interpretation/layout")
+        saved = self.client.post(save_path, json={
+            "candidate_run_id": self.candidate.provenance.candidate_run_id,
+            "review_revision_number": 1,
+            "expected_layout_version_number": None,
+            "idempotency_key": str(uuid4()),
+        })
+        self.assertEqual(saved.status_code, 201, saved.text)
+        geometry = saved.json()["geometry"]
+        self.assertEqual(len(geometry["walls"]), 0)
+        self.assertGreater(len(geometry["symbols"]), 0)
+
     def test_review_save_rejects_client_supplied_dataset_approval(self):
         # PRE10: only an assigned VED AI Dataset Approver records dataset approval.
         self._login()
