@@ -1,7 +1,9 @@
 # Symbol detection on complex raster floor plans: improvement plan
 
-Status: **plan only**, written 10 December 2026. No training ran, no code
-changed, and no model or dataset was downloaded for this document. Numbers
+Status: **plan only**, written 10 December 2026 and updated 11 December
+2026. No training ran and no code changed. With your approval, the shared
+dataset was downloaded on 11 December 2026 to the private data root, outside
+Git (§2); no model was downloaded. Numbers
 about the current system come from repository code and the progress ledger.
 Outside claims carry a source number from [§12](#12-sources). Sources marked
 *(abstract only)* or *(not re-verified)* were not read in full; check them
@@ -19,9 +21,10 @@ classes come only from the approved legend.
 The detector fails on very complex scans for five reasons, roughly in order
 of impact:
 
-1. **Symbols reach the model at too few pixels.** Phone photos of large
-   printed sheets give each symbol very few pixels. The pipeline also shrinks
-   any page above 4096 px, so each symbol loses still more. The tiny-object
+1. **Symbols reach the model at too few pixels.** Every file in the shared
+   dataset is a phone capture of at most 3264 px, and device glyphs measure
+   only about 12–25 px (§2). For large CAD exports the pipeline also shrinks
+   any page above 4096 px, so symbols lose still more. The tiny-object
    literature puts the failure zone below about 12–20 px [5][6][1].
 2. **Training does not match the real pages.** The detector learned from
    legend glyphs pasted onto clean backgrounds, with almost no augmentation.
@@ -60,26 +63,47 @@ Rollback is one configuration value (§10).
 
 ---
 
-## 2. Shared dataset inventory (read-only)
+## 2. Shared dataset inventory
 
-The shared Google Drive folder ("FLOOR PLAN DATA SETS") was inspected
-read-only in the built-in browser. Nothing was downloaded. File names are
-left out because some could identify clients.
+The shared Google Drive folder ("FLOOR PLAN DATA SETS") was first inspected
+read-only in the built-in browser. With your approval, all 74 files were then
+downloaded unchanged on 11 December 2026 to
+`C:/VED-private/shared-datasets/floor-plan-data-sets-20261211/`. That
+folder is outside the repository. It has the originals plus a private
+`manifest.json` with each file's Drive ID, SHA-256, size, format, EXIF and
+perceptual hash. File names are left out of this document because some could
+identify clients.
 
 | Item | Observation |
 |---|---|
 | Structure | One flat folder, no subfolders |
-| Files | **74**, all JPEG images (no PNG, no PDF) |
-| Grouping | Numbered sets 1–27, plus 6 untitled phone-scan pages |
+| Files | **74**, all JPEG, RGB (no PNG, no PDF); all 74 downloads decoded without error |
+| Capture | **All 74 are phone captures:** the EXIF device field names a phone scanner app. None are CAD exports or flatbed scans. Embedded DPI tags are 72 or 96, so they carry no paper-scale information |
+| Grouping | Numbered sets 1–27, plus 6 untitled scan pages |
 | Legend sheets | 28 (one per set; one set has two) |
 | Layout sheets | 40: 6 lighting, 6 power, 6 system or grounding-system, 2 datacom, 1 data/telephone, 1 CCTV, 2 security/CCTV, 1 general electrical, 9 generic layouts, 1 wall-finishes, 5 unlabelled |
-| Phone scans | 6 untitled pages. At least two numbered layouts also carry a scanner-app watermark |
-| File sizes | Legends 231 KB–1.4 MB; layouts 480 KB–2 MB; scans 0.9–1.7 MB |
-| Upload batches | Four modification dates in September |
-| Visible content | The layouts opened are photos of printed blue/purple-ink blueprints: perspective, uneven light, hatching, furniture, grid lines, dense text |
-| Native resolution | **Not visible.** The Drive viewer only serves a downscaled preview (about 819 × 768). Measuring it needs a download, which needs your approval (SD0) |
+| Resolution: layouts | Longest edge 2,512–3,264 px (median 3,254); shortest edge 1,160–2,868 px (median 2,138); 3.8–9.3 MP (median 6.3); 31 of 40 portrait |
+| Resolution: untitled scans | Longest edge 2,840–3,264 px; 4.8–7.7 MP |
+| Resolution: legends | Longest edge 1,380–3,264 px (median 2,512); 1.5–6.0 MP |
+| Above 4096 px | **None.** The 4096 px normalization cap never applies to this dataset |
+| Duplicates | No exact duplicates (SHA-256); no near-duplicate pairs (perceptual-hash distance ≤ 6) |
+| File sizes | Legends 231 KB–1.4 MB; layouts 480 KB–2 MB; scans 0.9–1.7 MB; 71 MB in total |
+| Symbol size (spot check) | On two layouts at native resolution: device glyphs about **12–25 px** across, text about 14–15 px tall. One sheet works out to about 93 px per metre of building |
+| Capture defects seen | Fold creases, shadows, uneven lighting, speckle noise, blue/purple ink, perspective, hatching, furniture, grid lines, dense text |
+
+The symbol sizes come from a visual spot check of two sheets. SD0 replaces
+them with per-page measurements from the reviewed labels.
 
 What this means for the plan:
+
+- **Capture resolution is the limit for these files.** Nothing in the
+  pipeline shrinks them. A 12–25 px glyph becomes 15–31 px at model input
+  after the 256 → 320 tile enlargement. That sits at the tiny/small boundary
+  in [6]. Enlarging tiles further (for example 256 → 512) and adding a P2
+  head (SD3) are the remaining levers. Both need training at the same scale.
+- **Better captures would help most.** Ask VED for 2–4 overlapping photos per
+  sheet, or flatbed or 300-dpi scans, for new data. That roughly doubles
+  glyph pixels. This is a data-collection request, not a code change.
 
 - **Grouping.** Each numbered set is a natural project group. The untitled
   scans must be assigned to a group, or excluded, before any split. Near-
@@ -93,10 +117,14 @@ What this means for the plan:
 - **Negatives.** The wall-finishes sheet is a candidate source of
   non-electrical negative tiles, but only after a reviewer confirms that.
 - **Overlap.** Some sets may already be in the private corpus. Check by hash
-  before intake so no project lands in both training and test.
+  before intake so no project lands in both training and test. That check was
+  **not possible** on 11 December 2026: the existing private data root
+  (`C:/VED-private/app-storage`) is not present on this machine, so the
+  migration restore in `docs/MIGRATION_HANDOFF.md` appears incomplete.
 - **File type.** The reported failures were on PNG uploads, but this folder
-  is JPEG. Both pass through the same normalization (§3), so the plan covers
-  both. JPEG adds compression artifacts around thin lines.
+  is JPEG phone captures. Both pass through the same normalization (§3), so
+  the plan covers both. The 4096 px cap matters only for large PNG or CAD
+  exports. JPEG adds compression artifacts around thin lines.
 
 ---
 
@@ -134,10 +162,9 @@ symbol-quality experiments" section of `backend/README.md`, and the code in
 
 ### F1. Symbols are too small when they reach the model
 
-- **Phone scans.** A phone photo of an A1 or A0 print has about 3,000–4,000
-  px across about 840–1,190 mm of paper. That is roughly 3–5 px per mm. A
-  plotted symbol of 3–5 mm then spans **about 10–25 px**. This is an estimate;
-  SD0 will measure it.
+- **Phone scans.** Every file in the shared dataset is a phone capture of at
+  most 3,264 px. A spot check measured device glyphs at about **12–25 px**
+  (§2). These pages are not shrunk further; the limit is the capture itself.
 - **Large CAD exports.** A 300-dpi A1 raster is about 7,000 × 9,900 px. The
   4096 cap scales it by about 0.41, so a 30 px symbol becomes about 12 px
   before tiling.
@@ -276,19 +303,24 @@ tuned only on validation projects.
 
 ### SD0: Frozen evaluation set and baseline (no model change)
 
-- **Needs your approval** to download the shared Drive files into the private
-  data root (`C:/VED-private/...`), never into Git. Record each file's
-  SHA-256.
-- Intake through the existing corpus path (`scripts/intake_vlm_corpus.py`).
-  Deduplicate against the existing corpus by perceptual hash.
+- **Done (11 December 2026):** the shared files were downloaded unchanged to
+  the private root with a SHA-256 manifest. Native resolutions were measured
+  (§2).
+- Restore the existing private data root first (`docs/MIGRATION_HANDOFF.md`).
+  Then intake through the existing corpus path
+  (`scripts/intake_vlm_corpus.py`) and deduplicate against the existing
+  corpus by perceptual hash.
 - Assign a `project_group_id` per drawing set. Select a test split by project
-  with `backend/app/ai/floor_plan_interpretation/gold_evaluation.py` / `scripts/build_vlm_gold_manifest.py`. Aim for
-  6–8 test projects, stratified by power, lighting, systems, phone scan and
-  clean export.
+  with `backend/app/ai/floor_plan_interpretation/gold_evaluation.py` and
+  `scripts/build_vlm_gold_manifest.py`. Aim for 6–8 test projects,
+  stratified by power, lighting and systems.
+- The shared set has no clean CAD or PNG exports. Add at least two clean-
+  export test projects from other approved sources, so the large-PNG failure
+  is also measured.
 - VED reviewers fully label every test page: every symbol, each box with its
   legend entry; out-of-catalog symbols marked as such.
-- Measure native resolution and symbol pixel size per page (median and 10th
-  percentile glyph short side).
+- Measure symbol pixel size per page from the labels: median and 10th
+  percentile of the glyph's short side.
 - Run `power80` unchanged over the test set with
   `scripts/evaluate_reviewed_plan_detector.py` or its successor. Log tile-limit
   failures, 200-cap truncations, run time and per-class results.
