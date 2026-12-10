@@ -321,6 +321,7 @@ and `docs/U_VLM_PROGRESS.md` (detailed log from September to October).
 | Frontend production build | PASS | Exit 0, with the known large-chunk warnings. |
 | Frontend tests (`npm.cmd test`) | FAIL (known backlog) | 246 failed, 675 passed (921). The last commit before this work (`8a2fe2c`) already failed 218 and passed 703. The 30 Oct–5 Nov UI work changed labels and controls in detection review, routing and analysis settings without updating those tests. |
 | Backend tests (`scripts/run_isolated_backend_tests.py`, isolated DB) | FAIL (known backlog) | 400 failed, 1586 passed, 4 skipped, 8 errors, 1357 subtests passed (6 min 16 s). Most failures are `401 AUTHENTICATION_REQUIRED`: older fixtures create sessions that the 25 October managed-account model (local credential, account access and link checks) now rejects. A baseline for `8a2fe2c` wasn't measured. |
+| Backend tests, re-measured on the new PC (10 December 2026, isolated DB) | FAIL (known backlog) | 87 failed, 1855 passed, 4 skipped, 1446 subtests passed, after the BOM pricing and export fixes in `docs/REVIEW_APPROVAL_RULES_AUDIT.md`. Use this as the current backend baseline. |
 | DB dump | PASS | 51 tables, 20,986,438 bytes, SHA-256 above; `Dump completed` trailer present. |
 | New-PC restore | NOT TESTED | Run §4 on the new PC. |
 

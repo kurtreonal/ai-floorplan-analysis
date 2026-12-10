@@ -450,6 +450,11 @@ def planning_bom(session, user, project_id, *, components, layouts, floor_plan_i
     from app.services.material_assembly_service import annotate_catalog
     materials=annotate_catalog(session,materials)
     approved_materials=[dict(m) for m in materials]
+    if conduit_material_id is not None and not any(m['id']==conduit_material_id for m in conduit_choices(approved_materials)):
+        # Restores the check apply_conduit_choice made before 60fb8a4: an explicit
+        # draft conduit must be an active, priced conduit product (wire is checked
+        # by apply_wire_choice below).
+        raise ValueError('Choose an active priced conduit material.')
     from app.services.application_defaults_service import effective as shared_defaults
     from app.services.wiring_material_pairing import pair_rows, purchase_quantities, purchase_prices,fill_planning_conductor_counts
     defaults=shared_defaults(session)
@@ -642,7 +647,7 @@ def planning_bom(session, user, project_id, *, components, layouts, floor_plan_i
             wire_id=choice['wire'],conduit_id=choice['conduit'],materials=approved_materials)
     for row in result['items']:
         if row.get('material_kind')=='conduit' and row.get('automatic_material_pair'):
-            if row.get('material_id')==row['preferred_material_id'] and row.get('price_source') in ('client_upload','manual_override','item_override') and row.get('line_total') is not None:
+            if row.get('material_id')==row['preferred_material_id'] and row.get('price_source') in ('client_upload','manual_override','item_project') and row.get('line_total') is not None:
                 continue
             quote=next((m for m in scoped_catalog(scopes[row.get('floor_plan_id')]) if m['id']==row['preferred_material_id']),None)
             if quote:
@@ -708,7 +713,11 @@ def planning_bom(session, user, project_id, *, components, layouts, floor_plan_i
     apply_network_choices(result['items'],scopes,approved_materials,pair_rules,planning_counts=planning_counts)
     from app.services.wiring_bom_components import apply_conductor_quantity
     for row in result['items']:
-        if row.get('material_kind')=='wire' and not row.get('saved_route_version_id') and row.get('conductor_count') is None and re.search(r'\b(?:THHN|THW|single[ -]?core|single conductor)\b',row.get('material_name') or '',re.I):
+        # Same product test as apply_conductor_quantity, so client-priced single-conductor
+        # wire also gets the 'Conductors per route' default, flagged as assumed
+        # (user decision, 10 Dec 2026).
+        described=' '.join(str(row.get(k) or '') for k in ('material_name','client_product_name','client_product_specification'))
+        if row.get('material_kind')=='wire' and not row.get('saved_route_version_id') and row.get('conductor_count') is None and re.search(r'\b(?:THHN|THW|single[ -]?core|single conductor)\b',described,re.I):
             automatic=scopes[row.get('floor_plan_id')].get('automaticDefaults') or {}
             row.update(conductor_count=automatic.get('conductor_count',defaults['planning_conductor_count']),conductor_count_assumed=True,estimated=True)
         apply_conductor_quantity(row)

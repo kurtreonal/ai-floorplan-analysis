@@ -9,6 +9,16 @@ from app.services.automatic_client_pricing import parse,compatible
 from tests.test_item_pricing import item_schema
 from tests.test_project_pricing import project_price_schema,source_schema,estimate_context
 from tests.test_routing_api import context
+
+
+def assumed_conductor_extra(items):
+    """Cost added by the assumed 'Conductors per route' default on single-conductor wire.
+
+    The client workbook prices each route once; THHN now takes the default count
+    (user decision, 10 Dec 2026), so expected totals add the extra conductors.
+    """
+    return sum(((Decimal(r['quantity'])-Decimal(r['route_meters']))*Decimal(r['unit_price'])
+                for r in items if r.get('conductor_count_assumed')), Decimal(0))
 from tests.synthetic_pricing import prepare
 
 
@@ -50,9 +60,10 @@ def test_upload_applies_off_catalog_products_without_review_and_reloads_exact_to
     assert session.scalar(select(func.count()).select_from(ItemPriceAssignment))==1
     actual=client.get(root+'/bom').json()['planning']
     assert actual['unpriced_items']==0
-    assert Decimal(actual['priced_subtotals']['PHP'])==980
+    expected=980+assumed_conductor_extra(actual['items'])
+    assert expected>980 and Decimal(actual['priced_subtotals']['PHP'])==expected
     groups=actual['display_groups']
-    assert sum((Decimal(group['costs'].get('PHP','0')) for group in groups),Decimal(0))==980
+    assert sum((Decimal(group['costs'].get('PHP','0')) for group in groups),Decimal(0))==expected
     assert sum(len(group['members']) for group in groups if group['kind']=='device')==3
     assert client.get(root+'/bom').json()['planning']['display_groups']==groups
     assert all(r['price_source']=='client_upload' and r['material_id'] is None for r in actual['items'])
@@ -149,7 +160,7 @@ def test_equal_conduit_rates_apply_without_selecting_a_material_and_persist(cont
     assert len(conduits)==2 and all(Decimal(r['unit_price'])==25 for r in conduits)
     assert all(r['client_price_only'] and r['material_id'] is None and len(r['client_product_options'])==2 for r in conduits)
     assert all(r['client_product_name']=='Client conduit rate (2 compatible products)' for r in conduits)
-    assert Decimal(first['priced_subtotals']['PHP'])==980
+    assert Decimal(first['priced_subtotals']['PHP'])==980+assumed_conductor_extra(first['items'])
     assert client.get(root+'/bom').json()['planning']['items']==first['items']
 
 
@@ -174,13 +185,14 @@ def test_previously_skipped_equal_rate_conduits_recover_on_read_without_reupload
     assert session.get(ItemPriceAssignment,batch.id).document==old_assignments
     assert session.scalar(select(func.count()).select_from(ProjectPriceVersion))==1
     assert session.scalar(select(func.count()).select_from(ItemPriceAssignment))==1
-    # Only identities actually skipped by that upload are eligible, not future routes.
+    # A route added later inherits the client's equal-rate conduit price by product
+    # type (user decision, 10 Dec 2026).
     geometry=deepcopy(layout.geometry_document)
     geometry['routes'].append(dict(id=99,points=deepcopy(geometry['routes'][0]['points'])))
     layout.geometry_document=geometry;session.commit()
     latest=client.get(root+'/bom').json()['planning']
-    new=[r for r in latest['items'] if r.get('path_id')=='canonical:99']
-    assert new and all(r.get('client_unit_price') is None for r in new)
+    new=[r for r in latest['items'] if r.get('path_id')=='canonical:99' and r.get('material_kind')=='conduit']
+    assert new and all(Decimal(r['client_unit_price'])==25 for r in new)
 
 
 def test_price_equivalence_requires_exact_rate_currency_and_compatible_specifications():

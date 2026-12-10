@@ -151,7 +151,7 @@ def purchase_quantities(rows, materials, overrides, *, overrides_by_plan=None, c
         product = (catalogs_by_plan or {}).get(row.get('floor_plan_id'),catalog).get(row.get('material_id'))
         if not product:
             continue
-        if row.get('price_source') in ('client_upload', 'manual_override', 'item_override', 'manual_draft', 'custom') and not scoped_overrides.get(kind):
+        if row.get('price_source') in ('client_upload', 'manual_override', 'item_project', 'manual_draft', 'custom') and not scoped_overrides.get(kind):
             continue
         override = scoped_overrides.get(kind)
         if override and override['material_id'] != product['id']:
@@ -170,7 +170,7 @@ def purchase_quantities(rows, materials, overrides, *, overrides_by_plan=None, c
             if product['unit'] != 'meter':
                 row.update(line_total=None, pricing_state='purchase_unit_required')
             continue
-        if not override and row.get('price_source') in ('manual_draft', 'custom', 'client_price_only', 'item_override'):
+        if not override and row.get('price_source') in ('manual_draft', 'custom', 'client_price_only', 'item_project'):
             continue
         price = Decimal(str(override['price'])) if override and override.get('price') is not None else Decimal(str(product['unit_price'])) if product['unit_price'] is not None else None
         if price is None:

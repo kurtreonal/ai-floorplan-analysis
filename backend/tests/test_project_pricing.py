@@ -254,9 +254,13 @@ def test_automatic_client_bom_does_not_fallback_or_guess_material_identity(estim
         session.commit()
     planning = client.get(url + '/bom').json()['planning']
     rows = [row for row in planning['items'] if row.get('material_id') == materials[2].id]
-    assert rows and all(row['line_total'] is None for row in rows)
-    assert all(row['pricing_state'] == ('missing_project_material_price' if changed == 'unmapped'
-        else 'project_material_identity_changed') for row in rows)
+    assert rows
+    if changed == 'unmapped':
+        # A material the client file leaves out falls back to the VED catalog price
+        # (user decision, 10 Dec 2026). A changed identity is never guessed.
+        assert all(row['line_total'] is not None and row['price_source'] == 'catalog' for row in rows)
+    else:
+        assert all(row['line_total'] is None and row['pricing_state'] == 'project_material_identity_changed' for row in rows)
 
 
 def test_scope_roles_unpriced_material_and_no_implicit_catalog_fallback(estimate_context):
@@ -290,9 +294,11 @@ def test_project_quotes_preserve_zero_draft_overrides_and_missing_measurement_ga
     result = price_rows(rows, catalog)
     assert result['priced_subtotals'] == {'PHP': Decimal(0)}
     assert rows[0]['price_source'] == 'custom' and rows[0]['project_price_version_id'] is None
-    blocked = [dict(kind='path', name='Lamp', quantity=2, unit='piece', basis='Test', missing_vertical_inputs=['height'])]
-    assert price_rows(blocked, catalog)['items'][0]['pricing_state'] == 'measurement_incomplete'
-    assert blocked[0]['line_total'] is None
+    # User-confirmed 21 Oct policy (ADR 0001): price the known length while missing
+    # drops stay flagged as partial, rather than leaving the row unpriced.
+    partial = [dict(kind='path', name='Lamp', quantity=2, unit='piece', basis='Test', missing_vertical_inputs=['height'])]
+    assert price_rows(partial, catalog)['items'][0]['pricing_state'] == 'partial_measurement_priced'
+    assert partial[0]['line_total'] == Decimal(250) and partial[0]['missing_vertical_inputs'] == ['height']
 
 
 @pytest.mark.parametrize('change', ['missing','formula','duplicate','conversion','currency'])

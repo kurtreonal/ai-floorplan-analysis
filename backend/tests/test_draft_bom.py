@@ -215,7 +215,7 @@ def test_conduit_purchase_length_requires_conversion_not_an_implicit_metre():
     unscaled=document_takeoff(source)
     apply_conduit_choice(unscaled,[conduit],9)
     assert price_rows(unscaled,[conduit])['items'][1]['pricing_state']=='scale_required'
-    for bad in [{**conduit,'category':'CABLE'}, {**conduit,'unit':'roll'}, {**conduit,'unit_price':None},
+    for bad in [{**conduit,'category':'CABLE'}, {**conduit,'unit':'piece'}, {**conduit,'unit_price':None},
                 {**conduit,'name':'Threaded rod, 10 ft 1/2 inch, per length'}]:
         with pytest.raises(ValueError): apply_conduit_choice(rows,[bad],9)
     with pytest.raises(ValueError): apply_conduit_choice(rows,[conduit],99)

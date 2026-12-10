@@ -6,6 +6,12 @@
 - Current implemented contracts: K1 schema version 1; separate extension versions 2 through 6
 - Original PRE11 decision is retained below; see the implementation addendum.
 
+Reading map: the decision itself is "Context" through "Consequences and deferred
+work". Everything after it is the implementation and pricing log (19–24 October),
+in the order it was written. Pricing rules settled on 10 December 2026 are in
+`docs/REVIEW_APPROVAL_RULES_AUDIT.md` (follow-up B) and take precedence over
+conflicting entries in that log.
+
 ## October 11 implementation addendum
 
 U11 has since implemented extension version 2 in the separate immutable
@@ -131,6 +137,10 @@ height, panel rating, symbol rotation, electrical rule, or route. Exact
 version-2 extension validation and additive persistence are U11 work after U2 defines the
 candidate schema. K1/K2/K3 behavior and existing original uploads remain
 unchanged.
+
+---
+
+# Implementation log (19–24 October 2026)
 
 ## Connected wiring extension (version 6)
 

@@ -23,7 +23,8 @@ def cell(address, value, style=0):
     return f'<c r="{address}" s="{style}" t="inlineStr"><is><t xml:space="preserve">{escape(text)}</t></is></c>'
 
 
-def supplier_xlsx(rows, totals):
+def supplier_xlsx(rows, totals, *, status=None, notes=()):
+    """status fills the empty row 3; notes follow the totals (see bom_export.supplier_csv)."""
     data = list(supplier_rows(rows))
     sheet_rows = [f'<row r="1" ht="34" customHeight="1">{cell("A1", "VED Electrical Services", 1)}</row>',
         f'<row r="2" ht="25" customHeight="1">{cell("A2", "Bill of materials", 2)}</row>',
@@ -39,10 +40,19 @@ def supplier_xlsx(rows, totals):
     for number, (currency, total) in enumerate(sorted(totals.items()), len(data)+6):
         sheet_rows.append(f'<row r="{number}" ht="30" customHeight="1">' +
             ''.join(cell(f'{chr(65+i)}{number}', 'Total' if i == 7 else currency if i == 8 else Decimal(str(total)) if i == 9 else '', 11 if i == 9 else 10) for i in range(10)) + '</row>')
+    merges = ['A1:J1', 'A2:J2']
+    if status:
+        sheet_rows.insert(2, f'<row r="3" ht="22" customHeight="1">{cell("A3", " | ".join(str(v) for v in status if v not in (None, "")))}</row>')
+        merges.append('A3:J3')
+    first_note = len(data) + 6 + len(totals) + 1
+    for number, note in enumerate(notes, first_note):
+        sheet_rows.append(f'<row r="{number}">{cell(f"A{number}", " | ".join(str(v) for v in note if v not in (None, "")))}</row>')
+        merges.append(f'A{number}:J{number}')
+    merge_xml = ''.join(f'<mergeCell ref="{ref}"/>' for ref in merges)
     columns = ''.join(f'<col min="{i}" max="{i}" width="{width}" customWidth="1"/>' for i,width in enumerate([18,46,19,24,46,13,12,17,11,19],1))
     worksheet = (f'<worksheet xmlns="{NS}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
         f'<sheetFormatPr defaultRowHeight="22"/><cols>{columns}</cols><sheetData>{"".join(sheet_rows)}</sheetData>'
-        f'<autoFilter ref="A4:J{max(4,len(data)+4)}"/><mergeCells count="2"><mergeCell ref="A1:J1"/><mergeCell ref="A2:J2"/></mergeCells>'
+        f'<autoFilter ref="A4:J{max(4,len(data)+4)}"/><mergeCells count="{len(merges)}">{merge_xml}</mergeCells>'
         '<printOptions horizontalCentered="1"/><pageMargins left="0.25" right="0.25" top="0.4" bottom="0.4" header="0.2" footer="0.2"/>'
         '<pageSetup paperSize="8" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>')
     xfs = ['<xf fontId="0" fillId="0" borderId="0" numFmtId="0"/>']

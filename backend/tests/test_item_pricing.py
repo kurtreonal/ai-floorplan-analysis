@@ -63,7 +63,9 @@ def test_selected_prices_are_atomic_shared_persistent_and_capture_only_new_estim
     assert Decimal(client.get(root + '/bom').json()['planning']['priced_subtotals']['PHP']) == 64
     floor_view = client.get(root + '/bom',params={'floor_plan_id':ctx[4].floor_plan_id}).json()['planning']
     assert Decimal(floor_view['priced_subtotals']['PHP']) == 64
-    assert Decimal(client.get(url).json()['items'][0]['unit_price']) in (4,8)
+    # Inventory order now lists path rows first; the check is about the first device.
+    first_device = next(r for r in client.get(url).json()['items'] if r['item_kind'] == 'device')
+    assert Decimal(first_device['unit_price']) in (4,8)
     estimate = client.post(root + '/estimates',json=payload | dict(request_id=str(uuid4())))
     assert estimate.status_code == 201, estimate.text
     assert Decimal(estimate.json()['total']) == 32
@@ -162,9 +164,10 @@ def test_preview_and_apply_agree_when_the_latest_import_has_no_price(estimate_co
     result = upload(client,root+'/client-pricing','preview',data).json()
     assert upload(client,root+'/client-pricing','apply',data,automatic_request(result)).status_code == 200
     item = next(r for r in client.get(url).json()['items'] if r['kind'] == 'device')
-    assert item['unit_price'] is None
+    # The import has no price for it, so the catalog price applies (user decision, 10 Dec 2026).
+    assert item['unit_price'] is not None
     proposal,_,_ = commit(client,url,choice(versions[0],[item['item_key']]))
-    assert proposal['affected'][0]['previous_total'] is None
+    assert Decimal(proposal['affected'][0]['previous_total']) == Decimal(item['line_total'])
     assert Decimal(proposal['affected'][0]['line_total']) == 4
     actual = next(r for r in client.get(url).json()['items'] if r['item_key'] == item['item_key'])
     assert Decimal(actual['line_total']) == 4

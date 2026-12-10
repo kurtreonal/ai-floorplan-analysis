@@ -1,5 +1,6 @@
 from hashlib import sha256
 import json
+from uuid import uuid4
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
 from app.models import FloorPlanInterpretationRun, PageScaleSetting, ProcessingArtifact
@@ -24,6 +25,15 @@ def test_a1_draft_scale_is_shared_by_editor_and_bom_without_review_approval():
             db.execute(delete(PageScaleSetting).where(PageScaleSetting.floor_plan_page_id==Fixture.ids['page']))
             db.commit()
         url=f'/api/floor-plans/{Fixture.ids["floor_plan"]}/interpretation'
+        # Since 60fb8a4 an independent raster needs a known distance (ADR 0001); the
+        # A1 paper placement is now an explicit designer assumption, not automatic.
+        unscaled=Fixture.client.get(url).json()['routing_context']
+        assert unscaled['pixels_per_meter'] is None and unscaled['scale_reason']=='known_distance_required'
+        settings_url=(f'/api/projects/{Fixture.ids["project"]}/floor-plans/{Fixture.ids["floor_plan"]}'
+                      '/measurement-settings')
+        chosen=Fixture.client.put(settings_url,json=dict(expected_revision=0,request_id=str(uuid4()),processing_job_id=Fixture.ids['job'],
+            measurement_method='estimated',source_paper_size='A1',scale_denominator=100))
+        assert chosen.status_code==200,chosen.text
         body=fixture._review_payload(complete=False,approved=False)
         anchor=body['symbols'][0]['center']
         body['observed_wiring']=[dict(id='manual-wiring-0001',disposition='added',completeness='partial',
@@ -39,7 +49,7 @@ def test_a1_draft_scale_is_shared_by_editor_and_bom_without_review_approval():
         planning=bom.json()['planning']
         source=planning['sources'][0]
         assert first['routing_context']['pixels_per_meter']==source['pixels_per_meter']==10
-        assert first['routing_context']['scale_basis']==source['scale_basis']=='ved_paper_ratio_draft'
+        assert first['routing_context']['scale_basis']==source['scale_basis']=='estimated_paper'
         paths=[r for r in planning['items'] if r['kind']=='path']
         assert len(paths)==2 and all(float(r['quantity'])==10 and r['unit']=='meter' for r in paths)
         assert all(r['missing_vertical_inputs'] and not r['scale_approved'] for r in paths)

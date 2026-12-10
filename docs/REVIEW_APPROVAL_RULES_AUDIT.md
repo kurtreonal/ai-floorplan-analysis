@@ -197,6 +197,58 @@ the same test file, so they run one after the other.
   should give 422. They predate ticket 1 and need their own triage ticket. Each one
   must be judged: either the code regressed, or the test predates an intended change.
 
+### Follow-up B — pricing test triage (done, 10 Dec 2026)
+
+Each failure was traced to its commit and checked against the docs. Most came from
+the 30 Oct workflow commit `60fb8a4`, which ran no tests.
+
+| # | Test | Verdict | Change |
+|---|---|---|---|
+| 1 | `test_bom_api` draft calculator choices | Code bug: `60fb8a4` stopped calling `apply_conduit_choice`, so any material was accepted as the draft conduit | `planning_bom` rejects a `conduit_material_id` that is not an active priced conduit (422) |
+| 2 | `test_bom_api` purchase units, historical price | Export context lost (see A) | Fixed by A |
+| 3 | `test_draft_bom` conduit purchase length | Stale test: roll-sold conduit is valid since `60fb8a4` (`SUPPLIER_PRICING_AND_ESTIMATED_CONNECTIONS_20261026.md`) | Invalid-unit case uses `piece` |
+| 4 | `test_draft_scale_api` A1 draft scale | Stale test: independent rasters need a known distance (ADR 0001) | Test sets the A1 placement as an explicit estimated measurement |
+| 5 | `test_integrated_bom_pricing` delivered workbook | Code bug: `60fb8a4` protected committed item prices under the non-existent source `item_override`; item pricing sets `item_project`, so automatically paired conduit was repriced from the catalog | Source name fixed in `draft_bom_service.py` and `wiring_material_pairing.py`; test adds the assumed conductor cost (decision 2) |
+| 6 | `test_project_pricing` latest client import | Export context lost (see A) | Fixed by A |
+| 7 | `test_project_pricing` unmapped material | Decision 1 | Test expects the catalog fallback |
+| 8 | `test_project_pricing` missing measurement gates | Stale test: user-confirmed 21 Oct policy prices known lengths and keeps partial flags (ADR 0001) | Test expects `partial_measurement_priced` |
+| 9 | `test_item_pricing` selected prices | Stale test: relied on row order; path rows now list first | Test selects the first device |
+| 10 | `test_item_pricing` import without price | Decision 1 | Test expects the catalog price and matching preview total |
+| 11–13 | `test_automatic_client_pricing` totals | Decision 2 | Code fills client-priced single-conductor wire; tests add the assumed conductor cost |
+| 14 | `test_automatic_client_pricing` new routes | Decision 3 | Test expects the inherited client conduit rate |
+
+Pricing decisions by the user, 10 Dec 2026 (they settle conflicting ADR entries):
+
+1. A material that a client import leaves out falls back to the VED catalog price. A
+   changed product identity is still never guessed.
+2. The "Conductors per route" default (`planning_conductor_count`, 3) fills missing
+   counts on client-priced single-conductor wire as well as catalog wire, flagged as
+   assumed and estimated. Multicore cable is not multiplied.
+3. A route added after a client upload inherits the client's equal-rate conduit price.
+
+Known gap: the item-price commit preview still totals per-route figures without the
+assumed conductor count, so it can show less than the live BOM.
+
+Full backend suite (isolated database): 1837 passed / 105 failed before, 1855 passed /
+87 failed after. 18 fixed, none newly failing.
+
+### Follow-up A — export context (done, 10 Dec 2026)
+
+`60fb8a4` turned the normal BOM download into a supplier table and left the old export
+as an unused `diagnostic_csv`, so draft exports lost their draft label and assumptions,
+and estimate exports lost their version and captured-price label.
+
+- `supplier_csv` and `supplier_xlsx` take an optional status row (under the title; XLSX
+  row 3) and notes (after the totals). The supplier table is unchanged.
+- Planning exports: status `DRAFT BOM`, calculation time and "Planning estimate from
+  the current layout; not an approved design or a captured estimate."; notes list the
+  page scale basis, draft conduit and wire choices, paper and custom wire price
+  assumptions, `BASIS` and `MISSING INPUT` lines. `planning_context()` builds them for
+  both the export and `diagnostic_csv`.
+- Estimate exports: status `ESTIMATE`, ID, version and "Captured unit prices at
+  estimate time; later price changes do not alter this estimate." (AGENTS.md
+  section 37).
+
 **Ticket 2 — Reject client-supplied dataset approval** (finding 1) — **done, 9 Dec 2026, not committed**
 - Plan change: the field could not simply be removed. All 86 stored documents carry
   `"dataset_approval": null`, `approved_bom_publication.preview` builds a request with
