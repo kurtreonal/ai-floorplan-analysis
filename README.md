@@ -54,7 +54,7 @@ symbols. The designer confirms or corrects every proposal, and the reviewed resu
 becomes one **canonical geometry** that drives the 2D editor, the 3D viewer, wiring
 routes, material quantities and the cost estimate, so all views always agree.
 
-![Theoretical framework: Designer, Administrator and Client roles around the five system modules and the MySQL database](docs/framework/ved-theoretical-framework.png)
+![Theoretical framework: Admin, Client and Designer around the four system modules and the MySQL database](docs/framework/ved-theoretical-framework.png)
 
 ## Features
 
