@@ -173,6 +173,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(review_images_router)
     application.include_router(symbol_legends_router)
     application.include_router(symbol_legend_admin_router)
+    from app.api.routes.symbol_labelling import router as symbol_labelling_router
+    application.include_router(symbol_labelling_router)
     from app.api.routes.draft_approvals import router as draft_approvals_router
     application.include_router(draft_approvals_router)
     from app.api.routes.notifications import router as notifications_router

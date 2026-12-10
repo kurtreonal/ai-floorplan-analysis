@@ -6,7 +6,7 @@ export function parseProjectRoute(route) {
   const measurementTargets=(query.get('targets') || '').split(',').filter(id=>/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(id)).slice(0,2048)
   if (route === '/app/settings') return { view: 'settings', projectId: null,
     settingsSection: ['account','preferences','users','defaults','workspace-data'].includes(query.get('section')) ? query.get('section') : 'account' }
-  const adminSection = route.match(/^\/app\/admin(?:\/(users|reviews|activity|prices|assemblies|pairs|legends))?$/)
+  const adminSection = route.match(/^\/app\/admin(?:\/(users|reviews|activity|labelling|prices|assemblies|pairs|legends))?$/)
   if (adminSection) return { view: 'administration', projectId: null, adminSection: adminSection[1] || 'users' }
   const clientProjects = route.match(/^\/app\/clients\/([^/]+)\/projects$/)
   if (clientProjects) {
@@ -104,7 +104,7 @@ export function parseProjectRoute(route) {
 }
 
 export function getAdminHref(section = 'users') {
-  return `#/app/admin/${['users','reviews','activity','prices','assemblies','pairs','legends'].includes(section) ? section : 'users'}`
+  return `#/app/admin/${['users','reviews','activity','labelling','prices','assemblies','pairs','legends'].includes(section) ? section : 'users'}`
 }
 
 export function getProjectHref(projectId) {

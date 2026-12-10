@@ -38,6 +38,7 @@ from app.models.project_floor import ProjectFloor
 from app.models.role import Role
 from app.models.symbol_legend import SymbolLegend
 from app.models.symbol_legend_history import SymbolLegendHistory
+from app.models.symbol_labelling import LabellingPage, LabellingRevision, LabellingSet
 from app.models.user import User
 from app.models.wall import Wall
 
@@ -60,6 +61,9 @@ __all__ = (
     "DetectedSymbol",
     "DetectionReview",
     "DatasetApproverAssignment",
+    "LabellingSet",
+    "LabellingPage",
+    "LabellingRevision",
     "FloorPlan",
     "FloorPlanLifecycleEvent",
     "FloorPlanPage",

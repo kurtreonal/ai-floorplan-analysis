@@ -1,0 +1,36 @@
+/* @vitest-environment jsdom */
+import { afterEach, expect, it, vi } from 'vitest'
+import {
+  approveLabellingRevision,
+  getLabellingCapabilities,
+  listLabellingSets,
+  saveLabellingRevision,
+} from './symbolLabelling.js'
+
+afterEach(() => vi.unstubAllGlobals())
+
+it('reads capabilities with the session cookie and rejects malformed results', async () => {
+  const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ can_label: true, can_approve: false }) })
+  vi.stubGlobal('fetch', fetch)
+  expect(await getLabellingCapabilities()).toEqual({ can_label: true, can_approve: false })
+  expect(fetch.mock.calls[0][0]).toMatch(/\/api\/admin\/symbol-labelling\/capabilities$/)
+  expect(fetch.mock.calls[0][1]).toMatchObject({ method: 'GET', credentials: 'include' })
+  fetch.mockResolvedValue({ ok: true, json: async () => ({ can_label: 'yes' }) })
+  await expect(getLabellingCapabilities()).rejects.toThrow('invalid result')
+  fetch.mockResolvedValue({ ok: true, json: async () => [{ id: 0, name: 'x' }] })
+  await expect(listLabellingSets()).rejects.toThrow('invalid result')
+})
+
+it('posts revisions with the base revision and surfaces server conflicts', async () => {
+  const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ id: 3, revision_number: 2 }) })
+  vi.stubGlobal('fetch', fetch)
+  await saveLabellingRevision(7, { baseRevisionNumber: 1, items: [{ id: 'a' }], markComplete: true })
+  expect(fetch.mock.calls[0][0]).toMatch(/\/pages\/7\/revisions$/)
+  expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ base_revision_number: 1, items: [{ id: 'a' }], mark_complete: true })
+  fetch.mockResolvedValue({ ok: false, status: 409, json: async () => ({ detail: { error: {
+    code: 'LABELLING_REVISION_CONFLICT', message: 'The page changed since it was opened. Reload it before saving.' } } }) })
+  await expect(saveLabellingRevision(7, { baseRevisionNumber: 1, items: [] })).rejects.toMatchObject({
+    status: 409, code: 'LABELLING_REVISION_CONFLICT' })
+  expect(() => saveLabellingRevision(7, { baseRevisionNumber: -1, items: [] })).toThrow('Invalid')
+  expect(() => approveLabellingRevision(7, 0)).toThrow('Invalid')
+})

@@ -410,9 +410,20 @@ in the private folder
   - unreadable areas are marked as ignore regions
   - labelling starts from scratch, not from model proposals, so the test
     truth is not anchored to the model
-  - Open choice: label in the app's review workspace (needs MySQL running;
-    it saves points, not boxes) or in a local box-annotation tool whose
-    export is then imported.
+  - Tool: **Admin → Symbol labelling** (added 11 December 2026). The
+    workflow:
+    - **Register.** `scripts/register_labelling_set.py` registers a split's
+      pages. It hash-checks each page and copies it verbatim into private
+      processed storage, and runs as a dry run unless `--commit` is given.
+    - **Label.** Admins draw boxes, pick the exact catalog legend entry (or
+      mark a symbol out-of-catalog), mark skip areas, and save append-only
+      revisions. "Mark complete" flags a page as ready for approval.
+    - **Approve.** Only the assigned VED AI Dataset Approver can approve, only
+      the latest complete revision, and never a revision they authored.
+    - **Download.** "Download approved labels" exports approved pages only.
+    - **Score.** `scripts/score_labelling_set.py` scores detector proposals
+      against that export with the §8 matching rules.
+    - Sealed test sets never show model proposals.
 - **Data note.** Download names lack a `.jpg` suffix, which the app's
   extension check rejects. The runner therefore stages a hash-verified
   `<drive-id>.jpg` copy per page. The originals are unchanged.

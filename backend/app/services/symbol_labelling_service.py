@@ -1,0 +1,391 @@
+"""Admin symbol labelling: answer keys for detector evaluation and training.
+
+Admins draw and save append-only revisions. Only the assigned VED AI Dataset
+Approver may approve a complete revision, and never one they authored. Page
+images are private verbatim copies, served only after a hash check.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.orm import Session
+
+from app.models import LabellingPage, LabellingRevision, LabellingSet, User
+from app.repositories import symbol_labelling_repository as repository
+from app.schemas.symbol_labelling import LabelItem, LabellingRevisionWrite
+from app.services import activity_log
+from app.services.dataset_approver_assignment_service import (
+    DatasetApproverAssignmentServiceError,
+    retrieve_current_dataset_approver,
+)
+
+
+STORAGE_FOLDER = "symbol-labelling"
+MEDIA_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png"}
+MAXIMUM_PAGE_BYTES = 60 * 1024 * 1024
+BOUNDS_TOLERANCE = 0.5
+ERROR_MESSAGES = {
+    "LABELLING_FORBIDDEN": "You are not authorized for this labelling action.",
+    "LABELLING_SET_NOT_FOUND": "The labelling set was not found.",
+    "LABELLING_PAGE_NOT_FOUND": "The labelling page was not found.",
+    "LABELLING_REVISION_NOT_FOUND": "The labelling revision was not found.",
+    "LABELLING_REVISION_CONFLICT": "The page changed since it was opened. Reload it before saving.",
+    "LABELLING_LABEL_OUT_OF_BOUNDS": "A label lies outside the page image.",
+    "LABELLING_UNKNOWN_LEGEND": "A label refers to a catalog entry that does not exist.",
+    "LABELLING_LEGEND_PAGE_NOT_LABELLABLE": "Legend sheets are references and are not labelled.",
+    "LABELLING_APPROVAL_NOT_LATEST": "Only the latest revision can be approved.",
+    "LABELLING_APPROVAL_INCOMPLETE": "Only a revision marked complete can be approved.",
+    "LABELLING_APPROVAL_SELF_AUTHORED": "The Dataset Approver cannot approve their own revision.",
+    "LABELLING_IMAGE_UNAVAILABLE": "The page image could not be retrieved.",
+    "LABELLING_UNAVAILABLE": "The labelling records could not be processed.",
+}
+
+
+class SymbolLabellingServiceError(RuntimeError):
+    def __init__(self, code: str) -> None:
+        self.code = code
+        self.message = ERROR_MESSAGES[code]
+        super().__init__(self.message)
+
+
+@dataclass(frozen=True)
+class Capabilities:
+    can_label: bool
+    can_approve: bool
+
+
+@dataclass(frozen=True)
+class PageImage:
+    content: bytes
+    media_type: str
+
+
+def capabilities(session: Session, user: User) -> Capabilities:
+    can_label = user.role is not None and user.role.name == "ADMIN"
+    try:
+        approver = retrieve_current_dataset_approver(session)
+    except DatasetApproverAssignmentServiceError:
+        raise SymbolLabellingServiceError("LABELLING_UNAVAILABLE") from None
+    return Capabilities(can_label=can_label,
+                        can_approve=approver is not None and approver.assignee_user_id == user.id)
+
+
+def _require_reader(session: Session, user: User) -> Capabilities:
+    granted = capabilities(session, user)
+    if not (granted.can_label or granted.can_approve):
+        raise SymbolLabellingServiceError("LABELLING_FORBIDDEN")
+    return granted
+
+
+def _state(page: LabellingPage, latest: LabellingRevision | None) -> str:
+    if latest is None:
+        return "unlabelled"
+    if page.approved_revision_id == latest.id:
+        return "approved"
+    return "complete" if latest.marked_complete else "in_progress"
+
+
+def _page_summary(page: LabellingPage, latest: LabellingRevision | None) -> dict:
+    return {
+        "id": page.id, "page_kind": page.page_kind, "project_group": page.project_group,
+        "width": page.width, "height": page.height, "display_order": page.display_order,
+        "state": _state(page, latest),
+        "latest_revision_number": latest.revision_number if latest else 0,
+        "annotation_count": latest.annotation_count if latest else 0,
+    }
+
+
+def _set_summary(labelling_set: LabellingSet, pages: list[LabellingPage],
+                 latest: dict[int, LabellingRevision]) -> dict:
+    counts = {"unlabelled": 0, "in_progress": 0, "complete": 0, "approved": 0}
+    layouts = [page for page in pages if page.page_kind == "layout"]
+    for page in layouts:
+        counts[_state(page, latest.get(page.id))] += 1
+    return {
+        "id": labelling_set.id, "name": labelling_set.name, "purpose": labelling_set.purpose,
+        "created_at": labelling_set.created_at, "page_count": len(pages),
+        "layout_page_count": len(layouts), "state_counts": counts,
+    }
+
+
+def list_sets(session: Session, *, current_user: User) -> list[dict]:
+    _require_reader(session, current_user)
+    try:
+        result = []
+        for labelling_set in repository.list_sets(session):
+            pages = repository.list_pages(session, labelling_set.id)
+            latest = repository.latest_revisions(session, [page.id for page in pages])
+            result.append(_set_summary(labelling_set, pages, latest))
+        return result
+    except SQLAlchemyError:
+        session.rollback()
+        raise SymbolLabellingServiceError("LABELLING_UNAVAILABLE") from None
+
+
+def get_set(session: Session, *, current_user: User, set_id: int) -> dict:
+    _require_reader(session, current_user)
+    try:
+        labelling_set = repository.get_set(session, set_id)
+        if labelling_set is None:
+            raise SymbolLabellingServiceError("LABELLING_SET_NOT_FOUND")
+        pages = repository.list_pages(session, set_id)
+        latest = repository.latest_revisions(session, [page.id for page in pages])
+        return {**_set_summary(labelling_set, pages, latest),
+                "pages": [_page_summary(page, latest.get(page.id)) for page in pages]}
+    except SQLAlchemyError:
+        session.rollback()
+        raise SymbolLabellingServiceError("LABELLING_UNAVAILABLE") from None
+
+
+def _revision_read(revision: LabellingRevision) -> dict:
+    return {
+        "id": revision.id, "revision_number": revision.revision_number,
+        "author_user_id": revision.author_user_id, "marked_complete": revision.marked_complete,
+        "annotation_count": revision.annotation_count, "payload_sha256": revision.payload_sha256,
+        "created_at": revision.created_at, "items": json.loads(revision.annotations_json),
+    }
+
+
+def get_page(session: Session, *, current_user: User, page_id: int) -> dict:
+    _require_reader(session, current_user)
+    try:
+        page = repository.get_page(session, page_id)
+        if page is None:
+            raise SymbolLabellingServiceError("LABELLING_PAGE_NOT_FOUND")
+        labelling_set = repository.get_set(session, page.set_id)
+        latest = repository.latest_revisions(session, [page.id]).get(page.id)
+        legend_ids = [other.id for other in repository.list_pages(session, page.set_id)
+                      if other.page_kind == "legend" and other.project_group == page.project_group]
+        approval = None
+        if page.approved_revision_id is not None:
+            approval = {"revision_id": page.approved_revision_id,
+                        "approved_by_user_id": page.approved_by_user_id,
+                        "approved_at": page.approved_at,
+                        "is_latest": latest is not None and latest.id == page.approved_revision_id}
+        return {**_page_summary(page, latest), "set_id": labelling_set.id,
+                "set_name": labelling_set.name, "set_purpose": labelling_set.purpose,
+                "legend_page_ids": legend_ids,
+                "latest_revision": _revision_read(latest) if latest else None,
+                "approval": approval}
+    except SQLAlchemyError:
+        session.rollback()
+        raise SymbolLabellingServiceError("LABELLING_UNAVAILABLE") from None
+
+
+def _canonical_items(items: list[LabelItem]) -> str:
+    rows = [item.model_dump(exclude_none=True) for item in sorted(items, key=lambda value: value.id)]
+    return json.dumps(rows, sort_keys=True, separators=(",", ":"))
+
+
+def save_revision(session: Session, *, current_user: User, page_id: int,
+                  data: LabellingRevisionWrite) -> dict:
+    if not capabilities(session, current_user).can_label:
+        raise SymbolLabellingServiceError("LABELLING_FORBIDDEN")
+    try:
+        page = repository.get_page(session, page_id, for_update=True)
+        if page is None:
+            raise SymbolLabellingServiceError("LABELLING_PAGE_NOT_FOUND")
+        if page.page_kind != "layout":
+            raise SymbolLabellingServiceError("LABELLING_LEGEND_PAGE_NOT_LABELLABLE")
+        latest = repository.latest_revisions(session, [page.id]).get(page.id)
+        latest_number = latest.revision_number if latest else 0
+        if data.base_revision_number != latest_number:
+            raise SymbolLabellingServiceError("LABELLING_REVISION_CONFLICT")
+        for item in data.items:
+            if (item.x + item.width > page.width + BOUNDS_TOLERANCE
+                    or item.y + item.height > page.height + BOUNDS_TOLERANCE):
+                raise SymbolLabellingServiceError("LABELLING_LABEL_OUT_OF_BOUNDS")
+        legend_ids = {item.catalog_legend_id for item in data.items if item.catalog_legend_id}
+        if repository.existing_legend_ids(session, legend_ids) != legend_ids:
+            raise SymbolLabellingServiceError("LABELLING_UNKNOWN_LEGEND")
+        payload = _canonical_items(data.items)
+        revision = repository.add_and_flush(session, LabellingRevision(
+            page_id=page.id, revision_number=latest_number + 1, author_user_id=current_user.id,
+            marked_complete=data.mark_complete, annotation_count=len(data.items),
+            payload_sha256=hashlib.sha256(payload.encode()).hexdigest(), annotations_json=payload))
+        activity_log.record(session, current_user, "SYMBOL_LABELS_SAVED", "labelling_page", page.id,
+                            f"Revision {revision.revision_number}: {len(data.items)} labels"
+                            + (", marked complete" if data.mark_complete else ""))
+        session.commit()
+        session.refresh(revision)
+        return _revision_read(revision)
+    except SymbolLabellingServiceError:
+        session.rollback()
+        raise
+    except IntegrityError:
+        session.rollback()
+        raise SymbolLabellingServiceError("LABELLING_REVISION_CONFLICT") from None
+    except SQLAlchemyError:
+        session.rollback()
+        raise SymbolLabellingServiceError("LABELLING_UNAVAILABLE") from None
+
+
+def approve_revision(session: Session, *, current_user: User, page_id: int, revision_id: int) -> dict:
+    if not capabilities(session, current_user).can_approve:
+        raise SymbolLabellingServiceError("LABELLING_FORBIDDEN")
+    try:
+        page = repository.get_page(session, page_id, for_update=True)
+        if page is None:
+            raise SymbolLabellingServiceError("LABELLING_PAGE_NOT_FOUND")
+        revision = repository.get_revision(session, revision_id)
+        if revision is None or revision.page_id != page.id:
+            raise SymbolLabellingServiceError("LABELLING_REVISION_NOT_FOUND")
+        latest = repository.latest_revisions(session, [page.id]).get(page.id)
+        if latest is None or latest.id != revision.id:
+            raise SymbolLabellingServiceError("LABELLING_APPROVAL_NOT_LATEST")
+        if not revision.marked_complete:
+            raise SymbolLabellingServiceError("LABELLING_APPROVAL_INCOMPLETE")
+        if revision.author_user_id == current_user.id:
+            raise SymbolLabellingServiceError("LABELLING_APPROVAL_SELF_AUTHORED")
+        page.approved_revision_id = revision.id
+        page.approved_by_user_id = current_user.id
+        page.approved_at = datetime.now(UTC).replace(tzinfo=None, microsecond=0)
+        activity_log.record(session, current_user, "SYMBOL_LABELS_APPROVED", "labelling_page", page.id,
+                            f"Approved revision {revision.revision_number} ({revision.annotation_count} labels)")
+        session.commit()
+        return {"revision_id": revision.id, "approved_by_user_id": current_user.id,
+                "approved_at": page.approved_at, "is_latest": True}
+    except SymbolLabellingServiceError:
+        session.rollback()
+        raise
+    except SQLAlchemyError:
+        session.rollback()
+        raise SymbolLabellingServiceError("LABELLING_UNAVAILABLE") from None
+
+
+def _stored_path(processed_directory: Path, page: LabellingPage) -> Path:
+    root = processed_directory.resolve(strict=False)
+    path = (root / page.storage_reference).resolve(strict=False)
+    if not path.is_relative_to(root / STORAGE_FOLDER):
+        raise SymbolLabellingServiceError("LABELLING_IMAGE_UNAVAILABLE")
+    return path
+
+
+def get_page_image(session: Session, *, current_user: User, processed_directory: Path,
+                   page_id: int) -> PageImage:
+    _require_reader(session, current_user)
+    try:
+        page = repository.get_page(session, page_id)
+    except SQLAlchemyError:
+        session.rollback()
+        raise SymbolLabellingServiceError("LABELLING_UNAVAILABLE") from None
+    if page is None:
+        raise SymbolLabellingServiceError("LABELLING_PAGE_NOT_FOUND")
+    path = _stored_path(processed_directory, page)
+    try:
+        if not path.is_file() or path.stat().st_size > MAXIMUM_PAGE_BYTES:
+            raise SymbolLabellingServiceError("LABELLING_IMAGE_UNAVAILABLE")
+        content = path.read_bytes()
+    except OSError:
+        raise SymbolLabellingServiceError("LABELLING_IMAGE_UNAVAILABLE") from None
+    if hashlib.sha256(content).hexdigest() != page.source_sha256:
+        raise SymbolLabellingServiceError("LABELLING_IMAGE_UNAVAILABLE")
+    return PageImage(content=content, media_type=page.media_type)
+
+
+def export_set(session: Session, *, current_user: User, set_id: int) -> dict:
+    """Approved, current revisions only; everything else is listed as pending."""
+    _require_reader(session, current_user)
+    try:
+        labelling_set = repository.get_set(session, set_id)
+        if labelling_set is None:
+            raise SymbolLabellingServiceError("LABELLING_SET_NOT_FOUND")
+        pages = repository.list_pages(session, set_id)
+        latest = repository.latest_revisions(session, [page.id for page in pages])
+        approved, pending = [], []
+        for page in pages:
+            if page.page_kind != "layout":
+                continue
+            revision = latest.get(page.id)
+            if revision is None or page.approved_revision_id != revision.id:
+                pending.append({"page_id": page.id, "source_sha256": page.source_sha256,
+                                "state": _state(page, revision)})
+                continue
+            items = json.loads(revision.annotations_json)
+            legends = repository.legends_by_id(
+                session, {item["catalog_legend_id"] for item in items if "catalog_legend_id" in item})
+            for item in items:
+                legend = legends.get(item.get("catalog_legend_id"))
+                if legend is not None:
+                    item["catalog_legend_name"] = legend.name
+                    item["catalog_class_id"] = legend.class_id
+            approved.append({
+                "page_id": page.id, "project_group": page.project_group,
+                "source_sha256": page.source_sha256, "width": page.width, "height": page.height,
+                "revision_id": revision.id, "revision_number": revision.revision_number,
+                "payload_sha256": revision.payload_sha256, "author_user_id": revision.author_user_id,
+                "approved_by_user_id": page.approved_by_user_id,
+                "approved_at": page.approved_at.isoformat() if page.approved_at else None,
+                "items": items})
+        return {"format": "ved-symbol-labelling-export-v1",
+                "set": {"id": labelling_set.id, "name": labelling_set.name,
+                        "purpose": labelling_set.purpose,
+                        "split_record_sha256": labelling_set.split_record_sha256},
+                "approved_pages": approved, "pending_pages": pending}
+    except SQLAlchemyError:
+        session.rollback()
+        raise SymbolLabellingServiceError("LABELLING_UNAVAILABLE") from None
+
+
+@dataclass(frozen=True)
+class PageSource:
+    path: Path
+    page_kind: str
+    project_group: str
+    expected_sha256: str
+
+
+def register_set(session: Session, *, actor: User, processed_directory: Path, name: str,
+                 purpose: str, sources: list[PageSource],
+                 split_record_sha256: str | None = None) -> LabellingSet:
+    """Offline registration (CLI only). Copies each verified source verbatim into
+    private processed storage; the source files are never modified."""
+    from PIL import Image
+
+    if actor.role is None or actor.role.name != "ADMIN":
+        raise SymbolLabellingServiceError("LABELLING_FORBIDDEN")
+    if repository.find_set_by_name(session, name) is not None:
+        raise ValueError("A labelling set with this name already exists.")
+    labelling_set = repository.add_and_flush(session, LabellingSet(
+        name=name, purpose=purpose, split_record_sha256=split_record_sha256,
+        created_by_user_id=actor.id))
+    target_root = processed_directory.resolve(strict=False) / STORAGE_FOLDER / str(labelling_set.id)
+    written: list[Path] = []
+    try:
+        target_root.mkdir(parents=True, exist_ok=False)
+        for order, source in enumerate(sources, start=1):
+            content = source.path.read_bytes()
+            digest = hashlib.sha256(content).hexdigest()
+            if digest != source.expected_sha256:
+                raise ValueError(f"Source hash mismatch for page {order}.")
+            with Image.open(source.path) as image:
+                image_format = image.format
+                width, height = image.size
+            extension = {"JPEG": ".jpg", "PNG": ".png"}.get(image_format)
+            if extension is None:
+                raise ValueError(f"Page {order} is not a JPEG or PNG image.")
+            target = target_root / f"{digest}{extension}"
+            if not target.exists():
+                target.write_bytes(content)
+                written.append(target)
+            repository.add_and_flush(session, LabellingPage(
+                set_id=labelling_set.id, page_kind=source.page_kind,
+                project_group=source.project_group, source_sha256=digest,
+                storage_reference=target.relative_to(processed_directory.resolve(strict=False)).as_posix(),
+                media_type=MEDIA_TYPES[extension], width=width, height=height, display_order=order))
+        activity_log.record(session, actor, "LABELLING_SET_REGISTERED", "labelling_set",
+                            labelling_set.id, f"{name}: {len(sources)} pages ({purpose})")
+        session.commit()
+        return labelling_set
+    except BaseException:
+        session.rollback()
+        for path in written:
+            path.unlink(missing_ok=True)
+        if target_root.is_dir() and not any(target_root.iterdir()):
+            target_root.rmdir()
+        raise
