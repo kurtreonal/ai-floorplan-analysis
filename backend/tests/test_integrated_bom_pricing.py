@@ -129,8 +129,15 @@ def test_delivered_workbook_prices_exact_synthetic_devices_and_both_path_compone
     assert sum(Decimal(r['line_total']) for r in preview['affected'])==Decimal(fixture['expected']['priced_total_php'])
     actual=client.get(root+'/bom').json()['planning']
     assert actual['unpriced_items']==0
-    assert Decimal(actual['priced_subtotals']['PHP'])==980
-    assert sorted({Decimal(r['quantity']) for r in actual['items'] if r['kind']=='path'})==[6,14]
+    # Single-conductor THHN on route 1 takes the assumed 'Conductors per route' default
+    # (3) on top of the workbook's per-route figure; the 2C cable on route 2 is not
+    # multiplied (user decision, 10 Dec 2026; LAYOUT_BOM_AND_SUPPLIED_PVC_THHN doc).
+    thhn=next(r for r in actual['items'] if r.get('material_kind')=='wire' and r['path_id']=='canonical:1')
+    assert thhn['conductor_count']==3 and thhn['conductor_count_assumed'] and Decimal(thhn['quantity'])==14*3
+    extra=(Decimal(thhn['quantity'])-14)*Decimal(thhn['unit_price'])
+    assert Decimal(actual['priced_subtotals']['PHP'])==Decimal(fixture['expected']['priced_total_php'])+extra
+    assert sorted({Decimal(r['route_meters'] if r.get('route_meters') is not None else r['quantity'])
+                   for r in actual['items'] if r['kind']=='path'})==[6,14]
     assert all(Decimal(r['quantity'])!=999 for r in actual['items'])
     # A reload retains explicit product choices without changing source metric points.
     assert client.get(root+'/bom').json()['planning']['items']==actual['items']
