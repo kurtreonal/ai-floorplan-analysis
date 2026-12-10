@@ -1,0 +1,27 @@
+.labelling-panel { display: grid; gap: 1rem; color: var(--ink); }
+.labelling-header p, .labelling-note { color: var(--ink-soft); max-width: 70ch; }
+.labelling-note { border-left: 3px solid var(--accent); padding-left: 0.75rem; }
+.labelling-error { color: #b91c1c; }
+.labelling-message { color: var(--ink); background: var(--paper); border: 1px solid var(--paper-line); padding: 0.5rem 0.75rem; }
+.labelling-set-list { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+.labelling-set-list button { display: grid; gap: 0.25rem; width: 100%; text-align: left; padding: 0.75rem 1rem;
+  background: var(--white); border: 1px solid var(--paper-line); border-radius: var(--radius); cursor: pointer; }
+.labelling-set-list button:hover { background: var(--paper); }
+.labelling-set-list span { color: var(--ink-soft); font-size: 0.875rem; }
+.labelling-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.labelling-toolbar h3 { margin: 0; font-size: 1rem; }
+.labelling-modes { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.labelling-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.labelling-table th, .labelling-table td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--paper-line); }
+.labelling-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1rem; align-items: start; }
+.labelling-canvas { min-width: 0; border: 1px solid var(--paper-line); background: #e5e7eb; overflow: hidden; user-select: none; }
+.labelling-side { display: grid; gap: 1rem; }
+.labelling-side section { background: var(--white); border: 1px solid var(--paper-line); padding: 0.75rem; display: grid; gap: 0.5rem; }
+.labelling-side h4 { margin: 0; font-size: 0.9rem; }
+.labelling-side p { margin: 0; font-size: 0.875rem; color: var(--ink-soft); }
+.labelling-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.labelling-field { display: grid; gap: 0.25rem; font-size: 0.875rem; }
+.labelling-field input { border: 1px solid var(--paper-line); padding: 0.4rem; }
+.labelling-check { display: flex; gap: 0.5rem; align-items: center; font-size: 0.875rem; }
+.labelling-legend { width: 100%; max-height: 420px; object-fit: contain; border: 1px solid var(--paper-line); background: #fff; }
+@media (max-width: 1100px) { .labelling-grid { grid-template-columns: 1fr; } }
