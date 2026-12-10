@@ -99,12 +99,56 @@ def reviewed_bom(session, user, project_id, *, floor_plan_id=None, processing_jo
         wiring_types=draft_wiring_types(session,project_id), planning=planning)
 
 
+PLANNING_STATUS = 'Planning estimate from the current layout; not an approved design or a captured estimate.'
+
+
+def planning_context(bom):
+    """Status row and calculation notes for a live planning BOM export.
+
+    The 30 Oct supplier-format rewrite (60fb8a4) dropped these from the normal
+    download. A planning BOM must read as a planning result (AGENTS.md sections
+    1 and 37), and the assumptions behind its quantities stay with it.
+    """
+    planning = bom['planning']
+    status = ['DRAFT BOM', 'Calculated at', planning['calculated_at'], PLANNING_STATUS]
+    notes = []
+    if planning.get('cost_summary', {}).get('estimated'):
+        notes.append(['ESTIMATED TOTAL', 'Includes assumed measurement inputs; not a calibrated or professionally verified estimate.'])
+    for source in planning.get('sources', []):
+        notes.append(['PAGE SCALE BASIS', source.get('floor_plan_id'), source.get('page_id'),
+            source.get('scale_basis'), source.get('pixels_per_meter'), source.get('assumed_paper_size'),
+            source.get('scale_denominator'), 'Nominal draft scale, not independently calibrated'
+            if source.get('scale_basis') in ('ved_paper_ratio_draft', 'estimated_paper') else source.get('scale_reason')])
+    selected = next((m for m in planning.get('conduit_materials', [])
+        if m['id'] == planning.get('selected_conduit_material_id')), None)
+    if selected:
+        notes.append(['DRAFT CONDUIT CHOICE', selected['id'], selected['name'],
+            'Purchase-unit conversion required for non-metre products; not a saved circuit specification.'])
+    if planning.get('requested_paper_size'):
+        notes.append(['REQUESTED PAPER ASSUMPTION', planning['requested_paper_size'],
+            planning.get('custom_width_mm'), planning.get('custom_height_mm'),
+            'Paper metadata only; not a pixel calibration. Reviewed source calibration is required.'])
+    wire = next((m for m in planning.get('wire_materials', [])
+        if m['id'] == planning.get('selected_wire_material_id')), None)
+    if wire:
+        notes.append(['DRAFT WIRE CHOICE', wire['id'], wire['name'],
+            'Draft cable route length, not conductor purchase quantity.'])
+    if planning.get('wire_price_per_meter') is not None:
+        notes.append(['CUSTOM WIRE PRICE PER METRE (PHP)', planning['wire_price_per_meter']])
+    if planning.get('wire_meters_per_unit') is not None:
+        notes.append(['WIRE METRES PER PURCHASE UNIT', planning['wire_meters_per_unit']])
+    notes.extend(['BASIS', note] for note in planning.get('basis', []))
+    notes.extend(['MISSING INPUT', note] for note in planning.get('missing_inputs', []))
+    return status, notes
+
+
 def planning_csv(bom, *, xlsx=False):
+    status, notes = planning_context(bom)
     if xlsx:
         from app.services.bom_spreadsheet import supplier_xlsx
-        return supplier_xlsx(bom['planning']['items'], bom['planning']['priced_subtotals'])
+        return supplier_xlsx(bom['planning']['items'], bom['planning']['priced_subtotals'], status=status, notes=notes)
     from app.services.bom_export import supplier_csv
-    return supplier_csv(bom['planning']['items'], bom['planning']['priced_subtotals'])
+    return supplier_csv(bom['planning']['items'], bom['planning']['priced_subtotals'], status=status, notes=notes)
 
 
 def diagnostic_csv(bom):
@@ -114,42 +158,16 @@ def diagnostic_csv(bom):
     def safe(value):
         text = '' if value is None else str(value)
         return "'" + text if text.lstrip().startswith(('=', '+', '-', '@')) else text
-    writer.writerow(['DRAFT BOM', 'Calculated at', bom['planning']['calculated_at']])
-    if bom['planning'].get('cost_summary',{}).get('estimated'):
-        writer.writerow(['ESTIMATED TOTAL','Includes assumed measurement inputs; not a calibrated or professionally verified estimate.'])
-    for source in bom['planning'].get('sources', []):
-        writer.writerow(['PAGE SCALE BASIS', source.get('floor_plan_id'), source.get('page_id'),
-            source.get('scale_basis'), source.get('pixels_per_meter'), source.get('assumed_paper_size'),
-            source.get('scale_denominator'), 'Nominal draft scale, not independently calibrated'
-            if source.get('scale_basis') == 'ved_paper_ratio_draft' else source.get('scale_reason')])
-    selected = next((m for m in bom['planning'].get('conduit_materials', [])
-        if m['id'] == bom['planning'].get('selected_conduit_material_id')), None)
-    if selected:
-        writer.writerow(['DRAFT CONDUIT CHOICE', selected['id'], safe(selected['name']),
-            'Purchase-unit conversion required for non-metre products; not a saved circuit specification.'])
-    if bom['planning'].get('requested_paper_size'):
-        writer.writerow(['REQUESTED PAPER ASSUMPTION', bom['planning']['requested_paper_size'],
-            bom['planning'].get('custom_width_mm'), bom['planning'].get('custom_height_mm'),
-            'Paper metadata only; not a pixel calibration. Reviewed source calibration is required.'])
-    wire = next((m for m in bom['planning'].get('wire_materials', [])
-        if m['id'] == bom['planning'].get('selected_wire_material_id')), None)
-    if wire:
-        writer.writerow(['DRAFT WIRE CHOICE', wire['id'], safe(wire['name']),
-            'Draft cable route length, not conductor purchase quantity.'])
-    if bom['planning'].get('wire_price_per_meter') is not None:
-        writer.writerow(['CUSTOM WIRE PRICE PER METRE (PHP)',bom['planning']['wire_price_per_meter']])
-    if bom['planning'].get('wire_meters_per_unit') is not None:
-        writer.writerow(['WIRE METRES PER PURCHASE UNIT',bom['planning']['wire_meters_per_unit']])
+    status, notes = planning_context(bom)
+    writer.writerow([safe(value) for value in status[:3]])
     writer.writerow(['Floor', 'Plan', 'Item', 'Quantity', 'Unit', 'Material', 'Unit price', 'Currency', 'Line total', 'Status', 'Calculation basis'])
     for row in bom['planning']['items']:
         writer.writerow([safe(row.get('client_product_name') or row.get(key)) if key=='material_name' else safe(row.get(key)) for key in ('floor_id', 'floor_plan_id', 'name', 'quantity', 'unit',
             'material_name', 'unit_price', 'currency', 'line_total', 'pricing_state', 'basis')])
     for currency, amount in bom['planning']['priced_subtotals'].items():
         writer.writerow(['', '', 'PRICED SUBTOTAL ONLY', '', '', '', '', currency, amount])
-    for note in bom['planning']['basis']:
-        writer.writerow(['BASIS', safe(note)])
-    for note in bom['planning'].get('missing_inputs', []):
-        writer.writerow(['MISSING INPUT', safe(note)])
+    for note in notes:
+        writer.writerow([safe(value) for value in note])
     return '\ufeff' + stream.getvalue()
 
 
@@ -158,7 +176,10 @@ def estimate_csv(estimate, *, xlsx=False):
     rows = [dict(kind='device', name=item.material_name, material_name=item.material_name,
         material_code=item.material_code, quantity=item.quantity, unit=item.unit,
         unit_price=item.captured_unit_price, line_total=item.line_total, currency=estimate['currency']) for item in estimate['items']]
+    # A report references one estimate version and its captured prices (AGENTS.md section 37).
+    status = ['ESTIMATE', estimate['id'], 'Version', estimate['version_number'],
+        'Captured unit prices at estimate time; later price changes do not alter this estimate.']
     if xlsx:
         from app.services.bom_spreadsheet import supplier_xlsx
-        return supplier_xlsx(rows, {estimate['currency']: estimate['total']})
-    return supplier_csv(rows, {estimate['currency']: estimate['total']})
+        return supplier_xlsx(rows, {estimate['currency']: estimate['total']}, status=status)
+    return supplier_csv(rows, {estimate['currency']: estimate['total']}, status=status)

@@ -60,16 +60,27 @@ def supplier_rows(rows):
             value['total'].quantize(Decimal('.01'), rounding=ROUND_HALF_UP) if value['priced'] else '']
 
 
-def supplier_csv(rows, totals):
+def supplier_csv(rows, totals, *, status=None, notes=()):
+    """Supplier table framed by what the figures are (AGENTS.md sections 1 and 37).
+
+    status: one row under the title saying whether this is a draft planning BOM
+    or a captured estimate. notes: calculation assumptions after the totals.
+    """
     stream = StringIO(newline='')
     writer = csv.writer(stream, quoting=csv.QUOTE_ALL)
     writer.writerow(['BILL OF MATERIALS'])
+    if status:
+        writer.writerow([safe_cell(value) for value in status])
     writer.writerow(HEADERS)
     for row in supplier_rows(rows):
         writer.writerow([safe_cell(value) for value in row])
     for currency, total in sorted(totals.items()):
         writer.writerow(['', '', '', '', '', '', '', 'Total', currency,
             Decimal(str(total)).quantize(Decimal('.01'), rounding=ROUND_HALF_UP)])
+    if notes:
+        writer.writerow([])
+        for note in notes:
+            writer.writerow([safe_cell(value) for value in note])
     return '\ufeff' + stream.getvalue()
 
 
