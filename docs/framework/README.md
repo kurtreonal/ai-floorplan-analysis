@@ -1,47 +1,48 @@
-# VED theoretical framework revision
+# Theoretical framework
 
-The new design follows `C:/Users/kupal/Downloads/ref.pdf` as a **visual template only**: a gray central system column, stacked white modules, external people symbols, Internet context above, database below and separately labeled request/response arrows. The supplied `Theodore Framework (1).png` provides the VED subject and intended functions. Both source attachments are preserved.
+`ved-theoretical-framework.png` is the current theoretical framework (manuscript
+Chapter 1, Figure 1), supplied on 10 December 2026. It replaces the earlier
+five-module versions and their draw.io sources (`revision-2/`, `revision-3/`,
+`docs/Theoretical Layout.png`), which remain in Git history. No editable source
+file for this version is stored here.
 
-## Module grouping
+![Theoretical framework](ved-theoretical-framework.png)
 
-1. User and Access Management.
-2. Project, Floor Plan and AI Review.
-3. 2D/3D Visualization.
-4. Electrical Routing and Measurements.
-5. Cost Estimation and Reporting.
+## Modules
 
-Project handling and Designer review of AI proposals are grouped together. Visualization is separated from input and AI review, so the Client's permission can be drawn explicitly. Routing remains separate from cost viewing. The reporting function from the supplied current framework is retained as a target capability for the Designer, not granted to the Client.
+The figure groups the system into four modules, matching Chapter 1 (paragraph 92 and
+module paragraphs 96–99 of the 4 November revision):
 
-The Administrator is linked to the whole system boundary for access/legend/material-price administration. This summarizes administrative scope without implying that the Administrator designs routes or modifies Client outputs. The database is likewise linked to the whole system, rather than just the bottom module. The Internet cloud represents web access; it does not imply cloud AI inference.
+1. User and Access Management
+2. Project, Floorplan, and Visualization
+3. AI Analysis and Detection
+4. Electrical Routing, Cost Estimation, and Reporting
 
-## Client scope
+The MySQL database stores and returns data for the whole system. The Internet cloud
+stands for web access, not cloud AI inference.
 
-Client connects **directly** to three modules using six dashed arrows, one request and one response per operation:
+## Actor flows
 
-| Target | Request | Response / restriction |
+| Actor | To the system | From the system |
 |---|---|---|
-| User and Access Management | Sign in and request access | Session/access result with read-only permissions |
-| 2D/3D Visualization | Request saved layout | Authorized saved layout, view only |
-| Cost Estimation and Reporting | Request stored cost estimate | Stored cost breakdown and total, view only |
+| Admin | Manage access, approved legends and material prices (drawn to the system boundary) | Record and update status |
+| Client | Sign in and request access; request saved 2D/3D layout; request stored cost estimate | Access result and read-only permissions; authorized layout (view only); cost breakdown and total (view only) |
+| Designer | Sign in and request access; manage projects and upload plans; open, confirm, edit and save layout; generate estimate and export report | Access result and permissions; saved projects and validation results; detected walls, symbols, review status and 2D/3D layout; wiring and conduit routes with lengths; cost breakdown and generated report |
 
-There is no Client-to-Designer connection, upload, AI-review/correction, layout edit/save, routing, material-price change, estimate generation or report export. The fact that reporting shares the cost module does not grant Client reporting permission: the Client arrows specify only estimate retrieval.
+## Known issues in this version
 
-Client remains **planned**, consistent with the earlier instruction that implementation comes later. The current layout/estimate routes and layout/project services still authorize ADMIN/DESIGNER reads; Designer owns write operations. The authentication service still provisions new external identities with a DESIGNER default. Later Client implementation therefore needs explicit CLIENT provisioning, role rules, project access scope and backend enforcement. The framework describes the proposed design; it does not claim those permissions or every target reporting/administration function are implemented. No application code or database was changed.
+Found while comparing the figure with the panel's revision list and the manuscript
+text. The figure is a raster, so each needs an edit in the original drawing tool.
 
-Relevant files checked: `backend/app/api/routes/layouts.py`, `estimates.py`, `materials.py`; `backend/app/services/authentication.py`, `project_service.py`, `layout_service.py`, `estimate_service.py`; repository AGENTS instructions.
-
-## Files and verification
-
-The draw.io document has one native editable page. Module boxes, people symbols, labels, cloud, database and arrow segments remain editable. PNG/SVG previews use the same coordinates. The very large source PNG was not decoded or modified; the attached image was used for its visible diagram content.
-
-- PASS: five modules and three external roles.
-- PASS: all 20 directional arrows have a corresponding reverse response/request.
-- PASS: Client has exactly the three allowed operation pairs and no path through Designer.
-- PASS: no crossed arrows, arrow/node collisions, other-arrow label collisions or overlapping flow labels.
-- PASS: text fits and actor symbols do not overlap their role labels.
-- PASS: native XML parses with valid references, without embedded raster diagram shapes.
-- PASS: final preview visually reviewed.
-- NOT TESTED: import in diagrams.net; saved XML is independently checked.
-- NOT TESTED: application regression tests, outside this design-only request.
-
-`verification.json` records delivery checks and source hashes. `build_framework.py` regenerates the artifact and validations.
+- **Panel item 12 is still open.** The Admin arrows end at the system boundary, not at
+  a specific module; the panel asked to show which module the Administrator uses.
+- **Client cost arrows point the wrong way.** "Request stored cost estimate" points
+  from the module to the Client, and "Cost breakdown and total – view only" points from
+  the Client into the module.
+- **Title.** The system box still shows the old title; panel item 1 changes it to
+  "Project Management System with AI-Driven Floor Plan Analysis and 3D Visualization
+  for Automated Layout and Cost Estimation for VED Electrical Services".
+- **Client scope.** The manuscript (paragraphs 75, 97, 107) gives the Client project
+  requests, file submission, messaging with the Administrator and PDF downloads; the
+  figure shows only viewing.
+- **Typo.** "MANAGEMENTMODULE" is missing a space.

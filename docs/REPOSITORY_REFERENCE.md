@@ -1111,8 +1111,7 @@ Generated from the live FastAPI app (`app.main:app`); 139 of these operations ap
 | `docs/dfd/update-20261031/README.md` | Updated VED Data Flow Diagram — 31 October 2026 |
 | `docs/erd/README.md` | VED Electrical Services — four compact ERD parts |
 | `docs/erd/update-20261031/README.md` | Updated VED Electrical Services ERD - 31 October 2026 |
-| `docs/framework/README.md` | VED theoretical framework revision |
-| `docs/framework/revision-2/README.md` | Theoretical framework: Admin rights restored explicitly |
+| `docs/framework/README.md` | Theoretical framework (four modules, current Figure 1) |
 | `docs/gantt/README.md` | VED Gantt chart |
 | `docs/gantt/combined-update-20261104/README.md` | VED Gantt chart — combined update |
 | `docs/gantt/diagram-dates-corrected-20261104/README.md` | VED Gantt chart — diagram creation dates corrected |
