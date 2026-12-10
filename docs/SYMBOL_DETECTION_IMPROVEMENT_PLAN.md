@@ -213,6 +213,11 @@ symbol-quality experiments" section of `backend/README.md`, and the code in
   degrading. A 4096 × 4096 page needs 441 standard tiles, so the second grid
   is skipped. The four rotations multiply cost: about 1,764 tile inferences
   per page, all on CPU.
+- **Measured on the shared phone-capture set (SD0, 11 December 2026):** no
+  page hit either limit. All 46 pages were 0/46 truncated and 0/46 tile-limit
+  failures, with at most 126 proposals per page. F4 therefore matters for
+  large PNG or CAD exports, not for these captures. Cost is still high: median
+  39 s and up to 67 s per page on CPU.
 
 ### F5. One closed-set head and look-alike classes
 
@@ -331,6 +336,76 @@ tuned only on validation projects.
 | Coverage | ≥ 30 test instances for each class claimed (else reported as "insufficient support"); ≥ 6 test projects |
 | Baseline | Per-class P / R / F1 at 0.50 with Wilson 95% CI; AP50; per-class count error; truncation and tile-limit counts |
 | Privacy | No drawing, name or crop in Git; `git status` clean apart from docs |
+
+#### SD0 progress (11 December 2026)
+
+Done without labels, database or training. Results and the runner script are
+in the private folder
+`C:/VED-private/shared-datasets/floor-plan-data-sets-20261211/`:
+`sd0-baseline-power80-20261211/` and `sd0-split-proposal.json`.
+
+- **Operational baseline.** Unchanged `power80` ran exactly as served: app
+  normalization, full page, four-turn consensus, CPU, score 0.50, checkpoint
+  SHA-256 `2800866…6aaa`. It covered all 46 layout and untitled-scan pages.
+  - Processing: 46/46 completed; 0 downscaled by normalization; 0 truncated
+    at the 200 cap; 0 tile-limit failures; all 46 pages used the second tile
+    grid (175–450 tiles).
+  - Proposals: 2,489 in total, from 46 distinct classes; median 52.5 per
+    page (range 5–126).
+  - Time: median 39 s per page (range 22–67 s), 29.5 min for all 46.
+  - Orientation: turn 0 was selected on 39 pages, turn 2 on 5 and turn 1 on 2.
+- **Plausibility flags (not accuracy).** None of these proposals have labels
+  yet, but several patterns look wrong and must be checked in review:
+  - The non-electrical wall-finishes sheet got 39 proposals, 31 of them
+    circuit/homerun marks.
+  - The grounding-system sheet got 36 smoke-detector and 25 lighting
+    proposals.
+  - Smoke-detector classes total 461 proposals, 282 of them on generic
+    layouts.
+  - Circuit/homerun marks are the largest proposal family overall: about 816
+    of 2,489.
+- **Project split proposal.** Each numbered drawing set is one project group,
+  and the sets were sampled into three strata with seed 20261211:
+  - Strata: lighting and power (6 sets), systems / low-voltage (9), general
+    layouts (10). Two sets have legends only.
+  - Test: 6 sets, 11 layout pages. Validation: 3 sets, 4 pages. Training: 16
+    sets, 25 pages.
+  - The 6 untitled scans are unassigned and stay excluded until someone
+    matches them to a set.
+  - **Approved by the project owner on 11 December 2026.** The record is
+    `sd0-split-approved-20261211.json` (SHA-256 `6a4ef72…755e`); it pins the
+    proposal hash and the test and validation page hashes.
+  - Test pages and their legends are never used for training, tuning, class
+    design or synthetic backgrounds. A test legend may be used only as
+    runtime input (SD4).
+  - Still open: VED confirmation that the numbered sets are distinct
+    buildings, and registering the split in the database-backed gold
+    manifest.
+- **Labelling worklist.** `sd0-test-labelling-worklist.md` lists the 11
+  layout pages and 7 legend sheets VED must label. The rules:
+  - every symbol gets a box with its exact legend entry
+  - out-of-catalog symbols are labelled as such, never as new classes
+  - unreadable areas are marked as ignore regions
+  - labelling starts from scratch, not from model proposals, so the test
+    truth is not anchored to the model
+  - Open choice: label in the app's review workspace (needs MySQL and the
+    restored root; it saves points, not boxes) or in a local box-annotation
+    tool whose export is then imported.
+- **Data note.** Download names lack a `.jpg` suffix, which the app's
+  extension check rejects. The runner therefore stages a hash-verified
+  `<drive-id>.jpg` copy per page. The originals are unchanged.
+
+SD0 acceptance as of 11 December 2026:
+
+| Criterion | Status | Evidence |
+|---|---|---|
+| Shared files downloaded with hashes | PASS | 74/74 decoded; SHA-256 manifest |
+| Operational baseline (time, truncation, tile limit) | PASS | 46/46 pages, figures above |
+| Split approved and hash-recorded | PASS | Owner approval on 11 December 2026; `sd0-split-approved-20261211.json` |
+| Split integrity (`project_split_leakage_zero`, frozen gold manifest) | BLOCKED | The database-backed gold manifest needs MySQL and the restored private root, and neither is on this machine. VED distinct-building confirmation is pending |
+| Coverage ≥ 30 test instances per class | BLOCKED | No reviewed labels yet |
+| Per-class P / R / F1, AP50, count error | BLOCKED | Needs VED full-page labels of the test pages |
+| Privacy | PASS | Only this document changed in Git |
 
 ### SD1: Inference envelope (no retraining)
 
