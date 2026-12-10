@@ -68,7 +68,8 @@ Rollback is one configuration value (§10).
 The shared Google Drive folder ("FLOOR PLAN DATA SETS") was first inspected
 read-only in the built-in browser. With your approval, all 74 files were then
 downloaded unchanged on 11 December 2026 to
-`C:/VED-private/shared-datasets/floor-plan-data-sets-20261211/`. That
+`D:/VED-private/shared-datasets/floor-plan-data-sets-20261211/`, under the
+same private root that `.env` uses. That
 folder is outside the repository. It has the originals plus a private
 `manifest.json` with each file's Drive ID, SHA-256, size, format, EXIF and
 perceptual hash. File names are left out of this document because some could
@@ -116,11 +117,18 @@ What this means for the plan:
   symbols are out-of-catalog.
 - **Negatives.** The wall-finishes sheet is a candidate source of
   non-electrical negative tiles, but only after a reviewer confirms that.
-- **Overlap.** Some sets may already be in the private corpus. Check by hash
-  before intake so no project lands in both training and test. That check was
-  **not possible** on 11 December 2026: the existing private data root
-  (`C:/VED-private/app-storage`) is not present on this machine, so the
-  migration restore in `docs/MIGRATION_HANDOFF.md` appears incomplete.
+- **Overlap with existing data (checked 11 December 2026, by SHA-256).**
+  - **23 of the 74 files are already `power80` training images,** all of
+    them layouts. They appear under `images` and `reviewed_targets` in its
+    lineage manifests (`symbol-quality-20260929-v2`, `switch-real-20261004-v2`,
+    `power-quality-20261007-column-v5`).
+  - This matches the "original 23 pages" replay in the progress ledger. The
+    shared folder is largely the source of the existing training data.
+  - Only 9 sets (15 layout pages) contain no `power80` training page.
+  - 6 of the files are also in the app's upload store under
+    `D:/VED-private/app-storage/uploads`.
+  - Consequence: only those 9 clean sets can measure `power80` on unseen
+    projects (§7, SD0).
 - **File type.** The reported failures were on PNG uploads, but this folder
   is JPEG phone captures. Both pass through the same normalization (§3), so
   the plan covers both. The 4096 px cap matters only for large PNG or CAD
@@ -311,10 +319,10 @@ tuned only on validation projects.
 - **Done (11 December 2026):** the shared files were downloaded unchanged to
   the private root with a SHA-256 manifest. Native resolutions were measured
   (§2).
-- Restore the existing private data root first (`docs/MIGRATION_HANDOFF.md`).
-  Then intake through the existing corpus path
-  (`scripts/intake_vlm_corpus.py`) and deduplicate against the existing
-  corpus by perceptual hash.
+- Intake through the existing corpus path (`scripts/intake_vlm_corpus.py`),
+  then deduplicate against the existing corpus and the training manifests by
+  hash. Any set with a page in a model's training data goes to train, never
+  to test.
 - Assign a `project_group_id` per drawing set. Select a test split by project
   with `backend/app/ai/floor_plan_interpretation/gold_evaluation.py` and
   `scripts/build_vlm_gold_manifest.py`. Aim for 6–8 test projects,
@@ -341,8 +349,8 @@ tuned only on validation projects.
 
 Done without labels, database or training. Results and the runner script are
 in the private folder
-`C:/VED-private/shared-datasets/floor-plan-data-sets-20261211/`:
-`sd0-baseline-power80-20261211/` and `sd0-split-proposal.json`.
+`D:/VED-private/shared-datasets/floor-plan-data-sets-20261211/`:
+`sd0-baseline-power80-20261211/` and the split files.
 
 - **Operational baseline.** Unchanged `power80` ran exactly as served: app
   normalization, full page, four-turn consensus, CPU, score 0.50, checkpoint
@@ -364,33 +372,47 @@ in the private folder
     layouts.
   - Circuit/homerun marks are the largest proposal family overall: about 816
     of 2,489.
-- **Project split proposal.** Each numbered drawing set is one project group,
-  and the sets were sampled into three strata with seed 20261211:
-  - Strata: lighting and power (6 sets), systems / low-voltage (9), general
-    layouts (10). Two sets have legends only.
-  - Test: 6 sets, 11 layout pages. Validation: 3 sets, 4 pages. Training: 16
-    sets, 25 pages.
-  - The 6 untitled scans are unassigned and stay excluded until someone
-    matches them to a set.
-  - **Approved by the project owner on 11 December 2026.** The record is
-    `sd0-split-approved-20261211.json` (SHA-256 `6a4ef72…755e`); it pins the
-    proposal hash and the test and validation page hashes.
+- **Project split.** Each numbered drawing set is one project group.
+  - *First split (withdrawn).* Sets were sampled into three strata with seed
+    20261211: lighting and power, systems / low-voltage, and general layouts.
+    It had 6 test sets and 11 test pages. You approved it on 11 December
+    2026, but **8 of its 11 test pages turned out to be `power80` training
+    images**, so it would have measured replay, not unseen projects. The
+    record `sd0-split-approved-20261211.json` is kept unchanged, with a
+    `.SUPERSEDED.txt` note beside it.
+  - *Split v2, approved by the project owner on 11 December 2026.* The record
+    is `sd0-split-approved-v2-20261211.json` (SHA-256 `f139847…e301`). At
+    approval, 0 test or validation pages were found in `power80`'s training
+    manifests. Test and validation sets come only from the 9 clean sets.
+    - Test: 6 sets, 8 layout pages: the only clean lighting/power set, both
+      clean systems sets, and 3 general sets drawn with seed 20261211.
+    - Validation: 3 sets, 7 pages.
+    - Training: the 16 sets in `power80` lineage, 25 pages.
+    - Lighting/power has a single clean test set, so its per-class results
+      will rest on few instances.
+    - One test page (the set-23 datacom layout) appears in other, non-`power80`
+      development folders (`reviewed-plan-training-20261014`, symbol-crop
+      sets). It is clean for `power80`, but any future model must be hash-
+      checked against the test and validation pages before it is evaluated.
+  - The 6 untitled scans contain no `power80` training page, but stay
+    excluded until someone matches them to a set.
   - Test pages and their legends are never used for training, tuning, class
     design or synthetic backgrounds. A test legend may be used only as
     runtime input (SD4).
   - Still open: VED confirmation that the numbered sets are distinct
     buildings, and registering the split in the database-backed gold
     manifest.
-- **Labelling worklist.** `sd0-test-labelling-worklist.md` lists the 11
-  layout pages and 7 legend sheets VED must label. The rules:
+- **Labelling worklist.** `sd0-test-labelling-worklist-v2.md` lists the 8
+  test layout pages and 6 legend sheets VED must label. The worklist for the
+  withdrawn split was renamed `.SUPERSEDED.md`. The rules:
   - every symbol gets a box with its exact legend entry
   - out-of-catalog symbols are labelled as such, never as new classes
   - unreadable areas are marked as ignore regions
   - labelling starts from scratch, not from model proposals, so the test
     truth is not anchored to the model
-  - Open choice: label in the app's review workspace (needs MySQL and the
-    restored root; it saves points, not boxes) or in a local box-annotation
-    tool whose export is then imported.
+  - Open choice: label in the app's review workspace (needs MySQL running;
+    it saves points, not boxes) or in a local box-annotation tool whose
+    export is then imported.
 - **Data note.** Download names lack a `.jpg` suffix, which the app's
   extension check rejects. The runner therefore stages a hash-verified
   `<drive-id>.jpg` copy per page. The originals are unchanged.
@@ -401,8 +423,8 @@ SD0 acceptance as of 11 December 2026:
 |---|---|---|
 | Shared files downloaded with hashes | PASS | 74/74 decoded; SHA-256 manifest |
 | Operational baseline (time, truncation, tile limit) | PASS | 46/46 pages, figures above |
-| Split approved and hash-recorded | PASS | Owner approval on 11 December 2026; `sd0-split-approved-20261211.json` |
-| Split integrity (`project_split_leakage_zero`, frozen gold manifest) | BLOCKED | The database-backed gold manifest needs MySQL and the restored private root, and neither is on this machine. VED distinct-building confirmation is pending |
+| Test split free of training pages | PASS (v2) | The first approved split failed: 8/11 test pages were in `power80` training data. v2, approved on 11 December 2026, has 0 by hash |
+| Split integrity (`project_split_leakage_zero`, frozen gold manifest) | BLOCKED | The database-backed gold manifest needs MySQL, which is not running. The private root is restored at `D:/VED-private`. VED distinct-building confirmation is pending |
 | Coverage ≥ 30 test instances per class | BLOCKED | No reviewed labels yet |
 | Per-class P / R / F1, AP50, count error | BLOCKED | Needs VED full-page labels of the test pages |
 | Privacy | PASS | Only this document changed in Git |
