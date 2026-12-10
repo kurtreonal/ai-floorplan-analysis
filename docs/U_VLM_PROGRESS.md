@@ -4,6 +4,22 @@ This ledger separates implementation, real-data validation, human approval,
 activation, and publication. A checked implementation item is not equivalent
 to a trained or released model.
 
+Entries were added in blocks, so the file is not one date order. Where to look:
+
+| Block | Contents |
+|---|---|
+| Checkpoints, 4–19 October | Newest first, directly below |
+| Resume index | 12–21 September: U12/U13 reconciliation, L/M/N/O series, crop experiments |
+| Active priority | 10 September demo verification |
+| U1–U11 and DEMO-0 to DEMO-4 | Per-ticket implementation checkpoints |
+| Structural wall detector, then dated entries | 25 September – 10 October appendix |
+
+Work from 19 to 24 October continues in the implementation log of
+`decisions/0001-canonical-geometry-compatibility.md`; from 25 October, see `planning/`
+and the feature docs listed in `MIGRATION_HANDOFF.md` §6.
+
+## Checkpoints, 4–19 October (newest first)
+
 ### October 19 connected-wiring checkpoint (after 9507dbc; partial)
 
 - Causes: drawing reset after two clicks and discarded snap references. Network
