@@ -1,0 +1,312 @@
+# Panel Revisions Plan
+
+The thesis panel's revision list has 23 manuscript items (M1–M23) and 27 system items
+(S1–S27). This document turns every item into a ticket. Nothing here is implemented yet.
+
+The source list is the panel's Revisions List Form (kept locally as
+`docs/VED-Revisions-List.pdf`, not committed because it names the team and adviser).
+
+## 1. Decisions already made (10 December 2026)
+
+| Panel item | Decision |
+|---|---|
+| S8 Client sign-up with Google | A new Google sign-in creates a **pending** Client account; the Admin activates it. |
+| S9 Client chooses a Designer | The Client picks from VED's Designers as a **request**; the Admin confirms or changes it. |
+| S10–S12 Client approval, proof of agreement | After the Admin publishes, the Client approves or rejects; the decision is stored with identity and time as proof of agreement. |
+| S22–S24 Labor cost and markup | The Admin sets labor rate and markup in database settings and applies them when finalizing a won bid. The material estimate stays separate. |
+| S25, S27 AI placement | VED supplies placement rules, stored as Admin settings. AI placements are proposals a Designer must accept. |
+| S1–S3 UI/UX, demo bugs, cost estimate | Start with our own end-to-end audit, then fix what it finds. |
+
+Rules these decisions change, to be updated in the ticket that implements them:
+
+- `AGENTS.md` §23: sign-in stops being strictly invitation-only (T2.1), and the Client
+  role gains approve/reject actions (T4.1).
+- Manuscript Chapter 1 scope (paragraph 123 of the 4 November revision) currently excludes
+  labor; T3.4 and M2 update it.
+
+## 2. Constraints for every ticket
+
+- **No migrations.** New data goes in new tables (created by `python -m app.core.schema`)
+  or new keys in existing JSON documents (`project_assignments.intake_details`,
+  `application_defaults.document`). `projects.status` has a database CHECK constraint, so
+  new workflow stages are not stored there.
+- Prices and rates come from the database; the backend computes every total.
+- No invented electrical rules: placement rules come from VED (T6).
+- AI output stays a proposal until a Designer accepts it.
+- Backend tests run only through `scripts/run_isolated_backend_tests.py`.
+- Each ticket reports its acceptance criteria as PASS / FAIL / NOT TESTED / BLOCKED.
+
+## 3. Coverage
+
+| Item | Ticket | Item | Ticket |
+|---|---|---|---|
+| M1 New title | R1 | S1 UI/UX | T0.1, T0.3 |
+| M2 Title-page spacing | R1 | S2 Demo bugs | T0.1, T0.3 |
+| M3 Remove personal-communication citations | R1 | S3 Cost estimation | T0.1, T0.2 |
+| M4 Verify flagged citations | R1 | S4 Project statuses | T1.1 |
+| M5 Move three-role workflow paragraph to Scope | R2 | S5 Messaging with availability | T5.1, T5.2 |
+| M6 SOP as "how" questions | R2 | S6 Block past dates | T0.4, T5.2 |
+| M7 Client view in SOP 3 | R2 | S7 Whole initial process on client side | T2.2 |
+| M8 Shorten last SOP paragraph | R2 | S8 Google sign-up | T2.1 |
+| M9 Move Specific Objective 3 to Methodology | R2 | S9 Client chooses Designer | T2.3 |
+| M10 Prioritize client data gathering | R3 | S10 Client approve/reject | T4.1, T4.2 |
+| M11 Participants; client survey report in Appendices | R3 | S11 Pricing from client view | T4.2 |
+| M12 Admin's module in the framework | R5 | S12 Proof of agreement; explain process | T2.2, T4.1 |
+| M13 Time and Place per Gantt; wording | R3 | S13 Quotations before budget/Designer | T3.3 |
+| M14 DepEd Order No. 01 s. 2023 relevance | R4 | S14 Three services × Data/Electrical/CCTV | T1.2 |
+| M15 Six sprint boards; deliverables per sprint | R3 | S15 New Construction disables others | T1.2 |
+| M16 Agile phase names | R3 | S16 Floor-plan and charges modal | T2.4 |
+| M17 Interviewees by position | R3 | S17 Uploads per layout type; "All" = 3 files | T1.3, T2.4 |
+| M18 Product Backlog | R3 | S18 Plan name bound to floors | T1.3 |
+| M19 Electricians in Table 4 | R3 | S19 Admin validates required fields | T3.1 |
+| M20 ERD in Appendices | R5 | S20 Real VED Designers | T2.3 |
+| M21 Context Diagram with three entities | R5 | S21 Admin schedules site visit | T3.2 |
+| M22 DFD clean-up; Level 2 label | R5 | S22 Finalize cost, add labor after bid | T3.4 |
+| M23 Spacing throughout | R1 | S23 Labor and markup settings | T1.4, T3.4 |
+| | | S24 Labor in all projects | T3.4 |
+| | | S25 AI places outlets and lighting | T6.1, T6.2 |
+| | | S26 Designers add outlets | T0.1 (check), T6.3 |
+| | | S27 AI suggestion on placement | T6.3 |
+
+## 4. Tickets
+
+### Phase 0 — Audit and quick fixes
+
+**T0.1 End-to-end audit** (S1–S3, S26)
+- Walk Client request → Admin validation and assignment → Designer upload, review, routing
+  and estimate → Admin publish → Client view, for each role.
+- Compare one fixed fixture's totals across the planning BOM
+  (`backend/app/services/draft_bom_service.py`), the captured estimate
+  (`backend/app/services/estimate_service.py`) and the PDF/CSV/XLSX exports.
+- Confirm S26: Designers can already place devices manually
+  (`frontend/src/features/detection-review/DemoInterpretationPage.jsx`).
+- Output: `docs/audits/PANEL_REVISION_AUDIT.md` with steps, pass/fail, repro, severity,
+  owning file and proposed fix ticket.
+- Acceptance: every role's flow covered; cost comparison recorded; every defect mapped to
+  a ticket; the user approves the list before fixes start.
+
+**T0.2 Cost-estimation fixes** (S3) — depends on T0.1
+- Close the known gap: the item-price commit preview ignores the assumed conductor count
+  (`docs/REVIEW_APPROVAL_RULES_AUDIT.md`, follow-up B), plus cost defects from T0.1.
+- Acceptance: preview equals the committed estimate with conductor counts 3 and 4;
+  `line_total = quantity × captured_unit_price` on every export; regression tests added.
+
+**T0.3 Bug and UI/UX fix batches** (S1, S2) — depends on T0.1
+- One small ticket per audit cluster (sign-in, intake, editor, client portal …).
+- Acceptance: each defect reproduced by a test, then fixed; lint, frontend tests, build
+  and backend tests pass at or above the baseline.
+
+**T0.4 Block past dates** (S6)
+- `frontend/src/features/projects/ProjectIntakeFields.jsx`: `min` = today.
+- `backend/app/schemas/project.py`: replace `ge=date(1000,1,1)` with a today-or-later
+  check on write.
+- Acceptance: yesterday → 422; today → accepted; past days disabled in the picker; stored
+  older dates still load.
+
+### Phase 1 — Data foundations
+
+**T1.1 Project workflow stages** (S4)
+- New table `project_workflow_events` (`project_id`, `stage`, `actor_user_id`, `note`,
+  `created_at`); the latest row is the current stage.
+- New `backend/app/services/project_workflow_service.py` with an allowed-transition map.
+  Stages: `submitted`, `for_validation`, `returned_to_client`, `site_visit_scheduled`,
+  `for_quotation`, `for_design`, `for_review` (draft submitted), `for_approval`
+  (published, awaiting Client), `client_approved`, `client_rejected`, `bid_finalized`,
+  `in_progress`, `completed`.
+- Existing events emit transitions: `backend/app/services/draft_approval_service.py`
+  (draft submitted/approved/returned) and publication in
+  `backend/app/services/client_workflow_service.py`.
+- Projects with no events derive their stage from current signals (intake status,
+  drafts, publication).
+- Acceptance: illegal transition → 409; stage shown in Admin, Designer and Client tables
+  (`frontend/src/features/projects/ClientProjectTable.jsx`); history in time order.
+
+**T1.2 Service taxonomy** (S14, S15)
+- `intake_details` gains `service_category` (`new_construction`, `renovation`,
+  `maintenance_repair`) and `service_scopes` (any of `data`, `electrical`, `cctv`).
+  "Other" and `other_service_description` are removed from new writes.
+- Files: `backend/app/schemas/project.py`, `backend/app/services/client_intake_service.py`,
+  `frontend/src/features/projects/projectIntake.js`.
+- A read adapter maps old `service_types` values so existing projects still display.
+- Acceptance: choosing New Construction disables the other categories in the UI and the
+  backend rejects the combination (422); at least one scope required; no "Other".
+
+**T1.3 Layout types per scope; floor-bound plan names** (S17, S18) — depends on T1.2
+- The backend computes allowed layout types from scopes (Electrical → lighting and power;
+  Data → data; CCTV per open question Q5).
+- `backend/app/services/plan_naming_service.py` names each plan from its project floor and
+  layout type; renaming the floor renames plans that still use the generated name.
+- Acceptance: allowed types come from the backend; plan names follow floor renames.
+
+**T1.4 Settings for labor, markup and placement rules** (S23, S25 setup)
+- `labor_rate`, `labor_basis` and `markup_percent` added to `Defaults` in
+  `backend/app/services/application_defaults_service.py`. `save()` resets omitted fields, so
+  the new fields must be preserved or always sent (`AdminDefaults.jsx`, `AdminWiringPairs.jsx`).
+- New versioned table `placement_rule_sets` (`version`, `rules` JSON, `created_by`,
+  `created_at`, `active`).
+- Acceptance: Admin-only (403 otherwise); revision conflict → 409; saving one field keeps
+  the others; no hard-coded values.
+
+### Phase 2 — Client onboarding and intake
+
+**T2.1 Pending Google sign-up** (S8)
+- New table `account_signup_requests` (`provider`, `subject`, `email`, `name`, `status`
+  pending/activated/rejected, `user_id`, `reviewed_by`, `reviewed_at`).
+- `resolve_external_user` in `backend/app/services/authentication.py` records or refreshes
+  a request for an unknown identity and returns `ACCOUNT_PENDING_ACTIVATION` (no session).
+  Matching uses provider + subject only, never email.
+- Admin activates or rejects in `frontend/src/features/admin/AdminUsers.jsx`; activation
+  creates the CLIENT user, `LinkedIdentity` and `AccountAccess`.
+- Update `AGENTS.md` §23 and the sign-in page text (`SignInPage.jsx`).
+- Acceptance: unknown Google user sees a pending message; after activation sign-in works
+  as CLIENT; rejected stays blocked; repeat sign-ins create no duplicate request.
+
+**T2.2 Guided client process and agreement to terms** (S7, S12) — needs T4.1's table
+- `ClientPortal.jsx` flow: process explanation (steps, assets, charges) → acknowledgement
+  → project request → uploads.
+- The acknowledgement is a `client_decisions` row (subject `process_terms`, with the terms
+  version).
+- Acceptance: a request is blocked until the current terms version is acknowledged.
+
+**T2.3 Designer request** (S9, S20)
+- `GET /api/client/designers` lists active Designers (names only). The Client's choice is
+  stored as `preferred_designer_id` (existing) and shown as a request.
+- `allocate` in `backend/app/services/client_workflow_service.py` confirms or changes it;
+  both choices are recorded as workflow events.
+- S20 is data entry: the Admin creates accounts for VED's actual Designers.
+- Acceptance: disabled or unknown Designers can't be chosen; the Admin's final choice is
+  visible to the Client.
+
+**T2.4 Floor-plan rules, extra-charges modal, layout uploads** (S16, S17) — depends on T1.3
+- A modal lists which floor plans and categories can be added, with any extra charges read
+  from settings.
+- `backend/app/services/client_intake_service.py` `upload` and
+  `frontend/src/features/projects/ClientPlanSubmission.jsx`: disallowed layout types →
+  422; "All" needs exactly three files (lighting, power, data) for one floor, saved
+  together or not at all.
+- Acceptance: each rule has a test; a failed upload leaves no partial floor.
+
+### Phase 3 — Admin workflow
+
+**T3.1 Admin validation of required fields** (S19) — depends on T1.1
+- Admin checklist on the request with Validate or Return-with-notes; both record events.
+- Acceptance: missing required fields block Validate; Return reopens editing for the
+  Client only.
+
+**T3.2 Site visits** (S21, S6) — depends on T1.1
+- New table `site_visits` (`project_id`, `scheduled_start`, `scheduled_end`, `status`,
+  `notes`, `scheduled_by`).
+- Visits must be in the future and, once T5.2 exists, inside a Client availability slot.
+  A configurable gate keeps the quotation/estimate unpublished until a visit is completed.
+- Acceptance: past time → 422; the gate is enforced when enabled.
+
+**T3.3 Quotations** (S13)
+- New table `project_quotations` (`project_id`, `version`, `scope_summary`, `amount`,
+  `currency`, `valid_until`, `created_by`, `published_at`). Exact meaning per Q2.
+- Acceptance: versioned (an edit creates a new version); can be created before budget and
+  Designer assignment; the Client sees published versions only.
+
+**T3.4 Bid finalization with labor and markup** (S22–S24) — depends on T1.4
+- New table `project_bid_finalizations` (`project_id`, `estimate_id`, `material_total`,
+  captured `labor_rate`/`labor_basis`/`labor_amount`, `markup_percent`, `markup_amount`,
+  `grand_total`, `finalized_by`, `finalized_at`). `estimates` and `estimate_items` stay
+  unchanged.
+- Labor and markup appear in `frontend/src/features/estimation/EstimateDocument.js`,
+  `backend/app/services/bom_export.py` and `backend/app/services/bom_spreadsheet.py`.
+  Unfinalized projects can show a labelled, non-binding labor preview.
+- Acceptance: totals computed on the server; later settings changes don't alter past
+  finalizations; Admin-only, and only for an approved estimate.
+
+### Phase 4 — Client approval and agreement
+
+**T4.1 Client decisions** (S10, S12)
+- New table `client_decisions` (`project_id`, `subject_type` quotation / budget /
+  publication / finalization / process_terms, `subject_id`, `subject_version`, `decision`,
+  `reason`, `decided_by`, `decided_at`).
+- `POST /api/projects/{project_id}/client-decisions`, allowed only on Admin-published
+  subjects; decisions are immutable. Update `AGENTS.md` §23 for the Client role.
+- Acceptance: a second decision on the same version → 409; rejecting requires a reason;
+  decisions move the workflow stage; the Admin sees who decided and when.
+
+**T4.2 Client pricing view** (S10, S11) — depends on T4.1
+- Quick check-and-approve cards in `ClientPortal.jsx` / `ApprovedClientBOM.jsx`: quotation,
+  budget against estimate, floor plans and finalized total, all from the backend.
+- Acceptance: approve with one confirm step; no Designer drafts visible; the PDF shows the
+  decision.
+
+### Phase 5 — Messaging and availability
+
+**T5.1 Project messaging** (S5)
+- New table `project_messages` (`project_id`, `sender_user_id`, `body`, `created_at`,
+  `read_at`); participants per Q9. The existing `ContactMessage` inbox stays as is.
+- Acceptance: only project participants can read or post; unread counts in notifications.
+
+**T5.2 Client availability** (S5, S6)
+- New table `client_availability_slots` (`client_user_id`, `project_id`, `starts_at`,
+  `ends_at`); a modal shows them to the Admin and Designer.
+- Acceptance: past or overlapping slots → 422; site visits offer only times inside slots.
+
+### Phase 6 — AI placement proposals
+
+**T6.1 Placement-rule editor** (S25) — depends on T1.4; blocked by Q1
+- Admin UI for `placement_rule_sets` with schema-validated rules.
+- Acceptance: activating a new version leaves earlier proposals unchanged.
+
+**T6.2 Placement proposal service** (S25) — depends on T6.1
+- New `backend/app/services/placement_proposals.py`, following
+  `backend/app/routing/draft_wiring.py`: returns `proposed_symbols` with `manual-` ids and
+  disposition `unresolved`. Accepting turns a proposal into a manual symbol; rejecting
+  removes it.
+- Acceptance: unresolved proposals block completing review (`REVIEW_HAS_UNRESOLVED_TARGETS`);
+  each proposal names the rule that produced it; no walls or rooms → 422.
+
+**T6.3 Suggestion when a device is placed** (S26, S27) — depends on T6.1
+- After `onPlaceDevice` in `DemoInterpretationPage.jsx`, show a non-blocking hint from a
+  read-only suggestion endpoint.
+- Acceptance: hints only show rule text from the database.
+
+### Phase 7 — Manuscript and diagrams
+
+R1, R2 and R4 can start now. R3 and R5 wait for Phases 1–5 so the scope, ERD and
+diagrams describe the final system. Chapter edits go through
+`docs/manuscript/revision-20261104/revisions.json` and `revise_chapters.py`.
+
+- **R1** (M1–M4, M23): new title everywhere it appears (chapters, `AGENTS.md`,
+  `docs/FUNCTIONAL_SPEC.md`, presentation, Gantt and use-case diagrams); spacing; remove
+  personal-communication citations; list the flagged citations for the user to verify.
+- **R2** (M5–M9): move the three-role workflow paragraph to Scope; rewrite the SOP as "how"
+  questions with the Client view in SOP 3; shorten its last paragraph; move Specific
+  Objective 3 to Methodology; add labor to scope (T3.4).
+- **R3** (M10, M11, M13, M15–M19): client data gathering first; participants and a client
+  survey/interview appendix; interviewees by position; Agile phase names; Product Backlog;
+  Table 4 with electricians and recalculated percentages; Time and Place matched to the
+  Gantt (`docs/gantt/diagram-dates-corrected-20261104/`) with corrected wording; the six
+  sprint boards (`docs/planning/diagram-dates-corrected-20261104/`) with deliverables.
+- **R4** (M14): check why DepEd Order No. 01, s. 2023 is cited and keep or remove it.
+- **R5** (M12, M20–M22):
+  - Theoretical framework: rebuild as an editable source with Admin arrows to specific
+    modules, correct Client cost arrows and the new title (`docs/framework/README.md`
+    lists the current figure's issues).
+  - Context Diagram: new source with only Administrator, Designer and Client.
+  - DFD: update `docs/dfd/build_paper_dfd.py` to drop the Google/OIDC and
+    SMTP entities and the combined actor entities, and label the Process 1.0 breakdown
+    Level 2.
+  - ERD in the Appendices, regenerated with the new tables (`docs/erd/`).
+  - Update the presentation title and framework slide
+    (`docs/presentations/ved-thesis-20261104/`).
+
+## 5. Open questions
+
+| # | Question | Owner | Blocks |
+|---|---|---|---|
+| Q1 | Placement rules (e.g. outlets per wall length or room type, lights per area); does "blank floor plan" mean walls without devices, or an empty workspace? | VED | T6.1–T6.3 |
+| Q2 | Is a quotation an Admin lump sum or range given at a visit or call? Is it binding, and how does it relate to the budget? | VED | T3.3 |
+| Q3 | Is a site visit always required before the estimate, or only for some services? | VED | T3.2 |
+| Q4 | What are the "extra charges" (per floor plan, layout type or category; flat or percentage)? Are they part of the final bid? | VED | T2.4, T3.4 |
+| Q5 | Which layout types and uploads does CCTV need? Does Maintenance/Repair need floor plans? | VED | T1.3, T2.4 |
+| Q6 | Is the service category single-select, or can Renovation and Maintenance/Repair be combined? | User | T1.2 |
+| Q7 | Labor basis (per point, per area, per hour, or % of materials) and what markup applies to | VED | T1.4, T3.4 |
+| Q8 | Names of VED's actual Designers | VED | T2.3 |
+| Q9 | Who is in project messages (Admin only, or the assigned Designer too)? Can a pending Client start a request before activation? | User | T5.1, T2.1 |
+| Q10 | Who writes the process and terms text? Is a typed name needed to agree? | User | T2.2 |
+| Q11 | Why the manuscript cites DepEd Order No. 01, s. 2023 | User | R4 |

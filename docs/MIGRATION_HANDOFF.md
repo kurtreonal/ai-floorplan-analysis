@@ -294,6 +294,10 @@ and `docs/U_VLM_PROGRESS.md` (detailed log from September to October).
 
 ### Open items and known gaps
 
+- **Panel revisions (10 December 2026):** the thesis panel's 50 revision items are planned
+  as tickets in `docs/PANEL_REVISIONS_PLAN.md`. Phase 0 (end-to-end audit) comes first;
+  several tickets wait on VED answers listed in its section 5.
+
 - **Local VLM migration (U-series):** the branch name reflects ongoing
   localization experiments. The production detector is still the trained
   YOLO-family multiclass detector (`DEVELOPMENT_SYMBOL_PROFILE=power80`). The

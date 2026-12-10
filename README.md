@@ -222,6 +222,7 @@ ai-floorplan-analysis/
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Layers, authentication, schema, API surface and AI design |
 | [`docs/geometry.md`](docs/geometry.md) | The canonical geometry schema shared by 2D, 3D, routing and costing |
 | [`docs/LOCAL_VLM_MIGRATION_PLAN.md`](docs/LOCAL_VLM_MIGRATION_PLAN.md) | Plan for moving to a local vision-language model |
+| [`docs/PANEL_REVISIONS_PLAN.md`](docs/PANEL_REVISIONS_PLAN.md) | Ticket plan for the thesis panel's revision list |
 | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Production deployment and repository protection checklist |
 | [`docs/DEVELOPMENT_HISTORY.md`](docs/DEVELOPMENT_HISTORY.md) | Earlier checkpoints, ticket by ticket |
 | [`backend/README.md`](backend/README.md) | Backend setup, API details and verification |
