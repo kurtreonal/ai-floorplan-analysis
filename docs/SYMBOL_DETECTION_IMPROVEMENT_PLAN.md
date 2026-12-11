@@ -478,7 +478,7 @@ SD0 baseline record. Non-default values are added to the hash as
 | `DEVELOPMENT_SYMBOL_MAX_TILES` | 500 | Tile cap. Raising it is your decision (the cap was set in `docs/U1_HARDWARE_PRIVACY_BASELINE.md`); no degrade mode was added |
 | `DEVELOPMENT_SYMBOL_TILE_SIZE` | 256 | Tile size 224–512. Non-default sizes use a stride of 0.75 × tile |
 | `DEVELOPMENT_SYMBOL_DETECTOR_SCALE` | 1.0 | Resamples the detector view only, with area interpolation when shrinking and cubic when enlarging. Boxes map back to source pixels |
-| `DEVELOPMENT_SYMBOL_DEVICE` | `cpu` | `cuda` / `cuda:0` / `cuda:1`. Using the GPU needs a CUDA build of PyTorch; the installed one is CPU-only |
+| `DEVELOPMENT_SYMBOL_DEVICE` | `cpu` | `cuda` / `cuda:0` / `cuda:1`. Using the GPU needs a CUDA build of PyTorch. The dev machine has `torch 2.15.0+cu132` since 11 December 2026 |
 
 Code: `backend/app/ai/floor_plan_interpretation/multiclass_symbol_detector.py`
 (`envelope`, `locate(rgb, envelope_overrides)`) and the tiler in
@@ -528,7 +528,8 @@ SD1 acceptance as of 11 December 2026:
 | Options behind configuration; default hash unchanged | PASS | Hash `22f5ae0e…` equals the SD0 record; tests pass |
 | No silent truncation / no tile-limit failures on the test set | PASS | 0 of 8 pages in every variant |
 | No regression; recall gain of at least 5 points | BLOCKED | Needs the approved SD0 labels |
-| Time budget | NOT TESTED | CPU only, median 30 s (baseline) to 140 s (×2) per page. A GPU run needs a CUDA build of PyTorch, and the budget needs your agreement |
+| GPU inference reproduces CPU | PASS | `DEVELOPMENT_SYMBOL_DEVICE=cuda:0`, RTX 2060, CUDA build `torch 2.15.0+cu132`: 367 of 367 baseline proposals matched; ×1.5 and ×2 views give the same counts as on CPU (668, 1,143) |
+| Time budget | NOT TESTED | For 8 pages: 230 s on CPU vs 56 s on GPU at native scale; 1,145 s vs 256 s at ×2 (about 4–4.5× faster). The budget still needs your agreement |
 
 ### SD2: Phone-capture cleanup (derived view, ablation only)
 

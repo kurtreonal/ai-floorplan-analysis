@@ -186,6 +186,21 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip check
 ```
 
+**Optional GPU inference.** `requirements.txt` installs the CPU build of PyTorch
+(through Ultralytics). On an NVIDIA PC whose driver supports CUDA 13.2 or newer,
+swap in the matching CUDA build of the same versions, about 3 GB:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install --index-url https://download.pytorch.org/whl/cu132 "torch==2.15.0+cu132" "torchvision==0.29.2+cu132"
+```
+
+Then set `DEVELOPMENT_SYMBOL_DEVICE=cuda:0` in `.env` to run symbol detection
+on the GPU.
+- **Checked on 11 December 2026 (RTX 2060):** the GPU gave identical proposals to
+  the CPU and was about 4× faster.
+- **Roll back:** reinstall the CPU build from
+  `https://download.pytorch.org/whl/cpu`, or leave the setting at `cpu`.
+
 The schema top-up only adds missing tables and never changes existing ones. The
 provisioning scripts are additive and idempotent:
 
