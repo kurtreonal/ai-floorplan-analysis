@@ -130,6 +130,9 @@ OpenAPI operations:
 - PRE10 adds `dataset_approver_assignments` and four authority operations, with no
   global role or review decision.
 - K4, K5 and L1 change neither count.
+- Later, on 11 December 2026, symbol labelling adds `labelling_sets`,
+  `labelling_pages` and `labelling_revisions` and ten Admin operations. The live app
+  has 54 tables and 149 operations. See `backend/README.md`, "Symbol labelling".
 
 Completed ticket areas:
 
@@ -270,6 +273,16 @@ Capabilities: manage users, symbol legends and material records; update material
 prices; review projects and estimates; view generated reports; review system
 activity; maintain reference symbol datasets. The source architecture assigns
 symbol and material-price management to Admin.
+
+Reference symbol datasets are maintained in Admin → **Symbol labelling**:
+- Admins upload floor plans and legend sheets into labelling sets.
+- They box every symbol with its approved legend entry, or mark it out of catalog,
+  and mark skip areas.
+- Each save is an append-only revision; the Admin marks a page complete when done.
+- The assigned VED AI Dataset Approver approves a page, never one they labelled.
+
+Only approved pages are exported, and labels never train a model automatically
+(AGENTS.md §12).
 
 ---
 

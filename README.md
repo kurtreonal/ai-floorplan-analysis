@@ -77,6 +77,10 @@ routes, material quantities and the cost estimate, so all views always agree.
 - Projects, client association and designer assignment.
 - Approved symbol legends, materials, price history and application defaults.
 - Approve and publish specific layout and estimate versions to clients.
+- Symbol labelling: upload floor plans and legend sheets, box every symbol with its
+  approved legend entry, and export the labels after the assigned Dataset Approver
+  approves them. These answer keys measure and train the detector. See
+  [Symbol labelling](backend/README.md#symbol-labelling).
 
 **For Clients**
 
@@ -167,7 +171,19 @@ cd ai-floorplan-analysis
 
 ### Run
 
-Start MySQL first, then use two terminals:
+One command from the repository root starts everything:
+
+```powershell
+.\start-dev.cmd
+```
+
+It starts XAMPP MySQL if it isn't running and opens the API (port 8000) and the
+frontend (port 5173) in their own windows. It waits until both answer, then opens
+the app. A server already running on its port is left alone. Close a window to stop
+that server; MySQL keeps running. Options: `-NoBrowser`, `-SkipMySql`,
+`-XamppDir <path>`.
+
+To start them by hand instead, start MySQL first, then use two terminals:
 
 ```powershell
 # Terminal 1, in backend/
