@@ -35,6 +35,19 @@ Code and the Windows details that are easy to get wrong.
 
 ## Run
 
+One command from the repository root starts everything:
+
+```powershell
+.\start-dev.cmd
+```
+
+It starts XAMPP MySQL if it isn't running, opens the API (port 8000) and the
+frontend (port 5173) in their own windows, waits until both answer, then opens
+the app. A server already running on its port is left alone. Close a window to
+stop that server. Options: `-NoBrowser`, `-SkipMySql`, `-XamppDir <path>`.
+
+Manual equivalent, in two terminals:
+
 ```powershell
 # Terminal 1 — API (run from backend/; MySQL must already be running)
 $env:APP_ENV='development'; $env:AUTO_START_INTERPRETATION_WORKER='true'
