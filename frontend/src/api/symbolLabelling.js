@@ -94,6 +94,41 @@ export function approveLabellingRevision(pageId, revisionId) {
   return json(`/pages/${requireId(pageId)}/approval`, { method: 'POST', body: { revision_id: requireId(revisionId) } })
 }
 
+export async function createLabellingSet({ name, purpose }) {
+  const trimmed = typeof name === 'string' ? name.trim() : ''
+  if (!trimmed || trimmed.length > 120 || !['sealed_test', 'validation', 'training'].includes(purpose)) {
+    throw new LabellingApiError('Enter a set name (up to 120 characters) and choose its purpose.')
+  }
+  const result = await json('/sets', { method: 'POST', body: { name: trimmed, purpose } })
+  if (!positiveId(result?.id)) throw new LabellingApiError('The labelling service returned an invalid result.')
+  return result
+}
+
+export const PROJECT_GROUP_PATTERN = /^[A-Za-z0-9][A-Za-z0-9 ._-]{0,63}$/
+
+export async function uploadLabellingPage(setId, { file, pageKind, projectGroup }) {
+  const group = typeof projectGroup === 'string' ? projectGroup.trim() : ''
+  if (!PROJECT_GROUP_PATTERN.test(group)) {
+    throw new LabellingApiError('Enter a drawing-set name using letters, numbers, spaces, dots, dashes or underscores.')
+  }
+  if (!['layout', 'legend'].includes(pageKind)) throw new LabellingApiError('Choose whether this is a floor plan or a legend sheet.')
+  if (!file || !['image/png', 'image/jpeg'].includes(file.type)) throw new LabellingApiError(`${file?.name || 'This file'} is not a PNG or JPEG image.`)
+  const form = new FormData()
+  form.append('file', file)
+  form.append('page_kind', pageKind)
+  form.append('project_group', group)
+  const response = await fetch(`${BASE}/sets/${requireId(setId)}/pages`, {
+    method: 'POST', credentials: 'include', headers: { Accept: 'application/json' }, body: form,
+  })
+  if (!response.ok) {
+    const error = await failure(response)
+    if (response.status === 409 && !error.code) error.message = 'This exact image is already in the set.'
+    if (response.status === 413) error.message = 'The image is larger than the allowed upload size.'
+    throw error
+  }
+  return response.json()
+}
+
 export function exportLabellingSet(setId) {
   return json(`/sets/${requireId(setId)}/export`)
 }

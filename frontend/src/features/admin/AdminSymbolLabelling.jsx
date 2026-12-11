@@ -1,20 +1,38 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { listAdminLegends } from '../../api/adminLegends.js'
 import { legendDisplayName, legendSourceSuffix } from '../../api/legendChoices.js'
 import {
   approveLabellingRevision,
+  createLabellingSet,
   exportLabellingSet,
   fetchLabellingPageImage,
   getLabellingCapabilities,
   getLabellingPage,
   getLabellingSet,
   listLabellingSets,
+  PROJECT_GROUP_PATTERN,
   saveLabellingRevision,
+  uploadLabellingPage,
 } from '../../api/symbolLabelling.js'
 import { Button } from '../../components/ui/button.jsx'
 import { LabellingCanvas } from './LabellingCanvas.jsx'
 import { SearchableSelect } from './SearchableSelect.jsx'
-import { itemProblem, newItemId, round, summarize, toPayloadItem } from './labellingGeometry.js'
+import {
+  duplicateItem,
+  historyCommit,
+  historyRedo,
+  historyStart,
+  historyUndo,
+  itemProblem,
+  newItemId,
+  nextSelection,
+  nudge,
+  pushRecent,
+  round,
+  SHORTCUTS,
+  summarize,
+  toPayloadItem,
+} from './labellingGeometry.js'
 import './labelling.css'
 
 const STATE_LABELS = { unlabelled: 'Not started', in_progress: 'In progress', complete: 'Complete — awaiting approval', approved: 'Approved' }
@@ -29,11 +47,8 @@ export function AdminSymbolLabelling() {
   const [legends, setLegends] = useState([])
   const [error, setError] = useState('')
 
-  const reloadSets = useCallback(async () => {
-    try { setSets(await listLabellingSets()) } catch (problem) { setError(problem.message) }
-  }, [])
-  const reloadSet = useCallback((id) => getLabellingSet(id)
-    .then(setDetail, (problem) => setError(problem.message)), [])
+  const reloadSets = useCallback(() => listLabellingSets().then(setSets, (problem) => setError(problem.message)), [])
+  const reloadSet = useCallback((id) => getLabellingSet(id).then(setDetail, (problem) => setError(problem.message)), [])
 
   useEffect(() => {
     let active = true
@@ -66,34 +81,127 @@ export function AdminSymbolLabelling() {
     return <LabellingWorkspace pageId={pageId} capabilities={capabilities} legends={legends}
       onClose={() => { setPageId(null); reloadSet(setId); reloadSets() }} />
   }
+  const layouts = detail?.pages.filter((page) => page.page_kind === 'layout') || []
+  const legendSheets = detail?.pages.filter((page) => page.page_kind === 'legend') || []
   return (
     <section className="labelling-panel" aria-label="Symbol labelling">
       <header className="labelling-header">
         <div><h2>Symbol labelling</h2>
-          <p>Answer keys for measuring and training the symbol detector. Draw a box around every symbol and pick its legend entry. Pages count as truth only after the assigned Dataset Approver approves them.</p></div>
+          <p>Answer keys for measuring and training the symbol detector. Upload floor plans and their legend sheets, draw a box around every symbol and pick its legend entry. Pages count as truth only after the assigned Dataset Approver approves them.</p></div>
       </header>
       {error && <p role="alert" className="labelling-error">{error}</p>}
-      {!setId && <ul className="labelling-set-list">
-        {sets.length === 0 && <li>No labelling sets are registered yet. Register one with <code>scripts/register_labelling_set.py</code>.</li>}
-        {sets.map((row) => <li key={row.id}><button type="button" onClick={() => setSetId(row.id)}>
-          <strong>{row.name}</strong><span>{PURPOSE_LABELS[row.purpose]} · {row.layout_page_count} pages to label</span>
-          <span>{row.state_counts.approved} approved · {row.state_counts.complete} awaiting approval · {row.state_counts.in_progress} in progress · {row.state_counts.unlabelled} not started</span>
-        </button></li>)}
-      </ul>}
-      {setId && detail && <div>
+      {!setId && <>
+        {capabilities?.can_label && <NewSetForm onCreated={(created) => { setError(''); reloadSets(); setSetId(created.id) }} />}
+        <ul className="labelling-set-list">
+          {sets.length === 0 && <li>No labelling sets yet. Create one above, then upload floor plans to it.</li>}
+          {sets.map((row) => <li key={row.id}><button type="button" onClick={() => { setError(''); setSetId(row.id) }}>
+            <strong>{row.name}</strong><span>{PURPOSE_LABELS[row.purpose]} · {row.layout_page_count} floor plans to label</span>
+            <span>{row.state_counts.approved} approved · {row.state_counts.complete} awaiting approval · {row.state_counts.in_progress} in progress · {row.state_counts.unlabelled} not started</span>
+          </button></li>)}
+        </ul>
+      </>}
+      {setId && detail && <div className="labelling-panel">
         <div className="labelling-toolbar">
           <Button variant="ghost" onClick={() => { setSetId(null); setDetail(null) }}>← All sets</Button>
           <h3>{detail.name}</h3>
           <Button variant="outline" onClick={download}>Download approved labels</Button>
         </div>
-        {detail.purpose === 'sealed_test' && <p className="labelling-note">Sealed test set: label from scratch. AI proposals are not shown, so the answer key stays independent of the model.</p>}
-        <table className="labelling-table"><thead><tr><th>Drawing set</th><th>Page</th><th>Size (px)</th><th>Labels</th><th>Status</th><th /></tr></thead>
-          <tbody>{detail.pages.filter((page) => page.page_kind === 'layout').map((page, index) => <tr key={page.id}>
-            <td>{page.project_group}</td><td>Layout {index + 1}</td><td>{page.width} × {page.height}</td>
-            <td>{page.annotation_count}</td><td>{STATE_LABELS[page.state]}</td>
-            <td><Button size="sm" onClick={() => setPageId(page.id)}>{capabilities?.can_label ? 'Open' : 'Review'}</Button></td>
-          </tr>)}</tbody></table>
+        {detail.purpose === 'sealed_test' && <p className="labelling-note">Sealed test set: label from scratch. AI proposals are not shown, so the answer key stays independent of the model. Never add pages here that were used to train a model.</p>}
+        {capabilities?.can_label && <UploadPanel setId={setId} existingGroups={[...new Set(detail.pages.map((page) => page.project_group))]}
+          onUploaded={() => { reloadSet(setId); reloadSets() }} />}
+        <table className="labelling-table"><thead><tr><th>Drawing set</th><th>Floor plan</th><th>Size (px)</th><th>Labels</th><th>Status</th><th /></tr></thead>
+          <tbody>{layouts.length === 0 && <tr><td colSpan={6}>No floor plans yet.</td></tr>}
+            {layouts.map((page, index) => <tr key={page.id}>
+              <td>{page.project_group}</td><td>Floor plan {index + 1}</td><td>{page.width} × {page.height}</td>
+              <td>{page.annotation_count}</td><td>{STATE_LABELS[page.state]}</td>
+              <td><Button size="sm" onClick={() => setPageId(page.id)}>{capabilities?.can_label ? 'Open' : 'Review'}</Button></td>
+            </tr>)}</tbody></table>
+        <p className="labelling-hint">Legend sheets: {legendSheets.length ? Object.entries(legendSheets.reduce((counts, page) =>
+          ({ ...counts, [page.project_group]: (counts[page.project_group] || 0) + 1 }), {})).map(([group, count]) => `${group} (${count})`).join(', ') : 'none yet — upload one per drawing set so labellers can see it beside the plan.'}</p>
       </div>}
+    </section>
+  )
+}
+
+function NewSetForm({ onCreated }) {
+  const [name, setName] = useState('')
+  const [purpose, setPurpose] = useState('training')
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
+  async function submit(event) {
+    event.preventDefault()
+    setBusy(true)
+    setMessage('')
+    try {
+      onCreated(await createLabellingSet({ name, purpose }))
+      setName('')
+    } catch (problem) { setMessage(problem.message) } finally { setBusy(false) }
+  }
+  return (
+    <form className="labelling-form" onSubmit={submit} aria-label="New labelling set">
+      <h3>New labelling set</h3>
+      <label className="labelling-field">Set name<input value={name} maxLength={120} required onChange={(event) => setName(event.target.value)} placeholder="e.g. Residential power plans — batch 2" /></label>
+      <label className="labelling-field">Purpose<select value={purpose} onChange={(event) => setPurpose(event.target.value)}>
+        <option value="training">Training set</option><option value="validation">Validation set</option><option value="sealed_test">Sealed test set</option>
+      </select></label>
+      <Button type="submit" disabled={busy || !name.trim()}>Create set</Button>
+      {message && <p role="alert" className="labelling-error">{message}</p>}
+    </form>
+  )
+}
+
+export function UploadPanel({ setId, existingGroups, onUploaded }) {
+  const [group, setGroup] = useState(existingGroups.at(-1) || '')
+  const [pageKind, setPageKind] = useState('layout')
+  const [files, setFiles] = useState([])
+  const [status, setStatus] = useState([])
+  const [busy, setBusy] = useState(false)
+  const [dragging, setDragging] = useState(false)
+  const inputRef = useRef(null)
+  const groupValid = PROJECT_GROUP_PATTERN.test(group.trim())
+
+  function choose(list) {
+    const chosen = [...list].filter((file) => ['image/png', 'image/jpeg'].includes(file.type))
+    setFiles(chosen)
+    setStatus(list.length !== chosen.length ? ['Only PNG and JPEG images can be uploaded; other files were skipped.'] : [])
+  }
+
+  async function upload() {
+    setBusy(true)
+    const results = []
+    for (const [index, file] of files.entries()) {
+      setStatus([...results, `Uploading ${index + 1} of ${files.length}: ${file.name}…`])
+      try {
+        const page = await uploadLabellingPage(setId, { file, pageKind, projectGroup: group })
+        results.push(`✓ ${file.name} (${page.width} × ${page.height} px)`)
+      } catch (problem) { results.push(`✗ ${file.name}: ${problem.message}`) }
+    }
+    setStatus(results)
+    setFiles([])
+    if (inputRef.current) inputRef.current.value = ''
+    setBusy(false)
+    onUploaded()
+  }
+
+  return (
+    <section className={`labelling-upload${dragging ? ' is-dragging' : ''}`} aria-label="Upload floor plans"
+      onDragOver={(event) => { event.preventDefault(); setDragging(true) }} onDragLeave={() => setDragging(false)}
+      onDrop={(event) => { event.preventDefault(); setDragging(false); choose(event.dataTransfer.files) }}>
+      <h4>Upload floor plans or legend sheets</h4>
+      <p className="labelling-hint">Files are stored privately and unchanged. Upload the drawing set's legend sheet too, so it shows beside each plan.</p>
+      <div className="labelling-upload-fields">
+        <label className="labelling-field">Drawing set (building / project)
+          <input value={group} maxLength={64} list="labelling-groups" placeholder="e.g. set-28" onChange={(event) => setGroup(event.target.value)} />
+          <datalist id="labelling-groups">{existingGroups.map((value) => <option key={value} value={value} />)}</datalist></label>
+        <label className="labelling-field">Page type<select value={pageKind} onChange={(event) => setPageKind(event.target.value)}>
+          <option value="layout">Floor plan to label</option><option value="legend">Legend sheet (reference)</option></select></label>
+        <label className="labelling-field">Images (PNG or JPEG)
+          <input ref={inputRef} type="file" accept="image/png,image/jpeg" multiple onChange={(event) => choose(event.target.files)} /></label>
+      </div>
+      {files.length > 0 && <p className="labelling-hint">{files.length} file(s) ready: {files.map((file) => file.name).join(', ')}</p>}
+      {!groupValid && group && <p className="labelling-error">Use letters, numbers, spaces, dots, dashes or underscores (starting with a letter or number).</p>}
+      <Button disabled={busy || !files.length || !groupValid} onClick={upload}>Upload {files.length || ''} {pageKind === 'layout' ? 'floor plan(s)' : 'legend sheet(s)'}</Button>
+      {status.length > 0 && <ul className="labelling-upload-status" aria-live="polite">{status.map((line, index) => <li key={index}>{line}</li>)}</ul>}
     </section>
   )
 }
@@ -124,30 +232,39 @@ function useHtmlImage(url) {
   return image
 }
 
+const isTyping = (target) => ['INPUT', 'SELECT', 'TEXTAREA'].includes(target?.tagName) || target?.isContentEditable
+
 export function LabellingWorkspace({ pageId, capabilities, legends, onClose }) {
   const [page, setPage] = useState(null)
-  const [items, setItems] = useState([])
+  const [doc, setDoc] = useState(historyStart([]))
+  const [savedItems, setSavedItems] = useState(doc.items)
   const [base, setBase] = useState(0)
   const [selectedId, setSelectedId] = useState(null)
   const [chosenMode, setMode] = useState('symbol')
-  const [dirty, setDirty] = useState(false)
+  const [continuous, setContinuous] = useState(true)
+  const [activeLabel, setActiveLabel] = useState(null)
+  const [recent, setRecent] = useState([])
+  const [panHeld, setPanHeld] = useState(false)
+  const [showKeys, setShowKeys] = useState(false)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
-  const [lastLegend, setLastLegend] = useState(null)
   const [legendPageId, setLegendPageId] = useState(null)
-  const [fitToken, setFitToken] = useState(0)
+  const canvasRef = useRef(null)
   const pageImage = useObjectUrl(pageId)
   const image = useHtmlImage(pageImage.url)
   const legendImage = useObjectUrl(legendPageId)
   const readOnly = !capabilities?.can_label
   const mode = readOnly ? 'select' : chosenMode
+  const items = doc.items
+  const dirty = items !== savedItems
 
   const apply = useCallback((result) => {
+    const loaded = result.latest_revision?.items || []
     setPage(result)
-    setItems(result.latest_revision?.items || [])
+    setDoc(historyStart(loaded))
+    setSavedItems(loaded)
     setBase(result.latest_revision_number)
     setLegendPageId((current) => current ?? result.legend_page_ids[0] ?? null)
-    setDirty(false)
   }, [])
   const load = useCallback(() => getLabellingPage(pageId).then(apply), [pageId, apply])
   useEffect(() => {
@@ -167,36 +284,32 @@ export function LabellingWorkspace({ pageId, capabilities, legends, onClose }) {
   const counts = summarize(items)
   const selected = items.find((item) => item.id === selectedId) || null
 
-  function update(id, patch) {
-    setItems((current) => current.map((item) => (item.id === id ? { ...item, ...patch } : item)))
-    setDirty(true)
+  const commit = (change, coalesceKey = null) => setDoc((current) => historyCommit(current,
+    typeof change === 'function' ? change(current.items) : change, coalesceKey))
+  const update = (id, patch, coalesceKey = null) => commit((current) => current.map((item) => (item.id === id ? { ...item, ...patch } : item)), coalesceKey)
+  const labelPatch = (label) => (label?.catalog_legend_id
+    ? { catalog_legend_id: label.catalog_legend_id, out_of_catalog_text: undefined }
+    : { catalog_legend_id: undefined, out_of_catalog_text: label?.out_of_catalog_text ?? '' })
+
+  function chooseLabel(label, { relabelSelected = false } = {}) {
+    setActiveLabel(label)
+    if (label?.catalog_legend_id) setRecent((current) => pushRecent(current, label.catalog_legend_id))
+    if (relabelSelected && selected?.kind === 'symbol') update(selected.id, labelPatch(label))
   }
+
   function create(box, kind) {
-    const item = { id: newItemId(), kind, ...round(box), ...(kind === 'symbol' && lastLegend ? { catalog_legend_id: lastLegend } : {}) }
-    setItems((current) => [...current, item])
+    const item = { id: newItemId(), kind, ...round(box), ...(kind === 'symbol' && activeLabel ? labelPatch(activeLabel) : {}) }
+    commit((current) => [...current, item])
     setSelectedId(item.id)
-    setDirty(true)
+    if (!continuous) setMode('select')
   }
   function remove(id) {
-    setItems((current) => current.filter((item) => item.id !== id))
+    commit((current) => current.filter((item) => item.id !== id))
     setSelectedId(null)
-    setDirty(true)
   }
 
-  useEffect(() => {
-    function key(event) {
-      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(event.target?.tagName)) return
-      if ((event.key === 'Delete' || event.key === 'Backspace') && selectedId && !readOnly) { event.preventDefault(); remove(selectedId) }
-      else if (event.key === 'Escape') setSelectedId(null)
-      else if (!readOnly && event.key === 'v') setMode('select')
-      else if (!readOnly && event.key === 'b') setMode('symbol')
-      else if (!readOnly && event.key === 'i') setMode('ignore')
-    }
-    window.addEventListener('keydown', key)
-    return () => window.removeEventListener('keydown', key)
-  })
-
   async function save(markComplete) {
+    if (readOnly || busy) return
     if (problemIds.size) { setMessage(`${problemIds.size} symbol box(es) still need a legend entry (outlined in red).`); return }
     setBusy(true)
     setMessage('')
@@ -216,6 +329,56 @@ export function LabellingWorkspace({ pageId, capabilities, legends, onClose }) {
     } catch (problem) { setMessage(problem.message) } finally { setBusy(false) }
   }
 
+  // Keyboard map (see SHORTCUTS). Re-bound every render so handlers see current state.
+  useEffect(() => {
+    function keyDown(event) {
+      const control = event.ctrlKey || event.metaKey
+      const key = event.key
+      if (control && key.toLowerCase() === 's') { event.preventDefault(); save(false); return }
+      if (control && key === 'Enter') { event.preventDefault(); save(true); return }
+      if (isTyping(event.target)) { if (key === 'Escape') event.target.blur(); return }
+      if (key === ' ') { event.preventDefault(); setPanHeld(true); return }
+      if (control && key.toLowerCase() === 'z') { event.preventDefault(); setDoc(event.shiftKey ? historyRedo : historyUndo); return }
+      if (control && key.toLowerCase() === 'y') { event.preventDefault(); setDoc(historyRedo); return }
+      if (control && key.toLowerCase() === 'd') {
+        event.preventDefault()
+        if (selected && !readOnly) { const copy = duplicateItem(selected, page.width, page.height); commit((current) => [...current, copy]); setSelectedId(copy.id) }
+        return
+      }
+      if (control || event.altKey) return
+      if (key === '?') { setShowKeys((value) => !value); return }
+      if (key === 'Escape') { canvasRef.current?.cancelDraft(); setSelectedId(null); return }
+      if (key === 'Tab') { event.preventDefault(); setSelectedId(nextSelection(items, selectedId, event.shiftKey ? -1 : 1)); return }
+      if (key === '+' || key === '=') { canvasRef.current?.zoomBy(1.25); return }
+      if (key === '-' || key === '_') { canvasRef.current?.zoomBy(0.8); return }
+      if (key === '0') { canvasRef.current?.fit(); return }
+      if (readOnly) return
+      if ((key === 'Delete' || key === 'Backspace') && selected) { event.preventDefault(); remove(selected.id); return }
+      if (key.startsWith('Arrow') && selected) {
+        event.preventDefault()
+        const step = event.shiftKey ? 10 : 1
+        const [dx, dy] = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[key]
+        update(selected.id, round(nudge(selected, dx, dy, page.width, page.height)), `nudge:${selected.id}`)
+        return
+      }
+      if (/^[1-9]$/.test(key)) {
+        const legendId = recent[Number(key) - 1]
+        if (legendId) chooseLabel({ catalog_legend_id: legendId }, { relabelSelected: true })
+        return
+      }
+      const lower = key.toLowerCase()
+      if (lower === 'v') setMode('select')
+      else if (lower === 'b') setMode('symbol')
+      else if (lower === 'i') setMode('ignore')
+      else if (lower === 'c') setContinuous((value) => !value)
+      else if (lower === 'l') { event.preventDefault(); document.querySelector('[aria-label="Search active label"]')?.focus() }
+    }
+    function keyUp(event) { if (event.key === ' ') setPanHeld(false) }
+    window.addEventListener('keydown', keyDown)
+    window.addEventListener('keyup', keyUp)
+    return () => { window.removeEventListener('keydown', keyDown); window.removeEventListener('keyup', keyUp) }
+  })
+
   function close() {
     if (dirty && !window.confirm('Leave without saving your label changes?')) return
     onClose()
@@ -223,6 +386,8 @@ export function LabellingWorkspace({ pageId, capabilities, legends, onClose }) {
 
   if (!page) return <section className="labelling-panel"><Button variant="ghost" onClick={onClose}>← Back</Button>{message && <p role="alert">{message}</p>}</section>
   const canApprove = capabilities?.can_approve && page.latest_revision?.marked_complete && page.state !== 'approved' && !dirty
+  const activeText = activeLabel?.catalog_legend_id ? legendName(activeLabel.catalog_legend_id)
+    : activeLabel ? `Not in catalog: ${activeLabel.out_of_catalog_text || '(type the legend wording)'}` : 'none — new boxes need a label'
   return (
     <section className="labelling-panel labelling-workspace" aria-label="Labelling workspace">
       <div className="labelling-toolbar">
@@ -231,19 +396,55 @@ export function LabellingWorkspace({ pageId, capabilities, legends, onClose }) {
         {!readOnly && <div role="group" aria-label="Tool" className="labelling-modes">
           {[['select', 'Select / move (V)'], ['symbol', 'Draw symbol (B)'], ['ignore', 'Skip area (I)']].map(([id, label]) =>
             <Button key={id} size="sm" variant={mode === id ? 'default' : 'outline'} aria-pressed={mode === id} onClick={() => setMode(id)}>{label}</Button>)}
+          <label className="labelling-check"><input type="checkbox" checked={continuous} onChange={(event) => setContinuous(event.target.checked)} /> Continuous drawing (C)</label>
         </div>}
-        <Button size="sm" variant="outline" onClick={() => setFitToken((value) => value + 1)}>Fit page</Button>
+        {!readOnly && <div role="group" aria-label="History" className="labelling-modes">
+          <Button size="sm" variant="outline" disabled={!doc.past.length} onClick={() => setDoc(historyUndo)}>Undo (Ctrl+Z)</Button>
+          <Button size="sm" variant="outline" disabled={!doc.future.length} onClick={() => setDoc(historyRedo)}>Redo (Ctrl+Y)</Button>
+        </div>}
+        <div role="group" aria-label="View" className="labelling-modes">
+          <Button size="sm" variant="outline" aria-label="Zoom in" onClick={() => canvasRef.current?.zoomBy(1.25)}>+</Button>
+          <Button size="sm" variant="outline" aria-label="Zoom out" onClick={() => canvasRef.current?.zoomBy(0.8)}>−</Button>
+          <Button size="sm" variant="outline" onClick={() => canvasRef.current?.fit()}>Fit page (0)</Button>
+          <Button size="sm" variant={showKeys ? 'default' : 'outline'} aria-pressed={showKeys} onClick={() => setShowKeys((value) => !value)}>Keyboard shortcuts (?)</Button>
+        </div>
       </div>
+      {!readOnly && <div className="labelling-active" role="region" aria-label="Label for new boxes">
+        <div className="labelling-active-picker">
+          {activeLabel && !activeLabel.catalog_legend_id
+            ? <label className="labelling-field">Active label — legend wording (not in catalog)
+                <input value={activeLabel.out_of_catalog_text} maxLength={200}
+                  onChange={(event) => setActiveLabel({ out_of_catalog_text: event.target.value })} /></label>
+            : <SearchableSelect label="Active label" options={legendOptions} value={activeLabel?.catalog_legend_id ?? ''}
+                placeholder="Choose the label for new boxes" searchPlaceholder="Search legend entries… (L)"
+                help="Every new symbol box gets this label until you choose another."
+                onChange={(value) => chooseLabel(Number(value) ? { catalog_legend_id: Number(value) } : null)} />}
+          <label className="labelling-check"><input type="checkbox" checked={Boolean(activeLabel) && !activeLabel.catalog_legend_id}
+            onChange={(event) => setActiveLabel(event.target.checked ? { out_of_catalog_text: '' } : null)} /> Active label is not in the catalog</label>
+        </div>
+        <div>
+          <p className="labelling-hint"><strong>New boxes get:</strong> {activeText}</p>
+          {recent.length > 0 && <div className="labelling-recent" role="group" aria-label="Recent labels">
+            {recent.map((id, index) => <Button key={id} size="sm" variant={activeLabel?.catalog_legend_id === id ? 'default' : 'outline'}
+              title="Use this label (also relabels the selected box)" onClick={() => chooseLabel({ catalog_legend_id: id }, { relabelSelected: true })}>
+              {index + 1} · {legendName(id)}</Button>)}
+          </div>}
+        </div>
+      </div>}
+      {showKeys && <section className="labelling-keys" aria-label="Keyboard shortcuts">
+        <h4>Keyboard shortcuts</h4>
+        <dl>{SHORTCUTS.map(([keys, action]) => <div key={keys}><dt><kbd>{keys}</kbd></dt><dd>{action}</dd></div>)}</dl>
+      </section>}
       {message && <p role="status" className="labelling-message">{message}</p>}
       {pageImage.error && <p role="alert" className="labelling-error">{pageImage.error}</p>}
       <div className="labelling-grid">
-        <LabellingCanvas image={image} imageWidth={page.width} imageHeight={page.height} items={items}
-          selectedId={selectedId} mode={mode} readOnly={readOnly} problemIds={problemIds} fitToken={fitToken}
+        <LabellingCanvas ref={canvasRef} image={image} imageWidth={page.width} imageHeight={page.height} items={items}
+          selectedId={selectedId} mode={mode} readOnly={readOnly} panHeld={panHeld} problemIds={problemIds}
           onSelect={setSelectedId} onCreate={create} onChange={(id, box) => update(id, round(box))} />
         <aside className="labelling-side">
           <section aria-label="Selected label">
             <h4>Selected box</h4>
-            {!selected && <p>{readOnly ? 'Click a box to see its legend.' : 'Draw a box around a symbol, or click one to edit it. Scroll to zoom; drag empty space to pan in Select mode.'}</p>}
+            {!selected && <p>{readOnly ? 'Click a box to see its legend.' : 'Draw a box around a symbol, or click one to edit it. Tab cycles through boxes.'}</p>}
             {selected && selected.kind === 'ignore' && <p>Skip area: excluded from scoring.</p>}
             {selected && selected.kind === 'symbol' && (readOnly
               ? <p>{selected.catalog_legend_id ? legendName(selected.catalog_legend_id) : `Not in catalog: ${selected.out_of_catalog_text}`}</p>
@@ -251,26 +452,29 @@ export function LabellingWorkspace({ pageId, capabilities, legends, onClose }) {
                 {selected.out_of_catalog_text === undefined
                   ? <SearchableSelect label="Legend entry" options={legendOptions} value={selected.catalog_legend_id ?? ''}
                       placeholder="Choose the legend entry" searchPlaceholder="Search legend entries…"
-                      help="Pick the exact entry from this drawing set's legend."
-                      onChange={(value) => { const id = Number(value) || undefined; update(selected.id, { catalog_legend_id: id }); if (id) setLastLegend(id) }} />
+                      help="Changing it also makes it the active label for new boxes."
+                      onChange={(value) => { const id = Number(value) || undefined; update(selected.id, { catalog_legend_id: id }); if (id) chooseLabel({ catalog_legend_id: id }) }} />
                   : <label className="labelling-field">Legend wording (not in catalog)
                       <input value={selected.out_of_catalog_text} maxLength={200}
-                        onChange={(event) => update(selected.id, { out_of_catalog_text: event.target.value })} /></label>}
+                        onChange={(event) => update(selected.id, { out_of_catalog_text: event.target.value }, `text:${selected.id}`)} /></label>}
                 <label className="labelling-check"><input type="checkbox" checked={selected.out_of_catalog_text !== undefined}
                   onChange={(event) => update(selected.id, event.target.checked
                     ? { catalog_legend_id: undefined, out_of_catalog_text: '' }
                     : { out_of_catalog_text: undefined })} /> Not in the approved catalog</label>
                 {itemProblem(selected) && <p className="labelling-error">{itemProblem(selected)}</p>}
               </>)}
-            {selected && !readOnly && <Button size="sm" variant="outline" onClick={() => remove(selected.id)}>Delete box (Del)</Button>}
+            {selected && !readOnly && <div className="labelling-actions">
+              <Button size="sm" variant="outline" onClick={() => remove(selected.id)}>Delete (Del)</Button>
+              <Button size="sm" variant="outline" onClick={() => { const copy = duplicateItem(selected, page.width, page.height); commit((current) => [...current, copy]); setSelectedId(copy.id) }}>Duplicate (Ctrl+D)</Button>
+            </div>}
           </section>
           <section aria-label="Page summary">
             <h4>This page</h4>
             <p>{counts.symbols} symbols · {counts.ignore} skip areas{counts.problems ? ` · ${counts.problems} need a legend` : ''}</p>
             <p>Revision {page.latest_revision_number || 'none yet'}{page.approval ? ` · approval ${page.approval.is_latest ? 'current' : 'outdated by later edits'}` : ''}</p>
             {!readOnly && <div className="labelling-actions">
-              <Button disabled={busy || !dirty} variant="outline" onClick={() => save(false)}>Save draft</Button>
-              <Button disabled={busy} onClick={() => save(true)}>Save & mark complete</Button>
+              <Button disabled={busy || !dirty} variant="outline" onClick={() => save(false)}>Save draft (Ctrl+S)</Button>
+              <Button disabled={busy} onClick={() => save(true)}>Save & mark complete (Ctrl+Enter)</Button>
             </div>}
             {canApprove && <Button disabled={busy} onClick={approve}>Approve this revision</Button>}
             {capabilities?.can_approve && page.latest_revision && !page.latest_revision.marked_complete && <p>Not yet marked complete, so it cannot be approved.</p>}
@@ -283,6 +487,7 @@ export function LabellingWorkspace({ pageId, capabilities, legends, onClose }) {
               <img className="labelling-legend" src={legendImage.url} alt="Legend sheet for this drawing set" /></a>}
             {legendImage.error && <p className="labelling-error">{legendImage.error}</p>}
           </section>}
+          {page.legend_page_ids.length === 0 && <p className="labelling-hint">No legend sheet uploaded for {page.project_group}. Add one from the set page.</p>}
         </aside>
       </div>
     </section>

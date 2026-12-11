@@ -1,8 +1,9 @@
 /* @vitest-environment jsdom */
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 vi.mock('../../api/symbolLabelling.js', () => ({
+  PROJECT_GROUP_PATTERN: /^[A-Za-z0-9][A-Za-z0-9 ._-]{0,63}$/,
   getLabellingCapabilities: vi.fn(),
   listLabellingSets: vi.fn(),
   getLabellingSet: vi.fn(),
@@ -11,15 +12,33 @@ vi.mock('../../api/symbolLabelling.js', () => ({
   saveLabellingRevision: vi.fn(),
   approveLabellingRevision: vi.fn(),
   exportLabellingSet: vi.fn(),
+  createLabellingSet: vi.fn(),
+  uploadLabellingPage: vi.fn(),
 }))
-vi.mock('../../api/adminLegends.js', () => ({ listAdminLegends: vi.fn().mockResolvedValue([]) }))
-vi.mock('./LabellingCanvas.jsx', () => ({ LabellingCanvas: () => <div data-testid="canvas" /> }))
+vi.mock('../../api/adminLegends.js', () => ({
+  listAdminLegends: vi.fn().mockResolvedValue([
+    { id: 31, class_id: 5, name: 'Duplex convenience outlet [sheet-51:L01N]', is_active: true },
+    { id: 32, class_id: 6, name: 'Single-pole switch [sheet-51:L02]', is_active: true },
+  ]),
+}))
+// The Konva canvas needs a real <canvas>; this stand-in exposes the drawing
+// callback and the active tool so the workspace logic can be tested.
+vi.mock('./LabellingCanvas.jsx', () => ({
+  LabellingCanvas: ({ mode, items, onCreate }) => <div data-testid="canvas" data-mode={mode} data-count={items.length}>
+    <button type="button" onClick={() => onCreate({ x: 10, y: 10, width: 8, height: 8 }, mode)}>mock draw</button>
+  </div>,
+}))
 
 const api = await import('../../api/symbolLabelling.js')
-const { AdminSymbolLabelling } = await import('./AdminSymbolLabelling.jsx')
+const { AdminSymbolLabelling, LabellingWorkspace, UploadPanel } = await import('./AdminSymbolLabelling.jsx')
 
 const SET = { id: 4, name: 'SD0 test v2', purpose: 'sealed_test', created_at: '2026-12-11T00:00:00',
   page_count: 3, layout_page_count: 2, state_counts: { unlabelled: 1, in_progress: 0, complete: 1, approved: 0 } }
+const PAGE = { id: 11, set_id: 4, set_name: 'SD0 test v2', set_purpose: 'sealed_test', page_kind: 'layout',
+  project_group: 'set-01', width: 1833, height: 3032, display_order: 1, state: 'unlabelled', latest_revision_number: 0,
+  annotation_count: 0, legend_page_ids: [], latest_revision: null, approval: null }
+const LEGENDS = [{ id: 31, class_id: 5, name: 'Duplex convenience outlet [sheet-51:L01N]', is_active: true },
+  { id: 32, class_id: 6, name: 'Single-pole switch [sheet-51:L02]', is_active: true }]
 
 beforeEach(() => {
   api.getLabellingCapabilities.mockResolvedValue({ can_label: true, can_approve: false })
@@ -30,16 +49,23 @@ beforeEach(() => {
     { id: 12, page_kind: 'legend', project_group: 'set-01', width: 900, height: 600, display_order: 2,
       state: 'unlabelled', latest_revision_number: 0, annotation_count: 0 },
   ] })
+  api.getLabellingPage.mockResolvedValue(PAGE)
+  api.fetchLabellingPageImage.mockResolvedValue(new Blob(['x']))
+  globalThis.URL.createObjectURL = vi.fn(() => 'blob:page')
+  globalThis.URL.revokeObjectURL = vi.fn()
 })
 afterEach(() => { cleanup(); vi.clearAllMocks() })
 
-it('lists sets, then only the layout pages of the chosen set with their status', async () => {
+const key = (init) => act(() => { window.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, ...init })) })
+
+it('lists sets, then the set page with floor plans, legend sheets and an upload panel', async () => {
   render(<AdminSymbolLabelling />)
+  expect(await screen.findByRole('form', { name: 'New labelling set' })).toBeTruthy()
   fireEvent.click(await screen.findByRole('button', { name: /SD0 test v2/ }))
   expect(await screen.findByText(/label from scratch/i)).toBeTruthy()
-  expect(screen.getAllByRole('row')).toHaveLength(2)
+  expect(screen.getByRole('region', { name: 'Upload floor plans' })).toBeTruthy()
   expect(screen.getByText('Not started')).toBeTruthy()
-  expect(screen.getByRole('button', { name: 'Open' })).toBeTruthy()
+  expect(screen.getByText(/Legend sheets: set-01 \(1\)/)).toBeTruthy()
 })
 
 it('explains access when the user may neither label nor approve', async () => {
@@ -49,18 +75,47 @@ it('explains access when the user may neither label nor approve', async () => {
   expect(api.listLabellingSets).not.toHaveBeenCalled()
 })
 
-it('opens a page in the workspace with drawing tools for a labeller', async () => {
-  api.getLabellingPage.mockResolvedValue({ id: 11, set_id: 4, set_name: 'SD0 test v2', set_purpose: 'sealed_test',
-    page_kind: 'layout', project_group: 'set-01', width: 1833, height: 3032, display_order: 1, state: 'unlabelled',
-    latest_revision_number: 0, annotation_count: 0, legend_page_ids: [12], latest_revision: null, approval: null })
-  api.fetchLabellingPageImage.mockResolvedValue(new Blob(['x']))
-  globalThis.URL.createObjectURL = vi.fn(() => 'blob:page')
-  globalThis.URL.revokeObjectURL = vi.fn()
-  render(<AdminSymbolLabelling />)
-  fireEvent.click(await screen.findByRole('button', { name: /SD0 test v2/ }))
-  fireEvent.click(await screen.findByRole('button', { name: 'Open' }))
-  expect(await screen.findByRole('button', { name: /Draw symbol/ })).toBeTruthy()
-  expect(screen.getByTestId('canvas')).toBeTruthy()
-  expect(screen.getByRole('button', { name: /Save & mark complete/ })).toBeTruthy()
-  expect(screen.queryByRole('button', { name: /Approve this revision/ })).toBeNull()
+it('uploads each chosen image to the set with its drawing set and page type', async () => {
+  api.uploadLabellingPage.mockResolvedValue({ id: 50, width: 100, height: 80 })
+  const onUploaded = vi.fn()
+  render(<UploadPanel setId={4} existingGroups={['set-01']} onUploaded={onUploaded} />)
+  const files = [new File(['a'], 'a.png', { type: 'image/png' }), new File(['b'], 'b.jpg', { type: 'image/jpeg' }),
+    new File(['c'], 'c.pdf', { type: 'application/pdf' })]
+  fireEvent.change(screen.getByLabelText(/Images/), { target: { files } })
+  expect(screen.getByText(/other files were skipped/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: /Upload 2 floor plan/ }))
+  expect(await screen.findByText(/✓ b.jpg/)).toBeTruthy()
+  expect(api.uploadLabellingPage).toHaveBeenCalledTimes(2)
+  expect(api.uploadLabellingPage.mock.calls[0][1]).toMatchObject({ pageKind: 'layout', projectGroup: 'set-01' })
+  expect(onUploaded).toHaveBeenCalled()
+})
+
+it('keeps the chosen label and drawing tool for every new box, with undo and redo', async () => {
+  render(<LabellingWorkspace pageId={11} capabilities={{ can_label: true, can_approve: false }} legends={LEGENDS} onClose={() => {}} />)
+  fireEvent.change(await screen.findByLabelText('Active label'), { target: { value: '31' } })
+  expect(screen.getByText(/New boxes get:/).parentElement.textContent).toMatch(/Duplex convenience outlet/)
+  fireEvent.click(screen.getByRole('button', { name: 'mock draw' }))
+  fireEvent.click(screen.getByRole('button', { name: 'mock draw' }))
+  expect(screen.getByTestId('canvas').dataset.mode).toBe('symbol')
+  expect(screen.getByText('2 symbols · 0 skip areas')).toBeTruthy()
+  key({ key: 'z', ctrlKey: true })
+  expect(screen.getByText('1 symbols · 0 skip areas')).toBeTruthy()
+  key({ key: 'y', ctrlKey: true })
+  expect(screen.getByText('2 symbols · 0 skip areas')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: /Undo/ }))
+  expect(screen.getByText('1 symbols · 0 skip areas')).toBeTruthy()
+  key({ key: '1' })
+  expect(screen.getByRole('group', { name: 'Recent labels' }).textContent).toMatch(/1 · Duplex convenience outlet/)
+  key({ key: 'i' })
+  expect(screen.getByTestId('canvas').dataset.mode).toBe('ignore')
+  key({ key: '?' })
+  expect(screen.getByRole('region', { name: 'Keyboard shortcuts' }).textContent).toMatch(/Ctrl\+Shift\+Z/)
+})
+
+it('switches back to Select after each box when continuous drawing is off', async () => {
+  render(<LabellingWorkspace pageId={11} capabilities={{ can_label: true, can_approve: false }} legends={LEGENDS} onClose={() => {}} />)
+  fireEvent.click(await screen.findByLabelText(/Continuous drawing/))
+  fireEvent.click(screen.getByRole('button', { name: 'mock draw' }))
+  expect(screen.getByTestId('canvas').dataset.mode).toBe('select')
+  expect(screen.getByText(/1 need a legend/)).toBeTruthy()
 })

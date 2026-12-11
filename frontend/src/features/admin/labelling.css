@@ -25,3 +25,23 @@
 .labelling-check { display: flex; gap: 0.5rem; align-items: center; font-size: 0.875rem; }
 .labelling-legend { width: 100%; max-height: 420px; object-fit: contain; border: 1px solid var(--paper-line); background: #fff; }
 @media (max-width: 1100px) { .labelling-grid { grid-template-columns: 1fr; } }
+.labelling-hint { color: var(--ink-soft); font-size: 0.875rem; margin: 0; }
+.labelling-form, .labelling-upload { display: grid; gap: 0.5rem; background: var(--white); border: 1px solid var(--paper-line); padding: 0.75rem 1rem; }
+.labelling-form h3, .labelling-upload h4 { margin: 0; font-size: 0.95rem; }
+.labelling-form { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); align-items: end; }
+.labelling-form h3, .labelling-form p { grid-column: 1 / -1; }
+.labelling-field select { border: 1px solid var(--paper-line); padding: 0.4rem; background: var(--white); }
+.labelling-upload.is-dragging { border-style: dashed; border-color: var(--accent); background: var(--paper); }
+.labelling-upload-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; }
+.labelling-upload-status { margin: 0; padding-left: 1.1rem; font-size: 0.875rem; }
+.labelling-active { display: grid; grid-template-columns: minmax(260px, 420px) minmax(0, 1fr); gap: 1rem; align-items: start;
+  background: var(--white); border: 1px solid var(--paper-line); padding: 0.75rem; }
+.labelling-active-picker { display: grid; gap: 0.4rem; }
+.labelling-recent { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.4rem; }
+.labelling-keys { background: var(--white); border: 1px solid var(--paper-line); padding: 0.75rem 1rem; }
+.labelling-keys h4 { margin: 0 0 0.5rem; }
+.labelling-keys dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.25rem 1.5rem; margin: 0; }
+.labelling-keys dl div { display: grid; grid-template-columns: 11rem 1fr; gap: 0.5rem; font-size: 0.875rem; }
+.labelling-keys dd { margin: 0; color: var(--ink-soft); }
+.labelling-keys kbd { font-family: inherit; font-size: 0.8rem; border: 1px solid var(--paper-line); border-bottom-width: 2px; padding: 0 0.35rem; background: var(--paper); }
+@media (max-width: 800px) { .labelling-active { grid-template-columns: 1fr; } }
