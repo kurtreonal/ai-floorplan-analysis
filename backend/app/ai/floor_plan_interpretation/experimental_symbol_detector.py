@@ -54,6 +54,7 @@ TILE_STRIDE = 192
 NMS_IOU = 0.5
 MAX_TILES = 500
 MAX_CANDIDATES = 200
+DEVICES = frozenset({'cpu', 'cuda', 'cuda:0', 'cuda:1'})
 _inference_lock = Lock()
 
 
@@ -148,9 +149,10 @@ def _origins(length: int, *, tile_size=None, stride=None) -> list[int]:
     return values
 
 
-def tile_positions(width, height, *, dual_phase=False, tile_size=None, stride=None):
+def tile_positions(width, height, *, dual_phase=False, tile_size=None, stride=None, max_tiles=None):
     tile_size=TILE_SIZE if tile_size is None else tile_size
     stride=TILE_STRIDE if stride is None else stride
+    max_tiles=MAX_TILES if max_tiles is None else max_tiles
     positions = [(x, y) for y in _origins(height,tile_size=tile_size,stride=stride)
                  for x in _origins(width,tile_size=tile_size,stride=stride)]
     if dual_phase:
@@ -158,7 +160,7 @@ def tile_positions(width, height, *, dual_phase=False, tile_size=None, stride=No
         # Retain the existing page cap; never widen the resource allowance.
         shifted = [(x, y) for y in range(128, max(128, height-tile_size+1), stride)
                    for x in range(128, max(128, width-tile_size+1), stride)]
-        if len(positions)+len(shifted) <= MAX_TILES:
+        if len(positions)+len(shifted) <= max_tiles:
             positions.extend(shifted)
     return positions
 
@@ -252,8 +254,16 @@ def locate(rgb: np.ndarray, *, linked: bool = False, catalog=None) -> tuple[tupl
     stride=catalog.get('tile_stride',TILE_STRIDE) if catalog is not None else TILE_STRIDE
     if type(tile_size) is not int or not 224<=tile_size<=512 or type(stride) is not int or not 1<=stride<=tile_size:
         raise ExperimentalDetectorUnavailable('EXPERIMENTAL_TILE_INVALID')
-    origins = tile_positions(width, height, dual_phase=catalog is not None,tile_size=tile_size,stride=stride)
-    if len(origins) > MAX_TILES:
+    # SD1 envelope: per-call caps and device; absent keys keep the pinned constants.
+    max_tiles = catalog.get('max_tiles', MAX_TILES) if catalog is not None else MAX_TILES
+    max_candidates = catalog.get('max_candidates', MAX_CANDIDATES) if catalog is not None else MAX_CANDIDATES
+    device = catalog.get('device', 'cpu') if catalog is not None else 'cpu'
+    if (type(max_tiles) is not int or not 1 <= max_tiles <= 5000 or type(max_candidates) is not int
+            or not 1 <= max_candidates <= 5000 or device not in DEVICES):
+        raise ExperimentalDetectorUnavailable('EXPERIMENTAL_ENVELOPE_INVALID')
+    origins = tile_positions(width, height, dual_phase=catalog is not None,tile_size=tile_size,stride=stride,
+                             max_tiles=max_tiles)
+    if len(origins) > max_tiles:
         raise ExperimentalDetectorUnavailable("EXPERIMENTAL_TILE_LIMIT")
     predictions = []
     with _inference_lock, ExitStack() as images:
@@ -269,7 +279,7 @@ def locate(rgb: np.ndarray, *, linked: bool = False, catalog=None) -> tuple[tupl
                 results = model.predict(tiles, imgsz=320, conf=threshold,
                                         classes=sorted(classes),
                                         batch=8, max_det=100,
-                                        device="cpu", verbose=False)
+                                        device=device, verbose=False)
             if len(results) != len(positions):
                 raise ExperimentalDetectorUnavailable("EXPERIMENTAL_OUTPUT_INVALID")
             for (x, y), result in zip(positions, results):
@@ -299,7 +309,7 @@ def locate(rgb: np.ndarray, *, linked: bool = False, catalog=None) -> tuple[tupl
     fused = fuse(predictions, nested=catalog is not None,
                  class_groups=catalog.get('class_groups') if catalog is not None else None,
                  box_fusion=catalog.get('box_fusion',False) if catalog is not None else False)
-    return tuple(fused[:MAX_CANDIDATES]), len(fused) > MAX_CANDIDATES
+    return tuple(fused[:max_candidates]), len(fused) > max_candidates
 
 
 def with_trained_symbol_proposals(payload, predictions, truncated=False, *, linked=False, catalog=None):

@@ -465,6 +465,71 @@ SD0 acceptance as of 11 December 2026:
 | No silent truncation | 0 pages truncated without a visible warning; 0 jobs failed by the tile cap on the test set |
 | Time | Median page time on the RTX 3050 reported; the budget is agreed with you before acceptance |
 
+#### SD1 progress (11 December 2026)
+
+Implemented, with every default reproducing the pinned detector. The
+configuration hash for default settings is unchanged, verified against the
+SD0 baseline record. Non-default values are added to the hash as
+`inference_envelope`. The settings:
+
+| Setting | Default | Effect |
+|---|---|---|
+| `DEVELOPMENT_SYMBOL_MAX_CANDIDATES` | 200 | Page cap after fusion; the existing `partial` warning still shows when it is hit |
+| `DEVELOPMENT_SYMBOL_MAX_TILES` | 500 | Tile cap. Raising it is your decision (the cap was set in `docs/U1_HARDWARE_PRIVACY_BASELINE.md`); no degrade mode was added |
+| `DEVELOPMENT_SYMBOL_TILE_SIZE` | 256 | Tile size 224–512. Non-default sizes use a stride of 0.75 × tile |
+| `DEVELOPMENT_SYMBOL_DETECTOR_SCALE` | 1.0 | Resamples the detector view only, with area interpolation when shrinking and cubic when enlarging. Boxes map back to source pixels |
+| `DEVELOPMENT_SYMBOL_DEVICE` | `cpu` | `cuda` / `cuda:0` / `cuda:1`. Using the GPU needs a CUDA build of PyTorch; the installed one is CPU-only |
+
+Code: `backend/app/ai/floor_plan_interpretation/multiclass_symbol_detector.py`
+(`envelope`, `locate(rgb, envelope_overrides)`) and the tiler in
+`experimental_symbol_detector.py`. Tests: `backend/tests/test_detector_envelope.py`.
+`scripts/probe_detector_envelope.py` runs named variants over a split's pages,
+reports run time, proposals and agreement with the baseline, and scores them
+against an approved labelling export when one is given.
+
+This machine now has an **RTX 2060 (6 GB)**. The U1 baseline describes an RTX
+3050 (4 GB) laptop.
+
+**Probe on the 8 SD0 test pages (CPU, no labels yet).** Results are in the
+private folder `.../sd1-envelope-20261211/`. "Agreement" counts proposals that
+match a baseline proposal of the same class at IoU ≥ 0.5.
+
+| Variant | Symbol scale at model input | Proposals | Agreement with baseline | CPU time, 8 pages |
+|---|---|---|---|---|
+| baseline (pinned) | ×1.25 | 367 | — | 243 s |
+| `tile384_scale150` | ×1.25, more context | 397 | 271 of 367 | 280 s |
+| `scale150` | ×1.875 | 668 | 41 of 367 | 529 s |
+| `scale200` | ×2.5 | 1,143 | 5 of 367 | 1,145 s |
+
+No page was truncated and no page hit a tile limit in any variant.
+
+What the probe shows:
+- **What drives the change is the symbol size the model sees, not the extra
+  context.** Same input scale with more context keeps about 74% of the
+  baseline. Enlarging the view replaces almost every proposal.
+- **The detector is highly scale-sensitive on these phone captures**, as SNIP and
+  Scale Match predict [5][6].
+- **A spot visual check on one sheet** (assistant inspection, not accuracy):
+  - Baseline boxes fell mostly on text and annotation blocks, and missed a regular
+    grid of small ceiling-fixture glyphs.
+  - At ×1.5 the view boxed that fixture grid and fewer text blocks.
+  - On another sheet the larger views multiplied circuit-marker proposals.
+- **Whether ×1.5 is a real gain can only be decided by scoring** against approved
+  labels:
+
+```powershell
+scripts/probe_detector_envelope.py --export <approved export> --variants baseline,tile384_scale150,scale150,scale200
+```
+
+SD1 acceptance as of 11 December 2026:
+
+| Criterion | Status | Evidence |
+|---|---|---|
+| Options behind configuration; default hash unchanged | PASS | Hash `22f5ae0e…` equals the SD0 record; tests pass |
+| No silent truncation / no tile-limit failures on the test set | PASS | 0 of 8 pages in every variant |
+| No regression; recall gain of at least 5 points | BLOCKED | Needs the approved SD0 labels |
+| Time budget | NOT TESTED | CPU only, median 30 s (baseline) to 140 s (×2) per page. A GPU run needs a CUDA build of PyTorch, and the budget needs your agreement |
+
 ### SD2: Phone-capture cleanup (derived view, ablation only)
 
 - Candidate steps:
@@ -480,6 +545,44 @@ SD0 acceptance as of 11 December 2026:
 |---|---|
 | Keep a step only if | Recall on phone-scan test pages improves and precision does not fall by more than 2 points, measured with the SD1 envelope |
 | Integrity | Original bytes unchanged (existing `original_bytes_unchanged` check) |
+
+#### SD2 progress (11 December 2026)
+
+`backend/app/ai/floor_plan_interpretation/scan_cleanup.py` adds two
+detector-view steps, both off by default:
+
+- **`flatten`:** divides out uneven lighting. The paper background is estimated
+  with a large morphological closing plus a blur.
+- **`channel`:** keeps the single colour channel with the widest ink/paper spread,
+  repeated to three channels because the model expects RGB.
+
+Select them with `DEVELOPMENT_SYMBOL_CLEANUP` (`flatten`, `channel` or
+`flatten+channel`); the choice is recorded in the configuration hash with
+`scan-cleanup-v1`. Cleanup runs before any SD1 rescaling, and the stored images are
+never changed.
+
+Not built yet:
+- Perspective correction needs page corners a user can confirm.
+- Sauvola binarization and denoising are not added.
+
+**Probe on the 8 SD0 test pages (CPU, no labels).** Results are in the private
+folder `.../sd2-cleanup-20261211/`. The baseline reproduced exactly (367
+proposals), so these runs are deterministic.
+
+| Variant | Proposals | Agreement with baseline | CPU time, 8 pages |
+|---|---|---|---|
+| baseline | 367 | — | 247 s |
+| `flatten` | 352 | 334 of 367 | 263 s |
+| `channel` | 344 | 56 of 367 | 248 s |
+| `flatten+channel` | 344 | 56 of 367 | 266 s |
+
+- **`flatten` changes little.** It mostly removes a few proposals on shadowed pages.
+- **`channel` changes most outputs.** The model was trained on colour scans, so a
+  single-channel view shifts its behaviour.
+
+Both stay off until scoring shows a recall gain without a precision loss. SD2
+acceptance is BLOCKED on the approved SD0 labels. Integrity is PASS: the probe
+reads hash-verified copies, and the originals are unchanged.
 
 ### SD3: Retrain with training that matches inference
 

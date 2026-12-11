@@ -10,6 +10,8 @@ import os
 import re
 import unicodedata
 
+import numpy as np
+
 from app.core.config import REPOSITORY_ROOT, get_settings
 from app.ai.floor_plan_interpretation import experimental_symbol_detector as shared
 from app.ai.floor_plan_interpretation.legend_equivalence import EQUIVALENCE_REVISION, model_class_groups
@@ -205,7 +207,70 @@ def configuration_sha256():
         "nms": shared.NMS_IOU, "max_tiles": shared.MAX_TILES,
         "nested_nms": {"intersection_over_smaller":.85,"center_tolerance_short_edge_fraction":.5},
         "equivalent_class_fusion": EQUIVALENCE_REVISION,
-        "max_candidates": shared.MAX_CANDIDATES}, sort_keys=True).encode()).hexdigest()
+        "max_candidates": shared.MAX_CANDIDATES,
+        **({"inference_envelope": _envelope_changes(envelope())} if _envelope_changes(envelope()) else {})},
+        sort_keys=True).encode()).hexdigest()
+
+
+# SD1 inference envelope. Defaults reproduce the pinned behaviour exactly, so
+# the configuration hash only changes when an option differs from them.
+ENVELOPE_DEFAULTS = {"max_candidates": 200, "max_tiles": 500, "tile_size": 256,
+                     "detector_scale": 1.0, "device": "cpu", "cleanup": ""}
+
+
+def envelope(overrides=None):
+    settings = get_settings()
+    value = {key: getattr(settings, f"development_symbol_{key}", default)
+             for key, default in ENVELOPE_DEFAULTS.items()}
+    value["detector_scale"] = float(value["detector_scale"])
+    for key, item in (overrides or {}).items():
+        if key not in ENVELOPE_DEFAULTS:
+            raise shared.ExperimentalDetectorUnavailable("EXPERIMENTAL_ENVELOPE_INVALID")
+        value[key] = float(item) if key == "detector_scale" else item
+    from app.ai.floor_plan_interpretation import scan_cleanup
+    try:
+        value["cleanup"] = "+".join(scan_cleanup.parse(value["cleanup"]))
+    except ValueError:
+        raise shared.ExperimentalDetectorUnavailable("EXPERIMENTAL_ENVELOPE_INVALID") from None
+    if not 0.25 <= value["detector_scale"] <= 4.0 or type(value["tile_size"]) is not int \
+            or not 224 <= value["tile_size"] <= 512:
+        raise shared.ExperimentalDetectorUnavailable("EXPERIMENTAL_ENVELOPE_INVALID")
+    return value
+
+
+def _envelope_changes(value):
+    from app.ai.floor_plan_interpretation.scan_cleanup import VERSION as cleanup_version
+    changes = {key: item for key, item in sorted(value.items()) if item != ENVELOPE_DEFAULTS[key]}
+    if "cleanup" in changes:
+        changes["cleanup_version"] = cleanup_version
+    return changes
+
+
+def _envelope_catalog(value):
+    """Catalog keys for the shared tiler; the default tile keeps its pinned stride."""
+    stride = shared.TILE_STRIDE if value["tile_size"] == shared.TILE_SIZE else round(value["tile_size"] * .75)
+    return {"max_candidates": value["max_candidates"], "max_tiles": value["max_tiles"], "device": value["device"],
+            **({"tile_size": value["tile_size"], "tile_stride": stride} if value["tile_size"] != shared.TILE_SIZE else {})}
+
+
+def _rescale_row(row, factor):
+    """Map a detector-view prediction back to source pixels (boxes and tile origins)."""
+    result = dict(row)
+    if "bbox" in result:
+        result["bbox"] = tuple(value / factor for value in result["bbox"])
+    if "tile_origin" in result:
+        result["tile_origin"] = tuple(value / factor for value in result["tile_origin"])
+    for key in ("localization_observations", "equivalent_observations"):
+        if key in result:
+            result[key] = tuple(_rescale_row(observation, factor) for observation in result[key])
+    return result
+
+
+def _detector_view(rgb, factor):
+    import cv2
+    height, width = rgb.shape[:2]
+    size = (max(1, round(width * factor)), max(1, round(height * factor)))
+    return np.ascontiguousarray(cv2.resize(rgb, size, interpolation=cv2.INTER_AREA if factor < 1 else cv2.INTER_CUBIC))
 
 
 @lru_cache(maxsize=1)
@@ -224,10 +289,25 @@ def _model():
     return model
 
 
-def locate(rgb):
+def locate(rgb, envelope_overrides=None):
     classes = verify_artifacts()
+    options = envelope(envelope_overrides)
     catalog={"classes": classes, "threshold": THRESHOLD, "model": _model(),
-             "class_groups": model_class_groups(classes),"box_fusion": PROFILE == 'power80'}
+             "class_groups": model_class_groups(classes),"box_fusion": PROFILE == 'power80',
+             **_envelope_catalog(options)}
+    if options["cleanup"]:
+        # Detector-only cleanup (SD2); the stored source image is never changed.
+        from app.ai.floor_plan_interpretation import scan_cleanup
+        rgb = scan_cleanup.apply(rgb, scan_cleanup.parse(options["cleanup"]))
+    factor = options["detector_scale"]
+    if factor != 1.0:
+        # Detector-only view; the stored source image is never changed.
+        rows, truncated = _locate_profile(_detector_view(rgb, factor), catalog, classes)
+        return tuple(_rescale_row(row, factor) for row in rows), truncated
+    return _locate_profile(rgb, catalog, classes)
+
+
+def _locate_profile(rgb, catalog, classes):
     if PROFILE == 'power80':
         from app.ai.floor_plan_interpretation.orientation_consensus import locate_orientation_consensus
         diagnostics={}
@@ -248,9 +328,10 @@ def _locate_context(rgb,catalog,classes):
     # Keep broad contextual localization for power/mixed pages and rollback heads.
     if PROFILE=='power80' and len(fixtures)>=8 and len(fixtures)>=len(physical)*.70:
         height,width=rgb.shape[:2]
-        standard=shared.tile_positions(width,height,dual_phase=True)
-        detail=shared.tile_positions(width,height,dual_phase=True,tile_size=320,stride=160)
-        if len(standard)+len(detail)<=shared.MAX_TILES:
+        cap=catalog.get('max_tiles',shared.MAX_TILES)
+        standard=shared.tile_positions(width,height,dual_phase=True,max_tiles=cap)
+        detail=shared.tile_positions(width,height,dual_phase=True,tile_size=320,stride=160,max_tiles=cap)
+        if len(standard)+len(detail)<=cap:
             return shared.locate(rgb,catalog={**catalog,'tile_size':320,'tile_stride':160})
     return baseline,truncated
 

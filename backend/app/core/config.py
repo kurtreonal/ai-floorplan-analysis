@@ -86,6 +86,16 @@ class Settings(BaseSettings):
     yolo_confidence_threshold: float = Field(default=0.50, ge=0, le=1)
     # One shared development checkpoint, never a production runtime selection.
     development_symbol_profile: Literal['original56', 'lamps80', 'power80'] = 'power80'
+    # SD1 inference-envelope experiments (docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md).
+    # The defaults reproduce the pinned detector exactly; non-default values are
+    # recorded in the job configuration hash.
+    development_symbol_max_candidates: int = Field(default=200, ge=50, le=5000)
+    development_symbol_max_tiles: int = Field(default=500, ge=100, le=5000)
+    development_symbol_tile_size: int = Field(default=256, ge=224, le=512)
+    development_symbol_detector_scale: float = Field(default=1.0, ge=0.25, le=4.0)
+    development_symbol_device: Literal['cpu', 'cuda', 'cuda:0', 'cuda:1'] = 'cpu'
+    # SD2 detector-view cleanup: '', 'flatten', 'channel' or 'flatten+channel'.
+    development_symbol_cleanup: Literal['', 'flatten', 'channel', 'flatten+channel'] = ''
     # The durable U13 worker owns queued analysis jobs in local development.
     # Production deployments should run an explicitly managed worker process.
     auto_start_interpretation_worker: bool = True
