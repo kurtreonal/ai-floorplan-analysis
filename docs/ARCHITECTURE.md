@@ -112,6 +112,11 @@ The milestone descriptions below are historical. L ticket acceptance is in
   one shared Python/JavaScript matrix
 - PRE12: passing functional, schema, storage, privacy, documentation and Git
   readiness gate
+- Symbol labelling (11 December 2026): Admin labelling sets with browser upload,
+  append-only box-label revisions, Dataset-Approver approval and export, which
+  produce the answer keys for SD0 in `SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`
+- `start-dev.cmd` (11 December 2026): one-command local start of MySQL, API and
+  frontend
 
 ### Planned
 
@@ -184,6 +189,22 @@ saves. The UI owns no official prices, geometry or approval records.
 - Remove stores a rejected tombstone; undo/revision history and unchanged candidate
   evidence survive. Strict review writes strip rendering metadata and keep untouched
   extension layers. Saved metric 3D stays inspection-only; no schema change.
+
+**Symbol labelling workspace (11 December 2026).**
+
+- `features/admin/AdminSymbolLabelling.jsx` is the Admin → Symbol labelling section.
+  It covers set creation and the upload panel, the page list, and the labelling
+  workspace.
+- `LabellingCanvas.jsx` is a Konva stage in source-image pixels: boxes, a
+  transformer, wheel zoom and drag or Space+drag pan. The parent drives keyboard zoom
+  and fit through a ref.
+- `labellingGeometry.js` holds the pure rules: box clamping, coordinate conversion,
+  the undo/redo history document, nudge and duplicate, the recent-label list and the
+  shortcut table.
+- `api/symbolLabelling.js` is the only Fetch module for the
+  `/api/admin/symbol-labelling` routes.
+- The workspace keeps a sticky active label and continuous drawing. Saved labels are
+  backend revisions, not Konva state.
 
 **3D mounting follow-up.**
 
@@ -545,6 +566,17 @@ does not change the floor plan's upload status.
 The required seeded roles are `ADMIN` and `DESIGNER`. Schema initialization and role
 seeding are explicit development commands, never run at startup.
 
+**Later additive tables (11 December 2026).** Symbol labelling adds three tables,
+created by the same additive top-up:
+
+| Table | Holds |
+|---|---|
+| `labelling_sets` | Name, purpose (`sealed_test`, `validation` or `training`), creator |
+| `labelling_pages` | Set, page kind, drawing-set group, source SHA-256, private storage reference, size, approval fields |
+| `labelling_revisions` | Append-only label JSON per page, with author, completeness and payload hash |
+
+The live model now has 54 tables. `REPOSITORY_REFERENCE.md` §9B lists them.
+
 ## 7. Implemented API surface
 
 ```http
@@ -591,7 +623,28 @@ POST /api/admin/dataset-approver-assignments
 POST /api/admin/dataset-approver-assignments/{assignment_id}/deactivate
 ```
 
-The API has 34 OpenAPI operations through PRE12.
+The API has 34 OpenAPI operations through PRE12. The live app has 149
+(`REPOSITORY_REFERENCE.md` §9A).
+
+**Symbol labelling (11 December 2026)** adds ten Admin operations:
+
+```http
+GET  /api/admin/symbol-labelling/capabilities
+GET  /api/admin/symbol-labelling/sets
+POST /api/admin/symbol-labelling/sets
+GET  /api/admin/symbol-labelling/sets/{set_id}
+POST /api/admin/symbol-labelling/sets/{set_id}/pages
+GET  /api/admin/symbol-labelling/sets/{set_id}/export
+GET  /api/admin/symbol-labelling/pages/{page_id}
+GET  /api/admin/symbol-labelling/pages/{page_id}/image
+POST /api/admin/symbol-labelling/pages/{page_id}/revisions
+POST /api/admin/symbol-labelling/pages/{page_id}/approval
+```
+
+- **Labelling:** only `ADMIN` users create sets, upload pages and save labels.
+- **Approval:** only the active Dataset Approver approves.
+- **Images:** page images are hash-checked private copies.
+- Rules and the workspace are described in `backend/README.md`, "Symbol labelling".
 
 - **Floor-plan discovery** returns safe persisted metadata to the owning Designer or
   an Admin, supports a positive project-scoped optional floor filter, and orders by

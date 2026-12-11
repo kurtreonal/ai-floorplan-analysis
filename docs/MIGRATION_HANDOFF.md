@@ -218,7 +218,21 @@ The pre-commit hook blocks `.env*` files and runs `scripts/validate_env.py`.
 
 ### 3.7 Run
 
-Use two terminals. MySQL must be running first.
+From the repository root, one command starts MySQL (if it isn't running), the API
+and the frontend, waits for both, and opens the app:
+
+```powershell
+.\start-dev.cmd
+```
+
+Options: `-NoBrowser`, `-SkipMySql`, `-XamppDir <path>`.
+- A server already running on its port is left alone.
+- Close a server's window to stop it.
+- If XAMPP is not in `C:\xampp`, pass `-XamppDir`.
+- If Node.js isn't on `PATH`, the script uses the newest portable
+  `%LOCALAPPDATA%\Programs\node-v*-win-x64`.
+
+To run them by hand instead, use two terminals. MySQL must be running first.
 
 ```powershell
 cd backend
@@ -293,6 +307,15 @@ Earlier history: `docs/PUBLICATION_20261030.md` (30 Oct integration checkpoint)
 and `docs/U_VLM_PROGRESS.md` (detailed log from September to October).
 
 ### Open items and known gaps
+
+- **Symbol detection on complex scans (10–11 December 2026):** the plan, the SD0
+  baseline and the approved project-separated test split are in
+  `docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`.
+  - Admin → **Symbol labelling** (see `backend/README.md`, "Symbol labelling") is where
+    VED labels the 8 SD0 test pages. They are registered as set "SD0 test v2".
+  - The active Dataset Approver assignment still points to a removed account. Assign a
+    qualified reviewer before labels can be approved and scored.
+  - `start-dev.cmd` (§3.7) starts the whole stack with one command.
 
 - **Panel revisions (10 December 2026):** the thesis panel's 50 revision items are planned
   as tickets in `docs/PANEL_REVISIONS_PLAN.md`. Phase 0 (end-to-end audit) comes first;

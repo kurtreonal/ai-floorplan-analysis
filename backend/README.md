@@ -687,6 +687,90 @@ cancels, runs or mutates a job, and never touches the uploaded file.
 reconciles optimistic uploads by ID, resumes active polling, keeps completed review
 links, and keeps Admins inspection-only. No backend operation, table or dependency.
 
+## Symbol labelling
+
+Admin → **Symbol labelling** builds the answer keys used to measure and train the
+symbol detector (SD0 in
+[`docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`](../docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md)).
+Labels become truth only after the assigned VED AI Dataset Approver approves them
+(AGENTS.md §12). They never train a model by themselves.
+
+```http
+GET  /api/admin/symbol-labelling/capabilities
+GET  /api/admin/symbol-labelling/sets
+POST /api/admin/symbol-labelling/sets
+GET  /api/admin/symbol-labelling/sets/{set_id}
+POST /api/admin/symbol-labelling/sets/{set_id}/pages        (multipart: file, page_kind, project_group)
+GET  /api/admin/symbol-labelling/sets/{set_id}/export
+GET  /api/admin/symbol-labelling/pages/{page_id}
+GET  /api/admin/symbol-labelling/pages/{page_id}/image
+POST /api/admin/symbol-labelling/pages/{page_id}/revisions
+POST /api/admin/symbol-labelling/pages/{page_id}/approval
+```
+
+**Who can do what**
+
+| Action | Allowed |
+|---|---|
+| Create sets, upload pages, save labels | `ADMIN` only |
+| Approve | Only the active Dataset Approver (an Admin or Designer account) |
+| Read sets and pages | Either of the above |
+
+**Labels**
+
+- A label item is a box in source-image pixels.
+- `kind` is `symbol` or `ignore`. An `ignore` box marks a skip area, which is
+  excluded from scoring.
+- A symbol names exactly one approved `catalog_legend_id`, or carries
+  `out_of_catalog_text`. It never creates a new class.
+- Boxes must lie on the page. At most 5,000 items per page.
+
+**Revisions and approval**
+
+- Revisions are append-only. A save must name the latest `base_revision_number`,
+  otherwise it gets `409`.
+- The approver may approve only the latest revision marked complete, and never one
+  they authored.
+- A later edit leaves the old approval on record but marks it outdated.
+- The export contains approved, current pages only. Other pages are listed as
+  pending.
+
+**Pages and storage**
+
+- Uploads must decode as JPEG or PNG and are limited by `MAX_UPLOAD_SIZE_MB` and
+  100 megapixels.
+- Pages are de-duplicated by SHA-256 within a set.
+- Each page is stored verbatim under `PROCESSED_DIR/symbol-labelling/<set_id>/`.
+- Images are served only after a hash and path check, with `Cache-Control:
+  private, no-store`.
+- Sealed test sets never show model proposals.
+
+**Tables:** `labelling_sets`, `labelling_pages`, `labelling_revisions`. They are added
+by `python -m app.core.schema`, which never changes existing tables.
+
+**Audit:** the activity log records `LABELLING_SET_CREATED`, `LABELLING_SET_REGISTERED`,
+`LABELLING_PAGE_UPLOADED`, `SYMBOL_LABELS_SAVED` and `SYMBOL_LABELS_APPROVED`.
+
+**Workspace**
+
+- **Active label:** a sticky choice applied to every new box. The last nine labels sit
+  on keys 1–9.
+- **Continuous drawing:** on by default; `C` toggles it.
+- **Editing:** undo/redo, duplicate, nudge, Tab selection.
+- **View:** keyboard zoom and fit; `Space`+drag pans.
+- **Saving:** `Ctrl+S` saves; `Ctrl+Enter` saves and marks complete.
+- `?` lists every shortcut.
+
+**Scripts**
+
+- `scripts/register_labelling_set.py` registers the pages of an approved split
+  record from the private data root. It is a dry run unless `--commit` is passed.
+- `scripts/score_labelling_set.py` scores detector proposals against an export:
+  - matching is one-to-one, by IoU ≥ 0.5 or a center within half the label's short
+    side
+  - output is per-class precision and recall with Wilson 95% intervals, count error,
+    and a location-only score
+
 ## Floor-plan validation and original storage
 
 The upload API accepts JPEG/JPG, PNG and PDF multipart uploads with a positive
@@ -1367,6 +1451,9 @@ $env:APP_ENV = 'development'
 $env:AUTO_START_INTERPRETATION_WORKER = 'true'
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
+
+`start-dev.cmd` in the repository root starts the API this same way, together with
+MySQL and the frontend.
 
 After each Analyze request the worker processes the oldest queued
 `floor_plan_analysis` job and its explicitly selected page outcomes. Set

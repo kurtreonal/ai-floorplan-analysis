@@ -97,6 +97,8 @@ API access lives in `src/api/*.js` (28 modules). All of them call `${VITE_API_BA
 
 ## 6. Run and verify
 
+One command starts MySQL (if needed), the API and the frontend: `.\start-dev.cmd` (options `-NoBrowser`, `-SkipMySql`, `-XamppDir`). The manual equivalent:
+
 ```powershell
 # MySQL first (XAMPP Control Panel → Start MySQL)
 cd backend
@@ -146,9 +148,11 @@ What the graph shows: the most-connected project abstractions are `User`, `Floor
 
 ## 9. Generated inventory
 
-### A. HTTP API (139 operations in 27 modules)
+> Snapshot from 1 December 2026. On 11 December 2026 the entries for Admin symbol labelling and `start-dev` were added, and the API, table and backend-test counts were re-measured from the live app. Other counts are still the 1 December figures.
 
-Generated from the live FastAPI app (`app.main:app`); 139 of these operations appear in the OpenAPI schema at `/docs`. Authorization is enforced server-side per route; see each route module.
+### A. HTTP API (149 operations in 28 modules)
+
+Generated from the live FastAPI app (`app.main:app`); 149 of these operations appear in the OpenAPI schema at `/docs`. Authorization is enforced server-side per route; see each route module.
 
 
 **`routes/analysis_settings`**
@@ -400,6 +404,21 @@ Generated from the live FastAPI app (`app.main:app`); 139 of these operations ap
 | GET | `/api/projects/{project_id}/routes` | `get_routes` |
 | POST | `/api/projects/{project_id}/routes` | `post_routes` |
 
+**`routes/symbol_labelling`**
+
+| Method | Path | Handler |
+|---|---|---|
+| GET | `/api/admin/symbol-labelling/capabilities` | `get_capabilities` |
+| POST | `/api/admin/symbol-labelling/pages/{page_id}/approval` | `approve_revision` |
+| GET | `/api/admin/symbol-labelling/pages/{page_id}` | `get_page` |
+| GET | `/api/admin/symbol-labelling/pages/{page_id}/image` | `get_page_image` |
+| POST | `/api/admin/symbol-labelling/pages/{page_id}/revisions` | `save_revision` |
+| GET | `/api/admin/symbol-labelling/sets` | `list_sets` |
+| POST | `/api/admin/symbol-labelling/sets` | `create_set` |
+| GET | `/api/admin/symbol-labelling/sets/{set_id}` | `get_set` |
+| GET | `/api/admin/symbol-labelling/sets/{set_id}/export` | `export_set` |
+| POST | `/api/admin/symbol-labelling/sets/{set_id}/pages` | `upload_page` |
+
 **`routes/symbol_legends`**
 
 | Method | Path | Handler |
@@ -426,7 +445,7 @@ Generated from the live FastAPI app (`app.main:app`); 139 of these operations ap
 | POST | `/api/admin/workspace-reset/{identity}/cancel` | `cancel` |
 
 
-### B. Database tables (51, SQLAlchemy metadata, created by `python -m app.core.schema`)
+### B. Database tables (54, SQLAlchemy metadata, created by `python -m app.core.schema`)
 
 | Table | Columns | Foreign keys → |
 |---|---|---|
@@ -454,6 +473,9 @@ Generated from the live FastAPI app (`app.main:app`); 139 of these operations ap
 | `interpretation_page_outcomes` | 15 | floor_plan_pages, processing_artifacts, processing_jobs |
 | `interpretation_releases` | 20 | — |
 | `item_price_assignments` | 8 | projects, users |
+| `labelling_pages` | 13 | labelling_sets, users |
+| `labelling_revisions` | 9 | labelling_pages, users |
+| `labelling_sets` | 6 | users |
 | `layout_save_requests` | 8 | layout_versions, project_floors, users |
 | `layout_versions` | 9 | floor_plans, project_floors, projects |
 | `legend_artwork` | 6 | symbol_legends, users |
@@ -642,6 +664,7 @@ Generated from the live FastAPI app (`app.main:app`); 139 of these operations ap
 | `projects.py` | — |
 | `review_images.py` | — |
 | `routing.py` | — |
+| `symbol_labelling.py` | Admin symbol-labelling sets, uploads, revisions, approval and export |
 | `symbol_legends.py` | — |
 | `workspace_reset.py` | — |
 
@@ -726,6 +749,7 @@ Generated from the live FastAPI app (`app.main:app`); 139 of these operations ap
 | `project_floor.py` | — |
 | `project_price_version.py` | Immutable, project-owned client imports. Never write the shared catalog |
 | `role.py` | — |
+| `symbol_labelling.py` | Labelling sets, pages and append-only revisions |
 | `symbol_legend.py` | — |
 | `symbol_legend_history.py` | — |
 | `user.py` | — |
@@ -765,6 +789,7 @@ Generated from the live FastAPI app (`app.main:app`); 139 of these operations ap
 | `project_pricing_repository.py` | — |
 | `project_repository.py` | — |
 | `routing_repository.py` | — |
+| `symbol_labelling_repository.py` | — |
 | `symbol_legend_repository.py` | — |
 | `user_repository.py` | — |
 | `wall_repository.py` | — |
@@ -820,6 +845,7 @@ Generated from the live FastAPI app (`app.main:app`); 139 of these operations ap
 | `project.py` | — |
 | `project_floor.py` | — |
 | `project_pricing.py` | — |
+| `symbol_labelling.py` | Label items, revisions, set creation and approval contracts |
 | `symbol_legend.py` | — |
 
 </details>
@@ -912,6 +938,7 @@ Generated from the live FastAPI app (`app.main:app`); 139 of these operations ap
 | `review_image_service.py` | — |
 | `routing_service.py` | — |
 | `source_identity.py` | — |
+| `symbol_labelling_service.py` | Labeller/approver rules, verified private page storage, export |
 | `symbol_legend_service.py` | — |
 | `symbol_persistence.py` | — |
 | `upload_validation.py` | — |
@@ -937,10 +964,10 @@ Generated from the live FastAPI app (`app.main:app`); 139 of these operations ap
 </details>
 
 
-### D. Backend tests: 141 files in `backend/tests` (run only via `scripts/run_isolated_backend_tests.py`)
+### D. Backend tests: 142 files in `backend/tests` (run only via `scripts/run_isolated_backend_tests.py`)
 
 
-### E. Scripts (`scripts/`, 103 tracked files)
+### E. Scripts (`scripts/`, 106 tracked files)
 
 | Script | Purpose (docstring / header) |
 |---|---|
@@ -1003,6 +1030,7 @@ Generated from the live FastAPI app (`app.main:app`); 139 of these operations ap
 | `provision_contact_inbox.py` | Explicit, additive prototype setup for the contact inbox; no record changes |
 | `publish_brand_reference_quotes.py` | Append missing exact-SKU quote prices, preserving every existing VED price |
 | `publish_planning_catalog.py` | Publish a reviewed local quote file and flat recipes; never replace existing SKUs |
+| `register_labelling_set.py` | Register a split's pages as an Admin symbol-labelling set (dry run unless --commit) |
 | `reconcile_pec_reference_catalog.py` | Source-bound reference/catalog reconciliation and full reference diagnostic |
 | `render_brand_device_review.py` | Render a local visual review of representative authored brand meshes |
 | `repair_saved_wiring.py` | Preview/apply source-backed wiring repairs as a NEW saved draft revision |
@@ -1011,6 +1039,7 @@ Generated from the live FastAPI app (`app.main:app`); 139 of these operations ap
 | `reset_local_accounts.py` | Backed-up local account/profile or explicitly selected project-only reset |
 | `restore_private_transfer.py` | Verify and restore the encrypted private device-transfer archive |
 | `run_isolated_backend_tests.py` | Run backend tests only against the empty, restricted verification database |
+| `score_labelling_set.py` | Score detector proposals against an approved labelling export (SD0) |
 | `serve_synthetic_pricing_fixture.py` | Synthetic testing only. Local browser fixture; exact fixture rows removed on exit |
 | `test_authored_legend_extension.py` | — |
 | `test_build_linked_symbol_manifest.py` | Synthetic, source-preserving tests for development link manifest construction |
@@ -1036,6 +1065,7 @@ Generated from the live FastAPI app (`app.main:app`); 139 of these operations ap
 | `test_repair_symbol_class_tail.py` | Frozen-row repair invariants using synthetic tensors, never real checkpoints |
 | `test_report_multiclass_symbol_detector.py` | — |
 | `test_reset_local_accounts.py` | Reset regression: preserve authority and every referenced account identity |
+| `test_score_labelling_set.py` | Matching, skip-area and Wilson-interval rules of the labelling scorer |
 | `test_switch_replay.py` | — |
 | `test_symbol_localization_experiment.py` | — |
 | `test_train_reviewed_multiclass.py` | Immutable fixture datasets exercise audit guards without real annotations |
@@ -1054,9 +1084,9 @@ Generated from the live FastAPI app (`app.main:app`); 139 of these operations ap
 | Folder | Source files | Test files | Main components / modules |
 |---|---|---|---|
 | `.` | 2 | 0 | App |
-| `api` | 28 | 21 | — |
+| `api` | 29 | 22 | — |
 | `components` | 10 | 2 | MutationNotifications, NotificationCenter, ViewportFrame, WorkspacePanel, WorkspaceSidebar |
-| `features/admin` | 21 | 3 | AdminActivity, AdminAssemblies, AdminClients, AdminDashboard, AdminDefaults, AdminDraftReviews, AdminLegendPanel, AdminLegendPreview (+11) |
+| `features/admin` | 24 | 5 | AdminActivity, AdminAssemblies, AdminClients, AdminDashboard, AdminDefaults, AdminDraftReviews, AdminLegendPanel, AdminLegendPreview, AdminSymbolLabelling, LabellingCanvas (+11) |
 | `features/auth` | 5 | 3 | AuthRecoveryScreen, ProtectedAppPage, SignInPage, SignInVerification |
 | `features/contact` | 5 | 0 | ContactCenter, ContactForm, MessageReader, RecipientPicker |
 | `features/detection-review` | 65 | 34 | BatchSelectionEditor, CanvasMeasurements, DemoInterpretationCanvas, DemoInterpretationPage, DetectionInspector, DetectionReviewCanvas, DetectionReviewPage, DeviceBrandEditor (+26) |
