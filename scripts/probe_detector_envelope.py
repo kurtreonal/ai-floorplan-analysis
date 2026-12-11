@@ -35,6 +35,11 @@ VARIANTS = {
     "scale150": {"detector_scale": 1.5, "max_tiles": 2000, "max_candidates": 1000},
     "scale200": {"detector_scale": 2.0, "max_tiles": 3000, "max_candidates": 1000},
     "tile384_scale150": {"detector_scale": 1.5, "tile_size": 384, "max_tiles": 2000, "max_candidates": 1000},
+    # Same envelopes on the GPU (needs a CUDA build of PyTorch); "gpu" must
+    # reproduce "baseline" before GPU timings are trusted.
+    "gpu": {"device": "cuda:0"},
+    "gpu_scale150": {"device": "cuda:0", "detector_scale": 1.5, "max_tiles": 2000, "max_candidates": 1000},
+    "gpu_scale200": {"device": "cuda:0", "detector_scale": 2.0, "max_tiles": 3000, "max_candidates": 1000},
     # SD2 detector-view cleanup ablations (native scale).
     "flatten": {"cleanup": "flatten"},
     "channel": {"cleanup": "channel"},
