@@ -1,26 +1,35 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { Image as KonvaImage, Layer, Rect, Stage, Transformer } from 'react-konva'
 import { boxFromPoints, clampBox, fitView, MINIMUM_BOX, stageToSource, zoomAt } from './labellingGeometry.js'
 
 const VIEW_HEIGHT = 640
 const COLORS = { symbol: '#2563eb', ignore: '#6b7280', problem: '#dc2626', draft: '#c2410c' }
 
-// Source-pixel labelling canvas: wheel zooms, dragging empty canvas pans in
-// select mode, and draw modes create a box from a press-drag-release.
-export function LabellingCanvas({ image, imageWidth, imageHeight, items, selectedId, mode, readOnly,
-  problemIds = new Set(), onSelect, onCreate, onChange, fitToken }) {
+// Source-pixel labelling canvas. Wheel zooms; dragging empty canvas pans in
+// select mode or while Space is held; draw modes create a box per drag.
+// The parent drives keyboard zoom/fit/cancel through `ref`.
+export function LabellingCanvas({ ref, image, imageWidth, imageHeight, items, selectedId, mode, readOnly,
+  panHeld = false, problemIds = new Set(), onSelect, onCreate, onChange }) {
   const containerRef = useRef(null)
   const transformerRef = useRef(null)
   const nodes = useRef(new Map())
   const [viewWidth, setViewWidth] = useState(900)
+  const [fitToken, setFitToken] = useState(0)
   const [userView, setUserView] = useState(null)
   const [draft, setDraft] = useState(null)
-  // A new page, canvas width or "Fit page" request resets to the fitted view.
+  // A new page, canvas width or fit request resets to the fitted view.
   const fitKey = `${imageWidth}x${imageHeight}x${viewWidth}x${fitToken}`
   const fitted = useMemo(() => fitView(imageWidth, imageHeight, viewWidth, VIEW_HEIGHT),
     [imageWidth, imageHeight, viewWidth])
   const view = userView?.key === fitKey ? userView.view : fitted
   const setView = (next) => setUserView({ key: fitKey, view: typeof next === 'function' ? next(view) : next })
+  const panning = mode === 'select' || panHeld || readOnly
+
+  useImperativeHandle(ref, () => ({
+    zoomBy: (factor) => setView((current) => zoomAt(current, { x: viewWidth / 2, y: VIEW_HEIGHT / 2 }, factor)),
+    fit: () => { setUserView(null); setFitToken((value) => value + 1) },
+    cancelDraft: () => setDraft(null),
+  }))
 
   useEffect(() => {
     const element = containerRef.current
@@ -50,8 +59,8 @@ export function LabellingCanvas({ image, imageWidth, imageHeight, items, selecte
   }
 
   function down(event) {
-    if (mode === 'select' || readOnly) {
-      if (event.target === event.target.getStage()) onSelect(null)
+    if (panning) {
+      if (event.target === event.target.getStage() && !panHeld) onSelect(null)
       return
     }
     const start = pointer(event)
@@ -80,10 +89,11 @@ export function LabellingCanvas({ image, imageWidth, imageHeight, items, selecte
   }
 
   const stroke = 2 / view.scale
+  const cursor = panHeld ? 'grabbing' : panning ? 'grab' : 'crosshair'
   return (
-    <div ref={containerRef} className="labelling-canvas" style={{ cursor: mode === 'select' ? 'grab' : 'crosshair' }}>
+    <div ref={containerRef} className="labelling-canvas" style={{ cursor }}>
       <Stage width={viewWidth} height={VIEW_HEIGHT} x={view.x} y={view.y} scaleX={view.scale} scaleY={view.scale}
-        draggable={mode === 'select'} onWheel={wheel} onMouseDown={down} onMouseMove={move} onMouseUp={up}
+        draggable={panning} onWheel={wheel} onMouseDown={down} onMouseMove={move} onMouseUp={up}
         onDragEnd={(event) => { if (event.target === event.target.getStage()) setView({ ...view, x: event.target.x(), y: event.target.y() }) }}>
         <Layer listening={false}>
           {image && <KonvaImage image={image} width={imageWidth} height={imageHeight} />}
@@ -93,11 +103,11 @@ export function LabellingCanvas({ image, imageWidth, imageHeight, items, selecte
             const color = problemIds.has(item.id) ? COLORS.problem : COLORS[item.kind]
             return <Rect key={item.id} ref={(node) => { if (node) nodes.current.set(item.id, node); else nodes.current.delete(item.id) }}
               x={item.x} y={item.y} width={item.width} height={item.height}
-              stroke={color} strokeWidth={(item.id === selectedId ? 2 : 1) * stroke}
+              stroke={color} strokeWidth={(item.id === selectedId ? 2.5 : 1) * stroke}
               dash={item.kind === 'ignore' ? [6 / view.scale, 4 / view.scale] : undefined}
-              fill={item.kind === 'ignore' ? 'rgba(107,114,128,0.18)' : 'rgba(37,99,235,0.06)'}
-              draggable={mode === 'select' && !readOnly}
-              onMouseDown={(event) => { if (mode === 'select') { event.cancelBubble = true; onSelect(item.id) } }}
+              fill={item.kind === 'ignore' ? 'rgba(107,114,128,0.18)' : item.id === selectedId ? 'rgba(37,99,235,0.18)' : 'rgba(37,99,235,0.06)'}
+              draggable={mode === 'select' && !readOnly && !panHeld}
+              onMouseDown={(event) => { if (mode === 'select' && !panHeld) { event.cancelBubble = true; onSelect(item.id) } }}
               onDragEnd={(event) => { event.cancelBubble = true; commitNode(item.id, event.target) }}
               onTransformEnd={(event) => commitNode(item.id, event.target)} />
           })}

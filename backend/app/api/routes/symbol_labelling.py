@@ -1,10 +1,14 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Request, Response, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Path, Request, Response, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import require_roles
-from app.core.config import ProcessedDirectoryConfigurationError, get_processed_directory
+from app.core.config import (
+    ProcessedDirectoryConfigurationError,
+    get_max_upload_size_bytes,
+    get_processed_directory,
+)
 from app.core.database import get_db
 from app.models import User
 from app.schemas.symbol_labelling import (
@@ -12,7 +16,9 @@ from app.schemas.symbol_labelling import (
     LabellingApprovalWrite,
     LabellingCapabilities,
     LabellingPageDetail,
+    LabellingPageSummary,
     LabellingRevisionRead,
+    LabellingSetCreate,
     LabellingRevisionWrite,
     LabellingSetDetail,
     LabellingSetSummary,
@@ -39,6 +45,10 @@ STATUS_BY_CODE = {
     "LABELLING_APPROVAL_INCOMPLETE": 422,
     "LABELLING_APPROVAL_SELF_AUTHORED": status.HTTP_403_FORBIDDEN,
     "LABELLING_IMAGE_UNAVAILABLE": status.HTTP_503_SERVICE_UNAVAILABLE,
+    "LABELLING_UPLOAD_INVALID": 422,
+    "LABELLING_UPLOAD_TOO_LARGE": status.HTTP_413_CONTENT_TOO_LARGE,
+    "LABELLING_PAGE_DUPLICATE": status.HTTP_409_CONFLICT,
+    "LABELLING_SET_NAME_CONFLICT": status.HTTP_409_CONFLICT,
     "LABELLING_UNAVAILABLE": status.HTTP_503_SERVICE_UNAVAILABLE,
 }
 
@@ -62,6 +72,40 @@ def get_capabilities(current_user: User = Depends(reader), session: Session = De
 def list_sets(current_user: User = Depends(reader), session: Session = Depends(get_db)):
     try:
         return service.list_sets(session, current_user=current_user)
+    except SymbolLabellingServiceError as error:
+        raise _error(error) from None
+
+
+@router.post("/sets", response_model=LabellingSetSummary, status_code=status.HTTP_201_CREATED)
+def create_set(data: LabellingSetCreate, current_user: User = Depends(reader), session: Session = Depends(get_db)):
+    try:
+        return service.create_set(session, current_user=current_user, name=data.name, purpose=data.purpose)
+    except SymbolLabellingServiceError as error:
+        raise _error(error) from None
+
+
+@router.post("/sets/{set_id}/pages", response_model=LabellingPageSummary, status_code=status.HTTP_201_CREATED)
+async def upload_page(request: Request, set_id: RecordId,
+                      file: Annotated[UploadFile, File()],
+                      page_kind: Annotated[Literal["layout", "legend"], Form()],
+                      project_group: Annotated[str, Form(min_length=1, max_length=64)],
+                      current_user: User = Depends(reader), session: Session = Depends(get_db)):
+    limit = get_max_upload_size_bytes(request.app.state.settings)
+    try:
+        content = await file.read(limit + 1)
+    finally:
+        await file.close()
+    try:
+        if len(content) > limit:
+            raise SymbolLabellingServiceError("LABELLING_UPLOAD_TOO_LARGE")
+        if not content:
+            raise SymbolLabellingServiceError("LABELLING_UPLOAD_INVALID")
+        processed_directory = get_processed_directory(request.app.state.settings)
+        return service.add_uploaded_page(session, current_user=current_user,
+                                         processed_directory=processed_directory, set_id=set_id,
+                                         content=content, page_kind=page_kind, project_group=project_group)
+    except ProcessedDirectoryConfigurationError:
+        raise _error(SymbolLabellingServiceError("LABELLING_UNAVAILABLE")) from None
     except SymbolLabellingServiceError as error:
         raise _error(error) from None
 

@@ -85,16 +85,17 @@ class SymbolLabellingTests(unittest.TestCase):
             oauth_redirect_uri="http://localhost:8000/api/auth/callback",
             oauth_discovery_url="https://provider.invalid/.well-known/openid-configuration",
             oauth_scopes="openid profile email", session_secret=SESSION_SECRET,
-            processed_dir=cls.processed)
+            processed_dir=cls.processed, max_upload_size_mb=1)
         cls.client = TestClient(create_app(settings))
 
     @classmethod
     def tearDownClass(cls) -> None:
         cls.client.close()
         with Session(cls.engine) as session:
-            page_ids = select(LabellingPage.id).where(LabellingPage.set_id == cls.labelling_set.id)
+            set_ids = select(LabellingSet.id).where(LabellingSet.created_by_user_id.in_(cls.user_ids))
+            page_ids = select(LabellingPage.id).where(LabellingPage.set_id.in_(set_ids))
             session.execute(delete(LabellingRevision).where(LabellingRevision.page_id.in_(page_ids)))
-            session.execute(delete(LabellingPage).where(LabellingPage.set_id == cls.labelling_set.id))
+            session.execute(delete(LabellingPage).where(LabellingPage.set_id.in_(set_ids)))
             session.execute(delete(LabellingSet).where(LabellingSet.created_by_user_id.in_(cls.user_ids)))
             session.execute(delete(DatasetApproverAssignment).where(
                 DatasetApproverAssignment.assignee_user_id.in_(cls.user_ids)))
@@ -237,6 +238,37 @@ class SymbolLabellingTests(unittest.TestCase):
         export = self.client.get(f"/api/admin/symbol-labelling/sets/{self.labelling_set.id}/export").json()
         self.assertEqual(export["approved_pages"], [])
         self.assertEqual(export["pending_pages"][0]["state"], "complete")
+
+    def test_admin_creates_a_set_and_uploads_pages_in_the_browser(self) -> None:
+        name = f"Uploaded {uuid4().hex}"
+        self._login(self.designer)
+        self.assertEqual(self.client.post("/api/admin/symbol-labelling/sets",
+                                          json={"name": name, "purpose": "training"}).status_code, 403)
+        self._login(self.admin)
+        created = self.client.post("/api/admin/symbol-labelling/sets", json={"name": name, "purpose": "training"})
+        self.assertEqual(created.status_code, 201, created.text)
+        set_id = created.json()["id"]
+        self.assertEqual(self.client.post("/api/admin/symbol-labelling/sets",
+                                          json={"name": name, "purpose": "training"}).status_code, 409)
+        upload = lambda content, group="set-77", kind="layout": self.client.post(  # noqa: E731
+            f"/api/admin/symbol-labelling/sets/{set_id}/pages",
+            files={"file": ("plan.png", content, "image/png")}, data={"page_kind": kind, "project_group": group})
+        content = _png(90, 50, 77)
+        page = upload(content)
+        self.assertEqual(page.status_code, 201, page.text)
+        self.assertEqual((page.json()["width"], page.json()["height"], page.json()["state"]), (90, 50, "unlabelled"))
+        self.assertEqual(upload(content).status_code, 409)
+        self.assertEqual(upload(b"not an image").status_code, 422)
+        self.assertEqual(upload(_png(10, 10, 5), group="../escape").status_code, 422)
+        self.assertEqual(upload(b"x" * (1024 * 1024 + 1)).status_code, 413)
+        legend = upload(_png(40, 30, 9), kind="legend")
+        self.assertEqual(legend.status_code, 201, legend.text)
+        image = self.client.get(f"/api/admin/symbol-labelling/pages/{page.json()['id']}/image")
+        self.assertEqual(image.content, content)
+        detail = self.client.get(f"/api/admin/symbol-labelling/sets/{set_id}").json()
+        self.assertEqual([row["page_kind"] for row in detail["pages"]], ["layout", "legend"])
+        layout = self.client.get(f"/api/admin/symbol-labelling/pages/{page.json()['id']}").json()
+        self.assertEqual(layout["legend_page_ids"], [legend.json()["id"]])
 
     def test_registration_rejects_hash_mismatch_and_leaves_nothing(self) -> None:
         bad = PageSource(path=self.sources[0].path, page_kind="layout", project_group="set-09",

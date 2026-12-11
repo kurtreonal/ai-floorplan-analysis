@@ -68,6 +68,20 @@ class LabellingRevisionWrite(BaseModel):
         return self
 
 
+class LabellingSetCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: Annotated[str, Field(min_length=1, max_length=120)]
+    purpose: Literal["sealed_test", "validation", "training"]
+
+    @field_validator("name")
+    @classmethod
+    def normalized_name(cls, value: str) -> str:
+        if value != value.strip() or any(not character.isprintable() for character in value):
+            raise ValueError("Set names must be trimmed printable text.")
+        return value
+
+
 class LabellingApprovalWrite(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

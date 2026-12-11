@@ -70,6 +70,81 @@ export function toPayloadItem(item) {
   return { ...base, out_of_catalog_text: item.out_of_catalog_text.trim() }
 }
 
+// Undo history: one document of {items, past, future, lastKey}. Edits with
+// the same coalesce key (e.g. typing in one text field) share one undo step.
+export const HISTORY_LIMIT = 200
+
+export function historyStart(items) {
+  return { items, past: [], future: [], lastKey: null }
+}
+
+export function historyCommit(document, nextItems, coalesceKey = null) {
+  if (nextItems === document.items) return document
+  const merge = coalesceKey !== null && coalesceKey === document.lastKey
+  return {
+    items: nextItems,
+    past: merge ? document.past : [...document.past, document.items].slice(-HISTORY_LIMIT),
+    future: [],
+    lastKey: coalesceKey,
+  }
+}
+
+export function historyUndo(document) {
+  if (!document.past.length) return document
+  return { items: document.past.at(-1), past: document.past.slice(0, -1),
+    future: [document.items, ...document.future], lastKey: null }
+}
+
+export function historyRedo(document) {
+  if (!document.future.length) return document
+  return { items: document.future[0], past: [...document.past, document.items],
+    future: document.future.slice(1), lastKey: null }
+}
+
+export function nudge(item, dx, dy, width, height) {
+  return { ...item, ...clampBox({ ...item, x: item.x + dx, y: item.y + dy }, width, height) }
+}
+
+export function duplicateItem(item, width, height, id = newItemId()) {
+  const offset = Math.max(4, Math.round(Math.min(item.width, item.height) / 2))
+  return { ...item, id, ...clampBox({ ...item, x: item.x + offset, y: item.y + offset }, width, height) }
+}
+
+export function nextSelection(items, selectedId, step) {
+  if (!items.length) return null
+  const index = items.findIndex((item) => item.id === selectedId)
+  if (index < 0) return items[step > 0 ? 0 : items.length - 1].id
+  return items[(index + step + items.length) % items.length].id
+}
+
+export function pushRecent(list, legendId, limit = 9) {
+  if (!Number.isSafeInteger(legendId)) return list
+  return [legendId, ...list.filter((value) => value !== legendId)].slice(0, limit)
+}
+
+export const SHORTCUTS = [
+  ['V', 'Select / move tool'],
+  ['B', 'Draw symbol tool'],
+  ['I', 'Skip-area tool'],
+  ['C', 'Turn continuous drawing on or off'],
+  ['1 – 9', 'Use a recent label (also relabels the selected box)'],
+  ['L', 'Jump to the active-label search'],
+  ['Ctrl+Z', 'Undo'],
+  ['Ctrl+Shift+Z / Ctrl+Y', 'Redo'],
+  ['Delete / Backspace', 'Delete the selected box'],
+  ['Ctrl+D', 'Duplicate the selected box'],
+  ['Arrow keys', 'Nudge the selected box 1 px (Shift: 10 px)'],
+  ['Tab / Shift+Tab', 'Select the next / previous box'],
+  ['Esc', 'Cancel the box being drawn, or deselect'],
+  ['+ / −', 'Zoom in / out'],
+  ['0', 'Fit the whole page'],
+  ['Space + drag', 'Pan while a drawing tool is active'],
+  ['Mouse wheel', 'Zoom at the pointer'],
+  ['Ctrl+S', 'Save draft'],
+  ['Ctrl+Enter', 'Save and mark complete'],
+  ['?', 'Show or hide this list'],
+]
+
 export function summarize(items) {
   return {
     symbols: items.filter((item) => item.kind === 'symbol').length,

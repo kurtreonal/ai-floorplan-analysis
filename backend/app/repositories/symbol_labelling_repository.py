@@ -23,6 +23,16 @@ def list_pages(session: Session, set_id: int) -> list[LabellingPage]:
     ))
 
 
+def find_page_by_source(session: Session, set_id: int, source_sha256: str) -> LabellingPage | None:
+    return session.scalar(select(LabellingPage).where(
+        LabellingPage.set_id == set_id, LabellingPage.source_sha256 == source_sha256))
+
+
+def next_display_order(session: Session, set_id: int) -> int:
+    current = session.scalar(select(func.max(LabellingPage.display_order)).where(LabellingPage.set_id == set_id))
+    return (current or 0) + 1
+
+
 def get_page(session: Session, page_id: int, *, for_update: bool = False) -> LabellingPage | None:
     statement = select(LabellingPage).where(LabellingPage.id == page_id)
     if for_update:

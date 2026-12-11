@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -28,6 +29,8 @@ from app.services.dataset_approver_assignment_service import (
 STORAGE_FOLDER = "symbol-labelling"
 MEDIA_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png"}
 MAXIMUM_PAGE_BYTES = 60 * 1024 * 1024
+MAXIMUM_PAGE_PIXELS = 100_000_000
+PROJECT_GROUP = re.compile(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,63}")
 BOUNDS_TOLERANCE = 0.5
 ERROR_MESSAGES = {
     "LABELLING_FORBIDDEN": "You are not authorized for this labelling action.",
@@ -42,6 +45,10 @@ ERROR_MESSAGES = {
     "LABELLING_APPROVAL_INCOMPLETE": "Only a revision marked complete can be approved.",
     "LABELLING_APPROVAL_SELF_AUTHORED": "The Dataset Approver cannot approve their own revision.",
     "LABELLING_IMAGE_UNAVAILABLE": "The page image could not be retrieved.",
+    "LABELLING_UPLOAD_INVALID": "Upload a readable JPEG or PNG image and a drawing-set name (letters, numbers, spaces, . _ -).",
+    "LABELLING_UPLOAD_TOO_LARGE": "The image is larger than the allowed upload size.",
+    "LABELLING_PAGE_DUPLICATE": "This exact image is already in the labelling set.",
+    "LABELLING_SET_NAME_CONFLICT": "A labelling set with this name already exists.",
     "LABELLING_UNAVAILABLE": "The labelling records could not be processed.",
 }
 
@@ -340,52 +347,147 @@ class PageSource:
     expected_sha256: str
 
 
+def _inspect_image(content: bytes) -> tuple[str, int, int]:
+    """Decode-check an upload: JPEG or PNG only, bounded pixel count."""
+    import io
+    import warnings
+
+    from PIL import Image, UnidentifiedImageError
+
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", Image.DecompressionBombWarning)
+            with Image.open(io.BytesIO(content)) as image:
+                image_format, (width, height) = image.format, image.size
+                if width * height > MAXIMUM_PAGE_PIXELS:
+                    raise SymbolLabellingServiceError("LABELLING_UPLOAD_INVALID")
+                image.verify()
+    except SymbolLabellingServiceError:
+        raise
+    except (UnidentifiedImageError, OSError, ValueError, SyntaxError,
+            Image.DecompressionBombError, Image.DecompressionBombWarning):
+        raise SymbolLabellingServiceError("LABELLING_UPLOAD_INVALID") from None
+    extension = {"JPEG": ".jpg", "PNG": ".png"}.get(image_format)
+    if extension is None or width <= 0 or height <= 0:
+        raise SymbolLabellingServiceError("LABELLING_UPLOAD_INVALID")
+    return extension, width, height
+
+
+def _store_page(session: Session, *, labelling_set: LabellingSet, processed_directory: Path,
+                content: bytes, page_kind: str, project_group: str, display_order: int,
+                written: list[Path]) -> LabellingPage:
+    """Store one verified page verbatim in private storage and record it."""
+    if page_kind not in ("layout", "legend") or not PROJECT_GROUP.fullmatch(project_group):
+        raise SymbolLabellingServiceError("LABELLING_UPLOAD_INVALID")
+    extension, width, height = _inspect_image(content)
+    digest = hashlib.sha256(content).hexdigest()
+    if repository.find_page_by_source(session, labelling_set.id, digest) is not None:
+        raise SymbolLabellingServiceError("LABELLING_PAGE_DUPLICATE")
+    root = processed_directory.resolve(strict=False)
+    target = root / STORAGE_FOLDER / str(labelling_set.id) / f"{digest}{extension}"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if not target.exists():
+        target.write_bytes(content)
+        written.append(target)
+    return repository.add_and_flush(session, LabellingPage(
+        set_id=labelling_set.id, page_kind=page_kind, project_group=project_group,
+        source_sha256=digest, storage_reference=target.relative_to(root).as_posix(),
+        media_type=MEDIA_TYPES[extension], width=width, height=height, display_order=display_order))
+
+
+def _discard(written: list[Path]) -> None:
+    for path in written:
+        path.unlink(missing_ok=True)
+        if path.parent.is_dir() and not any(path.parent.iterdir()):
+            path.parent.rmdir()
+
+
+def _require_labeller(session: Session, user: User) -> None:
+    if not capabilities(session, user).can_label:
+        raise SymbolLabellingServiceError("LABELLING_FORBIDDEN")
+
+
+def create_set(session: Session, *, current_user: User, name: str, purpose: str) -> dict:
+    _require_labeller(session, current_user)
+    try:
+        if repository.find_set_by_name(session, name) is not None:
+            raise SymbolLabellingServiceError("LABELLING_SET_NAME_CONFLICT")
+        labelling_set = repository.add_and_flush(session, LabellingSet(
+            name=name, purpose=purpose, created_by_user_id=current_user.id))
+        activity_log.record(session, current_user, "LABELLING_SET_CREATED", "labelling_set",
+                            labelling_set.id, f"{name} ({purpose})")
+        session.commit()
+        session.refresh(labelling_set)
+        return _set_summary(labelling_set, [], {})
+    except SymbolLabellingServiceError:
+        session.rollback()
+        raise
+    except IntegrityError:
+        session.rollback()
+        raise SymbolLabellingServiceError("LABELLING_SET_NAME_CONFLICT") from None
+    except SQLAlchemyError:
+        session.rollback()
+        raise SymbolLabellingServiceError("LABELLING_UNAVAILABLE") from None
+
+
+def add_uploaded_page(session: Session, *, current_user: User, processed_directory: Path,
+                      set_id: int, content: bytes, page_kind: str, project_group: str) -> dict:
+    """Admin browser upload: the file is decode-checked and stored verbatim."""
+    _require_labeller(session, current_user)
+    written: list[Path] = []
+    try:
+        labelling_set = repository.get_set(session, set_id)
+        if labelling_set is None:
+            raise SymbolLabellingServiceError("LABELLING_SET_NOT_FOUND")
+        order = repository.next_display_order(session, set_id)
+        page = _store_page(session, labelling_set=labelling_set, processed_directory=processed_directory,
+                           content=content, page_kind=page_kind, project_group=project_group,
+                           display_order=order, written=written)
+        activity_log.record(session, current_user, "LABELLING_PAGE_UPLOADED", "labelling_set",
+                            labelling_set.id, f"{page_kind} page for {project_group} ({page.width}x{page.height})")
+        session.commit()
+        session.refresh(page)
+        return _page_summary(page, None)
+    except SymbolLabellingServiceError:
+        session.rollback()
+        _discard(written)
+        raise
+    except IntegrityError:
+        session.rollback()
+        _discard(written)
+        raise SymbolLabellingServiceError("LABELLING_PAGE_DUPLICATE") from None
+    except (SQLAlchemyError, OSError):
+        session.rollback()
+        _discard(written)
+        raise SymbolLabellingServiceError("LABELLING_UNAVAILABLE") from None
+
+
 def register_set(session: Session, *, actor: User, processed_directory: Path, name: str,
                  purpose: str, sources: list[PageSource],
                  split_record_sha256: str | None = None) -> LabellingSet:
-    """Offline registration (CLI only). Copies each verified source verbatim into
+    """Offline registration (CLI). Copies each hash-verified source verbatim into
     private processed storage; the source files are never modified."""
-    from PIL import Image
-
     if actor.role is None or actor.role.name != "ADMIN":
         raise SymbolLabellingServiceError("LABELLING_FORBIDDEN")
     if repository.find_set_by_name(session, name) is not None:
         raise ValueError("A labelling set with this name already exists.")
-    labelling_set = repository.add_and_flush(session, LabellingSet(
-        name=name, purpose=purpose, split_record_sha256=split_record_sha256,
-        created_by_user_id=actor.id))
-    target_root = processed_directory.resolve(strict=False) / STORAGE_FOLDER / str(labelling_set.id)
     written: list[Path] = []
     try:
-        target_root.mkdir(parents=True, exist_ok=False)
+        labelling_set = repository.add_and_flush(session, LabellingSet(
+            name=name, purpose=purpose, split_record_sha256=split_record_sha256,
+            created_by_user_id=actor.id))
         for order, source in enumerate(sources, start=1):
             content = source.path.read_bytes()
-            digest = hashlib.sha256(content).hexdigest()
-            if digest != source.expected_sha256:
+            if hashlib.sha256(content).hexdigest() != source.expected_sha256:
                 raise ValueError(f"Source hash mismatch for page {order}.")
-            with Image.open(source.path) as image:
-                image_format = image.format
-                width, height = image.size
-            extension = {"JPEG": ".jpg", "PNG": ".png"}.get(image_format)
-            if extension is None:
-                raise ValueError(f"Page {order} is not a JPEG or PNG image.")
-            target = target_root / f"{digest}{extension}"
-            if not target.exists():
-                target.write_bytes(content)
-                written.append(target)
-            repository.add_and_flush(session, LabellingPage(
-                set_id=labelling_set.id, page_kind=source.page_kind,
-                project_group=source.project_group, source_sha256=digest,
-                storage_reference=target.relative_to(processed_directory.resolve(strict=False)).as_posix(),
-                media_type=MEDIA_TYPES[extension], width=width, height=height, display_order=order))
+            _store_page(session, labelling_set=labelling_set, processed_directory=processed_directory,
+                        content=content, page_kind=source.page_kind, project_group=source.project_group,
+                        display_order=order, written=written)
         activity_log.record(session, actor, "LABELLING_SET_REGISTERED", "labelling_set",
                             labelling_set.id, f"{name}: {len(sources)} pages ({purpose})")
         session.commit()
         return labelling_set
     except BaseException:
         session.rollback()
-        for path in written:
-            path.unlink(missing_ok=True)
-        if target_root.is_dir() and not any(target_root.iterdir()):
-            target_root.rmdir()
+        _discard(written)
         raise

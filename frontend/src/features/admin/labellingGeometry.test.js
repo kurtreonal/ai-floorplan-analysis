@@ -50,3 +50,34 @@ describe('labelling geometry', () => {
     expect(newItemId()).toMatch(/^[A-Za-z0-9_-]+$/)
   })
 })
+
+describe('labelling history and editing helpers', () => {
+  it('undoes and redoes edits, coalescing repeated keyed edits into one step', async () => {
+    const { historyCommit, historyRedo, historyStart, historyUndo } = await import('./labellingGeometry.js')
+    let doc = historyStart([])
+    doc = historyCommit(doc, [{ id: 'a' }])
+    doc = historyCommit(doc, [{ id: 'a', t: 'C' }], 'text:a')
+    doc = historyCommit(doc, [{ id: 'a', t: 'CC' }], 'text:a')
+    expect(doc.past).toHaveLength(2)
+    doc = historyUndo(doc)
+    expect(doc.items).toEqual([{ id: 'a' }])
+    doc = historyRedo(doc)
+    expect(doc.items).toEqual([{ id: 'a', t: 'CC' }])
+    expect(historyCommit(doc, doc.items)).toBe(doc)
+    expect(historyUndo(historyStart([]))).toEqual(historyStart([]))
+  })
+
+  it('nudges and duplicates inside the page, cycles selection and keeps recent labels unique', async () => {
+    const { duplicateItem, nextSelection, nudge, pushRecent } = await import('./labellingGeometry.js')
+    const item = { id: 'a', kind: 'symbol', x: 95, y: 5, width: 10, height: 10, catalog_legend_id: 3 }
+    expect(nudge(item, 10, -10, 100, 80)).toMatchObject({ x: 90, y: 0 })
+    const copy = duplicateItem(item, 100, 80, 'b')
+    expect(copy).toMatchObject({ id: 'b', x: 90, y: 10, catalog_legend_id: 3 })
+    const items = [{ id: 'a' }, { id: 'b' }, { id: 'c' }]
+    expect(nextSelection(items, 'c', 1)).toBe('a')
+    expect(nextSelection(items, null, -1)).toBe('c')
+    expect(nextSelection([], 'a', 1)).toBeNull()
+    expect(pushRecent([3, 2, 1], 2)).toEqual([2, 3, 1])
+    expect(pushRecent(Array.from({ length: 9 }, (_, index) => index + 1), 42)).toHaveLength(9)
+  })
+})
