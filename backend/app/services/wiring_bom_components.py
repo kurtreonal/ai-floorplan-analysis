@@ -3,12 +3,23 @@ import re
 from decimal import Decimal
 
 
+SINGLE_CONDUCTOR=re.compile(r'\b(?:THHN|THW|single[ -]?core|single conductor)\b',re.I)
+
+
+def is_single_conductor(*descriptions):
+    """True when a product description names single-conductor wire (counted per conductor)."""
+    return bool(SINGLE_CONDUCTOR.search(' '.join(str(d or '') for d in descriptions)))
+
+
+def row_product_text(row):
+    return (row.get('material_name'),row.get('client_product_name'),row.get('client_product_specification'))
+
+
 def apply_conductor_quantity(row):
     """A single-core product needs an explicit count; cable cores are not a multiplier."""
     if row.get('kind')!='path' or row.get('material_kind')!='wire' or row.get('saved_route_version_id'):
         return
-    description=' '.join(str(row.get(k) or '') for k in ('material_name','client_product_name','client_product_specification'))
-    if re.search(r'\b(?:THHN|THW|single[ -]?core|single conductor)\b',description,re.I) and row['unit']=='meter':
+    if is_single_conductor(*row_product_text(row)) and row['unit']=='meter':
         count=row.get('conductor_count')
         row['route_meters']=row.get('route_meters',row['quantity'])
         if count is None:

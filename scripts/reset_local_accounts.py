@@ -28,6 +28,9 @@ PROJECT_DATA_TABLES = frozenset({
     "walls", "detected_symbols", "detection_reviews", "detection_class_corrections", "manual_symbols",
     "layout_versions", "layout_save_requests", "page_scale_settings", "floor_elevation_settings",
     "generated_route_versions", "estimates", "estimate_items", "estimate_sources",
+    # Reviewed 12 December 2026: per-project tables added since October.
+    "project_assignments", "project_price_versions", "item_price_assignments",
+    "project_publications", "plan_measurement_settings", "floor_plan_lifecycle_events",
 })
 
 

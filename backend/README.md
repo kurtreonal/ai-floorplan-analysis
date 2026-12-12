@@ -316,7 +316,8 @@ plan. Stop the backend and its workers before adding `--apply`.
 - It clears cached email/name/avatar fields, removes only recognized unreferenced test
   accounts and test roles, and rotates the private session key.
 - Restart the backend to invalidate all signed sessions, then sign in fresh from the
-  frontend; verified OIDC claims refill profile fields on the same account ID.
+  frontend. Sign-in keeps the same account ID; since 25 October Google does not
+  refill or rename a managed account's profile.
 - Provider subjects, roles, project ownership, reviewed geometry and historical
   references are kept. Referenced test accounts stay until their linked history is
   handled separately. Google accounts and project content are untouched.
@@ -328,7 +329,7 @@ For an explicitly authorized reset of all projects instead, run
 the repository root to inspect the plan, then add `--apply` after stopping the
 backend/workers.
 
-- This independent mode removes only the 25 reviewed project-owned tables, in live
+- This independent mode removes only the reviewed project-owned tables, in live
   foreign-key dependency order, inside one transaction. Unknown or cyclic dependencies
   fail before deletion; foreign-key enforcement stays on.
 - Accounts, roles, sessions, shared legend/history and material catalogs, dataset

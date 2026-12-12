@@ -77,6 +77,17 @@ def takeoff_path_groups(document):
             projected.add(identity)
         wires=[dict(w,junction_attachments=[a for a in w.get('junction_attachments',[])
                                             if a['junction_id'] not in projected]) for w in wires]
+    # A junction left with one included path (its partner was deleted or rejected) is
+    # just that wire's end. Drop it from this calculation only, so one dangling
+    # junction cannot block the whole takeoff. Saving still validates junctions strictly.
+    members={}
+    for wire in wires:
+        for attachment in wire.get('junction_attachments',[]):
+            members.setdefault(attachment['junction_id'],set()).add(wire['id'])
+    dangling={identity for identity,ids in members.items() if len(ids)<2}
+    if dangling:
+        wires=[dict(w,junction_attachments=[a for a in w.get('junction_attachments',[])
+                                            if a['junction_id'] not in dangling]) for w in wires]
     networks = wire_networks(wires)
     groups = {}
     for wire in wires:

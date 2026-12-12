@@ -92,7 +92,7 @@ API access lives in `src/api/*.js` (28 modules). All of them call `${VITE_API_BA
 
 - **Methods:** Admin-managed username/password (`POST /api/auth/password-login`, memory-hard hashes in `local_credentials`) and Google OIDC (`/api/auth/login` → `/api/auth/callback`, registered for `http://localhost:8000/api/auth/callback`). Access is invitation-only, and Google must be linked from User settings after a password sign-in.
 - **Session check** (`app/api/dependencies.py:get_current_user`): the session must hold an integer `user_id`, and the user must exist with a role, be enabled (`account_access.disabled`), and match `account_revision` (sessions are revoked by bumping the revision). **Every non-Admin user must have a `local_credentials` row** (`app/services/authentication.py:resolve_current_user`). Unmanaged legacy Designer/Client rows are rejected with 401.
-- **Email security:** new-device verification codes and password recovery (`/api/auth/pending`, `/api/auth/reset-password`, trusted devices), with SMTP configured in `.env`.
+- **Email codes** (`app/api/routes/email_security.py`): forgot password (`/api/auth/recover` → `/verify-code` → `/reset-password`), change password (`/api/auth/password-code`, then `PUT /api/auth/credentials` with the code) and change email (`POST /api/auth/emails` → `/verify-code`). Codes go to the account email; SMTP is configured in `.env`. Sign-in accepts a username or the account email and never asks for a code.
 - **Browser origin:** the cookie and the OAuth callback belong to the host in `VITE_API_BASE_URL` (`localhost`). Browsers treat `localhost`, `127.0.0.1` and `[::1]` as different sites. Since this branch, `src/api/loopbackOrigin.js` redirects a page opened on another loopback name (Vite prints `http://127.0.0.1:5173`) to the matching name before the app renders (§7, P1).
 
 ## 6. Run and verify
@@ -150,7 +150,7 @@ What the graph shows: the most-connected project abstractions are `User`, `Floor
 
 > Snapshot from 1 December 2026. On 11 December 2026 the entries for Admin symbol labelling and `start-dev` were added, and the API, table and backend-test counts were re-measured from the live app. Other counts are still the 1 December figures.
 
-### A. HTTP API (149 operations in 28 modules)
+### A. HTTP API (146 operations in 28 modules)
 
 Generated from the live FastAPI app (`app.main:app`); 149 of these operations appear in the OpenAPI schema at `/docs`. Authorization is enforced server-side per route; see each route module.
 
@@ -176,7 +176,6 @@ Generated from the live FastAPI app (`app.main:app`); 149 of these operations ap
 | Method | Path | Handler |
 |---|---|---|
 | GET | `/api/auth/callback` | `oauth_callback` |
-| PUT | `/api/auth/contact-email` | `contact_email` |
 | PUT | `/api/auth/credentials` | `save_credentials` |
 | DELETE | `/api/auth/link-google` | `unlink_google` |
 | POST | `/api/auth/link-google` | `begin_link` |
@@ -257,12 +256,10 @@ Generated from the live FastAPI app (`app.main:app`); 149 of these operations ap
 
 | Method | Path | Handler |
 |---|---|---|
-| GET | `/api/auth/emails` | `emails` |
-| POST | `/api/auth/emails` | `enroll` |
-| GET | `/api/auth/pending` | `pending` |
+| POST | `/api/auth/emails` | `change_email` |
+| POST | `/api/auth/password-code` | `password_code` |
 | POST | `/api/auth/recover` | `recover` |
 | POST | `/api/auth/reset-password` | `reset` |
-| POST | `/api/auth/send-code` | `signin_code` |
 | POST | `/api/auth/verify-code` | `verify` |
 
 **`routes/estimates`**
@@ -1015,14 +1012,14 @@ Generated from the live FastAPI app (`app.main:app`); 149 of these operations ap
 | `api` | 29 | 22 | — |
 | `components` | 10 | 2 | MutationNotifications, NotificationCenter, ViewportFrame, WorkspacePanel, WorkspaceSidebar |
 | `features/admin` | 24 | 5 | AdminActivity, AdminAssemblies, AdminClients, AdminDashboard, AdminDefaults, AdminDraftReviews, AdminLegendPanel, AdminLegendPreview, AdminSymbolLabelling, LabellingCanvas (+11) |
-| `features/auth` | 5 | 3 | AuthRecoveryScreen, ProtectedAppPage, SignInPage, SignInVerification |
+| `features/auth` | 5 | 3 | AuthRecoveryScreen, PasswordRecovery, ProtectedAppPage, SignInPage |
 | `features/contact` | 5 | 0 | ContactCenter, ContactForm, MessageReader, RecipientPicker |
 | `features/detection-review` | 65 | 34 | BatchSelectionEditor, CanvasMeasurements, DemoInterpretationCanvas, DemoInterpretationPage, DetectionInspector, DetectionReviewCanvas, DetectionReviewPage, DeviceBrandEditor (+26) |
 | `features/editor-2d` | 6 | 4 | CanonicalLayoutCanvas, LayoutEditorPage, LayoutLayerControls, LayoutSymbolEditor |
 | `features/estimation` | 16 | 7 | ApplyClientPrices, BOMPanel, BOMPricingControls, BOMTable, ClientPricingPanel, CompactBOMTable, ConduitProductInput, DeviceProductChoice (+4) |
 | `features/projects` | 27 | 7 | AnalysisSettingsPanel, ApprovedClientBOM, ClientDirectoryTable, ClientPlanSubmission, ClientPortal, ClientProjectTable, CreateProjectFloorForm, CreateProjectForm (+18) |
 | `features/routing` | 11 | 11 | CircuitPlanningPanel, RouteLines3D, RoutingObstacles, RoutingPanel, WiringTube3D |
-| `features/settings` | 8 | 1 | AccountDialog, AccountSignInSettings, EmailAuthenticationRow, PasswordFields, UserPreferences, UserSettingsPage |
+| `features/settings` | 8 | 1 | AccountDialog, AccountSignInSettings, PasswordFields, UserPreferences, UserSettingsPage |
 | `features/viewer-3d` | 32 | 24 | CanonicalScene, DeviceBody, DeviceMesh, DraftWiring3D, DrawingPlane3D, JoinedWallMesh, SpatialDrawingControls, StudioBenchmark (+9) |
 | `geometry` | 3 | 6 | — |
 | `lib` | 1 | 0 | — |

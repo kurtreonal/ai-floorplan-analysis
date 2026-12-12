@@ -50,7 +50,9 @@ export async function fetchBOM(projectId, { signal, floorPlanId, processingJobId
   const query = scopeQuery(floorPlanId,processingJobId,conduitMaterialId,paperSize,wireMaterialId,customWidthMm,customHeightMm,wireMetersPerUnit,wirePricePerMeter,conduitPricePerMeter,scaleDenominator,deviceMaterials,purchasePricing)
   const response = await fetch(`${API_BASE_URL}/api/projects/${projectId}/bom${draftPreview ? '/preview' : ''}${query}`, { credentials: 'include', signal,
     ...(draftPreview ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(draftPreview)} : {}) })
-  if (!response.ok) throw new Error('Bill of materials is unavailable. Check project access and try again.')
+  if (!response.ok) throw new Error([401, 403, 404].includes(response.status)
+    ? 'Bill of materials is unavailable. Check project access and try again.'
+    : 'The bill of materials could not be calculated from the saved plan. Reload, or ask the Designer to check the saved wiring.')
   const body = await response.json()
   if (!body || body.project_id !== projectId || !Array.isArray(body.components) || !Array.isArray(body.layouts)
     || !Array.isArray(body.missing_layout_floors) || !['measured', 'unavailable'].includes(body.route_state)) throw new Error('Invalid BOM response.')

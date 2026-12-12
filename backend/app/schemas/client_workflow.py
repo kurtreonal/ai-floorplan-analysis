@@ -27,9 +27,13 @@ class PersonDetails(BaseModel):
         return ' '.join(x for x in (self.first_name, self.middle_name, self.last_name) if x)
 
 
+USERNAME = dict(min_length=3, max_length=80, pattern=r'^[A-Za-z0-9._@+-]+$')
+
+
 class PasswordLogin(BaseModel):
     model_config = ConfigDict(extra='forbid')
-    username: str = Field(min_length=3, max_length=80, pattern=r'^[A-Za-z0-9._@+-]+$')
+    # A username, or the account's email address.
+    username: str = Field(min_length=3, max_length=254, pattern=r'^[A-Za-z0-9._@+-]+$')
     password: str = Field(min_length=1, max_length=256, repr=False)
 
     @field_validator('username',mode='before')
@@ -39,8 +43,9 @@ class PasswordLogin(BaseModel):
 
 
 class ManagedAccountCreate(PasswordLogin, PersonDetails):
-    password: str = Field(min_length=15, max_length=256, repr=False)
-    confirm_password: str = Field(min_length=15,max_length=256,repr=False)
+    username: str = Field(**USERNAME)
+    password: str = Field(min_length=8, max_length=256, repr=False)
+    confirm_password: str = Field(min_length=8,max_length=256,repr=False)
     display_name: str | None = Field(default=None, max_length=255)
     email: str | None = Field(default=None, max_length=320)
     role: Literal['DESIGNER', 'CLIENT'] = 'CLIENT'
@@ -58,8 +63,8 @@ class ManagedAccountUpdate(PersonDetails):
     email: str | None = Field(default=None, max_length=320)
     role: Literal['ADMIN', 'DESIGNER', 'CLIENT']
     username: str | None = Field(default=None, min_length=3, max_length=80, pattern=r'^[A-Za-z0-9._@+-]+$')
-    password: str | None = Field(default=None, min_length=15, max_length=256, repr=False)
-    confirm_password: str | None = Field(default=None,min_length=15,max_length=256,repr=False)
+    password: str | None = Field(default=None, min_length=8, max_length=256, repr=False)
+    confirm_password: str | None = Field(default=None,min_length=8,max_length=256,repr=False)
     disabled: bool = False
     expected_revision: int = Field(ge=0)
 
@@ -81,23 +86,17 @@ class AccountDelete(BaseModel):
 
 
 class CredentialUpdate(PasswordLogin):
-    password: str = Field(min_length=15, max_length=256, repr=False)
-    current_password: str | None = Field(default=None, max_length=256, repr=False)
-    confirm_password: str = Field(min_length=15,max_length=256,repr=False)
+    """Change username/password with a code emailed to the account address."""
+    username: str = Field(**USERNAME)
+    password: str = Field(min_length=8, max_length=256, repr=False)
+    challenge_id: str = Field(pattern=r'^[a-f0-9]{32}$')
+    code: str = Field(pattern=r'^\d{5}$', repr=False)
+    confirm_password: str = Field(min_length=8,max_length=256,repr=False)
 
     @model_validator(mode='after')
     def matching_passwords(self):
         if self.password!=self.confirm_password:raise ValueError('The passwords do not match.')
         return self
-
-
-class LinkAccount(BaseModel):
-    model_config = ConfigDict(extra='forbid')
-    current_password: str | None = Field(default=None, max_length=256, repr=False)
-
-
-class ContactEmailUpdate(LinkAccount):
-    email: str | None = Field(default=None, max_length=320)
 
 
 class ProjectAllocation(BaseModel):

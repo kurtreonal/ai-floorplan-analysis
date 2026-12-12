@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_engine
 from app.models import FloorPlan, ProcessingJob, Project, ProjectFloor, Role, User
-from app.services.authentication import ExternalOIDCIdentity, resolve_external_user
+from app.services.authentication import ExternalOIDCIdentity, resolve_external_user, AccountNotProvisioned
 
 
 spec = importlib.util.spec_from_file_location("reset_local_accounts", Path(__file__).resolve().parents[2] / "scripts/reset_local_accounts.py")
@@ -85,11 +85,11 @@ class AccountResetMySQLTests(unittest.TestCase):
             self.assertEqual(refreshed.id, original_id)
             self.assertEqual(refreshed.role.name, "ADMIN")
             self.assertEqual(project.owner_id, original_id)
-            self.assertEqual(refreshed.email, "new@example.test")
-            other, created = resolve_external_user(session, ExternalOIDCIdentity(provider="google", subject=uuid4().hex))
-            self.assertTrue(created)
-            self.assertNotEqual(other.id, original_id)
-            self.assertEqual(other.role.name, "DESIGNER")
+            # Since 25 October a Google sign-in does not rename a managed account, and an
+            # unknown identity is rejected instead of auto-created (AGENTS.md section 23).
+            self.assertIsNone(refreshed.email)
+            with self.assertRaises(AccountNotProvisioned):
+                resolve_external_user(session, ExternalOIDCIdentity(provider="google", subject=uuid4().hex))
         finally:
             session.close()
             transaction.rollback()

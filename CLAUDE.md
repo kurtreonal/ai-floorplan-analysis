@@ -77,10 +77,9 @@ cd frontend; npm.cmd run lint; npm.cmd test; npm.cmd run build
 - **Never** run backend tests against the real `ved_electrical` database.
   `run_isolated_backend_tests.py` refuses to start unless `TEST_DATABASE_URL`
   points to the restricted, empty `ved_electrical_verify` schema.
-- Both suites have a known failure backlog. Frontend (29 November 2026): 246
-  failed / 675 passed, from label drift. Backend (10 December 2026): 87 failed /
-  1855 passed. Details are in `docs/MIGRATION_HANDOFF.md` §7. Compare against
-  that baseline; the backlog is not caused by your change.
+- Baseline (13 December 2026): frontend 909 passed, 0 failed. Backend 84 failed /
+  1856 passed; the backlog is grouped by cause in `docs/AUDIT.md` §4. Compare
+  against that baseline; the backlog is not caused by your change.
 - Report every acceptance criterion as PASS / FAIL / NOT TESTED / BLOCKED
   (AGENTS.md §33). Never claim a run you didn't do.
 

@@ -172,6 +172,23 @@ def options(session, user, project_id, price_version_id=None):
         materials=list(materials.values()))
 
 
+def committed_quantity(row, material):
+    """Quantity the live BOM will price once this product is applied.
+
+    A route without a conductor count is priced per route until its product is known;
+    applying a single-conductor product (THHN) brings in the route's default count.
+    """
+    from app.services.wiring_bom_components import is_single_conductor
+    if row['quantity'] is None:
+        return None
+    quantity = Decimal(str(row['quantity']))
+    if (row.get('kind') == 'path' and row.get('material_kind') == 'wire' and row['unit'] == 'meter'
+            and row.get('conductor_count') is None and row.get('default_conductor_count')
+            and is_single_conductor(material.name)):
+        quantity *= row['default_conductor_count']
+    return quantity
+
+
 def preview(session, user, project_id, selection):
     planning = inventory(session, user, project_id)
     version = pricing.get_version(session, user, project_id, selection.price_version_id)
@@ -231,11 +248,12 @@ def preview(session, user, project_id, selection):
             continue
         factor = Decimal(str(row.get('wire_meters_per_unit') or 1)) if row['unit'] == 'meter' and material.unit != 'meter' else Decimal(1)
         amount = Decimal(quote['unit_price']) / Decimal(quote['units_per_purchase']) / factor
+        quantity = committed_quantity(row, material)
         affected.append(dict(item_key=row['item_key'], name=row['name'], floor_id=row.get('floor_id'),
-            item_kind=row['item_kind'], quantity=str(row['quantity']), unit=row['unit'], previous_price=str(row['unit_price']) if row['unit_price'] is not None else None,
+            item_kind=row['item_kind'], quantity=str(quantity), unit=row['unit'], previous_price=str(row['unit_price']) if row['unit_price'] is not None else None,
             previous_currency=row['currency'], unit_price=str(amount), currency=quote['currency'],
             previous_total=str(row['line_total']) if row['line_total'] is not None else None,
-            line_total=str(Decimal(str(row['quantity'])) * amount) if row['line_total'] is not None or row['pricing_state'] in ('missing_price','missing_project_material_price','material_not_found','ambiguous_material') else None,
+            line_total=str(quantity * amount) if quantity is not None and (row['line_total'] is not None or row['pricing_state'] in ('missing_price','missing_project_material_price','material_not_found','ambiguous_material')) else None,
             fingerprint=fingerprint(row, identity), price_row_id=quote['row_id'], product_id=material.id if explicit_product else None))
     content = dict(scope=selection.model_dump(mode='json'), affected=affected, skipped=skipped,
         sources=planning['sources'], assignment_version=planning['item_assignment_version'])

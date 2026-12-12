@@ -17,34 +17,89 @@ done; delete a section once it is empty.
 Still-valid facts from the removed notes are in `docs/FEATURES.md`. Everything removed
 is in Git history (`git log --all -- <path>`).
 
-## 2. Test status (12 December 2026)
+## 2. Test status (12 December 2026, after the bug fixes)
 
-| Suite | Result | Compared with baseline |
-|---|---|---|
-| Frontend (`npm.cmd test`) | **907 passed, 0 failed** | 0 failed before; the count fell from 942 because one test file went with deleted code |
-| Frontend lint and build | PASS | — |
-| Backend (isolated DB) | **90 failed, 1850 passed**, 4 skipped | 87 failures existed on 10 December; the 3 new ones are B2 below, not the cleanup |
-| `compileall` (app, tests, scripts) | PASS | — |
+| Suite | Result |
+|---|---|
+| Frontend (`npm.cmd test`) | **909 passed, 0 failed**; all 122 test files load |
+| Frontend lint and build | PASS |
+| Backend (isolated DB) | **84 failed, 1856 passed**, 4 skipped. Down from 90; no new failures |
+| `compileall` (app, tests, scripts) | PASS |
+| Markdown links | All resolve |
 
 ## 3. Bugs
 
-- [ ] **B1. Project-only reset refuses to run.** `scripts/reset_local_accounts.py
-  --projects-only` (and `test_account_reset.py`) stop with "Unreviewed or disconnected
-  project dependency; reset refused": the reviewed table list predates newer tables
-  such as the labelling tables. Add the new tables to the reviewed list, or derive it
-  from the foreign keys.
-- [ ] **B2. Detector-envelope tests read the machine's `.env`.** With
-  `DEVELOPMENT_SYMBOL_DEVICE=cuda:0` set locally, three tests in
-  `backend/tests/test_detector_envelope.py` see an extra `device` change. Pin the
-  device in the test settings.
-- [ ] **B3. Item-price commit preview ignores the assumed conductor count**, so the
-  preview can show less than the live BOM (open since 10 December; panel ticket T0.2).
-- [ ] **B4. Thesis figure link is broken.** `docs/THESIS_SOURCE.md` links
-  `images/figure-1-theoretical-framework.png`, which was never committed.
-- [ ] **B5. Demo bugs from the panel defense** are not yet listed; panel ticket T0.1
-  (end-to-end audit) records them.
+- [x] **B1. Project-only reset refused to run.** Six project tables added since October
+  (`project_assignments`, `project_price_versions`, `item_price_assignments`,
+  `project_publications`, `plan_measurement_settings`, `floor_plan_lifecycle_events`)
+  were missing from the reviewed list in `scripts/reset_local_accounts.py`; added.
+  `test_account_reset.py` also expected Google to refill a managed account's profile
+  and to auto-create unknown users; updated to the 25 October rules. Both tests pass.
+- [x] **B2. Detector-envelope tests read the machine's `.env`.** The tests now use
+  empty settings, so `DEVELOPMENT_SYMBOL_DEVICE=cuda:0` no longer leaks in. 7/7 pass.
+- [x] **B3. Item-price preview ignored the assumed conductor count.** One shared
+  single-conductor rule (`is_single_conductor` in
+  `backend/app/services/wiring_bom_components.py`); the BOM records each wire route's
+  `default_conductor_count`, and the preview applies it when the proposed product is
+  single-conductor. `test_integrated_bom_pricing.py` now checks preview total = live
+  BOM total. 111 pricing tests pass; `test_manual_item_prices.py` was fixed too.
+- [x] **B4. Broken thesis figure link.** The original Figure 1 image was never kept;
+  `docs/THESIS_SOURCE.md` now says so and links the current framework figure.
+- [x] **B5. Demo bugs.** Walkthrough done; one item left for the panel plan:
+  - [x] Public pages checked in the running app. Fixed: the browser tab title (now
+    "VED Electrical Services"); landing copy that promised hand-drawn plans (out of
+    scope), "detects every wall" and a Roboflow-trained YOLOv8 claim; the hero "Upload a
+    floor plan" button now opens the app when sign-in is enabled.
+  - [x] Admin walkthrough (13 December 2026). Every page loaded without error alerts:
+    the dashboard, Clients & projects, every Admin hub section, the four settings sections,
+    project `bdo` and its estimate page. Found and fixed:
+    - **The project's bill of materials failed with a 422.** Two saved wire junctions each
+      touched only one wire, so the takeoff refused the whole plan ("A junction requires at
+      least two active wiring paths"). The takeoff now treats such a junction as a plain
+      wire end; saving still checks junctions strictly. Test added in
+      `test_wire_network.py`.
+    - **The BOM error said "Check project access" for every failure.** It now says that only
+      for 401/403/404, and otherwise points to the saved plan.
+    - Verified: the change-password email code arrives in Gmail.
+    - Not a bug: in development each page request appears twice, one of them aborted.
+      That is React StrictMode.
+  - [x] Designer walkthrough (13 December 2026). Checked the project list, client
+    projects, project `bdo`, AI detection review, the plan editor (blueprint, walls, devices,
+    17 wiring paths and the live BOM preview all render), the 2D layout, 3D viewer, estimates
+    and settings. No error alerts or failed requests besides:
+    - The estimate page BOM 422 (the dangling-junction bug above). With the fix, the
+      Designer's BOM computes 8 priced items. It shows in the app after an API restart.
+    - The 2D layout and 3D pages say "No saved layout" (404). That is correct: the floor's
+      reviewed plan has not been saved yet.
+  - [x] Client walkthrough (13 December 2026). Checked the portal, the settings page (new
+    email and password rows), and the "New project" request form (opened, not submitted).
+    - **Authorization holds.** Designer and Admin URLs fall back to the Client portal. Every
+      project, BOM, estimate, plan and admin endpoint returns 403 to the Client, and another
+      client's project files return 404.
+    - **The portal shows 0 projects, which is correct.** The Client account that owned `bdo`
+      (#11006) was deleted at 00:39 and a new "client test" account (#11007) was created
+      at 00:40. Deleting keeps projects with the removed user. Reassign `bdo` to the new
+      account to test the Client's published view.
+    - **Still open: the request form accepts past start dates** (`min` is 1000-01-01). Panel
+      plan ticket T0.4 covers it.
+  - Note: the landing page logs one expected `401` from the signed-out session check.
 
-## 4. Backend test backlog (87 older failures)
+- [x] **B6. Forgot password and settings codes never arrived; sign-in was too complex.**
+  Codes only went to a separately *verified* recovery email. Admin and Client had none,
+  so forgot password showed a "code sent" step without sending anything (on purpose, to
+  hide which accounts exist). Gmail delivery itself worked. Changed (13 December 2026):
+  - Sign-in is Google-style: email or username, then password, or Google. The extra
+    new-device code step is gone.
+  - Every code goes to the account email. Forgot password, change password and change
+    email all use a code. Changing the password no longer asks for the old one, so an
+    Admin who forgot it can change it. Connecting or disconnecting Google needs no password.
+  - The minimum password length is 8, down from 15. The 15-character rule (NIST SP
+    800-63B, for passwords used alone) no longer fits now that email codes back up
+    recovery. Existing passwords keep working.
+  - Removed the backup-email, trusted-device and contact-email screens and routes.
+    `tests/test_simple_sign_in.py` covers the new flows.
+
+## 4. Backend test backlog (84 older failures)
 
 All predate the cleanup. Groups, largest first:
 
@@ -60,6 +115,10 @@ All predate the cleanup. Groups, largest first:
   `database_url`; build them from the real `Settings` class instead.
 - [ ] **Remaining singles** across detection, layout, processing and worker tests:
   triage one file at a time after the groups above.
+
+- [ ] **Flaky: `test_manual_item_prices.py::test_manual_price_captured_by_new_estimate_without_rewriting_old`.**
+  Passes alone and with every earlier test file, but failed once in the 13 December full run
+  (85 failed / 1860 passed). Suspect shared price data or timing; not caused by the sign-in change.
 
 ## 5. Simplification checklist (KISS)
 
