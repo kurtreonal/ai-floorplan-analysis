@@ -16,253 +16,13 @@
 Provision the additive `account_access` table with
 `scripts/provision_client_workflow.py`, using the authorized administrator
 connection. Endpoints, additive schema, pricing pairs and verification limits are in
-[`CLIENT_ADMIN_DESIGNER_WORKFLOW.md`](../docs/planning/CLIENT_ADMIN_DESIGNER_WORKFLOW.md).
+the old Client–Admin–Designer workflow note (in Git history).
 
-### Complete approved PDF legend catalog (2026-10-04)
+### Detector and wall-detection history
 
-In local development an authenticated Admin can choose **Symbol legends → Manage
-symbol legends → Import approved PDF legends**. The import endpoint
-`POST /api/admin/symbol-legends/import-trained?catalog=approved-pdf` registers all 40
-authored definitions (16 DepED + 24 three-storey), independently of detector weights.
-
-- Names keep their exact source/page/entry identities; app class numbers do not imply
-  model indices.
-- Source/manifests/page/crop hashes and reference permission are checked before the
-  atomic, audited import. Repeated imports keep existing entries and deactivation
-  decisions.
-- After import, the 36 symbol/notation entries are available for manual
-  selection/correction. The four wiring patterns stay catalog-visible references, not
-  point devices; placement, classification and canonical-save validation enforce this.
-
-This does not activate the inactive 80-class candidate or claim detection
-performance. Live import is pending an authenticated Admin session; current
-verification and handoff are in `docs/U_VLM_PROGRESS.md`.
-
-### Delegated electrical-source training (2026-10-04; inactive)
-
-The user's exact training approval is hash-bound to the four-page source and the
-delegated assistant annotations. This local development exception is neither a
-production approval nor an independent human box review.
-
-- Prepared: 35 real targets, 176 reference-derived placements, and an 80-class
-  candidate keeping all prior 60 IDs. Two wiring definitions are excluded from device
-  classes.
-- A small learning check reached 33/35 matches but produced many architectural false
-  proposals.
-- Full replay with scarce-class sampling and inspected grid/column negatives reached
-  15/35 same-source matches at 0.50.
-
-This is not independent accuracy or a release pass; the active detector is
-unchanged. Versions, hashes, per-entry counts, overlays and tests are in
-`docs/U_VLM_PROGRESS.md`.
-
-### Additional four-page electrical source (2026-10-04; original intake checkpoint)
-
-The latest authorized PDF is kept in private corpus revision 4 and prepared under
-`storage/training/pdf-source-20261004-76f411c60b6d-v3/`. All four pages share one
-train-only source group. It has 24 authored legend definitions (22 symbols/notations,
-two wiring patterns); visible lighting/power symbols are on page 3. Pages 2 and 4 show
-architectural backgrounds despite electrical titles and must not be treated as fully
-reviewed negatives. Source permission is recorded separately from pending label
-review; no detector activation or new training is claimed. Hashes, inspection
-findings and verification are in the progress ledger.
-
-### Fluorescent lamps and outlets (2026-10-04; candidate inactive)
-
-The authorized PDF's 2 x 40 W / 1 x 40 W fluorescent lamps and ordinary/weatherproof
-duplex grounding outlets have distinct IDs 56–59 in a trained 60-class development
-candidate. All original IDs and mappings are kept. Preparation replays the reviewed
-data with hash-bound authored-glyph synthetic placements, and distinguishes generated
-complete background from real unreviewed regions. Originals and earlier
-manifests/checkpoints are unchanged.
-
-The candidate contract supports PDF source/page/legend identities, and the role-gated
-development catalog importer and review naming handle 56/60 entries. The active
-detector still uses its original 56-entry checkpoint: new lamp-subtype confusion,
-missed real fixtures and ordinary/weatherproof outlet confusion block activation.
-Reference-derived learning checks are not accuracy evidence, and real-layout labels
-for the added definitions are still missing. Runs, hashes, measurements and remaining
-review requirements are in `docs/U_VLM_PROGRESS.md`. No production promotion or
-automatic approval.
-
-### Additional PDF training source (2026-10-04)
-
-The user-authorized eight-page PDF is inventoried in the private corpus. Its
-electrical page (one-based page 7) is prepared in the ignored
-`storage/training/pdf-source-20261004-efa570519f08-v3/`: lighting/power layouts, the
-full legend reference and 16 definition crops (14 symbols, two wiring patterns).
-Source/crop hashes and PDF-point/source-pixel transforms are kept.
-
-`scripts/prepare_pdf_training_source.py` reuses bounded intake/upload validation,
-requires explicit pages and exact source-bound permission, checks render/crop
-allocations before writing, and refuses existing output revisions.
-
-- Extracted labels stay assistant proposals; source approval does not fabricate
-  annotation completeness. Missing PDFium text is marked unavailable.
-- Preparation keeps prior manifests/weights.
-- The later reference-derived training does not supply reviewed real-layout boxes.
-  Real-page supervised detection still needs those boxes and drawing-specific links,
-  with unreviewed regions ignored.
-- Keep related crop/page sources together; never score them as independent test
-  projects.
-
-Exact preparation and verification are in `docs/U_VLM_PROGRESS.md`.
-
-### New annotation export intake (2026-09-24; training not started)
-
-**Later user amendment:** groups 1–22 are approved for training. The exact statement
-is kept in a hash-bound private approval record; the imported export is unchanged and
-groups 23–28 stay excluded.
-
-- Versioned preparation produced `storage/training/symbol-crops-20260924-g1-22-v1/`:
-  433 reviewed, exactly drawing-legend-matched symbol crops, split 366 train / 67
-  development across 14 represented workspace groups. Earlier experimental split
-  assignments were checked and kept.
-- Exclude/rescan flags, unresolved classes and unreviewed/deleted annotations stay
-  excluded.
-- This is symbol-crop classification, not complete-page detection, wall training or a
-  gold release.
-- Local SmolVLM-256M LoRA run `models/vlm/adapters/symbols-20260924-g1-22-v1` was
-  launched for 500 steps with all 67 development samples, four CPU threads, network
-  disabled and the existing RAM/time guards. At this checkpoint it was alive in
-  initial evaluation; completion and accuracy are not claimed.
-- 55 development samples have labels absent from the training split. Do not hide this
-  gap or change established splits to improve metrics.
-- Approval binding/out-of-scope/version-tampering tests pass (four training-tool
-  tests); five intake tests pass. Original snapshots, prior adapters, unrelated wall
-  edits and the recovery stash are kept. No production activation.
-
-**Original intake:** the user identified the combined September 24 export as a new
-dataset version. Its immutable private snapshot is
-`storage/training/review-20260924-829de08a31e2/`; source and snapshot SHA256 match and
-the directory is Git-ignored. The earlier workspace session, datasets, models and
-checkpoints were not replaced. The preparation CLI accepts `--review-export`
-separately from `--workspace`; five filter tests pass, including immutable revision
-and session preservation.
-
-The export has 67 sheets across 28 workspace groups, `training_approved=false`, every
-sheet `training_eligible=false`, and no split assignments. Filtering keeps 457
-annotations for further validation only; they are not training truth.
-Dataset-approver evidence, final scoped legend mappings, completeness/quality
-decisions and project-isolated splits must be reconciled before supervised training.
-Model weights were not changed or activated.
-
-### Wall-detection correction checkpoint (2026-09-21; incomplete)
-
-Entries run newest first.
-
-**October 4 correction.** Outlined/double-line plans use bounded paired-stroke
-evidence (a white cavity and compatible line weights) before wall thinning. In that
-mode single circuit strokes cannot seed walls; broad solid structure is still
-supported and doorway gaps are not extrapolated. Drawing-area padding keeps both wall
-outlines. Solid-wall plans keep the existing fallback. This is general deterministic
-CV, not a page-specific mask or trained VLM. Reprocess a plan to get new proposals;
-saved detections, reviews and canonical geometry are never silently rewritten.
-Ambiguous parallel strokes still need review. Fresh verification and the private
-source overlay are in `docs/U_VLM_PROGRESS.md`; the historical results below are not
-current verification.
-
-**September 24, latest continuation.** Keep the primary contrast threshold and use a
-separately validated lower-contrast mask only to extend already consolidated long
-wall spans. Extensions are bounded, need continuous width-supported pixels, stop at
-gaps and cannot seed new candidates. A global lower-threshold experiment added
-clutter and was not adopted. New tests cover opening stops, no standalone
-supplemental candidates, immutable input and shape rejection.
-
-- Fresh isolated wall/demo/coordinate/persistence/worker checks: **121 passed, 101
-  subtests passed**, two dependency warnings.
-- Private previews: lighting `storage/previews/wall-fix-v14/`, power plan
-  `storage/previews/wall-fix-power-v2/`. Both originals stay byte-identical.
-- Several exterior and partition gaps are recovered; short false fixture strokes and
-  some missed wall portions remain.
-- The full-suite results below predate this change and are not current full
-  verification. No saved geometry or review changed; publication pending.
-
-**September 24 verification.** The apparent full-suite stall was the layout test's
-filesystem snapshot recursively hashing real local uploads and model weights. The
-layout fixture now sets temporary upload, processed and model paths with four
-synthetic sentinels. A regression proves the snapshot detects changed bytes and
-restoration; original-file preservation assertions remain.
-
-- Full isolated suite: 60.36 seconds, **973 passed, 17 failed, 4 skipped, 509
-  subtests passed**, two dependency deprecation warnings.
-- All 17 failures are API inventories missing the four existing estimate routes (43
-  operations versus 39). Those unrelated contracts were not rewritten in the wall
-  correction, so full verification is FAIL, not PASS.
-- Current lighting overlay: `storage/previews/wall-fix-v12/` (70 walls, 11 rooms;
-  counts are not accuracy). Originals and saved layouts unchanged; no tests left
-  running.
-- Next: short false fixture fragments and missing wall portions, then renewed focused
-  verification. Publication pending.
-
-**September 23 continuation.** Structural candidates reject repeated grid members
-only with three observed equally spaced parallels on each side and several transverse
-strokes continuing through the candidate. Bilateral pitch estimation tolerates scan
-jitter; repeated partitions without crossing evidence stay. Added helper and
-end-to-end perimeter-preservation regressions.
-
-- Focused wall/demo verification: 56 tests and 59 subtests passed.
-- Private lighting preview `storage/previews/wall-fix-v11/` removes two false grid
-  segments relative to v7 (70 wall and 11 room candidates; not accuracy). A second
-  private power-plan comparison is in `storage/previews/wall-fix-power-v1/`. Both
-  originals stay byte-identical.
-- Short fixture/wiring fragments and missing wall portions remain; the correction is
-  not complete.
-- The full isolated backend run had failures and a long-running test; it is NOT
-  reported as passing. No checkpoint published; no saved layout changed.
-
-**Earlier continuation.** Adaptive local contrast recovers pale walls under uneven
-scan lighting; room proposals use structural-wall evidence instead of raw
-ceiling-grid ink. Continuity-gap sampling now uses the original segment anchor, and
-Hough endpoints are recovered only through contiguous observed pixels.
-
-- Private comparison: `storage/previews/wall-fix-v7/` (full HEAD baseline versus
-  worktree). Exterior/partition recovery improved, but false thick-wiring and fixture
-  candidates remain; incomplete, not a measured accuracy or release claim.
-- A grayscale-contrast rejection experiment could not separate the wiring from walls
-  and was not implemented.
-- Fresh isolated verification: 116 tests and 101 subtests passed, two existing
-  dependency deprecation warnings. Added uneven-illumination and ceiling-grid
-  regressions. Original source SHA256 unchanged; no saved layout or manual correction
-  regenerated.
-- Frontend canvas/wall-editing tests: 14 passed; shared 3D draft geometry tests: 4
-  passed. Full backend verification not rerun.
-- Next: tell thick wiring/attached fixtures apart from real partitions, inspect a
-  fresh private overlay, repeat regression verification.
-
-**Previous continuation.** Connected-stroke thinning (bounded to 128 iterations) and
-conservative outline restoration improve visible room boundaries on the local
-lighting scan. A larger closing kernel joined fixture rows into false walls and was
-rejected; the conservative version stays. Original image hash unchanged. Private
-before/after overlays and candidate JSON are in `storage/previews/wall-fix-v2/`;
-`wall-fix-v3/` records the rejected experiment. `scripts/inspect_wall_detection.py`
-reproduces HEAD-versus-worktree diagnostics without changing the source. Counts are
-not accuracy.
-
-The two stale operation-count assertions now reflect the four implemented estimate
-routes (43 operations). Isolated wall, coordinate, persistence, demo API and worker
-verification passes: 113 tests, 101 subtests. Faint exterior-wall recovery and
-remaining fixture rejection still need work and visual validation; no completed-fix
-or release claim. Existing layouts and manual corrections were not regenerated.
-
-**Earlier checkpoint evidence.** The structural detector estimates its stroke cutoff
-from sustained line evidence so compact thick fixtures no longer erase thinner walls.
-Its skeleton keeps the first erosion layer, and collinear distance checks use one
-reference line consistently. A regression reproduces the former zero-long-wall
-failure and checks recovery without modifying input pixels. Legacy non-structural
-mode, saved layouts, review contracts and manual corrections are unchanged.
-
-- Focused wall/demo/coordinate suite passed (79 tests, 67 subtests).
-- Isolated wall persistence/demo API/worker regression: 110 passed, 2 failed, 101
-  subtests passed. Both failures assert 39 OpenAPI operations; the then-uncommitted
-  estimate router adds four (actual 43). They were not silently changed or reported as
-  passing. Diff check passed.
-- Real local lighting-sheet inspection still shows fragmented proposals (72 walls, 9
-  room proposals; not accuracy). The reported scan problem is NOT resolved; do not
-  publish this as a completed wall-detection fix.
-- Next: resolve the API-count verification baseline, then improve and visually verify
-  scan continuity/grid rejection against the supplied wall markup, keeping door gaps
-  and all regression gates.
+The September–October checkpoint logs for legend catalogs, training sources and
+wall-detection corrections were removed on 12 December 2026 and remain in Git
+history. Current detector work: `docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`.
 
 ## Backend scope
 
@@ -306,12 +66,12 @@ Operation history:
   release activation are not part of this demo.
 
 The approved AI direction is a locally hosted multimodal VLM
-(`../docs/LOCAL_VLM_MIGRATION_PLAN.md`). This backend has not installed or
+(the old local VLM migration plan (in Git history)). This backend has not installed or
 implemented that runtime, candidate schema, training adapter, persistence or worker.
 I1–I4 below document the current YOLO legacy baseline, which stays available for
 comparison and rollback until U14 is approved.
 
-Pre-VLM foundations (`../docs/PRE_VLM_FOUNDATION_PLAN.md`) are complete and
+Pre-VLM foundations (the old pre-VLM foundation plan (in Git history)) are complete and
 published: PRE0 migration docs and private-artifact ignore baseline (no backend
 change); PRE1 floor-plan discovery; PRE2 bounded processing-job history; PRE3
 frontend recovery; PRE4 immutable source/page identity; PRE5 durable
@@ -319,10 +79,10 @@ derived-artifact provenance; PRE6 approved scale/elevation inputs; PRE7 legend
 administration; PRE8 conditional/idempotent layout saving; PRE9 engine-neutral
 execution controls; PRE10 dataset-approver authority; PRE11 the canonical
 compatibility decision, with no runtime change; PRE12 the passing readiness gate in
-`../docs/PRE_VLM_READINESS_REPORT.md`.
+the old PRE12 readiness report (in Git history).
 
 U1 requirements measurement and operating-policy approval are complete
-(`../docs/U1_HARDWARE_PRIVACY_BASELINE.md`). U2's strict, immutable advisory candidate
+(the old U1 hardware and privacy baseline (in Git history)). U2's strict, immutable advisory candidate
 boundary is implemented under `app/ai/floor_plan_interpretation`. The demo uses
 deterministic OpenCV as an honest local bootstrap provider; there is still no local
 VLM artifact, download, fine-tuning or release claim.
@@ -1174,7 +934,7 @@ serving, review, tuning, persistence, orchestration, shadow rollout and rollback
 Planned environment variables join the live configuration only in their owning
 ticket.
 
-The authorized-sequence handoff is `../docs/CODEX_U_VLM_MIGRATION_PROMPT.md`. U9 owns
+The authorized-sequence handoff is the old U1–U14 Codex prompt (in Git history). U9 owns
 the minimum durable candidate and review store needed for review; U11 extends it into
 production retrieval and an atomic K1-v1 snapshot/additive-extension adapter. U13
 reuses PRE9 execution controls. This documentation implies no U implementation.
@@ -1262,32 +1022,8 @@ dashboard management panel without weakening backend authorization. None of thes
 controls seeds production data, loads a model, runs inference or corrects
 classification. An empty catalog is valid.
 
-U4 also adds an offline, local-only reference-pack builder. It snapshots every active
-catalog identity and requires approved aliases, descriptions, at least one
-hash-bound source/page/region glyph, approval revision, drawing-specific mapping
-provenance and explicit source rights.
-
-- Drawing mappings must match the source drawing set; unresolved glyphs stay in a
-  separate unknown collection.
-- PEC references need edition, part, page, rights holder, permitted use and an
-  evidence reference.
-- Building or reading a pack never creates or activates a catalog class.
-- Each manifest version is immutable. Version 2 and later must name and hash the
-  immediately preceding manifest; a changed existing version fails closed.
-- The definition, sources and output must stay under the approved private root:
-
-```powershell
-cd C:\Users\kupal\Documents\ai-floorplan-analysis
-$privateRoot = 'D:\approved-private-location'
-.\backend\.venv\Scripts\python.exe .\scripts\build_vlm_reference_pack.py `
-  --private-root $privateRoot `
-  --definition (Join-Path $privateRoot 'reference-pack-v1.json') `
-  --manifest (Join-Path $privateRoot 'reference-packs\ved\v0001\manifest.json')
-```
-
-The command prints aggregate counts and the manifest hash, never private source paths
-or contents. A complete real pack still needs reviewed class metadata, glyph regions
-and purpose-specific rights; synthetic tests prove mechanics only.
+U4 also adds an offline reference-pack builder in the backend package; its
+command-line wrapper was removed on 12 December 2026 (see Git history).
 
 ## Private gold-evaluation bootstrap
 
@@ -1481,147 +1217,15 @@ Interactive OpenAPI docs are at `/docs` while the server runs.
 
 ## Verification
 
-### Isolated supervised VLM experiment
+### Detector experiments
 
-The September 21 crop-classification path is separate from the API and from the
-legacy simulated `LocalTrainingRunner`. It activates no model and does not complete
-U10/U14 acceptance. Use native Python 3.11 in `models/vlm/training-env`, install CPU
-PyTorch 2.6.0 from its official CPU wheel index, then install
-`backend/requirements-vlm-training.txt` into that environment only.
-
-- `scripts/acquire_vlm_training_model.py` (from the repository root) does explicit
-  public-only acquisition of the pinned Apache-2.0 SmolVLM-256M revision, records
-  artifact hashes and never reads private drawings. No remote code is enabled.
-- `scripts/prepare_vlm_symbol_crops.py --workspace <private-workspace> --output
-  <new-private-version-directory>` keeps source snapshots and resolves only exact
-  labels or approved identities within each drawing's legend scope. It excludes
-  pending/deleted annotations, excluded/rescan sheets, ambiguous mappings, invalid
-  boxes and mismatched source images. Output is supervised reviewed object
-  classification, not a claim that partially reviewed pages are complete detection
-  truth. Workspace group separation is provisional; independent project and
-  sealed-test acceptance stay separate.
-- `scripts/train_vlm_symbol_crops.py --manifest <private-manifest.json> --model
-  models/vlm/smolvlm-256m --output <new-private-adapter-directory> --steps 375
-  --validation-limit 58` runs real CPU LoRA with assistant-only loss, offline loading
-  and blocked sockets. Every output directory must be new. It verifies frozen-base
-  integrity, adapter updates and reload inference, and records actual validation loss
-  and exact-label accuracy. Outputs stay inactive. There is no interrupted-run resume;
-  failed runs are kept and must restart in a new directory. This is not the completed
-  U10 resumable training/release workflow.
-
-Focused checks, in the isolated environment:
-`python -m unittest discover -s scripts -p 'test*vlm*.py'`. Private data and weights
-stay Git-ignored.
-
-### Development symbol-quality experiments
-
-- **`scripts/build_linked_symbol_manifest.py --recover-reviewed-placements`**
-  reconciles owner-reviewed placed symbols that class linking historically moved into
-  the legend layer. It needs preserved placement history and an exact catalog ID;
-  legend samples, deleted/excluded/unresolved targets and protected splits are never
-  silently promoted. Original review revisions and source images stay unchanged.
-- **`scripts/prepare_symbol_quality_experiment.py`** creates a new immutable dataset
-  from the frozen 56-class head, recovered placements and explicitly inspected
-  non-electrical regions. Extra recovered class IDs are reported separately, not
-  merged into similar names. Recovered crops follow the shared inference grid, with a
-  recorded unclipped seam fallback. The reviewed-background loss supervises only
-  declared negative crops and reviewed positive boxes; other unlabeled pixels are
-  ignored. Assistant negative-region inspection is local development evidence, not
-  independent human approval or complete-page labeling.
-- **`scripts/train_symbol_detector_dev.py --partial-label --fine-tune`** supports this
-  manifest and bounded learning-rate overrides. `--warm-start` continues weights from
-  the same dataset in a new run directory, explicitly resetting the optimizer; it
-  never resumes the optimizer or overwrites a failed run. Model class IDs and
-  negative-image hashes are checked before training.
-- **`scripts/probe_symbol_quality_experiment.py`** compares checkpoints with the shared
-  tiler at score 0.50, reporting class+IoU reviewed-positive matches, proposals inside
-  inspected negative regions, source overlays and truncation. Partial-page precision
-  and independent accuracy stay unscored. Cached baseline reuse needs a matching
-  checkpoint hash and inference settings. Experiment images/weights/reports stay
-  ignored under `storage/training/`. Measured results and activation status are in
-  `docs/U_VLM_PROGRESS.md`; training success alone never promotes a checkpoint.
-- **`scripts/prepare_real_lamp_replay.py`** records delegated actual-layout lamp boxes
-  separately from legend composites. It keeps the 80-entry candidate head and old
-  replay, adds isotropic/context views with partial-label masking, and can append
-  hash-bound, directly inspected low-resolution upload boxes without claiming a PDF
-  affine relationship or an independent test project. Original boxes and earlier
-  revisions are kept. Restorative sampling copies existing train windows with
-  unchanged labels; the trainer verifies copy and parent hashes. Copies are not new
-  real examples.
-- **`scripts/probe_real_lamps.py`**: `--upload` scores the whole exact derivative
-  image; `--prepared` scores the recorded PDF lighting panel. Both use shared tiled
-  inference and one-to-one IoU-0.50 matching, save raw proposals/overlays, and leave
-  partial precision/generalization unscored.
-
-**Development detector profiles.** The retained original 56-class checkpoint lacks
-the authored 1 x 40 W and 2 x 40 W fluorescent-lamp entries. New candidates warn about
-this scope; smoke-detector predictions are never silently renamed or accepted as
-lamps.
-
-- The shared development default is the experimental `power80` replay checkpoint;
-  production and configured gateway/release selection are unchanged.
-- `DEVELOPMENT_SYMBOL_PROFILE=original56` in private configuration (then restart the
-  backend) restores the retained 56-class rollback; `DEVELOPMENT_SYMBOL_PROFILE=lamps80`
-  restores the earlier 80-entry replay. Both rollback checkpoints are unchanged.
-- The historical provider key stays `development_multiclass56_yolo` for stored-job
-  compatibility; new provenance records the actual profile, class count,
-  dataset/checkpoint hashes, warm-start base and prompt revision.
-- All proposals stay unresolved with an experimental warning. Existing job/review
-  JSON is unchanged; re-run analysis to use new weights.
-- `power80` refines only the outlet-class output row using reviewed native-context
-  anchors, keeping every other class row, BN and box-head state before save and after
-  reload. Refinement, training and compact serving manifests are separately
-  hash-pinned. Same-source checks keep 12 outlets, one panelboard and three homeruns
-  at native and .375 scale, with zero proposals in 15 inspected non-device regions.
-  The original 23-page replay stays 806/830; partial-page precision and
-  independent-project accuracy are unscored.
-- It builds on the bounded switch replay (`switch-real-20261004-run3`,
-  `switch-real-20261004-v2`), keeping all 80 IDs and the old lamp checkpoints.
-  Source-backed one/two/three-gang IDs 62/63/64 keep exact model legend identities
-  and compatible source aliases; circuit letters alone do not establish other switch
-  subtypes. Source-panel checks match switches 9/9 on the DepED PDF, 9/9 on its
-  related small upload and 3/4 on the other PDF, keeping 20/20 lamps in the PDF view.
-  These are development checks, not independent accuracy. Three-way/fan/exhaust-switch
-  classes stay reference-only, not verified detectors.
-
-`scripts/inspect_switch_sources.py`, `scripts/prepare_switch_replay.py` and
-`scripts/probe_switch_replay.py` keep source hashes/boxes, exclude ambiguous Sf, vary
-x/y tile phase and scale without relabeling, mask unreviewed background and save
-full-panel overlays/raw outputs. Outlet restoration reuses six existing boxes;
-derivatives/augmented views are not independent examples. Per-entry counts and
-aliases are in the private all-80-entry coverage JSON linked from the progress
-ledger. Remaining limitations: wrong gang subtype, missed one-gang switches, wall-edge
-false proposals, three capped original pages, the original-class recall deficit, and
-unmeasured precision/generalization. This is supervised YOLO development, not trained
-VLM inference or production promotion; exact runs are in the progress ledger.
-
-**Fusion.** The universal development path keeps all checkpoint indices but fuses
-co-located observations whose **complete legend descriptions are identical**. It never
-equates device families or removes neighboring devices. Losing source IDs and raw
-observations stay in candidate warnings. The fusion revision is part of the pinned
-job configuration; old results are not rewritten. Catalog and correction menus show
-one choice per exact description with recoverable drawing-reference aliases;
-inactive decisions and selected old IDs are kept. This is reversible
-presentation/fusion, not label deletion or retraining.
-
-**Trained legend names.** The pinned development detector keeps `training_legend` on
-each new proposal: exact name, drawing legend identity, checkpoint class index and
-dataset SHA256. These are original predictions, not accepted catalog IDs. Review
-labels and the shared draft 2D/3D presentation use those names.
-
-In local development an authenticated Admin can use **Symbol legends → Import trained
-legend entries** (`POST /api/admin/symbol-legends/import-trained`). The import
-verifies local checkpoint/dataset hashes, keeps existing entries and inactive
-decisions, and appends normal actor-attributed catalog history. Each unique name
-includes `[drawing:legend]`; application class numbers are allocated separately from
-model indices. Repeated imports don't duplicate rows. No account role, dataset
-approval, source file or model weight changes.
-
-In the device inspector, **Use trained legend mapping** proposes the exact active
-catalog entry while leaving the review disposition unresolved; a reviewer must still
-accept/correct/reject each device. Old candidate JSON and review revisions are not
-rewritten. An import is catalog registration, not new training, independent
-detection accuracy or production promotion.
+The one-off VLM crop and symbol-quality experiment scripts were removed on
+12 December 2026 (see Git history). The detector tools that remain are
+`scripts/prepare_symbol_detector_dev.py`, `scripts/train_symbol_detector_dev.py`,
+`scripts/probe_symbol_detector_dev.py`, `scripts/probe_detector_envelope.py`,
+`scripts/evaluate_reviewed_plan_detector.py`, `scripts/prepare_detector_review_queue.py`,
+`scripts/register_labelling_set.py` and `scripts/score_labelling_set.py`. Their use is
+planned in `docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`.
 
 ### Backend verification
 

@@ -110,7 +110,7 @@ flowchart LR
 - **AI is advisory:** model output is validated against a strict schema and stays a
   proposal until a designer approves it. The current detector is a trained
   YOLO-family model; a local vision-language model is being evaluated as its
-  successor (see [`docs/LOCAL_VLM_MIGRATION_PLAN.md`](docs/LOCAL_VLM_MIGRATION_PLAN.md)).
+  successor (see [`docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`](docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md)).
 
 ## Tech stack
 
@@ -237,11 +237,11 @@ ai-floorplan-analysis/
 | [`docs/FUNCTIONAL_SPEC.md`](docs/FUNCTIONAL_SPEC.md) | Requirements, modules and all tickets with acceptance criteria |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Layers, authentication, schema, API surface and AI design |
 | [`docs/geometry.md`](docs/geometry.md) | The canonical geometry schema shared by 2D, 3D, routing and costing |
-| [`docs/LOCAL_VLM_MIGRATION_PLAN.md`](docs/LOCAL_VLM_MIGRATION_PLAN.md) | Plan for moving to a local vision-language model |
+| [`docs/FEATURES.md`](docs/FEATURES.md) | What the app does, by area |
+| [`docs/AUDIT.md`](docs/AUDIT.md) | Open bugs, issues and the cleanup checklist |
 | [`docs/PANEL_REVISIONS_PLAN.md`](docs/PANEL_REVISIONS_PLAN.md) | Ticket plan for the thesis panel's revision list |
 | [`docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`](docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md) | Researched plan for better symbol detection on complex scans |
 | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Production deployment and repository protection checklist |
-| [`docs/DEVELOPMENT_HISTORY.md`](docs/DEVELOPMENT_HISTORY.md) | Earlier checkpoints, ticket by ticket |
 | [`backend/README.md`](backend/README.md) | Backend setup, API details and verification |
 
 ## Project status

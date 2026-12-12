@@ -155,7 +155,7 @@ What this means for the plan:
 | Evaluation contract | Precision, recall, F1, count error, center error; `project_split_leakage_zero`; a `sealed_test` split | `backend/app/ai/floor_plan_interpretation/gold_evaluation.py`; `scripts/build_vlm_gold_manifest.py` |
 
 A note on the 500-tile cap: you chose the 500-window allowance yourself
-(`docs/U1_HARDWARE_PRIVACY_BASELINE.md`, "September 28 development-only
+(the old U1 hardware and privacy baseline (in Git history), "September 28 development-only
 detector allowance"). Changing it needs your approval. This plan does not
 assume it.
 
@@ -163,8 +163,8 @@ assume it.
 
 ## 4. Failure analysis
 
-Evidence: progress-ledger entries in `docs/U_VLM_PROGRESS.md`,
-`docs/DETECTION_GENERALIZATION_CORRECTIONS.md`, the "Development
+Evidence: progress-ledger entries in the old VLM progress log (in Git history),
+the old detection corrections note (in Git history), the "Development
 symbol-quality experiments" section of `backend/README.md`, and the code in
 §3.
 
@@ -475,7 +475,7 @@ SD0 baseline record. Non-default values are added to the hash as
 | Setting | Default | Effect |
 |---|---|---|
 | `DEVELOPMENT_SYMBOL_MAX_CANDIDATES` | 200 | Page cap after fusion; the existing `partial` warning still shows when it is hit |
-| `DEVELOPMENT_SYMBOL_MAX_TILES` | 500 | Tile cap. Raising it is your decision (the cap was set in `docs/U1_HARDWARE_PRIVACY_BASELINE.md`); no degrade mode was added |
+| `DEVELOPMENT_SYMBOL_MAX_TILES` | 500 | Tile cap. Raising it is your decision (the cap was set in the old U1 hardware and privacy baseline (in Git history)); no degrade mode was added |
 | `DEVELOPMENT_SYMBOL_TILE_SIZE` | 256 | Tile size 224–512. Non-default sizes use a stride of 0.75 × tile |
 | `DEVELOPMENT_SYMBOL_DETECTOR_SCALE` | 1.0 | Resamples the detector view only, with area interpolation when shrinking and cubic when enlarging. Boxes map back to source pixels |
 | `DEVELOPMENT_SYMBOL_DEVICE` | `cpu` | `cuda` / `cuda:0` / `cuda:1`. Using the GPU needs a CUDA build of PyTorch. The dev machine has `torch 2.15.0+cu132` since 11 December 2026 |
@@ -743,7 +743,7 @@ non-commercial data [43][45][46][14].
 
 ## 9. Hardware fit (RTX 3050 Laptop, 4 GB VRAM, 16 GB RAM)
 
-Source: `docs/U1_HARDWARE_PRIVACY_BASELINE.md`. Items marked *estimate* were
+Source: the old U1 hardware and privacy baseline (in Git history). Items marked *estimate* were
 not measured. Each ticket must measure and report BLOCKED rather than use
 cloud.
 

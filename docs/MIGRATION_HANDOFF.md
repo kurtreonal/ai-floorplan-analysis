@@ -300,26 +300,12 @@ login, projects, upload, AI proposals, Designer review, synchronized 2D/3D
 workspace, routing/wiring, BOM pricing and PDF export. These are **planning and
 estimation outputs**, not professionally approved electrical designs.
 
-The handoff commit publishes the following work, each with its own doc:
-
-| Date | Area | Doc |
-|---|---|---|
-| 30 Oct | Contact Admin form/inbox, PDF exports (`@react-pdf/renderer`) | `docs/CONTACT_AND_PDF_EXPORTS.md` |
-| 1 Nov | Admin dashboard landing page | `docs/ADMIN_DASHBOARD.md` |
-| 1 Nov | Projects without a floor plan ("create from scratch"), manual floor plans | `docs/CREATE_FROM_SCRATCH.md` |
-| 2 Nov | Admin config/comment UX, password feedback | `docs/ADMIN_UX_REFINEMENTS.md` |
-| 2 Nov | Device brand options (70 assemblies, 65 products) | `docs/DEVICE_BRAND_OPTIONS.md`, `docs/catalog/` |
-| 2 Nov | Legend artwork and floor-plan controls | `docs/LEGEND_ARTWORK_AND_FLOOR_UI.md` |
-| 2 Nov | Floating workspace device library | `docs/WORKSPACE_DEVICE_LIBRARY.md` |
-| 3 Nov | Brand/model selector, exact-SKU pricing, brand 3D visuals (`frontend/public/studio-devices/brands-v2`, `brands-v3`, `draco`) | `docs/DEVICE_BRAND_REFINEMENTS.md` |
-| 3 Nov | Shift-click multi-selection and batch editing | `docs/WORKSPACE_SELECTION_AND_BRAND_VISUALS.md` |
-| 3 Nov | Shared Inbox/Sent UX, Client project requests | `docs/INBOX_UX_UPDATE.md` |
-| 4–5 Nov | Thesis deliverables: DFD/ERD/Gantt/sprint updates, Chapter 1–3 revision, presentation decks | `docs/dfd/`, `docs/erd/`, `docs/gantt/`, `docs/planning/`, `docs/manuscript/`, `docs/presentations/` |
-| 5 Nov | Detection fixes for new uploads (false homerun/cabinet predictions) | `docs/DETECTION_GENERALIZATION_CORRECTIONS.md` |
-| 5 Nov | Processing reliability fix for large uploads | `docs/PROCESSING_RELIABILITY_FIX.md` |
-
-Earlier history: `docs/PUBLICATION_20261030.md` (30 Oct integration checkpoint)
-and `docs/U_VLM_PROGRESS.md` (detailed log from September to October).
+What the app does is described by area in `docs/FEATURES.md`. Open bugs, issues
+and the cleanup checklist are in `docs/AUDIT.md`. Thesis deliverables (DFD, ERD,
+Gantt, sprint boards, manuscript, presentation) are under `docs/dfd/`, `docs/erd/`,
+`docs/gantt/`, `docs/planning/`, `docs/manuscript/` and `docs/presentations/`.
+Older checkpoint notes and logs were removed on 12 December 2026 and remain in
+Git history.
 
 ### Open items and known gaps
 
@@ -339,7 +325,7 @@ and `docs/U_VLM_PROGRESS.md` (detailed log from September to October).
 - **Local VLM migration (U-series):** the branch name reflects ongoing
   localization experiments. The production detector is still the trained
   YOLO-family multiclass detector (`DEVELOPMENT_SYMBOL_PROFILE=power80`). The
-  rules and gates are in `docs/LOCAL_VLM_MIGRATION_PLAN.md`. Don't download
+  rules and gates are in the old local VLM migration plan (in Git history). Don't download
   models or start U-tickets without explicit authorization.
 - **Fresh-database bootstrap:** there is no command that creates the first
   Admin on an empty database. `app.core.seed` seeds roles only. Restoring the
@@ -363,7 +349,7 @@ and `docs/U_VLM_PROGRESS.md` (detailed log from September to October).
 | Frontend production build | PASS | Exit 0, with the known large-chunk warnings. |
 | Frontend tests (`npm.cmd test`) | FAIL (known backlog) | 246 failed, 675 passed (921). The last commit before this work (`8a2fe2c`) already failed 218 and passed 703. The 30 Oct–5 Nov UI work changed labels and controls in detection review, routing and analysis settings without updating those tests. |
 | Backend tests (`scripts/run_isolated_backend_tests.py`, isolated DB) | FAIL (known backlog) | 400 failed, 1586 passed, 4 skipped, 8 errors, 1357 subtests passed (6 min 16 s). Most failures are `401 AUTHENTICATION_REQUIRED`: older fixtures create sessions that the 25 October managed-account model (local credential, account access and link checks) now rejects. A baseline for `8a2fe2c` wasn't measured. |
-| Backend tests, re-measured on the new PC (10 December 2026, isolated DB) | FAIL (known backlog) | 87 failed, 1855 passed, 4 skipped, 1446 subtests passed, after the BOM pricing and export fixes in `docs/REVIEW_APPROVAL_RULES_AUDIT.md`. Use this as the current backend baseline. |
+| Backend tests, re-measured on the new PC (10 December 2026, isolated DB) | FAIL (known backlog) | 87 failed, 1855 passed, 4 skipped, 1446 subtests passed, after the BOM pricing and export fixes in the old review and pricing audit (in Git history). Use this as the current backend baseline. |
 | DB dump | PASS | 51 tables, 20,986,438 bytes, SHA-256 above; `Dump completed` trailer present. |
 | New-PC restore | NOT TESTED | Run §4 on the new PC. |
 

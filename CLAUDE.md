@@ -18,9 +18,9 @@ Code and the Windows details that are easy to get wrong.
    work until its §4 checklist passes.
 2. **Branch:** work happens on `codex/vlm-localization-experiment`, not
    `main`. Check `git status` before editing; the user may have uncommitted work.
-3. **Current state:** `docs/MIGRATION_HANDOFF.md` §6 is the latest summary.
-   Feature docs are in `docs/*.md`, and the older detailed log is
-   `docs/U_VLM_PROGRESS.md`.
+3. **Current state:** `docs/MIGRATION_HANDOFF.md` §6 is the latest summary,
+   `docs/FEATURES.md` describes what the app does, and `docs/AUDIT.md` lists open
+   issues.
 
 ## Environment facts (Windows 11, PowerShell)
 

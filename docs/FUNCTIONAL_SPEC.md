@@ -37,7 +37,7 @@ The original thesis architecture specifies React.js, OpenCV, YOLOv8, Konva.js,
 Three.js, A* pathfinding, SQL/MySQL and a Python backend. The implementation uses
 **FastAPI instead of Flask**. YOLO was implemented in I1–I4, but the approved target
 is local multimodal floor-plan interpretation, as defined below and in
-`docs/LOCAL_VLM_MIGRATION_PLAN.md`.
+the old local VLM migration plan (in Git history).
 
 ## Current Prototype Implementation Decisions
 
@@ -47,8 +47,8 @@ The near-term milestone was an unannotated single-floor upload producing real
 room/wall and symbol proposals, explicit review/metric approval, saved canonical
 geometry, and aligned Konva 2D plus basic Three/R3F 3D by September 10, 2026
 (Asia/Singapore). DEMO-0 through DEMO-4 scope, acceptance rules and the bounded
-dependency exception are in `docs/LOCAL_VLM_MIGRATION_PLAN.md`; section 0 of
-`docs/CODEX_U_VLM_MIGRATION_PROMPT.md` is the execution handoff.
+dependency exception are in the old local VLM migration plan (in Git history); section 0 of
+the old U1–U14 Codex prompt (in Git history) is the execution handoff.
 
 - The demo targets ≥50% room recall and ≥50% symbol recall, separately, on reviewed
   development pages, reporting false positives and precision.
@@ -210,7 +210,7 @@ placement using trusted review-image dimensions.
   advisory candidate schema (`docs/FLOOR_PLAN_INTERPRETATION_CANDIDATE_V1.md`).
 - L2–L5 were explicitly authorized and implemented on 2026-09-19 (see Epic L's
   checkpoints). The milestone descriptions here are historical; current U
-  implementation and pending acceptance gates are in `U_VLM_PROGRESS.md`.
+  implementation and pending acceptance gates are in the old VLM progress log (in Git history).
 
 `GET /api/projects/{project_id}/floor-plans` returns authorized safe metadata with an
 optional project-scoped floor filter. E4 used current-session upload state before
@@ -3874,9 +3874,9 @@ independently verified ground truth.
 
 ## Epic PRE — Pre-VLM Application Foundations
 
-`docs/PRE_VLM_FOUNDATION_PLAN.md` is the normative evidence, scope, acceptance,
+the old pre-VLM foundation plan (in Git history) is the normative evidence, scope, acceptance,
 verification, publication and reporting plan for PRE0–PRE12; the implementation
-authorization is in `docs/CODEX_PRE_VLM_FOUNDATION_PROMPT.md`. These tickets install
+authorization is in the old PRE0–PRE12 Codex prompt (in Git history). These tickets install
 or run no local model and don't retire YOLO.
 
 | Ticket | Goal | Required result before next ticket |
@@ -3919,16 +3919,16 @@ PRE0–PRE12 are complete:
   stays strict and readable, evidence stays in candidate/review records, and version 2
   is reserved as a separately implemented additive extension attached to a new
   version-1 snapshot.
-- PRE12 publishes the passing gate in `docs/PRE_VLM_READINESS_REPORT.md`. U1 and the U2
+- PRE12 publishes the passing gate in the old PRE12 readiness report (in Git history). U1 and the U2
   candidate contract are complete; no model/runtime work has started.
 
 ---
 
 ## Epic U — Local Multimodal Floor-Plan AI Migration
 
-`docs/LOCAL_VLM_MIGRATION_PLAN.md` holds the normative rationale, data levels,
+the old local VLM migration plan (in Git history) holds the normative rationale, data levels,
 candidate contract, metrics, privacy boundary, ticket details and Git publication
-protocol. `docs/CODEX_U_VLM_MIGRATION_PROMPT.md` consolidates the U1–U14 execution
+protocol. the old U1–U14 Codex prompt (in Git history) consolidates the U1–U14 execution
 instructions. One explicit authorization may cover all fourteen tickets, each
 separately implemented, tested, committed, merged, pushed and reported. This
 documentation implements no U ticket.
@@ -4256,10 +4256,10 @@ depend on unfinished behavior.
 
 Each PRE and U ticket uses its own feature branch, focused verification, feature
 commit, published upstream, explicit non-fast-forward merge, post-merge verification
-and synchronized `main`, then reports progress. `CODEX_PRE_VLM_FOUNDATION_PROMPT.md`
+and synchronized `main`, then reports progress. the old PRE0–PRE12 Codex prompt (in Git history)
 explicitly authorizes PRE0–PRE12 publication when the user pastes it as the active
 task; this planning document alone authorizes no U work, model download or
-dependency installation. Assigning `CODEX_U_VLM_MIGRATION_PROMPT.md` as the active
+dependency installation. Assigning the old U1–U14 Codex prompt (in Git history) as the active
 task authorizes its U1–U14 sequence and routine publication without per-ticket
 permission, subject to its data, human-approval, privacy, resource and verification
 gates.

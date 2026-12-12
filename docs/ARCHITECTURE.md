@@ -6,7 +6,7 @@
 > owns repository-wide rules. This file records the architecture actually
 > implemented through L1 and PRE0–PRE12 (including E3A, J1A and J3A) and labels
 > downstream concepts as planned or proposed. The AI migration is governed by
-> `docs/LOCAL_VLM_MIGRATION_PLAN.md`; that plan does not make a local VLM an
+> the old local VLM migration plan (in Git history); that plan does not make a local VLM an
 > implemented capability.
 
 ## 1. Current implementation boundary
@@ -27,7 +27,7 @@ snapshots are read-only in the base editor to keep that metadata. No backend rou
 table, schema, dependency or persistence model changed.
 
 The milestone descriptions below are historical. L ticket acceptance is in
-`FUNCTIONAL_SPEC.md`; later U status is in `U_VLM_PROGRESS.md`.
+`FUNCTIONAL_SPEC.md`; later U status is in the old VLM progress log (in Git history).
 
 ### Implemented
 
@@ -180,7 +180,7 @@ saves. The UI owns no official prices, geometry or approval records.
 - `ReviewToolRail` owns vertical editing navigation.
 - `devicePresentation` resolves names from the selected approved legend or the
   immutable candidate (provisional); it never approves a class.
-- `DeviceGlyph` and `DeviceMesh` give schematic class-family representations without
+- `DeviceMesh` gives schematic class-family representations without
   changing original class identity. Unknowns and homerun annotations are not
   fabricated equipment.
 - `draftRoomScene` maps draft source X/Y to relative Three X/Z; `deviceDrag` fences
@@ -215,10 +215,8 @@ saves. The UI owns no official prices, geometry or approval records.
   approved scale. Saved scenes stay metric.
 - `roofPreview` uses room footprints or an explicitly illustrative wall-envelope
   cover; it is off by default and never hides ceiling devices.
-- `repairDraftWalls` works on the source-pixel draft, not a separate 3D mesh: bounded
-  joins, overlapping segment unions, kept rejection tombstones, undo and the existing
-  immutable review saves. It keeps collinear gaps and infers no missing architecture
-  across rooms.
+- The September `repairDraftWalls` wall-repair helper is no longer wired into the
+  UI and was removed on 12 December 2026.
 
 ### Backend
 
@@ -302,7 +300,7 @@ or production deployment requires a licensing review.
 ### Pre-migration foundation gate
 
 U1 does not start directly from the L1 implementation. PRE0–PRE12 in
-`docs/PRE_VLM_FOUNDATION_PLAN.md` first close the non-model gaps found in the
+the old pre-VLM foundation plan (in Git history) first close the non-model gaps found in the
 repository:
 
 ```text
@@ -339,7 +337,7 @@ PaddleOCR/PaddleOCR-VL are eligible as specialist grounding or OCR helpers, not
 assumed sources of truth. Final test data stays sealed until U14; model/prompt
 selection must not read it.
 
-The execution handoff is `CODEX_U_VLM_MIGRATION_PROMPT.md`. U5 bootstraps
+The execution handoff is the old U1–U14 Codex prompt (in Git history). U5 bootstraps
 independent gold review offline; U9 owns the minimum durable candidate/review
 history; U11 reuses it for production retrieval and atomic v1
 snapshot/additive-extension adaptation with PRE8 concurrency protection. U7 keeps
@@ -1015,7 +1013,7 @@ Foundation summary:
   cancellation, without a worker or AI/CV.
 - PRE10 adds human dataset-approver authority; PRE11 accepts the compatibility
   decision in `decisions/0001-canonical-geometry-compatibility.md`; PRE12 publishes
-  the passing evidence in `PRE_VLM_READINESS_REPORT.md`.
+  the passing evidence in the old PRE12 readiness report (in Git history).
 - U1's measured local-only operating baseline passes. U2 supplies only the strict
   advisory source-pixel candidate contract, without changing K1 v1 or adding
   persistence; no model/runtime work has started.

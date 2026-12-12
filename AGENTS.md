@@ -76,19 +76,15 @@ fine-tuning, local OCR/document parsing, NumPy, Pillow, PDF-to-image processing.
 
 - The implemented Ultralytics YOLO path (I1–I4) is the legacy benchmark and
   rollback path during migration. Do not delete it before the U14 release gate.
-- Choose the production VLM and local runtime through the measured U1/U6 hardware,
-  privacy, license, quality and latency evaluation in
-  `docs/LOCAL_VLM_MIGRATION_PLAN.md`.
+- Choose any production VLM and local runtime only from measured hardware,
+  privacy, license, quality and latency evidence on a project-separated test set.
 - A text-only LLM cannot interpret scanned pixels.
 - Keep the AI/CV pipeline, local model process and training environment separate
   from HTTP route logic.
 
-Before U1, complete and publish PRE0–PRE12 from `docs/PRE_VLM_FOUNDATION_PLAN.md`.
-They are required foundations, not optional refactors. Do not hide floor-plan/job
-recovery, source-page/artifact identity, scale/elevation approval, legend
-administration, save concurrency, worker execution controls, reviewer authority or
-canonical compatibility work inside a VLM ticket. PRE12 must report a passing
-readiness gate before any model download or U1 branch.
+The pre-VLM foundations (PRE0–PRE12) and U1–U14 interfaces are implemented. No
+model download or training happens without the user's explicit approval. Current
+detector work follows `docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`.
 
 ## 2D Visualization
 
