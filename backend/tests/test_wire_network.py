@@ -32,3 +32,14 @@ def test_invalid_network_rejected(case):
     elif case=='orphan':wires[1]['disposition']='rejected'
     else:wires[1]['junction_attachments'][0]['point_index']=99
     with pytest.raises(ValueError):wire_networks(wires)
+
+
+def test_takeoff_ignores_a_junction_left_with_one_path_but_saving_still_rejects_it():
+    from app.geometry.wire_network import takeoff_path_groups
+    wires=paths(); wires[1]['disposition']='rejected'  # the partner path was rejected
+    document=dict(observed_wiring=wires, generated_wiring=[])
+    groups=takeoff_path_groups(document)
+    assert [[w['id'] for w in group] for group in groups]==[['segment-0001']]
+    assert wires[0]['junction_attachments']  # saved topology is untouched
+    with pytest.raises(ValueError):
+        wire_networks([wires[0]])

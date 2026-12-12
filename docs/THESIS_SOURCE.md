@@ -110,7 +110,8 @@ The System Output module consolidates all deliverables produced by the parallel 
 
 The framework visually demonstrates how the system's architecture works, from raw floor plan image input, through AI-driven preprocessing and symbol detection, through parallel 2D-to-3D wall reconstruction and spatial routing, through toggleable visualization with wiring overlay, to final output that provides a clear and technically conceptual basis for the system's design, implementation, and evaluation in the succeeding chapters of this study.
 
-![Figure 1. Theoretical Framework of VED Electrical Services: AI-Driven Floor Plan Analysis and 3D Visualization System for Automated Layout and Cost Estimation](images/figure-1-theoretical-framework.png)
+> The original Figure 1 image was not kept when this manuscript was converted. The
+> current theoretical framework is [`framework/ved-theoretical-framework.png`](framework/ved-theoretical-framework.png).
 
 *Figure 1. Theoretical Framework of VED Electrical Services: AI-Driven Floor Plan Analysis and 3D Visualization System for Automated Layout and Cost Estimation*
 

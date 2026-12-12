@@ -10,7 +10,16 @@ All outputs are planning and estimation results, not approved electrical designs
   (Settings → Users). Names are first/middle/last; phone (7+ digits) and location are
   required. Google never creates an account or merges users by email; a user links
   Google after signing in (User settings → Sign-in methods).
-- Recovery email and new-device verification use the configured SMTP service.
+- Sign-in works like Google's: enter an email or username, then the password, or use
+  "Sign in with Google". There is no extra code step on a new device.
+- Passwords need at least 8 characters.
+- Every code goes to the account email (the profile email, shown masked):
+  - **Forgot password** on the sign-in page: code → new password.
+  - **Change password** in User settings: code → new password. The old password is not
+    needed, so an Admin who forgot it can still change it.
+  - **Change email**: a code to the new address confirms it.
+- Connecting or disconnecting Google needs no password. Codes use the SMTP settings in
+  `.env`; without them the screens say email is not set up.
 - Removing a user deletes their profile, credentials, Google links and recovery
   channels, keeps an anonymized authorship key and history, and revokes sessions.
 - Password forms show a live mismatch warning; the server rules stay authoritative.

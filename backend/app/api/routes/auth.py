@@ -20,11 +20,11 @@ from app.core.database import get_db
 from app.core.oauth import create_oauth_client
 from app.models import User
 from app.schemas.auth import CurrentUserResponse
-from app.schemas.client_workflow import PasswordLogin, CredentialUpdate, LinkAccount, ContactEmailUpdate
+from app.schemas.client_workflow import PasswordLogin, CredentialUpdate
 from app.models.client_workflow import LocalCredential, LinkedIdentity
 from sqlalchemy import select, delete
 from app.services.local_accounts import (require_same_origin, throttle, sign_in, credential_for,
-    reauthenticate, hash_password, link_identity, session_revision, invalidate_sessions, account_enabled, lock_account)
+    hash_password, link_identity, session_revision, invalidate_sessions, account_enabled, lock_account)
 from app.services.authentication import (
     AuthenticationServiceError,
     AccountNotProvisioned,
@@ -48,19 +48,18 @@ def password_login(data: PasswordLogin, request: Request, db: Session = Depends(
     except SQLAlchemyError:
         db.rollback()
         raise HTTPException(503, 'Sign-in is temporarily unavailable.') from None
-    from app.services.email_security import needs_verification, pending_signin
-    if needs_verification(db, request, user):
-        return pending_signin(db, request, user)
     request.session.clear()
     request.session.update(user_id=user.id, authenticated_at=time.time(), account_revision=session_revision(db, user.id))
     return result
 
 
 @router.get('/methods')
-def account_methods(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def account_methods(request: Request, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    from app.services.email_security import delivery_ready
     credential = credential_for(db, user.id)
     linked = db.scalar(select(LinkedIdentity.id).where(LinkedIdentity.user_id == user.id))
     return {'username': credential.username if credential else None, 'email': user.email,
+            'email_delivery': delivery_ready(request.app.state.settings),
             'google_linked': (user.role.name == 'ADMIN' and user.oauth_provider not in ('local', '')) or linked is not None}
 
 
@@ -71,7 +70,10 @@ def save_credentials(data: CredentialUpdate, request: Request, user: User = Depe
     lock_account(db, user.id)
     if credential_for(db, user.id) is None and user.role.name != 'ADMIN':
         raise HTTPException(403, 'Ask Admin to configure your initial username and password. You can then change them here.')
-    reauthenticate(db, request, user, data.current_password)
+    from app.services.email_security import consume
+    challenge = consume(db, request, data.challenge_id, data.code)
+    if challenge.purpose != 'change_password' or challenge.user_id != user.id:
+        raise HTTPException(400, 'Request a new code to change your password.')
     from app.services.local_accounts import username_taken,flush_credentials
     if username_taken(db,data.username,exclude_user_id=user.id):
         raise HTTPException(409, 'This username is already in use.')
@@ -92,39 +94,24 @@ def save_credentials(data: CredentialUpdate, request: Request, user: User = Depe
 
 
 @router.post('/link-google')
-def begin_link(data: LinkAccount, request: Request, user: User = Depends(get_current_user),
-               db: Session = Depends(get_db)):
+def begin_link(request: Request, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     require_same_origin(request)
     lock_account(db, user.id)
     if credential_for(db, user.id) is None and user.role.name != 'ADMIN':
         raise HTTPException(403, 'Ask Admin to configure your username and password first.')
     _get_active_configuration(request)
-    reauthenticate(db, request, user, data.current_password)
     request.session['link_user_id'] = user.id
     request.session['link_started_at'] = time.time()
     request.session['link_revision'] = session_revision(db, user.id)
     return {'status': 'ready'}
 
 
-@router.put('/contact-email')
-def contact_email(data: ContactEmailUpdate, request: Request, user: User = Depends(get_current_user),
-                  db: Session = Depends(get_db)):
-    require_same_origin(request)
-    lock_account(db, user.id)
-    reauthenticate(db, request, user, data.current_password)
-    user.email = data.email
-    db.commit()
-    return {'email': user.email}
-
-
 @router.delete('/link-google')
-def unlink_google(data: LinkAccount, request: Request, user: User = Depends(get_current_user),
-                  db: Session = Depends(get_db)):
+def unlink_google(request: Request, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     require_same_origin(request)
     lock_account(db, user.id)
     if credential_for(db, user.id) is None:
         raise HTTPException(409, 'Set a username and password before disconnecting your only sign-in method.')
-    reauthenticate(db, request, user, data.current_password)
     db.execute(delete(LinkedIdentity).where(LinkedIdentity.user_id == user.id))
     if user.oauth_provider != 'local':
         user.oauth_provider, user.oauth_subject = 'local', secrets.token_hex(32)
@@ -322,11 +309,6 @@ async def oauth_callback(
             message="The local user record could not be resolved.",
         ) from None
 
-    from app.services.email_security import needs_verification, pending_signin
-    frontend = urlsplit(str(request.app.state.settings.frontend_url))
-    if not linking_user_id and needs_verification(database_session, request, user):
-        pending_signin(database_session, request, user)
-        return RedirectResponse(url=urlunsplit((frontend.scheme, frontend.netloc, frontend.path or '/', frontend.query, '/signin?verify=required')), status_code=303)
     request.session.clear()
     request.session["user_id"] = user.id
     request.session['authenticated_at'] = time.time()

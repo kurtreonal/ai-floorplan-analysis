@@ -711,15 +711,17 @@ def planning_bom(session, user, project_id, *, components, layouts, floor_plan_i
                 catalog_price_unit=quote['unit'],catalog_currency='PHP' if amount is not None else quote['currency'],
                 client_product_name=None,client_unit_price=None,unit_price=None)
     apply_network_choices(result['items'],scopes,approved_materials,pair_rules,planning_counts=planning_counts)
-    from app.services.wiring_bom_components import apply_conductor_quantity
+    from app.services.wiring_bom_components import apply_conductor_quantity, is_single_conductor, row_product_text
     for row in result['items']:
-        # Same product test as apply_conductor_quantity, so client-priced single-conductor
-        # wire also gets the 'Conductors per route' default, flagged as assumed
-        # (user decision, 10 Dec 2026).
-        described=' '.join(str(row.get(k) or '') for k in ('material_name','client_product_name','client_product_specification'))
-        if row.get('material_kind')=='wire' and not row.get('saved_route_version_id') and row.get('conductor_count') is None and re.search(r'\b(?:THHN|THW|single[ -]?core|single conductor)\b',described,re.I):
+        if row.get('material_kind')=='wire' and not row.get('saved_route_version_id'):
             automatic=scopes[row.get('floor_plan_id')].get('automaticDefaults') or {}
-            row.update(conductor_count=automatic.get('conductor_count',defaults['planning_conductor_count']),conductor_count_assumed=True,estimated=True)
+            # The 'Conductors per route' default for this route. The item-price preview
+            # applies it when the proposed product is single-conductor wire.
+            row['default_conductor_count']=automatic.get('conductor_count',defaults['planning_conductor_count'])
+            # Client-priced single-conductor wire gets the default too, flagged as
+            # assumed (user decision, 10 Dec 2026).
+            if row.get('conductor_count') is None and is_single_conductor(*row_product_text(row)):
+                row.update(conductor_count=row['default_conductor_count'],conductor_count_assumed=True,estimated=True)
         apply_conductor_quantity(row)
     purchase_quantities(result['items'],materials,{},overrides_by_plan={key:purchase_prices(value.get('purchasePricing')) for key,value in scopes.items()},
         catalogs_by_plan={key:{m['id']:m for m in scoped_catalog(value)} for key,value in scopes.items()})

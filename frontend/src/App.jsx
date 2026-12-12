@@ -10,18 +10,18 @@ import { ContactForm } from './features/contact/ContactForm.jsx'
 const pipelineSteps = [
   {
     title: 'Floor plan input',
-    desc: 'Upload a digital blueprint or a photo of a hand-drawn plan.',
+    desc: 'Upload a JPG, PNG or PDF floor plan, or draw one from scratch.',
     tag: 'JPG · PNG · PDF',
   },
   {
     title: 'AI image recognition',
-    desc: 'OpenCV preprocessing, grayscale and noise removal, then a Hough line transform detects every wall.',
+    desc: 'OpenCV cleans the page and proposes walls for the Designer to review.',
     tag: 'OpenCV',
   },
   {
     title: 'Symbol detection',
-    desc: 'YOLOv8, trained on a Roboflow dataset, classifies outlets, switches, lights and data ports.',
-    tag: 'YOLOv8',
+    desc: 'A trained YOLO detector proposes outlets, switches, lights and data ports for review.',
+    tag: 'YOLO',
   },
   {
     title: 'Layout generation',
@@ -140,11 +140,11 @@ function LandingPage({ authEnabled, session }) {
 
               <div className="hero-ctas">
                 <a href={authEnabled ? '#/app' : '#cta'} className="btn btn-accent btn-large">Create a floor plan</a>
-                <a href="#cta" className="btn btn-ghost btn-large">Upload a floor plan →</a>
+                <a href={authEnabled ? '#/app' : '#cta'} className="btn btn-ghost btn-large">Upload a floor plan →</a>
               </div>
 
               <div className="hero-note mono">
-                <span>YOLOv8 symbol detection</span>
+                <span>YOLO symbol detection</span>
                 <span>A* wire routing</span>
                 <span>PDF bill of materials</span>
               </div>

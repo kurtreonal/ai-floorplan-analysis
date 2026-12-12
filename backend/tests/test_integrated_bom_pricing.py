@@ -126,7 +126,7 @@ def test_delivered_workbook_prices_exact_synthetic_devices_and_both_path_compone
         assert quote['row_id'] in row['compatible_prices']
         bindings.append(dict(item_key=row['item_key'],price_row_id=quote['row_id'],material_id=quote['material_id']))
     preview,_,_=commit(client,url,dict(price_version_id=version['id'],scope='project',mode='selected',bindings=bindings))
-    assert sum(Decimal(r['line_total']) for r in preview['affected'])==Decimal(fixture['expected']['priced_total_php'])
+    previewed=sum(Decimal(r['line_total']) for r in preview['affected'])
     actual=client.get(root+'/bom').json()['planning']
     assert actual['unpriced_items']==0
     # Single-conductor THHN on route 1 takes the assumed 'Conductors per route' default
@@ -136,6 +136,8 @@ def test_delivered_workbook_prices_exact_synthetic_devices_and_both_path_compone
     assert thhn['conductor_count']==3 and thhn['conductor_count_assumed'] and Decimal(thhn['quantity'])==14*3
     extra=(Decimal(thhn['quantity'])-14)*Decimal(thhn['unit_price'])
     assert Decimal(actual['priced_subtotals']['PHP'])==Decimal(fixture['expected']['priced_total_php'])+extra
+    # The commit preview prices the same conductors the live BOM does (audit B3).
+    assert previewed==Decimal(actual['priced_subtotals']['PHP'])
     assert sorted({Decimal(r['route_meters'] if r.get('route_meters') is not None else r['quantity'])
                    for r in actual['items'] if r['kind']=='path'})==[6,14]
     assert all(Decimal(r['quantity'])!=999 for r in actual['items'])

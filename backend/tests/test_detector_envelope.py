@@ -26,7 +26,16 @@ def _catalog(**extra):
     return {"model": _RecordingModel(boxes_per_tile=3), "classes": shared.CLASSES, "threshold": .5, **extra}
 
 
-class InferenceEnvelopeTests(TestCase):
+class _DefaultSettings(TestCase):
+    """Isolate the tests from the machine's .env (for example DEVELOPMENT_SYMBOL_DEVICE)."""
+
+    def setUp(self):
+        settings = patch.object(multiclass, "get_settings", return_value=SimpleNamespace())
+        settings.start()
+        self.addCleanup(settings.stop)
+
+
+class InferenceEnvelopeTests(_DefaultSettings):
     def test_default_envelope_changes_nothing_and_keeps_the_configuration_hash(self):
         self.assertEqual(multiclass._envelope_changes(multiclass.envelope()), {})
         self.assertEqual(multiclass._envelope_catalog(multiclass.envelope()),
@@ -81,7 +90,7 @@ class InferenceEnvelopeTests(TestCase):
         self.assertFalse(truncated)
 
 
-class ScanCleanupTests(TestCase):
+class ScanCleanupTests(_DefaultSettings):
     def _shadowed_page(self):
         # Light paper with a strong left-to-right shadow and thin blue-ish ink lines.
         gradient = np.linspace(250, 120, 400, dtype=np.float32)[None, :, None]

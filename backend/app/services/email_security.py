@@ -7,12 +7,11 @@ import re
 import secrets
 import smtplib
 import ssl
-import time
 
 from fastapi import HTTPException
-from sqlalchemy import func, select
+from sqlalchemy import select
 from app.models import User
-from app.models.account_security import AccountEmail, EmailChallenge, TrustedDevice
+from app.models.account_security import AccountEmail, EmailChallenge
 from app.services.local_accounts import account_enabled, session_revision, invalidate_sessions, credential_for, hash_password
 
 
@@ -25,13 +24,6 @@ def normalize_email(value):
     if len(value) > 254 or not re.fullmatch(r'[^\s@<>\x00-\x1f]+@[^\s@<>\x00-\x1f]+\.[^\s@<>\x00-\x1f]+', value):
         raise HTTPException(422, 'Enter a valid email address.')
     return value
-
-
-def recovery_address(db,value):
-    address=normalize_email(value)
-    matches=db.scalars(select(AccountEmail).where(AccountEmail.email==address,AccountEmail.verified.is_(True))).all()
-    eligible=[email for email in matches if account_enabled(db,email.user_id) and credential_for(db,email.user_id)]
-    return eligible[0] if len(eligible)==1 else None
 
 
 def missing_delivery_settings(settings):
@@ -108,26 +100,17 @@ def issue(db, request, email, purpose):
     return {'challenge_id': identity, 'destination': mask(email.email), 'expires_in': 300, 'resend_after': 60}
 
 
-def needs_verification(db, request, user):
-    if not any(x.verified for x in addresses(db, user.id)):
-        return False
-    token = request.cookies.get('ved_trusted_device', '')
-    record = db.get(TrustedDevice, hashlib.sha256(token.encode()).hexdigest()) if token else None
-    return not record or record.user_id != user.id or record.expires_at <= now() or record.account_revision != session_revision(db, user.id)
-
-
-def pending_signin(db, request, user):
-    request.session.clear()
-    request.session.update(pending_auth_user=user.id, pending_auth_revision=session_revision(db, user.id), pending_auth_expires=time.time() + 600)
-    return {'verification_required': True, 'channels': [{'channel': 'primary' if x.primary else 'backup', 'email': mask(x.email)} for x in addresses(db, user.id) if x.verified]}
-
-
-def pending_user(db, request):
-    identity = request.session.get('pending_auth_user')
-    user = db.get(User, identity) if type(identity) is int else None
-    if not user or not account_enabled(db, user.id) or request.session.get('pending_auth_revision') != session_revision(db, user.id) or request.session.get('pending_auth_expires', 0) < time.time():
-        raise HTTPException(401, 'Sign in again to request a verification code.')
-    return user
+def account_address(db, user):
+    """The account email that receives every VED code: the profile email, else a verified one."""
+    rows = addresses(db, user.id)
+    if not user.email:
+        return next((x for x in rows if x.primary and x.verified), None)
+    address = normalize_email(user.email)
+    record = next((x for x in rows if x.email == address), None)
+    if record is None:
+        record = AccountEmail(user_id=user.id, email=address, verified=False, primary=False)
+        db.add(record); db.flush()
+    return record
 
 
 def consume(db, request, challenge_id, code):
@@ -142,7 +125,7 @@ def consume(db, request, challenge_id, code):
     if not account_enabled(db, challenge.user_id):
         raise HTTPException(403, 'Account access is unavailable.')
     email = db.get(AccountEmail, challenge.email_id)
-    if not email or (challenge.purpose in ('signin', 'reset_password') and not email.verified):
+    if not email:
         raise HTTPException(400, 'This email is no longer available for authentication.')
     challenge.used = True
     db.flush()

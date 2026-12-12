@@ -113,19 +113,20 @@ def invalidate_sessions(db, user_id, admin_id=None):
     return access
 
 
-def reauthenticate(db, request, user, password):
-    credential = credential_for(db, user.id)
-    if credential:
-        throttle(request, credential.username)
-        if not password or not verify_password(password, credential.password_hash):
-            raise HTTPException(403, 'Enter your current password to continue.')
-    elif time.time() - request.session.get('authenticated_at', 0) > 300:
-        raise HTTPException(403, 'Sign in with Google again, then retry within five minutes.')
+def user_for_identifier(db, identifier):
+    """The one account matching a username or an account email, else None."""
+    value = (identifier or '').strip().lower()
+    ids = set(db.scalars(select(LocalCredential.user_id).where(func.lower(LocalCredential.username) == value)))
+    if not ids and '@' in value:
+        from app.models.account_security import AccountEmail
+        ids = set(db.scalars(select(User.id).where(func.lower(User.email) == value)))
+        ids |= set(db.scalars(select(AccountEmail.user_id).where(AccountEmail.email == value, AccountEmail.verified.is_(True))))
+    return ids.pop() if len(ids) == 1 else None
 
 
 def sign_in(db, data):
-    matches=db.scalars(select(LocalCredential).where(func.lower(LocalCredential.username)==data.username).with_for_update().limit(2)).all()
-    credential=matches[0] if len(matches)==1 else None
+    user_id = user_for_identifier(db, data.username)
+    credential = db.scalar(select(LocalCredential).where(LocalCredential.user_id == user_id).with_for_update()) if user_id else None
     valid = verify_password(data.password, credential.password_hash if credential else None)
     now = datetime.now(timezone.utc).replace(tzinfo=None)
     if credential and credential.locked_until and credential.locked_until > now:
@@ -138,7 +139,7 @@ def sign_in(db, data):
             if credential.failed_attempts >= 10:
                 credential.locked_until = now + timedelta(minutes=15)
             db.commit()
-        raise HTTPException(401, 'Username or password is incorrect.')
+        raise HTTPException(401, 'Email, username or password is incorrect.')
     credential.failed_attempts = 0
     credential.locked_until = None
     db.flush()

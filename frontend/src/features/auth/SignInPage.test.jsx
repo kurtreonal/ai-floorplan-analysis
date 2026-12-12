@@ -72,3 +72,25 @@ describe('explicit sign-in and account switching', () => {
     expect(beginOAuthSignIn).not.toHaveBeenCalled()
   })
 })
+
+describe('Google-style password sign-in', () => {
+  it('asks for the email or username first, then the password, with forgot password on that step', () => {
+    render(<SignInPage session={session()} />)
+    expect(screen.queryByLabelText('Password')).toBeNull()
+    fireEvent.change(screen.getByLabelText('Email or username'), { target: { value: 'admin@example.test' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    expect(screen.getByText('admin@example.test')).toBeTruthy()
+    expect(screen.getByLabelText('Password')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Forgot password?' }))
+    expect(screen.getByLabelText('Email or username').value).toBe('admin@example.test')
+    expect(screen.getByRole('button', { name: 'Send code' })).toBeTruthy()
+  })
+
+  it('goes back to change the email or username', () => {
+    render(<SignInPage session={session()} />)
+    fireEvent.change(screen.getByLabelText('Email or username'), { target: { value: 'designer' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Change' }))
+    expect(screen.getByLabelText('Email or username').value).toBe('designer')
+  })
+})
