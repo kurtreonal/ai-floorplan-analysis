@@ -1,6 +1,7 @@
 """Simple sign-in: username or email + password, and email codes for password changes."""
 import unittest
 from unittest.mock import patch
+from secrets import token_urlsafe
 from uuid import uuid4
 
 from fastapi.testclient import TestClient
@@ -17,6 +18,9 @@ from app.services import local_accounts
 from app.services.local_accounts import hash_password
 
 ORIGIN = 'http://localhost:5173'
+# Throwaway values generated per run, so no password-like literal is committed.
+FIRST, NEW, CHANGED, WRONG, SMTP = (token_urlsafe(12) for _ in range(5))
+SHORT = token_urlsafe(12)[:7]
 
 
 class SimpleSignInTests(unittest.TestCase):
@@ -29,7 +33,7 @@ class SimpleSignInTests(unittest.TestCase):
             oauth_discovery_url='https://provider.invalid/.well-known/openid-configuration',
             oauth_scopes='openid profile email', session_secret='simple-sign-in-test-session-secret-0123456789',
             cors_allowed_origins=ORIGIN, smtp_host='smtp.invalid', smtp_username='sender@example.test',
-            smtp_password='not-a-real-password', smtp_from_email='sender@example.test')
+            smtp_password=SMTP, smtp_from_email='sender@example.test')
         cls.connection = get_engine().connect()
         cls.transaction = cls.connection.begin()
         cls.db = Session(bind=cls.connection, expire_on_commit=False)
@@ -40,7 +44,7 @@ class SimpleSignInTests(unittest.TestCase):
         cls.user = User(oauth_provider='local', oauth_subject=f'local-{marker}', email=cls.email,
             display_name='Sign-in Person', role_id=role.id)
         cls.db.add(cls.user); cls.db.flush()
-        cls.db.add(LocalCredential(user_id=cls.user.id, username=cls.username, password_hash=hash_password('first-pass')))
+        cls.db.add(LocalCredential(user_id=cls.user.id, username=cls.username, password_hash=hash_password(FIRST)))
         cls.db.flush()
         app = create_app(settings)
         app.dependency_overrides[get_db] = lambda: (yield cls.db)
@@ -61,19 +65,19 @@ class SimpleSignInTests(unittest.TestCase):
         sender.start(); self.addCleanup(sender.stop)
         self.db.execute(delete(EmailChallenge).where(EmailChallenge.user_id == self.user.id))  # per-account send limit
         credential = self.db.scalar(select(LocalCredential).where(LocalCredential.user_id == self.user.id))
-        credential.password_hash, credential.failed_attempts, credential.locked_until = hash_password('first-pass'), 0, None
+        credential.password_hash, credential.failed_attempts, credential.locked_until = hash_password(FIRST), 0, None
         self.db.flush()
 
     def login(self, identifier, password):
         return self.client.post('/api/auth/password-login', json={'username': identifier, 'password': password})
 
     def test_sign_in_with_username_or_email_and_no_device_code(self):
-        self.assertEqual(self.login(self.username, 'first-pass').status_code, 200)
+        self.assertEqual(self.login(self.username, FIRST).status_code, 200)
         self.client.cookies.clear()
-        response = self.login(self.email.upper(), 'first-pass')
+        response = self.login(self.email.upper(), FIRST)
         self.assertEqual(response.status_code, 200)
         self.assertNotIn('verification_required', response.json())
-        self.assertEqual(self.login(self.email, 'wrong-pass').status_code, 401)
+        self.assertEqual(self.login(self.email, WRONG).status_code, 401)
         self.assertEqual(self.sent, [])
 
     def test_forgot_password_sends_code_to_account_email_without_prior_verification(self):
@@ -83,9 +87,9 @@ class SimpleSignInTests(unittest.TestCase):
         self.assertEqual([email for email, _ in self.sent], [self.email])
         verified = self.client.post('/api/auth/verify-code', json={'challenge_id': challenge['challenge_id'], 'code': self.sent[0][1]})
         self.assertEqual(verified.json(), {'status': 'password_reset_ready'})
-        reset = self.client.post('/api/auth/reset-password', json={'password': 'new-pass1', 'confirm_password': 'new-pass1'})
+        reset = self.client.post('/api/auth/reset-password', json={'password': NEW, 'confirm_password': NEW})
         self.assertEqual(reset.status_code, 200)
-        self.assertEqual(self.login(self.email, 'new-pass1').status_code, 200)
+        self.assertEqual(self.login(self.email, NEW).status_code, 200)
 
     def test_forgot_password_reply_is_the_same_for_unknown_accounts(self):
         reply = self.client.post('/api/auth/recover', json={'identifier': 'nobody@example.test'})
@@ -94,25 +98,25 @@ class SimpleSignInTests(unittest.TestCase):
         self.assertEqual(self.sent, [])
 
     def test_change_password_with_emailed_code_and_no_current_password(self):
-        self.assertEqual(self.login(self.username, 'first-pass').status_code, 200)
+        self.assertEqual(self.login(self.username, FIRST).status_code, 200)
         reply = self.client.post('/api/auth/password-code')
         challenge = reply.json()
         self.assertEqual(reply.status_code, 200, challenge)
         self.assertEqual(challenge['destination'], self.email[:2] + '***@example.test')
-        body = {'username': self.username, 'password': 'changed-1', 'confirm_password': 'changed-1',
+        body = {'username': self.username, 'password': CHANGED, 'confirm_password': CHANGED,
                 'challenge_id': challenge['challenge_id'], 'code': self.sent[0][1]}
         self.assertEqual(self.client.put('/api/auth/credentials', json=body).status_code, 200)
         self.client.cookies.clear()
-        self.assertEqual(self.login(self.username, 'changed-1').status_code, 200)
+        self.assertEqual(self.login(self.username, CHANGED).status_code, 200)
 
     def test_change_password_rejects_a_wrong_code_and_short_passwords(self):
-        self.assertEqual(self.login(self.username, 'first-pass').status_code, 200)
+        self.assertEqual(self.login(self.username, FIRST).status_code, 200)
         challenge = self.client.post('/api/auth/password-code').json()
         wrong = '00000' if self.sent[0][1] != '00000' else '11111'
-        body = {'username': self.username, 'password': 'changed-1', 'confirm_password': 'changed-1',
+        body = {'username': self.username, 'password': CHANGED, 'confirm_password': CHANGED,
                 'challenge_id': challenge['challenge_id'], 'code': wrong}
         self.assertEqual(self.client.put('/api/auth/credentials', json=body).status_code, 400)
-        short = {**body, 'password': 'short12', 'confirm_password': 'short12', 'code': self.sent[0][1]}
+        short = {**body, 'password': SHORT, 'confirm_password': SHORT, 'code': self.sent[0][1]}
         self.assertEqual(self.client.put('/api/auth/credentials', json=short).status_code, 422)
 
 
