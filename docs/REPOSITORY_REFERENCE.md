@@ -5,7 +5,7 @@ A map of everything in this repository: what each part does, how the parts conne
 | Item | Value |
 |---|---|
 | Built from | branch `codex/loopback-signin-and-repo-docs`, based on `6cfb4d1` |
-| Generated on | 1 December 2026 |
+| Generated on | 1 December 2026; sections C, E, G and I refreshed 12 December 2026 |
 | Companion graph | graphify code graph: 10,983 nodes, 36,988 edges, 332 communities (see §8) |
 | Related docs | `docs/MIGRATION_HANDOFF.md` (machine setup, §6 current status), `AGENTS.md` (binding rules), `CLAUDE.md` (Windows quick start) |
 
@@ -608,7 +608,6 @@ Generated from the live FastAPI app (`app.main:app`); 149 of these operations ap
 | `inference.py` | — |
 | `model_loader.py` | — |
 | `partial_label_training.py` | Experimental YOLO loss for positive-only review sheets |
-| `reviewed_set_training.py` | Offline reviewed-box training with explicit allowed subtype sets |
 
 </details>
 
@@ -934,7 +933,6 @@ Generated from the live FastAPI app (`app.main:app`); 149 of these operations ap
 | `project_pricing_auto.py` | Conservative column and exact-product recognition for one-step pricing uploads |
 | `project_pricing_service.py` | Explicit client mappings and immutable quotes; no catalog updates or quantity replacement |
 | `project_service.py` | — |
-| `review_annotation_capture.py` | Immutable capture of saved human corrections, separate from inference and training |
 | `review_image_service.py` | — |
 | `routing_service.py` | — |
 | `source_identity.py` | — |
@@ -967,115 +965,45 @@ Generated from the live FastAPI app (`app.main:app`); 149 of these operations ap
 ### D. Backend tests: 142 files in `backend/tests` (run only via `scripts/run_isolated_backend_tests.py`)
 
 
-### E. Scripts (`scripts/`, 106 tracked files)
+### E. Scripts (`scripts/`, 37 tracked files)
 
 | Script | Purpose (docstring / header) |
 |---|---|
 | `.gitkeep` | — |
-| `acquire_vlm_training_model.py` | Controlled public-only acquisition; no private data is read by this command |
-| `audit_vlm_crop_evaluation.py` | Audit historical crop splits without turning workspace groups into projects |
-| `author_brand_devices.py` | Reproducible, source-referenced device previews: Blender -> glTF -> Three.js |
 | `author_brand_devices_v3.py` | Source-referenced, detailed Blender housings for the saved VED catalog |
-| `author_studio_devices.py` | Build original VED representative device meshes with Blender (no downloaded meshes) |
-| `build_linked_symbol_manifest.py` | Prepare a reviewed-symbol detector input from one immutable local link revision |
 | `build_vlm_gold_manifest.py` | Build a private U5 gold manifest using database-backed PRE10 authority |
-| `build_vlm_reference_pack.py` | Build a private U4 legend/reference pack from the active local catalog |
-| `capture_reviewed_draft.py` | Capture an existing saved annotation revision; does not train or reanalyse |
-| `check_vlm_localization_baseline.py` | Read-only local detector probe on reviewed positives; not a gold evaluation |
-| `check_vlm_memorization.py` | Bounded offline two-class memorization check; never a generalization score |
-| `collect_ph_electrical_sources.py` | Bounded official-PH source discovery, not training or a rights grant |
 | `create_private_transfer.py` | Create the encrypted private device-transfer archive (see docs/MIGRATION_HANDOFF.md) |
-| `diagnose_multiclass_symbol_detector.py` | Bounded per-entry head/preprocessing diagnosis on original training tiles |
-| `diagnose_observed_wiring.py` | Read-only raster wiring replay with frozen symbol/wall proposals |
-| `diagnose_pull_station_false_matches.py` | Compare reviewed Pull-station crops with frozen cross-page matches (local only) |
-| `diagnose_vlm_crop_learning.py` | Build a small, project-separated diagnostic from an immutable crop manifest |
 | `evaluate_reviewed_plan_detector.py` | Offline paired detector evidence; partial labels never imply full precision |
-| `experiment_symbol_localization.py` | Bounded, positive-only template localization probe for one reviewed legend class |
 | `extend_contact_inbox.py` | Add nullable inbox routing/thread fields to the existing prototype table |
-| `filter_vlm_review.py` | Create an immutable, private review subset; never imply training approval |
-| `inspect_public_electrical_pages.py` | Render explicit inspection pages without granting training eligibility |
-| `inspect_switch_sources.py` | Read-only source inspection, saved separately from original drawings |
-| `inspect_vlm_crop_learning.py` | Offline, read-only audit of the twelve-example crop learning check |
-| `inspect_wall_detection.py` | Private, reproducible before/after wall diagnostic; originals are read-only |
 | `install_git_hooks.ps1` | — |
 | `intake_vlm_corpus.py` | Build a private U3 corpus manifest without printing source metadata |
 | `prepare_authored_legend_extension.py` | Replay the existing classes plus synthetic targets from authorized PDF legends |
 | `prepare_authorized_pdf_detection.py` | Append delegated development annotations without claiming independent review |
 | `prepare_detector_review_queue.py` | Prepare a private, unapproved review queue from a frozen detector probe |
-| `prepare_native_symbol_context.py` | Prepare bounded native-context diagnostics, never a complete-page dataset |
 | `prepare_pdf_training_source.py` | Prepare an immutable, authorized PDF source; never invent reviewed labels |
-| `prepare_pec_context_replay.py` | Native source-context revision of the frozen 129-class development replay |
 | `prepare_pec_reference.py` | Extract the owner's requested reference entries, not real-page detections |
 | `prepare_pec_replay.py` | Bounded all-class replay; unchanged real labels, construction-known references |
-| `prepare_power_quality_replay.py` | Replay inspected power symbols and explicit non-device regions, locally only |
-| `prepare_real_lamp_replay.py` | Append inspected real-layout lamps to the complete existing development head |
-| `prepare_reviewed_plan_training.py` | Hash-bound local development positives from the latest saved review |
-| `prepare_studio_premade.py` | Adapt Kenney CC0 ceiling housing in Blender; export representative fixtures |
-| `prepare_switch_replay.py` | Add hash-bound real switch views to the existing complete development head |
 | `prepare_symbol_detector_dev.py` | Build positive-only, source-verified local detector diagnostics |
-| `prepare_symbol_quality_experiment.py` | Versioned replay of all existing classes plus recovered placements and reviewed negatives |
-| `prepare_vlm_symbol_crops.py` | Prepare reviewed-object classification, never incomplete-page detection truth |
 | `private_transfer_common.py` | Shared streaming AES-256-GCM container used by the private device-transfer tools |
-| `probe_authorized_pdf_detection.py` | Same-source delegated-label learning check; never independent accuracy |
-| `probe_pec_reference.py` | Reference-table context check and per-entry learning report, never accuracy |
-| `probe_power_quality.py` | Frozen power-panel checks; same-source development evidence, not accuracy |
-| `probe_real_lamps.py` | Frozen, partial-label source-panel check; not independent accuracy |
-| `probe_recognition_robustness.py` | Private-source stage ablation, not approved ground truth or an upload API |
-| `probe_switch_replay.py` | Full drawing-panel switch probes; partial-label precision stays unscored |
 | `probe_symbol_detector_dev.py` | Probe a local detector on full, partially labeled source pages |
-| `probe_symbol_quality_experiment.py` | Compare checkpoints through the shared tiler, without activating either one |
-| `probe_whole_pdf_development.py` | Bounded frozen-model whole-PDF diagnostic; partial labels, not accuracy |
-| `probe_wiring_recovery.py` | Read-only private-source comparison. Output overlays are proposals, not gold |
 | `provision_client_workflow.py` | Create only additive client-workflow/access tables; preserve existing data |
 | `provision_contact_inbox.py` | Explicit, additive prototype setup for the contact inbox; no record changes |
 | `publish_brand_reference_quotes.py` | Append missing exact-SKU quote prices, preserving every existing VED price |
 | `publish_planning_catalog.py` | Publish a reviewed local quote file and flat recipes; never replace existing SKUs |
 | `register_labelling_set.py` | Register a split's pages as an Admin symbol-labelling set (dry run unless --commit) |
 | `reconcile_pec_reference_catalog.py` | Source-bound reference/catalog reconciliation and full reference diagnostic |
-| `render_brand_device_review.py` | Render a local visual review of representative authored brand meshes |
 | `repair_saved_wiring.py` | Preview/apply source-backed wiring repairs as a NEW saved draft revision |
-| `repair_symbol_class_tail.py` | Bounded frozen-feature class-row diagnostic; never changes a serving profile |
-| `report_multiclass_symbol_detector.py` | Hash-bound per-entry coverage, not an independent accuracy claim |
 | `reset_local_accounts.py` | Backed-up local account/profile or explicitly selected project-only reset |
 | `restore_private_transfer.py` | Verify and restore the encrypted private device-transfer archive |
 | `run_isolated_backend_tests.py` | Run backend tests only against the empty, restricted verification database |
 | `score_labelling_set.py` | Score detector proposals against an approved labelling export (SD0) |
 | `serve_synthetic_pricing_fixture.py` | Synthetic testing only. Local browser fixture; exact fixture rows removed on exit |
-| `test_authored_legend_extension.py` | — |
-| `test_build_linked_symbol_manifest.py` | Synthetic, source-preserving tests for development link manifest construction |
 | `test_evaluate_reviewed_plan_detector.py` | Matching and audit semantics; no private test drawing or accuracy claim |
-| `test_filter_vlm_review.py` | — |
-| `test_inspect_wall_detection.py` | Diagnostics must observe inference, not alter it or its source pixels |
-| `test_pec_context_replay.py` | — |
-| `test_pec_reference_catalog.py` | — |
-| `test_pec_replay.py` | — |
-| `test_ph_electrical_sources.py` | — |
-| `test_power_quality_replay.py` | — |
-| `test_prepare_authorized_pdf_detection.py` | — |
 | `test_prepare_detector_review_queue.py` | — |
-| `test_prepare_native_symbol_context.py` | — |
-| `test_prepare_pdf_training_source.py` | — |
-| `test_prepare_reviewed_plan_training.py` | — |
 | `test_prepare_symbol_detector_dev.py` | — |
-| `test_prepare_symbol_quality_experiment.py` | — |
-| `test_probe_power_quality.py` | Source-bound probe regressions without loading a checkpoint or running CV |
-| `test_probe_symbol_quality_experiment.py` | Comparison reports must not turn partial review into accuracy claims |
-| `test_probe_whole_pdf_development.py` | — |
-| `test_real_lamp_replay.py` | — |
-| `test_repair_symbol_class_tail.py` | Frozen-row repair invariants using synthetic tensors, never real checkpoints |
-| `test_report_multiclass_symbol_detector.py` | — |
 | `test_reset_local_accounts.py` | Reset regression: preserve authority and every referenced account identity |
 | `test_score_labelling_set.py` | Matching, skip-area and Wilson-interval rules of the labelling scorer |
-| `test_switch_replay.py` | — |
-| `test_symbol_localization_experiment.py` | — |
-| `test_train_reviewed_multiclass.py` | Immutable fixture datasets exercise audit guards without real annotations |
-| `test_train_wall_wire_diagnostic.py` | Offline diagnostic guard tests; do not touch datasets, production weights or DB |
-| `test_vlm_symbol_training.py` | — |
-| `train_reviewed_multiclass.py` | Bounded offline multi-class adaptation from hash-bound reviewed annotations |
 | `train_symbol_detector_dev.py` | Bounded local YOLO training diagnostic; not a production detector release |
-| `train_vlm_symbol_crops.py` | Bounded real CPU LoRA experiment; never activate or claim full-plan quality |
-| `train_wall_wire_diagnostic.py` | Bounded source-verified wall/wiring patch check; never a production detector |
-| `update_switch_display_artwork.py` | Apply the owner's S1/S2/S3 display convention; preserve classes and artwork history |
 | `validate_env.py` | Validate public environment templates and prevent tracked private env files |
 
 
@@ -1102,77 +1030,30 @@ Generated from the live FastAPI app (`app.main:app`); 149 of these operations ap
 | `utils` | 2 | 1 | — |
 
 
-### G. Documentation files (68 Markdown files under `docs/`)
+### G. Documentation files (24 Markdown files under `docs/`)
 
 | File | Title |
 |---|---|
-| `docs/ADMIN_DASHBOARD.md` | Admin dashboard |
-| `docs/ADMIN_REVIEW_NOTIFICATIONS_AND_RESET.md` | Proposal review, notifications and workspace reset |
-| `docs/ADMIN_UX_REFINEMENTS.md` | Admin configuration and comment UX |
+| `docs/AUDIT.md` | Audit and cleanup checklist |
+| `docs/FEATURES.md` | Features |
 | `docs/ARCHITECTURE.md` | Implementation Architecture |
-| `docs/CODEX_PRE_VLM_FOUNDATION_PROMPT.md` | Codex execution prompt: PRE0–PRE12 foundations |
-| `docs/CODEX_U_VLM_MIGRATION_PROMPT.md` | Codex execution prompt: U1–U14 development, datasets deferred |
-| `docs/CONTACT_AND_PDF_EXPORTS.md` | Contact forms and PDF exports |
-| `docs/CREATE_FROM_SCRATCH.md` | Projects without an available floor plan |
-| `docs/DETECTION_GENERALIZATION_CORRECTIONS.md` | New-upload detection corrections — 2026-11-05 |
-| `docs/DEVICE_BRAND_OPTIONS.md` | Device brand options |
-| `docs/DEVICE_BRAND_REFINEMENTS.md` | Device brands, authored previews and exact-SKU pricing |
 | `docs/FLOOR_PLAN_INTERPRETATION_CANDIDATE_V1.md` | Floor-Plan Interpretation Candidate Contract v1 |
 | `docs/FUNCTIONAL_SPEC.md` | VED Electrical Services — Functional Specification & Codex Project Guide |
-| `docs/INBOX_UX_UPDATE.md` | Inbox and Client project-request UX |
-| `docs/LEGEND_ARTWORK_AND_FLOOR_UI.md` | Legend artwork and floor-plan controls |
-| `docs/LOCAL_VLM_MIGRATION_PLAN.md` | Local Multimodal Floor-Plan AI Migration Plan |
 | `docs/MIGRATION_HANDOFF.md` | Device Migration Handoff — 29 November 2026 |
-| `docs/PRE_VLM_FOUNDATION_PLAN.md` | Pre-VLM Foundation Plan |
-| `docs/PRE_VLM_READINESS_REPORT.md` | PRE12 Pre-VLM Foundation Readiness Report |
-| `docs/PROCESSING_RELIABILITY_FIX.md` | New-upload processing reliability |
-| `docs/PUBLICATION_20261030.md` | Workspace integration and publication — 30 October 2026 |
 | `docs/THESIS_SOURCE.md` | VED Electrical Services: AI-Driven Floor Plan Analysis and 3D Visualization System for Automated Layout and Cost Estimat |
-| `docs/U1_HARDWARE_PRIVACY_BASELINE.md` | U1 Hardware, Privacy, and Runtime Baseline |
-| `docs/U3_PRIVATE_CORPUS_INTAKE_REPORT.md` | U3 Private Corpus Intake Report |
-| `docs/U_VLM_PROGRESS.md` | Local VLM Migration Progress |
-| `docs/WORKSPACE_DEVICE_LIBRARY.md` | Workspace device library |
-| `docs/WORKSPACE_SELECTION_AND_BRAND_VISUALS.md` | Workspace selection, legend transparency and brand visuals |
 | `docs/decisions/0001-canonical-geometry-compatibility.md` | ADR 0001: Canonical Geometry Compatibility After K1 |
-| `docs/dfd/README.md` | VED Electrical Services — data flow diagrams |
-| `docs/dfd/compact/README.md` | Compact VED data flow diagram |
 | `docs/dfd/paper-revision/README.md` | VED DFD — original-design paper revision, 31 October 2026 |
-| `docs/dfd/reference-rebuild/README.md` | Reference-style VED DFD |
-| `docs/dfd/update-20261031/README.md` | Updated VED Data Flow Diagram — 31 October 2026 |
-| `docs/erd/README.md` | VED Electrical Services — four compact ERD parts |
 | `docs/erd/update-20261031/README.md` | Updated VED Electrical Services ERD - 31 October 2026 |
 | `docs/framework/README.md` | Theoretical framework (four modules, current Figure 1) |
-| `docs/gantt/README.md` | VED Gantt chart |
-| `docs/gantt/combined-update-20261104/README.md` | VED Gantt chart — combined update |
 | `docs/gantt/diagram-dates-corrected-20261104/README.md` | VED Gantt chart — diagram creation dates corrected |
-| `docs/gantt/larger-text-rebalanced-20261104/README.md` | VED Gantt chart — enlarged text and revised month grouping |
-| `docs/gantt/original-design-update-20261104/README.md` | VED Gantt chart — original design with added features |
-| `docs/gantt/update-20261104/README.md` | VED Gantt update - 4 November 2026 |
 | `docs/geometry.md` | Canonical Geometry Schema v1 |
-| `docs/planning/AUTOMATIC_MATERIAL_SETUP_AND_RESPONSIVE_UX_20261027.md` | Automatic materials and workspace usability — 27 October 2026 |
-| `docs/planning/CLIENT_ADMIN_DESIGNER_WORKFLOW.md` | Client, Admin and Designer workflow |
-| `docs/planning/CLIENT_INTAKE_ROOMS_AND_BOM_PRODUCTS_20261026.md` | Client intake, rooms and BOM product choices — 26 October 2026 |
-| `docs/planning/GROUPED_HEIGHTS_AND_ADMIN_CLIENT_UX_20261028.md` | Grouped wiring heights and Admin / Client UX |
-| `docs/planning/LAYOUT_BOM_AND_SUPPLIED_PVC_THHN_20261026.md` | Layout-specific BOM and supplied PVC / THHN prices |
-| `docs/planning/OCR_MULTIPLE_LAYOUTS_AND_BUDGET_20261028.md` | Additive OCR, multiple layout types and project budgets |
-| `docs/planning/PEC_LEGEND_IMAGES_AND_COMBINED_LIBRARY_20261028.md` | PEC images and the combined legend library |
-| `docs/planning/README.md` | VED sprint planning boards |
-| `docs/planning/SUPPLIER_PRICING_AND_ESTIMATED_CONNECTIONS_20261026.md` | Supplier pricing and estimated connections |
-| `docs/planning/VED_3D_STUDIO_CHECKPOINT.md` | VED 3D Studio implementation checkpoint |
-| `docs/planning/WIRING_ACCESS_AND_EXPORT_CHECKPOINT_20261026.md` | Wiring, Client access, pricing removal and Admin presentation |
-| `docs/planning/WIRING_RENDER_AND_SAVE_FIX_20261026.md` | Plan 9379: wiring save and 3D presentation |
-| `docs/planning/WORKFLOW_UX_AND_WORKSPACE_PRODUCTS_20261027.md` | Client workflow and workspace product editing |
-| `docs/planning/WORKSPACE_SECURITY_AND_BOM_CHECKPOINTS.md` | Workspace follow-up checkpoints |
 | `docs/planning/diagram-dates-corrected-20261104/README.md` | VED Sprint Planning Board — aligned to the current Gantt chart |
-| `docs/planning/gantt-aligned-20261104/README.md` | VED Sprint Planning Board — aligned to the current Gantt chart |
-| `docs/planning/update-20261104/README.md` | VED sprint planning board - 4 November 2026 |
 | `docs/presentations/ved-thesis-20261104/README.md` | VED Chapters 1–3 presentation |
 | `docs/presentations/ved-thesis-20261104/context/CANVA-ASSET-CREDITS.md` | Canva assets used in the visual redesign |
 | `docs/presentations/ved-thesis-20261104/context/SOURCE-MAP.md` | Context and source map |
 | `docs/presentations/ved-thesis-20261104/outline/DESIGN-BRIEF.md` | Original VED presentation design |
 | `docs/presentations/ved-thesis-20261104/outline/SLIDE-OUTLINE.md` | VED Electrical Services — Draft Presentation Outline |
 | `docs/use-case/README.md` | VED use case diagram |
-| `docs/use-case/SYSTEM_AUDIT.md` | System audit before revising the use case diagram |
 
 
 ### H. Configuration keys (names only, from the `.env.example` templates)
@@ -1183,6 +1064,6 @@ Generated from the live FastAPI app (`app.main:app`); 149 of these operations ap
 
 ### I. Tracked files
 
-By top-level folder: `frontend` 660, `docs` 625, `backend` 472, `scripts` 103, `.agents` 13, `fixtures` 11, `.env.example` 1, `.githooks` 1, `.github` 1, `.gitignore` 1, `AGENTS.md` 1, `CLAUDE.md` 1, `README.md` 1, `THIRD_PARTY_NOTICES` 1, `models` 1, `storage` 1, `vercel.json` 1
+By top-level folder: `frontend` 660, `backend` 478, `docs` 255, `scripts` 37, `.agents` 13, `fixtures` 11, `.env.example` 1, `.githooks` 1, `.github` 1, `.gitignore` 1, `.gitleaks.toml` 1, `.gitleaksignore` 1, `AGENTS.md` 1, `CLAUDE.md` 1, `CONTRIBUTING.md` 1, `README.md` 1, `THIRD_PARTY_NOTICES` 1, `models` 1, `start-dev.cmd` 1, `start-dev.ps1` 1, `storage` 1, `vercel.json` 1
 
-By extension (top 12): `.py` 608, `.png` 258, `.glb` 227, `.jsx` 205, `.js` 170, `.json` 107, `.svg` 90, `.md` 83, `.css` 32, `.drawio` 30, `.html` 17, `.jpeg` 16
+By extension (top 12): `.py` 522, `.glb` 227, `.jsx` 200, `.js` 174, `.png` 104, `.json` 63, `.md` 38, `.css` 33, `.svg` 24, `.jpeg` 16, `.txt` 12, `.drawio` 9

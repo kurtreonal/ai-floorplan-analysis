@@ -87,7 +87,7 @@ Rules these decisions change, to be updated in the ticket that implements them:
 
 **T0.2 Cost-estimation fixes** (S3) — depends on T0.1
 - Close the known gap: the item-price commit preview ignores the assumed conductor count
-  (`docs/REVIEW_APPROVAL_RULES_AUDIT.md`, follow-up B), plus cost defects from T0.1.
+  (the old review and pricing audit (in Git history), follow-up B), plus cost defects from T0.1.
 - Acceptance: preview equals the committed estimate with conductor counts 3 and 4;
   `line_total = quantity × captured_unit_price` on every export; regression tests added.
 

@@ -47,9 +47,7 @@ For larger or risky tickets, ask first for an inspection-only plan.
 2. AGENTS.md
 3. docs/FUNCTIONAL_SPEC.md
 4. docs/ARCHITECTURE.md
-5. docs/PRE_VLM_FOUNDATION_PLAN.md for PRE0-PRE12 work
-6. docs/LOCAL_VLM_MIGRATION_PLAN.md for U1-U14 work
-7. docs/THESIS_SOURCE.md
+5. docs/THESIS_SOURCE.md
 ```
 
 ## Hard boundaries

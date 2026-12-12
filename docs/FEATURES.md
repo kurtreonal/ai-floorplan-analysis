@@ -1,0 +1,118 @@
+# Features
+
+What the app does today, by area. This replaces the dated checkpoint notes of
+October–November 2026; their full text is in Git history (see the end of this file).
+All outputs are planning and estimation results, not approved electrical designs.
+
+## Accounts and sign-in
+
+- Admin creates Designer and Client accounts with a username and password
+  (Settings → Users). Names are first/middle/last; phone (7+ digits) and location are
+  required. Google never creates an account or merges users by email; a user links
+  Google after signing in (User settings → Sign-in methods).
+- Recovery email and new-device verification use the configured SMTP service.
+- Removing a user deletes their profile, credentials, Google links and recovery
+  channels, keeps an anonymized authorship key and history, and revokes sessions.
+- Password forms show a live mismatch warning; the server rules stay authoritative.
+
+## Admin
+
+- Lands on the dashboard at `#/app`: active projects, pending Client requests,
+  submitted proposals, unread messages, project stages, recent projects, team
+  assignment counts and shortcuts to prices, assemblies, wire/conduit pairings,
+  legends and shared defaults. Missing counts show a dash.
+- Creates projects (Client, location, budget, services, floor-plan availability:
+  available now / later / unavailable), associates a Client and assigns a Designer.
+  A Client's preferred Designer only pre-fills the choice.
+- Proposal review lists Awaiting review and Approved. Approve, return and unapprove
+  each need a comment. Unapprove returns the plan and withdraws the Client
+  publication; returns supersede earlier submissions.
+- Final approval publishes a saved estimate with its captured layout versions to
+  the Client. A draft BOM download is not an estimate snapshot.
+- Catalog: add materials (code, name, category, unit, price, currency, and purchase
+  length for rolls), device assemblies, wire/conduit pairings and shared defaults.
+
+## Client
+
+- Sends project requests and floor-plan files (or none, if the plan is not yet
+  available), optionally naming a preferred Designer. A request belongs to the
+  reviewing Admin until it is assigned.
+- Sees only associated projects and Admin-published snapshots: a read-only 3D view,
+  the captured estimate and BOM/estimate PDF downloads. Never Designer drafts.
+
+## Designer workspace
+
+- Navigation: Clients → projects → floor plans → workspace. Projects show "New" or a
+  day count for 30 days.
+- Floors: Add floors is always visible. Each upload chooses one or more layout types
+  (Lighting, Power, Data); the type filters the device palette and products but
+  never deletes detections. Plans are renamed under Options → File details.
+- Projects without a plan: with Admin endorsement and "Unavailable", the Designer
+  creates a blank drawing from width, length and layout types
+  (`POST /api/projects/{project_id}/manual-floor-plans`). No AI detection runs.
+- Editing in 2D and 3D on one shared draft: walls, rooms, devices and wiring.
+  Shift+click multi-select with batch edits for symbols, heights, wall sizes and
+  wiring fields; a selected wire shows its drawing length.
+- Floating device library: approved legend artwork, search by name/code/alias,
+  click a card then click the plan to place copies until Escape.
+- Legend artwork: exact uploaded or source crops first, equivalent labels as
+  fallback, a neutral marker when none exists; display images have transparent
+  paper and trimmed margins. PEC reference images are available in Add/Edit legend.
+- Wiring: continuous drawing with joins and endpoint magnets; joined segments share
+  circuit and height settings; grouped height editing; A* homerun and panel-route
+  proposals stay unresolved until a Designer accepts them.
+- 3D Studio: one navigation scheme (left-drag orbit, right-drag look, middle-drag
+  pan, wheel zoom, WASD/arrow and Q/E movement), Design/Showcase modes, device
+  focus and image export. Models are representative, not manufacturer replicas.
+
+## Detection and processing
+
+- Uploads run as background jobs. The development detector profile is `power80`
+  (`DEVELOPMENT_SYMBOL_PROFILE`), with `lamps80` and `original56` as rollbacks.
+- Offline OCR (Windows OCR or an installed Tesseract) adds words and dimension
+  evidence; printed numbers never set the scale by themselves.
+- Pages dominated by circuit-marker detections get a review warning instead of
+  silently becoming devices.
+- Optional colour wall refinement that exceeds its thinning budget keeps the
+  existing proposals, marks the result partial and adds the
+  `chromatic_wall_budget_exceeded` warning instead of failing the job.
+- Plans for better detection on complex scans: `SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`.
+
+## Pricing and the BOM
+
+- Prices come from the catalog, project price versions, client price uploads or
+  committed item prices. Device brand/model choices use one Brand and model
+  selector; exact SKUs carry their own price, and unpriced reference products stay
+  "Admin price needed" so the estimate is marked partial.
+- Layout-specific BOMs group rows by Lighting, Power and Data; rows with no layout
+  sit under "Layout not set".
+- Single-conductor wire (THHN) uses the "Conductors per route" default (3) when a
+  route has no count. This is an estimating assumption, not wire sizing.
+- Known lengths are priced while missing heights stay flagged as partial.
+- Pricing decisions of 10 December 2026:
+  1. A material missing from a client price import falls back to the VED catalog
+     price; a changed product identity is never guessed.
+  2. The conductor default also fills client-priced single-conductor wire, flagged
+     as assumed and estimated.
+  3. A route added after a client upload inherits the client's equal-rate conduit
+     price.
+- Exports: supplier-style CSV and XLSX. Draft exports carry a `DRAFT BOM` status line
+  and their assumptions; estimate exports carry the estimate ID, version and a
+  captured-prices statement.
+
+## Messaging and notifications
+
+- One Inbox/Sent layout for all roles. Admin can compose to any active user; Clients
+  and Designers write to the Admin inbox. Replies append to the conversation.
+- The public landing page has a contact form for visitors (no account; Admin replies
+  by email link). Limit: five messages per hour per user or address.
+- Designers get comment and system notifications (catalog/default changes) from
+  existing Admin activity records.
+
+## Where the older notes went
+
+The checkpoint notes this file replaces (`docs/planning/*_2026*.md`,
+`docs/CONTACT_AND_PDF_EXPORTS.md`, `docs/DEVICE_BRAND_*.md`, `docs/INBOX_UX_UPDATE.md`,
+`docs/REVIEW_APPROVAL_RULES_AUDIT.md` and others), the VLM migration plans and
+reports, the Codex prompts and the progress log were removed on 12 December 2026.
+Read any of them with `git log --all -- <path>` and `git show <commit>^:<path>`.
