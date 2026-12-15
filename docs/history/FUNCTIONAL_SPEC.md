@@ -1,3 +1,8 @@
+> **History (moved 16 December 2026).** This was the original functional spec and Codex
+> project guide, with the ticket history up to the VLM work. Current tickets are in
+> `docs/PANEL_REVISIONS_PLAN.md` and `docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`; the current
+> backend description is `docs/ARCHITECTURE.md`. Statements here may be out of date.
+
 # VED Electrical Services — Functional Specification & Codex Project Guide
 
 > **Purpose:** defines project structure, system responsibilities, development

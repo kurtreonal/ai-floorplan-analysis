@@ -13,7 +13,7 @@ for slide in outline['slides']:
     lines += ['- '+p for p in slide['points']]
     lines += ['', '**Source:** '+slide['source'], '']
 (base/'outline/SLIDE-OUTLINE.md').write_text('\n'.join(lines),encoding='utf-8')
-document=Document('C:/Users/kupal/Downloads/VED-Chapter-2-Revised-Highlighted-2026-11-04.docx')
+document=Document('private-sources/VED-Chapter-2-Revised-Highlighted-2026-11-04.docx')
 table=document.tables[4]
 matrix=[]
 for row in table.rows[2:]:

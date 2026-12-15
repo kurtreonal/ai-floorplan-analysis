@@ -5,7 +5,7 @@ from copy import deepcopy
 import json,posixpath
 
 base=Path(__file__).resolve().parent.parent
-src=ZipFile('C:/Users/kupal/Downloads/VED Thesis Presentation.pptx')
+src=ZipFile('private-sources/VED Thesis Presentation.pptx')
 native=ZipFile(base/'.build/native-replacements.pptx')
 files={name:src.read(name) for name in src.namelist()}
 ns={'p':'http://schemas.openxmlformats.org/presentationml/2006/main','a':'http://schemas.openxmlformats.org/drawingml/2006/main','r':'http://schemas.openxmlformats.org/officeDocument/2006/relationships'}

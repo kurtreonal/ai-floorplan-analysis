@@ -272,7 +272,7 @@ diagrams describe the final system. Chapter edits go through
 `docs/manuscript/revision-20261104/revisions.json` and `revise_chapters.py`.
 
 - **R1** (M1–M4, M23): new title everywhere it appears (chapters, `AGENTS.md`,
-  `docs/FUNCTIONAL_SPEC.md`, presentation, Gantt and use-case diagrams); spacing; remove
+  `docs/history/FUNCTIONAL_SPEC.md`, presentation, Gantt and use-case diagrams); spacing; remove
   personal-communication citations; list the flagged citations for the user to verify.
 - **R2** (M5–M9): move the three-role workflow paragraph to Scope; rewrite the SOP as "how"
   questions with the Client view in SOP 3; shorten its last paragraph; move Specific
@@ -299,14 +299,14 @@ diagrams describe the final system. Chapter edits go through
 
 | # | Question | Owner | Blocks |
 |---|---|---|---|
-| Q1 | Placement rules (e.g. outlets per wall length or room type, lights per area); does "blank floor plan" mean walls without devices, or an empty workspace? | VED | T6.1–T6.3 |
-| Q2 | Is a quotation an Admin lump sum or range given at a visit or call? Is it binding, and how does it relate to the budget? | VED | T3.3 |
-| Q3 | Is a site visit always required before the estimate, or only for some services? | VED | T3.2 |
-| Q4 | What are the "extra charges" (per floor plan, layout type or category; flat or percentage)? Are they part of the final bid? | VED | T2.4, T3.4 |
-| Q5 | Which layout types and uploads does CCTV need? Does Maintenance/Repair need floor plans? | VED | T1.3, T2.4 |
-| Q6 | Is the service category single-select, or can Renovation and Maintenance/Repair be combined? | User | T1.2 |
-| Q7 | Labor basis (per point, per area, per hour, or % of materials) and what markup applies to | VED | T1.4, T3.4 |
-| Q8 | Names of VED's actual Designers | VED | T2.3 |
-| Q9 | Who is in project messages (Admin only, or the assigned Designer too)? Can a pending Client start a request before activation? | User | T5.1, T2.1 |
-| Q10 | Who writes the process and terms text? Is a typed name needed to agree? | User | T2.2 |
-| Q11 | Why the manuscript cites DepEd Order No. 01, s. 2023 | User | R4 |
+| Q1 | Placement rules; meaning of "blank floor plan". **Answered 16 Dec 2026: an empty workspace. The Designer enters rooms and sizes (or picks a room template), then the AI places devices. Rules start from Philippine Electrical Code minimums, labelled as references for VED to confirm. Every placement is a proposal to accept.** | VED / User | T6.1–T6.3 |
+| Q2 | What a quotation is. **Decided 16 Dec 2026 (left to the developer): the quotation is generated from the saved estimate (materials + labor + add-on + markup) and becomes binding when the Client accepts it.** | User | T3.3 |
+| Q3 | Is a site visit always required? **Answered 16 Dec 2026: always required before an estimate is released to the Client.** | User | T3.2 |
+| Q4 | What the "extra charges" are. **Answered 16 Dec 2026: a percentage add-on to the material estimate, set by Admin and included in the final bid.** | User | T2.4, T3.4 |
+| Q5 | CCTV layouts; Maintenance/Repair plans. **Answered 16 Dec 2026: CCTV uses the data layout type; Maintenance/Repair floor plans are optional.** | User | T1.3, T2.4 |
+| Q6 | Is the service category single-select, or can Renovation and Maintenance/Repair be combined? **Answered 16 Dec 2026: single-select.** | User | T1.2 |
+| Q7 | Labor basis and markup. **Answered 16 Dec 2026: labor rate × floor area (m²); markup applies to materials + labor.** | User | T1.4, T3.4 |
+| Q8 | Which Designers Clients choose from. **Answered 16 Dec 2026: the active Designer accounts Admin has created; no names hard-coded.** | User | T2.3 |
+| Q9 | Who is in project messages (Admin only, or the assigned Designer too)? Can a pending Client start a request before activation? **Answered 16 Dec 2026: Client, Admin and the assigned Designer; a pending Client waits for activation.** | User | T5.1, T2.1 |
+| Q10 | Who writes the process and terms text? Is a typed name needed to agree? **Answered 16 Dec 2026: Admin edits it in Settings; the Client ticks a checkbox (stored with date and text version).** | User | T2.2 |
+| Q11 | Why the manuscript cites DepEd Order No. 01, s. 2023. **Answered 16 Dec 2026: keep it as the research ethics and standards reference; verify the order's actual content before writing the sentence.** | User | R4 |

@@ -1,5 +1,4 @@
 import copy
-from datetime import UTC, datetime
 import json
 from pathlib import Path
 import unittest
@@ -8,36 +7,10 @@ from uuid import uuid4
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from app.ai.floor_plan_interpretation.candidate import (
-    CandidateHostProvenance,
-    FloorPlanInterpretationCandidate,
-    FloorPlanInterpretationPayload,
-    PageAssessment,
-    PageSignals,
-    SourcePlane,
-)
-from app.ai.floor_plan_interpretation.pseudo_labeling import (
-    CompletenessChecklist,
-    ObservedWiringReview,
-    OpeningReview,
-    PanelReview,
-    PixelPoint,
-    ReviewDocument,
-    RoomReview,
-    SymbolReview,
-    WallReview,
-)
 from app.core.database import get_engine
 from app.geometry import (
     CanonicalExtensionV2,
-    CanonicalGeometryDocument,
     CanonicalGeometryError,
-    CanonicalOpening,
-    CanonicalPanel,
-    CanonicalRouteDetail,
-    CanonicalSymbolDetail,
-    SourcePlaneReference,
-    adapt_reviewed_candidate_to_canonical,
     canonical_extension_from_dict,
     canonical_geometry_from_dict,
     compose_canonical_view,
@@ -59,9 +32,7 @@ from app.services.canonical_extension_storage import (
     save_canonical_extension,
 )
 from app.services.layout_version_service import (
-    LayoutVersionServiceError,
     retrieve_current_layout_version,
-    retrieve_layout_version,
     save_layout_snapshot_conditionally,
 )
 
@@ -272,213 +243,14 @@ class AdaptationAndPersistenceTests(unittest.TestCase):
             session.execute(delete(User).where(User.id == cls.user_id))
             session.commit()
 
-    def _sample_candidate(self) -> FloorPlanInterpretationCandidate:
-        empty_payload_dict = json.loads(
-            (FIXTURES_DIR / "floor_plan_interpretation_candidate_empty_v1.json").read_text(encoding="utf-8")
-        )
-        payload = FloorPlanInterpretationPayload.model_validate(empty_payload_dict)
-        provenance = CandidateHostProvenance(
-            candidate_run_id="c" * 32,
-            processing_job_id=1,
-            floor_plan_source_id=1,
-            floor_plan_page_id=1,
-            source_artifact_id=1,
-            source_page_number=1,
-            source_sha256="a" * 64,
-            source_artifact_sha256="b" * 64,
-            expected_width_pixels=640,
-            expected_height_pixels=480,
-            model_release_id="ved-vlm-v1",
-            base_model_revision="base-r1",
-            adapter_revision="adapter-r1",
-            prompt_version="v1_0",
-            runtime_version="rt_1_0",
-            inference_parameters=(),
-            created_at=datetime.now(UTC),
-        )
-        return FloorPlanInterpretationCandidate(
-            provenance=provenance,
-            payload=payload,
-        )
-
-    def _sample_review(self, approved: bool = True, complete: bool = True) -> ReviewDocument:
-        checklist = CompletenessChecklist(
-            symbols="complete",
-            walls="complete",
-            rooms="complete",
-            openings="complete",
-            panels="complete",
-            scale_evidence="complete",
-            observed_wiring="complete",
-        )
-        walls = (
-            WallReview(
-                id="wall-0001",
-                disposition="accepted",
-                start=PixelPoint(x=100.0, y=100.0),
-                end=PixelPoint(x=300.0, y=100.0),
-            ),
-        )
-        rooms = (
-            RoomReview(
-                id="room-0001",
-                disposition="accepted",
-                name="Conference Room",
-                boundary=(
-                    PixelPoint(x=50.0, y=50.0),
-                    PixelPoint(x=350.0, y=50.0),
-                    PixelPoint(x=350.0, y=250.0),
-                    PixelPoint(x=50.0, y=250.0),
-                ),
-            ),
-        )
-        symbols = (
-            SymbolReview(
-                id="sym-0001",
-                disposition="accepted",
-                center=PixelPoint(x=200.0, y=200.0),
-                bbox=(190.0, 190.0, 210.0, 210.0),
-                symbol_legend_id=self.legend_id,
-                class_id=1234,
-                class_name="Duplex Receptacle",
-            ),
-        )
-        openings = (
-            OpeningReview(
-                id="opening-0001",
-                disposition="accepted",
-                kind="door",
-                points=(
-                    PixelPoint(x=120.0, y=100.0),
-                    PixelPoint(x=160.0, y=100.0),
-                ),
-            ),
-        )
-        panels = (
-            PanelReview(
-                id="panel-0001",
-                disposition="accepted",
-                name="Main Panel",
-                points=(
-                    PixelPoint(x=60.0, y=60.0),
-                    PixelPoint(x=80.0, y=80.0),
-                ),
-            ),
-        )
-        wiring = (
-            ObservedWiringReview(
-                id="wire-0001",
-                disposition="accepted",
-                points=(
-                    PixelPoint(x=70.0, y=70.0),
-                    PixelPoint(x=200.0, y=200.0),
-                ),
-                completeness="complete",
-                elevation_meters=2.8,
-            ),
-        )
-        return ReviewDocument(
-            candidate_run_id="c" * 32,
-            revision_number=1,
-            reviewed_by_user_id=self.user_id,
-            review_complete=complete,
-            approved_for_layout=approved,
-            evidence_notes="Approved for canonical geometry",
-            wall_thickness_meters=0.15,
-            wall_height_meters=2.8,
-            checklist=checklist,
-            walls=walls,
-            rooms=rooms,
-            symbols=symbols,
-            openings=openings,
-            panels=panels,
-            observed_wiring=wiring,
-            created_at=datetime.now(UTC),
-        )
-
-    def test_adapt_reviewed_candidate_success(self):
-        review = self._sample_review(approved=True, complete=True)
-        candidate = self._sample_candidate()
-        legends_by_id = {self.legend_id: self.legend}
-
-        base, extension = adapt_reviewed_candidate_to_canonical(
-            review_document=review,
-            candidate=candidate,
-            project_id=self.project_id,
-            project_floor_id=self.floor_id,
-            floor_name="Ground Floor",
-            floor_sort_order=0,
-            floor_elevation_meters=0.0,
-            floor_plan_id=self.plan_id,
-            floor_plan_page_id=1,
-            source_artifact_id=1,
-            approved_scale_pixels_per_meter=100.0,
-            symbol_legends_by_id=legends_by_id,
-            processing_job_id=1,
-        )
-
-        self.assertEqual(base.schema_version, 1)
-        self.assertEqual(len(base.walls), 1)
-        self.assertEqual(base.walls[0].length_meters, 2.0)
-        self.assertEqual(len(base.rooms), 1)
-        self.assertEqual(len(base.symbols), 1)
-        self.assertEqual(base.symbols[0].class_name, "Duplex Receptacle")
-        self.assertEqual(len(base.routes), 1)
-        self.assertTrue(all(point.elevation_meters == 2.8 for point in base.routes[0].points))
-
-        self.assertEqual(extension.extension_schema_version, 2)
-        self.assertEqual(len(extension.openings), 1)
-        self.assertEqual(extension.openings[0].opening_type, "door")
-        self.assertEqual(len(extension.panels), 1)
-        self.assertEqual(extension.panels[0].name, "Main Panel")
-        self.assertEqual(len(extension.symbol_details), 1)
-        self.assertEqual(extension.symbol_details[0].symbol_id, base.symbols[0].id)
-        self.assertEqual(len(extension.route_details), 1)
-        self.assertEqual(extension.route_details[0].route_kind, "observed")
-
-    def test_adapt_reviewed_candidate_rejects_unapproved(self):
-        unapproved = self._sample_review(approved=False, complete=True)
-        candidate = self._sample_candidate()
-        legends_by_id = {self.legend_id: self.legend}
-
-        with self.assertRaises(CanonicalGeometryError) as cm:
-            adapt_reviewed_candidate_to_canonical(
-                review_document=unapproved,
-                candidate=candidate,
-                project_id=self.project_id,
-                project_floor_id=self.floor_id,
-                floor_name="Ground Floor",
-                floor_sort_order=0,
-                floor_elevation_meters=0.0,
-                floor_plan_id=self.plan_id,
-                floor_plan_page_id=1,
-                source_artifact_id=1,
-                approved_scale_pixels_per_meter=100.0,
-                symbol_legends_by_id=legends_by_id,
-                processing_job_id=1,
-            )
-        self.assertEqual(cm.exception.code, "LAYOUT_REVIEW_NOT_APPROVED")
-
     def test_save_and_retrieve_layout_snapshot_with_extension(self):
-        review = self._sample_review(approved=True, complete=True)
-        candidate = self._sample_candidate()
-        legends_by_id = {self.legend_id: self.legend}
-
-        base, extension = adapt_reviewed_candidate_to_canonical(
-            review_document=review,
-            candidate=candidate,
-            project_id=self.project_id,
-            project_floor_id=self.floor_id,
-            floor_name="Ground Floor",
-            floor_sort_order=0,
-            floor_elevation_meters=0.0,
-            floor_plan_id=self.plan_id,
-            floor_plan_page_id=1,
-            source_artifact_id=1,
-            approved_scale_pixels_per_meter=100.0,
-            symbol_legends_by_id=legends_by_id,
-            processing_job_id=1,
-        )
+        # Build the snapshot from the shared fixtures, scoped to this test's project rows.
+        payload = json.loads(BASE_FIXTURE_PATH.read_text(encoding="utf-8"))
+        payload.update(project_id=self.project_id, floor_plan_id=self.plan_id)
+        payload["floor"].update(project_floor_id=self.floor_id, name="Ground Floor", sort_order=0)
+        base = canonical_geometry_from_dict(payload)
+        extension = canonical_extension_from_dict(
+            json.loads(EXT_V2_PATH.read_text(encoding="utf-8")), base)
 
         idempotency_key = str(uuid4())
         with Session(self.engine) as session:
@@ -495,7 +267,7 @@ class AdaptationAndPersistenceTests(unittest.TestCase):
             self.assertEqual(record.schema_version, 1)
             self.assertIsNotNone(record.extension)
             self.assertEqual(record.extension.extension_schema_version, 2)
-            self.assertEqual(len(record.extension.openings), 1)
+            self.assertEqual(len(record.extension.openings), len(extension.openings))
 
             # Retrieve current version
             current = retrieve_current_layout_version(

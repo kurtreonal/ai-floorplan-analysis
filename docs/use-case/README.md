@@ -4,7 +4,7 @@ This is a new use case diagram. Work on the discarded theoretical-framework revi
 
 ## Reference and design
 
-The current `C:/Users/kupal/Downloads/ref.pdf` contains Appendix Figure 4, a SmartSpaceAR use case diagram. Only its visual structure is reused: one system boundary, named module ovals, smaller use case ovals, human pictograms outside the boundary, and a vertical module breakdown. SmartSpaceAR features and actor roles are not copied.
+The current `private-sources/ref.pdf` contains Appendix Figure 4, a SmartSpaceAR use case diagram. Only its visual structure is reused: one system boundary, named module ovals, smaller use case ovals, human pictograms outside the boundary, and a vertical module breakdown. SmartSpaceAR features and actor roles are not copied.
 
 The supplied VED use case PNG supplies the proposed project functions, checked against the current repository before this revision. Four modules group twenty use cases. Three full-body, solid black human pictograms replace the original stick figures. Every icon part, oval, label, boundary and connection is editable native draw.io XML; the file contains no screenshot or embedded raster image.
 

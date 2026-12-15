@@ -2,7 +2,7 @@
   "outputs": [
     {
       "chapter": 1,
-      "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\docs\\manuscript\\revision-20261104\\updated\\VED-Chapter-1-Revised-Highlighted-2026-11-04.docx",
+      "path": "docs\\manuscript\\revision-20261104\\updated\\VED-Chapter-1-Revised-Highlighted-2026-11-04.docx",
       "highlighted_runs": 382,
       "paragraphs": 153,
       "tables": 0,
@@ -13,12 +13,12 @@
       "editable_text_and_tables": "PASS",
       "visual_review": "PASS",
       "visual_review_detail": "Every rendered final page inspected; later changed pages re-inspected, unchanged pages matched by image hashes.",
-      "downloads_copy": "C:\\Users\\kupal\\Downloads\\VED-Chapter-1-Revised-Highlighted-2026-11-04.docx",
+      "downloads_copy": "private-sources\\VED-Chapter-1-Revised-Highlighted-2026-11-04.docx",
       "downloads_copy_verified": true
     },
     {
       "chapter": 2,
-      "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\docs\\manuscript\\revision-20261104\\updated\\VED-Chapter-2-Revised-Highlighted-2026-11-04.docx",
+      "path": "docs\\manuscript\\revision-20261104\\updated\\VED-Chapter-2-Revised-Highlighted-2026-11-04.docx",
       "highlighted_runs": 204,
       "paragraphs": 136,
       "tables": 5,
@@ -30,12 +30,12 @@
       "visual_review": "PASS",
       "visual_review_detail": "Every rendered final page inspected; later changed pages re-inspected, unchanged pages matched by image hashes.",
       "source_literature_and_comparison_tables_preserved": "PASS",
-      "downloads_copy": "C:\\Users\\kupal\\Downloads\\VED-Chapter-2-Revised-Highlighted-2026-11-04.docx",
+      "downloads_copy": "private-sources\\VED-Chapter-2-Revised-Highlighted-2026-11-04.docx",
       "downloads_copy_verified": true
     },
     {
       "chapter": 3,
-      "path": "C:\\Users\\kupal\\Documents\\ai-floorplan-analysis\\docs\\manuscript\\revision-20261104\\updated\\VED-Chapter-3-Revised-Highlighted-2026-11-04.docx",
+      "path": "docs\\manuscript\\revision-20261104\\updated\\VED-Chapter-3-Revised-Highlighted-2026-11-04.docx",
       "highlighted_runs": 615,
       "paragraphs": 209,
       "tables": 2,
@@ -48,7 +48,7 @@
       "visual_review_detail": "Every rendered final page inspected; later changed pages re-inspected, unchanged pages matched by image hashes.",
       "respondent_arithmetic_and_native_equations": "PASS",
       "source_content_control_preserved": "PASS",
-      "downloads_copy": "C:\\Users\\kupal\\Downloads\\VED-Chapter-3-Revised-Highlighted-2026-11-04.docx",
+      "downloads_copy": "private-sources\\VED-Chapter-3-Revised-Highlighted-2026-11-04.docx",
       "downloads_copy_verified": true
     }
   ],

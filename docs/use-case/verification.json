@@ -46,9 +46,9 @@
   "downloads_copy": "PASS",
   "diagrams_net_editor_import": "NOT TESTED",
   "delivered_files": {
-    "C:\\Users\\kupal\\Downloads\\ved-use-case-diagram-2026-10-21.drawio": "542a0826f60facbe3bbf489727d320326018f5dce803918a82f940d65afdb4f8",
-    "C:\\Users\\kupal\\Downloads\\ved-use-case-diagram-2026-10-21.png": "1721f28b50041233cbae42e532e4eb16c16b6ac81a438dbc5f9314a257e3acf4",
-    "C:\\Users\\kupal\\Downloads\\ved-use-case-system-audit.md": "6fe40a7bfc0bde252b6878be68960be6e155c22fbe19591e45adc455edd726bd"
+    "private-sources\\ved-use-case-diagram-2026-10-21.drawio": "542a0826f60facbe3bbf489727d320326018f5dce803918a82f940d65afdb4f8",
+    "private-sources\\ved-use-case-diagram-2026-10-21.png": "1721f28b50041233cbae42e532e4eb16c16b6ac81a438dbc5f9314a257e3acf4",
+    "private-sources\\ved-use-case-system-audit.md": "6fe40a7bfc0bde252b6878be68960be6e155c22fbe19591e45adc455edd726bd"
   },
   "reference_sha256": "d22bd94a39c77223572f51c6fd4729d4f7aea3fe757ff7bf679f23f29824fe73"
 }

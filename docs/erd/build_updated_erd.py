@@ -475,8 +475,8 @@ report.update(source_field_styles_verified=old_style_checks,source_header_styles
     application_runtime_tests='NOT TESTED - diagram artifact only')
 (OUT/'verification.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
 
-sources=[Path('C:/Users/kupal/Downloads/drive-download-20261031T123517Z-1-001.zip'),
-Path('C:/Users/kupal/Downloads/SmartSpace-AR_-A-Personalized-Context-Aware-Augmented-Reality-Platform-for-Interactive-Interior-Design-and-Space-Optimization-Manuscript-1-5.pdf'),
+sources=[Path('private-sources/drive-download-20261031T123517Z-1-001.zip'),
+Path('private-sources/SmartSpace-AR_-A-Personalized-Context-Aware-Augmented-Reality-Platform-for-Interactive-Interior-Design-and-Space-Optimization-Manuscript-1-5.pdf'),
 *sorted((HERE.parents[1]/'backend/app/models').glob('*.py'))]
 (OUT/'source-manifest.json').write_text(json.dumps([{'path':str(p),'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in sources],indent=2),encoding='utf-8')
 readme='''# Updated VED Electrical Services ERD - 31 October 2026

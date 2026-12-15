@@ -80,7 +80,7 @@ export function AdminSymbolLabelling() {
 
   if (capabilities && !capabilities.can_label && !capabilities.can_approve) {
     return <section className="labelling-panel"><h2>Symbol labelling</h2>
-      <p>Only Admins and the assigned VED AI Dataset Approver can open labelling sets.</p></section>
+      <p>Only Admins, Designers and the assigned Dataset Approver can open labelling sets.</p></section>
   }
   if (pageId) {
     return <LabellingWorkspace pageId={pageId} capabilities={capabilities} legends={legends}
@@ -92,7 +92,7 @@ export function AdminSymbolLabelling() {
     <section className="labelling-panel" aria-label="Symbol labelling">
       <header className="labelling-header">
         <div><h2>Symbol labelling</h2>
-          <p>Answer keys for measuring and training the symbol detector. Upload floor plans and their legend sheets, draw a box around every symbol and pick its legend entry. Pages count as truth only after the assigned Dataset Approver approves them.</p></div>
+          <p>Answer keys for measuring and training the symbol detector. Upload floor plans and their legend sheets, draw a box around every symbol and pick its legend entry. Pages count as truth only after an Admin approves them, and nobody approves labels they drew.</p></div>
       </header>
       {error && <p role="alert" className="labelling-error">{error}</p>}
       {!setId && <>

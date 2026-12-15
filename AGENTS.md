@@ -70,21 +70,18 @@ Python, FastAPI, Uvicorn, Pydantic, Pydantic Settings, SQLAlchemy, MySQL.
 
 ## AI / Computer Vision
 
-Target stack for new AI-migration work: Python, OpenCV, a local open-weight
-multimodal vision-language model (VLM), Transformers, PEFT / TRL for LoRA or QLoRA
-fine-tuning, local OCR/document parsing, NumPy, Pillow, PDF-to-image processing.
+Python, OpenCV, Ultralytics YOLO, NumPy, Pillow, PDF-to-image processing, local OCR.
 
-- The implemented Ultralytics YOLO path (I1–I4) is the legacy benchmark and
-  rollback path during migration. Do not delete it before the U14 release gate.
-- Choose any production VLM and local runtime only from measured hardware,
-  privacy, license, quality and latency evidence on a project-separated test set.
+- The trained YOLO symbol detector (I1–I4, profile `power80`) is the production
+  detector. Improve it through `docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`.
+- The local vision-language-model (VLM) migration was retired on 16 December 2026.
+  Its training and pseudo-labelling modules are removed. The remaining local-model
+  gateway, evaluation harness and U14 release-control code are scheduled for
+  removal in their own change; do not build new features on them.
 - A text-only LLM cannot interpret scanned pixels.
-- Keep the AI/CV pipeline, local model process and training environment separate
-  from HTTP route logic.
-
-The pre-VLM foundations (PRE0–PRE12) and U1–U14 interfaces are implemented. No
-model download or training happens without the user's explicit approval. Current
-detector work follows `docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`.
+- Keep the AI/CV pipeline and any training environment separate from HTTP route
+  logic.
+- No model download or training happens without the user's explicit approval.
 
 ## 2D Visualization
 
@@ -110,7 +107,7 @@ ved-electrical-services/
 ├── backend/
 ├── models/
 │   ├── yolo/                 # legacy comparison/rollback artifacts
-│   └── vlm/                  # ignored local base/adapters and manifests
+│   └── vlm/                  # ignored; retired VLM experiment (local only)
 ├── storage/
 ├── docs/
 ├── scripts/
@@ -305,15 +302,12 @@ Keep the pipeline modular:
 Input Validation → PDF-to-Image Conversion when needed → Image Normalization
 → Page Quality Assessment → Whole-Page, Legend, and Overlapping Tile Views
 → Local OCR and Deterministic Line/Geometry Evidence
-→ Local Multimodal Floor-Plan Interpretation → Strict Candidate-Schema Validation
+→ Symbol Detection (YOLO) → Strict Candidate-Schema Validation
 → Coordinate, Class, and Cross-Tile Fusion → Designer Review / Correction / Approval
 → Canonical Geometry Adaptation → Persist Versioned Results
 ```
 
-Never put the full pipeline in one FastAPI endpoint function. The existing
-G3/H1/I1–I4 services remain valid legacy components and possible specialist
-evidence providers during migration. They do not prove that the end-to-end local
-VLM pipeline is implemented.
+Never put the full pipeline in one FastAPI endpoint function.
 
 ---
 
@@ -326,10 +320,9 @@ power outlets, wall switches, lighting fixtures and data connection ports.
   the approved VED symbol legend does not represent. The drawing-specific approved
   legend controls first; PEC references support review but never silently create
   project classes.
-- The legacy YOLO confidence threshold is `0.50` and stays configurable.
-- The VLM migration must not treat token probability or a self-reported score as a
-  calibrated detection confidence. Use explicit evidence, deterministic validation,
-  review state and the release metrics defined by the candidate contract.
+- The YOLO confidence threshold is `0.50` and stays configurable.
+- A confidence score is not proof. Use explicit evidence, deterministic validation,
+  review state and the metrics defined by the candidate contract.
 - Low-confidence detections stay reviewable; never accept them silently. Useful
   states: `detected`, `confirmed`, `needs_review`, `corrected`, `manually_added`,
   `deleted`.
@@ -350,8 +343,10 @@ Never calculate final quantities from unverified raw AI output when verified
 layout data exists.
 
 Production uploads must not retrain or mutate model weights automatically.
-Unannotated scans may enter a private intake corpus, but pseudo-labels become
-training truth only after the VED AI Dataset Approver corrects and approves them.
+Unannotated scans may enter a private intake corpus, but detector suggestions become
+training truth only after a person corrects them and an Admin (or the assigned
+Dataset Approver) approves them. Designers and Admins draw labels; nobody approves
+labels they drew themselves.
 Keep a project-separated frozen test set outside training and class design.
 
 ---
@@ -399,15 +394,15 @@ view.
 | Symbol coordinate | Device placement |
 | 2D / canonical route points | Conduit/wire path |
 
-Three.js never parses raw YOLO or VLM results.
+Three.js never parses raw detector results.
 
 ```text
 Correct:
-Local VLM or legacy YOLO → Strict candidate validation and deterministic
+YOLO detector → Strict candidate validation and deterministic
 normalization → Verified canonical geometry → Three.js
 
 Avoid:
-Local VLM / legacy YOLO → Three.js-specific detection logic
+YOLO detector → Three.js-specific detection logic
 ```
 
 ---
@@ -641,14 +636,8 @@ UPLOAD_DIR=storage/uploads
 PROCESSED_DIR=storage/processed
 REPORT_DIR=storage/reports
 
-# Existing legacy comparison/rollback configuration
+# Symbol detector
 YOLO_MODEL_PATH=models/yolo/electrical-symbols.pt
-
-# Planned local-VLM configuration; add only in the ticket that implements it
-LOCAL_VLM_MODEL_PATH=models/vlm/base-model
-LOCAL_VLM_ADAPTER_PATH=models/vlm/adapters/ved-approved
-LOCAL_VLM_RUNTIME_URL=http://127.0.0.1:8081
-LOCAL_VLM_ALLOW_NETWORK=false
 
 FRONTEND_URL=http://localhost:5173
 ```
@@ -842,7 +831,7 @@ persistence, 2D/3D alignment, routing, measurements and cost calculations.
 - Avoid unnecessary React rerenders in large Konva/Three.js scenes.
 - Do not rebuild the whole 3D scene for a trivial UI-only change when the structure
   supports targeted updates.
-- Never reload the YOLO model or local VLM for every symbol, tile or request. Use a
+- Never reload the detector model for every symbol, tile or request. Use a
   bounded, isolated local inference service with explicit startup, health, timeout
   and memory controls.
 
@@ -924,7 +913,7 @@ Verified canonical project geometry is the shared source for downstream modules.
 Raw AI detections, Konva-specific state and Three.js-specific state must never
 become competing sources of truth.
 
-Local multimodal output is advisory candidate data. It must pass a strict
+Detector output is advisory candidate data. It must pass a strict
 application-owned schema and deterministic coordinate validation before a Designer
 can approve it for canonical geometry. Wiring visibly copied from a drawing is
 `observed`; later A*-generated wiring is `generated`. Never hallucinate observed
@@ -939,7 +928,7 @@ Most importantly:
 - Preserve original uploaded floor plans.
 - Keep cost calculations backend-authoritative.
 - Keep private drawings and model training artifacts local and Git-ignored.
-- Require VED review before pseudo-labels enter a training release.
-- Version, evaluate and approve model adapters offline; never learn directly from a
+- Require Admin approval before labels enter a training release.
+- Version, evaluate and approve detector models offline; never learn directly from a
   production request.
 - Implement work as small, verifiable tickets.

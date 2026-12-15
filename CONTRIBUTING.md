@@ -9,7 +9,8 @@ Set up a machine with [`docs/MIGRATION_HANDOFF.md`](docs/MIGRATION_HANDOFF.md).
 Work is ticket-based. For each ticket:
 
 1. Read `AGENTS.md`.
-2. Read the relevant ticket in `docs/FUNCTIONAL_SPEC.md`.
+2. Read the ticket in the current plan: `docs/PANEL_REVISIONS_PLAN.md` or
+   `docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`.
 3. Read only the relevant parts of `docs/ARCHITECTURE.md` when needed.
 4. Inspect the repository before changing files.
 5. Implement only the current ticket.
@@ -23,13 +24,13 @@ Work is ticket-based. For each ticket:
 Example request:
 
 ```text
-Implement TICKET A1 from docs/FUNCTIONAL_SPEC.md.
+Implement ticket T1.1 from docs/PANEL_REVISIONS_PLAN.md.
 
 First read AGENTS.md and the relevant ticket.
 Inspect the repository before making changes.
 
-Implement only A1.
-Do not begin A2 or later tickets.
+Implement only T1.1.
+Do not begin T1.2 or later tickets.
 
 Run the required verification and report:
 - files changed
@@ -45,7 +46,7 @@ For larger or risky tickets, ask first for an inspection-only plan.
 ```text
 1. Current user instruction / active ticket
 2. AGENTS.md
-3. docs/FUNCTIONAL_SPEC.md
+3. The current plan (docs/PANEL_REVISIONS_PLAN.md, docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md)
 4. docs/ARCHITECTURE.md
 5. docs/THESIS_SOURCE.md
 ```

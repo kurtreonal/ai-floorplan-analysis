@@ -1,35 +1,34 @@
-"""Immutable client BOMs captured from explicitly Admin-approved draft revisions."""
+"""Immutable client BOMs captured from explicitly Admin-approved draft revisions.
+
+Stored in the `draft_bom_publications` table (16 December 2026). Older JSON files under
+REPORT_DIR/client-bom are imported once by scripts/import_draft_bom_files.py.
+"""
 from datetime import datetime,timezone
 from decimal import Decimal,ROUND_CEILING
 import json
-from pathlib import Path
 from fastapi import HTTPException
 from sqlalchemy import select
-from app.core.config import get_settings,REPOSITORY_ROOT
 from app.models import FloorPlanInterpretationReview as Review,FloorPlanInterpretationRun as Run
 from app.models.account_security import AdminActivity
 
 ACTION='DRAFT_BOM_PUBLISHED'
 
 
-def location(identity):
-    configured=get_settings().report_dir or Path('storage/reports')
-    root=configured if configured.is_absolute() else REPOSITORY_ROOT/configured
-    return root/'client-bom'/f'publication-{int(identity)}.json'
-
-
 def latest(db,project_id,*,verify_approvals=False):
     action=db.scalar(select(AdminActivity).where(AdminActivity.action==ACTION,AdminActivity.target_type=='project',AdminActivity.target_id==project_id).order_by(AdminActivity.id.desc()).limit(1))
     if not action:return None
+    from app.models.client_workflow import DraftBomPublication
+    stored=db.scalar(select(DraftBomPublication).where(DraftBomPublication.admin_activity_id==action.id))
+    if stored is None:return None
     try:
-        data=json.loads(location(action.id).read_text(encoding='utf-8'))
+        data=dict(stored.document)
         if data.get('project_id')!=project_id:return None
         if verify_approvals:
             from app.services.approved_draft_presentation import approved_drafts
             approved={int(item['id'].removeprefix('review-')) for item in approved_drafts(db,project_id)}
             if {plan['review_id'] for plan in data.get('plans',[])}!=approved:return None
         return data
-    except (OSError,ValueError,AttributeError,TypeError):return None
+    except (ValueError,AttributeError,TypeError):return None
 
 
 def preview(review,run):
@@ -106,10 +105,7 @@ def publish(db,admin,project_id,*,refresh_prices=False):
     action=db.scalar(select(AdminActivity).where(AdminActivity.actor_id==admin.id,AdminActivity.action==ACTION,AdminActivity.target_id==project_id).order_by(AdminActivity.id.desc()).limit(1))
     estimate.update(id=f'approved-bom-{action.id}',version=action.id,calculated_at=datetime.now(timezone.utc).isoformat())
     result=dict(project_id=project_id,publication_id=action.id,after_formal_publication_id=after_formal,published_at=action.created_at.isoformat(),plans=plans,estimate=estimate)
-    path=location(action.id)
-    try:
-        path.parent.mkdir(parents=True,exist_ok=True)
-        with path.open('x',encoding='utf-8') as output:json.dump(result,output,ensure_ascii=False)
-    except OSError:
-        raise HTTPException(503,'The approved BOM could not be stored. Retry publication; your saved proposal is unchanged.') from None
+    from app.models.client_workflow import DraftBomPublication
+    db.add(DraftBomPublication(admin_activity_id=action.id,project_id=project_id,document=result))
+    db.flush()
     return result

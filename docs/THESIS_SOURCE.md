@@ -8,7 +8,7 @@
 > L1 is an empty Three.js viewer; canonical 3D reconstruction, routing, material
 > pricing, estimates, and PDF reports remain unimplemented. The application does
 > not require Internet access merely to load its bundled Three.js dependency.
-> See `README.md`, `ARCHITECTURE.md`, and `FUNCTIONAL_SPEC.md` for verified
+> See `README.md`, `ARCHITECTURE.md`, and `history/FUNCTIONAL_SPEC.md` for verified
 > current behavior and limitations.
 
 **Undergraduate Thesis**
