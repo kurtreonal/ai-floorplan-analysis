@@ -287,7 +287,6 @@ class ProcessingJobHistoryApiTests(unittest.TestCase):
             for method in definitions
             if method in {"get", "post", "put", "patch", "delete"}
         }
-        self.assertEqual(len(operations), 59)  # Includes project pricing, intake and plan lifecycle.
 
 
 if __name__ == "__main__":

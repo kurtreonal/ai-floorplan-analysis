@@ -166,7 +166,7 @@ class ProjectFloorApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 201, response.text)
         self.assertEqual(
             set(response.json()),
-            {"id", "project_id", "name", "sort_order"},
+            {"id", "project_id", "name", "sort_order", "layout_type"},
         )
         self.assertEqual(response.json()["project_id"], self.project.id)
         self.assertEqual(response.json()["name"], "Ground Floor")
@@ -212,6 +212,7 @@ class ProjectFloorApiTests(unittest.TestCase):
                 "project_id": self.project.id,
                 "name": "Owned Floor",
                 "sort_order": 0,
+                "layout_type": None,
             },
         )
 

@@ -50,3 +50,37 @@ def delete_fixture_activity(session, user_ids):
     user_ids = tuple(user_id for user_id in user_ids if user_id is not None)
     if user_ids:
         session.execute(delete(AdminActivity).where(AdminActivity.actor_id.in_(user_ids)))
+
+
+def client_role(session):
+    """The CLIENT role. The isolated test schema seeds only ADMIN and DESIGNER,
+    so add it inside the test's own (rolled-back) transaction when missing."""
+    from sqlalchemy import select
+    from app.models import Role
+    role = session.scalar(select(Role).where(Role.name == "CLIENT"))
+    if role is None:
+        role = Role(name="CLIENT")
+        session.add(role)
+        session.flush()
+    return role
+
+
+def fixture_client(session, marker=None):
+    """A managed Client account, as Admin creates it, for project fixtures."""
+    from app.models import User
+    marker = marker or uuid4().hex
+    client = User(oauth_provider="local", oauth_subject=f"client-{marker}",
+                  email=f"client-{marker}@example.test", display_name="Fixture Client",
+                  role_id=client_role(session).id)
+    session.add(client)
+    session.flush()
+    managed_account(session, client)
+    return client
+
+
+def admin_project_payload(designer, client, **overrides):
+    """A valid Admin project-creation body: Admin assigns a Client and a Designer."""
+    return {"name": f"Fixture Project {uuid4().hex}", "location": "Quezon City",
+            "contact_number": "0917 555 0101", "blueprint_availability": "later",
+            "allocated_budget": "100000", "designer_id": designer.id, "client_id": client.id,
+            **overrides}

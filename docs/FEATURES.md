@@ -33,6 +33,9 @@ All outputs are planning and estimation results, not approved electrical designs
 - Creates projects (Client, location, budget, services, floor-plan availability:
   available now / later / unavailable), associates a Client and assigns a Designer.
   A Client's preferred Designer only pre-fills the choice.
+- The preferred start date must be today or later, for Admin and for Client requests.
+  An older date already saved on a project still loads, and it can be kept when
+  other details are edited.
 - Proposal review lists Awaiting review and Approved. Approve, return and unapprove
   each need a comment. Unapprove returns the plan and withdraws the Client
   publication; returns supersede earlier submissions.

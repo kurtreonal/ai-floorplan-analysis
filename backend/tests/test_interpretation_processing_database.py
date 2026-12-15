@@ -384,7 +384,8 @@ class InterpretationMemoryFailureDatabaseTests(fixture.DemoProcessingWorkerTests
         with patch.object(service, "interpret_floor_plan_demo", side_effect=MemoryError("synthetic failure")):
             with self.assertRaises(service.InterpretationProcessingError) as error:
                 service.process_interpretation_job(session, **kwargs)
-        self.assertEqual(error.exception.code, "INTERPRETATION_PROCESSING_FAILED")
+        # Memory exhaustion has its own actionable code (check processing resources).
+        self.assertEqual(error.exception.code, "PROCESSING_RESOURCE_LIMIT")
         self.assertEqual(session.scalar(select(func.count()).select_from(FloorPlanInterpretationRun).where(
             FloorPlanInterpretationRun.processing_job_id == kwargs["job_id"],
         )), 0)

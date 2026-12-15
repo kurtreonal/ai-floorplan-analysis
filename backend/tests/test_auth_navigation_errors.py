@@ -76,11 +76,14 @@ def test_success_retains_original_redirect_and_session(setup):
     client,_,database,_,state=setup
     user=SimpleNamespace(id=42,display_name='Synthetic designer',email=None,avatar_url=None,
         role=SimpleNamespace(name='DESIGNER'))
-    with patch('app.api.routes.auth.resolve_external_user',return_value=(user,False)):
+    with patch('app.api.routes.auth.resolve_external_user',return_value=(user,False)), \
+            patch('app.api.routes.auth.session_revision',return_value=0):
         response=client.get(f'/api/auth/callback?state={state}&code=synthetic',follow_redirects=False)
-    assert response.status_code==303 and response.headers['location']=='http://localhost:5173'
+    assert response.status_code==303 and response.headers['location']=='http://localhost:5173/#/app'
     database.commit.assert_called_once()
-    with patch('app.api.dependencies.resolve_current_user',return_value=user):
+    with patch('app.api.dependencies.resolve_current_user',return_value=user), \
+            patch('app.api.dependencies.session_revision',return_value=0), \
+            patch('app.services.workspace_reset.guard'):
         assert client.get('/api/auth/me').json()['id']==42
 
 

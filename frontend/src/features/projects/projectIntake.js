@@ -27,3 +27,8 @@ export function intakePayload(values, includeEmpty = false, admin = false) {
 }
 
 export function layoutValues(value){return Array.isArray(value)?value:value?[value]:[]}
+
+// Local calendar date as YYYY-MM-DD (toISOString would use UTC).
+export function localToday(now = new Date()) {
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+}

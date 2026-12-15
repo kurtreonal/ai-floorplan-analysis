@@ -96,7 +96,7 @@ Rules these decisions change, to be updated in the ticket that implements them:
 - Acceptance: each defect reproduced by a test, then fixed; lint, frontend tests, build
   and backend tests pass at or above the baseline.
 
-**T0.4 Block past dates** (S6)
+**T0.4 Block past dates** (S6) — **done 16 December 2026**
 - `frontend/src/features/projects/ProjectIntakeFields.jsx`: `min` = today.
 - `backend/app/schemas/project.py`: replace `ge=date(1000,1,1)` with a today-or-later
   check on write.

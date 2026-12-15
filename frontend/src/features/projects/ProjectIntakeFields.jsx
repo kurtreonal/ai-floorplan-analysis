@@ -1,6 +1,11 @@
-import { BLUEPRINT_AVAILABILITY, SERVICE_TYPES } from './projectIntake.js'
+import { useState } from 'react'
+import { BLUEPRINT_AVAILABILITY, SERVICE_TYPES, localToday } from './projectIntake.js'
 
 export function ProjectIntakeFields({ values, onChange, disabled = false, hideClient = false, adminInstructions = false }) {
+  // Past start dates are blocked; an older date already saved on the project can stay.
+  const [savedDate] = useState(values.preferredStartDate)
+  const today = localToday()
+  const minDate = savedDate && savedDate < today ? savedDate : today
   return <>
     <label><span>Project name</span><input name="name" value={values.name} onChange={onChange} required maxLength={255} autoComplete="off" disabled={disabled} /></label>
     {!hideClient && <label><span>Client name <small>Optional</small></span><input name="clientName" value={values.clientName} onChange={onChange} maxLength={255} autoComplete="organization" disabled={disabled} /></label>}
@@ -9,7 +14,7 @@ export function ProjectIntakeFields({ values, onChange, disabled = false, hideCl
     <label><span>Allocated budget (PHP)</span><input name="allocatedBudget" type="number" required min="0" max="999999999999.99" step="0.01" value={values.allocatedBudget} onChange={onChange} disabled={disabled}/><small>Admin can change this after the project is submitted.</small></label>
     <fieldset className="project-services" disabled={disabled}><legend>Project / installation services</legend><p>Select all that apply.</p><div>{SERVICE_TYPES.map(([value,label])=><label key={value}><input type="checkbox" checked={(values.serviceTypes || []).includes(value)} onChange={event=>onChange({target:{name:'serviceTypes',value:event.target.checked?[...(values.serviceTypes || []),value]:(values.serviceTypes || []).filter(x=>x!==value)}})}/>{label}</label>)}</div></fieldset>
     {(values.serviceTypes || []).includes('other') && <label><span>Other service</span><input name="serviceTypeOther" value={values.serviceTypeOther} onChange={onChange} required maxLength={255} disabled={disabled} /></label>}
-    <label><span>Preferred start date</span><input name="preferredStartDate" type="date" min="1000-01-01" max="9999-12-31" value={values.preferredStartDate} onChange={onChange} disabled={disabled} /></label>
+    <label><span>Preferred start date</span><input name="preferredStartDate" type="date" min={minDate} max="9999-12-31" value={values.preferredStartDate} onChange={onChange} disabled={disabled} /></label>
     <label><span>Floor-plan availability</span><select name="blueprintAvailability" required value={values.blueprintAvailability} onChange={onChange} disabled={disabled}>
       <option value="">Choose availability</option>{BLUEPRINT_AVAILABILITY.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
     </select></label>

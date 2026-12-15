@@ -397,8 +397,10 @@ in the private folder
       development folders (`reviewed-plan-training-20261014`, symbol-crop
       sets). It is clean for `power80`, but any future model must be hash-
       checked against the test and validation pages before it is evaluated.
-  - The 6 untitled scans contain no `power80` training page, but stay
-    excluded until someone matches them to a set.
+  - The 6 untitled scans contain no `power80` training page. On 16 December
+    2026 the project owner excluded them as unreliable and too damaged to use.
+    They are in no labelling set, split or dataset. The files stay unchanged in
+    the private data root in case better copies replace them later.
   - Test pages and their legends are never used for training, tuning, class
     design or synthetic backgrounds. A test legend may be used only as
     runtime input (SD4).
@@ -722,7 +724,8 @@ fully labelled faster. SD3 trains only on fully labelled tiles (F3).
   layout pages and 17 legend sheets of the 16 training sets in split v2.
   - `scripts/register_labelling_set.py --split train --manifest …` selects them from
     the download manifest.
-  - The 6 untitled scans match no set, so they stay excluded.
+  - The 6 untitled scans stay excluded (owner decision, 16 December 2026:
+    unreliable and too damaged).
   - A training page that is also a test or validation page is refused.
 - **Suggestions.** `scripts/suggest_labelling_labels.py` ran `power80` on the
   GPU over all 25 pages. Each page took 4–15 s (76 s for the first page,

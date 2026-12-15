@@ -17,13 +17,13 @@ done; delete a section once it is empty.
 Still-valid facts from the removed notes are in `docs/FEATURES.md`. Everything removed
 is in Git history (`git log --all -- <path>`).
 
-## 2. Test status (12 December 2026, after the bug fixes)
+## 2. Test status (16 December 2026, after the backlog fixes)
 
 | Suite | Result |
 |---|---|
-| Frontend (`npm.cmd test`) | **909 passed, 0 failed**; all 122 test files load |
+| Frontend (`npm.cmd test`) | **917 passed, 0 failed**; all 123 test files load |
 | Frontend lint and build | PASS |
-| Backend (isolated DB) | **84 failed, 1856 passed**, 4 skipped. Down from 90; no new failures |
+| Backend (isolated DB) | **1 failed, 1942 passed**, 4 skipped. Was 84 failed; the one left is a flaky pricing test (§4) |
 | `compileall` (app, tests, scripts) | PASS |
 | Markdown links | All resolve |
 
@@ -99,26 +99,30 @@ is in Git history (`git log --all -- <path>`).
   - Removed the backup-email, trusted-device and contact-email screens and routes.
     `tests/test_simple_sign_in.py` covers the new flows.
 
-## 4. Backend test backlog (84 older failures)
+## 4. Backend test backlog (cleared 16 December 2026)
 
-All predate the cleanup. Groups, largest first:
+The 84 older failures were outdated tests, not app bugs. They were fixed by cause:
 
-- [ ] **Designer-creates-project fixtures (≈22).** `test_projects.py`,
-  `test_project_intake.py`, `test_floor_plan_upload_api.py`, `test_authorization.py`
-  and others expect Designers to create projects; since 25 October only Admin does
-  (`AUTHORIZATION_DENIED`). Update the fixtures to create projects as Admin.
-- [ ] **Hard-coded inventories (≈10).** Tests compare exact OpenAPI operation or table
-  lists. Replace exact lists with "contains the operations this ticket added".
-- [ ] **Response-shape drift.** Project and floor responses gained `client_id`,
-  `designer_name` and `layout_type`; update the expected payloads.
-- [ ] **Stale settings fakes.** `SimpleNamespace` settings objects lack
-  `database_url`; build them from the real `Settings` class instead.
-- [ ] **Remaining singles** across detection, layout, processing and worker tests:
-  triage one file at a time after the groups above.
-
-- [ ] **Flaky: `test_manual_item_prices.py::test_manual_price_captured_by_new_estimate_without_rewriting_old`.**
-  Passes alone and with every earlier test file, but failed once in the 13 December full run
-  (85 failed / 1860 passed). Suspect shared price data or timing; not caused by the sign-in change.
+- [x] **Designer-creates-project fixtures.** Projects are created as Admin with an
+  assigned Client and Designer (`admin_project_payload` and `fixture_client` in
+  `tests/managed_accounts.py`). The isolated schema seeds only ADMIN and DESIGNER, so
+  `client_role()` adds CLIENT inside each test's rolled-back transaction.
+- [x] **Hard-coded inventories.** Exact table and operation counts were removed. Tests now
+  check that their own tables and routes exist, that the live schema matches the models,
+  and that no API operation is duplicated.
+- [x] **Response-shape drift.** Project, floor and plan responses are checked against
+  the declared schema (`layout_type`, `display_name`, etc.).
+- [x] **Stale fakes and version pins.** Fake settings and sessions provide what the code
+  now reads. Recovery and wall-band versions are read from the code, not hard-coded.
+- [x] **Outdated rules.** Unknown Google identities are rejected. Sign-in lands on `#/app`.
+  Uploads snapshot measurement defaults, and fail safely if that store is down. Pending
+  generated wiring is not costed until accepted. Memory exhaustion reports
+  `PROCESSING_RESOURCE_LIMIT`.
+- [ ] **Flaky pricing pair.** `test_item_pricing.py::test_all_wiring_preview_skips_other_products_and_is_floor_scoped`
+  (failed 16 December) and `test_manual_item_prices.py::test_manual_price_captured_by_new_estimate_without_rewriting_old`
+  (failed 13 December). Each passes alone and in smaller runs; in a full run one of them
+  sometimes reads an empty wire price. The database is empty before every run, so the
+  suspect is shared in-process state such as cached pricing defaults.
 
 ## 5. Simplification checklist (KISS)
 
