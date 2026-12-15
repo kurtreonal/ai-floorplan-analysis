@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import {
   approveLabellingRevision,
   getLabellingCapabilities,
+  getLabellingSuggestions,
   listLabellingSets,
   saveLabellingRevision,
 } from './symbolLabelling.js'
@@ -54,4 +55,17 @@ it('creates sets and uploads only PNG/JPEG pages as multipart form data', async 
   await expect(uploadLabellingPage(5, { file, pageKind: 'layout', projectGroup: '../x' })).rejects.toThrow('drawing-set name')
   fetch.mockResolvedValue({ ok: false, status: 413, json: async () => ({}) })
   await expect(uploadLabellingPage(5, { file, pageKind: 'layout', projectGroup: 'set-28' })).rejects.toThrow('larger than')
+})
+
+it('reads detector suggestions for a page and rejects malformed ones', async () => {
+  const item = { id: 's0001', x: 1, y: 2, width: 8, height: 6, catalog_legend_id: 31, score: 0.7, model_class_id: 5 }
+  const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ page_id: 7, available: true, items: [item] }) })
+  vi.stubGlobal('fetch', fetch)
+  expect((await getLabellingSuggestions(7)).items).toEqual([item])
+  expect(fetch.mock.calls[0][0]).toMatch(/\/pages\/7\/suggestions$/)
+  fetch.mockResolvedValue({ ok: true, json: async () => ({ available: true, items: [{ ...item, catalog_legend_id: 0 }] }) })
+  await expect(getLabellingSuggestions(7)).rejects.toThrow(/invalid result/)
+  fetch.mockResolvedValue({ ok: false, status: 409, json: async () => ({ detail: { error: {
+    code: 'LABELLING_SUGGESTIONS_NOT_ALLOWED', message: 'Detector suggestions are offered only for training sets.' } } }) })
+  await expect(getLabellingSuggestions(7)).rejects.toMatchObject({ status: 409, code: 'LABELLING_SUGGESTIONS_NOT_ALLOWED' })
 })

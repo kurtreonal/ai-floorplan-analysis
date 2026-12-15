@@ -140,6 +140,11 @@ export const SHORTCUTS = [
   ['0', 'Fit the whole page'],
   ['Space + drag', 'Pan while a drawing tool is active'],
   ['Mouse wheel', 'Zoom at the pointer'],
+  ['N / Shift+N', 'Next / previous detector suggestion (training sets)'],
+  ['A', 'Accept the selected suggestion as a label'],
+  ['X', 'Dismiss the selected suggestion'],
+  ['Shift+A', 'Accept every shown suggestion scoring 0.90 or more'],
+  ['S', 'Show or hide detector suggestions'],
   ['Ctrl+S', 'Save draft'],
   ['Ctrl+Enter', 'Save and mark complete'],
   ['?', 'Show or hide this list'],
@@ -151,4 +156,34 @@ export function summarize(items) {
     ignore: items.filter((item) => item.kind === 'ignore').length,
     problems: items.filter((item) => itemProblem(item)).length,
   }
+}
+
+// Detector suggestions (training sets only). A suggestion is hidden once the
+// labeller dismisses it or a label already covers it (IoU >= 0.5), so undoing
+// an accept brings it back.
+export const SUGGESTION_OVERLAP = 0.5
+export const CONFIDENT_SCORE = 0.9
+
+export function iou(a, b) {
+  const width = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)
+  const height = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y)
+  if (width <= 0 || height <= 0) return 0
+  const shared = width * height
+  return shared / (a.width * a.height + b.width * b.height - shared)
+}
+
+export function pendingSuggestions(suggestions, items, dismissed) {
+  return suggestions.filter((suggestion) => !dismissed.has(suggestion.id)
+    && !items.some((item) => iou(item, suggestion) >= SUGGESTION_OVERLAP))
+}
+
+export function suggestionToItem(suggestion, id = newItemId()) {
+  return { id, kind: 'symbol', ...round(suggestion), catalog_legend_id: suggestion.catalog_legend_id }
+}
+
+export function stepSuggestion(pending, currentId, step) {
+  if (!pending.length) return null
+  const index = pending.findIndex((suggestion) => suggestion.id === currentId)
+  if (index < 0) return pending[step > 0 ? 0 : pending.length - 1]
+  return pending[(index + step + pending.length) % pending.length]
 }

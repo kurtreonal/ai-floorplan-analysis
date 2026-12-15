@@ -9,6 +9,7 @@ import {
   getLabellingCapabilities,
   getLabellingPage,
   getLabellingSet,
+  getLabellingSuggestions,
   listLabellingSets,
   PROJECT_GROUP_PATTERN,
   saveLabellingRevision,
@@ -18,6 +19,7 @@ import { Button } from '../../components/ui/button.jsx'
 import { LabellingCanvas } from './LabellingCanvas.jsx'
 import { SearchableSelect } from './SearchableSelect.jsx'
 import {
+  CONFIDENT_SCORE,
   duplicateItem,
   historyCommit,
   historyRedo,
@@ -27,9 +29,12 @@ import {
   newItemId,
   nextSelection,
   nudge,
+  pendingSuggestions,
   pushRecent,
   round,
   SHORTCUTS,
+  stepSuggestion,
+  suggestionToItem,
   summarize,
   toPayloadItem,
 } from './labellingGeometry.js'
@@ -107,6 +112,8 @@ export function AdminSymbolLabelling() {
           <Button variant="outline" onClick={download}>Download approved labels</Button>
         </div>
         {detail.purpose === 'sealed_test' && <p className="labelling-note">Sealed test set: label from scratch. AI proposals are not shown, so the answer key stays independent of the model. Never add pages here that were used to train a model.</p>}
+        {detail.purpose === 'validation' && <p className="labelling-note">Validation set: label from scratch. AI proposals are not shown, because these pages tune the detector.</p>}
+        {detail.purpose === 'training' && <p className="labelling-note">Training set: where an Admin has generated them, detector suggestions appear as dashed amber boxes. Accept, correct or dismiss each one and draw every symbol it missed; a page is training truth only after approval.</p>}
         {capabilities?.can_label && <UploadPanel setId={setId} existingGroups={[...new Set(detail.pages.map((page) => page.project_group))]}
           onUploaded={() => { reloadSet(setId); reloadSets() }} />}
         <table className="labelling-table"><thead><tr><th>Drawing set</th><th>Floor plan</th><th>Size (px)</th><th>Labels</th><th>Status</th><th /></tr></thead>
@@ -249,6 +256,10 @@ export function LabellingWorkspace({ pageId, capabilities, legends, onClose }) {
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   const [legendPageId, setLegendPageId] = useState(null)
+  const [suggestionData, setSuggestionData] = useState({ pageId: null, available: false, items: [], detector: null, error: '' })
+  const [dismissed, setDismissed] = useState(() => new Set())
+  const [suggestionId, setSuggestionId] = useState(null)
+  const [showSuggestions, setShowSuggestions] = useState(true)
   const canvasRef = useRef(null)
   const pageImage = useObjectUrl(pageId)
   const image = useHtmlImage(pageImage.url)
@@ -280,6 +291,23 @@ export function LabellingWorkspace({ pageId, capabilities, legends, onClose }) {
     const row = legends.find((legend) => legend.id === id)
     return row ? legendDisplayName(row.name) : `Catalog entry #${id}`
   }, [legends])
+  // Detector suggestions: training sets only, for labellers. Sealed test and
+  // validation pages are labelled from scratch, so they never request them.
+  const suggestionsAllowed = !readOnly && page?.set_purpose === 'training'
+  useEffect(() => {
+    if (!suggestionsAllowed) return undefined
+    const controller = new AbortController()
+    getLabellingSuggestions(pageId, { signal: controller.signal }).then(
+      (result) => setSuggestionData({ pageId, available: result.available, items: result.items, detector: result.detector, error: '' }),
+      (problem) => { if (problem.name !== 'AbortError') setSuggestionData({ pageId, available: false, items: [], detector: null, error: problem.message }) })
+    return () => controller.abort()
+  }, [pageId, suggestionsAllowed])
+  const loadedSuggestions = useMemo(() => (suggestionsAllowed && suggestionData.pageId === pageId ? suggestionData.items : []),
+    [suggestionsAllowed, suggestionData, pageId])
+  const pending = useMemo(() => pendingSuggestions(loadedSuggestions, items, dismissed), [loadedSuggestions, items, dismissed])
+  const shownSuggestions = showSuggestions ? pending : []
+  const selectedSuggestion = shownSuggestions.find((suggestion) => suggestion.id === suggestionId) || null
+
   const problemIds = useMemo(() => new Set(items.filter((item) => itemProblem(item)).map((item) => item.id)), [items])
   const counts = summarize(items)
   const selected = items.find((item) => item.id === selectedId) || null
@@ -303,6 +331,38 @@ export function LabellingWorkspace({ pageId, capabilities, legends, onClose }) {
     setSelectedId(item.id)
     if (!continuous) setMode('select')
   }
+  function goToSuggestion(step, fromId = suggestionId) {
+    const target = stepSuggestion(shownSuggestions, fromId, step)
+    setSuggestionId(target?.id ?? null)
+    if (target) { setSelectedId(null); canvasRef.current?.focusOn(target) }
+  }
+  function nextAfter(suggestion) {
+    const target = stepSuggestion(shownSuggestions, suggestion.id, 1)
+    return target && target.id !== suggestion.id ? target : null
+  }
+  function focusSuggestion(target) {
+    setSuggestionId(target?.id ?? null)
+    if (target) canvasRef.current?.focusOn(target)
+  }
+  function acceptSuggestion(suggestion) {
+    const next = nextAfter(suggestion)
+    commit((current) => [...current, suggestionToItem(suggestion)])
+    setRecent((current) => pushRecent(current, suggestion.catalog_legend_id))
+    focusSuggestion(next)
+  }
+  function dismissSuggestion(suggestion) {
+    const next = nextAfter(suggestion)
+    setDismissed((current) => new Set(current).add(suggestion.id))
+    focusSuggestion(next)
+  }
+  function acceptConfident() {
+    const confident = shownSuggestions.filter((suggestion) => suggestion.score >= CONFIDENT_SCORE)
+    if (!confident.length) { setMessage(`No shown suggestion scores ${CONFIDENT_SCORE.toFixed(2)} or more.`); return }
+    commit((current) => [...current, ...confident.map((suggestion) => suggestionToItem(suggestion))])
+    setSuggestionId(null)
+    setMessage(`Accepted ${confident.length} suggestion(s) scoring ${CONFIDENT_SCORE.toFixed(2)} or more. Check each one, then add any symbols the detector missed.`)
+  }
+
   function remove(id) {
     commit((current) => current.filter((item) => item.id !== id))
     setSelectedId(null)
@@ -347,7 +407,7 @@ export function LabellingWorkspace({ pageId, capabilities, legends, onClose }) {
       }
       if (control || event.altKey) return
       if (key === '?') { setShowKeys((value) => !value); return }
-      if (key === 'Escape') { canvasRef.current?.cancelDraft(); setSelectedId(null); return }
+      if (key === 'Escape') { canvasRef.current?.cancelDraft(); setSelectedId(null); setSuggestionId(null); return }
       if (key === 'Tab') { event.preventDefault(); setSelectedId(nextSelection(items, selectedId, event.shiftKey ? -1 : 1)); return }
       if (key === '+' || key === '=') { canvasRef.current?.zoomBy(1.25); return }
       if (key === '-' || key === '_') { canvasRef.current?.zoomBy(0.8); return }
@@ -367,6 +427,14 @@ export function LabellingWorkspace({ pageId, capabilities, legends, onClose }) {
         return
       }
       const lower = key.toLowerCase()
+      if (suggestionsAllowed && ['n', 'a', 'x', 's'].includes(lower)) {
+        if (lower === 'n') goToSuggestion(event.shiftKey ? -1 : 1)
+        else if (lower === 's') setShowSuggestions((value) => !value)
+        else if (lower === 'a' && event.shiftKey) acceptConfident()
+        else if (lower === 'a' && selectedSuggestion) acceptSuggestion(selectedSuggestion)
+        else if (lower === 'x' && selectedSuggestion) dismissSuggestion(selectedSuggestion)
+        return
+      }
       if (lower === 'v') setMode('select')
       else if (lower === 'b') setMode('symbol')
       else if (lower === 'i') setMode('ignore')
@@ -440,7 +508,9 @@ export function LabellingWorkspace({ pageId, capabilities, legends, onClose }) {
       <div className="labelling-grid">
         <LabellingCanvas ref={canvasRef} image={image} imageWidth={page.width} imageHeight={page.height} items={items}
           selectedId={selectedId} mode={mode} readOnly={readOnly} panHeld={panHeld} problemIds={problemIds}
-          onSelect={setSelectedId} onCreate={create} onChange={(id, box) => update(id, round(box))} />
+          suggestions={shownSuggestions} selectedSuggestionId={selectedSuggestion?.id ?? null}
+          onSelectSuggestion={(id) => { setSuggestionId(id); setSelectedId(null) }}
+          onSelect={(id) => { setSelectedId(id); if (id) setSuggestionId(null) }} onCreate={create} onChange={(id, box) => update(id, round(box))} />
         <aside className="labelling-side">
           <section aria-label="Selected label">
             <h4>Selected box</h4>
@@ -468,6 +538,22 @@ export function LabellingWorkspace({ pageId, capabilities, legends, onClose }) {
               <Button size="sm" variant="outline" onClick={() => { const copy = duplicateItem(selected, page.width, page.height); commit((current) => [...current, copy]); setSelectedId(copy.id) }}>Duplicate (Ctrl+D)</Button>
             </div>}
           </section>
+          {suggestionsAllowed && <section aria-label="Detector suggestions">
+            <h4>Detector suggestions</h4>
+            {suggestionData.error && suggestionData.pageId === pageId && <p className="labelling-error">{suggestionData.error}</p>}
+            {!suggestionData.error && !loadedSuggestions.length && <p className="labelling-hint">None for this page yet. An Admin can generate them with scripts/suggest_labelling_labels.py.</p>}
+            {loadedSuggestions.length > 0 && <>
+              <p className="labelling-hint">{pending.length} of {loadedSuggestions.length} still to review{suggestionData.detector?.profile ? ` · from the ${suggestionData.detector.profile} detector` : ''}. Suggestions are not labels: accept, correct or dismiss each one, and draw every symbol the detector missed. Least-certain suggestions come first.</p>
+              <label className="labelling-check"><input type="checkbox" checked={showSuggestions} onChange={(event) => setShowSuggestions(event.target.checked)} /> Show suggestions (S)</label>
+              {selectedSuggestion && <p><strong>{legendName(selectedSuggestion.catalog_legend_id)}</strong> · detector score {selectedSuggestion.score.toFixed(2)} (not a calibrated confidence)</p>}
+              <div className="labelling-actions">
+                <Button size="sm" variant="outline" disabled={!shownSuggestions.length} onClick={() => goToSuggestion(1)}>Next (N)</Button>
+                <Button size="sm" disabled={!selectedSuggestion} onClick={() => acceptSuggestion(selectedSuggestion)}>Accept (A)</Button>
+                <Button size="sm" variant="outline" disabled={!selectedSuggestion} onClick={() => dismissSuggestion(selectedSuggestion)}>Dismiss (X)</Button>
+                <Button size="sm" variant="outline" disabled={!shownSuggestions.length} onClick={acceptConfident}>Accept all ≥ {CONFIDENT_SCORE.toFixed(2)} (Shift+A)</Button>
+              </div>
+            </>}
+          </section>}
           <section aria-label="Page summary">
             <h4>This page</h4>
             <p>{counts.symbols} symbols · {counts.ignore} skip areas{counts.problems ? ` · ${counts.problems} need a legend` : ''}</p>

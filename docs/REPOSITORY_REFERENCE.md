@@ -148,11 +148,11 @@ What the graph shows: the most-connected project abstractions are `User`, `Floor
 
 ## 9. Generated inventory
 
-> Snapshot from 1 December 2026. On 11 December 2026 the entries for Admin symbol labelling and `start-dev` were added, and the API, table and backend-test counts were re-measured from the live app. Other counts are still the 1 December figures.
+> Snapshot from 1 December 2026. On 11 December 2026 the entries for Admin symbol labelling and `start-dev` were added (and on 15 December the labelling suggestions route and scripts), and the API, table and backend-test counts were re-measured from the live app. Other counts are still the 1 December figures.
 
-### A. HTTP API (146 operations in 28 modules)
+### A. HTTP API (147 operations in 28 modules)
 
-Generated from the live FastAPI app (`app.main:app`); 149 of these operations appear in the OpenAPI schema at `/docs`. Authorization is enforced server-side per route; see each route module.
+Generated from the live FastAPI app (`app.main:app`); 150 of these operations appear in the OpenAPI schema at `/docs`. Authorization is enforced server-side per route; see each route module.
 
 
 **`routes/analysis_settings`**
@@ -409,6 +409,7 @@ Generated from the live FastAPI app (`app.main:app`); 149 of these operations ap
 | POST | `/api/admin/symbol-labelling/pages/{page_id}/approval` | `approve_revision` |
 | GET | `/api/admin/symbol-labelling/pages/{page_id}` | `get_page` |
 | GET | `/api/admin/symbol-labelling/pages/{page_id}/image` | `get_page_image` |
+| GET | `/api/admin/symbol-labelling/pages/{page_id}/suggestions` | `get_page_suggestions` |
 | POST | `/api/admin/symbol-labelling/pages/{page_id}/revisions` | `save_revision` |
 | GET | `/api/admin/symbol-labelling/sets` | `list_sets` |
 | POST | `/api/admin/symbol-labelling/sets` | `create_set` |
@@ -962,7 +963,7 @@ Generated from the live FastAPI app (`app.main:app`); 149 of these operations ap
 ### D. Backend tests: 142 files in `backend/tests` (run only via `scripts/run_isolated_backend_tests.py`)
 
 
-### E. Scripts (`scripts/`, 37 tracked files)
+### E. Scripts (`scripts/`, 42 tracked files)
 
 | Script | Purpose (docstring / header) |
 |---|---|
@@ -980,6 +981,7 @@ Generated from the live FastAPI app (`app.main:app`); 149 of these operations ap
 | `prepare_pdf_training_source.py` | Prepare an immutable, authorized PDF source; never invent reviewed labels |
 | `prepare_pec_reference.py` | Extract the owner's requested reference entries, not real-page detections |
 | `prepare_pec_replay.py` | Bounded all-class replay; unchanged real labels, construction-known references |
+| `prepare_sd3_dataset.py` | SD3: inference-matched tile dataset from approved labelling exports, with hold-out check and hash manifest |
 | `prepare_symbol_detector_dev.py` | Build positive-only, source-verified local detector diagnostics |
 | `private_transfer_common.py` | Shared streaming AES-256-GCM container used by the private device-transfer tools |
 | `probe_symbol_detector_dev.py` | Probe a local detector on full, partially labeled source pages |
@@ -987,19 +989,23 @@ Generated from the live FastAPI app (`app.main:app`); 149 of these operations ap
 | `provision_contact_inbox.py` | Explicit, additive prototype setup for the contact inbox; no record changes |
 | `publish_brand_reference_quotes.py` | Append missing exact-SKU quote prices, preserving every existing VED price |
 | `publish_planning_catalog.py` | Publish a reviewed local quote file and flat recipes; never replace existing SKUs |
-| `register_labelling_set.py` | Register a split's pages as an Admin symbol-labelling set (dry run unless --commit) |
 | `reconcile_pec_reference_catalog.py` | Source-bound reference/catalog reconciliation and full reference diagnostic |
+| `register_labelling_set.py` | Register a split's pages as an Admin symbol-labelling set (dry run unless --commit) |
 | `repair_saved_wiring.py` | Preview/apply source-backed wiring repairs as a NEW saved draft revision |
 | `reset_local_accounts.py` | Backed-up local account/profile or explicitly selected project-only reset |
 | `restore_private_transfer.py` | Verify and restore the encrypted private device-transfer archive |
 | `run_isolated_backend_tests.py` | Run backend tests only against the empty, restricted verification database |
 | `score_labelling_set.py` | Score detector proposals against an approved labelling export (SD0) |
 | `serve_synthetic_pricing_fixture.py` | Synthetic testing only. Local browser fixture; exact fixture rows removed on exit |
+| `suggest_labelling_labels.py` | SD6: write detector suggestions for a training labelling set (never labels; refuses test and validation sets) |
 | `test_evaluate_reviewed_plan_detector.py` | Matching and audit semantics; no private test drawing or accuracy claim |
 | `test_prepare_detector_review_queue.py` | — |
+| `test_prepare_sd3_dataset.py` | SD3 tiling, drops, rotation, negatives, hold-out refusals and tamper check |
 | `test_prepare_symbol_detector_dev.py` | — |
 | `test_reset_local_accounts.py` | Reset regression: preserve authority and every referenced account identity |
 | `test_score_labelling_set.py` | Matching, skip-area and Wilson-interval rules of the labelling scorer |
+| `test_suggest_labelling_labels.py` | Suggestion scaling, clamping and order; training-split page selection |
+| `train_sd3_detector.py` | SD3: validate the tile dataset; fine-tune `power80` only with `--train` (needs approval) |
 | `train_symbol_detector_dev.py` | Bounded local YOLO training diagnostic; not a production detector release |
 | `validate_env.py` | Validate public environment templates and prevent tracked private env files |
 

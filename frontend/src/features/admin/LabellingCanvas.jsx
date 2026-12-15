@@ -1,15 +1,17 @@
 import { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { Image as KonvaImage, Layer, Rect, Stage, Transformer } from 'react-konva'
-import { boxFromPoints, clampBox, fitView, MINIMUM_BOX, stageToSource, zoomAt } from './labellingGeometry.js'
+import { boxFromPoints, clampBox, fitView, MAXIMUM_ZOOM, MINIMUM_BOX, stageToSource, zoomAt } from './labellingGeometry.js'
 
 const VIEW_HEIGHT = 640
-const COLORS = { symbol: '#2563eb', ignore: '#6b7280', problem: '#dc2626', draft: '#c2410c' }
+const COLORS = { symbol: '#2563eb', ignore: '#6b7280', problem: '#dc2626', draft: '#c2410c', suggestion: '#d97706' }
 
 // Source-pixel labelling canvas. Wheel zooms; dragging empty canvas pans in
 // select mode or while Space is held; draw modes create a box per drag.
-// The parent drives keyboard zoom/fit/cancel through `ref`.
+// Detector suggestions draw as dashed amber boxes under the labels; clicking
+// one selects it. The parent drives keyboard zoom/fit/cancel/focus through `ref`.
 export function LabellingCanvas({ ref, image, imageWidth, imageHeight, items, selectedId, mode, readOnly,
-  panHeld = false, problemIds = new Set(), onSelect, onCreate, onChange }) {
+  panHeld = false, problemIds = new Set(), suggestions = [], selectedSuggestionId = null, onSelectSuggestion,
+  onSelect, onCreate, onChange }) {
   const containerRef = useRef(null)
   const transformerRef = useRef(null)
   const nodes = useRef(new Map())
@@ -29,6 +31,11 @@ export function LabellingCanvas({ ref, image, imageWidth, imageHeight, items, se
     zoomBy: (factor) => setView((current) => zoomAt(current, { x: viewWidth / 2, y: VIEW_HEIGHT / 2 }, factor)),
     fit: () => { setUserView(null); setFitToken((value) => value + 1) },
     cancelDraft: () => setDraft(null),
+    // Centre a source-pixel box, zooming in to at least 1:1 so it is readable.
+    focusOn: (box) => setView((current) => {
+      const scale = Math.min(Math.max(current.scale, 1), MAXIMUM_ZOOM)
+      return { scale, x: viewWidth / 2 - (box.x + box.width / 2) * scale, y: VIEW_HEIGHT / 2 - (box.y + box.height / 2) * scale }
+    }),
   }))
 
   useEffect(() => {
@@ -99,6 +106,12 @@ export function LabellingCanvas({ ref, image, imageWidth, imageHeight, items, se
           {image && <KonvaImage image={image} width={imageWidth} height={imageHeight} />}
         </Layer>
         <Layer>
+          {suggestions.map((suggestion) => <Rect key={suggestion.id} x={suggestion.x} y={suggestion.y}
+            width={suggestion.width} height={suggestion.height} stroke={COLORS.suggestion}
+            strokeWidth={(suggestion.id === selectedSuggestionId ? 3 : 1.25) * stroke}
+            dash={[4 / view.scale, 3 / view.scale]}
+            fill={suggestion.id === selectedSuggestionId ? 'rgba(217,119,6,0.22)' : 'rgba(217,119,6,0.05)'}
+            onMouseDown={(event) => { if (mode === 'select' && !panHeld) { event.cancelBubble = true; onSelectSuggestion?.(suggestion.id) } }} />)}
           {items.map((item) => {
             const color = problemIds.has(item.id) ? COLORS.problem : COLORS[item.kind]
             return <Rect key={item.id} ref={(node) => { if (node) nodes.current.set(item.id, node); else nodes.current.delete(item.id) }}
