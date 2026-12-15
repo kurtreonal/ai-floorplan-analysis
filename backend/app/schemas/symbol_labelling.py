@@ -137,6 +137,30 @@ class LabellingApprovalRead(BaseModel):
     is_latest: bool
 
 
+class LabellingSuggestion(BaseModel):
+    """One detector proposal offered to a labeller (training sets only). It
+    becomes a label only when a person accepts it into a saved revision."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: LabelItemId
+    x: Coordinate
+    y: Coordinate
+    width: Extent
+    height: Extent
+    catalog_legend_id: DatabaseId
+    score: Annotated[float, Field(ge=0, le=1)]
+    model_class_id: Annotated[int, Field(ge=0, le=10_000)]
+
+
+class LabellingSuggestionsRead(BaseModel):
+    page_id: DatabaseId
+    available: bool
+    detector: dict[str, str] | None = None
+    generated_at: datetime | None = None
+    items: list[LabellingSuggestion]
+
+
 class LabellingPageDetail(LabellingPageSummary):
     set_id: DatabaseId
     set_name: str

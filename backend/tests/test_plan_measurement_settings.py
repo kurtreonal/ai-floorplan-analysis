@@ -140,7 +140,9 @@ def test_metadata_failure_rolls_back_new_original_and_all_new_records_but_preser
     assert session.scalar(select(func.count()).select_from(FloorElevationSetting))==0
 
 
-def test_unavailable_settings_return_safe_error_while_legacy_upload_does_not_query_new_table(context,tmp_path,monkeypatch):
+def test_unavailable_settings_return_safe_errors_and_upload_leaves_nothing_behind(context,tmp_path,monkeypatch):
+    # Every authenticated upload snapshots the Admin measurement defaults, so a
+    # failing settings store must fail the upload safely, without partial records.
     from sqlalchemy.exc import OperationalError
     from app.services import plan_measurement_service as measurements
     client,_,_,session,layout,app,*_=context
@@ -154,8 +156,9 @@ def test_unavailable_settings_return_safe_error_while_legacy_upload_does_not_que
     assert unavailable.status_code==503 and 'private' not in unavailable.text
     uploaded=client.post(url,data={'project_floor_id':str(layout.project_floor_id)},
         files={'file':('synthetic.png',png(),'image/png')})
-    assert uploaded.status_code==201,uploaded.text
-    assert session.get(FloorPlan,uploaded.json()['id']) is not None
+    assert uploaded.status_code==503,uploaded.text
+    assert 'private' not in uploaded.text and str(tmp_path) not in uploaded.text
+    assert not any(path.is_file() for path in tmp_path.rglob('*'))
 
 
 def test_blank_upload_floor_input_preserves_existing_floor_datum_and_historical_plan_settings(context,tmp_path):

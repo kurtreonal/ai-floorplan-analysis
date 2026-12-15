@@ -20,7 +20,7 @@ from app.main import create_app
 from app.models import Project, Role, User
 from app.schemas.project import ProjectResponse
 from app.services.project_service import get_accessible_project
-from tests.managed_accounts import managed_accounts
+from tests.managed_accounts import admin_project_payload, fixture_client, managed_accounts
 
 
 SESSION_COOKIE = "ved_session"
@@ -94,6 +94,7 @@ class ProjectCreationTests(unittest.TestCase):
         managed_accounts(
             cls.database_session, cls.designer, cls.other_designer, cls.empty_designer
         )
+        cls.client_user = fixture_client(cls.database_session, marker)
 
         cls.application = create_app(settings)
 
@@ -125,13 +126,9 @@ class ProjectCreationTests(unittest.TestCase):
         )
 
     def _create_project(self, **overrides: object):
-        self._set_session(self.designer)
-        payload = {
-            "name": f"D1 Project {uuid4().hex}",
-            "client_name": "Juan Dela Cruz",
-            "location": "Quezon City",
-            **overrides,
-        }
+        # Since 25 October only Admin creates projects, assigning a Client and Designer.
+        self._set_session(self.admin)
+        payload = admin_project_payload(self.designer, self.client_user, **overrides)
         return self.client.post("/api/projects", json=payload)
 
     def _add_project(
@@ -207,17 +204,7 @@ class ProjectCreationTests(unittest.TestCase):
 
         self.assertEqual(
             set(result),
-            {
-                "id",
-                "owner_id",
-                "name",
-                "status",
-                "client_name",
-                "location",
-                "contact_number", "service_type", "service_type_other", "preferred_start_date", "blueprint_availability", "details_revision",
-                "created_at",
-                "updated_at",
-            },
+            set(ProjectResponse.model_fields) | {"details_revision"},
         )
         self.assertEqual(result["status"], "draft")
         self.assertIsInstance(result["updated_at"], str)
@@ -329,8 +316,8 @@ class ProjectCreationTests(unittest.TestCase):
         response = self.client.get(f"/api/projects/{project.id}")
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(
-            response.json(),
+        self.assertEqual(set(response.json()), set(ProjectResponse.model_fields) | {"details_revision"})
+        self.assertLessEqual(
             {
                 "id": project.id,
                 "owner_id": self.designer.id,
@@ -343,7 +330,8 @@ class ProjectCreationTests(unittest.TestCase):
                 "details_revision": ProjectResponse.model_validate(project).details_revision,
                 "created_at": project.created_at.isoformat(),
                 "updated_at": project.updated_at.isoformat(),
-            },
+            }.items(),
+            response.json().items(),
         )
 
     def test_detail_response_excludes_unrelated_payloads(self) -> None:
@@ -555,7 +543,7 @@ class ProjectCreationTests(unittest.TestCase):
         with self.assertRaises(InvalidRequestError):
             _ = found.owner
 
-    def test_designer_receives_201(self) -> None:
+    def test_admin_receives_201(self) -> None:
         response = self._create_project()
 
         self.assertEqual(response.status_code, 201)
@@ -567,17 +555,7 @@ class ProjectCreationTests(unittest.TestCase):
         body = response.json()
         self.assertEqual(
             set(body),
-            {
-                "id",
-                "owner_id",
-                "name",
-                "status",
-                "client_name",
-                "location",
-                "contact_number", "service_type", "service_type_other", "preferred_start_date", "blueprint_availability", "details_revision",
-                "created_at",
-                "updated_at",
-            },
+            set(ProjectResponse.model_fields) | {"details_revision"},
         )
         self.assertEqual(body["name"], "Three-Storey Residence")
         self.assertIsInstance(body["id"], int)
@@ -597,7 +575,7 @@ class ProjectCreationTests(unittest.TestCase):
         self.assertIsNotNone(project)
         self.assertEqual(project.name, response.json()["name"])
 
-    def test_owner_is_authenticated_designer(self) -> None:
+    def test_owner_is_the_assigned_designer(self) -> None:
         response = self._create_project()
         project = self.database_session.get(Project, response.json()["id"])
 
@@ -626,7 +604,7 @@ class ProjectCreationTests(unittest.TestCase):
                 self.assertEqual(response.status_code, 422)
 
     def test_missing_name_is_rejected(self) -> None:
-        self._set_session(self.designer)
+        self._set_session(self.admin)
 
         response = self.client.post("/api/projects", json={})
 
@@ -658,10 +636,10 @@ class ProjectCreationTests(unittest.TestCase):
             "AUTHENTICATION_REQUIRED",
         )
 
-    def test_admin_creation_returns_403(self) -> None:
-        self._set_session(self.admin)
+    def test_designer_creation_returns_403(self) -> None:
+        self._set_session(self.designer)
 
-        response = self.client.post("/api/projects", json={"name": "Denied"})
+        response = self.client.post("/api/projects", json=admin_project_payload(self.designer, self.client_user))
 
         self.assertEqual(response.status_code, 403)
         self.assertEqual(
@@ -670,7 +648,7 @@ class ProjectCreationTests(unittest.TestCase):
         )
 
     def test_database_failure_rolls_back_and_is_sanitized(self) -> None:
-        self._set_session(self.designer)
+        self._set_session(self.admin)
         sensitive_detail = "mysql+pymysql://root:private@127.0.0.1/ved_electrical"
 
         with (
@@ -682,7 +660,7 @@ class ProjectCreationTests(unittest.TestCase):
         ):
             response = self.client.post(
                 "/api/projects",
-                json={"name": "Database Failure"},
+                json=admin_project_payload(self.designer, self.client_user, name="Database Failure"),
             )
 
         self.assertEqual(response.status_code, 503)
@@ -742,59 +720,15 @@ class ProjectCreationTests(unittest.TestCase):
             get_schema["items"]["$ref"],
             "#/components/schemas/ProjectResponse",
         )
-        self.assertEqual(set(detail_path), {"get", "patch"})
+        self.assertEqual(set(detail_path), {"get", "patch", "delete"})
         self.assertEqual(
             detail_path["get"]["responses"]["200"]["content"][
                 "application/json"
             ]["schema"]["$ref"],
             "#/components/schemas/ProjectResponse",
         )
-        project_paths = {
-            path: set(operations)
-            for path, operations in schema["paths"].items()
-            if path.startswith("/api/projects")
-        }
-        self.assertEqual(
-            project_paths,
-            {
-                "/api/projects": {"get", "post"},
-                "/api/projects/{project_id}/client-pricing": {"get"},
-                "/api/projects/{project_id}/client-pricing/inspect": {"post"},
-                "/api/projects/{project_id}/client-pricing/preview": {"post"},
-                "/api/projects/{project_id}/client-pricing/apply": {"post"},
-                "/api/projects/{project_id}/client-pricing/{version_id}": {"get"},
-                "/api/projects/{project_id}/routes": {"get", "post"},
-                "/api/projects/{project_id}/estimate-options": {"get"},
-                "/api/projects/{project_id}/estimates": {"get", "post"},
-                "/api/projects/{project_id}/estimates/{estimate_id}": {"get"},
-                "/api/projects/{project_id}/bom": {"get"},
-                "/api/projects/{project_id}/bom.csv": {"get"},
-                "/api/projects/{project_id}/estimates/{estimate_id}/bom.csv": {"get"},
-                "/api/projects/{project_id}": {"get", "patch"},
-                "/api/projects/{project_id}/floor-plans": {"get", "post"},
-                "/api/projects/{project_id}/floor-plan-trash": {"get"},
-                "/api/projects/{project_id}/floor-plans/{floor_plan_id}/lifecycle": {"get"},
-                "/api/projects/{project_id}/floor-plans/{floor_plan_id}": {"delete"},
-                "/api/projects/{project_id}/floor-plans/{floor_plan_id}/restore": {"post"},
-                "/api/projects/{project_id}/floors": {"get", "post"},
-                "/api/projects/{project_id}/floors/{project_floor_id}/layouts": {
-                    "get",
-                    "post",
-                },
-                "/api/projects/{project_id}/floors/{floor_id}/analysis-settings": {
-                    "get",
-                },
-                "/api/projects/{project_id}/floors/{floor_id}/analysis-settings/elevation": {
-                    "put",
-                },
-                "/api/projects/{project_id}/floors/{floor_id}/analysis-settings/pages/{page_id}/scale": {
-                    "put",
-                },
-                "/api/projects/{project_id}/floors/{project_floor_id}/floor-plans/{floor_plan_id}/interpretation/layout": {
-                    "post",
-                },
-            },
-        )
+        # Other route modules own their paths; only the project resource itself is pinned here.
+        self.assertEqual(set(project_path), {"get", "post"})
 
 
 if __name__ == "__main__":

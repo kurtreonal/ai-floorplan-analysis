@@ -28,6 +28,20 @@ PROJECT_DETAIL_FIELDS = ('name', 'client_name', 'location', 'contact_number', 's
                          'service_type_other', 'preferred_start_date', 'blueprint_availability','allocated_budget','designer_instructions')
 
 
+def not_in_past(value):
+    """A requested start date can be today or later (panel item S6)."""
+    if value is not None and value < date.today():
+        raise ValueError('Choose today or a later start date.')
+    return value
+
+
+class StartDate(BaseModel):
+    """Validates a changed start date on edit; stored older dates stay readable."""
+    preferred_start_date: date
+
+    _not_past = field_validator('preferred_start_date')(not_in_past)
+
+
 class ProjectMetadata(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
@@ -69,6 +83,11 @@ class ProjectCreate(ProjectMetadata):
     location: str = Field(min_length=1, max_length=500)
     contact_number: str = Field(min_length=7, max_length=64, pattern=r'^[+0-9() .\-]+$')
 
+    @field_validator('preferred_start_date')
+    @classmethod
+    def start_date_not_past(cls, value):
+        return not_in_past(value)
+
     @model_validator(mode='after')
     def other_service_description(self):
         if (self.service_type == 'other' or 'other' in self.service_types) and not self.service_type_other:
@@ -80,6 +99,11 @@ class ProjectCreate(ProjectMetadata):
 
 class ProjectDetailsValidation(ProjectCreate):
     allocated_budget: Decimal | None=Field(default=None,ge=0,max_digits=14,decimal_places=2)
+
+    @field_validator('preferred_start_date')
+    @classmethod
+    def start_date_not_past(cls, value):
+        return value  # Merged stored details may hold an older date; edits are checked separately.
 
 
 class ProjectUpdate(ProjectMetadata):

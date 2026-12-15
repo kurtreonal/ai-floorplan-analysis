@@ -6,6 +6,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from app.core.config import get_settings
 from app.services import interpretation_processing_service as service
 from app.workers import interpretation_worker as worker
 
@@ -193,7 +194,7 @@ def test_replay_reuses_existing_run_without_duplicate_write(monkeypatch, fenced_
     session.commit.assert_not_called()  # The real PRE9 finish owns the atomic commit.
 
 
-def test_actual_demo_pixels_produce_honest_validated_provenance(monkeypatch):
+def test_actual_demo_pixels_produce_honest_validated_provenance(monkeypatch, tmp_path):
     """Real CV and schema, fake database; deliberately not a persisted-E2E claim."""
     from hashlib import sha256
     from io import BytesIO
@@ -214,9 +215,16 @@ def test_actual_demo_pixels_produce_honest_validated_provenance(monkeypatch):
         id=8, page_number=1, status="queued", progress=0,
         candidate_run_id=None, source_artifact_id=None,
     )
+    from datetime import datetime, timedelta, UTC
     session.get.return_value = SimpleNamespace(
-        id=7, job_type="floor_plan_analysis", floor_plan_id=2,
+        id=7, job_type="floor_plan_analysis", floor_plan_id=2, status="processing",
     )
+    # The worker locks the job and its attempt through repositories (fenced writes).
+    attempt = SimpleNamespace(processing_job_id=7, worker_identity="test-worker", status="active", active_marker=True,
+        lease_expires_at=datetime.now(UTC).replace(tzinfo=None) + timedelta(seconds=60))
+    monkeypatch.setattr(service, "lock_processing_job", lambda *a, **k: session.get.return_value)
+    monkeypatch.setattr(service, "lock_attempt", lambda *a, **k: attempt)
+    monkeypatch.setattr(service, "find_cancellation", lambda *a, **k: None)
     monkeypatch.setattr(service, "claim_processing_job", lambda *a, **k: claim)
     monkeypatch.setattr(
         service,
@@ -239,7 +247,7 @@ def test_actual_demo_pixels_produce_honest_validated_provenance(monkeypatch):
     persist = MagicMock(side_effect=lambda session, **kw: kw["run"])
     monkeypatch.setattr(service, "_persist_fenced_run", persist)
     run = service.process_interpretation_job(
-        session, job_id=7, worker_identity="test-worker", settings=object(),
+        session, job_id=7, worker_identity="test-worker", settings=get_settings().model_copy(update={"processed_dir": tmp_path}),
     )
     candidate = FloorPlanInterpretationCandidate.model_validate_json(run.candidate_json)
     assert run.provider == "demo_cv_baseline"
@@ -247,5 +255,7 @@ def test_actual_demo_pixels_produce_honest_validated_provenance(monkeypatch):
     assert candidate.provenance.base_model_revision.startswith("opencv-")
     assert run.candidate_sha256 == sha256(run.candidate_json.encode()).hexdigest()
     assert sha256(content).hexdigest() == digest
-    assert stages == ["source_preparation", "normalization", "geometry_evidence", "symbol_evidence", "persistence"]
+    # Symbol evidence may heartbeat several times (one per evidence pass); order is fixed.
+    collapsed = [stage for index, stage in enumerate(stages) if index == 0 or stage != stages[index - 1]]
+    assert collapsed == ["source_preparation", "normalization", "geometry_evidence", "symbol_evidence", "persistence"]
     persist.assert_called_once()

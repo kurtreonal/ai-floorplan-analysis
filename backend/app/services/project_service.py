@@ -9,7 +9,7 @@ from app.repositories.project_repository import (
     list_all_projects,
     list_projects_by_owner,
 )
-from app.schemas.project import ProjectCreate, ProjectResponse, ProjectUpdate, PROJECT_DETAIL_FIELDS,ProjectDetailsValidation
+from app.schemas.project import ProjectCreate, ProjectResponse, ProjectUpdate, PROJECT_DETAIL_FIELDS,StartDate,ProjectDetailsValidation
 from app.models.client_workflow import ProjectAssignment
 from app.repositories.user_repository import find_user_by_id_with_role
 from app.services.local_accounts import account_enabled, credential_for
@@ -77,6 +77,8 @@ def update_project_details(database_session: Session, *, current_user: User,
         merged['service_type_other'] = None
         changes['service_type_other'] = None
     ProjectDetailsValidation.model_validate(merged)
+    if changes.get('preferred_start_date') not in (None, project.preferred_start_date):
+        StartDate.model_validate({'preferred_start_date': changes['preferred_start_date']})
     response = ProjectResponse.model_validate(project)
     response.service_types = current_services
     response.layout_type = intake.get('layout_type')

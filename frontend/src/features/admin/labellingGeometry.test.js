@@ -3,9 +3,13 @@ import {
   boxFromPoints,
   clampBox,
   fitView,
+  iou,
   itemProblem,
   newItemId,
+  pendingSuggestions,
   stageToSource,
+  stepSuggestion,
+  suggestionToItem,
   summarize,
   toPayloadItem,
   zoomAt,
@@ -79,5 +83,29 @@ describe('labelling history and editing helpers', () => {
     expect(nextSelection([], 'a', 1)).toBeNull()
     expect(pushRecent([3, 2, 1], 2)).toEqual([2, 3, 1])
     expect(pushRecent(Array.from({ length: 9 }, (_, index) => index + 1), 42)).toHaveLength(9)
+  })
+})
+
+describe('detector suggestions', () => {
+  const suggestions = [
+    { id: 's1', x: 0, y: 0, width: 10, height: 10, catalog_legend_id: 4, score: 0.5 },
+    { id: 's2', x: 50, y: 0, width: 10, height: 10, catalog_legend_id: 5, score: 0.9 },
+    { id: 's3', x: 80, y: 0, width: 10, height: 10, catalog_legend_id: 5, score: 0.95 },
+  ]
+
+  it('hides dismissed suggestions and ones a label already covers', () => {
+    expect(iou({ x: 0, y: 0, width: 10, height: 10 }, { x: 5, y: 0, width: 10, height: 10 })).toBeCloseTo(1 / 3)
+    expect(iou({ x: 0, y: 0, width: 10, height: 10 }, { x: 20, y: 0, width: 10, height: 10 })).toBe(0)
+    const covered = [{ id: 'l1', kind: 'symbol', x: 1, y: 1, width: 10, height: 10, catalog_legend_id: 4 }]
+    expect(pendingSuggestions(suggestions, covered, new Set(['s3'])).map((row) => row.id)).toEqual(['s2'])
+  })
+
+  it('turns an accepted suggestion into a plain symbol label and steps through the rest', () => {
+    expect(suggestionToItem(suggestions[1], 'l9')).toEqual(
+      { id: 'l9', kind: 'symbol', x: 50, y: 0, width: 10, height: 10, catalog_legend_id: 5 })
+    expect(stepSuggestion(suggestions, null, 1).id).toBe('s1')
+    expect(stepSuggestion(suggestions, 's3', 1).id).toBe('s1')
+    expect(stepSuggestion(suggestions, 's1', -1).id).toBe('s3')
+    expect(stepSuggestion([], null, 1)).toBeNull()
   })
 })

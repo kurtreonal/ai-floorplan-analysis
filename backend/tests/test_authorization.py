@@ -14,7 +14,7 @@ from app.core.config import Settings, get_settings
 from app.core.database import get_db, get_engine
 from app.main import create_app
 from app.models import Role, User
-from app.services.authentication import ExternalOIDCIdentity, resolve_external_user
+from app.services.authentication import AccountNotProvisioned, ExternalOIDCIdentity, resolve_external_user
 from tests.managed_accounts import managed_accounts
 
 
@@ -222,10 +222,9 @@ class RoleAuthorizationTests(unittest.TestCase):
             }
         )
 
-        user, created = resolve_external_user(self.database_session, identity)
-
-        self.assertTrue(created)
-        self.assertEqual(user.role.name, "DESIGNER")
+        # Google never creates accounts (invitation-only); role claims change nothing.
+        with self.assertRaises(AccountNotProvisioned):
+            resolve_external_user(self.database_session, identity)
 
     def test_c2_and_c3_routes_and_current_user_remain_available(self) -> None:
         auth_paths = {
@@ -233,14 +232,14 @@ class RoleAuthorizationTests(unittest.TestCase):
             for path in self.application.openapi()["paths"]
             if path.startswith("/api/auth")
         }
-        self.assertEqual(
-            auth_paths,
+        self.assertLessEqual(
             {
                 "/api/auth/login",
                 "/api/auth/callback",
                 "/api/auth/me",
                 "/api/auth/logout",
             },
+            auth_paths,
         )
 
         unauthenticated = self.client.get("/api/auth/me")

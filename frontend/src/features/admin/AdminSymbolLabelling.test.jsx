@@ -8,6 +8,7 @@ vi.mock('../../api/symbolLabelling.js', () => ({
   listLabellingSets: vi.fn(),
   getLabellingSet: vi.fn(),
   getLabellingPage: vi.fn(),
+  getLabellingSuggestions: vi.fn(),
   fetchLabellingPageImage: vi.fn(),
   saveLabellingRevision: vi.fn(),
   approveLabellingRevision: vi.fn(),
@@ -24,7 +25,8 @@ vi.mock('../../api/adminLegends.js', () => ({
 // The Konva canvas needs a real <canvas>; this stand-in exposes the drawing
 // callback and the active tool so the workspace logic can be tested.
 vi.mock('./LabellingCanvas.jsx', () => ({
-  LabellingCanvas: ({ mode, items, onCreate }) => <div data-testid="canvas" data-mode={mode} data-count={items.length}>
+  LabellingCanvas: ({ mode, items, suggestions = [], selectedSuggestionId, onCreate }) => <div data-testid="canvas"
+    data-mode={mode} data-count={items.length} data-suggestions={suggestions.length} data-selected-suggestion={selectedSuggestionId ?? ''}>
     <button type="button" onClick={() => onCreate({ x: 10, y: 10, width: 8, height: 8 }, mode)}>mock draw</button>
   </div>,
 }))
@@ -118,4 +120,46 @@ it('switches back to Select after each box when continuous drawing is off', asyn
   fireEvent.click(screen.getByRole('button', { name: 'mock draw' }))
   expect(screen.getByTestId('canvas').dataset.mode).toBe('select')
   expect(screen.getByText(/1 need a legend/)).toBeTruthy()
+})
+
+const TRAINING_PAGE = { ...PAGE, id: 21, set_id: 6, set_name: 'SD3 training v1', set_purpose: 'training' }
+const SUGGESTIONS = { page_id: 21, available: true, detector: { profile: 'power80' }, generated_at: '2026-12-15T00:00:00', items: [
+  { id: 's0001', x: 10, y: 10, width: 20, height: 20, catalog_legend_id: 32, score: 0.55, model_class_id: 6 },
+  { id: 's0002', x: 100, y: 10, width: 20, height: 20, catalog_legend_id: 31, score: 0.93, model_class_id: 5 },
+  { id: 's0003', x: 200, y: 10, width: 20, height: 20, catalog_legend_id: 31, score: 0.97, model_class_id: 5 },
+] }
+
+it('never asks for detector suggestions on a sealed test page', async () => {
+  render(<LabellingWorkspace pageId={11} capabilities={{ can_label: true, can_approve: false }} legends={LEGENDS} onClose={() => {}} />)
+  expect(await screen.findByLabelText('Active label')).toBeTruthy()
+  expect(api.getLabellingSuggestions).not.toHaveBeenCalled()
+  expect(screen.queryByRole('region', { name: 'Detector suggestions' })).toBeNull()
+})
+
+it('reviews training-set suggestions: next, accept, dismiss and accept confident ones, all undoable', async () => {
+  api.getLabellingPage.mockResolvedValue(TRAINING_PAGE)
+  api.getLabellingSuggestions.mockResolvedValue(SUGGESTIONS)
+  render(<LabellingWorkspace pageId={21} capabilities={{ can_label: true, can_approve: false }} legends={LEGENDS} onClose={() => {}} />)
+  const panel = await screen.findByRole('region', { name: 'Detector suggestions' })
+  await screen.findByText(/3 of 3 still to review/)
+  const canvas = screen.getByTestId('canvas')
+  expect(canvas.dataset.suggestions).toBe('3')
+  key({ key: 'n' })
+  expect(canvas.dataset.selectedSuggestion).toBe('s0001')
+  expect(panel.textContent).toMatch(/Single-pole switch · detector score 0.55/)
+  key({ key: 'a' })
+  expect(screen.getByText('1 symbols · 0 skip areas')).toBeTruthy()
+  expect(canvas.dataset.suggestions).toBe('2')
+  expect(canvas.dataset.selectedSuggestion).toBe('s0002')
+  key({ key: 'x' })
+  expect(canvas.dataset.suggestions).toBe('1')
+  expect(canvas.dataset.selectedSuggestion).toBe('s0003')
+  key({ key: 'A', shiftKey: true })
+  expect(screen.getByText('2 symbols · 0 skip areas')).toBeTruthy()
+  expect(canvas.dataset.suggestions).toBe('0')
+  key({ key: 'z', ctrlKey: true })
+  expect(canvas.dataset.suggestions).toBe('1')
+  key({ key: 's' })
+  expect(canvas.dataset.suggestions).toBe('0')
+  expect(api.saveLabellingRevision).not.toHaveBeenCalled()
 })

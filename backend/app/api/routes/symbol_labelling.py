@@ -22,6 +22,7 @@ from app.schemas.symbol_labelling import (
     LabellingRevisionWrite,
     LabellingSetDetail,
     LabellingSetSummary,
+    LabellingSuggestionsRead,
 )
 from app.services import symbol_labelling_service as service
 from app.services.symbol_labelling_service import SymbolLabellingServiceError
@@ -50,6 +51,8 @@ STATUS_BY_CODE = {
     "LABELLING_PAGE_DUPLICATE": status.HTTP_409_CONFLICT,
     "LABELLING_SET_NAME_CONFLICT": status.HTTP_409_CONFLICT,
     "LABELLING_UNAVAILABLE": status.HTTP_503_SERVICE_UNAVAILABLE,
+    "LABELLING_SUGGESTIONS_NOT_ALLOWED": status.HTTP_409_CONFLICT,
+    "LABELLING_SUGGESTIONS_STALE": status.HTTP_409_CONFLICT,
 }
 
 
@@ -148,6 +151,19 @@ def get_page_image(request: Request, page_id: RecordId, current_user: User = Dep
         raise _error(error) from None
     return Response(content=image.content, media_type=image.media_type,
                     headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"})
+
+
+@router.get("/pages/{page_id}/suggestions", response_model=LabellingSuggestionsRead)
+def get_page_suggestions(request: Request, page_id: RecordId, current_user: User = Depends(reader),
+                         session: Session = Depends(get_db)):
+    try:
+        processed_directory = get_processed_directory(request.app.state.settings)
+        return service.get_page_suggestions(session, current_user=current_user,
+                                            processed_directory=processed_directory, page_id=page_id)
+    except ProcessedDirectoryConfigurationError:
+        raise _error(SymbolLabellingServiceError("LABELLING_UNAVAILABLE")) from None
+    except SymbolLabellingServiceError as error:
+        raise _error(error) from None
 
 
 @router.post("/pages/{page_id}/revisions", response_model=LabellingRevisionRead,

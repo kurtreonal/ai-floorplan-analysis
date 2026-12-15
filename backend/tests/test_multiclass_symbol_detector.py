@@ -348,7 +348,7 @@ class MulticlassDetectorTests(TestCase):
              patch.object(service, "configure_page_outcomes", return_value=outcomes), \
              patch("app.services.interpretation_release_service.current_runtime_release", return_value=None), \
              patch.object(detector, "verify_artifacts", return_value=classes()):
-            start_floor_plan_processing(SimpleNamespace(), current_user=SimpleNamespace(id=3),
+            start_floor_plan_processing(SimpleNamespace(scalar=lambda *_: None), current_user=SimpleNamespace(id=3),
                                         floor_plan_id=1, settings=settings)
         self.assertEqual([o.provider for o in outcomes], [detector.PROVIDER]*2)
         self.assertTrue(all(o.configuration_sha256 == detector.configuration_sha256() for o in outcomes))
@@ -367,7 +367,7 @@ class MulticlassDetectorTests(TestCase):
                  patch.object(service, "configure_page_outcomes", return_value=[outcome]), \
                  patch("app.services.interpretation_release_service.current_runtime_release", return_value=release), \
                  patch.object(detector, "verify_artifacts") as verify:
-                start_floor_plan_processing(SimpleNamespace(), current_user=SimpleNamespace(id=3),
+                start_floor_plan_processing(SimpleNamespace(scalar=lambda *_: None), current_user=SimpleNamespace(id=3),
                                             floor_plan_id=1, settings=settings)
             self.assertEqual(outcome.provider, "existing")
             verify.assert_not_called()

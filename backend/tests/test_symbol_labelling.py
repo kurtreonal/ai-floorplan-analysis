@@ -4,6 +4,7 @@ import json
 import tempfile
 import unittest
 from base64 import b64encode
+from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
@@ -26,7 +27,13 @@ from app.models import (
     SymbolLegend,
     User,
 )
-from app.services.symbol_labelling_service import PageSource, register_set
+from app.schemas.symbol_labelling import LabellingSuggestion
+from app.services.symbol_labelling_service import (
+    PageSource,
+    register_set,
+    suggestions_document,
+    suggestions_path,
+)
 from tests.managed_accounts import delete_fixture_activity, delete_managed_accounts, managed_accounts
 
 
@@ -37,6 +44,16 @@ TABLES = [LabellingSet.__table__, LabellingPage.__table__, LabellingRevision.__t
 def _png(width: int, height: int, shade: int) -> bytes:
     buffer = io.BytesIO()
     Image.new("RGB", (width, height), (shade, shade, shade)).save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
+def _rotated_jpeg(width: int, height: int) -> bytes:
+    """A JPEG stored sideways with EXIF orientation 6 (shown rotated 90 degrees)."""
+    image = Image.new("RGB", (width, height), (90, 90, 90))
+    exif = image.getexif()
+    exif[274] = 6
+    buffer = io.BytesIO()
+    image.save(buffer, format="JPEG", exif=exif.tobytes())
     return buffer.getvalue()
 
 
@@ -280,3 +297,57 @@ class SymbolLabellingTests(unittest.TestCase):
                              name=f"Rejected {uuid4().hex}", purpose="validation", sources=[bad])
             self.assertEqual(session.scalars(select(LabellingSet).where(
                 LabellingSet.name.like("Rejected %"))).all(), [])
+
+    def test_exif_rotated_upload_records_the_upright_size(self) -> None:
+        self._login(self.admin)
+        set_id = self.client.post("/api/admin/symbol-labelling/sets",
+                                  json={"name": f"Rotated {uuid4().hex}", "purpose": "training"}).json()["id"]
+        page = self.client.post(f"/api/admin/symbol-labelling/sets/{set_id}/pages",
+                                files={"file": ("sideways.jpg", _rotated_jpeg(90, 50), "image/jpeg")},
+                                data={"page_kind": "layout", "project_group": "set-88"})
+        self.assertEqual(page.status_code, 201, page.text)
+        self.assertEqual((page.json()["width"], page.json()["height"]), (50, 90))
+
+    def test_detector_suggestions_are_offered_only_on_training_sets(self) -> None:
+        self._login(self.admin)
+        sealed = self.client.get(f"/api/admin/symbol-labelling/pages/{self.layout_id}/suggestions")
+        self.assertEqual(sealed.status_code, 409)
+        self.assertEqual(sealed.json()["detail"]["error"]["code"], "LABELLING_SUGGESTIONS_NOT_ALLOWED")
+        set_id = self.client.post("/api/admin/symbol-labelling/sets",
+                                  json={"name": f"Suggested {uuid4().hex}", "purpose": "training"}).json()["id"]
+        upload = lambda content, kind="layout": self.client.post(  # noqa: E731
+            f"/api/admin/symbol-labelling/sets/{set_id}/pages",
+            files={"file": ("plan.png", content, "image/png")}, data={"page_kind": kind, "project_group": "set-89"})
+        page_id = upload(_png(100, 60, 31)).json()["id"]
+        legend_id = upload(_png(30, 20, 32), kind="legend").json()["id"]
+        url = f"/api/admin/symbol-labelling/pages/{page_id}/suggestions"
+        self.assertEqual(self.client.get(url).json(), {"page_id": page_id, "available": False,
+                                                       "detector": None, "generated_at": None, "items": []})
+        self.assertEqual(self.client.get(f"/api/admin/symbol-labelling/pages/{legend_id}/suggestions").status_code, 422)
+
+        with Session(self.engine) as session:
+            page = session.get(LabellingPage, page_id)
+        item = LabellingSuggestion(id="s0001", x=10, y=12, width=8, height=6,
+                                   catalog_legend_id=self.legend.id, score=0.72, model_class_id=3)
+        path = suggestions_path(self.processed, page)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        document = suggestions_document(page, detector={"profile": "power80"},
+                                        generated_at=datetime.now(UTC), items=[item])
+        path.write_text(json.dumps(document), encoding="utf-8")
+        read = self.client.get(url)
+        self.assertEqual(read.status_code, 200, read.text)
+        self.assertTrue(read.json()["available"])
+        self.assertEqual(read.json()["items"][0]["catalog_legend_id"], self.legend.id)
+        self.assertEqual(read.json()["detector"], {"profile": "power80"})
+        # Suggestions never become labels by themselves.
+        self.assertIsNone(self.client.get(f"/api/admin/symbol-labelling/pages/{page_id}").json()["latest_revision"])
+
+        for broken in ({**document, "page_sha256": "0" * 64},
+                       {**document, "items": [{**document["items"][0], "x": 99}]},
+                       {**document, "items": [{**document["items"][0], "catalog_legend_id": 9_000_000_000}]}):
+            path.write_text(json.dumps(broken), encoding="utf-8")
+            stale = self.client.get(url)
+            self.assertEqual(stale.status_code, 409, stale.text)
+            self.assertEqual(stale.json()["detail"]["error"]["code"], "LABELLING_SUGGESTIONS_STALE")
+        self._login(self.designer)
+        self.assertEqual(self.client.get(url).status_code, 403)

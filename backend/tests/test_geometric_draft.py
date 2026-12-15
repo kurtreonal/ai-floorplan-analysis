@@ -22,7 +22,9 @@ def test_no_wire_drawing_gets_unassigned_geometric_alternative_not_electrical_at
     assert wires[0]['elevation_meters'] is None and 'circuit_id' not in wires[0] and not wires[0].get('device_attachments')
     assert any('not an optimized multi-device' in n for n in notes)
     review={'generated_wiring':wires}
-    rows=document_takeoff(review,scale=10,floor_elevation=0)
+    assert document_takeoff(review,scale=10,floor_elevation=0)==[]  # pending proposals are not costed
+    accepted={'generated_wiring':[dict(wires[0],disposition='accepted')]}
+    rows=document_takeoff(accepted,scale=10,floor_elevation=0)
     assert rows[0]['unit']=='source pixel' and rows[0]['electrical_assignment_required']
     assert price_rows(rows,[])['items'][0]['pricing_state']=='electrical_assignment_required'
     assert generate_draft_wiring(c,review)[0]==wires

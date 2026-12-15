@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 from app.models import LabellingPage, LabellingRevision, LabellingSet, User
 from app.repositories import symbol_labelling_repository as repository
-from app.schemas.symbol_labelling import LabelItem, LabellingRevisionWrite
+from app.schemas.symbol_labelling import LabelItem, LabellingRevisionWrite, LabellingSuggestion
 from app.services import activity_log
 from app.services.dataset_approver_assignment_service import (
     DatasetApproverAssignmentServiceError,
@@ -32,6 +32,8 @@ MAXIMUM_PAGE_BYTES = 60 * 1024 * 1024
 MAXIMUM_PAGE_PIXELS = 100_000_000
 PROJECT_GROUP = re.compile(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,63}")
 BOUNDS_TOLERANCE = 0.5
+EXIF_ORIENTATION = 274
+SWAPPED_ORIENTATIONS = {5, 6, 7, 8}  # quarter turns: upright width and height swap
 ERROR_MESSAGES = {
     "LABELLING_FORBIDDEN": "You are not authorized for this labelling action.",
     "LABELLING_SET_NOT_FOUND": "The labelling set was not found.",
@@ -50,7 +52,14 @@ ERROR_MESSAGES = {
     "LABELLING_PAGE_DUPLICATE": "This exact image is already in the labelling set.",
     "LABELLING_SET_NAME_CONFLICT": "A labelling set with this name already exists.",
     "LABELLING_UNAVAILABLE": "The labelling records could not be processed.",
+    "LABELLING_SUGGESTIONS_NOT_ALLOWED": ("Detector suggestions are offered only for training sets. "
+                                          "Test and validation pages are labelled from scratch."),
+    "LABELLING_SUGGESTIONS_STALE": ("The detector suggestions for this page are out of date or damaged. "
+                                    "Regenerate them with scripts/suggest_labelling_labels.py."),
 }
+SUGGESTIONS_SCHEMA = "ved-labelling-suggestions-v1"
+SUGGESTIONS_FOLDER = "suggestions"
+MAXIMUM_SUGGESTION_BYTES = 8 * 1024 * 1024
 
 
 class SymbolLabellingServiceError(RuntimeError):
@@ -295,6 +304,66 @@ def get_page_image(session: Session, *, current_user: User, processed_directory:
     return PageImage(content=content, media_type=page.media_type)
 
 
+# Detector suggestions (SD6 pre-labelling). Generated offline by
+# scripts/suggest_labelling_labels.py into private storage beside the page
+# images. Offered only on training sets, so test and validation answer keys
+# are never anchored to the model. A suggestion is never a label: it enters a
+# revision only when a labeller accepts it, and still needs approval.
+def suggestions_path(processed_directory: Path, page: LabellingPage) -> Path:
+    root = processed_directory.resolve(strict=False)
+    return root / STORAGE_FOLDER / str(page.set_id) / SUGGESTIONS_FOLDER / f"{page.id}.json"
+
+
+def suggestions_document(page: LabellingPage, *, detector: dict[str, str], generated_at: datetime,
+                         items: list[LabellingSuggestion]) -> dict:
+    return {"schema": SUGGESTIONS_SCHEMA, "page_id": page.id, "page_sha256": page.source_sha256,
+            "width": page.width, "height": page.height, "detector": detector,
+            "generated_at": generated_at.isoformat(), "items": [item.model_dump() for item in items]}
+
+
+def get_page_suggestions(session: Session, *, current_user: User, processed_directory: Path,
+                         page_id: int) -> dict:
+    _require_reader(session, current_user)
+    try:
+        page = repository.get_page(session, page_id)
+        if page is None:
+            raise SymbolLabellingServiceError("LABELLING_PAGE_NOT_FOUND")
+        if page.page_kind != "layout":
+            raise SymbolLabellingServiceError("LABELLING_LEGEND_PAGE_NOT_LABELLABLE")
+        if repository.get_set(session, page.set_id).purpose != "training":
+            raise SymbolLabellingServiceError("LABELLING_SUGGESTIONS_NOT_ALLOWED")
+        path = suggestions_path(processed_directory, page)
+        try:
+            if not path.is_file():
+                return {"page_id": page.id, "available": False, "items": []}
+            if path.stat().st_size > MAXIMUM_SUGGESTION_BYTES:
+                raise SymbolLabellingServiceError("LABELLING_SUGGESTIONS_STALE")
+            document = json.loads(path.read_text(encoding="utf-8"))
+            if (not isinstance(document, dict) or document.get("schema") != SUGGESTIONS_SCHEMA
+                    or document.get("page_id") != page.id or document.get("page_sha256") != page.source_sha256
+                    or (document.get("width"), document.get("height")) != (page.width, page.height)):
+                raise SymbolLabellingServiceError("LABELLING_SUGGESTIONS_STALE")
+            items = [LabellingSuggestion.model_validate(row) for row in document["items"]]
+            detector = {str(key): str(value) for key, value in dict(document["detector"]).items()}
+            generated_at = datetime.fromisoformat(document["generated_at"])
+        except SymbolLabellingServiceError:
+            raise
+        except (OSError, ValueError, TypeError, KeyError):
+            raise SymbolLabellingServiceError("LABELLING_SUGGESTIONS_STALE") from None
+        if (len({item.id for item in items}) != len(items)
+                or any(item.x + item.width > page.width + BOUNDS_TOLERANCE
+                       or item.y + item.height > page.height + BOUNDS_TOLERANCE for item in items)):
+            raise SymbolLabellingServiceError("LABELLING_SUGGESTIONS_STALE")
+        legend_ids = {item.catalog_legend_id for item in items}
+        if repository.existing_legend_ids(session, legend_ids) != legend_ids:
+            raise SymbolLabellingServiceError("LABELLING_SUGGESTIONS_STALE")
+        return {"page_id": page.id, "available": True, "detector": detector,
+                "generated_at": generated_at, "items": items}
+    except SQLAlchemyError:
+        session.rollback()
+        raise SymbolLabellingServiceError("LABELLING_UNAVAILABLE") from None
+
+
 def export_set(session: Session, *, current_user: User, set_id: int) -> dict:
     """Approved, current revisions only; everything else is listed as pending."""
     _require_reader(session, current_user)
@@ -362,6 +431,12 @@ def _inspect_image(content: bytes) -> tuple[str, int, int]:
                 if width * height > MAXIMUM_PAGE_PIXELS:
                     raise SymbolLabellingServiceError("LABELLING_UPLOAD_INVALID")
                 image.verify()
+            # Browsers draw JPEGs upright from their EXIF orientation, so labels
+            # live in that upright frame (as the app's normalization does).
+            # verify() must be the first call, so the orientation needs a reopen.
+            with Image.open(io.BytesIO(content)) as image:
+                if image.getexif().get(EXIF_ORIENTATION) in SWAPPED_ORIENTATIONS:
+                    width, height = height, width
     except SymbolLabellingServiceError:
         raise
     except (UnidentifiedImageError, OSError, ValueError, SyntaxError,

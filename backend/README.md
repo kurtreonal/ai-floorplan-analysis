@@ -465,6 +465,7 @@ POST /api/admin/symbol-labelling/sets/{set_id}/pages        (multipart: file, pa
 GET  /api/admin/symbol-labelling/sets/{set_id}/export
 GET  /api/admin/symbol-labelling/pages/{page_id}
 GET  /api/admin/symbol-labelling/pages/{page_id}/image
+GET  /api/admin/symbol-labelling/pages/{page_id}/suggestions   (training sets only)
 POST /api/admin/symbol-labelling/pages/{page_id}/revisions
 POST /api/admin/symbol-labelling/pages/{page_id}/approval
 ```
@@ -485,6 +486,9 @@ POST /api/admin/symbol-labelling/pages/{page_id}/approval
 - A symbol names exactly one approved `catalog_legend_id`, or carries
   `out_of_catalog_text`. It never creates a new class.
 - Boxes must lie on the page. At most 5,000 items per page.
+- Coordinates are in the upright page: a JPEG stored sideways with an EXIF
+  orientation is measured as the browser shows it, which is also how the app's
+  normalization feeds the detector.
 
 **Revisions and approval**
 
@@ -504,7 +508,26 @@ POST /api/admin/symbol-labelling/pages/{page_id}/approval
 - Each page is stored verbatim under `PROCESSED_DIR/symbol-labelling/<set_id>/`.
 - Images are served only after a hash and path check, with `Cache-Control:
   private, no-store`.
-- Sealed test sets never show model proposals.
+- Sealed test and validation sets never show model proposals.
+
+**Detector suggestions (SD6 pre-labelling, training sets only)**
+
+- `scripts/suggest_labelling_labels.py --set-id <id>` runs the pinned `power80`
+  detector over a training set's floor plans. It writes one suggestions file per page
+  to `PROCESSED_DIR/symbol-labelling/<set_id>/suggestions/<page_id>.json`, never to the
+  database or Git. It refuses sealed-test and validation sets.
+- Each suggestion names the catalog entry the detector class maps to
+  (`"<name> [<legend entry>]"`) and the raw detector score, which is not a calibrated
+  confidence. Least-certain suggestions come first; the script also prints a page
+  queue ranked by uncertain (< 0.60) and rare-class suggestions.
+- The endpoint returns `409 LABELLING_SUGGESTIONS_NOT_ALLOWED` for other sets, and
+  `409 LABELLING_SUGGESTIONS_STALE` if the file no longer matches the page hash, size
+  or catalog.
+- A suggestion is never a label. It enters the page only when a labeller accepts it,
+  and the page still needs approval. Accepted or covered suggestions (IoU ≥ 0.5 with a
+  label) are hidden; undoing an accept shows the suggestion again.
+- Workspace keys: `N` / `Shift+N` next / previous, `A` accept, `X` dismiss, `Shift+A`
+  accept every shown suggestion scoring 0.90 or more, `S` show or hide.
 
 **Tables:** `labelling_sets`, `labelling_pages`, `labelling_revisions`. They are added
 by `python -m app.core.schema`, which never changes existing tables.
@@ -526,6 +549,14 @@ by `python -m app.core.schema`, which never changes existing tables.
 
 - `scripts/register_labelling_set.py` registers the pages of an approved split
   record from the private data root. It is a dry run unless `--commit` is passed.
+  `--split train --manifest <download manifest.json>` registers the training sets;
+  untitled scans that match no set stay excluded.
+- `scripts/suggest_labelling_labels.py` writes detector suggestions for a training set
+  (see above).
+- `scripts/prepare_sd3_dataset.py` turns approved training and validation exports into
+  an inference-matched tile dataset with a hash manifest and a hold-out check;
+  `scripts/train_sd3_detector.py` validates it and is a dry run unless `--train` is
+  given (training needs the user's approval).
 - `scripts/score_labelling_set.py` scores detector proposals against an export:
   - matching is one-to-one, by IoU ≥ 0.5 or a center within half the label's short
     side

@@ -16,7 +16,7 @@ class InterpretationWorkerLifecycleTests(unittest.TestCase):
         )
         for environment, enabled in (("production", True), ("development", False)):
             app = SimpleNamespace(state=SimpleNamespace(settings=SimpleNamespace(
-                app_env=environment, auto_start_interpretation_worker=enabled,
+                app_env=environment, auto_start_interpretation_worker=enabled, database_url=None,
             )))
             async def exercise():
                 async with lifespan(app):
@@ -26,7 +26,7 @@ class InterpretationWorkerLifecycleTests(unittest.TestCase):
                 worker.assert_not_called()
 
     def test_development_starts_once_and_signals_shutdown(self):
-        settings = SimpleNamespace(app_env="development", auto_start_interpretation_worker=True)
+        settings = SimpleNamespace(app_env="development", auto_start_interpretation_worker=True, database_url=None)
         app = SimpleNamespace(state=SimpleNamespace(settings=settings))
         async def exercise():
             async with lifespan(app):

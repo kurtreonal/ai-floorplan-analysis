@@ -1,9 +1,12 @@
 # Symbol detection on complex raster floor plans: improvement plan
 
-Status: **plan only**, written 10 December 2026 and updated 11 December
-2026. No training ran and no code changed. With your approval, the shared
-dataset was downloaded on 11 December 2026 to the private data root, outside
-Git (§2); no model was downloaded. Numbers
+Status: written 10 December 2026, updated 15 December 2026. SD0 (baseline
+and frozen split), SD1 (inference envelope, GPU) and SD2 (scan cleanup) are
+measured; their accuracy acceptance waits on approved labels. SD6
+pre-labelling for the training set and the SD3 dataset and training
+pipeline were built on 15 December 2026. No model was trained or
+downloaded. With your approval, the shared dataset was
+downloaded on 11 December 2026 to the private data root, outside Git (§2). Numbers
 about the current system come from repository code and the progress ledger.
 Outside claims carry a source number from [§12](#12-sources). Sources marked
 *(abstract only)* or *(not re-verified)* were not read in full; check them
@@ -394,8 +397,10 @@ in the private folder
       development folders (`reviewed-plan-training-20261014`, symbol-crop
       sets). It is clean for `power80`, but any future model must be hash-
       checked against the test and validation pages before it is evaluated.
-  - The 6 untitled scans contain no `power80` training page, but stay
-    excluded until someone matches them to a set.
+  - The 6 untitled scans contain no `power80` training page. On 16 December
+    2026 the project owner excluded them as unreliable and too damaged to use.
+    They are in no labelling set, split or dataset. The files stay unchanged in
+    the private data root in case better copies replace them later.
   - Test pages and their legends are never used for training, tuning, class
     design or synthetic backgrounds. A test legend may be used only as
     runtime input (SD4).
@@ -607,6 +612,55 @@ reads hash-verified copies, and the originals are unchanged.
 | Precision | Per-class precision ≥ 0.80 on frequent classes, a proposed target to confirm with VED |
 | Cost | Training VRAM peak and time recorded; inference time within the SD1 budget |
 
+#### SD3 progress (15 December 2026)
+
+The data pipeline and the training command are built and tested. **Nothing was
+trained:** that needs approved labels and your go-ahead.
+
+- **`scripts/prepare_sd3_dataset.py`** builds the tile dataset from two "Download
+  approved labels" exports, one from a training set and one from a validation set.
+  Only approved, current pages are in an export, so suggestions and unapproved labels
+  cannot enter it.
+  - **Geometry is the inference geometry.** It applies the same 4096 px page cap,
+    then cuts the same dual-phase 256 px / stride 192 lattice by calling the
+    detector's own `tile_positions`. Tiles stay 256 px and are resized to the 320 px
+    input at training time.
+  - **Fully labelled tiles only (F3).** A tile is dropped if it touches a skip area,
+    an out-of-catalog symbol, a class the 80-class head lacks, or a symbol less than
+    half inside it. A symbol at least half inside is clipped to the tile.
+  - **Hard negatives.** About 10% of the positive tile count (configurable) are kept
+    as empty tiles. Tiles where the SD6 detector suggested a symbol the labeller did
+    not keep come first, then a seeded random sample.
+  - **Offline augmentation:** 90°, 180° and 270° copies of training positives.
+  - **Hold-out check:** the build stops if any page is a sealed-test page, if a
+    training page is a validation page, if a validation page is outside the approved
+    validation split, or if a drawing set appears in both.
+  - **Manifest:** every tile and label hash, source page and revision hashes, the
+    approver, the class map, per-class instance counts and drop counts by reason.
+- **`scripts/train_sd3_detector.py`** is a dry run by default.
+  - It re-checks every dataset file hash, the hold-out result, the base checkpoint
+    and the class head.
+  - It trains only with `--train`, into a new run folder. It warm-starts the 80-class
+    `power80` head with 320 px input, flips, ±20% scale and mosaic off, on the GPU.
+  - Mixed precision is off because its self-check would download a model.
+  - It records VRAM peak, duration and weight hashes, and never replaces `power80`
+    (SD8 decides any switch).
+- **Tests:** `scripts/test_prepare_sd3_dataset.py` covers the lattice, drops,
+  clipping, label rotation against `numpy.rot90`, negative selection, the hold-out
+  refusals and an end-to-end build on synthetic pages that the trainer validates.
+  Changing one label file makes validation fail.
+- **Not done yet:**
+  - replaying the earlier `power80` training data in the same run;
+  - blur and JPEG-noise augmentation;
+  - a P2-head variant (it needs a new base model, so a download, which needs
+    approval).
+
+| Criterion | Status | Evidence |
+|---|---|---|
+| Gain, retention and precision on the frozen test set | BLOCKED | Needs approved training, validation and test labels, then an approved training run |
+| Cost: VRAM peak and time recorded | NOT TESTED | Recorded by the trainer once a run is approved |
+| Pipeline integrity (hold-out, hashes, inference geometry) | PASS | Script tests; dry run on synthetic data |
+
 ### SD4: Legend-conditioned classification
 
 - **Proposer:** one-class "symbol" detector trained like SD3, pooling every
@@ -660,6 +714,62 @@ reads hash-verified copies, and the originals are unchanged.
 |---|---|
 | Efficiency | Reviewer minutes per approved instance, measured against the current queue on equal pages |
 | Policy | 0 unapproved pseudo-labels in any training manifest |
+
+#### SD6 progress (15 December 2026)
+
+Built the pre-labelling half of SD6, so the training pages SD3 needs can be
+fully labelled faster. SD3 trains only on fully labelled tiles (F3).
+
+- **Training set registered.** Labelling set 2, "SD3 training v1", holds the 25
+  layout pages and 17 legend sheets of the 16 training sets in split v2.
+  - `scripts/register_labelling_set.py --split train --manifest …` selects them from
+    the download manifest.
+  - The 6 untitled scans stay excluded (owner decision, 16 December 2026:
+    unreliable and too damaged).
+  - A training page that is also a test or validation page is refused.
+- **Suggestions.** `scripts/suggest_labelling_labels.py` ran `power80` on the
+  GPU over all 25 pages. Each page took 4–15 s (76 s for the first page,
+  including model load).
+  - Output: 1,491 suggestions, 145 of them (about 10%) scoring below 0.60. None were
+    truncated.
+  - All 80 detector classes map to active catalog entries by
+    `"<name> [<legend entry>]"`.
+  - The run's configuration hash is `c8e79ec4…`, not the default `22f5ae0e…`,
+    because the private `.env` selects `cuda:0`. Proposals are identical to CPU
+    (SD1 GPU results).
+  - Files: `PROCESSED_DIR/symbol-labelling/2/suggestions/<page_id>.json`, private.
+- **Review queue.** `sd6-training-review-queue-20261215.md` in the private
+  dataset folder ranks pages by uncertain (< 0.60) plus twice the rare-class
+  (< 5 across the set) suggestions. The highest-priority pages are a set-10 layout
+  (17 uncertain, 2 rare) and the two set-13 layouts. Within a page,
+  least-certain suggestions come first.
+- **Workspace.** Training pages show suggestions as dashed amber boxes:
+  - `N` next, `A` accept, `X` dismiss, `Shift+A` accept every shown suggestion
+    scoring ≥ 0.90, `S` show or hide.
+  - Accepting adds an ordinary, undoable label. A suggestion that a label covers
+    (IoU ≥ 0.5) disappears.
+  - Nothing is saved until the labeller saves. A page counts as training truth only
+    after the Dataset Approver approves it.
+- **Test independence.** The API refuses suggestions for sealed-test and
+  validation sets (`409 LABELLING_SUGGESTIONS_NOT_ALLOWED`), and the workspace
+  never requests them there.
+- **Fix found on the way.** One test page (the set-23 systems layout) is a JPEG
+  stored sideways with an EXIF orientation tag.
+  - The tool had recorded its raw 1636 × 3148 size while the browser shows it
+    upright, 3148 × 1636, so the image would have been stretched.
+  - Uploads now record the upright size, the frame the app's normalization also
+    feeds the detector.
+  - The page had no labels, so its stored size was corrected. A backup is at
+    `D:/VED-private/backups/labelling_pages-20261215-before-orientation-fix.json`.
+- **Not built:** template matching as a disagreement signal (it belongs to SD4).
+  Reviewer minutes per approved instance can be measured only once labelling
+  starts.
+
+| Criterion | Status | Evidence |
+|---|---|---|
+| Efficiency (reviewer minutes per approved instance vs the current queue) | NOT TESTED | Needs timed labelling sessions |
+| Policy: 0 unapproved pseudo-labels in any training manifest | PASS (by construction) | Suggestions live outside the database; only accepted, saved and approved labels reach the export; tests cover it |
+| Test and validation answer keys stay independent of the model | PASS | API 409 for non-training sets; workspace and API tests |
 
 ### SD7: Optional local VLM verifier (experiment, gated)
 

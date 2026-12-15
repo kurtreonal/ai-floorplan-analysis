@@ -314,6 +314,11 @@ Git history.
   `docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`.
   - Admin → **Symbol labelling** (see `backend/README.md`, "Symbol labelling") is where
     VED labels the 8 SD0 test pages. They are registered as set "SD0 test v2".
+  - The 25 training pages are registered as set "SD3 training v1" (15 December 2026)
+    with detector suggestions to accept or dismiss (`scripts/suggest_labelling_labels.py`).
+    SD3 retraining needs them fully labelled and approved first; then
+    `scripts/prepare_sd3_dataset.py` builds the dataset and
+    `scripts/train_sd3_detector.py --train` (only with the user's approval) trains.
   - The active Dataset Approver assignment still points to a removed account. Assign a
     qualified reviewer before labels can be approved and scored.
   - `start-dev.cmd` (§3.7) starts the whole stack with one command.

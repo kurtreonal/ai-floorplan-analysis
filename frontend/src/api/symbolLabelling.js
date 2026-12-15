@@ -72,6 +72,17 @@ export async function getLabellingPage(pageId, options) {
   return result
 }
 
+// Detector suggestions (training sets only). Never labels by themselves: the
+// labeller accepts each one into the page before it is saved.
+export async function getLabellingSuggestions(pageId, options) {
+  const result = await json(`/pages/${requireId(pageId)}/suggestions`, options)
+  const valid = typeof result?.available === 'boolean' && Array.isArray(result.items) && result.items.every((row) =>
+    typeof row?.id === 'string' && positiveId(row.catalog_legend_id) && Number.isFinite(row.score)
+    && [row.x, row.y, row.width, row.height].every(Number.isFinite))
+  if (!valid) throw new LabellingApiError('The labelling service returned an invalid result.')
+  return result
+}
+
 export async function fetchLabellingPageImage(pageId, { signal } = {}) {
   const response = await fetch(`${BASE}/pages/${requireId(pageId)}/image`, {
     credentials: 'include', signal, headers: { Accept: 'image/png,image/jpeg' },
