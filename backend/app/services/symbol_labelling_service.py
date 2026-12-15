@@ -82,12 +82,17 @@ class PageImage:
 
 
 def capabilities(session: Session, user: User) -> Capabilities:
-    can_label = user.role is not None and user.role.name == "ADMIN"
+    # Owner decisions (16 December 2026): Designers and Admins draw labels; an Admin is
+    # qualified to approve them without a licence-backed assignment. Nobody approves
+    # labels they drew themselves (checked in approve_revision).
+    role = user.role.name if user.role is not None else None
+    if role == "ADMIN":
+        return Capabilities(can_label=True, can_approve=True)
     try:
         approver = retrieve_current_dataset_approver(session)
     except DatasetApproverAssignmentServiceError:
         raise SymbolLabellingServiceError("LABELLING_UNAVAILABLE") from None
-    return Capabilities(can_label=can_label,
+    return Capabilities(can_label=role == "DESIGNER",
                         can_approve=approver is not None and approver.assignee_user_id == user.id)
 
 
@@ -477,13 +482,14 @@ def _discard(written: list[Path]) -> None:
             path.parent.rmdir()
 
 
-def _require_labeller(session: Session, user: User) -> None:
-    if not capabilities(session, user).can_label:
+def _require_set_manager(user: User) -> None:
+    """Sets and their pages define the frozen test/training split, so only Admin manages them."""
+    if user.role is None or user.role.name != "ADMIN":
         raise SymbolLabellingServiceError("LABELLING_FORBIDDEN")
 
 
 def create_set(session: Session, *, current_user: User, name: str, purpose: str) -> dict:
-    _require_labeller(session, current_user)
+    _require_set_manager(current_user)
     try:
         if repository.find_set_by_name(session, name) is not None:
             raise SymbolLabellingServiceError("LABELLING_SET_NAME_CONFLICT")
@@ -508,7 +514,7 @@ def create_set(session: Session, *, current_user: User, name: str, purpose: str)
 def add_uploaded_page(session: Session, *, current_user: User, processed_directory: Path,
                       set_id: int, content: bytes, page_kind: str, project_group: str) -> dict:
     """Admin browser upload: the file is decode-checked and stored verbatim."""
-    _require_labeller(session, current_user)
+    _require_set_manager(current_user)
     written: list[Path] = []
     try:
         labelling_set = repository.get_set(session, set_id)

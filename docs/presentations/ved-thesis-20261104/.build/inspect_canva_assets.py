@@ -5,7 +5,7 @@ import json,posixpath,shutil
 from PIL import Image,ImageOps,ImageDraw
 base=Path(__file__).resolve().parent.parent
 folder=base/'assets/canva-library';folder.mkdir(exist_ok=True)
-source=Path('C:/Users/kupal/Downloads/VED Redesign — Canva Template and Asset Working Board.pptx')
+source=Path('private-sources/VED Redesign — Canva Template and Asset Working Board.pptx')
 shutil.copy2(source,base/'.build/canva-template-and-assets.pptx')
 ns={'p':'http://schemas.openxmlformats.org/presentationml/2006/main','a':'http://schemas.openxmlformats.org/drawingml/2006/main','r':'http://schemas.openxmlformats.org/officeDocument/2006/relationships'}
 records=[]; pictures=[]

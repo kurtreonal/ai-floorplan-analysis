@@ -120,7 +120,7 @@ flowchart LR
 | 2D / 3D | Konva / React-Konva, Three.js / React Three Fiber, `@react-pdf/renderer` for PDF export |
 | Backend | Python 3.13, FastAPI, Uvicorn, Pydantic, SQLAlchemy 2, Authlib (OAuth 2.0 / OIDC) |
 | Database | MySQL / MariaDB through PyMySQL (XAMPP for local development) |
-| AI / CV | OpenCV, NumPy, Pillow, pypdfium2, Ultralytics YOLO; local VLM research with Transformers and PEFT |
+| AI / CV | OpenCV, NumPy, Pillow, pypdfium2, Ultralytics YOLO |
 | Testing | pytest / unittest, Vitest with Testing Library, ESLint |
 | Hosting | Frontend on Vercel; the API runs locally |
 
@@ -234,7 +234,7 @@ ai-floorplan-analysis/
 |---|---|
 | [`docs/MIGRATION_HANDOFF.md`](docs/MIGRATION_HANDOFF.md) | New-machine setup, private data restore, current status |
 | [`docs/REPOSITORY_REFERENCE.md`](docs/REPOSITORY_REFERENCE.md) | Map of the code: every API route, table, module and script |
-| [`docs/FUNCTIONAL_SPEC.md`](docs/FUNCTIONAL_SPEC.md) | Requirements, modules and all tickets with acceptance criteria |
+| [`docs/history/`](docs/history/) | Original functional spec and per-ticket backend notes (history) |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Layers, authentication, schema, API surface and AI design |
 | [`docs/geometry.md`](docs/geometry.md) | The canonical geometry schema shared by 2D, 3D, routing and costing |
 | [`docs/FEATURES.md`](docs/FEATURES.md) | What the app does, by area |

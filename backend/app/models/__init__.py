@@ -89,4 +89,4 @@ __all__ = (
     "Wall",
     "GeneratedRouteVersion",
 )
-from app.models.client_workflow import LocalCredential, LinkedIdentity, ProjectAssignment, ProjectPublication
+from app.models.client_workflow import LocalCredential, LinkedIdentity, ProjectAssignment, ProjectPublication, DraftBomPublication

@@ -73,7 +73,7 @@ it('lists sets, then the set page with floor plans, legend sheets and an upload 
 it('explains access when the user may neither label nor approve', async () => {
   api.getLabellingCapabilities.mockResolvedValue({ can_label: false, can_approve: false })
   render(<AdminSymbolLabelling />)
-  expect(await screen.findByText(/Only Admins and the assigned VED AI Dataset Approver/)).toBeTruthy()
+  expect(await screen.findByText(/Only Admins, Designers and the assigned Dataset Approver/)).toBeTruthy()
   expect(api.listLabellingSets).not.toHaveBeenCalled()
 })
 

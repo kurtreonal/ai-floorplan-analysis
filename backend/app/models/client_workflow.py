@@ -51,3 +51,14 @@ class ProjectPublication(Base):
     layout_version_ids: Mapped[list] = mapped_column(JSON)
     estimate_id: Mapped[int] = mapped_column(BigInteger, ForeignKey('estimates.id'))
     approved_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class DraftBomPublication(Base):
+    """Captured Client BOM for Admin-approved Designer drafts (replaces JSON files)."""
+    __tablename__ = 'draft_bom_publications'
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    # The DRAFT_BOM_PUBLISHED activity that announced it; its id is the publication id.
+    admin_activity_id: Mapped[int] = mapped_column(BigInteger, ForeignKey('admin_activity.id'), unique=True)
+    project_id: Mapped[int] = mapped_column(BigInteger, ForeignKey('projects.id'), index=True)
+    document: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())

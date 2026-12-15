@@ -152,17 +152,18 @@ class SymbolLabellingTests(unittest.TestCase):
         return {"id": item_id, "kind": "symbol", "x": 10, "y": 10, "width": 20, "height": 15,
                 "catalog_legend_id": self.legend.id, **overrides}
 
-    def test_access_is_limited_to_admins_and_the_assigned_approver(self) -> None:
+    def test_designers_label_and_admins_approve(self) -> None:
         self._login(self.designer)
-        self.assertEqual(self.client.get("/api/admin/symbol-labelling/sets").status_code, 403)
-        self._assign_approver(self.designer)
+        # Designers draw labels; Admins approve without a licence-backed assignment.
         capabilities = self.client.get("/api/admin/symbol-labelling/capabilities").json()
-        self.assertEqual(capabilities, {"can_label": False, "can_approve": True})
+        self.assertEqual(capabilities, {"can_label": True, "can_approve": False})
         self.assertEqual(self.client.get("/api/admin/symbol-labelling/sets").status_code, 200)
-        self.assertEqual(self._save(0, [self._symbol()]).status_code, 403)
+        self._assign_approver(self.designer)
+        self.assertEqual(self.client.get("/api/admin/symbol-labelling/capabilities").json(),
+                         {"can_label": True, "can_approve": True})
         self._login(self.admin)
         self.assertEqual(self.client.get("/api/admin/symbol-labelling/capabilities").json(),
-                         {"can_label": True, "can_approve": False})
+                         {"can_label": True, "can_approve": True})
 
     def test_set_page_and_image_reads(self) -> None:
         self._login(self.admin)
@@ -349,5 +350,5 @@ class SymbolLabellingTests(unittest.TestCase):
             stale = self.client.get(url)
             self.assertEqual(stale.status_code, 409, stale.text)
             self.assertEqual(stale.json()["detail"]["error"]["code"], "LABELLING_SUGGESTIONS_STALE")
-        self._login(self.designer)
-        self.assertEqual(self.client.get(url).status_code, 403)
+        self._login(self.designer)  # Designers label, so they also get suggestions.
+        self.assertEqual(self.client.get(url).status_code, 409)

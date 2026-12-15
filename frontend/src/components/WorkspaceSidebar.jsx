@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { LayoutDashboard, LogOut, Menu, Settings, ShieldCheck, Users } from 'lucide-react'
+import { LayoutDashboard, LogOut, Menu, Settings, ShieldCheck, SquareDashedMousePointer, Users } from 'lucide-react'
 import vedLogo from '../assets/ved-logo.png'
 import { getProjectHref } from '../routes/projectRoutes.js'
 import { Button } from './ui/button.jsx'
@@ -11,6 +11,7 @@ function Navigation({ projectRoute, session, onNavigate }) {
     { label: session.user.role === 'CLIENT' ? 'My projects':'Dashboard', icon: LayoutDashboard, href: '#/app', active: view === 'dashboard' && !projectRoute.section },
     ...(session.user.role === 'DESIGNER' ? [
       {label:'Clients',icon:Users,href:'#/app/clients',active:projectRoute.section === 'clients' || projectRoute.section === 'projects'},
+      {label:'Symbol labelling',icon:SquareDashedMousePointer,href:'#/app/admin/labelling',active:view === 'administration'},
     ] : []),
     ...(session.user.role === 'ADMIN' ? [{label:'Clients',icon:Users,href:'#/app/clients',active:view === 'dashboard' && Boolean(projectRoute.section)},
       {label:'Administration',icon:ShieldCheck,href:'#/app/admin/users',active:view === 'administration'}] : []),

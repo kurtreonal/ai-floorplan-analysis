@@ -23,7 +23,7 @@ is in Git history (`git log --all -- <path>`).
 |---|---|
 | Frontend (`npm.cmd test`) | **917 passed, 0 failed**; all 123 test files load |
 | Frontend lint and build | PASS |
-| Backend (isolated DB) | **1 failed, 1942 passed**, 4 skipped. Was 84 failed; the one left is a flaky pricing test (§4) |
+| Backend (isolated DB) | **0 failed, 1923 passed**, 4 skipped (16 December, after the cleanups; retired VLM tests removed). A flaky pricing pair can still fail once in a full run (§4) |
 | `compileall` (app, tests, scripts) | PASS |
 | Markdown links | All resolve |
 
@@ -126,52 +126,50 @@ The 84 older failures were outdated tests, not app bugs. They were fixed by caus
 
 ## 5. Simplification checklist (KISS)
 
-Code was only removed where nothing used it. These need a decision or real refactoring.
+Code was only removed where nothing used it. Decisions were made with the owner on
+16 December 2026.
 
-- [ ] **Package barrel imports.** `backend/app/ai/floor_plan_interpretation/__init__.py`
-  imports every module, which keeps dormant code loaded by the running app. Import
-  modules directly where used, then let the barrel go.
-- [ ] **Dormant VLM scaffolding (about 4,000 lines).** `training.py`,
-  `pseudo_labeling.py`, `gold_evaluation.py`, `corpus_intake.py`,
-  `evaluation_harness.py` and `backend/app/ai/local_model_gateway/` have no API routes
-  and no frontend callers. Only the gateway (from
-  `interpretation_processing_service.py`) and `pseudo_labeling` (from
-  `canonical_extension.py`) are reached directly. Decide whether the VLM migration
-  continues; if not, retire them.
-- [ ] **Very large files.** Split by responsibility:
+Done on 16 December 2026:
+
+- [x] **Settings save reset omitted fields.** `application_defaults_service.save()` now
+  starts from the stored document and applies only the fields a form sends
+  (`tests/test_application_defaults_save.py`).
+- [x] **Client publication storage.** Approved-draft BOMs moved from JSON files to the
+  `draft_bom_publications` table. `scripts/import_draft_bom_files.py` imported the 2 existing
+  files; the formal `ProjectPublication` path is unchanged. The files stay on disk, unused.
+- [x] **VLM training and pseudo-labelling retired** (`training.py`, `pseudo_labeling.py`,
+  the review-to-canonical adapter and their tests). `AGENTS.md` no longer describes a VLM
+  migration.
+- [x] **Codex files.** `.agents/` and the Codex-only deck build scripts are deleted.
+- [x] **Old "Simple UI" deck.** Deleted.
+- [x] **Old-PC paths.** Repository paths are relative; private inputs point to the
+  git-ignored `private-sources/` folder.
+- [x] **Overlapping docs.** `FUNCTIONAL_SPEC.md` and the per-ticket backend notes moved to
+  `docs/history/`; `docs/ARCHITECTURE.md` is the one backend description.
+- [x] **Hand-edited inventory.** `REPOSITORY_REFERENCE.md` §9 now points to live sources.
+- [x] **Symbol label approval.** Designers draw labels, and an Admin approves them without
+  a licence-backed assignment. Nobody approves their own labels.
+
+Still to do (each as its own change):
+
+- [ ] **Local model gateway and U14 release control.** Still wired into processing (it
+  decides which detector runs). Retiring them also retires `evaluation_harness.py`,
+  `gold_evaluation.py` and the `LOCAL_VLM_*` settings.
+- [ ] **Very large files and "Demo" names.** Split by responsibility and rename
+  `DemoInterpretation*` / `demo_interpretation_service`:
   `backend/app/ai/wall_detection/detector.py` (1,789 lines),
   `frontend/src/features/detection-review/DemoInterpretationPage.jsx` (1,078),
   `DemoInterpretationCanvas.jsx` (1,045),
   `backend/app/services/interpretation_processing_service.py` (895),
   `backend/app/services/demo_interpretation_service.py` (844),
   `backend/app/services/draft_bom_service.py` (767).
-- [ ] **"Demo" names on production paths.** The main review workspace and service are
-  still called `DemoInterpretation*` / `demo_interpretation_service`. Rename when the
-  files are split.
-- [ ] **Two Client publication paths.** `ProjectPublication` (database, linked to an
-  estimate) and `approved_bom_publication` (JSON files under
-  `storage/reports/client-bom`). Pick one.
-- [ ] **Unused project status column.** `projects.status` is checked by the database
-  but only ever set to `archived`; the real workflow state lives in
-  `project_assignments.intake_details`. Panel ticket T1.1 adds a workflow-events table;
-  stop showing `projects.status` once it lands.
-- [ ] **Settings save resets omitted fields.** `application_defaults_service.save()`
-  drops any field a form doesn't send unless it is specially preserved. Merge with the
-  stored document instead.
-- [ ] **Overlapping reference docs.** `docs/FUNCTIONAL_SPEC.md` (ticket history),
-  `docs/ARCHITECTURE.md` and `backend/README.md` describe the same backend three times.
-  Keep one current description; move ticket history out.
-- [ ] **`docs/REPOSITORY_REFERENCE.md` is hand-edited.** Its "generated" inventory has
-  no generator; add a small script or drop the inventory sections.
-- [ ] **Diagram generators with old-PC paths.** `docs/dfd/build_paper_dfd.py` and the
-  ERD builders record `C:/Users/kupal/...` source paths. Remove them, or keep only the
-  `.drawio` files and edit those directly.
-- [ ] **Codex skill files.** `.agents/skills/*` are prompts for the Codex agent. Delete
-  them if Codex is no longer used.
-- [ ] **Presentation decks.** `docs/presentations/ved-thesis-20261104/output/` still has
-  the 5 November "Simple UI" deck, which no README mentions; keep or delete it.
-- [ ] **Knowledge graph.** The graphify graph in `D:\VED-graphify` predates this
-  cleanup; rebuild it after the next code changes.
+- [ ] **Package barrel imports.** `backend/app/ai/floor_plan_interpretation/__init__.py`
+  imports every module. Import modules directly where used, then let the barrel go.
+- [ ] **Unused project status column.** `projects.status` is only ever set to `archived`;
+  the real workflow state lives in `project_assignments.intake_details`. Panel ticket T1.1
+  adds a workflow-events table; stop showing `projects.status` once it lands.
+- [ ] **Knowledge graph.** Rebuild the graphify graph in `D:\VED-graphify` after the
+  refactors above.
 
 ## 6. Planned work (tracked elsewhere)
 

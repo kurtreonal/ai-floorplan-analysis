@@ -10,7 +10,8 @@ from PIL import Image, ImageDraw, ImageFont, PngImagePlugin
 OUT=Path(__file__).resolve().parent
 SCALE=3
 FONTS={}
-SOURCE=[Path('C:/Users/kupal/Downloads/841207488_2284807502296538_4859499289127506223_n.png'),Path('C:/Users/kupal/Downloads/840577695_2274581953114867_7184489182573623837_n.png')]
+# The two source screenshots (parts 1 and 2) are passed as arguments; they are private and not in Git.
+SOURCE=[Path(arg) for arg in __import__('sys').argv[1:3]]
 
 
 def font(size,bold=False,italic=False):
@@ -234,7 +235,7 @@ p2.edge('approved-records','inspect','view',[(362,425),(330,425),(330,1150),(317
 p2.edge('finish','view','end',[(255,1180),(255,1225)])
 
 root=ET.Element('mxfile',host='app.diagrams.net',type='device',pages='2')
-report={'source_files':{str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in SOURCE},'scope':'Text enlargement and editable tracing only; no workflow corrections.','pages':[],'visual_review':'PENDING','downloads_copy':'PENDING','drawio_editor_import':'NOT TESTED'}
+report={'source_files':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in SOURCE},'scope':'Text enlargement and editable tracing only; no workflow corrections.','pages':[],'visual_review':'PENDING','downloads_copy':'PENDING','drawio_editor_import':'NOT TESTED'}
 for p in [p1,p2]:
     d=ET.SubElement(root,'diagram',id=f'activity-{p.number}',name=f'Activity Diagram - Part {p.number}')
     d.append(p.model)

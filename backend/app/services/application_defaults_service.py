@@ -65,9 +65,11 @@ def save(session,user,data):
     record=session.scalar(select(ApplicationDefaults).where(ApplicationDefaults.id==1).with_for_update())
     if data.expected_revision!=(record.revision if record else 0):
         raise ValueError('Defaults changed. Reload before saving.')
-    values=Defaults.model_validate(data.model_dump(exclude={'expected_revision'})).model_dump()
+    # Start from the stored document and apply only the fields this form sent, so saving
+    # one settings form never resets settings owned by another form.
+    stored=Defaults.model_validate(record.document).model_dump() if record else {}
+    values=Defaults.model_validate(stored|data.model_dump(exclude={'expected_revision'},exclude_unset=True)).model_dump()
     for key in ('lighting_wire_material_id','power_wire_material_id','data_wire_material_id'):
-        if key not in data.model_fields_set and record:values[key]=record.document.get(key)
         if values[key]:
             from app.services.layout_materials import wire_allowed
             material=session.get(Material,values[key])
@@ -75,8 +77,6 @@ def save(session,user,data):
                 or not re.search(r'\b(?:wire|cable|cables)\b',material.name+' '+material.category,re.I)
                 or not wire_allowed({'name':material.name,'category':material.category},key.split('_')[0])):
                 raise ValueError('Choose an active wire compatible with the default layout.')
-    if 'wire_conduit_pairs' not in data.model_fields_set and record:
-        values['wire_conduit_pairs']=record.document.get('wire_conduit_pairs',[])
     from app.models import Material
     pairs=values['wire_conduit_pairs']
     if len({p['wire_material_id'] for p in pairs})!=len(pairs):
@@ -94,10 +94,6 @@ def save(session,user,data):
             option=session.get(Material,option_id)
             if not option or not option.is_active or option.unit not in ('meter','length','roll') or family(option.category+' '+option.name)!='conduit':
                 raise ValueError('Conduit choices require active raceway products, not loose fittings.')
-    if record and 'ceiling_height_meters' not in data.model_fields_set:
-        values['ceiling_height_meters']=Defaults.model_validate(record.document).ceiling_height_meters
-    if record and 'planning_conductor_count' not in data.model_fields_set:
-        values['planning_conductor_count']=Defaults.model_validate(record.document).planning_conductor_count
     if record:
         record.document=values;record.revision+=1;record.updated_by_user_id=user.id
     else:

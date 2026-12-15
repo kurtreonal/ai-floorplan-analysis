@@ -535,9 +535,6 @@ data=[{k:v for k,v in p.items() if k!='svg'} for p in PAGES]
 (OUT/'dfd-data.json').write_text(json.dumps(data,indent=2),encoding='utf-8')
 
 source_paths=[
-Path('C:/Users/kupal/Downloads/SmartSpace-AR_-A-Personalized-Context-Aware-Augmented-Reality-Platform-for-Interactive-Interior-Design-and-Space-Optimization-Manuscript-1-5.pdf'),
-Path('C:/Users/kupal/Downloads/VED-Updated-DFD-2026-10-31.zip'),
-Path('C:/Users/kupal/Downloads/drive-download-20261030T184520Z-1-001.zip'),
 Path(__file__).parent/'build_reference_dfd.py',
 *[(ROOT_PATH/rel) for rel in [
 'backend/app/services/local_accounts.py','backend/app/services/authentication.py',
@@ -545,7 +542,7 @@ Path(__file__).parent/'build_reference_dfd.py',
 'backend/app/services/draft_approval_service.py','backend/app/services/approved_bom_publication.py',
 'backend/app/services/workspace_reset.py','backend/app/api/routes/estimates.py',
 'backend/app/api/routes/contact.py','backend/app/api/routes/notifications.py']]]
-manifest=[{'path':str(p),'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in source_paths if p.exists()]
+manifest=[{'path':p.resolve().relative_to(ROOT_PATH.resolve()).as_posix(),'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in source_paths if p.exists()]
 (OUT/'source-manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
 verification={'pages':4,'main_processes':5,'detail_processes':len(numbers),
 'main_process_positions_preserved':'PASS','crossings_and_collisions':ISSUES,

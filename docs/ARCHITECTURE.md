@@ -2,7 +2,7 @@
 
 > **Authority and status**
 >
-> `docs/FUNCTIONAL_SPEC.md` owns ticket scope and acceptance criteria; `AGENTS.md`
+> `docs/PANEL_REVISIONS_PLAN.md` and `docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md` own current ticket scope (older tickets: `docs/history/FUNCTIONAL_SPEC.md`); `AGENTS.md`
 > owns repository-wide rules. This file records the architecture actually
 > implemented through L1 and PRE0–PRE12 (including E3A, J1A and J3A) and labels
 > downstream concepts as planned or proposed. The AI migration is governed by
@@ -27,7 +27,7 @@ snapshots are read-only in the base editor to keep that metadata. No backend rou
 table, schema, dependency or persistence model changed.
 
 The milestone descriptions below are historical. L ticket acceptance is in
-`FUNCTIONAL_SPEC.md`; later U status is in the old VLM progress log (in Git history).
+`docs/history/FUNCTIONAL_SPEC.md`; later U status is in the old VLM progress log (in Git history).
 
 ### Implemented
 
@@ -572,8 +572,9 @@ created by the same additive top-up:
 | `labelling_sets` | Name, purpose (`sealed_test`, `validation` or `training`), creator |
 | `labelling_pages` | Set, page kind, drawing-set group, source SHA-256, private storage reference, size, approval fields |
 | `labelling_revisions` | Append-only label JSON per page, with author, completeness and payload hash |
+| `draft_bom_publications` | Captured Client BOM for each Admin-approved Designer draft (replaced JSON files, 16 December 2026) |
 
-The live model now has 54 tables. `REPOSITORY_REFERENCE.md` §9B lists them.
+The SQLAlchemy models in `backend/app/models/` are the full, current table list.
 
 ## 7. Implemented API surface
 
@@ -621,8 +622,8 @@ POST /api/admin/dataset-approver-assignments
 POST /api/admin/dataset-approver-assignments/{assignment_id}/deactivate
 ```
 
-The API has 34 OpenAPI operations through PRE12. The live app has 149
-(`REPOSITORY_REFERENCE.md` §9A).
+The API had 34 OpenAPI operations through PRE12. For the current list, run the
+API and open `/docs`.
 
 **Symbol labelling (11 December 2026)** adds ten Admin operations:
 

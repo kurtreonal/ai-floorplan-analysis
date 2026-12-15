@@ -34,7 +34,6 @@ from app.geometry.canonical_extension import (
     CanonicalSymbolBounds,
     CanonicalSymbolDetail,
     SourcePlaneReference,
-    adapt_reviewed_candidate_to_canonical,
     canonical_extension_from_dict,
     compose_canonical_view,
 )
@@ -67,7 +66,6 @@ __all__ = (
     "CanonicalSymbolBounds",
     "CanonicalSymbolDetail",
     "SourcePlaneReference",
-    "adapt_reviewed_candidate_to_canonical",
     "canonical_extension_from_dict",
     "compose_canonical_view",
 )

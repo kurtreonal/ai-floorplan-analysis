@@ -88,3 +88,6 @@ storage/admin-reset/
 /docs/**/*.zip
 /docs/manuscript/**/rendered-chapter-*/
 /docs/manuscript/**/source-render-*/
+
+# Private inputs for diagram/manuscript build scripts (drawings, manuscripts). Never commit.
+private-sources/

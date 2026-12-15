@@ -31,6 +31,8 @@ PROJECT_DATA_TABLES = frozenset({
     # Reviewed 12 December 2026: per-project tables added since October.
     "project_assignments", "project_price_versions", "item_price_assignments",
     "project_publications", "plan_measurement_settings", "floor_plan_lifecycle_events",
+    # Added 16 December 2026: approved-draft BOMs moved from JSON files to the database.
+    "draft_bom_publications",
 })
 
 

@@ -14,6 +14,7 @@ import '../projects/projects.css'
 import '../../components/workspace.css'
 import { UserPreferencesProvider } from '../settings/UserPreferences.jsx'
 import { UserSettingsPage } from '../settings/UserSettingsPage.jsx'
+import { AdminSymbolLabelling } from '../admin/AdminSymbolLabelling.jsx'
 import { AuthRecoveryScreen } from './AuthRecoveryScreen.jsx'
 import { ClientPortal } from '../projects/ClientPortal.jsx'
 import '../projects/clientWorkflow.css'
@@ -68,7 +69,9 @@ export function ProtectedAppPage({ route, session }) {
         {projectRoute.view === 'settings' && <UserSettingsPage key={projectRoute.settingsSection} initialSection={projectRoute.settingsSection} isAdmin={session.user.role==='ADMIN'}/>}
         {session.user.role === 'CLIENT' && projectRoute.view !== 'settings' ? <ClientPortal/> : <>
         {projectRoute.view === 'dashboard' && <ProjectDashboardPage key={`${projectRoute.section || 'dashboard'}:${projectRoute.clientFilter || ''}`} session={session} initialSection={projectRoute.section} clientFilter={projectRoute.clientFilter} />}
-        {projectRoute.view === 'administration' && (session.user.role === 'ADMIN' ? <AdminWorkspace key={projectRoute.adminSection} initialView={projectRoute.adminSection}/> : <p role="alert">Only Admin can open administration.</p>)}
+        {projectRoute.view === 'administration' && (session.user.role === 'ADMIN' ? <AdminWorkspace key={projectRoute.adminSection} initialView={projectRoute.adminSection}/>
+          : session.user.role === 'DESIGNER' && projectRoute.adminSection === 'labelling' ? <AdminSymbolLabelling/>
+            : <p role="alert">Only Admin can open administration.</p>)}
         {projectRoute.view === 'project' && (
           <ProjectDetailPage projectId={projectRoute.projectId} session={session} />
         )}
