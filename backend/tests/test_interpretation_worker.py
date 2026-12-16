@@ -16,44 +16,6 @@ def test_demo_provider_is_explicit_and_detector_is_callable():
     assert callable(service.interpret_floor_plan_demo)
 
 
-def test_configured_runtime_selects_u8_loopback_gateway_without_demo_fallback():
-    from app.ai.local_model_gateway import LoopbackHTTPVLMAdapter
-    from app.core.config import Settings
-
-    settings = Settings(
-        _env_file=None,
-        local_vlm_runtime_url="http://127.0.0.1:8081",
-        local_vlm_model_name="local-vlm-test",
-        local_vlm_model_revision="rev-1",
-    )
-    gateway_configured = service._configured_local_gateway(settings)
-    assert gateway_configured is not None
-    gateway, config = gateway_configured
-    assert config.runtime_url == "http://127.0.0.1:8081"
-    assert isinstance(gateway.runtime_adapter, LoopbackHTTPVLMAdapter)
-    assert service.LOCAL_PROVIDER == "local_vlm_gateway"
-
-
-def test_configured_missing_model_path_is_honest_unavailable():
-    from app.core.config import Settings
-
-    settings = Settings(
-        _env_file=None,
-        local_vlm_runtime_url="http://127.0.0.1:8081",
-        local_vlm_model_path="models/vlm/missing.safetensors",
-    )
-    with pytest.raises(service.InterpretationProcessingError) as error:
-        service._configured_local_gateway(settings)
-    assert error.value.code == "MODEL_UNAVAILABLE"
-
-
-def test_unconfigured_runtime_does_not_construct_a_gateway():
-    from app.core.config import Settings
-
-    settings = Settings(_env_file=None)
-    assert service._configured_local_gateway(settings) is None
-
-
 def test_multipage_context_cannot_silently_select_first_page():
     session = MagicMock()
     session.execute.return_value.all.return_value = [object(), object()]

@@ -174,12 +174,9 @@ def test_job_provider_configuration_is_pinned_and_cannot_switch_mid_job():
         session.commit()
         second = pin_job_configuration(session, processing_job=job, settings=settings)
         assert second.id == first.id
-        changed = Settings(
-            _env_file=None,
-            local_vlm_runtime_url="http://127.0.0.1:8081",
-        )
+        first.configuration_sha256 = "0" * 64  # a different pinned configuration
         try:
-            pin_job_configuration(session, processing_job=job, settings=changed)
+            pin_job_configuration(session, processing_job=job, settings=settings)
         except InterpretationConfigurationError as error:
             assert error.code == "PROCESSING_CONFIGURATION_CONFLICT"
         else:

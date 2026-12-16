@@ -339,33 +339,29 @@ class MulticlassDetectorTests(TestCase):
         self.assertEqual(large, shared.tile_positions(3600, 3600))
     def test_default_development_start_pins_one_checkpoint_for_all_pages(self):
         from app.services import processing_job_service as service
-        settings = SimpleNamespace(app_env="development", local_vlm_runtime_url=None, local_vlm_model_path=None)
+        settings = SimpleNamespace(app_env="development")
         outcomes = [SimpleNamespace() for _ in range(2)]
         with patch.object(service, "find_owned_floor_plan_for_update", return_value=SimpleNamespace(id=1)), \
              patch.object(service, "find_active_processing_job", return_value=None), \
              patch.object(service, "add_processing_job", return_value=SimpleNamespace(id=2, floor_plan_id=1)), \
              patch.object(service, "list_pages_for_floor_plan", return_value=[1, 2]), \
              patch.object(service, "configure_page_outcomes", return_value=outcomes), \
-             patch("app.services.interpretation_release_service.current_runtime_release", return_value=None), \
              patch.object(detector, "verify_artifacts", return_value=classes()):
             start_floor_plan_processing(SimpleNamespace(scalar=lambda *_: None), current_user=SimpleNamespace(id=3),
                                         floor_plan_id=1, settings=settings)
         self.assertEqual([o.provider for o in outcomes], [detector.PROVIDER]*2)
         self.assertTrue(all(o.configuration_sha256 == detector.configuration_sha256() for o in outcomes))
 
-    def test_configured_or_production_runtime_is_not_overridden_by_development_weights(self):
+    def test_production_runtime_is_not_overridden_by_development_weights(self):
         from app.services import processing_job_service as service
-        for environment, gateway, release in (("production", None, None),
-                                               ("development", "http://127.0.0.1:8081", None),
-                                               ("development", None, object())):
-            settings = SimpleNamespace(app_env=environment, local_vlm_runtime_url=gateway, local_vlm_model_path=None)
+        for environment in ("production",):
+            settings = SimpleNamespace(app_env=environment)
             outcome = SimpleNamespace(provider="existing")
             with patch.object(service, "find_owned_floor_plan_for_update", return_value=SimpleNamespace(id=1)), \
                  patch.object(service, "find_active_processing_job", return_value=None), \
                  patch.object(service, "add_processing_job", return_value=SimpleNamespace(id=2, floor_plan_id=1)), \
                  patch.object(service, "list_pages_for_floor_plan", return_value=[1]), \
                  patch.object(service, "configure_page_outcomes", return_value=[outcome]), \
-                 patch("app.services.interpretation_release_service.current_runtime_release", return_value=release), \
                  patch.object(detector, "verify_artifacts") as verify:
                 start_floor_plan_processing(SimpleNamespace(scalar=lambda *_: None), current_user=SimpleNamespace(id=3),
                                             floor_plan_id=1, settings=settings)
@@ -375,8 +371,7 @@ class MulticlassDetectorTests(TestCase):
     def test_pinned_worker_configuration_is_development_only_and_hash_fenced(self):
         current = SimpleNamespace(provider=detector.PROVIDER, configuration_sha256=detector.configuration_sha256())
         session = SimpleNamespace(scalar=lambda *args: current)
-        with patch.object(detector, "verify_artifacts", return_value=classes()), \
-             patch("app.services.interpretation_job_configuration_service.current_runtime_release", return_value=None):
+        with patch.object(detector, "verify_artifacts", return_value=classes()):
             self.assertIs(pin_job_configuration(session, processing_job=SimpleNamespace(id=1),
                                                settings=SimpleNamespace(app_env="development")), current)
             with self.assertRaises(InterpretationConfigurationError):

@@ -53,7 +53,7 @@ FastAPI  app.main:create_app()  (http://localhost:8000)
    ├─ models/        (44 modules → 51 MySQL tables, §9.B)
    ├─ geometry/ + routing/   canonical geometry, A* routing, measurements
    ├─ ai/            preprocessing, wall_detection, symbol_detection (YOLO power80),
-   │                 floor_plan_interpretation (37 modules), ocr, local_model_gateway (VLM, experimental)
+   │                 floor_plan_interpretation (37 modules), ocr
    └─ workers/       interpretation_worker (AUTO_START_INTERPRETATION_WORKER), demo_worker
    ▼
 MySQL / MariaDB  ved_electrical  (XAMPP, 127.0.0.1:3306, user ved_app)

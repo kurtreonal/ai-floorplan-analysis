@@ -23,7 +23,7 @@ is in Git history (`git log --all -- <path>`).
 |---|---|
 | Frontend (`npm.cmd test`) | **917 passed, 0 failed**; all 123 test files load |
 | Frontend lint and build | PASS |
-| Backend (isolated DB) | **0 failed, 1923 passed**, 4 skipped (16 December, after the cleanups; retired VLM tests removed). A flaky pricing pair can still fail once in a full run (§4) |
+| Backend (isolated DB) | **0 failed, 1874 passed**, 4 skipped (16 December, after the cleanups and VLM retirement; retired VLM tests removed). A flaky pricing pair can still fail once in a full run (§4) |
 | `compileall` (app, tests, scripts) | PASS |
 | Markdown links | All resolve |
 
@@ -152,9 +152,11 @@ Done on 16 December 2026:
 
 Still to do (each as its own change):
 
-- [ ] **Local model gateway and U14 release control.** Still wired into processing (it
-  decides which detector runs). Retiring them also retires `evaluation_harness.py`,
-  `gold_evaluation.py` and the `LOCAL_VLM_*` settings.
+- [x] **Local model gateway and U14 release control** (16 December 2026). Removed with
+  `evaluation_harness.py`, `gold_evaluation.py`, `interpretation_release_service.py`,
+  `scripts/build_vlm_gold_manifest.py` and the `LOCAL_VLM_*` settings. Processing uses the
+  deterministic pipeline plus the YOLO detectors only. The `interpretation_releases` table
+  and model stay, unused, because there are no migrations.
 - [ ] **Very large files and "Demo" names.** Split by responsibility and rename
   `DemoInterpretation*` / `demo_interpretation_service`:
   `backend/app/ai/wall_detection/detector.py` (1,789 lines),

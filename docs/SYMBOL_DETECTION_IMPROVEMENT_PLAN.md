@@ -155,7 +155,7 @@ What this means for the plan:
 | Review safeguards | Pages dominated by marker detections get flagged and those detections excluded | `backend/app/ai/floor_plan_interpretation/symbol_quality.py` |
 | Training | CPU, input 320, at most 20 epochs. **Mosaic, mix-up, copy-paste, flips, rotation, translate and scale all 0.** Partial-label mode masks unreviewed pixels | `scripts/train_symbol_detector_dev.py`; `backend/app/ai/symbol_detection/partial_label_training.py` |
 | Profiles | `power80` (default), `lamps80`, `original56` | `backend/app/core/config.py` (`development_symbol_profile`); `.env.example` |
-| Evaluation contract | Precision, recall, F1, count error, center error; `project_split_leakage_zero`; a `sealed_test` split | `backend/app/ai/floor_plan_interpretation/gold_evaluation.py`; `scripts/build_vlm_gold_manifest.py` |
+| Evaluation contract | Precision, recall, F1, count error, center error; `project_split_leakage_zero`; a `sealed_test` split | `scripts/score_labelling_set.py` over approved labelling sets (the VLM-era `gold_evaluation.py` was retired on 16 December 2026) |
 
 A note on the 500-tile cap: you chose the 500-window allowance yourself
 (the old U1 hardware and privacy baseline (in Git history), "September 28 development-only
@@ -327,8 +327,7 @@ tuned only on validation projects.
   hash. Any set with a page in a model's training data goes to train, never
   to test.
 - Assign a `project_group_id` per drawing set. Select a test split by project
-  with `backend/app/ai/floor_plan_interpretation/gold_evaluation.py` and
-  `scripts/build_vlm_gold_manifest.py`. Aim for 6–8 test projects,
+  with labelling sets (`scripts/register_labelling_set.py --split …`). Aim for 6–8 test projects,
   stratified by power, lighting and systems.
 - The shared set has no clean CAD or PNG exports. Add at least two clean-
   export test projects from other approved sources, so the large-PNG failure

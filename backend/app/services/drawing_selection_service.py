@@ -12,7 +12,6 @@ from app.models import (
 )
 from app.repositories.floor_plan_repository import find_owned_floor_plan_for_update
 from app.schemas.drawing_selection import DrawingRegionProcessingRequest
-from app.services.interpretation_release_service import current_runtime_release
 from app.services.processing_artifact_service import ProcessingArtifactError, resolve_trusted_processing_artifact
 from app.services.processing_job_service import FloorPlanNotFoundError, start_floor_plan_processing
 
@@ -87,8 +86,7 @@ def start_drawing_region_processing(session, *, current_user, floor_plan_id, req
     floor_plan = find_owned_floor_plan_for_update(session, floor_plan_id=floor_plan_id, owner_id=current_user.id)
     if floor_plan is None:
         raise FloorPlanNotFoundError
-    if (settings.app_env != "development" or settings.local_vlm_runtime_url is not None
-            or settings.local_vlm_model_path is not None or current_runtime_release(session) is not None):
+    if settings.app_env != "development":
         raise DrawingSelectionError("DRAWING_SELECTION_DEVELOPMENT_ONLY")
     fingerprint = selection_fingerprint(floor_plan_id, request)
     retry = session.scalar(select(ProcessingDrawingSelection).where(

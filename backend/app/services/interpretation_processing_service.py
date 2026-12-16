@@ -41,17 +41,8 @@ from app.ai.floor_plan_interpretation.experimental_symbol_detector import (
     locate as locate_trained_symbols,
     with_trained_symbol_proposals,
 )
-from app.ai.floor_plan_interpretation.preparation import prepare_page_context
 from app.ai.floor_plan_interpretation.drawing_region import interpret_drawing_region, restore_region_predictions
-from app.ai.local_model_gateway import (
-    GatewayInferenceRequest,
-    LocalGatewayConfig,
-    LocalModelGateway,
-    LoopbackHTTPVLMAdapter,
-)
-from app.ai.local_model_gateway.diagnostics import GatewayError, GatewayTimeoutError
 from app.core.config import (
-    REPOSITORY_ROOT,
     Settings,
     get_max_upload_size_bytes,
     get_processed_directory,
@@ -100,7 +91,6 @@ from app.services.interpretation_job_configuration_service import (
     InterpretationConfigurationError,
     pin_job_configuration,
 )
-from app.services.interpretation_release_service import MANUAL_REVIEW_PROVIDER
 from app.services.source_identity import resolve_stored_original
 from app.services.drawing_selection_service import (
     DrawingSelectionError, load_drawing_selection, selection_region, trusted_selection_source,
@@ -114,13 +104,10 @@ from app.ai.floor_plan_interpretation.scoped_analysis import merge_view_payloads
 from app.services.wiring_recovery_service import recover_worker_wiring
 
 
-# This path currently executes deterministic OpenCV, not a model gateway.
-# Keep provenance honest until a separately verified VLM provider is connected.
+# Deterministic OpenCV pipeline plus the trained YOLO detector providers below.
 PROVIDER = "demo_cv_baseline"
-LOCAL_PROVIDER = "local_vlm_gateway"
 LEASE_SECONDS = 300
 SAFE_ERROR_MESSAGE = "The interpretation processing job could not be completed."
-_GATEWAY_CACHE: dict[tuple[object, ...], LocalModelGateway] = {}
 logger = logging.getLogger(__name__)
 
 
@@ -375,57 +362,6 @@ def _decode_rgb(content: bytes) -> np.ndarray:
     return rgb
 
 
-def _safe_release(value: str | None, fallback: str) -> str:
-    candidate = re.sub(r"[^a-z0-9_-]+", "-", (value or "").strip().lower()).strip("-")
-    return candidate[:128] or fallback
-
-
-def _configured_local_gateway(settings: Settings) -> tuple[LocalModelGateway, LocalGatewayConfig] | None:
-    """Build/cache the U8 gateway only when an administrator configured it.
-
-    No configured runtime is a normal unavailable state.  The deterministic
-    OpenCV demo remains explicitly identified as such for the local demo; it
-    is never mislabeled as VLM inference.
-    """
-    runtime_url = getattr(settings, "local_vlm_runtime_url", None)
-    model_path = getattr(settings, "local_vlm_model_path", None)
-    adapter_path = getattr(settings, "local_vlm_adapter_path", None)
-    if runtime_url is None and model_path is None:
-        return None
-    if runtime_url is None:
-        raise InterpretationProcessingError("MODEL_UNAVAILABLE")
-    resolved_model_path = None if model_path is None else Path(model_path)
-    if resolved_model_path is not None and not resolved_model_path.is_absolute():
-        resolved_model_path = (REPOSITORY_ROOT / resolved_model_path).resolve(strict=False)
-    if resolved_model_path is not None and not resolved_model_path.is_file():
-        raise InterpretationProcessingError("MODEL_UNAVAILABLE")
-    resolved_adapter_path = None if adapter_path is None else Path(adapter_path)
-    if resolved_adapter_path is not None and not resolved_adapter_path.is_absolute():
-        resolved_adapter_path = (REPOSITORY_ROOT / resolved_adapter_path).resolve(strict=False)
-    config = LocalGatewayConfig(
-        model_name=getattr(settings, "local_vlm_model_name", "Qwen2.5-VL-7B-Instruct"),
-        model_revision=getattr(settings, "local_vlm_model_revision", "unconfigured"),
-        model_path=resolved_model_path,
-        adapter_path=resolved_adapter_path,
-        runtime_url=runtime_url,
-        timeout_seconds=getattr(settings, "local_vlm_timeout_seconds", 60.0),
-        diagnostics_directory=Path("storage/diagnostics"),
-    )
-    key = (
-        config.model_name,
-        config.model_revision,
-        str(config.model_path) if config.model_path else None,
-        str(config.adapter_path) if config.adapter_path else None,
-        config.runtime_url,
-        config.timeout_seconds,
-    )
-    gateway = _GATEWAY_CACHE.get(key)
-    if gateway is None:
-        gateway = LocalModelGateway(config, LoopbackHTTPVLMAdapter(config))
-        _GATEWAY_CACHE[key] = gateway
-    return gateway, config
-
-
 def _persist_fenced_run(session, *, claim, worker_identity, run, page_outcome=None, provider=PROVIDER):
     """Publish output and acknowledge success under the same PRE9 row locks.
 
@@ -642,146 +578,75 @@ def process_interpretation_job(
         trained = pinned_configuration.provider in (TRAINED_PROVIDER, LINKED_PROVIDER, multiclass.PROVIDER)
         trained_checkpoint = multiclass.CHECKPOINT_SHA256 if general else LINKED_CHECKPOINT_SHA256 if linked else TRAINED_CHECKPOINT_SHA256
         trained_dataset = multiclass.TRAINING_DATASET_SHA256 if general else LINKED_DATASET_SHA256 if linked else TRAINED_DATASET_SHA256
-        gateway_configured = None if experimental or trained else _configured_local_gateway(settings)
-        if pinned_configuration.provider == PROVIDER:
-            # Tests and unconfigured jobs may explicitly pin the deterministic
-            # demo provider; keep that choice stable even if settings change.
-            gateway_configured = None
-        if gateway_configured is None:
-            if pinned_configuration.provider in (LOCAL_PROVIDER, MANUAL_REVIEW_PROVIDER):
-                # A promoted release never silently falls back to the demo CV
-                # detector when its local gateway is unavailable or fenced.
-                raise InterpretationProcessingError("MODEL_UNAVAILABLE")
-            provider = pinned_configuration.provider
-            pdf_parameters=()
-            views=()
-            pdf_warning=None
-            pdf_index=None
-            if getattr(floor_plan,'mime_type',None)=='application/pdf' and provider in (PROVIDER,multiclass.PROVIDER):
-                # Preserve source primitives before running raster interpretation.
-                # Explicit human scopes take priority over automatic view proposals.
-                try:
-                    evidence,views,pdf_parameters=prepare_pdf_source_evidence(floor_plan=floor_plan,
-                        source_manifest=source_manifest,page=page,artifact=artifact,settings=settings)
-                    pdf_index=PrimitiveIndex(evidence)
-                    pdf_parameters+=(InferenceParameter(name='pdf-wall-evidence-version',value=PDF_WALL_VERSION),)
-                    pdf_parameters+=(InferenceParameter(name='pdf-wall-recognition-version',value=PDF_WALL_RECOGNITION_VERSION),
-                                     InferenceParameter(name='pdf-wiring-recognition-version',value=PDF_WIRING_RECOGNITION_VERSION))
-                except PdfEvidenceError as error:
-                    if str(error)=='ORIGINAL_INTEGRITY_FAILED':
-                        raise InterpretationProcessingError('ORIGINAL_INTEGRITY_FAILED') from None
-                    pdf_warning=CandidateWarning(code='pdf_evidence_unavailable',severity='warning',
-                        message='PDF vector evidence was unavailable or exceeded its bounded budget. '
-                                'Raster proposals remain reviewable; separate views and line semantics are unresolved.')
-                    pdf_parameters=(InferenceParameter(name='pdf-source-capability',value='unavailable'),)
-                if region is not None:views=()
-            scopes=[v['region'] for v in views] if views else [region]
-            payloads=[]
-            for scope in scopes:
-                if views:
-                    # Stages describe the coordinated job, not each crop. The
-                    # worker already reached symbol_evidence; repeating an older
-                    # geometry stage would violate the PRE9 monotonic fence.
-                    _heartbeat(session,attempt_id=claim.attempt_id,worker_identity=worker_identity,
-                               stage='symbol_evidence')
-                payloads.append(_interpret_cv_scope(rgb,region=scope,experimental=experimental,
-                    trained=trained,general=general,linked=linked,pdf_index=pdf_index))
-            payload=merge_view_payloads(payloads) if views else payloads[0]
+        if pinned_configuration.provider in ("local_vlm_gateway", "manual_review"):
+            # The local VLM gateway was retired on 16 December 2026; a job pinned
+            # to it (none exist) never silently falls back to another detector.
+            raise InterpretationProcessingError("MODEL_UNAVAILABLE")
+        provider = pinned_configuration.provider
+        pdf_parameters=()
+        views=()
+        pdf_warning=None
+        pdf_index=None
+        if getattr(floor_plan,'mime_type',None)=='application/pdf' and provider in (PROVIDER,multiclass.PROVIDER):
+            # Preserve source primitives before running raster interpretation.
+            # Explicit human scopes take priority over automatic view proposals.
+            try:
+                evidence,views,pdf_parameters=prepare_pdf_source_evidence(floor_plan=floor_plan,
+                    source_manifest=source_manifest,page=page,artifact=artifact,settings=settings)
+                pdf_index=PrimitiveIndex(evidence)
+                pdf_parameters+=(InferenceParameter(name='pdf-wall-evidence-version',value=PDF_WALL_VERSION),)
+                pdf_parameters+=(InferenceParameter(name='pdf-wall-recognition-version',value=PDF_WALL_RECOGNITION_VERSION),
+                                 InferenceParameter(name='pdf-wiring-recognition-version',value=PDF_WIRING_RECOGNITION_VERSION))
+            except PdfEvidenceError as error:
+                if str(error)=='ORIGINAL_INTEGRITY_FAILED':
+                    raise InterpretationProcessingError('ORIGINAL_INTEGRITY_FAILED') from None
+                pdf_warning=CandidateWarning(code='pdf_evidence_unavailable',severity='warning',
+                    message='PDF vector evidence was unavailable or exceeded its bounded budget. '
+                            'Raster proposals remain reviewable; separate views and line semantics are unresolved.')
+                pdf_parameters=(InferenceParameter(name='pdf-source-capability',value='unavailable'),)
+            if region is not None:views=()
+        scopes=[v['region'] for v in views] if views else [region]
+        payloads=[]
+        for scope in scopes:
             if views:
-                plan_regions=[r for r in payload.regions if r.kind=='plan_region']
-                summaries=[];outcomes=[]
-                for view,scope_result,plan_region in zip(views,payloads,plan_regions):
-                    summaries.append(dict(label=view['label'],region=view['region'].model_dump(),
-                        state=view['state'],region_id=plan_region.id))
-                    outcomes.append(dict(region_id=plan_region.id,walls=scope_result.walls.state,
-                        symbols=scope_result.symbols.state,wiring=scope_result.observed_routes.state))
-                    # Geometry runs on the native crop; wiring/chromatic stages
-                    # use the scoped full-page plane. Record BOTH configurations.
-                    pdf_parameters+=(InferenceParameter(name=f'preprocessing-view-{plan_region.id}',
-                        value=json.dumps(preprocessing_configuration(view['region'].width,view['region'].height),
-                                         sort_keys=True,separators=(',',':'))),)
-                pdf_parameters=tuple(p for p in pdf_parameters if p.name!='source-view-regions')+(
-                    InferenceParameter(name='source-view-regions',value=json.dumps(summaries,separators=(',',':'))),
-                    InferenceParameter(name='source-view-outcomes',value=json.dumps(outcomes,separators=(',',':'))))
-            if getattr(floor_plan,'mime_type',None)=='application/pdf':
-                warning=pdf_warning or CandidateWarning(code='drawing_legend_required',severity='warning',
-                    message='PDF line styles are preserved, not electrical meanings. Review this drawing\'s '
-                            'legend before assigning installation types; floor/view heights are not inferred.')
-                payload=type(payload).model_validate(payload.model_copy(update={
-                    'document_state':'partial','warnings':payload.warnings+(warning,)}).model_dump())
-            payload,recovery_parameters = recover_worker_wiring(payload,rgb,
-                root=get_processed_directory(settings),job_id=job.id,page_id=page.id,
-                source_sha256=artifact.record.sha256,settings=settings,
-                heartbeat=lambda:_heartbeat(session,attempt_id=claim.attempt_id,
-                    worker_identity=worker_identity,stage='symbol_evidence'))
-            candidate = build_candidate_envelope(
-                payload,
-                CandidateHostProvenance(
-                    candidate_run_id=run_id,
-                    processing_job_id=job.id,
-                    floor_plan_source_id=source_manifest.id,
-                    floor_plan_page_id=page.id,
-                    source_artifact_id=artifact.record.id,
-                    source_page_number=page.page_number,
-                    source_sha256=source_manifest.original_sha256,
-                    source_artifact_sha256=artifact.record.sha256,
-                    expected_width_pixels=artifact.record.pixel_width,
-                    expected_height_pixels=artifact.record.pixel_height,
-                    model_release_id=provider,
-                    base_model_revision=(f"yolo11n-warmstart-{multiclass.TRAINING_BASE_SHA256[:12]}" if general else
-                                         f"yolo11n-{TRAINED_BASE_SHA256[:12]}" if trained else
-                                         f"opencv-template-{cv2.__version__}" if experimental else
-                                         f"opencv-{cv2.__version__}"),
-                    adapter_revision=f"supervised-{trained_checkpoint[:12]}" if trained else None,
-                    prompt_version=(multiclass.PROMPT_VERSION if general else
-                                    "partial-label-symbol-detector-v1" if trained else
-                                    "pull-template-v1" if experimental else "demo-cv-room-v2"),
-                    runtime_version=("ultralytics-local-cpu-v1" if trained else f"opencv-{cv2.__version__}"),
-                    inference_parameters=tuple(sorted(selection_parameters + pdf_parameters + recovery_parameters + (
-                        InferenceParameter(name="preprocessing-configuration", value=json.dumps(
-                            preprocessing_configuration(
-                                region.width if region else rgb.shape[1],
-                                region.height if region else rgb.shape[0]), sort_keys=True, separators=(',', ':'))),
-                        *((InferenceParameter(name="symbol-configuration-sha256", value=multiclass.configuration_sha256()),)
-                          if general else ()),
-                        InferenceParameter(name="geometry-evidence-version", value=CV_EVIDENCE_VERSION),
-                        InferenceParameter(name="chromatic-wall-evidence-version", value=CHROMATIC_CONFIGURATION['version']),
-                        InferenceParameter(name="wiring-evidence-version", value=WIRING_EVIDENCE_VERSION),
-                    ) + (
-                        (
-                            InferenceParameter(name="checkpoint-sha256", value=trained_checkpoint),
-                            InferenceParameter(name="dataset-sha256", value=trained_dataset),
-                            InferenceParameter(name="detector-score-threshold", value=str(multiclass.THRESHOLD if general else TRAINED_THRESHOLD)),
-                            *((InferenceParameter(name="development-profile", value=multiclass.PROFILE),
-                               InferenceParameter(name="model-class-count", value=str(multiclass.CLASS_COUNT))) if general else ()),
-                            InferenceParameter(name="partial-label-training", value="true"),
-                            InferenceParameter(name="provider", value=provider),
-                            *((InferenceParameter(name="refinement-manifest-sha256", value=multiclass.REFINEMENT_MANIFEST_SHA256),)
-                              if general and multiclass.REFINEMENT_MANIFEST_SHA256 else ()),
-                            InferenceParameter(name="review-required", value="true"),
-                            *((InferenceParameter(name="serving-dataset-sha256", value=multiclass.DATASET_SHA256),)
-                              if general and multiclass.PROFILE == 'power80' else ()),
-                        ) if trained else (
-                            InferenceParameter(name="provider", value=provider),
-                            InferenceParameter(name="review-required", value="true"),
-                            *((
-                                InferenceParameter(name="template-class", value="sheet-20:L05 Pull station"),
-                                InferenceParameter(name="template-score-threshold", value=str(EXPERIMENTAL_THRESHOLD)),
-                            ) if experimental else ()),
-                        )
-                    ), key=lambda parameter: parameter.name)),
-                    created_at=datetime.now(UTC),
-                ),
-            )
-        else:
-            if pinned_configuration.provider == MANUAL_REVIEW_PROVIDER:
-                raise InterpretationProcessingError("MODEL_UNAVAILABLE")
-            gateway, gateway_config = gateway_configured
-            provider = LOCAL_PROVIDER
-            prepared_context = prepare_page_context(
-                rgb, page_number=page.page_number
-            )
-            provenance = CandidateHostProvenance(
+                # Stages describe the coordinated job, not each crop. The
+                # worker already reached symbol_evidence; repeating an older
+                # geometry stage would violate the PRE9 monotonic fence.
+                _heartbeat(session,attempt_id=claim.attempt_id,worker_identity=worker_identity,
+                           stage='symbol_evidence')
+            payloads.append(_interpret_cv_scope(rgb,region=scope,experimental=experimental,
+                trained=trained,general=general,linked=linked,pdf_index=pdf_index))
+        payload=merge_view_payloads(payloads) if views else payloads[0]
+        if views:
+            plan_regions=[r for r in payload.regions if r.kind=='plan_region']
+            summaries=[];outcomes=[]
+            for view,scope_result,plan_region in zip(views,payloads,plan_regions):
+                summaries.append(dict(label=view['label'],region=view['region'].model_dump(),
+                    state=view['state'],region_id=plan_region.id))
+                outcomes.append(dict(region_id=plan_region.id,walls=scope_result.walls.state,
+                    symbols=scope_result.symbols.state,wiring=scope_result.observed_routes.state))
+                # Geometry runs on the native crop; wiring/chromatic stages
+                # use the scoped full-page plane. Record BOTH configurations.
+                pdf_parameters+=(InferenceParameter(name=f'preprocessing-view-{plan_region.id}',
+                    value=json.dumps(preprocessing_configuration(view['region'].width,view['region'].height),
+                                     sort_keys=True,separators=(',',':'))),)
+            pdf_parameters=tuple(p for p in pdf_parameters if p.name!='source-view-regions')+(
+                InferenceParameter(name='source-view-regions',value=json.dumps(summaries,separators=(',',':'))),
+                InferenceParameter(name='source-view-outcomes',value=json.dumps(outcomes,separators=(',',':'))))
+        if getattr(floor_plan,'mime_type',None)=='application/pdf':
+            warning=pdf_warning or CandidateWarning(code='drawing_legend_required',severity='warning',
+                message='PDF line styles are preserved, not electrical meanings. Review this drawing\'s '
+                        'legend before assigning installation types; floor/view heights are not inferred.')
+            payload=type(payload).model_validate(payload.model_copy(update={
+                'document_state':'partial','warnings':payload.warnings+(warning,)}).model_dump())
+        payload,recovery_parameters = recover_worker_wiring(payload,rgb,
+            root=get_processed_directory(settings),job_id=job.id,page_id=page.id,
+            source_sha256=artifact.record.sha256,settings=settings,
+            heartbeat=lambda:_heartbeat(session,attempt_id=claim.attempt_id,
+                worker_identity=worker_identity,stage='symbol_evidence'))
+        candidate = build_candidate_envelope(
+            payload,
+            CandidateHostProvenance(
                 candidate_run_id=run_id,
                 processing_job_id=job.id,
                 floor_plan_source_id=source_manifest.id,
@@ -792,56 +657,52 @@ def process_interpretation_job(
                 source_artifact_sha256=artifact.record.sha256,
                 expected_width_pixels=artifact.record.pixel_width,
                 expected_height_pixels=artifact.record.pixel_height,
-                model_release_id=getattr(
-                    pinned_configuration,
-                    "model_release_id",
-                    _safe_release(gateway_config.model_name, LOCAL_PROVIDER),
-                ),
-                base_model_revision=_safe_release(
-                    gateway_config.model_revision, "unavailable"
-                ),
-                adapter_revision=(
-                    _safe_release(str(gateway_config.adapter_path), "none")
-                    if gateway_config.adapter_path
-                    else None
-                ),
-                prompt_version=gateway_config.system_prompt_version,
-                runtime_version="u8-loopback-http-v1",
-                inference_parameters=(
-                    InferenceParameter(name="provider", value=provider),
-                    InferenceParameter(name="review-required", value="true"),
-                ),
+                model_release_id=provider,
+                base_model_revision=(f"yolo11n-warmstart-{multiclass.TRAINING_BASE_SHA256[:12]}" if general else
+                                     f"yolo11n-{TRAINED_BASE_SHA256[:12]}" if trained else
+                                     f"opencv-template-{cv2.__version__}" if experimental else
+                                     f"opencv-{cv2.__version__}"),
+                adapter_revision=f"supervised-{trained_checkpoint[:12]}" if trained else None,
+                prompt_version=(multiclass.PROMPT_VERSION if general else
+                                "partial-label-symbol-detector-v1" if trained else
+                                "pull-template-v1" if experimental else "demo-cv-room-v2"),
+                runtime_version=("ultralytics-local-cpu-v1" if trained else f"opencv-{cv2.__version__}"),
+                inference_parameters=tuple(sorted(selection_parameters + pdf_parameters + recovery_parameters + (
+                    InferenceParameter(name="preprocessing-configuration", value=json.dumps(
+                        preprocessing_configuration(
+                            region.width if region else rgb.shape[1],
+                            region.height if region else rgb.shape[0]), sort_keys=True, separators=(',', ':'))),
+                    *((InferenceParameter(name="symbol-configuration-sha256", value=multiclass.configuration_sha256()),)
+                      if general else ()),
+                    InferenceParameter(name="geometry-evidence-version", value=CV_EVIDENCE_VERSION),
+                    InferenceParameter(name="chromatic-wall-evidence-version", value=CHROMATIC_CONFIGURATION['version']),
+                    InferenceParameter(name="wiring-evidence-version", value=WIRING_EVIDENCE_VERSION),
+                ) + (
+                    (
+                        InferenceParameter(name="checkpoint-sha256", value=trained_checkpoint),
+                        InferenceParameter(name="dataset-sha256", value=trained_dataset),
+                        InferenceParameter(name="detector-score-threshold", value=str(multiclass.THRESHOLD if general else TRAINED_THRESHOLD)),
+                        *((InferenceParameter(name="development-profile", value=multiclass.PROFILE),
+                           InferenceParameter(name="model-class-count", value=str(multiclass.CLASS_COUNT))) if general else ()),
+                        InferenceParameter(name="partial-label-training", value="true"),
+                        InferenceParameter(name="provider", value=provider),
+                        *((InferenceParameter(name="refinement-manifest-sha256", value=multiclass.REFINEMENT_MANIFEST_SHA256),)
+                          if general and multiclass.REFINEMENT_MANIFEST_SHA256 else ()),
+                        InferenceParameter(name="review-required", value="true"),
+                        *((InferenceParameter(name="serving-dataset-sha256", value=multiclass.DATASET_SHA256),)
+                          if general and multiclass.PROFILE == 'power80' else ()),
+                    ) if trained else (
+                        InferenceParameter(name="provider", value=provider),
+                        InferenceParameter(name="review-required", value="true"),
+                        *((
+                            InferenceParameter(name="template-class", value="sheet-20:L05 Pull station"),
+                            InferenceParameter(name="template-score-threshold", value=str(EXPERIMENTAL_THRESHOLD)),
+                        ) if experimental else ()),
+                    )
+                ), key=lambda parameter: parameter.name)),
                 created_at=datetime.now(UTC),
-            )
-            request = GatewayInferenceRequest(
-                run_id=run_id,
-                page_number=page.page_number,
-                prompt=(
-                    "Interpret this electrical floor-plan page. Return only the "
-                    "strict U2 candidate payload; preserve unknowns and review "
-                    "state rather than inventing geometry or classes."
-                ),
-                provenance=provenance,
-                decoding_temperature=gateway_config.temperature,
-                max_tokens=gateway_config.max_output_tokens,
-            )
-            try:
-                result = gateway.submit_inference(request, prepared_context)
-            except GatewayTimeoutError:
-                raise InterpretationProcessingError("MODEL_TIMEOUT") from None
-            except GatewayError as error:
-                raise InterpretationProcessingError(error.code) from None
-            candidate = result.candidate
-            recovered,recovery_parameters=recover_worker_wiring(candidate.payload,rgb,
-                root=get_processed_directory(settings),job_id=job.id,page_id=page.id,
-                source_sha256=artifact.record.sha256,settings=settings,
-                heartbeat=lambda:_heartbeat(session,attempt_id=claim.attempt_id,
-                    worker_identity=worker_identity,stage='symbol_evidence'))
-            parameters={p.name:p for p in candidate.provenance.inference_parameters}
-            parameters.update({p.name:p for p in recovery_parameters})
-            parameters['wiring-evidence-version']=InferenceParameter(name='wiring-evidence-version',value=WIRING_EVIDENCE_VERSION)
-            candidate=type(candidate).model_validate(candidate.model_copy(update={'payload':recovered,
-                'provenance':candidate.provenance.model_copy(update={'inference_parameters':tuple(parameters[key] for key in sorted(parameters))})}).model_dump())
+            ),
+        )
         serialized = candidate.model_dump_json()
         run = FloorPlanInterpretationRun(
             candidate_run_id=run_id,

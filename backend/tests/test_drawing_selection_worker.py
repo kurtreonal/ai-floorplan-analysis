@@ -187,8 +187,6 @@ def test_selected_worker_rejects_unsupported_provider_before_inference(drawing_c
     job_id = enqueue(c)
     monkeypatch.setattr(service,'pin_job_configuration',lambda *_args,**_kwargs:
         SimpleNamespace(provider='local_vlm_gateway'))
-    monkeypatch.setattr(service,'_configured_local_gateway',lambda *_:
-        pytest.fail('Selected drawings must not call unsupported runtime providers.'))
     monkeypatch.setattr(detector,'locate',lambda *_:pytest.fail('Unsupported provider must fail before inference.'))
     with pytest.raises(service.InterpretationProcessingError) as error:
         process(c,job_id)

@@ -104,15 +104,6 @@ class Settings(BaseSettings):
     wiring_recovery_maximum_windows: int = Field(default=64,ge=1,le=512)
     wiring_recovery_maximum_seconds: float = Field(default=90,ge=1,le=600)
 
-    # U8 local gateway settings.  A missing runtime/model is an honest
-    # unavailable VLM state; it must never trigger a hosted fallback.
-    local_vlm_model_path: Path | None = None
-    local_vlm_adapter_path: Path | None = None
-    local_vlm_runtime_url: str | None = None
-    local_vlm_model_name: str = "Qwen2.5-VL-7B-Instruct"
-    local_vlm_model_revision: str = "unconfigured"
-    local_vlm_timeout_seconds: float = Field(default=60.0, gt=0, le=300)
-
     cors_allowed_origins: str = "http://localhost:5173"
     log_level: str = "INFO"
 
