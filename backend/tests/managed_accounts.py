@@ -83,4 +83,5 @@ def admin_project_payload(designer, client, **overrides):
     return {"name": f"Fixture Project {uuid4().hex}", "location": "Quezon City",
             "contact_number": "0917 555 0101", "blueprint_availability": "later",
             "allocated_budget": "100000", "designer_id": designer.id, "client_id": client.id,
+            "service_category": "renovation", "service_scopes": ["electrical"],
             **overrides}

@@ -52,7 +52,7 @@ export function createProject(projectData, { signal } = {}) {
   if (projectData.location) {
     payload.location = projectData.location
   }
-  for (const key of ['contact_number', 'layout_type','service_type', 'service_types', 'service_type_other', 'preferred_start_date', 'blueprint_availability']) {
+  for (const key of ['contact_number', 'layout_type', 'service_category', 'service_scopes', 'preferred_start_date', 'blueprint_availability']) {
     if (projectData[key]) payload[key] = projectData[key]
   }
 
@@ -73,7 +73,7 @@ export function deleteProject(projectId) {
 }
 
 export function updateProject(projectId, projectData, { signal } = {}) {
-  const allowed = ['allocated_budget','name', 'client_name', 'location', 'contact_number', 'layout_type','service_type', 'service_types', 'service_type_other',
+  const allowed = ['allocated_budget','name', 'client_name', 'location', 'contact_number', 'layout_type', 'service_category', 'service_scopes',
     'preferred_start_date', 'blueprint_availability', 'designer_instructions', 'expected_details_revision']
   const payload = Object.fromEntries(allowed.filter(key => Object.hasOwn(projectData, key)).map(key => [key, projectData[key]]))
   return requestProjectJson(`/api/projects/${encodeURIComponent(projectId)}`, {

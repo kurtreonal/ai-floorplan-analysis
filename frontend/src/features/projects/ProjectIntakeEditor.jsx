@@ -15,7 +15,7 @@ export function ProjectIntakeEditor({ project, onSaved, onReload }) {
   useEffect(() => () => request.current?.abort(), [])
   function change(event) {
     const { name, value } = event.target
-    setValues(current => ({ ...current, [name]: value, ...(name === 'serviceType' && value !== 'other' ? { serviceTypeOther: '' } : {}) }))
+    setValues(current => ({ ...current, [name]: value }))
     setMessage('')
   }
   async function save(event) {

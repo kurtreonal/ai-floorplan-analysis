@@ -4,11 +4,11 @@ from decimal import Decimal
 import hashlib
 import json
 from fastapi import HTTPException
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from sqlalchemy import select
 from app.models import User, Project, ProjectFloor, FloorPlan
 from app.models.client_workflow import ProjectAssignment
-from app.schemas.project import ProjectMetadata, BlueprintAvailability, not_in_past
+from app.schemas.project import ProjectMetadata, BlueprintAvailability, not_in_past, require_service_selection
 from app.services.local_accounts import account_enabled, credential_for
 from app.services.activity_log import record
 from app.services.intake_schema import details,require_fields
@@ -27,6 +27,10 @@ class ClientProjectRequest(ProjectMetadata):
     @classmethod
     def start_date_not_past(cls, value):
         return not_in_past(value)
+
+    @model_validator(mode='after')
+    def service_selection(self):
+        return require_service_selection(self)
 
 
 def designers(db):
@@ -57,18 +61,16 @@ def submit(db, client, data):
             return db.get(Project,assignment.project_id)
     if data.preferred_designer_id and data.preferred_designer_id not in {u['id'] for u in designers(db)}:
         raise HTTPException(422,'Choose an available preferred designer.')
-    if 'other' in data.service_types and not data.service_type_other:
-        raise HTTPException(422,'Describe the Other service.')
     from app.models.role import Role
     admin = next((u for u in db.scalars(select(User).join(Role).where(Role.name=='ADMIN').order_by(User.id)).all()
                   if account_enabled(db,u.id)),None)
     if not admin: raise HTTPException(503,'An Admin account is needed to receive your submission.')
     project = Project(owner_id=admin.id, client_name=client.display_name,
-        **data.model_dump(exclude={'request_id','preferred_designer_id','service_types','client_name','layout_type','allocated_budget'}))
+        **data.model_dump(exclude={'request_id','preferred_designer_id','service_types','service_category','service_scopes','client_name','layout_type','allocated_budget'}))
     db.add(project); db.flush()
     db.add(ProjectAssignment(project_id=project.id,client_id=client.id,created_by_user_id=client.id,
         intake_details={'status':'pending_admin','preferred_designer_id':data.preferred_designer_id,
-            'service_types':data.service_types,'layout_type':data.layout_type,'allocated_budget':str(data.allocated_budget.quantize(Decimal('.01'))),'request_id':str(data.request_id),'request_hash':fingerprint}))
+            'service_types':data.service_types,'service_category':data.service_category,'service_scopes':data.service_scopes,'layout_type':data.layout_type,'allocated_budget':str(data.allocated_budget.quantize(Decimal('.01'))),'request_id':str(data.request_id),'request_hash':fingerprint}))
     record(db,client,'CLIENT_PROJECT_SUBMITTED','project',project.id,'Client endorsed a new project for Admin review.')
     from app.services import project_workflow_service as workflow
     workflow.record(db,project.id,'submitted',client,'Client submitted a project request.')

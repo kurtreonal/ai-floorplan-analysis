@@ -35,8 +35,7 @@ export function CreateProjectForm({ onCreated, onBusyChange, embedded = false })
 
   function updateField(event) {
     const { name, value } = event.target
-    setValues((current) => ({ ...current, [name]: value,
-      ...(name === 'serviceType' && value !== 'other' ? { serviceTypeOther: '' } : {}) }))
+    setValues((current) => ({ ...current, [name]: value }))
   }
 
   async function handleSubmit(event) {
