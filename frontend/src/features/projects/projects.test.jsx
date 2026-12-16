@@ -82,6 +82,8 @@ async function fillRequiredProjectFields() {
   fireEvent.change(screen.getByLabelText('Location'), { target: { value: PROJECT.location } })
   fireEvent.change(screen.getByLabelText(/^Allocated budget/), { target: { value: '1000' } })
   fireEvent.change(screen.getByLabelText('Floor-plan availability'), { target: { value: 'later' } })
+  fireEvent.click(screen.getByLabelText('Renovation'))
+  fireEvent.click(screen.getByLabelText('Electrical'))
 }
 
 afterEach(() => {

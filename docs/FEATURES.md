@@ -30,7 +30,7 @@ All outputs are planning and estimation results, not approved electrical designs
   submitted proposals, unread messages, project stages, recent projects, team
   assignment counts and shortcuts to prices, assemblies, wire/conduit pairings,
   legends and shared defaults. Missing counts show a dash.
-- Creates projects (Client, location, budget, services, floor-plan availability:
+- Creates projects (Client, location, budget, service category and scope, floor-plan availability:
   available now / later / unavailable), associates a Client and assigns a Designer.
   A Client's preferred Designer only pre-fills the choice.
 - Every project has a workflow stage: Submitted, For validation, Returned to client,
@@ -40,6 +40,9 @@ All outputs are planning and estimation results, not approved electrical designs
   automatically. On the project page an Admin can move a project to any stage the
   workflow allows (other moves are refused), and everyone sees the history in time order.
   Older projects with no recorded stage get one worked out from their current state.
+- Services: one category (New construction, Renovation or Maintenance / repair; a single
+  choice) and at least one scope (Electrical, Data, CCTV). "Other" was retired; older
+  projects' multi-select services are mapped onto the new fields for display and editing.
 - The preferred start date must be today or later, for Admin and for Client requests.
   An older date already saved on a project still loads, and it can be kept when
   other details are edited.

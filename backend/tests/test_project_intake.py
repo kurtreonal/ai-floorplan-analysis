@@ -41,8 +41,8 @@ def admin_context(context):
 
 def details(designer, client_user):
     return admin_project_payload(designer, client_user, name='Synthetic intake project', client_name='Example client',
-        location='Synthetic site', contact_number='+63 (02) 8012-0004', service_types=['other'],
-        service_type_other='Client-described service', preferred_start_date=START)
+        location='Synthetic site', contact_number='+63 (02) 8012-0004', service_category='maintenance_repair',
+        service_scopes=['data', 'cctv'], preferred_start_date=START)
 
 def test_create_without_blueprint_and_edit_persists_strings_dates(context):
     client, session, layout, _, designer, *_ = admin_context(context)
@@ -56,12 +56,13 @@ def test_create_without_blueprint_and_edit_persists_strings_dates(context):
     assert len(value['details_revision']) == 64
     assert len(session.scalars(select(FloorPlan)).all()) == count
     assert session.scalars(select(ProjectFloor).where(ProjectFloor.project_id == value['id'])).all() == []
-    data = dict(contact_number='0001234', service_types=['maintenance_repair'], blueprint_availability='available_now',
+    data = dict(contact_number='0001234', service_category='new_construction', service_scopes=['electrical'], blueprint_availability='available_now',
         expected_details_revision=value['details_revision'])
     saved = client.patch(url, json=data)
     assert saved.status_code == 200, saved.text
     saved = saved.json()
-    assert saved['contact_number'] == '0001234' and saved['service_type_other'] is None
+    assert saved['contact_number'] == '0001234'
+    assert (saved['service_category'], saved['service_scopes']) == ('new_construction', ['electrical'])
     assert saved['preferred_start_date'] == START and saved['details_revision'] != value['details_revision']
     assert client.get(url).json() == saved
     assert client.patch(url, json=data).json() == saved  # uncertain-save retry, not another update
@@ -87,7 +88,8 @@ def test_legacy_nulls_and_stale_edits_never_overwrite_geometry(context):
     assert cleared.status_code == 200 and cleared.json()['client_name'] is None
 
 @pytest.mark.parametrize('defect', [dict(contact_number=12345),dict(contact_number='x'*65),dict(preferred_start_date='2027-01-01T00:00:00'),
-    dict(preferred_start_date=1798761600),dict(preferred_start_date='2027-02-30'),dict(preferred_start_date='0001-01-01'),dict(service_type='other',service_type_other=''),
+    dict(preferred_start_date=1798761600),dict(preferred_start_date='2027-02-30'),dict(preferred_start_date='0001-01-01'),dict(service_type='other',service_type_other='x'),
+    dict(service_category=None),dict(service_scopes=[]),dict(service_category='other'),dict(service_scopes=['electrical','electrical']),dict(service_types=['other']),
     dict(service_type='invented'),dict(blueprint_availability='yes'),dict(owner_id=1),dict(status='archived')])
 def test_invalid_intake_never_creates_partial_projects(context, defect):
     client, session, _, _, designer, *_ = admin_context(context)

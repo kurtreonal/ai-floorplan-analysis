@@ -23,7 +23,7 @@ is in Git history (`git log --all -- <path>`).
 |---|---|
 | Frontend (`npm.cmd test`) | **919 passed, 0 failed**; all 124 test files load |
 | Frontend lint and build | PASS |
-| Backend (isolated DB) | **0 failed, 1877 passed**, 4 skipped (16 December, after the cleanups and VLM retirement; retired VLM tests removed). A flaky pricing pair can still fail once in a full run (§4) |
+| Backend (isolated DB) | **0 failed, 1886 passed**, 4 skipped (16 December, after the cleanups and VLM retirement; retired VLM tests removed). A flaky pricing pair can still fail once in a full run (§4) |
 | `compileall` (app, tests, scripts) | PASS |
 | Markdown links | All resolve |
 

@@ -24,8 +24,23 @@ ProjectStatus = Literal[
 
 ServiceType = Literal['new_construction', 'renovation', 'electrical_installation', 'maintenance_repair', 'data_installation', 'cctv_installation', 'other']
 BlueprintAvailability = Literal['available_now', 'later', 'unavailable']
+# T1.2: one category (single choice) plus at least one scope. Mirrors app/services/service_taxonomy.py.
+ServiceCategory = Literal['new_construction', 'renovation', 'maintenance_repair']
+ServiceScope = Literal['data', 'electrical', 'cctv']
 PROJECT_DETAIL_FIELDS = ('name', 'client_name', 'location', 'contact_number', 'service_type', 'service_types', 'layout_type',
-                         'service_type_other', 'preferred_start_date', 'blueprint_availability','allocated_budget','designer_instructions')
+                         'service_type_other', 'service_category', 'service_scopes',
+                         'preferred_start_date', 'blueprint_availability','allocated_budget','designer_instructions')
+
+
+def require_service_selection(model):
+    """New writes: a category and at least one scope; the retired Other service is refused."""
+    if not model.service_category:
+        raise ValueError('Choose a service category.')
+    if not model.service_scopes:
+        raise ValueError('Choose at least one service scope: data, electrical or CCTV.')
+    if model.service_type == 'other' or 'other' in model.service_types or model.service_type_other:
+        raise ValueError('Other is no longer a service; choose a category and scope instead.')
+    return model
 
 
 def not_in_past(value):
@@ -52,9 +67,18 @@ class ProjectMetadata(BaseModel):
     service_types: list[ServiceType] = Field(default_factory=list, max_length=7)
     layout_type: LayoutType | None = None
     service_type_other: str | None = Field(default=None, max_length=255)
+    service_category: ServiceCategory | None = None
+    service_scopes: list[ServiceScope] = Field(default_factory=list, max_length=3)
     preferred_start_date: date | None = Field(default=None, ge=date(1000, 1, 1))
     blueprint_availability: BlueprintAvailability | None = None
     allocated_budget: Decimal | None=Field(default=None,ge=0,max_digits=14,decimal_places=2)
+
+    @field_validator('service_scopes')
+    @classmethod
+    def distinct_scopes(cls, value):
+        if len(set(value)) != len(value):
+            raise ValueError('Choose each service scope once.')
+        return value
 
     @field_validator('contact_number')
     @classmethod
@@ -89,12 +113,8 @@ class ProjectCreate(ProjectMetadata):
         return not_in_past(value)
 
     @model_validator(mode='after')
-    def other_service_description(self):
-        if (self.service_type == 'other' or 'other' in self.service_types) and not self.service_type_other:
-            raise ValueError('Describe the Other project/service type.')
-        if self.service_type != 'other' and 'other' not in self.service_types and self.service_type_other:
-            raise ValueError('Other description requires the Other project/service type.')
-        return self
+    def service_selection(self):
+        return require_service_selection(self)
 
 
 class ProjectDetailsValidation(ProjectCreate):
@@ -105,11 +125,27 @@ class ProjectDetailsValidation(ProjectCreate):
     def start_date_not_past(cls, value):
         return value  # Merged stored details may hold an older date; edits are checked separately.
 
+    @model_validator(mode='after')
+    def service_selection(self):
+        return self  # Older projects may have no category yet; edits to it are checked separately.
+
+
+class ServiceSelection(BaseModel):
+    """An edit that changes the category or scopes must leave a complete selection."""
+    service_category: ServiceCategory
+    service_scopes: list[ServiceScope] = Field(min_length=1, max_length=3)
+
 
 class ProjectUpdate(ProjectMetadata):
     designer_instructions: str | None = Field(default=None, max_length=2000)
     name: str | None = Field(default=None, min_length=1, max_length=255)
     expected_details_revision: str = Field(pattern=r'^[a-f0-9]{64}$')
+
+    @model_validator(mode='after')
+    def no_retired_other_service(self):
+        if self.service_type == 'other' or 'other' in self.service_types or self.service_type_other:
+            raise ValueError('Other is no longer a service; choose a category and scope instead.')
+        return self
 
     @field_validator('blueprint_availability')
     @classmethod
@@ -155,6 +191,8 @@ class ProjectResponse(BaseModel):
     contact_number: str | None
     service_type: ServiceType | None
     service_types: list[ServiceType] = Field(default_factory=list)
+    service_category: ServiceCategory | None = None
+    service_scopes: list[ServiceScope] = Field(default_factory=list)
     layout_type: LayoutType | None = None
     allocated_budget: Decimal | None=None
     intake_status: str = 'assigned'

@@ -121,7 +121,7 @@ Rules these decisions change, to be updated in the ticket that implements them:
 - Acceptance: illegal transition → 409; stage shown in Admin, Designer and Client tables
   (`frontend/src/features/projects/ClientProjectTable.jsx`); history in time order.
 
-**T1.2 Service taxonomy** (S14, S15)
+**T1.2 Service taxonomy** (S14, S15) — **done 16 December 2026**
 - `intake_details` gains `service_category` (`new_construction`, `renovation`,
   `maintenance_repair`) and `service_scopes` (any of `data`, `electrical`, `cctv`).
   "Other" and `other_service_description` are removed from new writes.

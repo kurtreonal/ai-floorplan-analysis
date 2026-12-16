@@ -7,7 +7,8 @@ from pydantic import ValidationError
 from app.schemas.project import ProjectCreate, ProjectDetailsValidation, StartDate
 from app.services.client_intake_service import ClientProjectRequest
 
-BASE = dict(name='Shop', location='Ortigas', contact_number='0917 555 0101', blueprint_availability='later', allocated_budget='1000')
+BASE = dict(name='Shop', location='Ortigas', contact_number='0917 555 0101', blueprint_availability='later', allocated_budget='1000',
+            service_category='renovation', service_scopes=['electrical'])
 REQUEST = BASE | {'request_id': '12345678-1234-1234-1234-123456789012'}
 YESTERDAY, TODAY = str(date.today() - timedelta(days=1)), str(date.today())
 

@@ -37,6 +37,8 @@ def project_response(db, project):
     from app.services.project_budget import allocated
     result.allocated_budget=allocated(db,project.id)
     result.service_types = intake.get('service_types') or ([project.service_type] if project.service_type else [])
+    from app.services.service_taxonomy import selection
+    result.service_category, result.service_scopes = selection(project, intake)
     result.intake_status = intake.get('status','assigned')
     result.preferred_designer_id = intake.get('preferred_designer_id')
     preferred = db.get(User,result.preferred_designer_id) if result.preferred_designer_id else None

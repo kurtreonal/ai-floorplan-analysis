@@ -9,7 +9,10 @@ from app.repositories.project_repository import (
     list_all_projects,
     list_projects_by_owner,
 )
-from app.schemas.project import ProjectCreate, ProjectResponse, ProjectUpdate, PROJECT_DETAIL_FIELDS,StartDate,ProjectDetailsValidation
+from app.schemas.project import ProjectCreate, ProjectResponse, ProjectUpdate, PROJECT_DETAIL_FIELDS,StartDate,ProjectDetailsValidation,ServiceSelection
+
+# Project details kept in project_assignments.intake_details rather than project columns.
+INTAKE_KEYS = ('service_types', 'service_category', 'service_scopes', 'layout_type', 'allocated_budget', 'designer_instructions')
 from app.models.client_workflow import ProjectAssignment
 from app.repositories.user_repository import find_user_by_id_with_role
 from app.services.local_accounts import account_enabled, credential_for
@@ -41,11 +44,11 @@ def create_project(
         raise ValueError('Configure managed sign-in for the selected client and designer first.')
     project = Project(
         owner_id=designer.id,
-        **(project_data.model_dump(exclude={'client_id','designer_id','service_types','layout_type','allocated_budget','designer_instructions'}) | {'client_name': client.display_name}),
+        **(project_data.model_dump(exclude={'client_id','designer_id','service_types','service_category','service_scopes','layout_type','allocated_budget','designer_instructions'}) | {'client_name': client.display_name}),
     )
     add_project(database_session, project)
     database_session.add(ProjectAssignment(project_id=project.id, client_id=client.id, created_by_user_id=current_user.id,
-        intake_details={'status':'assigned','service_types':project_data.service_types,'layout_type':project_data.layout_type,'allocated_budget':str(project_data.allocated_budget),'designer_instructions':project_data.designer_instructions or None}))
+        intake_details={'status':'assigned','service_types':project_data.service_types,'service_category':project_data.service_category,'service_scopes':project_data.service_scopes,'layout_type':project_data.layout_type,'allocated_budget':str(project_data.allocated_budget),'designer_instructions':project_data.designer_instructions or None}))
     database_session.flush()
     from app.services.activity_log import record
     record(database_session, current_user, 'PROJECT_CREATED', 'project', project.id, 'Created project information and assigned a Client and Designer.')
@@ -73,27 +76,34 @@ def update_project_details(database_session: Session, *, current_user: User,
     intake = dict(assignment.intake_details or {}) if assignment else {}
     previous_instructions = intake.get('designer_instructions')
     current_services = intake.get('service_types') or ([project.service_type] if project.service_type else [])
-    merged = {key: getattr(project, key) for key in PROJECT_DETAIL_FIELDS if key not in ('service_types','layout_type','allocated_budget','designer_instructions')} | {'service_types':current_services,'layout_type':intake.get('layout_type'),'allocated_budget':intake.get('allocated_budget'),'designer_instructions':intake.get('designer_instructions')} | changes
+    from app.services.service_taxonomy import selection
+    current_category, current_scopes = selection(project, intake)
+    stored = {'service_types':current_services,'service_category':current_category,'service_scopes':current_scopes,
+              'layout_type':intake.get('layout_type'),'allocated_budget':intake.get('allocated_budget'),'designer_instructions':intake.get('designer_instructions')}
+    merged = {key: getattr(project, key) for key in PROJECT_DETAIL_FIELDS if key not in INTAKE_KEYS} | stored | changes
     # Changing away from Other deliberately clears its no-longer-applicable description.
     if ('service_type' in changes or 'service_types' in changes) and 'other' not in merged['service_types'] and merged['service_type'] != 'other' and 'service_type_other' not in changes:
         merged['service_type_other'] = None
         changes['service_type_other'] = None
     ProjectDetailsValidation.model_validate(merged)
+    if {'service_category', 'service_scopes'} & changes.keys():
+        ServiceSelection.model_validate({'service_category': merged['service_category'], 'service_scopes': merged['service_scopes']})
     if changes.get('preferred_start_date') not in (None, project.preferred_start_date):
         StartDate.model_validate({'preferred_start_date': changes['preferred_start_date']})
     response = ProjectResponse.model_validate(project)
     response.service_types = current_services
+    response.service_category, response.service_scopes = current_category, current_scopes
     response.layout_type = intake.get('layout_type')
     response.designer_instructions = intake.get('designer_instructions')
     from app.services.project_budget import allocated
     response.allocated_budget=allocated(database_session,project.id)
     if response.details_revision != project_data.expected_details_revision:
         # A lost successful response can be retried, but never overwrite a newer edit.
-        if all((current_services if key=='service_types' else allocated(database_session,project.id) if key=='allocated_budget' else intake.get(key) if key in ('layout_type','designer_instructions') else getattr(project,key)) == value for key,value in changes.items()):
+        if all((allocated(database_session,project.id) if key=='allocated_budget' else stored[key] if key in INTAKE_KEYS else getattr(project,key)) == value for key,value in changes.items()):
             return project
         raise ProjectDetailsConflictError
     for key, value in changes.items():
-        if key in ('service_types','layout_type','allocated_budget','designer_instructions'):
+        if key in INTAKE_KEYS:
             if assignment:
                 intake[key]=str(value) if key=='allocated_budget' and value is not None else value
                 assignment.intake_details = dict(intake)

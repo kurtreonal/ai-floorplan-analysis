@@ -96,6 +96,8 @@ def allocate(db, project, data, admin):
     current.layout_type=intake.get('layout_type')
     current.designer_instructions=intake.get('designer_instructions')
     current.service_types=intake.get('service_types') or ([project.service_type] if project.service_type else [])
+    from app.services.service_taxonomy import selection
+    current.service_category, current.service_scopes = selection(project, intake)
     current.allocated_budget=allocated(db,project.id)
     if data.expected_details_revision and data.expected_details_revision!=current.details_revision:
         assignment=db.get(ProjectAssignment,project.id)
