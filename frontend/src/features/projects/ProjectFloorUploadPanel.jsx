@@ -257,10 +257,11 @@ export function ProjectFloorUploadPanel({ projectId, project, session }) {
                     </select>
                   </label><Button type="button" variant="outline" disabled={isUploading} aria-expanded={uploadFloor === String(selectedFloorId)} aria-controls="project-plan-upload" onClick={()=>setUploadFloor(current=>current === String(selectedFloorId) ? null : String(selectedFloorId))}>{uploadFloor === String(selectedFloorId) ? 'Close upload' : 'Upload floor plan'}</Button></div>
                   <PlanNameEditor key={`floor-${selectedFloorId}-${selectedFloorName}`} floor projectId={projectId} item={{id:Number(selectedFloorId),name:selectedFloorName}} onSaved={name=>setFloors(current=>current.map(f=>String(f.id)===String(selectedFloorId)?{...f,name}:f))}/>
-                  {project?.blueprint_availability==='unavailable' && project.intake_status==='assigned' && <ManualFloorPlanForm key={`manual-${selectedFloorId}`} projectId={projectId} projectFloorId={selectedFloorId} disabled={isUploading} onBusyChange={setIsUploading} onCreated={()=>setPlanRefreshKey(key=>key+1)}/>}
+                  {project?.blueprint_availability==='unavailable' && project.intake_status==='assigned' && <ManualFloorPlanForm key={`manual-${selectedFloorId}`} projectId={projectId} projectFloorId={selectedFloorId} allowedLayouts={project?.allowed_layout_types} disabled={isUploading} onBusyChange={setIsUploading} onCreated={()=>setPlanRefreshKey(key=>key+1)}/>}
                   <div id="project-plan-upload" className="project-plan-upload" hidden={uploadFloor !== String(selectedFloorId)}><h3>Upload a floor plan</h3><p className="floor-plan-form-help">The Designer chooses the layout types for this file. Name it later in File details.</p>
                   <FloorPlanUploadForm
                     key={selectedFloorId}
+                    allowedLayouts={project?.allowed_layout_types}
                     projectId={projectId}
                     projectFloorId={selectedFloorId}
                     onUploaded={handleUploaded}
@@ -309,9 +310,9 @@ export function ProjectFloorUploadPanel({ projectId, project, session }) {
                 <caption className="sr-only">Saved floor plans for {selectedFloorName}</caption>
                 <thead><tr><th scope="col">Plan name / file</th><th scope="col" className="plan-status-cell">Status</th><th scope="col" className="plan-actions-cell">Actions</th></tr></thead>
                 <tbody>
-                {orderNamed(visiblePlans, plan => plan.display_name || plan.original_filename).map((upload) => (
+                {orderNamed(visiblePlans, plan => plan.name || plan.display_name || plan.original_filename).map((upload) => (
                   <tr key={upload.id}>
-                    <th scope="row"><span className="plan-filename">{upload.display_name || 'Pending'}</span><small className="account-secondary" title={upload.original_filename}>{upload.original_filename}</small></th>
+                    <th scope="row"><span className="plan-filename">{upload.name || upload.display_name || 'Pending'}</span><small className="account-secondary" title={upload.original_filename}>{upload.original_filename}</small></th>
                     <ProcessingJobPanel
                       key={`${upload.id}-${upload.latest_job?.job_id || 'none'}-${upload.latest_job?.updated_at || 'none'}`}
                       compact
@@ -319,7 +320,7 @@ export function ProjectFloorUploadPanel({ projectId, project, session }) {
                       projectFloorId={Number(selectedFloorId)}
                       floorPlanId={upload.id}
                       originalFilename={upload.original_filename}
-                      optionsContent={<PlanLayoutSettings projectId={projectId} planId={upload.id} canEdit={isDesigner} onSaved={()=>setPlanRefreshKey(key=>key+1)}/>}
+                      optionsContent={<PlanLayoutSettings projectId={projectId} planId={upload.id} canEdit={isDesigner} allowedLayouts={project?.allowed_layout_types} onSaved={()=>setPlanRefreshKey(key=>key+1)}/>}
                       initialJob={upload.latest_job}
                       canStart={isDesigner && upload.latest_job?.type!=='manual_drawing'}
                     >

@@ -90,5 +90,7 @@ def change(db,user,project_id,plan_id,data):
     from app.schemas.material_selection import MaterialSelection,MaterialSelectionWrite
     from app.services.material_selection_service import save
     read(db,user,project_id,plan_id)
+    from app.services.service_taxonomy import require_allowed_layouts
+    require_allowed_layouts(db,project_id,data.layout_type)
     return save(db,user,project_id,MaterialSelectionWrite(request_id=data.request_id,expected_version=data.expected_version,
         floor_plan_id=plan_id,settings=MaterialSelection(layoutType=data.layout_type)))

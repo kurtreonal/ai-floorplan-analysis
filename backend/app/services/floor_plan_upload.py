@@ -82,6 +82,8 @@ def upload_floor_plan(
     if project_floor is None:
         raise ProjectFloorNotFoundError
 
+    from app.services.service_taxonomy import require_allowed_layouts
+    require_allowed_layouts(database_session, project_id, layout_types or layout_type)
     from app.services.plan_material_setup import initialize_plan
     from app.repositories.routing_repository import lock_context
     lock_context(database_session,project_id,[])

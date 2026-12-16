@@ -43,6 +43,12 @@ All outputs are planning and estimation results, not approved electrical designs
 - Services: one category (New construction, Renovation or Maintenance / repair; a single
   choice) and at least one scope (Electrical, Data, CCTV). "Other" was retired; older
   projects' multi-select services are mapped onto the new fields for display and editing.
+- The service scope decides which plan layout types can be chosen: Electrical allows
+  lighting and power, Data and CCTV allow data. Upload, Client upload, blank plans and
+  layout changes refuse other types; older projects with no scope are not restricted.
+- A plan without a custom name is shown as "<floor> – <layout> layout" (for example
+  "Ground Floor – Lighting + Power layout"), so renaming the floor renames it. A name a
+  Designer gives the plan always wins.
 - The preferred start date must be today or later, for Admin and for Client requests.
   An older date already saved on a project still loads, and it can be kept when
   other details are edited.

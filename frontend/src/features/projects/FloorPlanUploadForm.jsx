@@ -52,6 +52,7 @@ export function FloorPlanUploadForm({
   projectId,
   projectFloorId,
   initialLayoutType='',
+  allowedLayouts,
   onUploaded,
   onUploadingChange = () => {},
   onUnavailable = () => {},
@@ -150,7 +151,7 @@ export function FloorPlanUploadForm({
 
   return (
     <form className="floor-plan-upload-form" onSubmit={handleSubmit}>
-      <LayoutTypeChoices value={layoutType} onChange={setLayoutType} disabled={isUploading}/>
+      <LayoutTypeChoices value={layoutType} onChange={setLayoutType} disabled={isUploading} allowed={allowedLayouts}/>
       <label htmlFor="floor-plan-file">
         Floor-plan file
         <input

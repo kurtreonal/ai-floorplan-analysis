@@ -193,6 +193,7 @@ class ProjectResponse(BaseModel):
     service_types: list[ServiceType] = Field(default_factory=list)
     service_category: ServiceCategory | None = None
     service_scopes: list[ServiceScope] = Field(default_factory=list)
+    allowed_layout_types: list[Literal['lighting', 'power', 'data']] = Field(default_factory=lambda: ['lighting', 'power', 'data'])
     layout_type: LayoutType | None = None
     allocated_budget: Decimal | None=None
     intake_status: str = 'assigned'

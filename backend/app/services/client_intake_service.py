@@ -82,7 +82,8 @@ def submission_files(db,client,project_id):
     require_fields(db,(ProjectAssignment,'intake_details'),(FloorPlan,'display_name'))
     own_project(db,client,project_id)
     floors=db.scalars(select(ProjectFloor).where(ProjectFloor.project_id==project_id).order_by(ProjectFloor.sort_order,ProjectFloor.id)).all()
-    return [{'id':f.id,'name':f.name,'plans':[{'id':p.id,'display_name':p.display_name,
+    from app.services.plan_naming_service import plan_name
+    return [{'id':f.id,'name':f.name,'plans':[{'id':p.id,'display_name':p.display_name,'name':plan_name(db,p,p.display_name),
         'original_filename':p.original_filename} for p in db.scalars(select(FloorPlan).where(FloorPlan.project_floor_id==f.id)).all()]} for f in floors]
 
 
@@ -97,6 +98,8 @@ def upload(db,client,project_id,floor_id,content,filename,mime,upload_directory,
         if previous['hash']!=fingerprint or previous['floor_id']!=floor_id or previous.get('layout_types')!=layout_types:raise HTTPException(409,'Retry this upload with its original file, floor and layout types.')
         return db.get(FloorPlan,previous['id'])
     if len(uploads)>=100:raise HTTPException(422,'This request already contains 100 files. Contact Admin for additional plans.')
+    from app.services.service_taxonomy import require_allowed_layouts
+    require_allowed_layouts(db,project_id,layout_types)
     floor=db.scalar(select(ProjectFloor).where(ProjectFloor.id==floor_id,ProjectFloor.project_id==project_id)) if floor_id else None
     if floor_id and floor is None: raise HTTPException(404,'Floor not found in this project.')
     if floor is None:

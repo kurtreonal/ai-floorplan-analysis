@@ -21,5 +21,8 @@ def require_fields(db,*fields):
 
 def floor_plan_data(db,plan):
     from app.models import FloorPlan
+    from app.services.plan_naming_service import plan_name
+    display_name=plan.display_name if available(db,FloorPlan,'display_name') else None
+    # display_name stays the stored custom name (renames compare against it); name is what to show.
     return {key:getattr(plan,key) for key in ('id','project_floor_id','original_filename','mime_type','file_size','processing_status')} | {
-        'display_name':plan.display_name if available(db,FloorPlan,'display_name') else None}
+        'display_name':display_name,'name':plan_name(db,plan,display_name)}
