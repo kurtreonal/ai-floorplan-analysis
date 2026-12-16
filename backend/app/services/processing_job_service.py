@@ -167,8 +167,7 @@ def start_floor_plan_processing(
         if page_numbers is None or len(page_numbers) != 1:
             raise PageSelectionError("EXPERIMENTAL_PAGE_SELECTION_REQUIRED")
         from app.core.config import get_settings
-        from app.services.interpretation_release_service import current_runtime_release
-        if (settings or get_settings()).app_env != "development" or current_runtime_release(database_session) is not None:
+        if (settings or get_settings()).app_env != "development":
             raise PageSelectionError("EXPERIMENTAL_LOCATOR_DISABLED")
         if experimental_pull_station:
             from app.ai.floor_plan_interpretation.experimental_pull_station import LOCAL_SOURCE, source_digest
@@ -206,12 +205,8 @@ def start_floor_plan_processing(
             if not any((experimental_pull_station, experimental_symbol_detector,
                         experimental_linked_legend_detector)):
                 from app.core.config import get_settings
-                from app.services.interpretation_release_service import current_runtime_release
                 runtime_settings = settings or get_settings()
-                if (runtime_settings.app_env == "development"
-                        and runtime_settings.local_vlm_runtime_url is None
-                        and runtime_settings.local_vlm_model_path is None
-                        and current_runtime_release(database_session) is None):
+                if runtime_settings.app_env == "development":
                     from app.ai.floor_plan_interpretation import multiclass_symbol_detector as multiclass
                     multiclass.verify_artifacts()
                     for outcome in outcomes:

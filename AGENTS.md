@@ -74,10 +74,9 @@ Python, OpenCV, Ultralytics YOLO, NumPy, Pillow, PDF-to-image processing, local 
 
 - The trained YOLO symbol detector (I1–I4, profile `power80`) is the production
   detector. Improve it through `docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`.
-- The local vision-language-model (VLM) migration was retired on 16 December 2026.
-  Its training and pseudo-labelling modules are removed. The remaining local-model
-  gateway, evaluation harness and U14 release-control code are scheduled for
-  removal in their own change; do not build new features on them.
+- The local vision-language-model (VLM) migration was retired on 16 December 2026,
+  with its gateway, training, evaluation and release-control code. Detection quality
+  is measured with approved labelling sets (`scripts/score_labelling_set.py`).
 - A text-only LLM cannot interpret scanned pixels.
 - Keep the AI/CV pipeline and any training environment separate from HTTP route
   logic.
@@ -197,8 +196,7 @@ backend/
 │   │   ├── wall_detection/
 │   │   ├── symbol_detection/
 │   │   ├── floor_plan_interpretation/
-│   │   ├── ocr/
-│   │   └── local_model_gateway/
+│   │   └── ocr/
 │   ├── geometry/
 │   │   ├── coordinates.py
 │   │   ├── walls.py

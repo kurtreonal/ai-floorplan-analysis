@@ -150,7 +150,6 @@ class LayoutApiTests(unittest.TestCase):
             upload_dir=cls.file_root / "uploads",
             processed_dir=cls.file_root / "processed",
             yolo_model_path=cls.file_root / "models/yolo.pt",
-            local_vlm_model_path=cls.file_root / "models/vlm",
         )
         cls.application = create_app(settings)
 
