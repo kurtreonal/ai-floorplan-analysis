@@ -319,13 +319,13 @@ Git history.
     SD3 retraining needs them fully labelled and approved first; then
     `scripts/prepare_sd3_dataset.py` builds the dataset and
     `scripts/train_sd3_detector.py --train` (only with the user's approval) trains.
-  - The active Dataset Approver assignment still points to a removed account. Assign a
-    qualified reviewer before labels can be approved and scored.
+  - Since 16 December 2026, Designers and Admins draw labels and an Admin approves them
+    (no licence-backed assignment needed); nobody approves labels they drew.
   - `start-dev.cmd` (§3.7) starts the whole stack with one command.
 
 - **Panel revisions (10 December 2026):** the thesis panel's 50 revision items are planned
-  as tickets in `docs/PANEL_REVISIONS_PLAN.md`. Phase 0 (end-to-end audit) comes first;
-  several tickets wait on VED answers listed in its section 5.
+  as tickets in `docs/PANEL_REVISIONS_PLAN.md`. All 11 open questions in its section 5 were
+  answered on 16 December 2026. Phase 0 and T1.1 (workflow stages) are done.
 
 - **Local VLM migration (U-series):** the branch name reflects ongoing
   localization experiments. The production detector is still the trained

@@ -49,6 +49,8 @@ def create_project(
     database_session.flush()
     from app.services.activity_log import record
     record(database_session, current_user, 'PROJECT_CREATED', 'project', project.id, 'Created project information and assigned a Client and Designer.')
+    from app.services import project_workflow_service as workflow
+    workflow.record(database_session, project.id, 'for_design', current_user, 'Admin created the project and assigned a Designer.')
     from app.services.project_comments import capture
     capture(database_session, current_user, database_session.get(ProjectAssignment, project.id))
     return project

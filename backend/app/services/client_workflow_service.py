@@ -126,6 +126,9 @@ def allocate(db, project, data, admin):
     project.owner_id = designer.id
     project.client_name = client.display_name
     db.flush()
+    from app.services import project_workflow_service as workflow
+    if workflow.current_stage(db, project.id) in workflow.BEFORE_DESIGN:
+        workflow.record(db, project.id, 'for_design', admin, 'Admin assigned a Designer.')
     if 'designer_instructions' in data.model_fields_set:
         from app.services.project_comments import capture
         capture(db, admin, assignment, previous=previous_instructions)
@@ -172,6 +175,8 @@ def publish(db, project, data, admin):
         layout_version_ids=sorted({x.id for x in layouts}), estimate_id=estimate.id)
     db.add(publication)
     db.flush()
+    from app.services import project_workflow_service as workflow
+    workflow.record(db, project.id, 'for_approval', admin, 'Admin published a saved layout and estimate to the Client.')
     return {'id': publication.id, 'approved_at': publication.approved_at}
 
 
@@ -194,9 +199,12 @@ def client_projects(db, client):
             costs[project.id]={'totals':{estimate.currency:str(estimate.total)},'estimated':False,'incomplete':False} if estimate else None
         else:
             costs[project.id]={key:captured['estimate'][key] for key in ('totals','estimated','incomplete')} if captured else None
+    from app.services import project_workflow_service as workflow
+    stages=workflow.current_stages(db,[x.id for x in projects])
     return [{'id': x.id, 'name': x.name, 'location': x.location,'created_at':x.created_at,'blueprint_availability':x.blueprint_availability,
              'approved_bom':costs[x.id], 'allocated_budget':allocated(db,x.id),
              'intake_status':details(db,db.get(ProjectAssignment,x.id),'intake_details').get('status','assigned'),
+             'workflow_stage':stages[x.id],'workflow_stage_label':workflow.LABELS[stages[x.id]],
              'approved': x.id in approved_projects}
             for x in projects]
 

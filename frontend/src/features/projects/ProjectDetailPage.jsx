@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { ProjectWorkflowPanel } from './ProjectWorkflowPanel.jsx'
+import { stageLabel } from './workflowStages.js'
 
 import { fetchProject, deleteProject, ProjectApiError } from '../../api/projects.js'
 import { ProjectFloorUploadPanel } from './ProjectFloorUploadPanel.jsx'
@@ -107,13 +109,14 @@ export function ProjectDetailPage({ projectId, session }) {
           <h1 id="project-detail-title">{project.name}</h1>
         </div>
         <div className="studio-detail-actions"><span className="project-status project-detail-status mono">
-          {project.status.replaceAll('_', ' ')}
+          {stageLabel(project)}
         </span></div>
       </div>
       <p className="project-detail-intro">
         Review the project details, organize its floors, and upload a plan or create a drawing from scratch.
       </p>
       <ProjectDetailsTable project={project} formatTimestamp={formatTimestamp}/>
+      <ProjectWorkflowPanel key={`workflow-${project.id}-${project.workflow_stage}`} projectId={project.id} canMove={session?.user?.role === 'ADMIN'} onChanged={() => setRefreshKey(key => key + 1)}/>
       <section className="workflow-panel designer-instructions" aria-labelledby="designer-instructions-title"><h2 id="designer-instructions-title">Admin instructions for the Designer</h2><p>{project.designer_instructions || 'No instructions added yet.'}</p></section>
       {session?.user?.role === 'ADMIN' && <><ProjectIntakeEditor key={project.id} project={project} onSaved={setProject} onReload={() => setRefreshKey(key => key + 1)} /><AdminProjectWorkflow project={project} onChanged={() => setRefreshKey(key => key + 1)}/>
         <div className="workflow-panel"><Button variant="outline" className="workflow-danger" onClick={() => setDeleteOpen(!deleteOpen)}>Delete project</Button>

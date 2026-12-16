@@ -8,11 +8,8 @@ import { ProjectAge } from '../projects/ProjectAge.jsx'
 import { AccountDialog } from '../settings/AccountDialog.jsx'
 import { useAdminOverview } from './useAdminOverview.js'
 import './adminDashboard.css'
+import { STAGE_GROUPS, stageLabel } from '../projects/workflowStages.js'
 
-const stages = [
-  ['Planning', ['draft', 'uploaded']], ['Analysis', ['processing', 'needs_review']],
-  ['Design', ['layout_ready', 'routing_ready']], ['Estimates & reports', ['estimated', 'report_ready']],
-]
 const date = value => {
   if (!value) return null
   const parsed = new Date(/[zZ]|[+-]\d\d:\d\d$/.test(value) ? value : `${value}Z`)
@@ -49,7 +46,7 @@ export function AdminDashboard({ projects, loadState, projectError, onRefreshPro
   const recent = [...projects].sort((a, b) => (date(sort === 'updated' ? b.updated_at : b.created_at)?.getTime() || 0) - (date(sort === 'updated' ? a.updated_at : a.created_at)?.getTime() || 0) || b.id - a.id).slice(0, 6)
   const missingAccounts = [!clients.some(person => person.username) && 'Client', !designers.some(person => person.username) && 'Designer'].filter(Boolean)
   const peopleNeedSetup = ready('accounts') && missingAccounts.length > 0
-  const stageCounts = stages.map(([label, statuses]) => ({ label, count: projects.filter(project => statuses.includes(project.status)).length }))
+  const stageCounts = STAGE_GROUPS.map(([label, stages]) => ({ label, count: projects.filter(project => stages.includes(project.workflow_stage)).length }))
   const shortcuts = [
     { label: 'People & access', icon: Users, href: getAdminHref('users'), detail: ready('accounts') ? `${counted(clients.length, 'client')} · ${counted(designers.length, 'designer')}` : 'Client and Designer accounts' },
     { label: 'Material prices', icon: Wallet, href: getAdminHref('prices'), detail: ready('materials') ? `${number(materials.length)} active items · ${number(materials.filter(item => item.unit_price == null).length)} need prices` : 'Products, pricing and imports' },
@@ -92,13 +89,13 @@ export function AdminDashboard({ projects, loadState, projectError, onRefreshPro
       </section>
       <section className="admin-overview-panel" aria-labelledby="admin-progress-title"><header><div><span className="admin-section-label">PROJECT PIPELINE</span><h2 id="admin-progress-title">Work in progress</h2></div><span className="admin-quiet-badge">{projectReady ? counted(projects.length, 'project') : 'Loading'}</span></header>
         <div className="admin-stage-list">{stageCounts.map(stage => <div key={stage.label}><span>{stage.label}</span><strong>{projectReady ? stage.count : '—'}</strong><div className="admin-stage-track"><span style={{ width: projectReady && projects.length ? `${100 * stage.count / projects.length}%` : '0%' }}/></div></div>)}</div>
-        <p className="admin-panel-note">{projectReady && !projects.length ? 'Create your first project to start the pipeline.' : 'Stages reflect the current saved status of available projects.'}</p>
+        <p className="admin-panel-note">{projectReady && !projects.length ? 'Create your first project to start the pipeline.' : 'Stages come from each project\'s workflow history.'}</p>
         <a className="admin-panel-link" href={getAdminHref('reviews')}><Check size={15} aria-hidden="true"/>{ready('proposals') ? `${approved.length} approved in recent review history` : 'Open proposal review history'}<ArrowRight size={14} aria-hidden="true"/></a>
       </section>
     </div>
 
     <section className="admin-overview-panel" aria-labelledby="admin-recent-title"><header><div><span className="admin-section-label">PICK UP WHERE WORK LEFT OFF</span><h2 id="admin-recent-title">Recent projects</h2></div><div className="admin-panel-actions"><label className="sr-only" htmlFor="admin-project-sort">Sort recent projects</label><select id="admin-project-sort" value={sort} onChange={event => setSort(event.target.value)}><option value="updated">Recently updated</option><option value="created">Newest first</option></select><a href="#/app/clients">View all<ArrowRight size={14} aria-hidden="true"/></a></div></header>
-      {projectReady && recent.length > 0 ? <div className="admin-recent-scroll"><table className="admin-recent-table"><caption className="sr-only">Six most recent projects. Open a project to manage its assignment, floors and plans.</caption><thead><tr><th scope="col">Project / client</th><th scope="col">Designer</th><th scope="col">Stage</th><th scope="col">Allocated budget</th><th scope="col">Updated</th><th scope="col"><span className="sr-only">Open project</span></th></tr></thead><tbody>{recent.map(project => <tr key={project.id}><th scope="row"><a href={getProjectHref(project.id)}>{project.name}</a><small>{[project.client_name || 'Client not assigned', project.location].filter(Boolean).join(' · ')}</small><ProjectAge createdAt={project.created_at}/></th><td>{project.designer_name || accounts.find(account => account.id === project.owner_id)?.label || 'Not assigned'}</td><td><span className="admin-quiet-badge">{project.intake_status === 'pending_admin' ? 'Admin endorsement' : project.status.replaceAll('_', ' ')}</span></td><td>{project.allocated_budget == null ? 'Not set' : `PHP ${Number(project.allocated_budget).toLocaleString('en-PH', { maximumFractionDigits: 2 })}`}</td><td>{when(project.updated_at)}</td><td><a className="admin-project-open" aria-label={`Open ${project.name}`} href={getProjectHref(project.id)}><ArrowRight size={17} aria-hidden="true"/></a></td></tr>)}</tbody></table></div>
+      {projectReady && recent.length > 0 ? <div className="admin-recent-scroll"><table className="admin-recent-table"><caption className="sr-only">Six most recent projects. Open a project to manage its assignment, floors and plans.</caption><thead><tr><th scope="col">Project / client</th><th scope="col">Designer</th><th scope="col">Stage</th><th scope="col">Allocated budget</th><th scope="col">Updated</th><th scope="col"><span className="sr-only">Open project</span></th></tr></thead><tbody>{recent.map(project => <tr key={project.id}><th scope="row"><a href={getProjectHref(project.id)}>{project.name}</a><small>{[project.client_name || 'Client not assigned', project.location].filter(Boolean).join(' · ')}</small><ProjectAge createdAt={project.created_at}/></th><td>{project.designer_name || accounts.find(account => account.id === project.owner_id)?.label || 'Not assigned'}</td><td><span className="admin-quiet-badge">{stageLabel(project)}</span></td><td>{project.allocated_budget == null ? 'Not set' : `PHP ${Number(project.allocated_budget).toLocaleString('en-PH', { maximumFractionDigits: 2 })}`}</td><td>{when(project.updated_at)}</td><td><a className="admin-project-open" aria-label={`Open ${project.name}`} href={getProjectHref(project.id)}><ArrowRight size={17} aria-hidden="true"/></a></td></tr>)}</tbody></table></div>
         : <div className="admin-dashboard-empty"><FolderOpen size={26} aria-hidden="true"/><strong>{loadState === 'loading' ? 'Loading projects…' : loadState === 'error' ? 'Projects could not be loaded' : 'Ready for your first project'}</strong><p>{loadState === 'loading' ? 'Gathering your latest work.' : loadState === 'error' ? 'Use Refresh to retry loading your projects.' : 'The project you create will appear here with its client, Designer and progress.'}</p>{projectReady && <Button type="button" variant="outline" onClick={() => setCreateOpen(true)}><Plus size={15} aria-hidden="true"/>Create new project</Button>}</div>}
     </section>
 

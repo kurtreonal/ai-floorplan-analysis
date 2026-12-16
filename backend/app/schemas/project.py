@@ -132,6 +132,15 @@ class ProjectUpdate(ProjectMetadata):
         return value
 
 
+class WorkflowMove(BaseModel):
+    """Admin moves a project to another workflow stage (checked against the allowed moves)."""
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    stage: Literal['submitted', 'for_validation', 'returned_to_client', 'site_visit_scheduled', 'for_quotation',
+                   'for_design', 'for_review', 'for_approval', 'client_approved', 'client_rejected',
+                   'bid_finalized', 'in_progress', 'completed']
+    note: str | None = Field(default=None, max_length=500)
+
+
 class ProjectResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -149,6 +158,8 @@ class ProjectResponse(BaseModel):
     layout_type: LayoutType | None = None
     allocated_budget: Decimal | None=None
     intake_status: str = 'assigned'
+    workflow_stage: str | None = None
+    workflow_stage_label: str | None = None
     preferred_designer_id: int | None = None
     preferred_designer_name: str | None = None
     service_type_other: str | None
