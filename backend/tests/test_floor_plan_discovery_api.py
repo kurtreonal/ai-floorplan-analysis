@@ -222,6 +222,7 @@ class FloorPlanDiscoveryApiTests(unittest.TestCase):
                 "file_size",
                 "processing_status",
                 "display_name",
+                "name",
             },
         )
         self.assertNotIn("storage_path", response.text)

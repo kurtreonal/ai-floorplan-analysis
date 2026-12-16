@@ -396,7 +396,7 @@ export function DemoInterpretationPage({ projectId, projectFloorId, floorPlanId,
       }
       if (!active) return
       const initial = initialDraft(record,legends)
-      setState({ status: 'ready', record, image, legends, error: null,planName:plans.find(plan=>plan.id===floorPlanId)?.display_name || 'Pending',designerInstructions:project?.designer_instructions || '' })
+      setState({ status: 'ready', record, image, legends, error: null,planName:(plan=>plan?.name || plan?.display_name)(plans.find(plan=>plan.id===floorPlanId)) || 'Pending',designerInstructions:project?.designer_instructions || '' })
       setRulerStatus({status:'idle',message:null})
       setDraft(initial)
       setHistory([initial])

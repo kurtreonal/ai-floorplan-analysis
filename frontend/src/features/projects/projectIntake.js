@@ -27,6 +27,15 @@ export function intakePayload(values, includeEmpty = false, admin = false) {
 
 export function layoutValues(value){return Array.isArray(value)?value:value?[value]:[]}
 
+// Layouts a set of scopes allows (T1.3; CCTV uses the data layout). Used only before a
+// project exists; afterwards the backend sends project.allowed_layout_types and enforces it.
+const LAYOUTS_BY_SCOPE={electrical:['lighting','power'],data:['data'],cctv:['data']}
+export function allowedLayoutsForScopes(scopes=[]){
+  if(!scopes.length)return LAYOUT_TYPES.map(([id])=>id)
+  const allowed=new Set(scopes.flatMap(scope=>LAYOUTS_BY_SCOPE[scope] || []))
+  return LAYOUT_TYPES.map(([id])=>id).filter(id=>allowed.has(id))
+}
+
 // Local calendar date as YYYY-MM-DD (toISOString would use UTC).
 export function localToday(now = new Date()) {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`

@@ -30,3 +30,20 @@ def rename(db,user,project_id,item_id,data,*,floor=False):
     record(db,user,'FLOOR_RENAMED' if floor else 'FLOOR_PLAN_RENAMED','floor' if floor else 'floor_plan',item.id,'Designer updated the display name.')
     db.commit()
     return {'id':item.id,'name':data.name,'display_name':data.name}
+
+
+def generated_name(db, plan):
+    """'<floor name> – <layout> layout' (panel item S18). Computed on read, so it follows floor renames."""
+    from app.services.plan_material_setup import plan_layout
+    from app.services.service_taxonomy import LAYOUT_LABELS, LAYOUT_TYPES
+    floor = db.get(ProjectFloor, plan.project_floor_id)
+    floor_name = floor.name if floor else 'Floor'
+    layout = plan_layout(db, plan.id)
+    layouts = [layout] if isinstance(layout, str) else list(layout or [])
+    labels = [LAYOUT_LABELS[item] for item in LAYOUT_TYPES if item in layouts]
+    return f"{floor_name} – {' + '.join(labels)} layout" if labels else floor_name
+
+
+def plan_name(db, plan, display_name=None):
+    """The name to show: the Designer's custom display_name, else the generated one."""
+    return display_name or generated_name(db, plan)

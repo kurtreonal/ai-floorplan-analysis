@@ -63,6 +63,8 @@ def create(db, user, project_id, data):
     floor = db.scalar(select(ProjectFloor).where(ProjectFloor.id == data.project_floor_id, ProjectFloor.project_id == project_id))
     if floor is None:
         raise HTTPException(404, 'Choose a floor belonging to this project.')
+    from app.services.service_taxonomy import require_allowed_layouts
+    require_allowed_layouts(db, project_id, data.layout_types)
     tenths_width, tenths_length = round(data.width_meters * 10), round(data.length_meters * 10)
     pixel_factor = max(1, 1600 // max(tenths_width, tenths_length))
     width, height = tenths_width * pixel_factor, tenths_length * pixel_factor

@@ -4,7 +4,7 @@ import { Button } from '../../components/ui/button.jsx'
 import { getDemoInterpretationHref } from '../../routes/projectRoutes.js'
 import { LayoutTypeChoices } from './LayoutTypeChoices.jsx'
 
-export function ManualFloorPlanForm({ projectId, projectFloorId, disabled, onCreated, onBusyChange }) {
+export function ManualFloorPlanForm({ projectId, projectFloorId, disabled, onCreated, onBusyChange, allowedLayouts }) {
   const [open, setOpen] = useState(false)
   const [layouts, setLayouts] = useState([])
   const [busy, setBusy] = useState(false)
@@ -37,7 +37,7 @@ export function ManualFloorPlanForm({ projectId, projectFloorId, disabled, onCre
     {!open ? <Button type="button" disabled={disabled} onClick={() => setOpen(true)}>Create from scratch</Button> : <form className="project-form" onSubmit={create}>
       <label>Drawing width (mtrs)<input name="width" type="number" min="1" max="200" step="0.1" required defaultValue="20" disabled={busy || uncertain}/></label>
       <label>Drawing length (mtrs)<input name="length" type="number" min="1" max="200" step="0.1" required defaultValue="15" disabled={busy || uncertain}/></label>
-      <div className="project-form-wide"><LayoutTypeChoices value={layouts} onChange={setLayouts} disabled={busy || uncertain}/><small>Planning dimensions, in steps of 0.1 mtrs. Confirm them with the client. The workspace uses your saved Admin height and material defaults.</small></div>
+      <div className="project-form-wide"><LayoutTypeChoices value={layouts} onChange={setLayouts} disabled={busy || uncertain} allowed={allowedLayouts}/><small>Planning dimensions, in steps of 0.1 mtrs. Confirm them with the client. The workspace uses your saved Admin height and material defaults.</small></div>
       <div className="account-actions project-form-wide"><Button type="submit" disabled={busy || disabled}>{busy ? 'Creating workspace…' : uncertain ? 'Retry same workspace' : 'Create & open drawing'}</Button><Button type="button" variant="ghost" disabled={busy} onClick={() => { setOpen(false); setError(''); setUncertain(false); pending.current = null }}>Cancel</Button></div>
       {error && <p role="alert" className="project-form-wide">{error}</p>}
     </form>}

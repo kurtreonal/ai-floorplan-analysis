@@ -56,6 +56,7 @@ function normalizeFloorPlan(value) {
     project_floor_id: value.project_floor_id,
     original_filename: value.original_filename,
     display_name: value.display_name || null,
+    name: value.name || null,
     mime_type: value.mime_type,
     file_size: value.file_size,
     processing_status: value.processing_status,

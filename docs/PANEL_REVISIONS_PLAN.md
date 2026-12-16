@@ -131,7 +131,7 @@ Rules these decisions change, to be updated in the ticket that implements them:
 - Acceptance: choosing New Construction disables the other categories in the UI and the
   backend rejects the combination (422); at least one scope required; no "Other".
 
-**T1.3 Layout types per scope; floor-bound plan names** (S17, S18) — depends on T1.2
+**T1.3 Layout types per scope; floor-bound plan names** (S17, S18) — **done 16 December 2026**
 - The backend computes allowed layout types from scopes (Electrical → lighting and power;
   Data → data; CCTV per open question Q5).
 - `backend/app/services/plan_naming_service.py` names each plan from its project floor and
