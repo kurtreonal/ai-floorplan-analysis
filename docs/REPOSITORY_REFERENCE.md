@@ -6,7 +6,7 @@ A map of the repository: what each part does, how the parts connect, and how to 
 |---|---|
 | Built from | branch `codex/loopback-signin-and-repo-docs`, based on `6cfb4d1` |
 | Last reviewed | 16 December 2026 (hand-made inventory removed) |
-| Companion graph | graphify code graph: 10,983 nodes, 36,988 edges, 332 communities (see §8) |
+| Companion graph | graphify code graph, rebuilt 16 December 2026: 12,595 nodes, 37,123 edges, 527 communities (see §8) |
 | Related docs | `docs/MIGRATION_HANDOFF.md` (machine setup, §6 current status), `AGENTS.md` (binding rules), `CLAUDE.md` (Windows quick start) |
 
 ---

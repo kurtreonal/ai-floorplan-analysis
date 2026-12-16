@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { stageLabel } from './workflowStages.js'
 
 import { listProjects, ProjectApiError } from '../../api/projects.js'
 import { getProjectHref } from '../../routes/projectRoutes.js'
@@ -12,10 +13,6 @@ import { Button } from '../../components/ui/button.jsx'
 import {ProjectAge} from './ProjectAge.jsx'
 import {ClientDirectoryTable} from './ClientDirectoryTable.jsx'
 
-
-function formatStatus(status) {
-  return status.replaceAll('_', ' ')
-}
 
 function formatTimestamp(value) {
   const timestamp = new Date(value)
@@ -56,7 +53,7 @@ export function ProjectDashboardPage({ session, initialSection, clientFilter = n
   })
   const filteredProjects = projects.filter((project) =>
     (!clientFilter || (project.client_id ? `id:${project.client_id}` : `name:${project.client_name || 'Unassigned client'}`) === clientFilter)
-    && (statusFilter === 'all' || project.status === statusFilter)
+    && (statusFilter === 'all' || stageLabel(project) === statusFilter)
     && [project.name, project.client_name, project.location, String(project.id)].filter(Boolean).join(' ').toLowerCase().includes(search.trim().toLowerCase()),
   ).sort((a, b) => (sort === 'name' ? compareLabels(a.name,b.name) : new Date(b.updated_at) - new Date(a.updated_at)) || compareLabels(a.id,b.id))
 
@@ -136,7 +133,7 @@ export function ProjectDashboardPage({ session, initialSection, clientFilter = n
 
         <div className="studio-project-filters">
           <label className="studio-search"><Search size={18} aria-hidden="true" /><Input aria-label="Search projects" placeholder="Search project, client or location…" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
-          <label><SlidersHorizontal size={16} aria-hidden="true" /><span className="sr-only">Project status</span><select aria-label="Project status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="all">All statuses</option>{[...new Set(projects.map((project) => project.status))].sort().map((status) => <option key={status} value={status}>{formatStatus(status)}</option>)}</select></label>
+          <label><SlidersHorizontal size={16} aria-hidden="true" /><span className="sr-only">Project status</span><select aria-label="Project status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="all">All statuses</option>{[...new Set(projects.map(stageLabel))].sort().map((status) => <option key={status} value={status}>{(status)}</option>)}</select></label>
           <label><span className="sr-only">Sort projects</span><select aria-label="Sort projects" value={sort} onChange={(event) => setSort(event.target.value)}><option value="updated">Recently updated</option><option value="name">Project name</option></select></label>
           {loadState === 'ready' && <span className="mono">{filteredProjects.length} / {projects.length} projects</span>}
         </div>
@@ -164,7 +161,7 @@ export function ProjectDashboardPage({ session, initialSection, clientFilter = n
               <tr key={project.id}>
                 <th scope="row"><h3>{project.name} <ProjectAge createdAt={project.created_at}/></h3><small className="mono">PRJ-{String(project.id).padStart(4, '0')}</small></th>
                 <td>{project.client_name || 'Not specified'}</td><td>{project.location || 'Not specified'}</td>
-                <td><span className="project-status mono">{project.intake_status==='pending_admin'?'Admin review':formatStatus(project.status)}</span></td>
+                <td><span className="project-status mono">{stageLabel(project)}</span></td>
                 <td>{formatTimestamp(project.updated_at)}</td>
                 <td>
                 <a className="project-open-link" href={getProjectHref(project.id)} aria-label={`Open ${project.name}`}>

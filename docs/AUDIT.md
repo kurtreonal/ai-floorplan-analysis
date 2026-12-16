@@ -21,9 +21,9 @@ is in Git history (`git log --all -- <path>`).
 
 | Suite | Result |
 |---|---|
-| Frontend (`npm.cmd test`) | **917 passed, 0 failed**; all 123 test files load |
+| Frontend (`npm.cmd test`) | **919 passed, 0 failed**; all 124 test files load |
 | Frontend lint and build | PASS |
-| Backend (isolated DB) | **0 failed, 1874 passed**, 4 skipped (16 December, after the cleanups and VLM retirement; retired VLM tests removed). A flaky pricing pair can still fail once in a full run (§4) |
+| Backend (isolated DB) | **0 failed, 1877 passed**, 4 skipped (16 December, after the cleanups and VLM retirement; retired VLM tests removed). A flaky pricing pair can still fail once in a full run (§4) |
 | `compileall` (app, tests, scripts) | PASS |
 | Markdown links | All resolve |
 
@@ -167,11 +167,11 @@ Still to do (each as its own change):
   `backend/app/services/draft_bom_service.py` (767).
 - [ ] **Package barrel imports.** `backend/app/ai/floor_plan_interpretation/__init__.py`
   imports every module. Import modules directly where used, then let the barrel go.
-- [ ] **Unused project status column.** `projects.status` is only ever set to `archived`;
-  the real workflow state lives in `project_assignments.intake_details`. Panel ticket T1.1
-  adds a workflow-events table; stop showing `projects.status` once it lands.
-- [ ] **Knowledge graph.** Rebuild the graphify graph in `D:\VED-graphify` after the
-  refactors above.
+- [x] **Unused project status column.** T1.1 (16 December 2026) added
+  `project_workflow_events`; the Admin, Designer and Client screens now show the workflow
+  stage. `projects.status` stays only for archiving.
+- [x] **Knowledge graph.** Rebuilt on 16 December 2026 (12,595 nodes, 37,123 edges,
+  527 communities). Rebuild again after the file split.
 
 ## 6. Planned work (tracked elsewhere)
 

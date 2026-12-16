@@ -90,3 +90,4 @@ __all__ = (
     "GeneratedRouteVersion",
 )
 from app.models.client_workflow import LocalCredential, LinkedIdentity, ProjectAssignment, ProjectPublication, DraftBomPublication
+from app.models.project_workflow import ProjectWorkflowEvent

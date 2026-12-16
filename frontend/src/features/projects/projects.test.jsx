@@ -61,6 +61,8 @@ const PROJECT = {
   owner_id: 10,
   name: 'D4 Verification Project',
   status: 'needs_review',
+  workflow_stage: 'for_review',
+  workflow_stage_label: 'For review',
   client_name: 'D4 Test Client',
   location: 'D4 Test Location',
   created_at: '2026-08-24T21:00:00',
@@ -126,7 +128,7 @@ describe('project dashboard', () => {
     const row = screen.getByRole('heading', { name: PROJECT.name }).closest('tr')
     expect(within(row).getByText(PROJECT.client_name)).toBeTruthy()
     expect(within(row).getByText(PROJECT.location)).toBeTruthy()
-    expect(within(row).getByText('needs review')).toBeTruthy()
+    expect(within(row).getByText('For review')).toBeTruthy()
     expect(screen.getByRole('link', { name: `Open ${PROJECT.name}` }).getAttribute('href')).toBe(
       '#/app/projects/129',
     )
@@ -146,7 +148,7 @@ describe('project dashboard', () => {
   })
 
   it('filters real project metadata and status without changing the records', async () => {
-    const second = { ...PROJECT, id: 130, name: 'Alpha workspace', location: 'Another site', status: 'draft', updated_at: '2026-08-25T22:00:00' }
+    const second = { ...PROJECT, id: 130, name: 'Alpha workspace', location: 'Another site', status: 'draft', workflow_stage: 'for_design', workflow_stage_label: 'For design', updated_at: '2026-08-25T22:00:00' }
     const records = [PROJECT, second]
     const original = JSON.stringify(records)
     listProjects.mockResolvedValue(records)
@@ -155,7 +157,7 @@ describe('project dashboard', () => {
     fireEvent.change(screen.getByLabelText('Search projects'), { target: { value: 'Another site' } })
     expect(screen.queryByRole('link', { name: `Open ${PROJECT.name}` })).toBeNull()
     expect(screen.getByRole('link', { name: 'Open Alpha workspace' })).toBeTruthy()
-    fireEvent.change(screen.getByLabelText('Project status'), { target: { value: 'needs_review' } })
+    fireEvent.change(screen.getByLabelText('Project status'), { target: { value: 'For review' } })
     expect(screen.getByText('No matching projects.')).toBeTruthy()
     fireEvent.change(screen.getByLabelText('Search projects'), { target: { value: '' } })
     expect(screen.getByRole('link', { name: `Open ${PROJECT.name}` })).toBeTruthy()
@@ -239,7 +241,7 @@ describe('project detail', () => {
       PROJECT.id,
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     )
-    expect(screen.getByText('needs review')).toBeTruthy()
+    expect(screen.getAllByText('For review').length).toBeGreaterThan(0)
     expect(screen.getAllByText(PROJECT.client_name).length).toBeGreaterThan(0)
     expect(screen.getByText(PROJECT.location)).toBeTruthy()
     expect(screen.getByRole('link', { name: /Clients & projects/ }).getAttribute('href')).toBe('#/app/clients')

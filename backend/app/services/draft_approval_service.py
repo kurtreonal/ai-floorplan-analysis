@@ -66,6 +66,8 @@ def submit(db, user, project_id, plan_id, data):
     if not previous or previous.action == 'DRAFT_RETURNED' or (decision and decision.action=='DRAFT_RETURNED' and decision.id>previous.id):
         record(db, user, 'DRAFT_SUBMITTED', 'review', review.id,
             f'Submitted planning draft revision {review.revision_number} for Admin review.')
+        from app.services import project_workflow_service as workflow
+        workflow.record(db, project_id, 'for_review', user, 'Designer submitted a draft for Admin review.')
         db.commit()
     return status(db, user, project_id, plan_id)
 
@@ -140,6 +142,9 @@ def decide(db, user, review_id, data):
             if approved_drafts(db,floor.project_id):
                 from app.services.approved_bom_publication import publish
                 publish(db,user,floor.project_id)
+        from app.services import project_workflow_service as workflow
+        workflow.record(db, floor.project_id, 'for_approval' if data.approve else 'for_design', user,
+                        'Admin approved the draft for the Client.' if data.approve else 'Admin returned the draft to the Designer.')
         db.commit()
     # Deliberately do not set approved_for_layout or rewrite the saved review.
     return status(db, user, floor.project_id, plan.id)

@@ -105,7 +105,7 @@ Rules these decisions change, to be updated in the ticket that implements them:
 
 ### Phase 1 — Data foundations
 
-**T1.1 Project workflow stages** (S4)
+**T1.1 Project workflow stages** (S4) — **done 16 December 2026**
 - New table `project_workflow_events` (`project_id`, `stage`, `actor_user_id`, `note`,
   `created_at`); the latest row is the current stage.
 - New `backend/app/services/project_workflow_service.py` with an allowed-transition map.

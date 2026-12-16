@@ -11,7 +11,7 @@ from app.models import User
 from app.models.client_workflow import ProjectAssignment
 from app.services.local_accounts import require_same_origin
 from fastapi import Request
-from app.schemas.project import ProjectCreate, ProjectResponse, ProjectUpdate
+from app.schemas.project import ProjectCreate, ProjectResponse, ProjectUpdate, WorkflowMove
 from app.services.project_service import (
     ProjectNotFoundError,
     create_project,
@@ -43,7 +43,41 @@ def project_response(db, project):
     result.preferred_designer_name = preferred.display_name if preferred else None
     designer = db.get(User, project.owner_id)
     result.designer_name = designer.display_name if designer else None
+    from app.services import project_workflow_service as workflow
+    result.workflow_stage = workflow.current_stage(db, project.id)
+    result.workflow_stage_label = workflow.LABELS[result.workflow_stage]
     return result
+
+
+def _project_or_404(db, user, project_id):
+    try:
+        return get_accessible_project(db, current_user=user, project_id=project_id)
+    except ProjectNotFoundError:
+        raise HTTPException(404, detail={'error': {'code': 'PROJECT_NOT_FOUND',
+            'message': 'The requested project was not found.', 'details': {}}}) from None
+
+
+@router.get('/{project_id}/workflow')
+def project_workflow(project_id: Annotated[int, Path(gt=0)],
+                     current_user: User = Depends(require_roles('ADMIN', 'DESIGNER')),
+                     database_session: Session = Depends(get_db)):
+    """Current stage, its history in time order, and (for Admin) the allowed next stages."""
+    from app.services import project_workflow_service as workflow
+    project = _project_or_404(database_session, current_user, project_id)
+    return workflow.summary(database_session, project.id, can_move=current_user.role.name == 'ADMIN')
+
+
+@router.post('/{project_id}/workflow')
+def move_project_stage(project_id: Annotated[int, Path(gt=0)], data: WorkflowMove, request: Request,
+                       current_user: User = Depends(require_roles('ADMIN')),
+                       database_session: Session = Depends(get_db)):
+    """Admin moves a project by hand; a move the workflow does not allow returns 409."""
+    from app.services import project_workflow_service as workflow
+    require_same_origin(request)
+    project = _project_or_404(database_session, current_user, project_id)
+    workflow.transition(database_session, project, data.stage, current_user, data.note)
+    database_session.commit()
+    return workflow.summary(database_session, project.id, can_move=True)
 
 
 @router.patch('/{project_id}', response_model=ProjectResponse)
