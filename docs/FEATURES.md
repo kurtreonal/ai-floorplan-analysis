@@ -49,6 +49,13 @@ All outputs are planning and estimation results, not approved electrical designs
 - A plan without a custom name is shown as "<floor> – <layout> layout" (for example
   "Ground Floor – Lighting + Power layout"), so renaming the floor renames it. A name a
   Designer gives the plan always wins.
+- Admin settings → Shared defaults → Bid rates: labor rate per m² of floor area, extra
+  charges (% of materials) and markup (% of materials + labor). They start empty (no
+  assumed rates) and only Admins can see or change them. Used by bid finalization (T3.4).
+- Placement rules for AI device placement are stored as versions; saving creates a new
+  active version and keeps earlier ones unchanged (`/api/admin/placement-rules`, Admin
+  only). Each rule names its source and is marked reference until VED confirms it. The
+  editor is ticket T6.1.
 - The preferred start date must be today or later, for Admin and for Client requests.
   An older date already saved on a project still loads, and it can be kept when
   other details are edited.

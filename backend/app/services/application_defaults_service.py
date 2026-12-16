@@ -3,6 +3,7 @@ import logging
 import re
 from sqlalchemy import inspect,select
 from pydantic import BaseModel,ConfigDict,Field,StrictBool
+from decimal import Decimal
 from typing import Literal
 from app.models.application_defaults import ApplicationDefaults
 from app.services.wiring_material_pairing import MaterialPair
@@ -28,6 +29,15 @@ class Defaults(BaseModel):
     power_wire_material_id:int|None=Field(default=None,gt=0)
     data_wire_material_id:int|None=Field(default=None,gt=0)
     planning_conductor_count:int=Field(default=3,ge=1,le=1000,strict=True)
+    # Bid rates (panel items S22-S24, ticket T1.4). Admin-only; unset until an Admin
+    # enters them (no hard-coded rates). Labor = rate x floor area (owner decision Q7);
+    # extra charges = a percentage of materials (Q4); markup applies to materials + labor.
+    labor_rate_per_square_meter:Decimal|None=Field(default=None,ge=0,max_digits=12,decimal_places=2)
+    extra_charge_percent:Decimal|None=Field(default=None,ge=0,le=100,max_digits=5,decimal_places=2)
+    markup_percent:Decimal|None=Field(default=None,ge=0,le=1000,max_digits=6,decimal_places=2)
+
+
+BID_RATE_FIELDS=('labor_rate_per_square_meter','extra_charge_percent','markup_percent')
 
 
 class DefaultsWrite(Defaults):
@@ -45,6 +55,13 @@ def retrieve(session):
     record=session.get(ApplicationDefaults,1) if available else None
     values=Defaults.model_validate(record.document).model_dump() if record else Defaults().model_dump()
     return dict(settings=values,revision=record.revision if record else 0,writable=available)
+
+
+def for_role(result, role_name):
+    """Bid rates are Admin business data; other roles get the defaults without them."""
+    if role_name != 'ADMIN':
+        result = dict(result, settings={**result['settings'], **dict.fromkeys(BID_RATE_FIELDS)})
+    return result
 
 
 def effective(session):
@@ -94,6 +111,7 @@ def save(session,user,data):
             option=session.get(Material,option_id)
             if not option or not option.is_active or option.unit not in ('meter','length','roll') or family(option.category+' '+option.name)!='conduit':
                 raise ValueError('Conduit choices require active raceway products, not loose fittings.')
+    values=Defaults.model_validate(values).model_dump(mode='json')  # JSON-safe (Decimal rates as strings)
     if record:
         record.document=values;record.revision+=1;record.updated_by_user_id=user.id
     else:

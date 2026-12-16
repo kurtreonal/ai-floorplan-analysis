@@ -8,8 +8,8 @@ from app.services import application_defaults_service as service
 router=APIRouter(tags=['application defaults'])
 
 @router.get('/api/application-defaults',response_model=service.DefaultsResponse)
-def get_defaults(_user=Depends(require_roles('ADMIN','DESIGNER')),session:Session=Depends(get_db)):
-    try:return service.retrieve(session)
+def get_defaults(user=Depends(require_roles('ADMIN','DESIGNER')),session:Session=Depends(get_db)):
+    try:return service.for_role(service.retrieve(session),user.role.name)
     except SQLAlchemyError:
         session.rollback();raise HTTPException(503,'Defaults are temporarily unavailable.') from None
 

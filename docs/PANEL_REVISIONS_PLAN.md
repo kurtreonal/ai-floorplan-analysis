@@ -138,7 +138,7 @@ Rules these decisions change, to be updated in the ticket that implements them:
   layout type; renaming the floor renames plans that still use the generated name.
 - Acceptance: allowed types come from the backend; plan names follow floor renames.
 
-**T1.4 Settings for labor, markup and placement rules** (S23, S25 setup)
+**T1.4 Settings for labor, markup and placement rules** (S23, S25 setup) — **done 17 December 2026**
 - `labor_rate`, `labor_basis` and `markup_percent` added to `Defaults` in
   `backend/app/services/application_defaults_service.py`. `save()` resets omitted fields, so
   the new fields must be preserved or always sent (`AdminDefaults.jsx`, `AdminWiringPairs.jsx`).
