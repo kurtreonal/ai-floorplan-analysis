@@ -224,7 +224,12 @@ def save_revision(session: Session, *, current_user: User, page_id: int,
         legend_ids = {item.catalog_legend_id for item in data.items if item.catalog_legend_id}
         if repository.existing_legend_ids(session, legend_ids) != legend_ids:
             raise SymbolLabellingServiceError("LABELLING_UNKNOWN_LEGEND")
-        payload = _canonical_items(data.items)
+        # A duplicate catalog entry (same name, another legend sheet) is stored as its canonical
+        # entry, so every symbol has one id in the labels and in training exports.
+        canonical = repository.canonical_legend_ids(session) if legend_ids else {}
+        items = [item.model_copy(update={"catalog_legend_id": canonical[item.catalog_legend_id]})
+                 if item.catalog_legend_id else item for item in data.items]
+        payload = _canonical_items(items)
         revision = repository.add_and_flush(session, LabellingRevision(
             page_id=page.id, revision_number=latest_number + 1, author_user_id=current_user.id,
             marked_complete=data.mark_complete, annotation_count=len(data.items),
@@ -362,6 +367,8 @@ def get_page_suggestions(session: Session, *, current_user: User, processed_dire
         legend_ids = {item.catalog_legend_id for item in items}
         if repository.existing_legend_ids(session, legend_ids) != legend_ids:
             raise SymbolLabellingServiceError("LABELLING_SUGGESTIONS_STALE")
+        canonical = repository.canonical_legend_ids(session) if legend_ids else {}
+        items = [item.model_copy(update={"catalog_legend_id": canonical[item.catalog_legend_id]}) for item in items]
         return {"page_id": page.id, "available": True, "detector": detector,
                 "generated_at": generated_at, "items": items}
     except SQLAlchemyError:
@@ -378,6 +385,7 @@ def export_set(session: Session, *, current_user: User, set_id: int) -> dict:
             raise SymbolLabellingServiceError("LABELLING_SET_NOT_FOUND")
         pages = repository.list_pages(session, set_id)
         latest = repository.latest_revisions(session, [page.id for page in pages])
+        canonical = repository.canonical_legend_ids(session)
         approved, pending = [], []
         for page in pages:
             if page.page_kind != "layout":
@@ -388,13 +396,17 @@ def export_set(session: Session, *, current_user: User, set_id: int) -> dict:
                                 "state": _state(page, revision)})
                 continue
             items = json.loads(revision.annotations_json)
-            legends = repository.legends_by_id(
-                session, {item["catalog_legend_id"] for item in items if "catalog_legend_id" in item})
+            legend_ids = {item["catalog_legend_id"] for item in items if "catalog_legend_id" in item}
+            legends = repository.legends_by_id(session, legend_ids | {canonical.get(i, i) for i in legend_ids})
             for item in items:
                 legend = legends.get(item.get("catalog_legend_id"))
                 if legend is not None:
                     item["catalog_legend_name"] = legend.name
                     item["catalog_class_id"] = legend.class_id
+                    # Older revisions may hold a duplicate entry; name its canonical symbol too.
+                    main = legends[canonical.get(legend.id, legend.id)]
+                    item["canonical_legend_id"] = main.id
+                    item["canonical_legend_name"] = main.name
             approved.append({
                 "page_id": page.id, "project_group": page.project_group,
                 "source_sha256": page.source_sha256, "width": page.width, "height": page.height,

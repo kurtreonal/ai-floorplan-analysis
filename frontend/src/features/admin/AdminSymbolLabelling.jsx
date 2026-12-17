@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { listAdminLegends } from '../../api/adminLegends.js'
-import { legendDisplayName, legendSourceSuffix } from '../../api/legendChoices.js'
+import { groupLegendChoices, legendDisplayName, legendSourceSuffix } from '../../api/legendChoices.js'
 import {
   approveLabellingRevision,
   createLabellingSet,
@@ -284,9 +284,17 @@ export function LabellingWorkspace({ pageId, capabilities, legends, onClose }) {
     return () => { active = false }
   }, [pageId, apply])
 
-  const legendOptions = useMemo(() => legends.filter((row) => row.is_active).map((row) => ({
-    id: row.id, label: legendDisplayName(row.name), description: legendSourceSuffix(row.name) || `class ${row.class_id}`,
-  })), [legends])
+  // Identical names from different legend sheets are one symbol: list it once, under its
+  // canonical (lowest) id, as the backend stores it. Older labels may hold another copy's id.
+  const legendGroups = useMemo(() => groupLegendChoices(legends.filter((row) => row.is_active)), [legends])
+  const legendOptions = useMemo(() => legendGroups.map((group) => ({
+    id: group.id, label: group.displayName,
+    description: group.aliases.length > 1 ? `${group.aliases.length} legend sheets` : legendSourceSuffix(group.name) || `class ${group.class_id}`,
+  })), [legendGroups])
+  const canonicalLegendId = useMemo(() => {
+    const lookup = new Map(legendGroups.flatMap((group) => group.aliases.map((alias) => [alias.id, group.id])))
+    return (id) => lookup.get(id) ?? id
+  }, [legendGroups])
   const legendName = useCallback((id) => {
     const row = legends.find((legend) => legend.id === id)
     return row ? legendDisplayName(row.name) : `Catalog entry #${id}`
@@ -483,7 +491,7 @@ export function LabellingWorkspace({ pageId, capabilities, legends, onClose }) {
             ? <label className="labelling-field">Active label — legend wording (not in catalog)
                 <input value={activeLabel.out_of_catalog_text} maxLength={200}
                   onChange={(event) => setActiveLabel({ out_of_catalog_text: event.target.value })} /></label>
-            : <SearchableSelect label="Active label" options={legendOptions} value={activeLabel?.catalog_legend_id ?? ''}
+            : <SearchableSelect label="Active label" options={legendOptions} value={canonicalLegendId(activeLabel?.catalog_legend_id) ?? ''}
                 placeholder="Choose the label for new boxes" searchPlaceholder="Search legend entries… (L)"
                 help="Every new symbol box gets this label until you choose another."
                 onChange={(value) => chooseLabel(Number(value) ? { catalog_legend_id: Number(value) } : null)} />}
@@ -520,7 +528,7 @@ export function LabellingWorkspace({ pageId, capabilities, legends, onClose }) {
               ? <p>{selected.catalog_legend_id ? legendName(selected.catalog_legend_id) : `Not in catalog: ${selected.out_of_catalog_text}`}</p>
               : <>
                 {selected.out_of_catalog_text === undefined
-                  ? <SearchableSelect label="Legend entry" options={legendOptions} value={selected.catalog_legend_id ?? ''}
+                  ? <SearchableSelect label="Legend entry" options={legendOptions} value={canonicalLegendId(selected.catalog_legend_id) ?? ''}
                       placeholder="Choose the legend entry" searchPlaceholder="Search legend entries…"
                       help="Changing it also makes it the active label for new boxes."
                       onChange={(value) => { const id = Number(value) || undefined; update(selected.id, { catalog_legend_id: id }); if (id) chooseLabel({ catalog_legend_id: id }) }} />

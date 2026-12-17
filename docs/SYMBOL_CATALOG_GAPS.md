@@ -111,20 +111,20 @@ Sets = how many training drawing sets show the symbol. Glyph: **drawn** (a shape
 
 ## Requested by the owner but not on any training legend
 
-| Symbol | Price type to add | Glyph source needed |
+| Symbol | Price type | Glyph source |
 |---|---|---|
-| UPS convenience outlet | `ups_outlet` | VED drawing or labelled PEC reference |
-| Special purpose outlet | `special_purpose_outlet` | VED drawing or labelled PEC reference |
-| GFCI duplex outlet (already in catalog) | `gfci_outlet` (today prices as plain duplex) | exists |
-| Weatherproof duplex outlet (already in catalog) | `weatherproof_outlet` (today prices as plain duplex) | exists |
+| UPS convenience outlet | `ups_outlet` (added in Phase B) | PEC reference |
+| Special purpose outlet | `special_purpose_outlet` (added in Phase B) | PEC reference |
+| GFCI duplex outlet (already in catalog) | `duplex_outlet`, kept apart by the protected word "GFCI" | exists |
+| Weatherproof duplex outlet (already in catalog) | `duplex_outlet`, kept apart by the protected word "weatherproof" | exists |
 
 ## Catalog clean-up found on the way
 
 - **Test leftovers in the live catalog:** `TEST` and three `j5-7b352b0b…` entries
   (active / inactive / second) are fixtures from an old test, not drawing symbols.
   They were already inactive (checked 17 December 2026).
-- **Exact duplicates:** 24 names appear 2–6 times (Phase B merges them into one entry
-  with hidden aliases).
+- **Exact duplicates:** 24 names appear 2–6 times. Phase B treats each set as one symbol
+  (see below).
 
 ## Decisions (owner, 16 December 2026)
 
@@ -154,8 +154,30 @@ default; `--apply` writes. A second run skips everything already present.
   in the legend editor.
 - **Test leftovers:** all four were already inactive; nothing changed.
 - **Not added:** wall-mounted FCU (mechanical, not in the four approved groups).
-- **Still to do:** the price types (`ups_outlet`, `special_purpose_outlet`, `gfci_outlet`,
-  `weatherproof_outlet`) belong to Phase B's `device_type()` change. Until then the new
-  outlets price like other outlets, or show as a price gap.
+- **Price types:** added in Phase B (below).
 - The detector can't propose the new symbols until labelled examples exist and SD3 is
   trained. Designers place them from the device library, and labellers can label them now.
+
+## Phase B result (17 December 2026)
+
+The device library, detection review and Admin pages already showed identical names once,
+by the exact-name rule (`legend_identity`; frontend `groupLegendChoices`). So Phase B
+reuses that rule instead of adding an alias table (owner's choice, 17 December 2026).
+Nothing in the database is renamed, merged or deleted.
+
+- **One canonical entry per symbol:** `legend_identity.canonical_ids()` maps each catalog id
+  to the lowest active id with the same name (ignoring the `[sheet-…]` / `[pdf-…]` tag).
+  The other ids stay valid aliases, so old plans, labels and corrections keep working.
+- **Labelling:** the picker lists each symbol once ("2 legend sheets" when it came from
+  several). A label saved with a duplicate's id is stored under the canonical id, and
+  detector suggestions use it too. The export adds `canonical_legend_id` and
+  `canonical_legend_name` to every item, so older revisions that hold a duplicate's id
+  still name one symbol. SD3 (Phase E) should train on these fields.
+- **Price types:** `ups_outlet` and `special_purpose_outlet` are new; Admin assigns their
+  products and prices in Material assemblies (none exist yet, so they show as price gaps).
+  GFCI and weatherproof outlets keep `duplex_outlet`, because pricing already keeps them
+  apart: "GFCI" and "weatherproof" are protected words, so a GFCI outlet never takes a plain
+  duplex product (checked on the live catalog). New types would only have meant retyping
+  the four existing GFCI and weatherproof products.
+- **Not changed:** the detector still has 80 per-sheet classes (Phase E retrains on
+  canonical symbols), and detection review already shows identical names once.

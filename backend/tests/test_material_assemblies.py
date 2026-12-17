@@ -120,7 +120,10 @@ def test_disabled_default_does_not_automatically_choose_only_remaining_recipe(co
 
 @pytest.mark.parametrize('name,kind',[('One gang device switch','switch_1gang'),('Two gang device switch','switch_2gang'),
     ('Three gang device switch','switch_3gang'),('Three way device switch','switch_3way'),
-    ('Single data outlet','data_simplex'),('Duplex floor-mounted data outlet','data_duplex'),('CCTV camera (dome type)','cctv')])
+    ('Single data outlet','data_simplex'),('Duplex floor-mounted data outlet','data_duplex'),('CCTV camera (dome type)','cctv'),
+    ('UPS convenience outlet','ups_outlet'),('UPS duplex convenience outlet [sheet-9:L03]','ups_outlet'),
+    ('Special purpose outlet','special_purpose_outlet'),('Special Purpose (ACU, WH, D, R, etc.) outlet','special_purpose_outlet'),
+    ('Uninterruptible power supply',None),('Duplex 3-prong power outlet with GFCI','duplex_outlet')])
 def test_device_types_are_not_interchanged(name,kind):
     assert service.device_type(name)==kind
 

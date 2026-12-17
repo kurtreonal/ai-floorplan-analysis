@@ -69,6 +69,12 @@ def existing_legend_ids(session: Session, legend_ids: set[int]) -> set[int]:
     return set(session.scalars(select(SymbolLegend.id).where(SymbolLegend.id.in_(legend_ids))))
 
 
+def canonical_legend_ids(session: Session) -> dict[int, int]:
+    """Every catalog id -> its canonical id (identical names are one symbol)."""
+    from app.services.legend_identity import canonical_ids
+    return canonical_ids(session.scalars(select(SymbolLegend)))
+
+
 def legends_by_id(session: Session, legend_ids: set[int]) -> dict[int, SymbolLegend]:
     if not legend_ids:
         return {}

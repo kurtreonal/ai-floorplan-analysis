@@ -8,7 +8,7 @@ import { notify } from '../../components/notifications.js'
 import './adminCatalog.css'
 import './reviewDecisions.css'
 
-const types=[['simplex_outlet','Simplex outlet'],['duplex_outlet','Duplex outlet'],['switch_1gang','1-gang switch'],
+const types=[['simplex_outlet','Simplex outlet'],['duplex_outlet','Duplex outlet'],['ups_outlet','UPS convenience outlet'],['special_purpose_outlet','Special purpose outlet'],['switch_1gang','1-gang switch'],
   ['switch_2gang','2-gang switch'],['switch_3gang','3-gang switch'],['switch_3way','3-way switch'],
   ['data_simplex','Single data outlet'],['data_duplex','Duplex data outlet'],['cctv','CCTV camera'],
   ['light_single','Single-tube light'],['light_twin','Twin-tube light'],['downlight','Downlight'],['troffer','Troffer'],

@@ -80,6 +80,11 @@ class SymbolLabellingTests(unittest.TestCase):
             managed_accounts(session, cls.designer)
             cls.legend = SymbolLegend(class_id=900_000 + int(marker[:4], 16), name=f"Labelling fixture {marker}")
             session.add(cls.legend)
+            session.flush()
+            # The same symbol imported again from another legend sheet: an alias of cls.legend.
+            cls.copy = SymbolLegend(class_id=cls.legend.class_id + 70_000,
+                                    name=f"Labelling fixture {marker} [sheet-99:L01]")
+            session.add(cls.copy)
             session.commit()
             cls.user_ids = (cls.admin.id, cls.approver.id, cls.designer.id)
             files = []
@@ -116,7 +121,7 @@ class SymbolLabellingTests(unittest.TestCase):
             session.execute(delete(LabellingSet).where(LabellingSet.created_by_user_id.in_(cls.user_ids)))
             session.execute(delete(DatasetApproverAssignment).where(
                 DatasetApproverAssignment.assignee_user_id.in_(cls.user_ids)))
-            session.execute(delete(SymbolLegend).where(SymbolLegend.id == cls.legend.id))
+            session.execute(delete(SymbolLegend).where(SymbolLegend.id.in_((cls.legend.id, cls.copy.id))))
             delete_fixture_activity(session, cls.user_ids)
             delete_managed_accounts(session, cls.user_ids)
             session.execute(delete(User).where(User.id.in_(cls.user_ids)))
@@ -228,6 +233,12 @@ class SymbolLabellingTests(unittest.TestCase):
             self.assertEqual(len(session.scalars(select(LabellingRevision).where(
                 LabellingRevision.page_id == self.layout_id)).all()), 2)
 
+    def test_duplicate_catalog_entry_is_saved_as_its_canonical_symbol(self) -> None:
+        self._login(self.admin)
+        saved = self._save(0, [self._symbol(catalog_legend_id=self.copy.id)])
+        self.assertEqual(saved.status_code, 201, saved.text)
+        self.assertEqual(saved.json()["items"][0]["catalog_legend_id"], self.legend.id)
+
     def test_approval_rules_and_export(self) -> None:
         self._assign_approver(self.approver)
         self._login(self.admin)
@@ -248,6 +259,7 @@ class SymbolLabellingTests(unittest.TestCase):
         self.assertEqual(len(export["approved_pages"]), 1)
         item = export["approved_pages"][0]["items"][0]
         self.assertEqual(item["catalog_legend_name"], self.legend.name)
+        self.assertEqual((item["canonical_legend_id"], item["canonical_legend_name"]), (self.legend.id, self.legend.name))
         self._login(self.admin)
         self.assertEqual(self._save(3, [self._symbol()], complete=True).status_code, 201)
         page = self.client.get(f"/api/admin/symbol-labelling/pages/{self.layout_id}").json()
