@@ -5,6 +5,14 @@ import { Button } from '../../components/ui/button.jsx'
 import { SearchableSelect } from './SearchableSelect.jsx'
 import { materialOptions } from './materialOptions.js'
 
+// Admin-only bid rates (T1.4). Labor = rate x floor area; extra charges = % of materials;
+// markup applies to materials + labor. The backend stores and computes; nothing is hard-coded.
+const BID_RATES = [
+  ['labor_rate_per_square_meter', 'Labor rate (PHP per m² of floor area)', '0.01', 'Admin enters the floor area when finalizing a bid.'],
+  ['extra_charge_percent', 'Extra charges (% of materials)', '0.01', 'Added to the material estimate on the final bid.'],
+  ['markup_percent', 'Markup (% of materials + labor)', '0.01', 'Applied after extra charges and labor.'],
+]
+
 export function AdminDefaults() {
   const [record,setRecord] = useState(null), [materials,setMaterials] = useState([])
   const [error,setError] = useState(''), [message,setMessage] = useState(''), [busy,setBusy] = useState(false)
@@ -24,7 +32,9 @@ export function AdminDefaults() {
         outlet_center_height_meters:Number(data.get('outlet_center_height_meters')), switch_center_height_meters:Number(data.get('switch_center_height_meters')),
         planning_conductor_count:Number(data.get('planning_conductor_count')), display_units:data.get('display_units'),
         ...Object.fromEntries(['lighting','power','data'].map(key=>[key+'_wire_material_id',data.get(key+'_wire_material_id') ? Number(data.get(key+'_wire_material_id')) : null])),
-        ...Object.fromEntries(['editor_snapping','show_blueprint','show_walls','show_symbols','show_wiring'].map(key=>[key,data.has(key)])) }))
+        ...Object.fromEntries(['editor_snapping','show_blueprint','show_walls','show_symbols','show_wiring'].map(key=>[key,data.has(key)])),
+        // Bid rates: an empty field means "not set" (no assumed rate).
+        ...Object.fromEntries(BID_RATES.map(([key])=>[key,data.get(key)?.trim() || null])) }))
       setMessage('New-plan defaults saved. Existing plan settings are preserved.')
     } catch (failure) { setError(failure.message) } finally { setBusy(false) }
   }
@@ -48,7 +58,10 @@ export function AdminDefaults() {
         <label>Display / print scale — 1:N<input name="scale_denominator" type="number" min="1" max="100000" step="any" required defaultValue={record.settings.scale_denominator}/><small>Enter N. For a 1:100 display, enter 100.</small></label>
         <label>Display units<select name="display_units" defaultValue={record.settings.display_units}><option value="metric">Metric (mtrs)</option><option value="imperial">Imperial (ft)</option></select></label>
       </div></fieldset>
-      <fieldset disabled={busy || !record.writable} className="admin-config-group"><legend>4. Initial workspace view</legend><p>Personal preferences take priority when a user opens the editor.</p><div className="admin-config-checks">
+      <fieldset disabled={busy || !record.writable} className="admin-config-group"><legend>4. Bid rates</legend><p>Used when an Admin finalizes a won bid. Leave a field empty until VED confirms the rate. Only Admins see these.</p><div className="admin-config-grid">
+        {BID_RATES.map(([key,label,step,help]) => <label key={key}>{label}<input name={key} type="number" min="0" max={key==='extra_charge_percent' ? 100 : key==='markup_percent' ? 1000 : undefined} step={step} defaultValue={record.settings[key] ?? ''} placeholder="Not set"/><small>{help}</small></label>)}
+      </div></fieldset>
+      <fieldset disabled={busy || !record.writable} className="admin-config-group"><legend>5. Initial workspace view</legend><p>Personal preferences take priority when a user opens the editor.</p><div className="admin-config-checks">
         {[['editor_snapping','Drawing magnets','Snap nearby drawing points and devices.'],['show_blueprint','Show the original blueprint','Keep the reference drawing visible.'],['show_walls','Show walls','Display the architecture layer.'],['show_symbols','Show devices','Display placed and detected device symbols.'],['show_wiring','Show wiring','Display electrical paths.']].map(([key,label,help])=><label key={key}><input name={key} type="checkbox" defaultChecked={record.settings[key]}/><span><strong>{label}</strong><small>{help}</small></span></label>)}
       </div></fieldset>
       <footer className="admin-config-footer"><Button type="submit" disabled={busy || !record.writable}>{busy ? 'Saving…' : 'Save new-plan defaults'}</Button>{message && <p role="status">{message}</p>}</footer>

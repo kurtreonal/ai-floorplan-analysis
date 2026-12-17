@@ -574,6 +574,7 @@ created by the same additive top-up:
 | `labelling_revisions` | Append-only label JSON per page, with author, completeness and payload hash |
 | `draft_bom_publications` | Captured Client BOM for each Admin-approved Designer draft (replaced JSON files, 16 December 2026) |
 | `project_workflow_events` | Project workflow stage history; the latest row is the current stage (T1.1, 16 December 2026) |
+| `placement_rule_sets` | Versioned AI device-placement rules; one active version, earlier versions unchanged (T1.4, 17 December 2026) |
 
 The SQLAlchemy models in `backend/app/models/` are the full, current table list.
 

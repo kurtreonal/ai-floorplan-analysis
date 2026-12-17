@@ -21,9 +21,9 @@ is in Git history (`git log --all -- <path>`).
 
 | Suite | Result |
 |---|---|
-| Frontend (`npm.cmd test`) | **923 passed, 0 failed**; all 125 test files load |
+| Frontend (`npm.cmd test`) | **924 passed, 0 failed**; all 126 test files load |
 | Frontend lint and build | PASS |
-| Backend (isolated DB) | **1889 passed, 1 failed** of 1890, 4 skipped (16 December, T1.3). The failure is the known flaky `test_manual_item_prices` (§4); it passes alone |
+| Backend (isolated DB) | **1899 passed, 0 failed**, 4 skipped (17 December, T1.4). The flaky pricing pair (§4) passed this run |
 | `compileall` (app, tests, scripts) | PASS |
 | Markdown links | All resolve |
 

@@ -183,6 +183,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(contact_router)
     from app.api.routes.workspace_reset import router as workspace_reset_router
     application.include_router(workspace_reset_router)
+    from app.api.routes.placement_rules import router as placement_rules_router
+    application.include_router(placement_rules_router)
     return application
 
 
