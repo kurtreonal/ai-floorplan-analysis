@@ -101,3 +101,16 @@ def test_access_logs_never_include_oauth_query_values():
     assert AuthQueryRedactor().filter(record)
     assert 'private-' not in record.getMessage()
     assert '/api/auth/callback HTTP/' in record.getMessage()
+
+
+def test_unknown_google_user_is_told_the_request_awaits_admin(setup):
+    # T2.1: the sign-up request is kept (commit), no session is created, and the
+    # browser lands on the sign-in page with the pending reason.
+    from app.services.authentication import AccountPendingActivation
+    client,_,database,_,state=setup
+    with patch('app.api.routes.auth.resolve_external_user',side_effect=AccountPendingActivation()):
+        response=client.get(f'/api/auth/callback?state={state}&code=synthetic',
+                            headers={'Accept':'text/html'},follow_redirects=False)
+    assert response.status_code==303 and response.headers['location'].endswith('auth_error=account-pending')
+    database.commit.assert_called_once()
+    assert client.get('/api/auth/me').status_code==401

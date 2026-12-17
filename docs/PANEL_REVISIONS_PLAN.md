@@ -149,7 +149,7 @@ Rules these decisions change, to be updated in the ticket that implements them:
 
 ### Phase 2 — Client onboarding and intake
 
-**T2.1 Pending Google sign-up** (S8)
+**T2.1 Pending Google sign-up** (S8) — **done 17 December 2026**
 - New table `account_signup_requests` (`provider`, `subject`, `email`, `name`, `status`
   pending/activated/rejected, `user_id`, `reviewed_by`, `reviewed_at`).
 - `resolve_external_user` in `backend/app/services/authentication.py` records or refreshes

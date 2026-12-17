@@ -40,6 +40,7 @@ async def auth_exception_handler(request: Request, error: HTTPException):
     if navigation and _accepts_html(request.headers.get('accept','')):
         code = error.detail.get('error', {}).get('code') if isinstance(error.detail, dict) else None
         reason=('account-not-provisioned' if code == 'ACCOUNT_NOT_PROVISIONED' else
+                'account-pending' if code == 'ACCOUNT_PENDING_ACTIVATION' else
                 'service-unavailable' if error.status_code==503 else
                 'provider-unavailable' if error.status_code>=500 else 'signin-failed')
         # Never echo provider queries, tokens, internal messages or return URLs.

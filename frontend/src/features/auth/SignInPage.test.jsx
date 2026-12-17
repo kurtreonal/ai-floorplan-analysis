@@ -94,3 +94,20 @@ describe('Google-style password sign-in', () => {
     expect(screen.getByLabelText('Email or username').value).toBe('designer')
   })
 })
+
+describe('Google sign-up requests (T2.1)', () => {
+  afterEach(() => { window.location.hash = '' })
+
+  it('tells an unknown Google user that Admin will review the request', () => {
+    window.location.hash = '#/signin?auth_error=account-pending'
+    render(<SignInPage session={session()} />)
+    expect(screen.getByRole('status').textContent).toMatch(/VED Admin will review your request/)
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('keeps a rejected or unknown account blocked with a plain message', () => {
+    window.location.hash = '#/signin?auth_error=account-not-provisioned'
+    render(<SignInPage session={session()} />)
+    expect(screen.getByRole('alert').textContent).toMatch(/cannot sign in to VED/)
+  })
+})

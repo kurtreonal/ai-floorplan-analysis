@@ -8,8 +8,13 @@ All outputs are planning and estimation results, not approved electrical designs
 
 - Admin creates Designer and Client accounts with a username and password
   (Settings → Users). Names are first/middle/last; phone (7+ digits) and location are
-  required. Google never creates an account or merges users by email; a user links
-  Google after signing in (User settings → Sign-in methods).
+  required. Google never merges users by email; existing users link Google after signing
+  in (User settings → Sign-in methods).
+- Google sign-up (T2.1): someone VED does not know who signs in with Google sees "VED Admin
+  will review your request" and gets no session. The request appears under Settings →
+  Users → Sign-up requests; Activate creates a Client account linked to that Google
+  account (they can set a password later with "Forgot password"), Reject keeps it blocked.
+  Repeat sign-ins update the same request.
 - Sign-in works like Google's: enter an email or username, then the password, or use
   "Sign in with Google". There is no extra code step on a new device.
 - Passwords need at least 8 characters.

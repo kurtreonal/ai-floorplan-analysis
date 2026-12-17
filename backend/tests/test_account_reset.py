@@ -9,7 +9,14 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_engine
 from app.models import FloorPlan, ProcessingJob, Project, ProjectFloor, Role, User
-from app.services.authentication import ExternalOIDCIdentity, resolve_external_user, AccountNotProvisioned
+from app.services.authentication import ExternalOIDCIdentity, resolve_external_user, AccountPendingActivation
+
+
+def setUpModule():
+    # T2.1 table, created on its own connection BEFORE any test transaction opens
+    # (MySQL DDL implicitly commits the connection's open transaction).
+    from app.models.account_signup import AccountSignupRequest
+    AccountSignupRequest.__table__.create(get_engine(), checkfirst=True)
 
 
 spec = importlib.util.spec_from_file_location("reset_local_accounts", Path(__file__).resolve().parents[2] / "scripts/reset_local_accounts.py")
@@ -85,10 +92,10 @@ class AccountResetMySQLTests(unittest.TestCase):
             self.assertEqual(refreshed.id, original_id)
             self.assertEqual(refreshed.role.name, "ADMIN")
             self.assertEqual(project.owner_id, original_id)
-            # Since 25 October a Google sign-in does not rename a managed account, and an
-            # unknown identity is rejected instead of auto-created (AGENTS.md section 23).
+            # Since 25 October a Google sign-in does not rename a managed account. Since T2.1 an
+            # unknown identity becomes a pending sign-up request, never an account (AGENTS.md section 23).
             self.assertIsNone(refreshed.email)
-            with self.assertRaises(AccountNotProvisioned):
+            with self.assertRaises(AccountPendingActivation):
                 resolve_external_user(session, ExternalOIDCIdentity(provider="google", subject=uuid4().hex))
         finally:
             session.close()
