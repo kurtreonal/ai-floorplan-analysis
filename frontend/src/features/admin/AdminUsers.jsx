@@ -6,6 +6,7 @@ import { workflowRequest } from '../../api/clientWorkflow.js'
 import { Button } from '../../components/ui/button.jsx'
 import { AccountDialog } from '../settings/AccountDialog.jsx'
 import { PersonFields } from './PersonFields.jsx'
+import { SignupRequests } from './SignupRequests.jsx'
 
 export function AdminUsers({ onChanged }) {
   const [accounts, setAccounts] = useState([]), [error, setError] = useState(''), [loading, setLoading] = useState(true)
@@ -45,7 +46,8 @@ export function AdminUsers({ onChanged }) {
   const filtered = accounts.filter(x => (roleFilter === 'all' || x.role === roleFilter) && `${x.label} ${x.username || ''} ${x.email || ''} ${x.role}`.toLowerCase().includes(search.toLowerCase()))
   const pageCount = Math.max(1, Math.ceil(filtered.length / 10)), currentPage = Math.min(page, pageCount - 1)
   return <section className="workflow-panel account-management" aria-labelledby="managed-users-title">
-    <header className="account-section-heading"><div><h2 id="managed-users-title"><Users size={20} aria-hidden="true"/> Users</h2><p>Admin-managed access for Designers and Clients. Google never creates an account.</p></div><Button onClick={() => { setFormError(''); setEditor({ role: 'DESIGNER' }) }}><Plus size={16}/>Add user</Button></header>
+    <header className="account-section-heading"><div><h2 id="managed-users-title"><Users size={20} aria-hidden="true"/> Users</h2><p>Admin-managed access for Designers and Clients. Google sign-ups wait here for Admin activation.</p></div><Button onClick={() => { setFormError(''); setEditor({ role: 'DESIGNER' }) }}><Plus size={16}/>Add user</Button></header>
+    <SignupRequests/>
     <div className="account-list-controls"><label className="account-search"><Search size={17} aria-hidden="true"/><input aria-label="Search users" placeholder="Search name, username or email" value={search} onChange={e => { setSearch(e.target.value); setPage(0) }}/></label><label>Role<select aria-label="Filter users by role" value={roleFilter} onChange={e => { setRoleFilter(e.target.value); setPage(0) }}><option value="all">All roles</option><option value="DESIGNER">Designers</option><option value="CLIENT">Clients</option><option value="ADMIN">Admins</option></select></label></div>
     {loading && <p role="status">Loading users…</p>}{error && <p role="alert">{error}</p>}{notice && <p className="account-notice" role="status">{notice}</p>}
     <div className="studio-table-scroll"><table className="studio-project-table"><caption className="sr-only">User accounts and access management</caption><thead><tr><th>User</th><th>Role</th><th>Sign-in</th><th>Access</th><th>Actions</th></tr></thead><tbody>

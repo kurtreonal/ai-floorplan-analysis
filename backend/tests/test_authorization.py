@@ -14,7 +14,14 @@ from app.core.config import Settings, get_settings
 from app.core.database import get_db, get_engine
 from app.main import create_app
 from app.models import Role, User
-from app.services.authentication import AccountNotProvisioned, ExternalOIDCIdentity, resolve_external_user
+from app.services.authentication import AccountPendingActivation, ExternalOIDCIdentity, resolve_external_user
+
+
+def setUpModule():
+    # T2.1 table, created on its own connection BEFORE any test transaction opens
+    # (MySQL DDL implicitly commits the connection's open transaction).
+    from app.models.account_signup import AccountSignupRequest
+    AccountSignupRequest.__table__.create(get_engine(), checkfirst=True)
 from tests.managed_accounts import managed_accounts
 
 
@@ -222,9 +229,11 @@ class RoleAuthorizationTests(unittest.TestCase):
             }
         )
 
-        # Google never creates accounts (invitation-only); role claims change nothing.
-        with self.assertRaises(AccountNotProvisioned):
+        # Google never creates accounts: an unknown identity becomes a pending sign-up
+        # request for Admin review (T2.1), and role claims change nothing.
+        with self.assertRaises(AccountPendingActivation):
             resolve_external_user(self.database_session, identity)
+        self.assertIsNone(self.database_session.scalar(select(User).where(User.email == "provider-role@example.test")))
 
     def test_c2_and_c3_routes_and_current_user_remain_available(self) -> None:
         auth_paths = {

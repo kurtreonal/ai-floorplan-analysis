@@ -92,3 +92,4 @@ __all__ = (
 from app.models.client_workflow import LocalCredential, LinkedIdentity, ProjectAssignment, ProjectPublication, DraftBomPublication
 from app.models.project_workflow import ProjectWorkflowEvent
 from app.models.placement_rule_set import PlacementRuleSet
+from app.models.account_signup import AccountSignupRequest

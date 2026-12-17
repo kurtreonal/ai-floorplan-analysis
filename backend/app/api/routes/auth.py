@@ -28,6 +28,7 @@ from app.services.local_accounts import (require_same_origin, throttle, sign_in,
 from app.services.authentication import (
     AuthenticationServiceError,
     AccountNotProvisioned,
+    AccountPendingActivation,
     ExternalOIDCIdentity,
     resolve_external_user,
 )
@@ -293,6 +294,11 @@ async def oauth_callback(
             code="OIDC_IDENTITY_INVALID",
             message="The validated OIDC identity contains invalid profile data.",
         ) from None
+    except AccountPendingActivation:
+        database_session.commit()  # keep the sign-up request; still no session
+        request.session.clear()
+        raise _authentication_error(status_code=403, code='ACCOUNT_PENDING_ACTIVATION',
+            message='Your sign-up request was sent to VED Admin. You can sign in once Admin activates your account.') from None
     except AccountNotProvisioned:
         database_session.rollback()
         request.session.clear()

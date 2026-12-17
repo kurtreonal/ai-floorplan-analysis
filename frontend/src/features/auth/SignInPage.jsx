@@ -52,8 +52,9 @@ export function SignInPage({ session }) {
         <p className="auth-intro">{isAuthenticated ? 'Pick up where you left off.' : step === 'recover' ? 'We will email a code to the address on your account.' : 'Use your email or username.'}</p>
 
         {hasError && (
-          <div className="auth-message auth-message-error" role="alert">
-            {authReason === 'account-not-provisioned' ? 'This Google account is not connected to a VED account. Sign in with your email or username, then connect Google in User settings.'
+          <div className={`auth-message${authReason === 'account-pending' ? '' : ' auth-message-error'}`} role={authReason === 'account-pending' ? 'status' : 'alert'}>
+            {authReason === 'account-pending' ? 'Thanks for signing up. VED Admin will review your request; you can sign in with Google once your account is activated. Already have a VED account? Sign in with your password, then connect Google in User settings.'
+              : authReason === 'account-not-provisioned' ? 'This Google account cannot sign in to VED. Sign in with your email or username, or contact VED Admin.'
               : session.status === 'error' ? 'The sign-in service is temporarily unavailable. Try again in a moment.'
                 // A failed sign-out keeps the session; never present it as a sign-in failure.
                 : isAuthenticated && session.error ? 'We couldn’t sign you out. Please try again.'
@@ -104,7 +105,7 @@ export function SignInPage({ session }) {
               {busy ? 'Connecting…' : 'Sign in with Google'}
               {!busy && <ArrowRight size={18} aria-hidden="true" />}
             </button>
-            <p className="signin-access-note">Accounts are created by VED Admin. Google works once you connect it in User settings.</p>
+            <p className="signin-access-note">New here? Sign in with Google to request a Client account; VED Admin activates it. Existing users can connect Google in User settings.</p>
           </div>
         )}
 

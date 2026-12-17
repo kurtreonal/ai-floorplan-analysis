@@ -185,6 +185,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(workspace_reset_router)
     from app.api.routes.placement_rules import router as placement_rules_router
     application.include_router(placement_rules_router)
+    from app.api.routes.signup_requests import router as signup_requests_router
+    application.include_router(signup_requests_router)
     return application
 
 

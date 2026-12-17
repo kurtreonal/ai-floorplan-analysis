@@ -1,5 +1,5 @@
 from io import BytesIO
-from zipfile import ZipFile
+from zipfile import ZipFile, ZipInfo
 from xml.sax.saxutils import escape
 from types import SimpleNamespace
 from uuid import uuid4
@@ -19,9 +19,13 @@ def workbook(rows):
         for n, row in enumerate(rows, 1))
     stream = BytesIO()
     with ZipFile(stream, 'w') as archive:
-        archive.writestr('xl/workbook.xml', '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Devices" sheetId="1" r:id="r1"/></sheets></workbook>')
-        archive.writestr('xl/_rels/workbook.xml.rels', '<Relationships><Relationship Id="r1" Target="worksheets/sheet1.xml"/></Relationships>')
-        archive.writestr('xl/worksheets/sheet1.xml', f'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>{contents}</sheetData></worksheet>')
+        # A fixed timestamp: the same rows always give the same bytes (writestr with a
+        # bare name stamps the current time, so two builds a second apart differ).
+        def add(name, text):
+            archive.writestr(ZipInfo(name, (2026, 1, 1, 0, 0, 0)), text)
+        add('xl/workbook.xml', '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Devices" sheetId="1" r:id="r1"/></sheets></workbook>')
+        add('xl/_rels/workbook.xml.rels', '<Relationships><Relationship Id="r1" Target="worksheets/sheet1.xml"/></Relationships>')
+        add('xl/worksheets/sheet1.xml', f'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>{contents}</sheetData></worksheet>')
     return stream.getvalue()
 
 

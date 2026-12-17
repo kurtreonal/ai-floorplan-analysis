@@ -14,6 +14,10 @@ class AuthenticationServiceError(RuntimeError):
     """Raised when a verified identity cannot be mapped to a local user."""
 
 
+class AccountPendingActivation(AuthenticationServiceError):
+    """An unknown Google identity was recorded as a sign-up request for Admin review."""
+
+
 class AccountNotProvisioned(AuthenticationServiceError):
     """A provider identity is not an enabled, previously provisioned account."""
 
@@ -65,6 +69,9 @@ def resolve_external_user(
             raise AccountNotProvisioned()
         # Google is a sign-in method, not authority to rename a managed account.
         return user, False
-    # Never auto-provision or match by email: linking requires an authenticated
-    # account and current-password confirmation in the explicit linking flow.
-    raise AccountNotProvisioned()
+    # Never auto-provision or match by email. An unknown identity becomes a pending
+    # sign-up request (T2.1) that only an Admin can activate as a Client account.
+    from app.services.signup_service import record
+    if record(database_session, identity) == 'rejected':
+        raise AccountNotProvisioned()
+    raise AccountPendingActivation()

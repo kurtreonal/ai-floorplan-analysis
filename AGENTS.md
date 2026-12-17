@@ -518,9 +518,12 @@ the existing signed server session.
 - Link a Google identity only after an authenticated account-ownership check; never
   merge accounts by email alone.
 - Do not introduce local JWT authentication.
-- Access is invitation-only; never auto-create users from OAuth. Admin creates
-  Designer or Client accounts with an initial username/password, and the user may
-  link Google after signing in.
+- Admin creates Designer or Client accounts with an initial username/password, and the
+  user may link Google after signing in.
+- A Google sign-in with an identity VED does not know never creates a user. It records a
+  pending sign-up request (matched by provider + subject only, never email) and gets no
+  session. Only an Admin can activate it, which creates a managed CLIENT account linked to
+  that identity, or reject it, which keeps it blocked (panel item S8, ticket T2.1).
 - Unmanaged legacy Designer/Client records need Admin setup. Existing explicitly
   assigned Admin identities keep bootstrap access.
 - Removing a user's access revokes their sessions and both sign-in methods while
