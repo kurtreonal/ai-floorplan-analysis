@@ -19,7 +19,10 @@ All outputs are planning and estimation results, not approved electrical designs
     needed, so an Admin who forgot it can still change it.
   - **Change email**: a code to the new address confirms it.
 - Connecting or disconnecting Google needs no password. Codes use the SMTP settings in
-  `.env`; without them the screens say email is not set up.
+  `.env`; without them the screens say email is not set up. If the mail server rejects
+  the sender sign-in (for Gmail, a revoked App Password), every code email fails for
+  every account. The screens then say so, and the API log records the SMTP reply code.
+  The fix is a new App Password in `SMTP_PASSWORD`, followed by an API restart.
 - Removing a user deletes their profile, credentials, Google links and recovery
   channels, keeps an anonymized authorship key and history, and revokes sessions.
 - Password forms show a live mismatch warning; the server rules stay authoritative.
