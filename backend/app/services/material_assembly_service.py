@@ -31,7 +31,8 @@ def _admin(user):
 
 
 NAME_EXAMPLES={'simplex_outlet': 'Simplex outlet', 'duplex_outlet': 'Duplex outlet', 'switch_1gang': '1-gang switch', 'switch_2gang': '2-gang switch', 'switch_3gang': '3-gang switch', 'switch_3way': '3-way switch', 'data_simplex': 'Single data outlet', 'data_duplex': 'Duplex data outlet', 'cctv': 'CCTV camera', 'light_single': 'Single-tube light', 'light_twin': 'Twin-tube light', 'downlight': 'Downlight', 'troffer': 'Troffer', 'smoke_detector': 'Smoke detector', 'heat_detector': 'Heat detector', 'pull_station': 'Pull station', 'horn_strobe': 'Horn / siren with strobe', 'pull_horn_strobe': 'Pull station with horn and strobe', 'fire_bell': 'Fire alarm bell', 'bell_pull': 'Fire alarm bell with pull station', 'door_chime': 'Door chime', 'push_button': 'Push button', 'magnetic_contact': 'Magnetic contact', 'motion_detector': 'Motion detector', 'keypad': 'Keypad', 'vibration_detector': 'Vibration detector', 'panelboard': 'Panelboard', 'circuit_breaker': 'Circuit breaker', 'fire_panel': 'Fire alarm control panel', 'voice_outlet': 'Telephone / voice outlet', 'utility_box': 'Utility box', 'pull_box': 'Pull box', 'fan_controller': 'Fan control switch'}
-NAME_EXAMPLES.update(hold_up_button='Hold-up button switch',service_meter='Service meter',fan_switch='Exhaust fan switch')
+NAME_EXAMPLES.update(hold_up_button='Hold-up button switch',service_meter='Service meter',fan_switch='Exhaust fan switch',
+    ups_outlet='UPS convenience outlet',special_purpose_outlet='Special purpose outlet')
 
 def device_type(name):
     text = name.casefold()
@@ -74,6 +75,11 @@ def device_type(name):
             return 'switch_1gang'
         return None  # A generic unknown switch may be a dimmer, isolator or three-way.
     if re.search(r'\b(?:outlet|receptacle|socket)\b',text):
+        # Separate products, not a plain duplex: UPS-fed and special purpose (ACU, water heater...) outlets.
+        if re.search(r'\b(?:ups|uninterruptible)\b',text):
+            return 'ups_outlet'
+        if re.search(r'\bspecial[ -]purpose\b',text):
+            return 'special_purpose_outlet'
         if 'duplex' in text:
             return 'duplex_outlet'
         if re.search(r'\b(?:simplex|single)\b',text):

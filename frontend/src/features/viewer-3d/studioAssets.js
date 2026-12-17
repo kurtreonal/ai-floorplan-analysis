@@ -10,7 +10,8 @@ const products = {
   'VED-ASSEMBLY-CCTV-HIK-ANALOG':'cctv-bullet',
 }
 const deviceTypes={simplex_outlet:'outlet-1',duplex_outlet:'outlet-2',switch_1gang:'switch-1',
-  switch_2gang:'switch-2',switch_3gang:'switch-3',switch_3way:'switch-1',data_simplex:'data-1',data_duplex:'data-2'}
+  switch_2gang:'switch-2',switch_3gang:'switch-3',switch_3way:'switch-1',data_simplex:'data-1',data_duplex:'data-2',
+  ups_outlet:'outlet-2',special_purpose_outlet:'outlet-1'}
 const labels={
   '1 x 40 watts fluorescent lamp':'linear-1','2 x 40 watts fluorescent lamp':'linear-2',
   'One gang device switch':'switch-1','Two gang device switch':'switch-2','Three gang device switch':'switch-3',

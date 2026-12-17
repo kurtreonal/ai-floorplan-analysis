@@ -163,3 +163,11 @@ it('reviews training-set suggestions: next, accept, dismiss and accept confident
   expect(canvas.dataset.suggestions).toBe('0')
   expect(api.saveLabellingRevision).not.toHaveBeenCalled()
 })
+
+it('lists a symbol imported from several legend sheets once, under its canonical entry', async () => {
+  const legends = [...LEGENDS, { id: 33, class_id: 7, name: 'Duplex convenience outlet [sheet-10:L01]', is_active: true }]
+  render(<LabellingWorkspace pageId={11} capabilities={{ can_label: true, can_approve: false }} legends={legends} onClose={() => {}} />)
+  const picker = await screen.findByLabelText('Active label')
+  const outlets = [...picker.querySelectorAll('option')].filter((option) => /Duplex convenience outlet/.test(option.textContent))
+  expect(outlets.map((option) => [option.value, option.textContent])).toEqual([['31', 'Duplex convenience outlet · 2 legend sheets']])
+})
