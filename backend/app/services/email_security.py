@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 import hashlib
 import hmac
+import logging
 import re
 import secrets
 import smtplib
@@ -13,6 +14,8 @@ from sqlalchemy import select
 from app.models import User
 from app.models.account_security import AccountEmail, EmailChallenge
 from app.services.local_accounts import account_enabled, session_revision, invalidate_sessions, credential_for, hash_password
+
+logger = logging.getLogger(__name__)
 
 
 def now():
@@ -66,10 +69,33 @@ def send(settings, email, code):
         with client:
             if not settings.smtp_implicit_tls:
                 client.starttls(context=ssl.create_default_context())
-            client.login(settings.smtp_username, smtp_password(settings))
+            sign_in(client, settings)
             client.send_message(message)
-    except (OSError, smtplib.SMTPException):
+    except smtplib.SMTPAuthenticationError as error:
+        logger.warning('SMTP server %s rejected the sender sign-in (code %s); check SMTP_USERNAME and SMTP_PASSWORD.',
+                       settings.smtp_host, error.smtp_code)
+        raise HTTPException(503, 'Email delivery is not working: the mail server rejected the VED sender account. '
+                                 'No code was sent. Admin must renew the SMTP password in the server settings.') from None
+    except (OSError, smtplib.SMTPException) as error:
+        logger.warning('Verification email to %s failed: %s', settings.smtp_host, type(error).__name__)
         raise HTTPException(503, 'The verification email could not be delivered. Try again later or contact Admin.') from None
+
+
+def sign_in(client, settings):
+    """Log in with AUTH PLAIN when offered, so a rejected password surfaces as SMTPAuthenticationError.
+
+    smtplib.login() falls back to AUTH LOGIN after a 535 reply, and Gmail closes the connection on that
+    second attempt, which turned every rejected password into a generic disconnect.
+    """
+    client.ehlo_or_helo_if_needed()
+    if 'plain' not in client.esmtp_features.get('auth', '').lower().split():
+        client.login(settings.smtp_username, smtp_password(settings))
+        return
+    client.user, client.password = settings.smtp_username, smtp_password(settings)
+    try:
+        client.auth('PLAIN', client.auth_plain)
+    finally:
+        client.password = None
 
 
 def addresses(db, user_id):
