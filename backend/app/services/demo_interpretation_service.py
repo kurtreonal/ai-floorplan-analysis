@@ -275,7 +275,9 @@ def append_interpretation_review(
             if payload.approved_for_layout and wire.disposition in ("accepted", "corrected", "added"):
                 if wire.completeness != "complete":
                     _fail("OBSERVED_WIRING_INCOMPLETE")
-                if wire.elevation_meters is None:
+                # A height above the floor is enough here: the layout save adds
+                # the floor elevation, as it does for its own check (A-03).
+                if wire.elevation_meters is None and wire.height_above_floor_meters is None:
                     _fail("OBSERVED_WIRING_ELEVATION_REQUIRED")
 
         # Generated drafts never enter observed wiring, canonical quantities or

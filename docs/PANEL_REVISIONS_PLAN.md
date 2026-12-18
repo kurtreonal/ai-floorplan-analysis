@@ -93,6 +93,9 @@ Rules these decisions change, to be updated in the ticket that implements them:
 
 **T0.3 Bug and UI/UX fix batches** (S1, S2) — depends on T0.1
 - One small ticket per audit cluster (sign-in, intake, editor, client portal …).
+- Done 18 December 2026: A-02 (the overall estimate page shows the approved BOM and the
+  combined working BOM; no snapshot dead end for new projects) and A-03 (layout approval
+  accepts a wire's height above the floor).
 - Acceptance: each defect reproduced by a test, then fixed; lint, frontend tests, build
   and backend tests pass at or above the baseline.
 

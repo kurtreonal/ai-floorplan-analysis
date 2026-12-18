@@ -3,11 +3,29 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { orderNamed } from '../../utils/listOrder.js'
 import { Calculator, Layers3, Receipt, ShieldCheck } from 'lucide-react'
 import { createEstimate, EstimateApiError, fetchEstimateOptions, listEstimates } from '../../api/estimates.js'
+import { workflowRequest } from '../../api/clientWorkflow.js'
 import { getProjectHref } from '../../routes/projectRoutes.js'
 import { Button } from '../../components/ui/button.jsx'
 import { Input } from '../../components/ui/input.jsx'
+import { ApprovedClientBOM } from '../projects/ApprovedClientBOM.jsx'
 import { BOMPanel } from './BOMPanel.jsx'
 import { PDFExportButton } from './PDFExportButton.jsx'
+
+// The Client's cost is the BOM an Admin captures when approving a Designer
+// proposal (panel audit D1). Staff see the same captured copy here.
+function ApprovedBOMSection({ projectId, approved }) {
+  if (approved.state === 'loading') return <p role="status">Loading the Client's approved BOM…</p>
+  if (approved.state === 'unavailable') return null  // project missing or not accessible; the page already says so
+  if (approved.state === 'error') return <p role="alert">{approved.error}</p>
+  if (!approved.value?.estimate) return <section className="workflow-panel" aria-labelledby="approved-bom-title">
+    <h2 id="approved-bom-title">Client cost</h2>
+    <p>Not published yet. An Admin publishes the approved BOM after approving a Designer proposal. Until then, the bill of materials below is the working total.</p>
+  </section>
+  return <>
+    <p className="studio-panel-note">Client cost, published {new Date(approved.value.published_at).toLocaleString()}. Later changes to the plans don't change it until an Admin approves and publishes again.</p>
+    <ApprovedClientBOM estimate={approved.value.estimate} projectId={projectId} />
+  </>
+}
 
 function money(value, currency) {
   return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(Number(value))
@@ -52,11 +70,15 @@ function EstimateWorkspace({ projectId, session }) {
   const priceSourceChosen = useRef(false)
   const [saveState, setSaveState] = useState('idle')
   const [saveError, setSaveError] = useState(null)
+  const [approved, setApproved] = useState({ state: 'loading' })
   const retryPayload = useRef(null)
   const inFlight = useRef(false)
   const saveController = useRef(null)
   const selected = records.find((record) => record.id === selectedId) || records[0]
   const designer = session?.user?.role === 'DESIGNER'
+  // Snapshots need a saved canonical layout and route, which only older
+  // projects have. New projects never see this dead end (audit A-02).
+  const legacy = records.length > 0 || Boolean(options?.route_version_id && !options.stale)
   const pricedMaterials = options?.materials.filter((material) => material.has_price) || []
   const lengthMaterials = pricedMaterials.filter((material) => ['meter', 'roll', 'length', 'pack'].includes(material.unit))
   const updatePriceVersions = useCallback((versions) => {
@@ -103,6 +125,18 @@ function EstimateWorkspace({ projectId, session }) {
     return () => controller.abort()
   }, [projectId, attempt, priceVersion])
   useEffect(() => () => saveController.current?.abort(), [])
+  useEffect(() => {
+    const controller = new AbortController()
+    workflowRequest(`/projects/${projectId}/approved-bom`, { signal: controller.signal }).then((value) => {
+      if (!controller.signal.aborted) setApproved({ state: 'ready', value })
+    }).catch((error) => {
+      if (controller.signal.aborted) return
+      if (error.status === 401) { window.location.replace('#/signin?reason=session-expired'); return }
+      if (error.status === 404) { setApproved({ state: 'unavailable' }); return }
+      setApproved({ state: 'error', error: 'The approved BOM could not be loaded. The bill of materials below is unaffected.' })
+    })
+    return () => controller.abort()
+  }, [projectId, attempt])
 
   function reloadInputs() {
     setHistoryState('loading'); setOptions(null); setOptionsError(null); setHistoryError(null)
@@ -144,13 +178,18 @@ function EstimateWorkspace({ projectId, session }) {
 
   return <article className="studio-estimate-page" aria-labelledby="estimate-title">
     <a className="project-back-link" href={getProjectHref(projectId)}>← Back to project</a>
-    <header className="studio-page-heading"><div><span className="project-kicker mono">MATERIAL TAKEOFF / SAVED SNAPSHOTS</span><h1 id="estimate-title">Cost estimation</h1><p>Reviewed quantities, saved routes and database prices. No invented allowances or live repricing.</p></div><Button variant="outline" disabled={saveState !== 'idle'} onClick={reloadInputs}>Reload inputs</Button></header>
+    <header className="studio-page-heading"><div><span className="project-kicker mono">ALL FLOORS AND PLANS</span><h1 id="estimate-title">Overall project estimate</h1><p>Every floor and plan combined, from saved plans and database prices. The Client sees only the BOM an Admin approves.</p></div><Button variant="outline" disabled={saveState !== 'idle'} onClick={reloadInputs}>Reload inputs</Button></header>
+    <ApprovedBOMSection projectId={projectId} approved={approved} />
+    <BOMPanel projectId={projectId} estimate={selected} refreshKey={attempt} designer={designer} onPriceVersionsChange={updatePriceVersions} onPricesApplied={applyClientPricing}/>
+    {historyError && !legacy && <p role="alert">{historyError}</p>}
+    {legacy && <section className="studio-legacy-snapshots" aria-labelledby="snapshot-title">
+    <h2 id="snapshot-title">Saved estimate snapshots</h2>
+    <p className="studio-panel-note">For older projects with a saved canonical layout and route. Snapshots are not shown to the Client.</p>
     <div className="studio-metric-grid">
       <section><Receipt aria-hidden="true" /><span>Selected snapshot</span><strong>{selected ? money(selected.total, selected.currency) : '—'}</strong><small>Backend captured total · {selected ? `version ${selected.version_number}` : 'no saved estimate'}</small></section>
       <section><Layers3 aria-hidden="true" /><span>Saved estimates</span><strong>{historyState === 'ready' ? records.length : '—'}</strong><small>Historical unit prices remain fixed</small></section>
       <section><ShieldCheck aria-hidden="true" /><span>Route readiness</span><strong>{options ? options.route_version_id && !options.stale ? 'Current' : 'Needs review' : 'Unavailable'}</strong><small>{options?.route_version_id ? `Route version ID ${options.route_version_id}` : 'Save a measured route first'}</small></section>
     </div>
-    <BOMPanel projectId={projectId} estimate={selected} refreshKey={attempt} designer={designer} onPriceVersionsChange={updatePriceVersions} onPricesApplied={applyClientPricing}/>
     <div className="studio-estimate-workbench">
       <section className="studio-panel" aria-labelledby="estimate-history-title"><div className="studio-panel-heading"><h2 id="estimate-history-title">Estimate breakdown</h2><PDFExportButton projectId={projectId} estimate={selected} subject="Project cost estimate" label="Export cost estimate PDF"/></div>
         {historyState === 'loading' && <p role="status">Loading saved estimates…</p>}
@@ -195,6 +234,7 @@ function EstimateWorkspace({ projectId, session }) {
         {saveError && <p role="alert">{saveError}</p>}
       </aside>
     </div>
+    </section>}
   </article>
 }
 

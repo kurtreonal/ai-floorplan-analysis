@@ -777,6 +777,33 @@ class DemoInterpretationApiTests(unittest.TestCase):
             self.assertNotEqual(revisions[0].review_json, revisions[1].review_json)
 
 
+    def test_layout_approval_accepts_a_wire_height_above_the_floor(self):
+        """Panel audit A-03: the review save no longer demands an absolute elevation when
+        the wire has a height above the floor, which the layout save already accepts."""
+        self._login()
+        review_path = f"/api/floor-plans/{self.ids['floor_plan']}/interpretation/reviews"
+        payload = self._review_payload()
+        # A complete review accounts for every detected segment (subclasses add some).
+        detected = [dict(id=w.id, disposition="rejected", points=[p.model_dump() for p in w.points],
+                         completeness="partial", elevation_meters=None)
+                    for w in self.candidate.payload.observed_routes.segments]
+        payload["observed_wiring"] = [*detected, {
+            "id": "manual-wiring-0001", "disposition": "added",
+            "points": [{"x": 20.0, "y": 30.0}, {"x": 80.0, "y": 90.0}],
+            "completeness": "complete", "elevation_meters": None, "height_above_floor_meters": 2.6,
+        }]
+        saved = self.client.post(review_path, json=payload)
+        self.assertEqual(saved.status_code, 201, saved.text)
+        self.assertTrue(saved.json()["review"]["approved_for_layout"])
+        save_path = f"/api/projects/{self.ids['project']}/floors/{self.ids['floor']}/floor-plans/{self.ids['floor_plan']}/interpretation/layout"
+        layout = self.client.post(save_path, json={
+            "candidate_run_id": self.candidate.provenance.candidate_run_id,
+            "review_revision_number": 1, "expected_layout_version_number": None,
+            "idempotency_key": str(uuid4()),
+        })
+        self.assertEqual(layout.status_code, 201, layout.text)
+        self.assertEqual(layout.json()["geometry"]["routes"][0]["points"][0]["elevation_meters"], 2.6)  # floor at 0 m
+
     def test_observed_wiring_revision_save_reload_and_elevation_gate(self):
         self._login()
         review_path = f"/api/floor-plans/{self.ids['floor_plan']}/interpretation/reviews"
