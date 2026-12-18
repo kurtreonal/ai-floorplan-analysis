@@ -18,8 +18,8 @@ function actionMessage(path, method) {
   if (/\/floors$/.test(path) && method==='POST') return 'Floor added.'
   if (/\/item-assignments\/materials$/.test(path)) return 'Material choices saved. BOM updated.'
   if (/\/preview|\/bom\/|\/draft-preview|\/heartbeat|\/poll/.test(path)) return null
-  if (/\/approval$/.test(path)) return 'Approved versions published to the client.'
   if (/\/assignment$/.test(path)) return 'Project assignment saved.'
+  if (/\/symbol-labelling\/pages\/\d+\/approval$/.test(path)) return 'Labels approved.'
   if (/\/submission$/.test(path)) return 'Saved draft submitted to Admin.'
   if (/\/draft-submissions\//.test(path)) return 'Draft review decision saved.'
   if (/\/client-pricing$/.test(path) && method === 'DELETE') return 'Client pricing removed. Saved estimates are unchanged.'

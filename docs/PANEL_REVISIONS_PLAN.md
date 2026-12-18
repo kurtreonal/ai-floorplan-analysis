@@ -72,7 +72,7 @@ Rules these decisions change, to be updated in the ticket that implements them:
 
 ### Phase 0 — Audit and quick fixes
 
-**T0.1 End-to-end audit** (S1–S3, S26)
+**T0.1 End-to-end audit** (S1–S3, S26) — **done 18 December 2026** (`docs/audits/PANEL_REVISION_AUDIT.md`, approved; D1: the approved BOM is the only Client cost)
 - Walk Client request → Admin validation and assignment → Designer upload, review, routing
   and estimate → Admin publish → Client view, for each role.
 - Compare one fixed fixture's totals across the planning BOM
@@ -85,7 +85,7 @@ Rules these decisions change, to be updated in the ticket that implements them:
 - Acceptance: every role's flow covered; cost comparison recorded; every defect mapped to
   a ticket; the user approves the list before fixes start.
 
-**T0.2 Cost-estimation fixes** (S3) — depends on T0.1
+**T0.2 Cost-estimation fixes** (S3) — depends on T0.1; **done 18 December 2026** (A-01: estimate-snapshot publication retired; preview = BOM = CSV = XLSX at 3 and 4 conductors, tested)
 - Close the known gap: the item-price commit preview ignores the assumed conductor count
   (the old review and pricing audit (in Git history), follow-up B), plus cost defects from T0.1.
 - Acceptance: preview equals the committed estimate with conductor counts 3 and 4;

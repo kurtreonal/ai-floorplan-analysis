@@ -3,7 +3,8 @@
 ### Client–Admin–Designer workflow (2026-10-25)
 
 - Admin creates Designer/Client accounts and project intake information, associates
-  clients, assigns designers, and publishes explicit saved layout/estimate versions.
+  clients, assigns designers, and approves Designer proposals, which publishes their
+  captured BOM (the only Client cost since 18 December 2026).
 - Clients have read-only access to their published work.
 - Designers use Client list → Project list → Floorplans → Workspace.
 - Username/password sign-in and optional Google linking share the existing signed

@@ -70,8 +70,10 @@ All outputs are planning and estimation results, not approved electrical designs
 - Proposal review lists Awaiting review and Approved. Approve, return and unapprove
   each need a comment. Unapprove returns the plan and withdraws the Client
   publication; returns supersede earlier submissions.
-- Final approval publishes a saved estimate with its captured layout versions to
-  the Client. A draft BOM download is not an estimate snapshot.
+- Approving a proposal publishes that plan and its BOM (captured quantities and prices)
+  to the Client; this BOM is the Client's cost. "Publish approved project BOM" on the
+  project page republishes it with current prices. Saved estimate snapshots are no longer
+  published to Clients (panel audit A-01, decision D1, 18 December 2026).
 - Catalog: add materials (code, name, category, unit, price, currency, and purchase
   length for rolls), device assemblies, wire/conduit pairings and shared defaults.
 
@@ -80,8 +82,8 @@ All outputs are planning and estimation results, not approved electrical designs
 - Sends project requests and floor-plan files (or none, if the plan is not yet
   available), optionally naming a preferred Designer. A request belongs to the
   reviewing Admin until it is assigned.
-- Sees only associated projects and Admin-published snapshots: a read-only 3D view,
-  the captured estimate and BOM/estimate PDF downloads. Never Designer drafts.
+- Sees only associated projects and Admin-approved plans: a read-only 3D view, the
+  captured BOM and its PDF download. Never Designer drafts.
 
 ## Designer workspace
 

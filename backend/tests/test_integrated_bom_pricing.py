@@ -94,7 +94,8 @@ def test_item_import_rejects_manual_mapping_to_conflicting_gauge(estimate_contex
     assert 'conflicts' in ' '.join(response.json()['document']['rows'][0]['reasons'])
 
 
-def test_delivered_workbook_prices_exact_synthetic_devices_and_both_path_components(context):
+def delivered_item_prices(context):
+    """Import the delivered synthetic workbook and commit its prices to every BOM item."""
     from tests.synthetic_pricing import prepare
     fixture,materials=prepare(context)
     client=context[0];root=f'/api/projects/{context[4].project_id}'
@@ -125,7 +126,13 @@ def test_delivered_workbook_prices_exact_synthetic_devices_and_both_path_compone
         quote=source_rows[code]
         assert quote['row_id'] in row['compatible_prices']
         bindings.append(dict(item_key=row['item_key'],price_row_id=quote['row_id'],material_id=quote['material_id']))
-    preview,_,_=commit(client,url,dict(price_version_id=version['id'],scope='project',mode='selected',bindings=bindings))
+    proposal=dict(price_version_id=version['id'],scope='project',mode='selected',bindings=bindings)
+    preview,_,_=commit(client,url,proposal)
+    return fixture,client,root,url,proposal,preview
+
+
+def test_delivered_workbook_prices_exact_synthetic_devices_and_both_path_components(context):
+    fixture,client,root,url,proposal,preview=delivered_item_prices(context)
     previewed=sum(Decimal(r['line_total']) for r in preview['affected'])
     actual=client.get(root+'/bom').json()['planning']
     assert actual['unpriced_items']==0
@@ -143,3 +150,70 @@ def test_delivered_workbook_prices_exact_synthetic_devices_and_both_path_compone
     assert all(Decimal(r['quantity'])!=999 for r in actual['items'])
     # A reload retains explicit product choices without changing source metric points.
     assert client.get(root+'/bom').json()['planning']['items']==actual['items']
+
+
+def _export_rows(text):
+    """Item rows (quantity, unit price, amount) and the stated total of a BOM CSV export."""
+    import csv, io
+    rows=list(csv.reader(io.StringIO(text.lstrip('\ufeff'))))
+    header=next(i for i,row in enumerate(rows) if 'Amount' in row)
+    columns={name:index for index,name in enumerate(rows[header])}
+    items,total=[],None
+    for row in rows[header+1:]:
+        if len(row)<=columns['Amount'] or not row[columns['Amount']]:continue
+        if 'Total' in row:total=Decimal(row[columns['Amount']]);continue
+        items.append(tuple(Decimal(row[columns[k]]) for k in ('Quantity','Unit price','Amount')))
+    return items,total
+
+
+def _workbook_total(data):
+    """The amount on the XLSX export's Total row (cells read without a spreadsheet library)."""
+    import io, re, zipfile
+    archive=zipfile.ZipFile(io.BytesIO(data))
+    names=archive.namelist()
+    shared=re.findall(r'<t[^>]*>([^<]*)</t>',archive.read('xl/sharedStrings.xml').decode()) if 'xl/sharedStrings.xml' in names else []
+    for row in re.findall(r'<row[^>]*>(.*?)</row>',archive.read('xl/worksheets/sheet1.xml').decode(),re.S):
+        cells=[]
+        for attributes,body in re.findall(r'<c([^>]*)>(.*?)</c>',row,re.S):
+            value=re.search(r'<v>([^<]*)</v>',body);text=re.search(r'<t[^>]*>([^<]*)</t>',body)
+            cell=value.group(1) if value else text.group(1) if text else ''
+            cells.append(shared[int(cell)] if 't="s"' in attributes and value else cell)
+        if cells and cells[0]=='Total':return Decimal(cells[-1])
+    return None
+
+
+@pytest.mark.parametrize('conductors',[3,4])
+def test_preview_bom_and_exports_agree_for_each_conductor_default(context,conductors):
+    """T0.2 (panel audit, 18 Dec 2026): the commit preview, live BOM, CSV and XLSX price the
+    same assumed conductors, and every export line is quantity x unit price."""
+    from app.api.dependencies import get_current_user
+    fixture,client,root,url,proposal,_=delivered_item_prices(context)
+    app,admin=context[5],context[7]
+    designer=app.dependency_overrides[get_current_user]
+    if conductors!=3:
+        app.dependency_overrides[get_current_user]=lambda:admin
+        current=client.get('/api/application-defaults').json()
+        saved=client.put('/api/admin/application-defaults',headers={'Origin':'http://localhost:5173'},
+            json=dict(planning_conductor_count=conductors,expected_revision=current['revision']))
+        assert saved.status_code==200,saved.text
+        app.dependency_overrides[get_current_user]=designer
+    preview=client.post(url+'/preview',json=proposal)
+    assert preview.status_code==200,preview.text
+    previewed=sum(Decimal(r['line_total']) for r in preview.json()['affected'])
+    planning=client.get(root+'/bom').json()['planning']
+    total=Decimal(planning['priced_subtotals']['PHP'])
+    thhn=next(r for r in planning['items'] if r.get('material_kind')=='wire' and r['path_id']=='canonical:1')
+    assert thhn['conductor_count']==conductors and Decimal(thhn['quantity'])==14*conductors
+    assert previewed==total
+    items,stated=_export_rows(client.get(root+'/bom.csv').text)
+    assert items and all(quantity*price==amount for quantity,price,amount in items)
+    assert sum(amount for *_,amount in items)==stated==total
+    workbook=client.get(root+'/bom.csv',params={'format':'xlsx'})
+    assert workbook.status_code==200 and workbook.content[:2]==b'PK'
+    assert _workbook_total(workbook.content)==total
+
+def test_estimate_snapshot_publication_is_retired(context):
+    """Panel audit A-01 / decision D1: the approved draft BOM is the only Client cost."""
+    paths=context[5].openapi()['paths']
+    assert '/api/projects/{project_id}/approval' not in paths
+    assert '/api/projects/{project_id}/approved-bom' in paths
