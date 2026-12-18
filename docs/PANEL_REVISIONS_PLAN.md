@@ -96,6 +96,7 @@ Rules these decisions change, to be updated in the ticket that implements them:
 - Done 18 December 2026: A-02 (the overall estimate page shows the approved BOM and the
   combined working BOM; no snapshot dead end for new projects) and A-03 (layout approval
   accepts a wire's height above the floor).
+- Done 18 December 2026: A-04 (workspace errors say what to fix instead of "please try again").
 - Acceptance: each defect reproduced by a test, then fixed; lint, frontend tests, build
   and backend tests pass at or above the baseline.
 

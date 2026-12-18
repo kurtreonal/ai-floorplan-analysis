@@ -815,6 +815,8 @@ class DemoInterpretationApiTests(unittest.TestCase):
         }]
         rejected = self.client.post(review_path, json=payload)
         self.assertEqual(rejected.status_code, 409, rejected.text)
+        self.assertEqual(rejected.json()["detail"]["error"]["message"],  # audit A-04
+                         "A wire has no height. Set its height above the floor and save again.")
         payload["observed_wiring"][0]["elevation_meters"] = 2.8
         first = self.client.post(review_path, json=payload)
         self.assertEqual(first.status_code, 201, first.text)
