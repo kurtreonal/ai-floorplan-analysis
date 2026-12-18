@@ -47,7 +47,7 @@ Browser (http://localhost:5173, hash routes)
    ▼
 FastAPI  app.main:create_app()  (http://localhost:8000)
    ├─ middleware: SessionMiddleware (signed cookie) → CORS (credentialed, origins from CORS_ALLOWED_ORIGINS)
-   ├─ 27 routers under /api/...         (§9.A, 139 operations)
+   ├─ 30 route modules under /api/...   (§9.A, 151 operations)
    ├─ services/      (95 modules: business rules, pricing, BOM, approvals, workflow)
    ├─ repositories/  (31 modules: SQLAlchemy queries)
    ├─ models/        (44 modules → 51 MySQL tables, §9.B)
@@ -68,7 +68,7 @@ The core data contract is **canonical geometry**: verified walls, rooms, symbols
 1. Upload (`/api/.../floor-plans`), validated by extension, MIME type, integrity, size and pages. The original is stored unchanged.
 2. Processing job (`queued → processing → completed/failed/cancelled`), run by the interpretation worker: normalization, page and legend views, wall detection, symbol detection, candidate validation and fusion.
 3. Designer review: confirm, reject, reclassify, move or add symbols, and review observed wiring.
-4. Canonical layout version, then 2D editor and 3D viewer, then circuits and routes, then BOM and estimate (captured prices), then Admin approval and publication to the client.
+4. The Designer edits the saved draft in the 2D/3D workspace (devices, walls, wiring) with its planning BOM, then submits it. Admin approval publishes the plan and its captured BOM, the Client's only cost (panel audit D1, 18 December 2026).
 
 ## 4. Frontend map
 

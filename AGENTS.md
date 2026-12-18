@@ -466,6 +466,10 @@ visual Three.js mesh lengths when canonical route geometry is available.
 The backend calculation is authoritative. The frontend displays backend results and
 keeps no separate hidden calculation.
 
+The Client's cost is the BOM captured when an Admin approves a Designer proposal
+(decision D1 of the panel audit, 18 December 2026). Estimate snapshots are no longer
+published to Clients; any older publication stays readable.
+
 ---
 
 # 21. Database Rules
@@ -546,11 +550,11 @@ that mapping.
   assigns designers); upload floor plans; edit authorized project layouts; generate
   routes, estimates and reports.
 - **ADMIN:** create client accounts and project information; associate projects
-  with clients and assign designers; approve specific saved layouts and estimate
-  snapshots for client publication; delete projects from active lists while keeping
+  with clients and assign designers; approve Designer proposals, which publishes
+  their layouts and captured BOM to the client; delete projects from active lists while keeping
   originals and history; manage users, symbol legends and materials; update
   material prices; inspect administrative records.
-- **CLIENT:** read only the Admin-published layout and estimate versions for
+- **CLIENT:** read only the Admin-approved layouts and captured BOMs for
   associated projects; manage their own sign-in methods; never access designer
   drafts or mutation endpoints.
 

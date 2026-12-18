@@ -4,7 +4,6 @@ from sqlalchemy import select, delete
 
 from app.models import User, Project, LayoutVersion
 from app.models.estimate import Estimate, EstimateItem
-from app.models.estimate_source import EstimateSource
 from app.models.client_workflow import LocalCredential, ProjectAssignment, ProjectPublication
 from app.repositories.user_repository import find_user_by_id_with_role
 from app.services.local_accounts import account_enabled, access_for, invalidate_sessions, hash_password, credential_for
@@ -136,50 +135,10 @@ def allocate(db, project, data, admin):
         capture(db, admin, assignment, previous=previous_instructions)
 
 
-def publication_choices(db, project_id):
-    layouts = db.scalars(select(LayoutVersion).where(LayoutVersion.project_id == project_id)
-        .order_by(LayoutVersion.project_floor_id, LayoutVersion.version_number.desc())).all()
-    estimates = db.scalars(select(Estimate).where(Estimate.project_id == project_id).order_by(Estimate.version_number.desc())).all()
-    latest = db.scalar(select(ProjectPublication).where(ProjectPublication.project_id == project_id)
-                       .order_by(ProjectPublication.id.desc()).limit(1))
-    sources = {x.estimate_id: x for x in db.scalars(select(EstimateSource).where(EstimateSource.project_id == project_id)).all()}
-    return {'layouts': [{'id': x.id, 'floor_id': x.project_floor_id, 'version': x.version_number,
-                         'created_at': x.created_at} for x in layouts],
-            'estimates': [{'id': x.id, 'version': x.version_number, 'total': x.total,
-                           'currency': x.currency, 'created_at': x.created_at,
-                           'layout_version_ids': captured_layout_ids(sources.get(x.id))} for x in estimates],
-            'approved_at': latest.approved_at if latest else None}
-
-
-def captured_layout_ids(source):
-    layouts = (source.snapshot or {}).get('layouts', {}) if source else {}
-    values = layouts.values() if isinstance(layouts, dict) else layouts if isinstance(layouts, list) else []
-    return sorted({x['layout_version_id'] for x in values if isinstance(x, dict) and type(x.get('layout_version_id')) is int})
-
-
-def publish(db, project, data, admin):
-    if db.get(ProjectAssignment, project.id) is None:
-        raise HTTPException(422, 'Associate a client before publishing.')
-    layouts = db.scalars(select(LayoutVersion).where(LayoutVersion.id.in_(set(data.layout_version_ids)),
-                                                    LayoutVersion.project_id == project.id)).all()
-    estimate = db.get(Estimate, data.estimate_id)
-    if len(layouts) != len(set(data.layout_version_ids)) or not estimate or estimate.project_id != project.id:
-        raise HTTPException(422, 'Every selected saved layout and estimate must belong to this project.')
-    if len({x.project_floor_id for x in layouts}) != len(layouts):
-        raise HTTPException(422, 'Select one saved layout version per floor.')
-    source = db.get(EstimateSource, estimate.id)
-    captured = set(captured_layout_ids(source))
-    if not captured:
-        raise HTTPException(422, 'Save an estimate with captured layout versions before publishing. A draft BOM is not a saved estimate.')
-    if captured != {x.id for x in layouts}:
-        raise HTTPException(422, 'Choose the saved layout versions captured by this estimate.')
-    publication = ProjectPublication(project_id=project.id, approved_by_user_id=admin.id,
-        layout_version_ids=sorted({x.id for x in layouts}), estimate_id=estimate.id)
-    db.add(publication)
-    db.flush()
-    from app.services import project_workflow_service as workflow
-    workflow.record(db, project.id, 'for_approval', admin, 'Admin published a saved layout and estimate to the Client.')
-    return {'id': publication.id, 'approved_at': publication.approved_at}
+# Estimate-snapshot publication (layout versions + saved estimate) was retired on
+# 18 December 2026 (panel audit A-01, decision D1): the Admin-approved draft BOM in
+# approved_bom_publication is the only Client cost. Any older ProjectPublication rows
+# stay readable below.
 
 
 def client_projects(db, client):

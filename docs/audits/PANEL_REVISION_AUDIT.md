@@ -1,0 +1,160 @@
+# Panel revision audit (T0.1)
+
+Ticket T0.1 of `docs/PANEL_REVISIONS_PLAN.md`, covering panel items S1 (UI/UX), S2 (demo
+bugs), S3 (cost estimation) and S26 (Designers add outlets). Audited on 18 December 2026
+against `codex/vlm-localization-experiment` at `ce6d0ce`.
+
+**Status: approved by the owner on 18 December 2026,** with decision D1 option 1 (the
+approved BOM is the only Client cost). T0.2 implements A-01; T0.3 takes the rest.
+
+## 1. How the audit was run
+
+- **Role flows through the API.** A probe drove every role's steps with the FastAPI test
+  client. It ran in one rolled-back transaction on the isolated `ved_electrical_verify`
+  database (through `scripts/run_isolated_backend_tests.py`) and used only synthetic
+  records:
+  - Admin creates a Client and a Designer.
+  - The Client sends a request and a message.
+  - The Admin replies and assigns the project.
+  - The Designer makes a blank plan, places devices and wiring, saves and submits.
+  - The Admin approves and publishes.
+  - The Client opens the publication.
+- **Cost comparison.** A second probe priced one fixed fixture, the repository's synthetic
+  pricing set (`fixtures/synthetic_pricing.json` with the delivered
+  `ved-synthetic-pricing.xlsx` client workbook), through every cost path. The paths were
+  the live planning BOM, the item-price commit preview, the CSV and XLSX exports, and a
+  saved estimate snapshot with its CSV/XLSX. The conductor default was run at 3 and at 4.
+- **Code reading** for paths the API cannot show: the PDF builder, the Admin publication
+  form, the workspace save code and navigation links.
+- **Browser** for the public pages only (landing page at desktop and phone width, sign-in).
+  The audit had no test account in the development database. Real passwords were not
+  used, so the signed-in screens were checked through the API and code reading, not by
+  clicking (see §6).
+- The probes are not committed. T0.3 turns the role-flow probe into a regression test
+  (finding A-10).
+
+## 2. Role flows
+
+| # | Step | Role | Result | Notes |
+|---|---|---|---|---|
+| 1 | Create Client and Designer accounts | Admin | PASS | 201; both appear in the account list. |
+| 2 | List preferred Designers | Client | PASS | Only active, managed Designers are listed. |
+| 3 | Request with a past start date | Client | PASS | 422 "Choose today or a later start date." (T0.4) |
+| 4 | Request with category + scope | Client | PASS | 201, stage Submitted; a retry with the same request ID returns the same project. |
+| 5 | Request with retired multi-select `service_types` | Client | FAIL (low) | Accepted and stored. See A-07. |
+| 6 | Client opens Designer APIs (project, draft BOM) | Client | PASS | 403 for both. |
+| 7 | Client → Admin message; Admin reply; Client sees reply | Client, Admin | PASS | Inbox, reply and unread count are correct. |
+| 8 | Admin sees request, project and workflow history | Admin | PASS | Stage Submitted; allowed next steps are listed. |
+| 9 | Admin dashboard Designer column for a pending request | Admin | FAIL (low) | Shows the Admin's own name. See A-06. |
+| 10 | Assign Client and Designer | Admin | PASS | Stage moves to For design; the Designer gets a notification. |
+| 11 | Data layout on an Electrical-only project | Designer | PASS | 422 "allows only these layouts: Lighting, Power." (T1.3) |
+| 12 | Blank plan (10 m × 8 m, Power) | Designer | PASS | 201; the draft workspace opens without the detector. |
+| 13 | Place two outlets and draw one wire, save draft | Designer | PASS | Hand-placed devices are saved and priced (S26). |
+| 14 | Save draft "approved for layout" with only a relative wire height | Designer | FAIL (medium, latent) | 409 with a generic message. See A-03 and A-04. |
+| 15 | Save canonical layout from the draft | Designer | FAIL | 409 `METRIC_INPUTS_UNRESOLVED`, generic message. The UI never calls this. See A-02. |
+| 16 | Submit the draft | Designer | PASS | Stage For review. |
+| 17 | Approve with an empty comment | Admin | PASS | 422 "Add a comment for the Designer." |
+| 18 | Approve | Admin | PASS | Stage For client approval; the BOM is published to the Client at once. See A-05. |
+| 19 | Publish approved BOM again | Admin | PASS | Captured items and totals; `incomplete` flag set. |
+| 20 | Client opens publication | Client | PASS | Approved draft layout and BOM; the UI labels a partial total "Priced subtotal". |
+| 21 | Estimate snapshot → "Approve & publish to client" | Admin, Designer | FAIL | Cannot be reached for a new project. See A-01 and A-02. |
+
+**S26 (Designers add outlets): PASS.** Steps 13, 18 and 20 above show it through the
+API. The frontend test "places a chosen device on canvas, exits placement on cancel and
+saves without inventing routing" (`DemoInterpretationPage.test.jsx`) shows it in the UI.
+
+## 3. Cost comparison (one fixed fixture)
+
+The fixture has 3 devices (2 outlets, 1 switch) and 2 drawn paths of 14 m and 6 m. Path 1
+is single-conductor THHN in PVC conduit; path 2 is a 2-core cable in EMT. All amounts are
+in PHP.
+
+| Path | Catalog prices only | Client item prices, 3 conductors | Client item prices, 4 conductors |
+|---|---|---|---|
+| Live planning BOM (`GET /bom`) | 280.00 (4 unpriced paths) | 1,316.00 | 1,484.00 |
+| Item-price commit preview | — | 1,316.00 | 1,484.00 |
+| Draft BOM CSV | 280.00 | 1,316.00 | 1,484.00 |
+| Draft BOM XLSX | 280.00 | 1,316.00 | 1,484.00 |
+| Saved estimate snapshot (`POST /estimates`) | — | **615.00** | — |
+| Estimate CSV / XLSX | — | 615.00 / 615.00 | — |
+
+Checks:
+
+- **Every row's line total equals quantity × unit price.**
+  - Draft BOM, 3 conductors: 60 + 2 × 90 + 14 × 25 + 6 × 25 + 42 × 12 + 6 × 12 = 1,316.
+  - At 4 conductors the THHN line becomes 56 m × 12 = 672, giving 1,484.
+  - Estimate: 2 × 90 + 60 + 5 m × 30 + 15 m × 15 = 615.
+- **Within the draft BOM path, preview, live BOM and both exports agree at 3 and 4
+  conductors.** T0.2's known gap "the item-price commit preview ignores the assumed
+  conductor count" is already closed (the test
+  `test_delivered_workbook_prices_exact_synthetic_devices_and_both_path_components` covers
+  it for 3).
+- **The estimate snapshot gives a different total for the same plan** (A-01). It costs
+  one generated panel-to-device route (5 m) instead of the 20 m of drawn wiring. It also
+  captures catalog prices for wire and conduit (15 and 30) while devices use the Client
+  item prices (90 and 60).
+- **PDF:** `frontend/src/features/estimation/pdfReportData.js` copies `line_total`,
+  `totals` and `incomplete` from the API and does no arithmetic. PASS by code reading; no
+  PDF was rendered.
+
+## 4. Findings
+
+Severity: **High** means it gives a wrong or unreachable result in a main flow.
+**Medium** means it confuses or misleads a user, or is latent. **Low** means polish.
+
+| ID | Sev. | Item | Finding | Repro | Owning files | Fix ticket |
+|---|---|---|---|---|---|---|
+| A-01 | High | S3 | Two Client publication paths give different totals for one plan. The approved draft BOM (1,316) costs the drawn wiring with Client prices. The estimate snapshot (615) costs one generated route and mixes Client device prices with catalog wire/conduit prices. The Admin project page offers both ("Publish approved BOM" and "Approve & publish to client"). | §3 fixture; publish each way. | `backend/app/services/estimate_service.py`, `backend/app/services/approved_bom_publication.py`, `frontend/src/features/admin/AdminProjectWorkflow.jsx` | T0.2, after decision D1 |
+| A-02 | High | S2 | The canonical-layout chain is orphaned. The workspace never sets "approved for layout" and never calls the layout save (`saveDemoLayout` has no caller). The layout editor, routing panels, 3D viewer page and estimate page need a saved layout, and are reachable only by URL or from each other. For any new project, the project page's "Overall cost estimation" button and the Admin's estimate-snapshot form are dead ends. The form tells the Admin "The Designer must save the layout, then generate an estimate", which the Designer cannot do. | New project → open "Overall cost estimation": "Save a current route against reviewed layouts…" with no way to do so. | `frontend/src/features/detection-review/DemoInterpretationPage.jsx`, `frontend/src/features/projects/ProjectDetailPage.jsx`, `frontend/src/features/estimation/EstimatePage.jsx`, `frontend/src/features/editor-2d/LayoutEditorPage.jsx`, `frontend/src/features/admin/AdminProjectWorkflow.jsx` | T0.3, after decision D1 |
+| A-03 | Medium (latent) | S2 | When saving a draft "approved for layout", the review save requires an absolute `elevation_meters` on every wire even when `height_above_floor_meters` is set. The later layout save accepts the relative height and the service-height default. It is unreachable today (A-02) but blocks any reconnection. | Save a review with `approved_for_layout: true` and a wire that has only a relative height → 409. | `backend/app/services/demo_interpretation_service.py` (review check ~line 278 vs layout check ~line 706) | T0.3 (with A-02) |
+| A-04 | Medium | S1 | Known, fixable workspace errors show "VED could not complete this plan request. Please try again." instead of saying what to fix. Affected codes include `OBSERVED_WIRING_ELEVATION_REQUIRED`, `OBSERVED_WIRING_INCOMPLETE`, `METRIC_INPUTS_UNRESOLVED`, `WALL_DIMENSIONS_REQUIRED`, `SYMBOL_MAPPING_REQUIRED` and `CHECKLIST_PENDING`. | Steps 14 and 15 in §2. | `backend/app/api/routes/demo_interpretation.py` (`_error`) | T0.3 (workspace batch) |
+| A-05 | Medium | S3, S10 | Approving a proposal publishes its BOM to the Client immediately, but the approve dialog shows no total and no "some items unpriced or unmeasured" warning. The probe published a BOM with two unpriced wiring rows (total 200.00, `incomplete`). The Client view does label it "Priced subtotal". | §2 steps 18–20. | `frontend/src/features/admin/AdminDraftReviews.jsx`, `backend/app/services/draft_approval_service.py` | T0.3 (Admin batch) |
+| A-06 | Low | S1 | For a pending Client request, the Admin dashboard's "Recent projects" table shows the reviewing Admin as the Designer, because the API's `designer_name` is the project owner. The project details table already shows "Awaiting assignment". | §2 step 9. | `frontend/src/features/admin/AdminDashboard.jsx` (~line 98) | T0.3 (Admin batch) |
+| A-07 | Low | S14, S15 | New Client requests still accept the retired multi-select `service_types` (for example New construction + Renovation) next to the single category, and store it in `intake_details`. | §2 step 5. | `backend/app/schemas/project.py` (`require_service_selection`), `backend/app/services/client_intake_service.py` | T0.3 (intake batch) |
+| A-08 | Low | S1 | After a Client price is assigned, BOM path rows keep the label "Reviewed wiring path — unresolved provenance; material unassigned" while showing a price. The CSV shows the product name. Whether the workspace table shows this label still needs a check in the UI. | §3 fixture, `GET /bom` item `name`. | `backend/app/services/draft_bom_service.py` | T0.3 (estimation batch) |
+| A-09 | Low | S1 | The landing page overstates current features: "routes every wire run", "Every outlet, switch and light the AI places" (AI placement is Phase 6), and "full cost estimate" (labor arrives in T3.4). It also uses "mtrs" for metres. | Open `/#/`. | `frontend/src/App.jsx` (landing copy) | T0.3 (copy batch) |
+| A-10 | Low | S2 | No backend test walks the role flow over HTTP. No test calls `POST /api/client/projects`, `/api/admin/draft-submissions/{id}`, `/manual-floor-plans`, `/approved-bom` or `/api/client/projects/{id}/publication` by URL. | `grep` in `backend/tests`. | `backend/tests/` | T0.3 (add the audit probe as a test) |
+
+Already tracked elsewhere and not repeated here: the flaky pricing test pair
+(`docs/AUDIT.md` §4) and the large-file splits (`docs/AUDIT.md` §5). Panel items that
+are planned features rather than defects stay in their tickets. Examples: the Admin
+assignment skips "For validation" (T3.1), and visitors get no explanation of the process
+before signing in (T2.2).
+
+## 5. Decisions
+
+- **D1 — one Client cost path (A-01, A-02). Decided 18 December 2026: option 1.** The live workflow is draft workspace →
+  Admin approval → approved BOM. The older canonical layout → route → estimate snapshot
+  chain cannot be reached for new projects, and its total differs. Options:
+  1. **Recommended:** make the approved BOM the only Client cost. Remove the
+     estimate-snapshot form from the Admin page. Point "Overall cost estimation" at the
+     combined approved/draft BOMs. Keep old snapshots readable.
+  2. Reconnect the chain: add "approve for layout" to the workspace, fix A-03, and make
+     the estimate capture the drawn wiring and Client prices.
+
+  Option 2 is larger and duplicates what the BOM already does. AGENTS.md §7 still
+  describes canonical geometry as the source for routing and costing, so option 1 needs
+  that section and `docs/FEATURES.md` updated in the same change.
+- **D2 — publishing a partly priced BOM (A-05). Open; settle in T0.3.** Should approval be blocked while items
+  are unpriced or unmeasured, or only warned about? Recommended: warn and show the priced
+  subtotal in the approve dialog, since the Client view already labels it.
+
+## 6. Not covered
+
+- **Signed-in screens in the browser.** NOT TESTED by clicking; no test account exists in
+  the development database. They were covered by the API probe and code reading.
+- **Detector upload path** (YOLO processing) inside the role flow. The blank-plan path
+  was used instead. Detection quality is tracked in `SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`.
+- **Roll-packaged wire** (purchase rounding across plans in the published summary), multi-
+  floor projects and PDF rendering: NOT TESTED.
+- **S2 "errors found during the demonstration."** The panel list names no specific bugs.
+  Any bugs remembered from the demo should be added here before T0.3 starts.
+
+## 7. Acceptance criteria (T0.1)
+
+| Criterion | Status |
+|---|---|
+| Every role's flow covered | PASS through the API for Admin, Designer and Client (§2). Browser coverage: public pages only (§6). |
+| Cost comparison recorded | PASS (§3) |
+| Every defect mapped to a ticket | PASS (§4) |
+| The user approves the list before fixes start | PASS (18 December 2026) |

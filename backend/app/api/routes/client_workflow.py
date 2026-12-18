@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.api.dependencies import require_roles
 from app.core.database import get_db
 from app.models import User
-from app.schemas.client_workflow import ManagedAccountCreate, ManagedAccountUpdate, AccountDelete, ProjectAllocation, PublicationCreate
+from app.schemas.client_workflow import ManagedAccountCreate, ManagedAccountUpdate, AccountDelete, ProjectAllocation
 from app.services.local_accounts import require_same_origin, create_client, create_account
 from app.services.project_service import get_accessible_project
 from app.services import client_workflow_service as service
@@ -136,24 +136,6 @@ def assign(project_id: int, data: ProjectAllocation, request: Request,
     db.commit()
     logger.info('PROJECT_ASSIGNED project_id=%s admin_id=%s', project.id, user.id)
     return {'status': 'saved'}
-
-
-@router.get('/projects/{project_id}/approval')
-def choices(project_id: int, user: User = Depends(require_roles('ADMIN')), db: Session = Depends(get_db)):
-    get_accessible_project(db, current_user=user, project_id=project_id)
-    return service.publication_choices(db, project_id)
-
-
-@router.post('/projects/{project_id}/approval', status_code=201)
-def approve(project_id: int, data: PublicationCreate, request: Request,
-            user: User = Depends(require_roles('ADMIN')), db: Session = Depends(get_db)):
-    require_same_origin(request)
-    project = get_accessible_project(db, current_user=user, project_id=project_id)
-    result = service.publish(db, project, data, user)
-    record(db, user, 'PROJECT_PUBLISHED', 'project', project_id, 'Published a saved estimate and its captured layouts.')
-    db.commit()
-    logger.info('PROJECT_APPROVED project_id=%s admin_id=%s publication_id=%s', project.id, user.id, result['id'])
-    return result
 
 
 @router.get('/client/projects')

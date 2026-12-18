@@ -107,9 +107,3 @@ class ProjectAllocation(BaseModel):
     designer_id: int = Field(gt=0)
     allocated_budget: Decimal | None=Field(default=None,ge=0,max_digits=14,decimal_places=2)
     expected_details_revision: str | None=Field(default=None,pattern=r'^[a-f0-9]{64}$')
-
-
-class PublicationCreate(BaseModel):
-    model_config = ConfigDict(extra='forbid')
-    layout_version_ids: list[int] = Field(min_length=1, max_length=100)
-    estimate_id: int = Field(gt=0)
