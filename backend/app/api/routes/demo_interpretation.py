@@ -24,6 +24,42 @@ from app.services.demo_interpretation_service import (
 
 router = APIRouter(tags=["demo floor-plan interpretation"])
 
+GENERIC_MESSAGE = 'VED could not complete this plan request. Please try again.'
+# What the Designer must fix for each known error (panel audit A-04). Keyed by the
+# service's code, so internal codes such as REVIEW_SAVE_FAILED keep a message too.
+MESSAGES = {
+    'SOURCE_VIEW_ASSIGNMENT_REQUIRED': 'Assign one drawing view to this floor before measured canonical publication. '
+                                       'The multi-view 2D draft can still be saved.',
+    'INVALID_WIRING_JUNCTION': 'Connected wires have conflicting placement, height or circuit settings. Review the junction and save again.',
+    'INVALID_DEVICE_ATTACHMENT': 'A wiring connection no longer matches its device. Reconnect that endpoint and save again.',
+    'REVIEW_COORDINATE_OUT_OF_BOUNDS': 'A drawing point is outside the uploaded page. Move it inside the page and save again.',
+    'UNKNOWN_CANDIDATE_IDENTITY': 'This draft refers to an item from another analysis. Open the current plan before saving.',
+    'REVIEW_SAVE_FAILED': 'The draft could not be saved. Keep this page open and try again.',
+    'AUTHORIZATION_DENIED': 'Your account cannot change this plan.',
+    'INTERPRETATION_NOT_FOUND': 'This plan analysis is unavailable. Open the plan again from the project.',
+    'REVIEW_NOT_FOUND': 'That saved draft is unavailable. Open the plan again from the project.',
+    'STALE_INTERPRETATION_RUN': 'This analysis has been superseded. Open the latest result from the project to edit and save.',
+    'STALE_REVIEW_REVISION': 'A newer saved draft exists. Reload the plan before saving.',
+    'STALE_LAYOUT_VERSION': 'A newer saved layout exists. Reload the plan before saving.',
+    'IDEMPOTENCY_KEY_CONFLICT': 'This save was already used for different content. Reload the plan and save again.',
+    'DUPLICATE_WALL_IDENTITY': 'Two walls in this draft share an id. Reload the plan and save again.',
+    'DUPLICATE_ROOM_IDENTITY': 'Two rooms in this draft share an id. Reload the plan and save again.',
+    'DUPLICATE_SYMBOL_IDENTITY': 'Two devices in this draft share an id. Reload the plan and save again.',
+    'REVIEW_INCOMPLETE': 'Some detected items have no decision yet. Accept, correct or reject every detected wall, room, device and wire before completing the review.',
+    'REVIEW_HAS_UNRESOLVED_TARGETS': 'Some items are still marked unresolved. Accept, correct or reject them before completing the review.',
+    'CHECKLIST_PENDING': 'Finish the review checklist before completing the review.',
+    'SYMBOL_MAPPING_REQUIRED': 'Give every accepted device an approved VED symbol before completing the review.',
+    'PROVISIONAL_SWITCH_COUNT_REQUIRES_CORRECTION': 'Confirm or correct the proposed switch gang count before completing the review. You can still save an unfinished draft.',
+    'APPROVED_GEOMETRY_EMPTY': 'Nothing is accepted yet. Accept at least one wall or device before approving the plan for layout.',
+    'LAYOUT_REVIEW_NOT_APPROVED': 'Complete the review and approve it for layout before saving the layout.',
+    'METRIC_INPUTS_UNRESOLVED': 'Set the page scale and floor elevation for this plan before saving the layout.',
+    'SCALE_REFERENCE_MISMATCH': 'The saved scale does not match this page. Measure the scale again.',
+    'OBSERVED_WIRING_INCOMPLETE': 'A traced wire is marked partial. Finish tracing it, or reject it, before approving the plan for layout.',
+    'OBSERVED_WIRING_ELEVATION_REQUIRED': 'A wire has no height. Set its height above the floor and save again.',
+    'DEVICE_MOUNTING_HEIGHT_REQUIRED': "A device connected to a wire has no mounting height. Set the device's mounting height and save again.",
+    'DEVICE_NOT_ON_MOUNTING_WALL': 'A wall-mounted device is not on its wall. Move it onto the wall or choose another wall, then save again.',
+}
+
 
 def _error(error: DemoInterpretationError) -> HTTPException:
     status_code = {
@@ -81,15 +117,7 @@ def _error(error: DemoInterpretationError) -> HTTPException:
         detail={
             "error": {
                 "code": code,
-                "message": ("Assign one drawing view to this floor before measured canonical publication. "
-                            "The multi-view 2D draft can still be saved."
-                            if error.code=='SOURCE_VIEW_ASSIGNMENT_REQUIRED' else {
-                                'INVALID_WIRING_JUNCTION':'Connected wires have conflicting placement, height or circuit settings. Review the junction and save again.',
-                                'INVALID_DEVICE_ATTACHMENT':'A wiring connection no longer matches its device. Reconnect that endpoint and save again.',
-                                'REVIEW_COORDINATE_OUT_OF_BOUNDS':'A drawing point is outside the uploaded page. Move it inside the page and save again.',
-                                'UNKNOWN_CANDIDATE_IDENTITY':'This draft refers to an item from another analysis. Open the current plan before saving.',
-                                'REVIEW_SAVE_FAILED':'The draft could not be saved. Keep this page open and try again.',
-                            }.get(error.code,'VED could not complete this plan request. Please try again.')),
+                "message": MESSAGES.get(error.code, GENERIC_MESSAGE),
                 "details": {},
             }
         },
