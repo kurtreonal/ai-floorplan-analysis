@@ -217,3 +217,31 @@ def test_estimate_snapshot_publication_is_retired(context):
     paths=context[5].openapi()['paths']
     assert '/api/projects/{project_id}/approval' not in paths
     assert '/api/projects/{project_id}/approved-bom' in paths
+
+def test_staff_read_the_approved_bom_the_client_sees(context):
+    """Panel audit A-02: the overall estimate page shows Admin and Designer the captured
+    approved BOM, read-only. Nothing is published until an Admin publishes."""
+    from app.api.dependencies import get_current_user
+    from app.models.account_security import AdminActivity
+    from app.models.client_workflow import DraftBomPublication
+    from app.services.approved_bom_publication import ACTION
+    client,session,snapshot,app,other,admin=context[0],context[3],context[4],context[5],context[6],context[7]
+    url=f'/api/projects/{snapshot.project_id}/approved-bom'
+    assert client.get(url).json()=={'published_at':None,'estimate':None}
+    activity=AdminActivity(actor_id=admin.id,action=ACTION,target_type='project',target_id=snapshot.project_id,summary='Published the approved project BOM.')
+    session.add(activity);session.flush()
+    estimate={'kind':'approved_bom','items':[],'totals':{'PHP':'600.00'},'currency':'PHP','total':'600.00','incomplete':False,'estimated':False}
+    session.add(DraftBomPublication(admin_activity_id=activity.id,project_id=snapshot.project_id,document=dict(
+        project_id=snapshot.project_id,publication_id=activity.id,published_at='2026-12-18T02:00:00',plans=[],estimate=estimate)))
+    session.flush()
+    designer=app.dependency_overrides[get_current_user]
+    try:
+        for user in (designer,lambda:admin):
+            app.dependency_overrides[get_current_user]=user
+            read=client.get(url)
+            assert read.status_code==200,read.text
+            assert read.json()=={'published_at':'2026-12-18T02:00:00','estimate':estimate}
+        app.dependency_overrides[get_current_user]=lambda:other
+        assert client.get(url).status_code==404  # not this Designer's project
+    finally:
+        app.dependency_overrides[get_current_user]=designer

@@ -4,14 +4,16 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createEstimate, EstimateApiError, fetchEstimateOptions, listEstimates } from '../../api/estimates.js'
 import { EstimatePage } from './EstimatePage.jsx'
 import { listProjectPrices } from '../../api/projectPricing.js'
+import { workflowRequest } from '../../api/clientWorkflow.js'
 
 vi.mock('../../api/estimates.js', async () => ({ ...await vi.importActual('../../api/estimates.js'), createEstimate: vi.fn(), fetchEstimateOptions: vi.fn(), listEstimates: vi.fn() }))
+vi.mock('../../api/clientWorkflow.js', async () => ({ ...await vi.importActual('../../api/clientWorkflow.js'), workflowRequest: vi.fn() }))
 vi.mock('../../api/projectPricing.js', async () => ({ ...await vi.importActual('../../api/projectPricing.js'),
   listProjectPrices: vi.fn(), fetchProjectPrice: vi.fn() }))
 const designer = { user: { role: 'DESIGNER' } }
 const record = { id: 4, project_id: 15, version_number: 2, currency: 'PHP', total: '1234.56', items: [{ line_number: 1, material_id: 5, material_name: 'Reviewed fixture', material_code: 'L5', unit: 'piece', quantity: '2', captured_unit_price: '50', line_total: '100' }] }
 const options = { route_version_id: 11, stale: false, floors: [2], components: [{ class_id: 7, class_name: 'Troffer', quantity: 2 }], materials: [{ id: 5, name: 'Fixture', code: 'L5', unit: 'piece', has_price: true }, { id: 6, name: 'Conduit', code: 'C6', unit: 'meter', has_price: true }, { id: 7, name: 'Wire', code: 'W7', unit: 'meter', has_price: true }, { id: 8, name: 'Unpriced material', unit: 'piece', has_price: false }] }
-beforeEach(() => { listEstimates.mockResolvedValue([]); fetchEstimateOptions.mockResolvedValue(options); listProjectPrices.mockResolvedValue([]) })
+beforeEach(() => { listEstimates.mockResolvedValue([]); fetchEstimateOptions.mockResolvedValue(options); listProjectPrices.mockResolvedValue([]); workflowRequest.mockResolvedValue({ published_at: null, estimate: null }) })
 afterEach(() => { cleanup(); vi.resetAllMocks() })
 
 it('prefills a compatible Admin device assembly without overwriting a designer choice on reload',async()=>{
@@ -53,13 +55,40 @@ it('shows the captured client version independently of the next estimate price c
   expect(screen.getByLabelText('Price source for next estimate').value).toBe('')
 })
 
-it('does not expose generation to Admin or imply missing routes are ready', async () => {
-  fetchEstimateOptions.mockResolvedValue({ ...options, route_version_id: null })
+it('does not expose generation to Admin', async () => {
   render(<EstimatePage projectId={15} session={{ user: { role: 'ADMIN' } }} />)
   expect(await screen.findByText('No saved estimates yet.')).toBeTruthy()
   expect(screen.getByText('Admin read-only view. A Designer generates estimates.')).toBeTruthy()
   expect(screen.queryByRole('button', { name: 'Generate estimate snapshot' })).toBeNull()
-  expect(screen.getByText('Needs review')).toBeTruthy()
+})
+
+it('gives a new project without a route or snapshots no snapshot dead end (audit A-02)', async () => {
+  fetchEstimateOptions.mockResolvedValue({ ...options, route_version_id: null })
+  render(<EstimatePage projectId={15} session={designer} />)
+  expect(await screen.findByRole('heading', { name: 'Client cost' })).toBeTruthy()
+  await waitFor(() => expect(fetchEstimateOptions).toHaveBeenCalled())
+  expect(screen.getByRole('heading', { name: 'Overall project estimate' })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Bill of materials' })).toBeTruthy()
+  expect(screen.queryByRole('heading', { name: 'Saved estimate snapshots' })).toBeNull()
+  expect(screen.queryByText(/Save a current route/)).toBeNull()
+  expect(screen.queryByText('No saved estimates yet.')).toBeNull()
+})
+
+it('shows the approved BOM the Client sees, with its captured total', async () => {
+  workflowRequest.mockResolvedValue({ published_at: '2026-12-18T02:00:00Z', estimate: { kind: 'approved_bom', items: [{ category: 'Device', name: 'Duplex outlet', quantity: '4', unit: 'piece', unit_price: '150.00', currency: 'PHP', cost: '600.00' }], totals: { PHP: '600.00' }, currency: 'PHP', total: '600.00', incomplete: true, estimated: false } })
+  render(<EstimatePage projectId={15} session={designer} />)
+  expect(await screen.findByRole('heading', { name: 'Approved project BOM' })).toBeTruthy()
+  expect(workflowRequest).toHaveBeenCalledWith('/projects/15/approved-bom', expect.anything())
+  expect(screen.getByText('Duplex outlet')).toBeTruthy()
+  expect(screen.getByText('Priced subtotal (PHP)')).toBeTruthy()
+  expect(screen.getByText(/Client cost, published/)).toBeTruthy()
+})
+
+it('keeps the rest of the page when the approved BOM cannot load', async () => {
+  workflowRequest.mockRejectedValue(Object.assign(new Error('x'), { status: 503 }))
+  render(<EstimatePage projectId={15} session={designer} />)
+  expect(await screen.findByText(/The approved BOM could not be loaded/)).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Bill of materials' })).toBeTruthy()
 })
 
 it('requires explicit mappings and sends only reviewed inputs to the existing API', async () => {
@@ -91,7 +120,7 @@ it('resets project price selection when opening another project', async () => {
   await screen.findByRole('option', { name: 'Client version 3 · client.xlsx' })
   listProjectPrices.mockResolvedValue([])
   rerender(<EstimatePage projectId={16} session={designer} />)
-  expect(screen.getByLabelText('Price source for next estimate').value).toBe('')
+  expect((await screen.findByLabelText('Price source for next estimate')).value).toBe('')
   await waitFor(() => expect(fetchEstimateOptions).toHaveBeenLastCalledWith(16, expect.objectContaining({ projectPriceVersionId: null })))
 })
 
@@ -167,4 +196,12 @@ it('keeps historical estimates visible but does not offer incomplete circuit tak
   expect(await screen.findByText(/Circuit conductor and material mappings are not configured/)).toBeTruthy()
   expect(screen.queryByRole('button', { name: 'Generate estimate snapshot' })).toBeNull()
   expect(createEstimate).not.toHaveBeenCalled()
+})
+
+it('adds no approved-BOM message for a project that cannot be opened', async () => {
+  workflowRequest.mockRejectedValue(Object.assign(new Error('x'), { status: 404 }))
+  render(<EstimatePage projectId={15} session={designer} />)
+  await waitFor(() => expect(screen.queryByText(/Loading the Client's approved BOM/)).toBeNull())
+  expect(screen.queryByText(/approved BOM could not be loaded/)).toBeNull()
+  expect(screen.queryByRole('heading', { name: 'Client cost' })).toBeNull()
 })

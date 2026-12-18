@@ -155,6 +155,15 @@ def publish_approved_bom(project_id:int,request:Request,user:User=Depends(requir
     return {'published_at':result['published_at'],'estimate':result['estimate']}
 
 
+@router.get('/projects/{project_id}/approved-bom')
+def approved_bom(project_id:int,user:User=Depends(require_roles('ADMIN','DESIGNER')),db:Session=Depends(get_db)):
+    """The approved BOM the Client currently sees, read-only for project staff."""
+    get_accessible_project(db,current_user=user,project_id=project_id)
+    from app.services.approved_bom_publication import latest
+    cost=latest(db,project_id,verify_approvals=True)
+    return {'published_at':cost['published_at'] if cost else None,'estimate':cost['estimate'] if cost else None}
+
+
 @router.get('/client/projects/{project_id}/publication')
 def publication(project_id: int, user: User = Depends(require_roles('CLIENT')), db: Session = Depends(get_db)):
     from app.services.legend_glyph_service import publication_artwork

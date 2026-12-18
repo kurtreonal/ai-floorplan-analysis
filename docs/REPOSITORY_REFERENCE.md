@@ -47,7 +47,7 @@ Browser (http://localhost:5173, hash routes)
    ▼
 FastAPI  app.main:create_app()  (http://localhost:8000)
    ├─ middleware: SessionMiddleware (signed cookie) → CORS (credentialed, origins from CORS_ALLOWED_ORIGINS)
-   ├─ 30 route modules under /api/...   (§9.A, 151 operations)
+   ├─ 30 route modules under /api/...   (§9.A, 152 operations)
    ├─ services/      (95 modules: business rules, pricing, BOM, approvals, workflow)
    ├─ repositories/  (31 modules: SQLAlchemy queries)
    ├─ models/        (44 modules → 51 MySQL tables, §9.B)

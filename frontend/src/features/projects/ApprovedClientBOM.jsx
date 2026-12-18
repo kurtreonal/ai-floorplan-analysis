@@ -3,11 +3,11 @@ import {ProjectBudgetSummary} from './ProjectBudgetSummary.jsx'
 import { PDFExportButton } from '../estimation/PDFExportButton.jsx'
 const money=(value,currency)=>value==null?'Not priced':new Intl.NumberFormat(undefined,{style:'currency',currency:currency || 'PHP'}).format(Number(value))
 
-export function ApprovedClientBOM({estimate,project}){
+export function ApprovedClientBOM({estimate,project,projectId}){
   const totals=estimate.totals || (estimate.currency && estimate.total!=null?{[estimate.currency]:estimate.total}:{})
   return <section className="workflow-panel"><h2>{estimate.kind==='approved_bom'?'Approved project BOM':'Approved estimate'}</h2>
-    <PDFExportButton project={project} estimate={estimate} subject="Approved project bill of materials"/>
-    <PDFExportButton project={project} estimate={estimate} subject="Approved project cost estimate" label="Export cost estimate PDF"/>
+    <PDFExportButton project={project} projectId={projectId} estimate={estimate} subject="Approved project bill of materials"/>
+    <PDFExportButton project={project} projectId={projectId} estimate={estimate} subject="Approved project cost estimate" label="Export cost estimate PDF"/>
     <ProjectBudgetSummary comparison={estimate.budget_comparison}/>
     <p>{estimate.estimated?'Estimated total':'Captured quantities and prices'}{estimate.incomplete?' · Some items need measurements or prices.':''}</p>
     <div className="studio-table-scroll"><table className="studio-project-table"><thead><tr><th>Category</th><th>Product / brand</th><th>Quantity</th><th>Unit price</th><th>Cost</th></tr></thead><tbody>{estimate.items.map((item,index)=>{
