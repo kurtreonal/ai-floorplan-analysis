@@ -30,7 +30,7 @@ const pipelineSteps = [
   },
   {
     title: 'Spatial routing',
-    desc: 'An A* pathfinding algorithm routes wire runs around walls and totals the length in mtrs.',
+    desc: 'An A* pathfinding algorithm drafts wire runs around walls for review and totals their length in mtrs.',
     tag: 'A* search',
   },
   {
@@ -55,7 +55,7 @@ const features = [
   },
   {
     title: 'Editable symbols',
-    desc: 'Every outlet, switch and light the AI places is a real object — correct, move or relabel any of them by hand.',
+    desc: 'Every outlet, switch and light the AI detects is a real object — confirm, correct, move or relabel it, or add one it missed.',
     spec: 'Outlets · switches · lights · data',
     icon: `
       <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
@@ -67,7 +67,7 @@ const features = [
   },
   {
     title: 'Bill of materials',
-    desc: 'Wire length, device count and total cost, exported as a PDF report you can send straight to a supplier.',
+    desc: 'Wire length, device count and materials cost (labor not included), exported as a PDF report you can send straight to a supplier.',
     spec: 'Auto-priced · PDF export',
     icon: `
       <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
@@ -85,7 +85,7 @@ const footerColumns = [
   { title: 'GET IN TOUCH', links: [['Contact VED', '#contact'], ['Project enquiries', '#contact']] },
 ]
 
-function LandingPage({ authEnabled, session }) {
+export function LandingPage({ authEnabled, session }) {
   return (
     <div className="ved-app">
       <header className="site-header">
@@ -135,7 +135,7 @@ function LandingPage({ authEnabled, session }) {
                 your wiring.
               </h1>
               <p className="lead">
-                Upload a floor plan or draw one from scratch. VED detects outlets, switches and lights, routes every wire run, and hands you a 2D/3D layout with a full cost estimate.
+                Upload a floor plan or draw one from scratch. VED suggests outlets, switches and lights for you to review, drafts wire routes, and gives you a 2D/3D layout with a materials cost estimate.
               </p>
 
               <div className="hero-ctas">
