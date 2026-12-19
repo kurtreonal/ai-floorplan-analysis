@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { endLocalSession, fetchCurrentUser } from '../../api/auth.js'
 
@@ -19,6 +19,7 @@ export function useAuthSession({ enabled = true } = {}) {
     isSigningOut: false,
     error: null,
   })
+  const restoring = useRef(null)
 
   useEffect(() => {
     if (!enabled) {
@@ -26,6 +27,7 @@ export function useAuthSession({ enabled = true } = {}) {
     }
 
     const controller = new AbortController()
+    restoring.current = controller
 
     async function restoreSession() {
       setSession({ status: 'loading', user: null })
@@ -51,6 +53,14 @@ export function useAuthSession({ enabled = true } = {}) {
     setRefreshKey((currentKey) => currentKey + 1)
   }, [])
 
+  // A password sign-in already returns the current user. Use it at once, so the
+  // protected app never sees the stale "unauthenticated" state and redirects back to
+  // sign-in (panel audit A-11). A restore still in flight must not overwrite it.
+  const signedIn = useCallback((user) => {
+    restoring.current?.abort()
+    setSession({ status: 'authenticated', user })
+  }, [])
+
   const signOut = useCallback(async () => {
     setSignOutState({ isSigningOut: true, error: null })
 
@@ -71,6 +81,7 @@ export function useAuthSession({ enabled = true } = {}) {
     ...(enabled ? session : DISABLED_SESSION),
     ...signOutState,
     retry,
+    signedIn,
     signOut,
   }
 }

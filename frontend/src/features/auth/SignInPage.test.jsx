@@ -1,12 +1,14 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { beginOAuthSignIn } from '../../api/auth.js'
+import { workflowRequest } from '../../api/clientWorkflow.js'
 import { SignInPage } from './SignInPage.jsx'
 
 vi.mock('../../api/auth.js', () => ({ beginOAuthSignIn: vi.fn() }))
+vi.mock('../../api/clientWorkflow.js', () => ({ workflowRequest: vi.fn() }))
 
 afterEach(() => {
   cleanup()
@@ -92,6 +94,42 @@ describe('Google-style password sign-in', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     fireEvent.click(screen.getByRole('button', { name: 'Change' }))
     expect(screen.getByLabelText('Email or username').value).toBe('designer')
+  })
+})
+
+describe('password sign-in opens the workspace at once (A-11)', () => {
+  afterEach(() => { window.location.hash = '' })
+
+  it('hands the signed-in user to the session before leaving sign-in, without a refetch', async () => {
+    const user = { id: 7, display_name: 'Synthetic Designer', role: 'DESIGNER' }
+    workflowRequest.mockResolvedValueOnce(user)
+    window.location.hash = '#/signin'
+    const hashWhenSignedIn = []
+    const current = session('unauthenticated', { signedIn: vi.fn(() => hashWhenSignedIn.push(window.location.hash)) })
+    render(<SignInPage session={current} />)
+    fireEvent.change(screen.getByLabelText('Email or username'), { target: { value: 'synthetic-designer' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'test-only-value' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    await waitFor(() => expect(window.location.hash).toBe('#/app'))
+    expect(workflowRequest).toHaveBeenCalledWith('/auth/password-login', { method: 'POST', body: { username: 'synthetic-designer', password: 'test-only-value' } })
+    expect(current.signedIn).toHaveBeenCalledWith(user)
+    expect(hashWhenSignedIn).toEqual(['#/signin'])  // the session is authenticated before #/app mounts
+    expect(current.retry).not.toHaveBeenCalled()
+  })
+
+  it('stays on the password step with the error when the password is wrong', async () => {
+    workflowRequest.mockRejectedValueOnce(new Error('The username or password is incorrect.'))
+    window.location.hash = '#/signin'
+    const current = session('unauthenticated', { signedIn: vi.fn() })
+    render(<SignInPage session={current} />)
+    fireEvent.change(screen.getByLabelText('Email or username'), { target: { value: 'synthetic-designer' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'wrong-value' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(await screen.findByText('The username or password is incorrect.')).toBeTruthy()
+    expect(current.signedIn).not.toHaveBeenCalled()
+    expect(window.location.hash).toBe('#/signin')
   })
 })
 

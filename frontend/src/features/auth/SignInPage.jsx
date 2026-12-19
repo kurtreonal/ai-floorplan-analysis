@@ -33,8 +33,9 @@ export function SignInPage({ session }) {
   async function signIn(event) {
     event.preventDefault(); setBusy(true); setError('')
     try {
-      await workflowRequest('/auth/password-login', { method: 'POST', body: { username: identifier, password: new FormData(event.currentTarget).get('password') } })
-      session.retry(); window.location.replace('#/app')
+      const user = await workflowRequest('/auth/password-login', { method: 'POST', body: { username: identifier, password: new FormData(event.currentTarget).get('password') } })
+      // Hand the signed-in user to the session before leaving, so #/app opens at once (A-11).
+      session.signedIn(user); window.location.replace('#/app')
     } catch (e) { setError(e.message); setBusy(false) }
   }
   function google() { setBusy(true); beginOAuthSignIn() }
