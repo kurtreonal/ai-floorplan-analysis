@@ -69,3 +69,19 @@ def test_projects_without_events_get_a_derived_stage(context):
                                   intake_details={'status': 'pending_admin'}))
     session.flush()
     assert workflow.current_stage(session, layout.project_id) == 'submitted'
+
+
+def test_a_pending_client_request_names_no_designer(context):
+    """Panel audit A-06: until an Admin assigns it, a Client request has no Designer, even
+    though the reviewing Admin owns the project record."""
+    client, session, layout, _, designer, _ = _as_admin(context)
+    designer.display_name = 'Owner of record'
+    session.flush()
+    url = f'/api/projects/{layout.project_id}'
+    assert client.get(url).json()['designer_name'] == 'Owner of record'
+    requester = fixture_client(session)
+    session.add(ProjectAssignment(project_id=layout.project_id, client_id=requester.id, created_by_user_id=requester.id,
+                                  intake_details={'status': 'pending_admin'}))
+    session.flush()
+    body = client.get(url).json()
+    assert (body['intake_status'], body['designer_name']) == ('pending_admin', None)

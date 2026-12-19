@@ -98,6 +98,7 @@ Rules these decisions change, to be updated in the ticket that implements them:
   accepts a wire's height above the floor).
 - Done 18 December 2026: A-04 (workspace errors say what to fix instead of "please try again").
 - Done 19 December 2026: A-05 (the approve dialog shows the priced subtotal and warns about unpriced or unmeasured items; decision D2: warn, never block).
+- Done 19 December 2026: A-06 (a pending Client request names no Designer; the Admin dashboard shows "Awaiting assignment").
 - Acceptance: each defect reproduced by a test, then fixed; lint, frontend tests, build
   and backend tests pass at or above the baseline.
 
