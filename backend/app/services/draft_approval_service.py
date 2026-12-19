@@ -73,6 +73,7 @@ def submit(db, user, project_id, plan_id, data):
 
 
 def listing(db):
+    from app.services.plan_naming_service import shown_name
     # Latest action per immutable review; old revisions are retained in the activity log.
     rows = db.execute(select(Review, Run, FloorPlan, ProjectFloor, Project)
         .join(Run, Review.interpretation_run_id == Run.id)
@@ -99,7 +100,7 @@ def listing(db):
         result.append(dict(review_id=review.id, revision_number=review.revision_number,
             status=action.action.removeprefix('DRAFT_').lower(), project_id=project.id,
             project_name=project.name, floor_id=floor.id, floor_name=floor.name,
-            floor_plan_id=plan.id, processing_job_id=current_run.processing_job_id, message=action.summary,
+            floor_plan_id=plan.id, floor_plan_name=shown_name(db, plan), processing_job_id=current_run.processing_job_id, message=action.summary,
             action_id=action.id,decided_at=action.created_at,latest_revision_number=current_review.revision_number))
     return result
 

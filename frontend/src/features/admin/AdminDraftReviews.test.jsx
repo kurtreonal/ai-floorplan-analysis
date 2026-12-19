@@ -53,3 +53,20 @@ describe('approve dialog BOM check (panel audit A-05, decision D2)', () => {
     expect(workflowRequest).not.toHaveBeenCalledWith('/admin/draft-submissions/31/bom', expect.anything())
   })
 })
+
+describe('plans are named, not numbered (panel audit A-13)', () => {
+  it('shows the plan name in the table and the decision dialog', async () => {
+    workflowRequest.mockImplementation((path) => path === '/admin/draft-submissions'
+      ? Promise.resolve([{ ...ROW, floor_plan_name: 'Ground floor – Power layout' }]) : Promise.resolve({ total: '0.00', totals: {}, item_count: 0 }))
+    await openApprove()
+    expect(screen.getAllByText('Ground floor – Power layout').length).toBe(1)
+    expect(document.querySelector('.proposal-decision-form p').textContent).toBe('Synthetic project · Ground floor – Power layout · Revision 2')
+    expect(document.body.textContent).not.toMatch(/Plan 7\b/)
+  })
+
+  it('falls back to the plan number when an older API sends no name', async () => {
+    workflowRequest.mockImplementation(route({ total: '0.00', totals: {}, item_count: 0 }))
+    await openApprove()
+    expect(document.querySelector('.proposal-decision-form p').textContent).toBe('Synthetic project · Plan 7 · Revision 2')
+  })
+})

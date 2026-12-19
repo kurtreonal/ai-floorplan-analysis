@@ -448,8 +448,9 @@ def append_interpretation_review(
             ),
         )
         from app.services.activity_log import record as log_activity
+        from app.services.plan_naming_service import shown_name
         log_activity(session,current_user,'DRAFT_SAVED','review',review.id,
-            f'Saved plan {floor_plan_id}, review revision {review.revision_number}.')
+            f'Saved {shown_name(session, session.get(FloorPlan, floor_plan_id))}, review revision {review.revision_number}.')
         session.commit()
         session.refresh(review)
         return DemoInterpretationRecord(
