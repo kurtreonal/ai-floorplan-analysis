@@ -30,8 +30,8 @@ approved BOM is the only Client cost). T0.2 implements A-01; T0.3 takes the rest
   The audit had no test account in the development database. Real passwords were not
   used, so the signed-in screens were checked through the API and code reading, not by
   clicking (see §6).
-- The probes are not committed. T0.3 turns the role-flow probe into a regression test
-  (finding A-10).
+- The probes are not committed. T0.3 turned the role-flow probe into a regression test,
+  `backend/tests/test_role_flow_http.py` (finding A-10).
 
 ## 2. Role flows
 
@@ -113,7 +113,7 @@ Severity: **High** means it gives a wrong or unreachable result in a main flow.
 | A-07 | Low | S14, S15 | New Client requests still accept the retired multi-select `service_types` (for example New construction + Renovation) next to the single category, and store it in `intake_details`. | §2 step 5. | `backend/app/schemas/project.py` (`require_service_selection`), `backend/app/services/client_intake_service.py` | T0.3 (intake batch). **Fixed 19 December 2026:** Admin create, Client requests and edits refuse `service_types` and `service_type` ("Service types are retired…"); new projects no longer store the key. Older projects still map through `from_legacy`. |
 | A-08 | Low | S1 | After a Client price is assigned, BOM path rows keep the label "Reviewed wiring path — unresolved provenance; material unassigned" while showing a price. The CSV shows the product name. Whether the workspace table shows this label still needs a check in the UI. | §3 fixture, `GET /bom` item `name`. | `backend/app/services/draft_bom_service.py` | T0.3 (estimation batch). **Fixed 19 December 2026:** `planning_bom` drops "; material unassigned" from a path row once a catalog or Client product is assigned (`canonical_takeoff.label_assigned_paths`). The workspace table was checked in code: it shows "Wiring path …" plus the product name, not this label; the label reached the API `name`, and through it the CSV and approved-BOM specification column. |
 | A-09 | Low | S1 | The landing page overstates current features: "routes every wire run", "Every outlet, switch and light the AI places" (AI placement is Phase 6), and "full cost estimate" (labor arrives in T3.4). It also uses "mtrs" for metres. | Open `/#/`. | `frontend/src/App.jsx` (landing copy) | T0.3 (copy batch). **Fixed 20 December 2026:** the hero, routing and feature copy now say the AI suggests devices for review, A* drafts wire runs for review, and the estimate is a materials cost (labor not included); `LandingPage.test.jsx` guards it. "mtrs" is kept: it is the app-wide display unit (`utils/displayUnits.js`). |
-| A-10 | Low | S2 | No backend test walks the role flow over HTTP. No test calls `POST /api/client/projects`, `/api/admin/draft-submissions/{id}`, `/manual-floor-plans`, `/approved-bom` or `/api/client/projects/{id}/publication` by URL. | `grep` in `backend/tests`. | `backend/tests/` | T0.3 (add the audit probe as a test) |
+| A-10 | Low | S2 | No backend test walks the role flow over HTTP. No test calls `POST /api/client/projects`, `/api/admin/draft-submissions/{id}`, `/manual-floor-plans`, `/approved-bom` or `/api/client/projects/{id}/publication` by URL. | `grep` in `backend/tests`. | `backend/tests/` | T0.3 (add the audit probe as a test). **Fixed 20 December 2026:** `test_role_flow_http.py` walks the whole flow by URL. Each role signs in through `/api/auth/password-login` with its own session cookie (no user override). It covers the five URLs above plus account creation, messages, assignment, the blank plan, the draft save and submission, and the role refusals at each step. |
 
 Already tracked elsewhere and not repeated here: the flaky pricing test pair
 (`docs/AUDIT.md` §4) and the large-file splits (`docs/AUDIT.md` §5). Panel items that
