@@ -4,7 +4,7 @@ Stored in the `draft_bom_publications` table (16 December 2026). Older JSON file
 REPORT_DIR/client-bom are imported once by scripts/import_draft_bom_files.py.
 """
 from datetime import datetime,timezone
-from decimal import Decimal,ROUND_CEILING
+from decimal import Decimal,ROUND_CEILING,ROUND_HALF_UP
 import json
 from fastapi import HTTPException
 from sqlalchemy import select
@@ -42,6 +42,14 @@ def preview(review,run):
     return schema.DemoReviewRequest.model_validate(data)
 
 
+def shown_quantity(quantity,unit):
+    """Metres to two decimals, whole counts without a decimal point (panel audit A-14).
+    Display only: line totals are computed from the unrounded quantity."""
+    value=Decimal(str(quantity))
+    if unit=='meter':return str(value.quantize(Decimal('.01'),rounding=ROUND_HALF_UP))
+    return str(value.quantize(Decimal(1))) if value==value.to_integral_value() else str(value.normalize())
+
+
 def summary(rows):
     """Combine captured purchases by floor, SKU and captured price; no live repricing."""
     from app.services.bom_export import supplier_rows
@@ -60,7 +68,7 @@ def summary(rows):
     totals={}
     items=[]
     for cat,name,brand,code,spec,qty,unit,price,currency,amount in supplier_rows(values):
-        items.append(dict(category=cat,name=name,brand=brand,item_number=code,specification=spec,quantity=str(qty) if unit!='source pixel' else None,unit=unit if unit!='source pixel' else 'Not measured',unit_price=str(price) if price!='' else None,currency=currency or None,cost=str(amount) if amount!='' else None))
+        items.append(dict(category=cat,name=name,brand=brand,item_number=code,specification=spec,quantity=shown_quantity(qty,unit) if unit!='source pixel' else None,unit=unit if unit!='source pixel' else 'Not measured',unit_price=str(price) if price!='' else None,currency=currency or None,cost=str(amount) if amount!='' else None))
         if amount!='' and currency:totals[currency]=totals.get(currency,Decimal(0))+amount
     incomplete=any(row.get('line_total') is None or row.get('missing_vertical_inputs') or row.get('trace_incomplete') or row.get('assembly_scope_incomplete') or row.get('scale_approved') is False for row in values)
     estimated=any(row.get('estimated') for row in values)

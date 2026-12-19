@@ -110,7 +110,7 @@ export function BOMPanel({ projectId, floorPlanId, processingJobId, estimate, re
       <p>{bom.route_lengths ? `Measured conduit path: ${bom.route_lengths.conduit_meters} mtrs.` : 'Wire and conduit quantities await a current measured route and conductor inputs.'}</p>
       {bom.wiring_types?.length > 0 && <div><h3>Drawing wiring types</h3>
         <ul>{orderList(bom.wiring_types, row => row.floor_plan_id, row => row.name).map(row => <li key={`${row.floor_plan_id}:${row.wiring_legend_id}`}>
-          {row.name.replace(/ \[pdf-.*$/, '')} · Plan {row.floor_plan_id}
+          {row.name.replace(/ \[pdf-.*$/, '')} · {row.floor_plan_name || `Plan ${row.floor_plan_id}`}
         </li>)}</ul>
         <p>Draft types only. Cable size, conductor count, measured lengths and material prices are still required for costing.</p>
       </div>}

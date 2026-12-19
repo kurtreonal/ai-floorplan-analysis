@@ -10,6 +10,7 @@ run, so no password-like literal is committed.
 """
 from datetime import date, timedelta
 from decimal import Decimal
+import re
 from secrets import token_urlsafe
 from uuid import uuid4
 
@@ -168,6 +169,10 @@ def test_client_admin_designer_role_flow_over_http(flow):
     assert revision == 1 and len(saved['review']['symbols']) == 2
     assert client.post(f'/api/floor-plans/{plan_id}/interpretation/reviews', json=review).status_code == 403
 
+    # The Designer's planning BOM names its source plan, not its database id (A-14).
+    sources = ok(designer.get(f'/api/projects/{project_id}/bom'))['planning']['sources']
+    assert [source['floor_plan_name'] for source in sources if source['floor_plan_id'] == plan_id] == ['Ground floor \u2013 Power layout']
+
     # 9. The Designer submits the draft; the project moves to For review.
     submission = f'/api/projects/{project_id}/floor-plans/{plan_id}/submission'
     assert designer.post(submission, json={'candidate_run_id': run_id, 'revision_number': revision + 1}).status_code == 409
@@ -217,6 +222,10 @@ def test_client_admin_designer_role_flow_over_http(flow):
     assert (outlet['quantity'], outlet['unit_price'], outlet['cost']) == ('2', '250.00', '500.00')
     wiring = [row for row in estimate['items'] if row['unit'] == 'meter']
     assert wiring and all(Decimal(row['quantity']) >= 5 and row['cost'] is None for row in wiring)  # 5 m run plus drops
+    # Path rows name the missing product, never an internal path id, and show metres to
+    # two decimals (panel audit A-14). Wire and conduit stay separate purchases.
+    assert sorted(row['name'] for row in wiring) == ['Conduit \u2014 product not chosen', 'Wire/cable \u2014 product not chosen']
+    assert all(re.fullmatch(r'\d+\.\d{2}', row['quantity']) for row in wiring)
     [layout] = view['layouts']
     assert layout['kind'] == 'approved_draft' and layout['floor_id'] == floor_id
     assert [s['id'] for s in layout['draft']['symbols']] == ['manual-symbol-0001', 'manual-symbol-0002']

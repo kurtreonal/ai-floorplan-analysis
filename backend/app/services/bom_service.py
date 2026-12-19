@@ -25,7 +25,9 @@ def draft_wiring_types(session, project_id):
         .join(ProjectFloor,ProjectFloor.id==FloorPlan.project_floor_id)
         .where(ProjectFloor.project_id==project_id, active_floor_plan()).order_by(FloorPlanInterpretationRun.id))
     values={}
+    from app.services.plan_naming_service import shown_name
     for run,floor_id in rows:
+        plan_label=shown_name(session,session.get(FloorPlan,run.floor_plan_id))  # never the database id (A-14)
         review=find_latest_review(session,interpretation_run_id=run.id)
         document=annotate_wiring(session,_candidate(run),_review_document(review) if review else None)
         for category in ('observed_wiring','generated_wiring'):
@@ -33,7 +35,7 @@ def draft_wiring_types(session, project_id):
                 if wire.get('disposition')=='rejected' or not wire.get('wiring_legend_id'):
                     continue
                 key=(run.floor_plan_id,wire['wiring_legend_id'])
-                row=values.setdefault(key,dict(floor_id=floor_id,floor_plan_id=run.floor_plan_id,
+                row=values.setdefault(key,dict(floor_id=floor_id,floor_plan_id=run.floor_plan_id,floor_plan_name=plan_label,
                     wiring_legend_id=wire['wiring_legend_id'],name=wire['wiring_legend_name'],
                     installation_method=wire['installation_method'],observed_trace_count=0,
                     generated_path_count=0,quantity_meters=None,status='draft_unmeasured'))

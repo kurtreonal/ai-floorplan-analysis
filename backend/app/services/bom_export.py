@@ -17,6 +17,23 @@ def clean(value):
     return re.sub(r'\s*\[(?:pdf-[^\]]+|sheet[- :][^\]]+|u:[^\]]+)\]', '', str(value or ''), flags=re.I).strip()
 
 
+# Fallback names of a wiring path with no product chosen. They carry an internal path id or
+# say nothing a supplier can buy, so purchase lists name what is missing (panel audit A-14).
+INTERNAL_PATH_NAME = re.compile(r'^(?:(?:Wire/cable|Conduit) \u2014 wiring path .+|Wiring path \u2014 type not specified)$')
+
+
+def purchase_name(row):
+    """(name, specification) as a supplier or Client reads them."""
+    chosen = row.get('client_product_name') or row.get('material_name')
+    name = clean(chosen or row.get('name'))
+    spec = clean(row.get('client_product_specification') or row.get('name'))
+    if INTERNAL_PATH_NAME.match(spec):
+        spec = ''
+    if not chosen and row.get('kind') == 'path' and INTERNAL_PATH_NAME.match(name):
+        name = ('Wire/cable' if row.get('material_kind') == 'wire' else 'Conduit') + ' \u2014 product not chosen'
+    return name, ('' if spec == name else spec)
+
+
 def category(row):
     if row.get('layout_category'):
         from app.services.layout_materials import LABELS
@@ -41,10 +58,7 @@ def supplier_rows(rows):
         if not brand:
             prefix = code.partition('-')[0].upper()
             brand = prefix if prefix in {'PANASONIC', 'ALANTEK', 'BELDEN', 'COMMSCOPE', 'NICHI', 'AEC', 'VOLTPRO'} else ''
-        name = clean(row.get('client_product_name') or row.get('material_name') or row.get('name'))
-        spec = clean(row.get('client_product_specification') or row.get('name'))
-        if spec == name:
-            spec = ''
+        name, spec = purchase_name(row)
         key = (category(row), name, brand, code, spec, row['unit'], str(row.get('unit_price')), row.get('currency') or '')
         target = grouped.setdefault(key, dict(quantity=Decimal(0), total=Decimal(0), priced=True))
         target['quantity'] += Decimal(str(row['quantity']))
