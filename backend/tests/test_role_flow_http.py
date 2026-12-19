@@ -139,6 +139,16 @@ def test_client_admin_designer_role_flow_over_http(flow):
     ok(admin.put(f'/api/projects/{project_id}/assignment', json={
         'client_id': client_id, 'designer_id': designer_id, 'blueprint_availability': 'unavailable'}))
     assert ok(admin.get(f'/api/projects/{project_id}/workflow'))['stage'] == 'for_design'
+    # The first assignment replaces no Designer, so nobody gets a "your assignments changed"
+    # notice; the Admin who owned the intake must not see Designer-directed text (A-15).
+    notices = lambda: [row['target_id'] for row in ok(admin.get('/api/admin/activity')) if row['action'] == 'DESIGNER_ASSIGNMENT_CHANGED']
+    assert notices() == []
+    # A real reassignment still tells the replaced Designer, and only them.
+    standby_id = ok(admin.post('/api/admin/accounts', json=account('DESIGNER', marker + 'b')), 201)['id']
+    assignment = {'client_id': client_id, 'blueprint_availability': 'unavailable'}
+    ok(admin.put(f'/api/projects/{project_id}/assignment', json=dict(assignment, designer_id=standby_id)))
+    ok(admin.put(f'/api/projects/{project_id}/assignment', json=dict(assignment, designer_id=designer_id)))
+    assert sorted(notices()) == sorted([designer_id, standby_id])
 
     # 7. The Designer makes a blank 10 m x 8 m Power plan (no detector).
     floor_id = ok(designer.post(f'/api/projects/{project_id}/floors', json={'name': 'Ground floor'}), 201)['id']

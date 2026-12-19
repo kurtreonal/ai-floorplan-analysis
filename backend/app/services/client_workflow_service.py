@@ -121,7 +121,10 @@ def allocate(db, project, data, admin):
     from app.services.intake_schema import available
     if available(db,ProjectAssignment,'intake_details'):assignment.intake_details = {**details(db,assignment,'intake_details'), 'status':'assigned','allocated_budget':str(budget), **({'designer_instructions':data.designer_instructions or None} if 'designer_instructions' in data.model_fields_set else {})}
     project.blueprint_availability=availability
-    if project.owner_id!=designer.id:
+    previous_owner=find_user_by_id_with_role(db,user_id=project.owner_id) if project.owner_id!=designer.id else None
+    # Tell only a Designer who loses the project. A new Client request is owned by the
+    # reviewing Admin until its first assignment, and PROJECT_ASSIGNED already audits that (A-15).
+    if previous_owner is not None and previous_owner.role.name=='DESIGNER':
         from app.services.activity_log import record
         record(db,admin,'DESIGNER_ASSIGNMENT_CHANGED','user',project.owner_id,'Admin changed one of your project assignments. Your available projects have been updated.')
     project.owner_id = designer.id
