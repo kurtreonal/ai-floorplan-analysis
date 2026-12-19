@@ -66,6 +66,9 @@
 .studio-preferences-root .project-form input { border-color: var(--border-strong); }
 .studio-preferences-root .studio-bom-panel .studio-bom-table tbody tr:nth-child(even) { background: var(--surface-canvas); }
 .studio-preferences-root :is(.demo-canvas-viewport-controls,.demo-help-button,.studio-tool-flyout,.studio-plan-menu > div,.studio-plan-information-body) { box-shadow: var(--workspace-shadow); }
+/* The plan canvas card stays white in both themes, so its zoom bar carries its own themed
+   surface; without it, dark-theme text sat on white in the Client view (panel audit A-12). */
+.studio-preferences-root .demo-canvas-viewport-controls { background: var(--white); color: var(--text-primary); border-radius: 7px; padding: 2px 4px; }
 .studio-preferences-root .btn-canvas-mini { background: transparent; color: var(--text-primary); border-color: transparent; }
 .studio-preferences-root .btn-canvas-mini:hover { background: var(--surface-raised); }
 .studio-preferences-root .demo-help-button { color: var(--text-primary); background: var(--surface-card); border: 1px solid var(--border); }
