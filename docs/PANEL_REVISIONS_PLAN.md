@@ -101,6 +101,7 @@ Rules these decisions change, to be updated in the ticket that implements them:
 - Done 19 December 2026: A-06 (a pending Client request names no Designer; the Admin dashboard shows "Awaiting assignment").
 - Done 19 December 2026: A-07 (no write accepts the retired multi-select `service_types` or the single `service_type`; new projects no longer store them, older ones still read).
 - Done 19 December 2026: A-08 (a priced wiring path no longer says "material unassigned" in the BOM, CSV or the Client's approved BOM).
+- Done 20 December 2026: A-09 (landing page copy: devices are suggested for review, routing drafts runs, the estimate covers materials only).
 - Acceptance: each defect reproduced by a test, then fixed; lint, frontend tests, build
   and backend tests pass at or above the baseline.
 
