@@ -1,0 +1,216 @@
+"""Panel audit A-10: the Client -> Admin -> Designer -> Admin -> Client flow, over HTTP.
+
+Every role signs in with a username and password through ``/api/auth/password-login``
+and keeps its own session cookie, so authentication, role checks and project access run
+exactly as they do in the app. No ``get_current_user`` override is used.
+
+The whole flow runs inside one rolled-back transaction on the isolated
+``ved_electrical_verify`` database. All records are synthetic. Passwords are random per
+run, so no password-like literal is committed.
+"""
+from datetime import date, timedelta
+from decimal import Decimal
+from secrets import token_urlsafe
+from uuid import uuid4
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.config import Settings, get_settings
+from app.core.database import get_db, get_engine
+from app.main import create_app
+from app.models import Role, User
+from app.models.client_workflow import LocalCredential
+from app.services import local_accounts
+from app.services.local_accounts import hash_password
+from tests.managed_accounts import client_role
+
+ORIGIN = 'http://localhost:5173'
+PASSWORDS = {role: token_urlsafe(12) for role in ('ADMIN', 'DESIGNER', 'CLIENT')}
+PROFILE = dict(phone_number='0917 555 0101', location='Quezon City')
+
+
+def ok(response, status=200):
+    assert response.status_code == status, f'{response.request.method} {response.request.url.path}: {response.status_code} {response.text}'
+    return response.json()
+
+
+@pytest.fixture
+def flow():
+    """An app on the verification database plus a seeded Admin who signs in by password."""
+    base = get_settings()
+    assert base.database_url and 'ved_electrical_verify' in base.database_url
+    settings = Settings(_env_file=None, app_env='development', database_url=base.database_url,
+        session_secret='role-flow-test-session-secret-0123456789abcdef', cors_allowed_origins=ORIGIN,
+        auto_start_demo_worker=False, auto_start_interpretation_worker=False)
+    engine = get_engine()
+    assert engine.url.database == 'ved_electrical_verify'
+    with engine.connect() as connection:
+        transaction = connection.begin()
+        try:
+            with Session(connection, join_transaction_mode='create_savepoint', expire_on_commit=False) as db:
+                client_role(db)  # the verification schema seeds only ADMIN and DESIGNER
+                marker = uuid4().hex[:10]
+                admin = User(oauth_provider='local', oauth_subject=f'admin-{marker}', email=f'admin-{marker}@example.test',
+                             display_name='Flow Admin', role=db.scalar(select(Role).where(Role.name == 'ADMIN')))
+                db.add(admin); db.flush()
+                db.add(LocalCredential(user_id=admin.id, username=f'admin-{marker}', password_hash=hash_password(PASSWORDS['ADMIN'])))
+                db.flush()
+                app = create_app(settings)
+                app.dependency_overrides[get_db] = lambda: (yield db)
+                local_accounts._attempts.clear()
+                clients = []
+
+                def browser():
+                    http = TestClient(app, headers={'Origin': ORIGIN})
+                    clients.append(http)
+                    return http
+
+                yield dict(db=db, browser=browser, marker=marker, admin_username=f'admin-{marker}')
+                for http in clients:
+                    http.close()
+        finally:
+            transaction.rollback()
+
+
+def sign_in(http, username, password, role):
+    me = ok(http.post('/api/auth/password-login', json={'username': username, 'password': password}))
+    assert ok(http.get('/api/auth/me'))['role'] == me['role'] == role
+    return me
+
+
+def account(role, marker):
+    return dict(username=f'{role.lower()}-{marker}', password=PASSWORDS[role], confirm_password=PASSWORDS[role],
+                first_name='Flow', last_name=role.title(), email=f'{role.lower()}-{marker}@example.test',
+                role=role, **PROFILE)
+
+
+def test_client_admin_designer_role_flow_over_http(flow):
+    marker = flow['marker']
+    admin, designer, client = flow['browser'](), flow['browser'](), flow['browser']()
+
+    # 1. Admin signs in and creates a Designer and a Client account.
+    sign_in(admin, flow['admin_username'], PASSWORDS['ADMIN'], 'ADMIN')
+    designer_id = ok(admin.post('/api/admin/accounts', json=account('DESIGNER', marker)), 201)['id']
+    client_id = ok(admin.post('/api/admin/accounts', json=account('CLIENT', marker)), 201)['id']
+    listed = {row['id'] for row in ok(admin.get('/api/admin/accounts'))}
+    assert {designer_id, client_id} <= listed
+    legend = ok(admin.post('/api/admin/symbol-legends', json={
+        'class_id': 7001, 'name': f'Duplex convenience outlet {marker}', 'is_active': True}), 201)
+
+    # 2. Both new accounts sign in with the password the Admin set.
+    sign_in(designer, f'designer-{marker}', PASSWORDS['DESIGNER'], 'DESIGNER')
+    sign_in(client, f'client-{marker}', PASSWORDS['CLIENT'], 'CLIENT')
+
+    # 3. The Client sees the Designer among preferred Designers and sends a request.
+    assert designer_id in {row['id'] for row in ok(client.get('/api/client/designers'))}
+    request = dict(name=f'Flow request {marker}', location='Quezon City', contact_number='0917 555 0101',
+                   blueprint_availability='unavailable', allocated_budget='150000',
+                   service_category='renovation', service_scopes=['electrical'],
+                   preferred_designer_id=designer_id, request_id=str(uuid4()))
+    past = dict(request, request_id=str(uuid4()), preferred_start_date=str(date.today() - timedelta(days=1)))
+    assert client.post('/api/client/projects', json=past).status_code == 422
+    retired = dict(request, request_id=str(uuid4()), service_types=['new_construction', 'renovation'])
+    assert client.post('/api/client/projects', json=retired).status_code == 422
+    submitted = ok(client.post('/api/client/projects', json=request), 201)
+    project_id = submitted['id']
+    assert submitted['intake_status'] == 'pending_admin'
+    assert ok(client.post('/api/client/projects', json=request), 201)['id'] == project_id  # same request, same project
+    assert project_id in {row['id'] for row in ok(client.get('/api/client/projects'))}
+
+    # 4. The Client cannot open Designer or Admin APIs.
+    assert client.get(f'/api/projects/{project_id}').status_code == 403
+    assert client.get(f'/api/projects/{project_id}/approved-bom').status_code == 403
+    assert client.get('/api/admin/draft-submissions').status_code == 403
+
+    # 5. Client -> Admin message, Admin reply, Client reads the reply.
+    sent = ok(client.post('/api/contact', json={'subject': 'Site question', 'message': 'Can the survey happen next week?'}), 201)
+    assert sent['id'] in {row['id'] for row in ok(admin.get('/api/contact'))['items']}
+    ok(admin.post(f"/api/contact/{sent['id']}/reply", json={'message': 'Yes, we will confirm a date by email.'}))
+    thread = ok(client.get(f"/api/contact/{sent['id']}"))
+    assert 'Yes, we will confirm a date by email.' in str(thread)
+
+    # 6. Admin sees the request as Submitted, then assigns the Client and Designer.
+    assert ok(admin.get(f'/api/projects/{project_id}/workflow'))['stage'] == 'submitted'
+    assert designer.get(f'/api/projects/{project_id}').status_code == 404  # not assigned yet
+    ok(admin.put(f'/api/projects/{project_id}/assignment', json={
+        'client_id': client_id, 'designer_id': designer_id, 'blueprint_availability': 'unavailable'}))
+    assert ok(admin.get(f'/api/projects/{project_id}/workflow'))['stage'] == 'for_design'
+
+    # 7. The Designer makes a blank 10 m x 8 m Power plan (no detector).
+    floor_id = ok(designer.post(f'/api/projects/{project_id}/floors', json={'name': 'Ground floor'}), 201)['id']
+    blank = dict(project_floor_id=floor_id, request_id=str(uuid4()), width_meters=10, length_meters=8, layout_types=['power'])
+    assert client.post(f'/api/projects/{project_id}/manual-floor-plans', json=blank).status_code == 403
+    assert designer.post(f'/api/projects/{project_id}/manual-floor-plans',
+                         json=dict(blank, request_id=str(uuid4()), layout_types=['data'])).status_code == 422
+    plan = ok(designer.post(f'/api/projects/{project_id}/manual-floor-plans', json=blank), 201)
+    assert ok(designer.post(f'/api/projects/{project_id}/manual-floor-plans', json=blank), 201)['id'] == plan['id']
+    plan_id = plan['id']
+
+    # 8. The Designer places two outlets, draws one wire and saves the draft.
+    workspace = ok(designer.get(f'/api/floor-plans/{plan_id}/interpretation'))
+    run_id = workspace['candidate_run_id']
+    assert workspace['review'] is None
+    outlets = [dict(id=f'manual-symbol-{n:04d}', disposition='added', center=dict(x=x, y=640.0),
+                    symbol_legend_id=legend['id'], custom_unit_price=250) for n, x in ((1, 400.0), (2, 1200.0))]
+    wire = dict(id='manual-wiring-0001', disposition='added', points=[dict(x=400.0, y=640.0), dict(x=1200.0, y=640.0)],
+                completeness='complete', elevation_meters=None, height_above_floor_meters=2.6, path_origin='manual',
+                device_attachments=[dict(symbol_id='manual-symbol-0001', point_index=0),
+                                    dict(symbol_id='manual-symbol-0002', point_index=1)])
+    review = dict(candidate_run_id=run_id, expected_revision_number=None, review_complete=False,
+                  approved_for_layout=False, wall_thickness_meters=None, wall_height_meters=None,
+                  evidence_notes='Designer-drawn blank plan for the role-flow test.', walls=[], rooms=[],
+                  symbols=outlets, observed_wiring=[wire])
+    saved = ok(designer.post(f'/api/floor-plans/{plan_id}/interpretation/reviews', json=review), 201)
+    revision = saved['review']['revision_number']
+    assert revision == 1 and len(saved['review']['symbols']) == 2
+    assert client.post(f'/api/floor-plans/{plan_id}/interpretation/reviews', json=review).status_code == 403
+
+    # 9. The Designer submits the draft; the project moves to For review.
+    submission = f'/api/projects/{project_id}/floor-plans/{plan_id}/submission'
+    assert designer.post(submission, json={'candidate_run_id': run_id, 'revision_number': revision + 1}).status_code == 409
+    ok(designer.post(submission, json={'candidate_run_id': run_id, 'revision_number': revision}))
+    assert ok(admin.get(f'/api/projects/{project_id}/workflow'))['stage'] == 'for_review'
+    assert client.get(f'/api/client/projects/{project_id}/publication').status_code == 404  # a draft is never shown
+
+    # 10. Admin finds the submission, previews its BOM and approves it.
+    pending = [row for row in ok(admin.get('/api/admin/draft-submissions')) if row['project_id'] == project_id]
+    assert len(pending) == 1 and pending[0]['status'] == 'submitted'
+    review_id = pending[0]['review_id']
+    assert designer.get(f'/api/admin/draft-submissions/{review_id}/bom').status_code == 403
+    preview = ok(admin.get(f'/api/admin/draft-submissions/{review_id}/bom'))
+    assert designer.post(f'/api/admin/draft-submissions/{review_id}', json={'approve': True, 'note': 'Fine.'}).status_code == 403
+    assert admin.post(f'/api/admin/draft-submissions/{review_id}', json={'approve': True, 'note': '   '}).status_code == 422
+    ok(admin.post(f'/api/admin/draft-submissions/{review_id}', json={'approve': True, 'note': 'Approved for the Client.'}))
+    assert ok(admin.get(f'/api/projects/{project_id}/workflow'))['stage'] == 'for_approval'
+
+    # 11. Admin publishes the approved BOM; staff read the same document the Client sees.
+    assert designer.post(f'/api/projects/{project_id}/approved-bom').status_code == 403
+    published = ok(admin.post(f'/api/projects/{project_id}/approved-bom'))
+    estimate = published['estimate']
+    assert published['published_at'] and estimate['kind'] == 'approved_bom'
+    assert estimate['total'] == preview['total'] and estimate['incomplete'] == preview['incomplete']
+    for staff in (admin, designer):
+        assert ok(staff.get(f'/api/projects/{project_id}/approved-bom')) == published
+
+    # 12. The Client opens the publication: the approved layout and the same BOM.
+    assert designer.get(f'/api/client/projects/{project_id}/publication').status_code == 403
+    view = ok(client.get(f'/api/client/projects/{project_id}/publication'))
+    assert view['project']['id'] == project_id
+    # The Client's copy adds only the comparison with the allocated budget.
+    comparison = view['estimate'].pop('budget_comparison')
+    assert view['estimate'] == estimate
+    assert comparison['allocated_budget'] == '150000.00' and comparison['estimated_total'] == estimate['total']
+    # Two hand-placed outlets at the Designer's price; the drawn wire is measured but not
+    # yet priced, so the total is a priced subtotal flagged incomplete (decision D2).
+    assert estimate['total'] == '500.00' and estimate['incomplete'] is True
+    outlet = next(row for row in estimate['items'] if row['name'] == legend['name'])
+    assert (outlet['quantity'], outlet['unit_price'], outlet['cost']) == ('2', '250.00', '500.00')
+    wiring = [row for row in estimate['items'] if row['unit'] == 'meter']
+    assert wiring and all(Decimal(row['quantity']) >= 5 and row['cost'] is None for row in wiring)  # 5 m run plus drops
+    [layout] = view['layouts']
+    assert layout['kind'] == 'approved_draft' and layout['floor_id'] == floor_id
+    assert [s['id'] for s in layout['draft']['symbols']] == ['manual-symbol-0001', 'manual-symbol-0002']
+    assert [w['id'] for w in layout['draft']['observed_wiring']] == ['manual-wiring-0001']
