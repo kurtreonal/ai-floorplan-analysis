@@ -63,6 +63,28 @@ approved BOM is the only Client cost). T0.2 implements A-01; T0.3 takes the rest
 API. The frontend test "places a chosen device on canvas, exits placement on cancel and
 saves without inventing routing" (`DemoInterpretationPage.test.jsx`) shows it in the UI.
 
+## 2a. Browser walk of the signed-in screens (20 December 2026)
+
+A second API (`127.0.0.1:8001`) and frontend (`127.0.0.1:5174`) ran against the empty
+`ved_electrical_verify` database. A synthetic Admin was added directly; everything else
+(Designer, Client, a submitted blank-plan draft with two outlets and one wire, a pending
+request, a message) was created over HTTP. Each role signed in with a random test
+password in the in-app browser. Afterwards every added row was deleted, so the test
+preflight passes again. The development database was not touched.
+
+| Screen | Role | Result |
+|---|---|---|
+| Sign-in (username, then password) | All | FAIL: bounces back to a "Welcome back" card (A-11, since fixed) |
+| Admin dashboard: counts, next actions, pipeline, recent projects | Admin | PASS. Pending request shows "Awaiting assignment" (A-06). Activity log copy issues: A-13, A-15 |
+| Draft reviews: list, approve dialog, approve | Admin | PASS. The dialog shows ₱500.00 priced subtotal and "2 items without a price" (A-05). Plan named by id (A-13) |
+| Project page: stages, assignment, floors, plans | Admin, Designer | PASS |
+| Client portal: project list, published estimate column | Client | PASS ("₱500.00 Partial estimate") |
+| Published project: 2D layout, 3D view, approved BOM, budget comparison | Client | PASS, with A-12 (invisible zoom controls) and A-14 (BOM path labels) |
+| Plan workspace: canvas, BOM panel, submission status | Designer | PASS |
+
+Devices without legend artwork draw as "?" boxes; the synthetic legends had no artwork,
+so this is expected and not a finding.
+
 ## 3. Cost comparison (one fixed fixture)
 
 The fixture has 3 devices (2 outlets, 1 switch) and 2 drawn paths of 14 m and 6 m. Path 1
@@ -114,6 +136,11 @@ Severity: **High** means it gives a wrong or unreachable result in a main flow.
 | A-08 | Low | S1 | After a Client price is assigned, BOM path rows keep the label "Reviewed wiring path — unresolved provenance; material unassigned" while showing a price. The CSV shows the product name. Whether the workspace table shows this label still needs a check in the UI. | §3 fixture, `GET /bom` item `name`. | `backend/app/services/draft_bom_service.py` | T0.3 (estimation batch). **Fixed 19 December 2026:** `planning_bom` drops "; material unassigned" from a path row once a catalog or Client product is assigned (`canonical_takeoff.label_assigned_paths`). The workspace table was checked in code: it shows "Wiring path …" plus the product name, not this label; the label reached the API `name`, and through it the CSV and approved-BOM specification column. |
 | A-09 | Low | S1 | The landing page overstates current features: "routes every wire run", "Every outlet, switch and light the AI places" (AI placement is Phase 6), and "full cost estimate" (labor arrives in T3.4). It also uses "mtrs" for metres. | Open `/#/`. | `frontend/src/App.jsx` (landing copy) | T0.3 (copy batch). **Fixed 20 December 2026:** the hero, routing and feature copy now say the AI suggests devices for review, A* drafts wire runs for review, and the estimate is a materials cost (labor not included); `LandingPage.test.jsx` guards it. "mtrs" is kept: it is the app-wide display unit (`utils/displayUnits.js`). |
 | A-10 | Low | S2 | No backend test walks the role flow over HTTP. No test calls `POST /api/client/projects`, `/api/admin/draft-submissions/{id}`, `/manual-floor-plans`, `/approved-bom` or `/api/client/projects/{id}/publication` by URL. | `grep` in `backend/tests`. | `backend/tests/` | T0.3 (add the audit probe as a test). **Fixed 20 December 2026:** `test_role_flow_http.py` walks the whole flow by URL. Each role signs in through `/api/auth/password-login` with its own session cookie (no user override). It covers the five URLs above plus account creation, messages, assignment, the blank plan, the draft save and submission, and the role refusals at each step. |
+| A-11 | Medium | S1, S2 | Password sign-in bounces back to the sign-in page. After a correct password, `SignInPage` calls `session.retry()` and opens `#/app` at once. The protected page mounts while the session is still `unauthenticated` and redirects to `#/signin?reason=authentication-required`. The user then sees a "Welcome back → Open workspace" card and needs a second click. It happens for every role on every sign-in. | Sign in with username and password (browser walk, §2a). | `frontend/src/features/auth/SignInPage.jsx`, `frontend/src/features/auth/useAuthSession.js`, `frontend/src/features/auth/ProtectedAppPage.jsx` | T0.3 (sign-in batch). **Fixed 20 December 2026:** the password-login response is the current user, so `SignInPage` hands it to the session (`useAuthSession.signedIn`, which also cancels a restore still in flight) before opening `#/app`; no second `/me` round trip. `SignInPage.test.jsx` and `useAuthSession.test.jsx` fail on the old code. Checked in the in-app browser: Client and Designer open the workspace in one step. |
+| A-12 | Low | S1 | On the Client's published layout, the 2D zoom controls (+, −, Fit sheet, Fit drawing) are near-white text (`rgb(230,234,240)`) on the white canvas card, so they are almost invisible. The Designer workspace shows them in dark text. | Client → View project → 2D layout. | `.btn-canvas-mini` inside `.demo-canvas-card` under the Client portal's dark shell (`frontend/src/features/projects/clientWorkflow.css` or the canvas styles) | T0.3 (client portal batch) |
+| A-13 | Low | S1 | A plan is named by its database id in Admin screens: the proposal review table and approve dialog say "Plan 12464", the activity log says "Saved plan 12464, review revision 1", and the Designer notification uses "Plan {id}". The project page names the same plan "Ground floor – Power layout" (T1.3 plan names). | Admin → Draft reviews; Admin dashboard → Workspace activity. | `frontend/src/features/admin/AdminDraftReviews.jsx` (lines 56, 63), `backend/app/services/draft_approval_service.py` (`listing`), `backend/app/services/demo_interpretation_service.py` (~line 452), `backend/app/services/designer_notifications.py` (~line 63) | T0.3 (Admin batch) |
+| A-14 | Low | S1, S11 | Path rows in the approved BOM show an internal id and raw precision to the Client: "Wire/cable — wiring path manual-wiring-0001", "9.6000 mtrs". The approve dialog counts the same path as two unpriced lines (wire and an unspecified path type). | Client → View project → Approved project BOM. | `backend/app/services/wiring_bom_components.py` (~line 74), `backend/app/services/draft_bom_service.py` (~line 119), the Client BOM table's quantity formatting | T0.3 (estimation batch) |
+| A-15 | Low | S1 | The first assignment of a Client request records `DESIGNER_ASSIGNMENT_CHANGED` for the previous owner, who is the reviewing Admin (intake makes the Admin the owner). The Admin's activity log then shows "Admin changed one of your project assignments…", text written for a Designer. | Admin assigns a pending request; Admin dashboard → Workspace activity. | `backend/app/services/client_workflow_service.py` (`allocate`, ~line 124) | T0.3 (Admin batch) |
 
 Already tracked elsewhere and not repeated here: the flaky pricing test pair
 (`docs/AUDIT.md` §4) and the large-file splits (`docs/AUDIT.md` §5). Panel items that
@@ -141,8 +168,9 @@ before signing in (T2.2).
 
 ## 6. Not covered
 
-- **Signed-in screens in the browser.** NOT TESTED by clicking; no test account exists in
-  the development database. They were covered by the API probe and code reading.
+- **Signed-in screens in the browser.** Walked on 20 December 2026 (§2a). PDF export
+  downloads, the Admin's pending-request endorsement form and the Designer's drawing tools
+  were not clicked.
 - **Detector upload path** (YOLO processing) inside the role flow. The blank-plan path
   was used instead. Detection quality is tracked in `SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`.
 - **Roll-packaged wire** (purchase rounding across plans in the published summary), multi-

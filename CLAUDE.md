@@ -77,7 +77,7 @@ cd frontend; npm.cmd run lint; npm.cmd test; npm.cmd run build
 - **Never** run backend tests against the real `ved_electrical` database.
   `run_isolated_backend_tests.py` refuses to start unless `TEST_DATABASE_URL`
   points to the restricted, empty `ved_electrical_verify` schema.
-- Baseline (20 December 2026): frontend 939 passed, 0 failed. Backend 1962 passed,
+- Baseline (20 December 2026): frontend 943 passed, 0 failed. Backend 1962 passed,
   0 failed. One of a flaky pricing pair (`docs/AUDIT.md` §4) may occasionally fail in a
   full run; any other failure is new, so check whether your change caused it.
 - Report every acceptance criterion as PASS / FAIL / NOT TESTED / BLOCKED
