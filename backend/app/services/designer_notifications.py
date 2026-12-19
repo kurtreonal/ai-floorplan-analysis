@@ -9,6 +9,7 @@ from app.models.account_security import AdminActivity
 from app.services.activity_log import record
 from app.services.activity_presentation import readable_summary
 from app.repositories.floor_plan_interpretation_repository import find_latest_for_floor_plan
+from app.services.plan_naming_service import shown_name
 from app.services.project_comments import COMMENT_ACTION, history, saved_instructions
 from app.models import ProjectAssignment
 
@@ -60,7 +61,7 @@ def feed(db,user):
             plan=db.get(FloorPlan,run.floor_plan_id);floor=db.get(ProjectFloor,plan.project_floor_id);project=db.get(Project,floor.project_id)
             current=find_latest_for_floor_plan(db,floor_plan_id=plan.id)
             item.update(title='Proposal approved' if action.action=='DRAFT_APPROVED' else 'Changes requested' if action.action=='DRAFT_RETURNED' else 'Design updated by Admin',
-                context=f'{project.name} · Plan {plan.id} · Revision {review.revision_number}',
+                context=f'{project.name} · {shown_name(db, plan)} · Revision {review.revision_number}',
                 href=f'#/app/projects/{project.id}/floors/{floor.id}/floor-plans/{plan.id}/interpretation/{current.processing_job_id}')
         elif action.target_type=='material':
             material=db.get(Material,action.target_id)

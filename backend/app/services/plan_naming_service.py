@@ -47,3 +47,9 @@ def generated_name(db, plan):
 def plan_name(db, plan, display_name=None):
     """The name to show: the Designer's custom display_name, else the generated one."""
     return display_name or generated_name(db, plan)
+
+
+def shown_name(db, plan):
+    """plan_name with the stored display_name, for staff screens and logs that name a plan (panel audit A-13)."""
+    from app.services.intake_schema import available
+    return plan_name(db, plan, plan.display_name if available(db, FloorPlan, 'display_name') else None)

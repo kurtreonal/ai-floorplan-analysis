@@ -105,6 +105,7 @@ Rules these decisions change, to be updated in the ticket that implements them:
 - Done 20 December 2026: A-10 (`test_role_flow_http.py` drives the Client → Admin → Designer → Admin → Client flow by URL, each role signed in by password).
 - 20 December 2026: a browser walk of the signed-in screens (audit §2a) added A-11 to A-15. Done: A-11 (a password sign-in opens the workspace at once instead of bouncing back to a "Welcome back" card).
 - Done 20 December 2026: A-12 (the Client's 2D zoom controls are readable in both themes).
+- Done 20 December 2026: A-13 (Admin proposal reviews, new activity entries and Designer approval notices name a plan, not its database id).
 - Acceptance: each defect reproduced by a test, then fixed; lint, frontend tests, build
   and backend tests pass at or above the baseline.
 

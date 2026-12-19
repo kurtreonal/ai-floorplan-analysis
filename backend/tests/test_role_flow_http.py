@@ -178,6 +178,11 @@ def test_client_admin_designer_role_flow_over_http(flow):
     # 10. Admin finds the submission, previews its BOM and approves it.
     pending = [row for row in ok(admin.get('/api/admin/draft-submissions')) if row['project_id'] == project_id]
     assert len(pending) == 1 and pending[0]['status'] == 'submitted'
+    # Staff see the plan's name, never its database id (panel audit A-13).
+    plan_label = 'Ground floor \u2013 Power layout'
+    assert pending[0]['floor_plan_name'] == plan_label
+    saved = [row['summary'] for row in ok(admin.get('/api/admin/activity')) if row['action'] == 'DRAFT_SAVED']
+    assert saved and all(plan_label in text and f'plan {plan_id}' not in text for text in saved)
     review_id = pending[0]['review_id']
     assert designer.get(f'/api/admin/draft-submissions/{review_id}/bom').status_code == 403
     preview = ok(admin.get(f'/api/admin/draft-submissions/{review_id}/bom'))
@@ -185,6 +190,8 @@ def test_client_admin_designer_role_flow_over_http(flow):
     assert admin.post(f'/api/admin/draft-submissions/{review_id}', json={'approve': True, 'note': '   '}).status_code == 422
     ok(admin.post(f'/api/admin/draft-submissions/{review_id}', json={'approve': True, 'note': 'Approved for the Client.'}))
     assert ok(admin.get(f'/api/projects/{project_id}/workflow'))['stage'] == 'for_approval'
+    approved = [item for item in ok(designer.get('/api/notifications'))['items'] if item['title'] == 'Proposal approved']
+    assert approved and approved[0]['context'] == f"{request['name']} \u00b7 {plan_label} \u00b7 Revision {revision}"
 
     # 11. Admin publishes the approved BOM; staff read the same document the Client sees.
     assert designer.post(f'/api/projects/{project_id}/approved-bom').status_code == 403
