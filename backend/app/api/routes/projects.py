@@ -45,7 +45,8 @@ def project_response(db, project):
     result.preferred_designer_id = intake.get('preferred_designer_id')
     preferred = db.get(User,result.preferred_designer_id) if result.preferred_designer_id else None
     result.preferred_designer_name = preferred.display_name if preferred else None
-    designer = db.get(User, project.owner_id)
+    # A pending Client request is owned by the reviewing Admin until it is assigned (A-06).
+    designer = db.get(User, project.owner_id) if result.intake_status != 'pending_admin' else None
     result.designer_name = designer.display_name if designer else None
     from app.services import project_workflow_service as workflow
     result.workflow_stage = workflow.current_stage(db, project.id)
