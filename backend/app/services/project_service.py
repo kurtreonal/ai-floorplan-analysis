@@ -48,7 +48,7 @@ def create_project(
     )
     add_project(database_session, project)
     database_session.add(ProjectAssignment(project_id=project.id, client_id=client.id, created_by_user_id=current_user.id,
-        intake_details={'status':'assigned','service_types':project_data.service_types,'service_category':project_data.service_category,'service_scopes':project_data.service_scopes,'layout_type':project_data.layout_type,'allocated_budget':str(project_data.allocated_budget),'designer_instructions':project_data.designer_instructions or None}))
+        intake_details={'status':'assigned','service_category':project_data.service_category,'service_scopes':project_data.service_scopes,'layout_type':project_data.layout_type,'allocated_budget':str(project_data.allocated_budget),'designer_instructions':project_data.designer_instructions or None}))
     database_session.flush()
     from app.services.activity_log import record
     record(database_session, current_user, 'PROJECT_CREATED', 'project', project.id, 'Created project information and assigned a Client and Designer.')

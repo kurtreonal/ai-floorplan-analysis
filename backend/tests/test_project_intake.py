@@ -134,3 +134,16 @@ def test_existing_unmapped_columns_are_not_populated(context):
     with Session(get_engine()) as unrelated:
         assert unrelated.get(Project, layout.project_id) is None  # fixture transaction is isolated
     assert all(getattr(session.get(Project, layout.project_id), name) is None for name in FIELDS)
+
+
+def test_new_projects_store_no_retired_service_types(context):
+    """Panel audit A-07: the old multi-select list is refused and never stored for new projects."""
+    from app.models.client_workflow import ProjectAssignment
+    client, session, _, _, designer, *_ = admin_context(context)
+    body = details(designer, fixture_client(session))
+    refused = client.post('/api/projects', json=body | {'service_types': ['new_construction', 'renovation']})
+    assert refused.status_code == 422 and 'Service types are retired' in refused.text
+    created = client.post('/api/projects', json=body)
+    assert created.status_code == 201, created.text
+    assert created.json()['service_types'] == []
+    assert 'service_types' not in session.get(ProjectAssignment, created.json()['id']).intake_details

@@ -31,6 +31,17 @@ PROJECT_DETAIL_FIELDS = ('name', 'client_name', 'location', 'contact_number', 's
                          'service_type_other', 'service_category', 'service_scopes',
                          'preferred_start_date', 'blueprint_availability','allocated_budget','designer_instructions')
 
+RETIRED_SERVICE_TYPES = 'Service types are retired; choose one service category and its scopes instead.'
+
+
+def no_retired_service_types(model):
+    """No write accepts the retired service fields; older stored values still read (A-07)."""
+    if model.service_type == 'other' or 'other' in model.service_types or model.service_type_other:
+        raise ValueError('Other is no longer a service; choose a category and scope instead.')
+    if model.service_types or model.service_type:
+        raise ValueError(RETIRED_SERVICE_TYPES)
+    return model
+
 
 def require_service_selection(model):
     """New writes: a category and at least one scope; the retired Other service is refused."""
@@ -38,9 +49,7 @@ def require_service_selection(model):
         raise ValueError('Choose a service category.')
     if not model.service_scopes:
         raise ValueError('Choose at least one service scope: data, electrical or CCTV.')
-    if model.service_type == 'other' or 'other' in model.service_types or model.service_type_other:
-        raise ValueError('Other is no longer a service; choose a category and scope instead.')
-    return model
+    return no_retired_service_types(model)
 
 
 def not_in_past(value):
@@ -143,9 +152,7 @@ class ProjectUpdate(ProjectMetadata):
 
     @model_validator(mode='after')
     def no_retired_other_service(self):
-        if self.service_type == 'other' or 'other' in self.service_types or self.service_type_other:
-            raise ValueError('Other is no longer a service; choose a category and scope instead.')
-        return self
+        return no_retired_service_types(self)
 
     @field_validator('blueprint_availability')
     @classmethod
