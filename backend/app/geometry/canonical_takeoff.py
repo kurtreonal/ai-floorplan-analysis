@@ -67,7 +67,7 @@ def canonical_path_rows(document, extension=None):
         detail = details.get(identities[0])
         origins = sorted({details[i].route_kind if i in details else 'unresolved' for i in identities})
         origin = origins[0] if len(origins)==1 else 'mixed'
-        rows.append(dict(kind='path',name=f'Reviewed wiring path — {origin} provenance; material unassigned',
+        rows.append(dict(kind='path',name=f'Reviewed wiring path — {origin} provenance{UNASSIGNED}',
             origin=origin,provenance_origins=origins,path_id=f'canonical:{identities[0]}',path_ids=list(identities),circuit_id=detail.circuit_id if detail else None,
             quantity=Decimal(str(measured.physical_meters)).quantize(Decimal('.0001'),rounding=ROUND_HALF_UP),unit='meter',
             measurement_revision=measured.measurement_revision,
@@ -75,4 +75,20 @@ def canonical_path_rows(document, extension=None):
             path_measurements=path_measurements,
             basis='Saved canonical metric centerlines including stored drops/rises. Unique spans only within explicit device/junction-connected same-circuit groups; each route retains its provenance. Independent paths remain separate. No inferred material, conductor count, allowance or display offsets.'
                   + (' INCOMPLETE: unsupported inter-floor edges excluded.' if missing else '')))
+    return rows
+
+
+UNASSIGNED = '; material unassigned'
+
+
+def label_assigned_paths(rows):
+    """Drop "material unassigned" once pricing has given a path row a product (A-08).
+
+    The takeoff never invents a material, so its label is true there; it stops being
+    true after a catalog or Client product is assigned.
+    """
+    for row in rows:
+        if row.get('kind') == 'path' and (row.get('material_name') or row.get('client_product_name')) \
+                and str(row.get('name', '')).endswith(UNASSIGNED):
+            row['name'] = row['name'].removesuffix(UNASSIGNED)
     return rows

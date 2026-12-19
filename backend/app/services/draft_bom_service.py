@@ -751,6 +751,8 @@ def planning_bom(session, user, project_id, *, components, layouts, floor_plan_i
                 device_type=(product.get('assembly') or {}).get('device_type'),
                 components=(product.get('assembly') or {}).get('components', []))
     decimal_quantities(result['items'])
+    from app.geometry.canonical_takeoff import label_assigned_paths
+    label_assigned_paths(result['items'])
     from app.services.project_budget import comparison
     budget=comparison(session,project_id,result['priced_subtotals'],incomplete=bool(result['unpriced_items'] or any(r.get('missing_vertical_inputs') or r.get('trace_incomplete') for r in result['items']))) if floor_plan_id is None else None
     return dict(result,project_id=project_id,budget_comparison=budget, sources=sources, calculated_at=now.isoformat(), project_pricing=project_pricing,
