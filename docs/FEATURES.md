@@ -51,6 +51,7 @@ All outputs are planning and estimation results, not approved electrical designs
 - Services: one category (New construction, Renovation or Maintenance / repair; a single
   choice) and at least one scope (Electrical, Data, CCTV). "Other" was retired; older
   projects' multi-select services are mapped onto the new fields for display and editing.
+  New requests and edits refuse the old service fields (panel audit A-07).
 - The service scope decides which plan layout types can be chosen: Electrical allows
   lighting and power, Data and CCTV allow data. Upload, Client upload, blank plans and
   layout changes refuse other types; older projects with no scope are not restricted.

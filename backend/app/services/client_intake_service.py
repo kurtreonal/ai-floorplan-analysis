@@ -70,7 +70,7 @@ def submit(db, client, data):
     db.add(project); db.flush()
     db.add(ProjectAssignment(project_id=project.id,client_id=client.id,created_by_user_id=client.id,
         intake_details={'status':'pending_admin','preferred_designer_id':data.preferred_designer_id,
-            'service_types':data.service_types,'service_category':data.service_category,'service_scopes':data.service_scopes,'layout_type':data.layout_type,'allocated_budget':str(data.allocated_budget.quantize(Decimal('.01'))),'request_id':str(data.request_id),'request_hash':fingerprint}))
+            'service_category':data.service_category,'service_scopes':data.service_scopes,'layout_type':data.layout_type,'allocated_budget':str(data.allocated_budget.quantize(Decimal('.01'))),'request_id':str(data.request_id),'request_hash':fingerprint}))
     record(db,client,'CLIENT_PROJECT_SUBMITTED','project',project.id,'Client endorsed a new project for Admin review.')
     from app.services import project_workflow_service as workflow
     workflow.record(db,project.id,'submitted',client,'Client submitted a project request.')
