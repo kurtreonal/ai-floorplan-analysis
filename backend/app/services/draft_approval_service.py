@@ -148,3 +148,20 @@ def decide(db, user, review_id, data):
         db.commit()
     # Deliberately do not set approved_for_layout or rewrite the saved review.
     return status(db, user, floor.project_id, plan.id)
+
+
+def bom_preview(db, user, review_id):
+    """The priced subtotal and gaps approval would publish for this revision (A-05).
+
+    Approval only warns about unpriced or unmeasured rows; it is not blocked (decision D2).
+    """
+    review = db.get(Review, review_id)
+    run = db.get(Run, review.interpretation_run_id) if review else None
+    plan = db.get(FloorPlan, run.floor_plan_id) if run else None
+    floor = db.get(ProjectFloor, plan.project_floor_id) if plan else None
+    if not floor:
+        raise HTTPException(404, 'Saved draft not found.')
+    context(db, user, floor.project_id, plan.id)
+    from app.services.approved_bom_publication import plan_preview
+    # Read-only: the request session closes without a commit.
+    return plan_preview(db, user, floor.project_id, review_id)
