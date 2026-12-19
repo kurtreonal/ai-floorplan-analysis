@@ -148,6 +148,9 @@ def test_delivered_workbook_prices_exact_synthetic_devices_and_both_path_compone
     assert sorted({Decimal(r['route_meters'] if r.get('route_meters') is not None else r['quantity'])
                    for r in actual['items'] if r['kind']=='path'})==[6,14]
     assert all(Decimal(r['quantity'])!=999 for r in actual['items'])
+    # Panel audit A-08: a Client-priced path no longer says "material unassigned".
+    paths=[r for r in actual['items'] if r['kind']=='path']
+    assert paths and all(r['line_total'] is not None and 'material unassigned' not in r['name'] for r in paths)
     # A reload retains explicit product choices without changing source metric points.
     assert client.get(root+'/bom').json()['planning']['items']==actual['items']
 

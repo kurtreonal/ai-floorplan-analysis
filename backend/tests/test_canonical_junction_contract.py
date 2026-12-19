@@ -38,6 +38,20 @@ def test_canonical_paths_remain_in_bom_with_shared_metric_junctions_and_no_fabri
     assert 'material unassigned' in rows[0]['name']
 
 
+def test_a_priced_path_no_longer_says_material_unassigned():
+    """Panel audit A-08: once pricing assigns a product, the path label stops claiming none."""
+    from app.geometry.canonical_takeoff import canonical_path_rows, label_assigned_paths
+    base,ext=fixture()
+    unassigned,=canonical_path_rows(base,canonical_extension_from_dict(ext,base))
+    catalog=dict(unassigned,material_name='THHN 3.5 mm² wire')
+    client=dict(unassigned,client_product_name='Client wire 3.5')
+    device=dict(kind='device',name='Duplex outlet; material unassigned',material_name='Outlet')
+    label_assigned_paths([unassigned,catalog,client,device])
+    assert unassigned['name'].endswith('; material unassigned')  # still true: nothing assigned
+    assert catalog['name']==client['name']=='Reviewed wiring path — observed provenance'
+    assert device['name']=='Duplex outlet; material unassigned'  # only path rows are relabelled
+
+
 @pytest.mark.parametrize('case',['orphan','position','height','index','circuit','identity'])
 def test_invalid_canonical_junction_is_rejected(case):
     base,ext=fixture();row=ext['route_details'][1];contact=row['junction_connections'][0]
