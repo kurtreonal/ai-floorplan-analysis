@@ -7,6 +7,8 @@ import {getDemoInterpretationHref,getProjectHref,getLayoutHref} from '../../rout
 
 const money=(value,currency)=>value==null ? '—' : new Intl.NumberFormat(undefined,currency ? {style:'currency',currency}:{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value))
 const label=row=>row.material_kind==='wire' ? 'Wire/cable' : 'Conduit'
+// A plan's name from the planning sources; older responses only carry its id (panel audit A-14).
+const planLabel=(planning,id)=>planning.sources?.find(source=>source.floor_plan_id===id && source.floor_plan_name)?.floor_plan_name || `Plan ${id}`
 
 export function CompactBOMTable({planning,onUseRuler,onEditScale,onEditMaterials,planScope}) {
   const [selection, setSelection] = useState({})
@@ -26,7 +28,7 @@ export function CompactBOMTable({planning,onUseRuler,onEditScale,onEditMaterials
           <td><strong>{legendDescription(group.name)}</strong>
             {members.length>0 && <select className="bom-reference-select" aria-label={`${group.kind==='device'?'Symbols':'Paths'} in ${legendDescription(group.name)}`} value={selection[group.key] ?? ''} onChange={e => setSelection(current => ({ ...current, [group.key]: e.target.value || null }))}>
               <option value="">All {members.length} {group.kind==='device'?'symbols':'paths'}</option>
-              {members.map((member,index)=><option key={index} value={String(index)}>{group.kind === 'path' ? `Path ${index + 1}` : member.id}{member.measurement?.total_meters != null ? ` · ${Number(member.measurement.total_meters).toFixed(2)} m` : ''}{member.floor_plan_id ? ` · Plan ${member.floor_plan_id}`:''}</option>)}
+              {members.map((member,index)=><option key={index} value={String(index)}>{group.kind === 'path' ? `Path ${index + 1}` : member.id}{member.measurement?.total_meters != null ? ` · ${Number(member.measurement.total_meters).toFixed(2)} m` : ''}{member.floor_plan_id ? ` · ${planLabel(planning,member.floor_plan_id)}`:''}</option>)}
             </select>}
             {group.kind === 'path' && <small>{selectedMember ? selectedMember.measurement?.total_meters != null ? `Selected path: ${Number(selectedMember.measurement.total_meters).toFixed(2)} m${selectedMember.measurement.incomplete ? ' · horizontal/known spans only' : ''}` : 'This path needs a measurement reference.' : 'Quantity shown is the total for all paths in this group.'}</small>}
             {group.kind === 'path' && selectedMember && members.length > 1 && <small>Shared spans and drops are counted once in the group total.</small>}
@@ -82,7 +84,7 @@ function MeasurementLinks({row,planning,members,selected,onEditScale,onUseRuler,
     const chosen=action==='wire-height'?(scoped.find(ref=>ref.id===target)?.id || scoped[0]?.id || target):target
     return (chosen?'&target='+encodeURIComponent(chosen):'')+(action==='wire-height' && scoped.some(ref=>ref.id)?'&targets='+encodeURIComponent([...new Set(scoped.map(ref=>ref.id).filter(Boolean))].join(',')):'')
   }
-  return <>{unique.map(source=><a key={`${source.floor_plan_id}:${source.processing_job_id}`} className="bom-use-ruler" href={source.processing_job_id ? getDemoInterpretationHref(planning.project_id,source.floor_id,source.floor_plan_id,source.processing_job_id)+'?measure='+(action==='scale' && source.scale_reason==='select_one_scaled_plan_view'?'view':action)+sourceTargets(source):getLayoutHref(planning.project_id,source.floor_id)}>{labels[action]}{unique.length>1?` · Plan ${source.floor_plan_id}`:''}</a>)}
+  return <>{unique.map(source=><a key={`${source.floor_plan_id}:${source.processing_job_id}`} className="bom-use-ruler" href={source.processing_job_id ? getDemoInterpretationHref(planning.project_id,source.floor_id,source.floor_plan_id,source.processing_job_id)+'?measure='+(action==='scale' && source.scale_reason==='select_one_scaled_plan_view'?'view':action)+sourceTargets(source):getLayoutHref(planning.project_id,source.floor_id)}>{labels[action]}{unique.length>1?` · ${source.floor_plan_name || `Plan ${source.floor_plan_id}`}`:''}</a>)}
     {!unique.length && planning.project_id && <a className="bom-use-ruler" href={getProjectHref(planning.project_id)}>Open plan workspace</a>}</>
 }
 

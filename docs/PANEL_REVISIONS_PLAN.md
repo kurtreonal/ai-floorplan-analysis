@@ -106,6 +106,7 @@ Rules these decisions change, to be updated in the ticket that implements them:
 - 20 December 2026: a browser walk of the signed-in screens (audit §2a) added A-11 to A-15. Done: A-11 (a password sign-in opens the workspace at once instead of bouncing back to a "Welcome back" card).
 - Done 20 December 2026: A-12 (the Client's 2D zoom controls are readable in both themes).
 - Done 20 December 2026: A-13 (Admin proposal reviews, new activity entries and Designer approval notices name a plan, not its database id).
+- Done 20 December 2026: A-14 (Client BOM path rows name the missing wire or conduit product instead of an internal path id, metres show two decimals, and the Designer's BOM names plans).
 - Acceptance: each defect reproduced by a test, then fixed; lint, frontend tests, build
   and backend tests pass at or above the baseline.
 

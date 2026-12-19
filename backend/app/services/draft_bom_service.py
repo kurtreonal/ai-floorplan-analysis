@@ -533,6 +533,8 @@ def planning_bom(session, user, project_id, *, components, layouts, floor_plan_i
     legends = {l.id:l for l in session.scalars(select(SymbolLegend).where(SymbolLegend.is_active.is_(True)))}
     missing_inputs = []
     for run, floor_id, filename in runs:
+        from app.services.plan_naming_service import shown_name
+        plan_label = shown_name(session, session.get(FloorPlan, run.floor_plan_id))  # never the database id (A-14)
         if floor_id in verified_floors:
             continue
         candidate = _candidate(run)
@@ -563,7 +565,7 @@ def planning_bom(session, user, project_id, *, components, layouts, floor_plan_i
                 custom_height_mm=custom_height_mm,scale_denominator=scale_denominator))
         ppm, scale_basis = metric['pixels_per_meter'], metric['scale_basis']
         if ppm is None and paper_size:
-            missing_inputs.append(f'Plan {run.floor_plan_id}: paper metadata {paper_size} '
+            missing_inputs.append(f'{plan_label}: paper metadata {paper_size} '
                 f'{dimensions[0]} × {dimensions[1]} mm does not establish image scale. '
                 'Calibrate a known real-world dimension; paths remain source pixels until then.')
         elevation = latest_elevation(session, floor_id)
@@ -577,11 +579,11 @@ def planning_bom(session, user, project_id, *, components, layouts, floor_plan_i
                 item.update(scale_basis=scale_basis, scale_approved=metric['scale_approved'],measurement_state=metric['measurement_state'],estimated=metric['estimated'] or item.get('height_assumed',False))
         missing_drops = {note for item in items for note in item.get('missing_vertical_inputs', [])}
         if missing_drops:
-            missing_inputs.append(f'Plan {run.floor_plan_id}: {len(missing_drops)} attached devices have unmeasured drops/rises. '
+            missing_inputs.append(f'{plan_label}: {len(missing_drops)} attached devices have unmeasured drops/rises. '
                 'Subtotal excludes these lengths. Save floor elevation, wire elevation and device mounting heights; a scale is required.')
         rows.extend(dict(row, floor_id=floor_id, floor_plan_id=run.floor_plan_id, page_id=run.floor_plan_page_id,
             candidate_run_id=run.candidate_run_id) for row in items)
-        sources.append(dict(floor_id=floor_id, floor_plan_id=run.floor_plan_id, page_id=run.floor_plan_page_id,
+        sources.append(dict(floor_id=floor_id, floor_plan_id=run.floor_plan_id, floor_plan_name=plan_label, page_id=run.floor_plan_page_id,
             processing_job_id=run.processing_job_id,candidate_run_id=run.candidate_run_id, review_revision=review.revision_number if review else None,
             state='canvas_preview' if draft_preview is not None else 'saved_draft' if review else 'detected_draft', pixels_per_meter=ppm,
             scale_revision_id=scale.id if scale and scale_basis in ('measured_page', 'paper_ruler_draft') else None,

@@ -57,3 +57,12 @@ it('pairs conduit and cable, displays combined backend costs and keeps currencie
   expect(footer.textContent).toContain('Priced subtotal (PHP)')
   expect(footer.textContent).toContain('Priced subtotal (USD)')
 })
+
+it('names a reference by its plan name when the planning sources carry one (panel audit A-14)',()=>{
+  const planning={items:[],unpriced_items:0,priced_subtotals:{PHP:'50'},sources:[{floor_plan_id:1,floor_plan_name:'Ground floor – Power layout'}],display_groups:[{
+    key:'lamps',kind:'device',name:'Lamp',members:[{id:'symbol-0001',floor_plan_id:1}],
+    components:[{quantity:'1',unit:'piece',unit_price:'50',currency:'PHP'}],costs:{PHP:'50'},incomplete:false}]}
+  render(<CompactBOMTable planning={planning}/>)
+  const refs=screen.getByRole('combobox',{name:'Symbols in Lamp'})
+  expect(Array.from(refs.options).map(option=>option.textContent)).toEqual(['All 1 symbols','symbol-0001 · Ground floor – Power layout'])
+})
