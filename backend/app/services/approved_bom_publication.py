@@ -68,9 +68,41 @@ def summary(rows):
     return dict(kind='approved_bom',items=items,totals={key:str(value) for key,value in totals.items()},currency=currency,total=str(totals[currency]) if currency else None,incomplete=incomplete,estimated=estimated)
 
 
+CAPTURED_FIELDS={'kind','name','material_kind','material_id','material_name','material_code','brand','product_identity','client_product_name','client_product_code','client_product_brand','client_product_specification','material_category','layout_category','quantity','unit','unit_price','currency','line_total','floor_id','floor_plan_id','purchase_meters_per_unit','measured_meters','estimated','scale_approved','trace_incomplete','assembly_scope_incomplete','missing_vertical_inputs','conductor_count','conductor_count_assumed','wire_quantity_basis','route_meters'}
+
+
+def capture_plan(db,admin,project_id,review_id):
+    """The BOM rows captured for one saved draft revision, as publishing stores them."""
+    from app.services.draft_bom_service import planning_bom
+    from app.services.demo_interpretation_service import DemoInterpretationError
+    review=db.get(Review,review_id)
+    run=db.get(Run,review.interpretation_run_id)
+    try:
+        # Use this saved draft directly. Canonical-layout lookup is unrelated
+        # and its legacy failure handler can roll back an approval transaction.
+        planning=planning_bom(db,admin,project_id,components=[],layouts=[],floor_plan_id=run.floor_plan_id,processing_job_id=run.processing_job_id,draft_preview=preview(review,run))
+    except (ValueError,DemoInterpretationError):
+        raise HTTPException(422,'Open the saved proposal in its workspace and save its current revision before publishing the BOM.') from None
+    return dict(review_id=review_id,floor_plan_id=run.floor_plan_id,source_items=[{k:v for k,v in item.items() if k in CAPTURED_FIELDS} for item in planning['items']])
+
+
+def gaps(rows):
+    """Rows left out of the priced subtotal: no price, or quantities not measured."""
+    unmeasured=lambda row:bool(row.get('missing_vertical_inputs') or row.get('trace_incomplete') or row.get('assembly_scope_incomplete') or row.get('scale_approved') is False)
+    return dict(unpriced_count=sum(1 for row in rows if row.get('line_total') is None and not unmeasured(row)),
+                unmeasured_count=sum(1 for row in rows if unmeasured(row)))
+
+
+def plan_preview(db,admin,project_id,review_id):
+    """What approving this revision would add to the Client's BOM. Writes nothing."""
+    rows=json.loads(json.dumps(capture_plan(db,admin,project_id,review_id)['source_items'],default=str))
+    estimate=summary(rows)
+    return dict(total=estimate['total'],currency=estimate['currency'],totals=estimate['totals'],
+                incomplete=estimate['incomplete'],estimated=estimate['estimated'],item_count=len(estimate['items']),**gaps(rows))
+
+
 def publish(db,admin,project_id,*,refresh_prices=False):
     from app.services.approved_draft_presentation import approved_drafts
-    from app.services.draft_bom_service import planning_bom
     from app.services.activity_log import record
     drafts=approved_drafts(db,project_id)
     if not drafts:raise HTTPException(422,'Approve a saved Designer proposal first.')
@@ -81,18 +113,7 @@ def publish(db,admin,project_id,*,refresh_prices=False):
         review_id=int(draft['id'].removeprefix('review-'))
         if not refresh_prices and review_id in previous_plans:
             plans.append(previous_plans[review_id]);continue
-        review=db.get(Review,review_id)
-        run=db.get(Run,review.interpretation_run_id)
-        from app.services.demo_interpretation_service import DemoInterpretationError
-        try:
-            # Use this saved draft directly. Canonical-layout lookup is unrelated
-            # and its legacy failure handler can roll back an approval transaction.
-            planning=planning_bom(db,admin,project_id,components=[],layouts=[],floor_plan_id=run.floor_plan_id,processing_job_id=run.processing_job_id,draft_preview=preview(review,run))
-        except (ValueError,DemoInterpretationError):
-            raise HTTPException(422,'Open the saved proposal in its workspace and save its current revision before publishing the BOM.') from None
-        allowed={'kind','name','material_kind','material_id','material_name','material_code','brand','product_identity','client_product_name','client_product_code','client_product_brand','client_product_specification','material_category','layout_category','quantity','unit','unit_price','currency','line_total','floor_id','floor_plan_id','purchase_meters_per_unit','measured_meters','estimated','scale_approved','trace_incomplete','assembly_scope_incomplete','missing_vertical_inputs'}
-        allowed.update({'conductor_count','conductor_count_assumed','wire_quantity_basis','route_meters'})
-        plans.append(dict(review_id=review_id,floor_plan_id=run.floor_plan_id,source_items=[{k:v for k,v in item.items() if k in allowed} for item in planning['items']]))
+        plans.append(capture_plan(db,admin,project_id,review_id))
     # Normalize Decimals before comparing against an earlier serialized revision.
     plans=json.loads(json.dumps(plans,default=str))
     from app.models.client_workflow import ProjectPublication

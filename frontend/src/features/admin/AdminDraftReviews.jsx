@@ -5,11 +5,38 @@ import { Button } from '../../components/ui/button.jsx'
 import { AccountDialog } from '../settings/AccountDialog.jsx'
 import './reviewDecisions.css'
 
+const money=(value,currency)=>new Intl.NumberFormat(undefined,{style:'currency',currency:currency||'PHP'}).format(Number(value))
+const plural=(count,word)=>`${count} ${word}${count===1?'':'s'}`
+
+// Panel audit A-05 / decision D2: show what approval publishes and warn about gaps; never block.
+export function ApprovalBOMCheck({preview}){
+  if(!preview)return null
+  if(preview.loading)return <p role="status" className="proposal-bom-check">Checking this plan's BOM…</p>
+  if(preview.error)return <p className="proposal-bom-check">The BOM could not be checked: {preview.error} You can still approve.</p>
+  const {total,currency,totals={},incomplete,estimated,item_count:items,unpriced_count:unpriced=0,unmeasured_count:unmeasured=0}=preview.data
+  const amounts=Object.entries(totals)
+  const label=incomplete?'Priced subtotal':estimated?'Estimated total':'Total'
+  const gaps=[unpriced&&`${plural(unpriced,'item')} without a price`,unmeasured&&`${plural(unmeasured,'item')} not fully measured`].filter(Boolean)
+  return <div className="proposal-bom-check" aria-label="BOM check">
+    <p><strong>{label} for this plan:</strong> {total!=null?money(total,currency):amounts.length?amounts.map(([code,value])=>money(value,code)).join(' + '):'Not priced yet'} <small>({plural(items,'line')})</small></p>
+    {incomplete&&<p role="alert" className="proposal-bom-warning">{gaps.length?`${gaps.join(' and ')}. These are not in the subtotal.`:'Some items are not priced or measured.'} The Client will see this as a priced subtotal.</p>}
+    <small>Other approved plans of this project are added to the Client's BOM.</small>
+  </div>
+}
+
 export function AdminDraftReviews() {
   const [rows,setRows]=useState([]),[error,setError]=useState(''),[busy,setBusy]=useState(false),[refresh,setRefresh]=useState(0)
-  const [loading,setLoading]=useState(true),[filter,setFilter]=useState('submitted'),[decision,setDecision]=useState(null),[note,setNote]=useState(''),[message,setMessage]=useState('')
+  const [loading,setLoading]=useState(true),[filter,setFilter]=useState('submitted'),[decision,setDecision]=useState(null),[note,setNote]=useState(''),[message,setMessage]=useState(''),[preview,setPreview]=useState(null)
   useEffect(()=>{const c=new AbortController();workflowRequest('/admin/draft-submissions',{signal:c.signal}).then(result=>{if(!c.signal.aborted)setRows(result)}).catch(e=>{if(!c.signal.aborted)setError(e.message)}).finally(()=>{if(!c.signal.aborted)setLoading(false)});return()=>c.abort()},[refresh])
-  function open(row,approve){setError('');setMessage('');setNote('');setDecision({row,approve})}
+  function open(row,approve){setError('');setMessage('');setNote('');setDecision({row,approve});setPreview(approve?{loading:true}:null)}
+  useEffect(()=>{
+    if(!decision?.approve)return
+    const c=new AbortController()
+    workflowRequest(`/admin/draft-submissions/${decision.row.review_id}/bom`,{signal:c.signal})
+      .then(data=>{if(!c.signal.aborted)setPreview({data})})
+      .catch(e=>{if(!c.signal.aborted)setPreview({error:e.message})})
+    return()=>c.abort()
+  },[decision])
   async function decide(event){
     event.preventDefault();if(!note.trim()||busy)return
     setBusy(true);setError('')
@@ -34,6 +61,7 @@ export function AdminDraftReviews() {
     {loading&&<p role="status">Loading proposals…</p>}{!loading&&!visible.length&&<p>{filter==='approved'?'No approved proposals.':'No proposals awaiting review. Returned proposals are with their Designer.'}</p>}
     {decision&&<AccountDialog title={decision.approve?'Approve proposal':'Return to Designer'} description={decision.approve?'The saved plan and its captured BOM will be available to the Client.':'This plan leaves the review queue and returns to the Designer. An approved plan will also be removed from Client access.'} busy={busy} onClose={()=>{setDecision(null);setError('')}}>
       <form className="proposal-decision-form" onSubmit={decide}><p><strong>{decision.row.project_name}</strong> · Plan {decision.row.floor_plan_id} · Revision {decision.row.revision_number}</p>
+        {decision.approve&&<ApprovalBOMCheck preview={preview}/>}
         <label htmlFor="proposal-decision-comment">Comment for the Designer <span>Required</span></label><textarea id="proposal-decision-comment" required maxLength={500} rows={5} value={note} onChange={event=>setNote(event.target.value)} placeholder={decision.approve?'Summarize your approval or any notes for the Designer.':'Describe what the Designer needs to change.'} disabled={busy}/><small>{note.length}/500</small>
         {error&&<p role="alert">{error}</p>}<div className="proposal-dialog-actions"><Button type="button" variant="outline" disabled={busy} onClick={()=>{setDecision(null);setError('')}}>Cancel</Button><Button type="submit" disabled={busy||!note.trim()}>{busy?'Saving…':decision.approve?'Approve & send comment':'Return & send comment'}</Button></div>
       </form>

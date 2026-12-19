@@ -74,6 +74,9 @@ All outputs are planning and estimation results, not approved electrical designs
   to the Client; this BOM is the Client's cost. "Publish approved project BOM" on the
   project page republishes it with current prices. Saved estimate snapshots are no longer
   published to Clients (panel audit A-01, decision D1, 18 December 2026).
+- The approve dialog first shows the plan's priced subtotal and warns how many items
+  have no price or are not fully measured. A gap warns; it does not block approval
+  (panel audit A-05, decision D2, 19 December 2026).
 - "Overall cost estimation" on the project page opens the overall project estimate:
   the approved BOM the Client currently sees (read-only), then the working BOM that
   combines every floor's saved plan. The older snapshot tools appear only for projects
