@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
-import { cleanup, render, screen } from '@testing-library/react'
-import { afterEach, expect, it } from 'vitest'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, expect, it, vi } from 'vitest'
 import { ClientProjectTable } from './ClientProjectTable.jsx'
 
 afterEach(cleanup)
@@ -30,4 +30,15 @@ it('shows the Admin note on a returned request only', () => {
   const row = name => screen.getByRole('rowheader', { name: new RegExp(name) }).closest('tr')
   expect(row('Returned request').querySelector('.client-return-note').textContent).toBe('Returned by Admin: Please upload the ground-floor plan.')
   expect(row('Asked, pending').querySelector('.client-return-note')).toBeNull()
+})
+
+// T3.1b: only a returned request offers "Edit request".
+it('offers Edit request on a returned request only', () => {
+  const returned = { ...base, id: 6, name: 'Returned again', intake_status: 'pending_admin', workflow_stage: 'returned_to_client', return_note: 'Add the start date.' }
+  const onEdit = vi.fn()
+  render(<ClientProjectTable projects={[returned, rows[0]]} onOpen={() => {}} onSubmit={() => {}} onEdit={onEdit} />)
+  const row = name => screen.getByRole('rowheader', { name: new RegExp(name) }).closest('tr')
+  expect(row('Asked, pending').textContent).not.toContain('Edit request')
+  fireEvent.click(within(row('Returned again')).getByRole('button', { name: 'Edit request' }))
+  expect(onEdit).toHaveBeenCalledWith(returned)
 })
