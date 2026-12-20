@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { workflowRequest } from '../../api/clientWorkflow.js'
 import { Button } from '../../components/ui/button.jsx'
+import { IntakeChecklist } from './IntakeChecklist.jsx'
 
 const when = value => {
   const date = new Date(value)
@@ -23,12 +24,16 @@ export function ProjectWorkflowPanel({ projectId, canMove = false, onChanged }) 
     return () => controller.abort()
   }, [projectId])
 
-  async function move(event) {
-    event.preventDefault(); setBusy(true); setError('')
+  async function moveTo(stage, stageNote) {
+    setBusy(true); setError('')
     try {
-      setWorkflow(await workflowRequest(`/projects/${projectId}/workflow`, { method: 'POST', body: { stage: target, note: note.trim() || null } }))
-      setTarget(''); setNote(''); onChanged?.()
-    } catch (e) { setError(e.message) } finally { setBusy(false) }
+      setWorkflow(await workflowRequest(`/projects/${projectId}/workflow`, { method: 'POST', body: { stage, note: stageNote || null } }))
+      onChanged?.(); return true
+    } catch (e) { setError(e.message); return false } finally { setBusy(false) }
+  }
+  async function move(event) {
+    event.preventDefault()
+    if (await moveTo(target, note.trim())) { setTarget(''); setNote('') }
   }
 
   if (!workflow) return error ? <p role="alert">{error}</p> : null
@@ -38,6 +43,7 @@ export function ProjectWorkflowPanel({ projectId, canMove = false, onChanged }) 
       ? <ol className="project-workflow-history">{workflow.history.map((event, index) =>
           <li key={index}><strong>{event.label}</strong> <small>{when(event.created_at)}{event.actor_name ? ` · ${event.actor_name}` : ''}</small>{event.note && <p>{event.note}</p>}</li>)}</ol>
       : <p className="client-muted">No stage changes recorded yet; the stage is worked out from the project’s current state.</p>}
+    {Array.isArray(workflow.checklist) && <IntakeChecklist workflow={workflow} canMove={canMove} busy={busy} onMove={moveTo}/>}
     {canMove && workflow.allowed_next.length > 0 && <form className="project-workflow-move" onSubmit={move}>
       <label>Move to<select value={target} onChange={event => setTarget(event.target.value)} required disabled={busy}>
         <option value="">Choose a stage</option>{workflow.allowed_next.map(next => <option key={next.stage} value={next.stage}>{next.label}</option>)}

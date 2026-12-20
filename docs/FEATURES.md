@@ -42,12 +42,18 @@ All outputs are planning and estimation results, not approved electrical designs
   available now / later / unavailable), associates a Client and assigns a Designer.
   A Client's preferred Designer only pre-fills the choice. The project history records
   whether the Admin confirmed the request or assigned someone else.
-- Every project has a workflow stage: Submitted, For validation, Returned to client,
+- Every project has a workflow stage: Submitted, Validated, Returned to client,
   Site visit scheduled, For quotation, For design, For review, For client approval,
   Client approved, Client rejected, Bid finalized, In progress, Completed. Client
   requests, assignments, draft submit/return/approve and publication record stages
   automatically. On the project page an Admin can move a project to any stage the
   workflow allows (other moves are refused), and everyone sees the history in time order.
+- While a request is Submitted, Validated or Returned, the project page shows its
+  required fields: project name, location, contact number, service category and scope,
+  allocated budget, floor-plan availability, and the floor-plan files when the Client
+  marked them available now. The Admin can Validate only when all are complete, or Return
+  the request with a note; the Client sees that note on their project list. Both record
+  a workflow event and an activity entry (REQUEST_VALIDATED, REQUEST_RETURNED).
   Older projects with no recorded stage get one worked out from their current state.
 - Services: one category (New construction, Renovation or Maintenance / repair; a single
   choice) and at least one scope (Electrical, Data, CCTV). "Other" was retired; older

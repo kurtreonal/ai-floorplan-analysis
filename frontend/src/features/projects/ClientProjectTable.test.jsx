@@ -22,3 +22,12 @@ it('shows the requested Designer until the Admin decides, then the assigned one'
   expect(designer('Asked, confirmed')).toBe('Designer: Synthetic Designer B')
   expect(designer('No preference')).toBe('Designer: VED will assign one')
 })
+
+// T3.1 (panel item S19): a returned request shows the Admin's note to the Client.
+it('shows the Admin note on a returned request only', () => {
+  const returned = { ...base, id: 5, name: 'Returned request', intake_status: 'pending_admin', workflow_stage: 'returned_to_client', return_note: 'Please upload the ground-floor plan.' }
+  render(<ClientProjectTable projects={[returned, rows[0]]} onOpen={() => {}} onSubmit={() => {}} />)
+  const row = name => screen.getByRole('rowheader', { name: new RegExp(name) }).closest('tr')
+  expect(row('Returned request').querySelector('.client-return-note').textContent).toBe('Returned by Admin: Please upload the ground-floor plan.')
+  expect(row('Asked, pending').querySelector('.client-return-note')).toBeNull()
+})
