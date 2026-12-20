@@ -56,6 +56,10 @@ All outputs are planning and estimation results, not approved electrical designs
 - The service scope decides which plan layout types can be chosen: Electrical allows
   lighting and power, Data and CCTV allow data. Upload, Client upload, blank plans and
   layout changes refuse other types; older projects with no scope are not restricted.
+- A Client can send one file covering one or more layout types, or choose "All layouts"
+  to send separate lighting, power and data files for one floor. The three are saved
+  together or not at all: if any file fails, no floor, plan or stored file is left. "All"
+  is offered only when the project's scope allows all three layouts.
 - A plan without a custom name is shown as "<floor> – <layout> layout" (for example
   "Ground Floor – Lighting + Power layout"), so renaming the floor renames it. A name a
   Designer gives the plan always wins.

@@ -113,3 +113,5 @@
   .client-project-mobile-info .client-stage { justify-self:start; }
   .client-project-actions button { min-height:44px; }
 }
+/* T2.4 "All layouts": one checkbox, then a labelled file input per layout. */
+.layout-all-choice{display:flex!important;align-items:center;gap:8px;min-height:40px;font-size:13px}.layout-all-choice input[type="checkbox"]{width:18px!important;min-width:18px;height:18px!important;min-height:18px!important;margin:0}.layout-all-file{display:grid!important;gap:4px;font-size:13px;margin-bottom:8px}

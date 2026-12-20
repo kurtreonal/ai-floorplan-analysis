@@ -119,3 +119,51 @@ def upload(db,client,project_id,floor_id,content,filename,mime,upload_directory,
             initialize_plan(db,client,project_id,plan,layout_types)
     return store_floor_plan_upload(db,project_floor_id=floor.id,filename=filename,declared_mime_type=mime,
         content=content,upload_directory=upload_directory,max_file_size_bytes=max_size,actor_user_id=client.id,on_stored=bind)
+
+
+ALL_LAYOUTS=('lighting','power','data')
+
+
+def upload_all(db,client,project_id,floor_id,files,upload_directory,max_size,request_id):
+    """T2.4 "All": one lighting, one power and one data file for one floor, saved together or not at all.
+
+    files: {layout: (content, filename, mime)} with exactly the three layouts.
+    """
+    if sorted(files)!=sorted(ALL_LAYOUTS):
+        raise HTTPException(422,'"All" needs exactly three files: lighting, power and data.')
+    require_fields(db,(ProjectAssignment,'intake_details'),(FloorPlan,'display_name'))
+    own_project(db,client,project_id,pending=True)
+    assignment=db.get(ProjectAssignment,project_id)
+    uploads=dict((assignment.intake_details or {}).get('uploads',{}))
+    hashes={layout:hashlib.sha256(files[layout][0]).hexdigest() for layout in ALL_LAYOUTS}
+    previous=uploads.get(str(request_id))
+    if previous:
+        if previous.get('hashes')!=hashes or previous['floor_id']!=floor_id:
+            raise HTTPException(409,'Retry this upload with its original files and floor.')
+        return [db.get(FloorPlan,plan_id) for plan_id in previous['ids']]
+    if len(uploads)>=100:raise HTTPException(422,'This request already contains 100 files. Contact Admin for additional plans.')
+    from app.services.service_taxonomy import require_allowed_layouts
+    require_allowed_layouts(db,project_id,list(ALL_LAYOUTS))
+    floor=db.scalar(select(ProjectFloor).where(ProjectFloor.id==floor_id,ProjectFloor.project_id==project_id)) if floor_id else None
+    if floor_id and floor is None: raise HTTPException(404,'Floor not found in this project.')
+    if floor is None:
+        floors=db.scalars(select(ProjectFloor).where(ProjectFloor.project_id==project_id)).all()
+        floor=ProjectFloor(project_id=project_id,name=f'Pending floor {len(floors)+1}',sort_order=len(floors))
+        db.add(floor);db.flush()
+    from app.services.floor_plan_storage import store_floor_plan_uploads
+    record(db,client,'CLIENT_PLAN_ENDORSED','project',project_id,'Original lighting, power and data floor-plan files sent together for Admin review.')
+    def bind(plans):
+        from app.services.plan_material_setup import initialize_plan
+        for layout,plan in zip(ALL_LAYOUTS,plans):
+            initialize_plan(db,client,project_id,plan,[layout])
+        uploads[str(request_id)]={'ids':[plan.id for plan in plans],'hashes':hashes,'floor_id':floor_id,'layout_types':list(ALL_LAYOUTS)}
+        assignment.intake_details={**(assignment.intake_details or {}),'uploads':uploads}
+    # The storage service validates every file first, then commits all three or none. Any
+    # failure also drops the floor created above, so nothing partial is left (T2.4).
+    try:
+        return store_floor_plan_uploads(db,project_floor_id=floor.id,
+            files=[(files[layout][1],files[layout][2],files[layout][0]) for layout in ALL_LAYOUTS],
+            upload_directory=upload_directory,max_file_size_bytes=max_size,actor_user_id=client.id,on_stored=bind)
+    except Exception:
+        db.rollback()
+        raise

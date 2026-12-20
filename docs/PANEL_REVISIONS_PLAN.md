@@ -208,6 +208,16 @@ Rules these decisions change, to be updated in the ticket that implements them:
   422; "All" needs exactly three files (lighting, power, data) for one floor, saved
   together or not at all.
 - Acceptance: each rule has a test; a failed upload leaves no partial floor.
+- Decisions 21 December 2026: the one-file, several-layout upload stays alongside "All";
+  the notice shows Clients the extra-charge percentage (that one bid rate only; labor rate
+  and markup stay Admin-only). Split into T2.4a (uploads) and T2.4b (notice).
+- **T2.4a done 21 December 2026.** `POST /api/client/projects/{id}/floor-plans/all` takes
+  `lighting_file`, `power_file` and `data_file` and saves them on one floor through
+  `floor_plan_storage.store_floor_plan_uploads`, which validates every file first, commits
+  once, and on any failure rolls back (including a new floor) and removes every original it
+  wrote. Fewer than three files, or a scope without all three layouts, gets 422. The Client
+  form offers "All layouts" only when the scope allows all three. Covered by
+  `test_floor_plan_rules_http.py` and `ClientPlanSubmission.test.jsx`.
 
 ### Phase 3 — Admin workflow
 
