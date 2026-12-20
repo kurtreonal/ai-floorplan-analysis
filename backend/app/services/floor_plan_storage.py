@@ -158,29 +158,50 @@ def store_floor_plan_upload(
     on_stored=None,
 ) -> FloorPlan:
     """Store an original and own its database commit/rollback boundary."""
-    validated = validate_floor_plan_upload(
-        filename=filename,
-        declared_mime_type=declared_mime_type,
-        content=content,
-        max_file_size_bytes=max_file_size_bytes,
-    )
-    safe_original_filename = _safe_original_basename(filename)
-    originals_directory = _prepare_originals_directory(upload_directory)
-    stored = _write_original(
-        originals_directory,
-        extension=validated.extension,
-        content=content,
-    )
-
-    floor_plan = FloorPlan(
+    [floor_plan] = store_floor_plan_uploads(
+        database_session,
         project_floor_id=project_floor_id,
-        original_filename=safe_original_filename,
-        storage_path=stored.storage_reference,
-        mime_type=validated.mime_type,
-        file_size=validated.file_size,
-        processing_status="uploaded",
+        files=[(filename, declared_mime_type, content)],
+        upload_directory=upload_directory,
+        max_file_size_bytes=max_file_size_bytes,
+        measurement_settings=measurement_settings,
+        actor_user_id=actor_user_id,
+        on_stored=(lambda plans: on_stored(plans[0])) if on_stored is not None else None,
     )
-    identity = verified_source_identity(content=content, validated=validated)
+    return floor_plan
+
+
+def store_floor_plan_uploads(
+    database_session: Session,
+    *,
+    project_floor_id: int,
+    files: list[tuple[str, str, bytes]],
+    upload_directory: Path,
+    max_file_size_bytes: int,
+    measurement_settings=None,
+    actor_user_id: int | None = None,
+    on_stored=None,
+) -> list[FloorPlan]:
+    """Store originals together: one commit, or none and no files left (T2.4 "All" upload).
+
+    files: (filename, declared MIME type, content) per original. Every file and name is
+    validated before any is written. A failure while writing removes the originals already
+    written; a failure while recording rolls back the session and removes them all. A
+    validation or write failure leaves the session to the caller, as for one file.
+    """
+    validated = [validate_floor_plan_upload(filename=filename, declared_mime_type=mime,
+                                            content=content, max_file_size_bytes=max_file_size_bytes)
+                 for filename, mime, content in files]
+    safe_names = [_safe_original_basename(filename) for filename, _mime, _content in files]
+    originals_directory = _prepare_originals_directory(upload_directory)
+    written = []
+    try:
+        for (_filename, _mime, content), checked in zip(files, validated):
+            written.append(_write_original(originals_directory, extension=checked.extension, content=content))
+    except Exception:
+        for stored in written:
+            _remove_stored_file(stored.absolute_path)
+        raise
 
     try:
         # Every authenticated upload snapshots the same Admin planning defaults,
@@ -193,24 +214,36 @@ def store_floor_plan_upload(
             # Acquire the parent write lock before the new plan's FK insert.
             # Avoid two uploads upgrading shared FK locks on the same floor.
             lock_floor(database_session,project_floor_id)
-        persisted_floor_plan = add_floor_plan(database_session, floor_plan)
-        persist_source_identity(
-            database_session,
-            floor_plan=persisted_floor_plan,
-            identity=identity,
-        )
-        if measurement_settings is not None:
-            from app.services.plan_measurement_service import initial
-            initial(database_session,persisted_floor_plan,actor_user_id,measurement_settings,content)
+        persisted = []
+        for (_filename, _mime, content), checked, stored, safe_name in zip(files, validated, written, safe_names):
+            floor_plan = FloorPlan(
+                project_floor_id=project_floor_id,
+                original_filename=safe_name,
+                storage_path=stored.storage_reference,
+                mime_type=checked.mime_type,
+                file_size=checked.file_size,
+                processing_status="uploaded",
+            )
+            persisted_floor_plan = add_floor_plan(database_session, floor_plan)
+            persist_source_identity(
+                database_session,
+                floor_plan=persisted_floor_plan,
+                identity=verified_source_identity(content=content, validated=checked),
+            )
+            if measurement_settings is not None:
+                from app.services.plan_measurement_service import initial
+                initial(database_session,persisted_floor_plan,actor_user_id,measurement_settings,content)
+            persisted.append(persisted_floor_plan)
         if on_stored is not None:
-            on_stored(persisted_floor_plan)
+            on_stored(persisted)
         database_session.commit()
     except Exception:
         try:
             database_session.rollback()
         except Exception:
             pass
-        _remove_stored_file(stored.absolute_path)
+        for stored in written:
+            _remove_stored_file(stored.absolute_path)
         raise _storage_error("FLOOR_PLAN_RECORD_FAILED") from None
 
-    return persisted_floor_plan
+    return persisted

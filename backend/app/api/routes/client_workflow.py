@@ -63,6 +63,35 @@ async def endorse_file(project_id:int,request:Request,file:UploadFile=File(...),
         await file.close()
 
 
+@router.post('/client/projects/{project_id}/floor-plans/all',status_code=201)
+async def endorse_all_layouts(project_id:int,request:Request,request_id:UUID=Form(...),floor_id:int|None=Form(default=None,gt=0),
+                              lighting_file:UploadFile|None=File(default=None),power_file:UploadFile|None=File(default=None),
+                              data_file:UploadFile|None=File(default=None),
+                              user:User=Depends(require_roles('CLIENT')),db:Session=Depends(get_db)):
+    """T2.4 "All": lighting, power and data files for one floor, saved together or not at all."""
+    require_same_origin(request)
+    from app.core.config import get_upload_directory,get_max_upload_size_bytes
+    from app.services.upload_validation import UploadValidationError
+    from app.services.floor_plan_storage import FloorPlanStorageError
+    from app.schemas.floor_plan import FloorPlanUploadResponse
+    given={'lighting':lighting_file,'power':power_file,'data':data_file}
+    try:
+        limit=get_max_upload_size_bytes(request.app.state.settings)
+        files={layout:(await upload.read(limit+1),upload.filename or '',upload.content_type or '')
+               for layout,upload in given.items() if upload is not None}
+        plans=intake.upload_all(db,user,project_id,floor_id,files,get_upload_directory(request.app.state.settings),limit,request_id)
+        return {'project_floor_id':plans[0].project_floor_id,'plans':[
+            dict(FloorPlanUploadResponse.model_validate(plan).model_dump(),layout_type=layout)
+            for layout,plan in zip(intake.ALL_LAYOUTS,plans)]}
+    except UploadValidationError as error:
+        raise HTTPException(422,error.message) from None
+    except FloorPlanStorageError:
+        raise HTTPException(503,'The originals could not be stored. Nothing was saved; please retry all three files.') from None
+    finally:
+        for upload in given.values():
+            if upload is not None:await upload.close()
+
+
 @router.get('/admin/accounts')
 def accounts(user: User = Depends(require_roles('ADMIN')), db: Session = Depends(get_db)):
     return [service.account_summary(db, x) for x in db.scalars(select(User).outerjoin(AccountAccess, AccountAccess.user_id == User.id)
