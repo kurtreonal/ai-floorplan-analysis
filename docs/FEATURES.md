@@ -40,7 +40,8 @@ All outputs are planning and estimation results, not approved electrical designs
   legends and shared defaults. Missing counts show a dash.
 - Creates projects (Client, location, budget, service category and scope, floor-plan availability:
   available now / later / unavailable), associates a Client and assigns a Designer.
-  A Client's preferred Designer only pre-fills the choice.
+  A Client's preferred Designer only pre-fills the choice. The project history records
+  whether the Admin confirmed the request or assigned someone else.
 - Every project has a workflow stage: Submitted, For validation, Returned to client,
   Site visit scheduled, For quotation, For design, For review, For client approval,
   Client approved, Client rejected, Bid finalized, In progress, Completed. Client
@@ -88,8 +89,10 @@ All outputs are planning and estimation results, not approved electrical designs
 ## Client
 
 - Sends project requests and floor-plan files (or none, if the plan is not yet
-  available), optionally naming a preferred Designer. A request belongs to the
-  reviewing Admin until it is assigned.
+  available), optionally requesting one of VED's active Designers (the accounts the
+  Admin has created; removed or disabled accounts are not offered). A request belongs
+  to the reviewing Admin until it is assigned. The project list shows the requested
+  Designer until then, and afterwards the assigned one, noting a change.
 - Sees only associated projects and Admin-approved plans: a read-only 3D view, the
   captured BOM and its PDF download. Never Designer drafts.
 

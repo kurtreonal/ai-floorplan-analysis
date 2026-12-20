@@ -73,7 +73,9 @@ def submit(db, client, data):
             'service_category':data.service_category,'service_scopes':data.service_scopes,'layout_type':data.layout_type,'allocated_budget':str(data.allocated_budget.quantize(Decimal('.01'))),'request_id':str(data.request_id),'request_hash':fingerprint}))
     record(db,client,'CLIENT_PROJECT_SUBMITTED','project',project.id,'Client endorsed a new project for Admin review.')
     from app.services import project_workflow_service as workflow
-    workflow.record(db,project.id,'submitted',client,'Client submitted a project request.')
+    requested=db.get(User,data.preferred_designer_id) if data.preferred_designer_id else None
+    workflow.record(db,project.id,'submitted',client,f'Client submitted a project request and asked for {requested.display_name}.' if requested
+        else 'Client submitted a project request with no Designer preference.')
     db.commit()
     return project
 
