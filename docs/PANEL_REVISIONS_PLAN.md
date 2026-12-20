@@ -255,6 +255,17 @@ Rules these decisions change, to be updated in the ticket that implements them:
 - Visits must be in the future and, once T5.2 exists, inside a Client availability slot.
   A configurable gate keeps the quotation/estimate unpublished until a visit is completed.
 - Acceptance: past time → 422; the gate is enforced when enabled.
+- Split 21 December 2026 into T3.2a (visits) and T3.2b (the publication gate).
+- **T3.2a done 21 December 2026.** New `site_visits` table (also `updated_by`,
+  `created_at`, `updated_at`), `site_visit_service.py` and
+  `/api/projects/{id}/site-visits` (GET, POST; PATCH `/{visit_id}`) for the Admin and the
+  assigned Designer. A past start or an end not after the start → 422; completed only once
+  started and only from scheduled, cancelled only from scheduled (otherwise 409).
+  Scheduling records `site_visit_scheduled` when the current stage allows it. Activity:
+  SITE_VISIT_SCHEDULED, SITE_VISIT_COMPLETED, SITE_VISIT_CANCELLED. Client rows carry
+  `next_site_visit`. Covered by `test_site_visits_http.py`, `SiteVisitsPanel.test.jsx` and
+  `ClientProjectTable.test.jsx`. Follow-up for T5.2: offer only times inside the Client's
+  availability slots (not built; no availability is assumed).
 
 **T3.3 Quotations** (S13)
 - New table `project_quotations` (`project_id`, `version`, `scope_summary`, `amount`,

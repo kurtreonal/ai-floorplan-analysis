@@ -58,6 +58,14 @@ All outputs are planning and estimation results, not approved electrical designs
   details, scope, budget and floor-plan availability, then send it again. That moves it
   back to Submitted (CLIENT_REQUEST_RESUBMITTED) and closes editing until the Admin
   returns it again. Only that Client can edit it; Admins and Designers get 403.
+- Site visits: on the project page the Admin or the assigned Designer schedules a visit
+  (start and end, optional notes). It must start in the future and end after it starts.
+  A scheduled visit is marked completed once it has started, or cancelled. Scheduling
+  records the "Site visit scheduled" stage where the workflow allows it, and every change
+  adds an activity entry. The Client sees the next scheduled visit on their project list.
+  Times are local wall-clock times. The `site_visits` table is new: run
+  `python -m app.core.schema` on an existing database; until then the panel stays empty
+  and scheduling answers 503.
   Older projects with no recorded stage get one worked out from their current state.
 - Services: one category (New construction, Renovation or Maintenance / repair; a single
   choice) and at least one scope (Electrical, Data, CCTV). "Other" was retired; older

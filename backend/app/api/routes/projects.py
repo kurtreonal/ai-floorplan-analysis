@@ -12,6 +12,7 @@ from app.models.client_workflow import ProjectAssignment
 from app.services.local_accounts import require_same_origin
 from fastapi import Request
 from app.schemas.project import ProjectCreate, ProjectResponse, ProjectUpdate, WorkflowMove
+from app.schemas.site_visit import SiteVisitCreate, SiteVisitUpdate
 from app.services.project_service import (
     ProjectNotFoundError,
     create_project,
@@ -83,6 +84,37 @@ def move_project_stage(project_id: Annotated[int, Path(gt=0)], data: WorkflowMov
     workflow.transition(database_session, project, data.stage, current_user, data.note)
     database_session.commit()
     return workflow.summary(database_session, project.id, can_move=True)
+
+
+@router.get('/{project_id}/site-visits')
+def list_site_visits(project_id: Annotated[int, Path(gt=0)],
+                     current_user: User = Depends(require_roles('ADMIN', 'DESIGNER')),
+                     database_session: Session = Depends(get_db)):
+    """Site visits in time order (T3.2): Admin, or the project's assigned Designer."""
+    from app.services import site_visit_service
+    return site_visit_service.visits(database_session, _project_or_404(database_session, current_user, project_id))
+
+
+@router.post('/{project_id}/site-visits', status_code=status.HTTP_201_CREATED)
+def schedule_site_visit(project_id: Annotated[int, Path(gt=0)], data: SiteVisitCreate, request: Request,
+                        current_user: User = Depends(require_roles('ADMIN', 'DESIGNER')),
+                        database_session: Session = Depends(get_db)):
+    """Schedule a visit; a time in the past, or an end not after the start, returns 422."""
+    from app.services import site_visit_service
+    require_same_origin(request)
+    project = _project_or_404(database_session, current_user, project_id)
+    return site_visit_service.schedule(database_session, current_user, project, data)
+
+
+@router.patch('/{project_id}/site-visits/{visit_id}')
+def update_site_visit(project_id: Annotated[int, Path(gt=0)], visit_id: Annotated[int, Path(gt=0)], data: SiteVisitUpdate,
+                      request: Request, current_user: User = Depends(require_roles('ADMIN', 'DESIGNER')),
+                      database_session: Session = Depends(get_db)):
+    """Mark a scheduled visit completed (once started) or cancelled; any other change returns 409."""
+    from app.services import site_visit_service
+    require_same_origin(request)
+    project = _project_or_404(database_session, current_user, project_id)
+    return site_visit_service.update(database_session, current_user, project, visit_id, data)
 
 
 @router.patch('/{project_id}', response_model=ProjectResponse)

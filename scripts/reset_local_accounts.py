@@ -34,6 +34,8 @@ PROJECT_DATA_TABLES = frozenset({
     # Added 16 December 2026: approved-draft BOMs moved from JSON files to the database.
     "draft_bom_publications",
     "project_workflow_events",
+    # Added 21 December 2026: site visits (T3.2).
+    "site_visits",
 })
 
 
