@@ -35,6 +35,9 @@ class Defaults(BaseModel):
     labor_rate_per_square_meter:Decimal|None=Field(default=None,ge=0,max_digits=12,decimal_places=2)
     extra_charge_percent:Decimal|None=Field(default=None,ge=0,le=100,max_digits=5,decimal_places=2)
     markup_percent:Decimal|None=Field(default=None,ge=0,le=1000,max_digits=6,decimal_places=2)
+    # T3.2b (panel item S21, owner answer Q3): when on, nothing is published to the Client
+    # until the project has a completed site visit. Off until an Admin turns it on.
+    require_site_visit_before_publication:StrictBool=False
 
 
 BID_RATE_FIELDS=('labor_rate_per_square_meter','extra_charge_percent','markup_percent')

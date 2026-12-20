@@ -109,9 +109,12 @@ def plan_preview(db,admin,project_id,review_id):
                 incomplete=estimate['incomplete'],estimated=estimate['estimated'],item_count=len(estimate['items']),**gaps(rows))
 
 
-def publish(db,admin,project_id,*,refresh_prices=False):
+def publish(db,admin,project_id,*,refresh_prices=False,require_site_visit=True):
     from app.services.approved_draft_presentation import approved_drafts
     from app.services.activity_log import record
+    if require_site_visit:
+        from app.services.site_visit_service import require_completed_visit
+        require_completed_visit(db,project_id)
     drafts=approved_drafts(db,project_id)
     if not drafts:raise HTTPException(422,'Approve a saved Designer proposal first.')
     previous=latest(db,project_id)

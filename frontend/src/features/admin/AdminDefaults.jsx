@@ -32,7 +32,7 @@ export function AdminDefaults() {
         outlet_center_height_meters:Number(data.get('outlet_center_height_meters')), switch_center_height_meters:Number(data.get('switch_center_height_meters')),
         planning_conductor_count:Number(data.get('planning_conductor_count')), display_units:data.get('display_units'),
         ...Object.fromEntries(['lighting','power','data'].map(key=>[key+'_wire_material_id',data.get(key+'_wire_material_id') ? Number(data.get(key+'_wire_material_id')) : null])),
-        ...Object.fromEntries(['editor_snapping','show_blueprint','show_walls','show_symbols','show_wiring'].map(key=>[key,data.has(key)])),
+        ...Object.fromEntries(['editor_snapping','show_blueprint','show_walls','show_symbols','show_wiring','require_site_visit_before_publication'].map(key=>[key,data.has(key)])),
         // Bid rates: an empty field means "not set" (no assumed rate).
         ...Object.fromEntries(BID_RATES.map(([key])=>[key,data.get(key)?.trim() || null])) }))
       setMessage('New-plan defaults saved. Existing plan settings are preserved.')
@@ -63,6 +63,9 @@ export function AdminDefaults() {
       </div></fieldset>
       <fieldset disabled={busy || !record.writable} className="admin-config-group"><legend>5. Initial workspace view</legend><p>Personal preferences take priority when a user opens the editor.</p><div className="admin-config-checks">
         {[['editor_snapping','Drawing magnets','Snap nearby drawing points and devices.'],['show_blueprint','Show the original blueprint','Keep the reference drawing visible.'],['show_walls','Show walls','Display the architecture layer.'],['show_symbols','Show devices','Display placed and detected device symbols.'],['show_wiring','Show wiring','Display electrical paths.']].map(([key,label,help])=><label key={key}><input name={key} type="checkbox" defaultChecked={record.settings[key]}/><span><strong>{label}</strong><small>{help}</small></span></label>)}
+      </div></fieldset>
+      <fieldset disabled={busy || !record.writable} className="admin-config-group"><legend>6. Client publication</legend><p>Applies to every project when an Admin approves a proposal or publishes the approved BOM.</p><div className="admin-config-checks">
+        <label><input name="require_site_visit_before_publication" type="checkbox" defaultChecked={Boolean(record.settings.require_site_visit_before_publication)}/><span><strong>Require a completed site visit before publishing</strong><small>Approval and BOM publication wait until the project has a site visit marked completed.</small></span></label>
       </div></fieldset>
       <footer className="admin-config-footer"><Button type="submit" disabled={busy || !record.writable}>{busy ? 'Saving…' : 'Save new-plan defaults'}</Button>{message && <p role="status">{message}</p>}</footer>
     </form>}

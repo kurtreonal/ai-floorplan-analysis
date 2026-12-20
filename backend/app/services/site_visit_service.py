@@ -99,3 +99,14 @@ def update(db, actor, project, visit_id, data):
            f'Site visit of {_when(visit.scheduled_start)} marked {data.status}.')
     db.commit()
     return response(db, visit)
+
+
+def require_completed_visit(db, project_id):
+    """The publication gate (T3.2b): with the Admin setting on, a completed visit must exist."""
+    from app.services.application_defaults_service import effective
+    if not effective(db).get('require_site_visit_before_publication'):
+        return
+    completed = _table_ready(db) and db.scalar(select(SiteVisit.id).where(
+        SiteVisit.project_id == project_id, SiteVisit.status == 'completed').limit(1))
+    if not completed:
+        raise HTTPException(409, 'This project needs a completed site visit before anything is published to the Client.')

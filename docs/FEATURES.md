@@ -66,6 +66,10 @@ All outputs are planning and estimation results, not approved electrical designs
   Times are local wall-clock times. The `site_visits` table is new: run
   `python -m app.core.schema` on an existing database; until then the panel stays empty
   and scheduling answers 503.
+- Site-visit publication gate: Admin settings → "6. Client publication" has "Require a
+  completed site visit before publishing", off by default. When it is on, approving a
+  Designer proposal and publishing the approved BOM both answer 409 until the project has
+  a site visit marked completed. Returning a proposal is never blocked.
   Older projects with no recorded stage get one worked out from their current state.
 - Services: one category (New construction, Renovation or Maintenance / repair; a single
   choice) and at least one scope (Electrical, Data, CCTV). "Other" was retired; older
