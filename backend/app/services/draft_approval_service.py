@@ -132,6 +132,10 @@ def decide(db, user, review_id, data):
     if action.action=='DRAFT_APPROVED' and latest_plan_decision(db,plan.id).id!=action.id:
         raise HTTPException(409,'A newer decision exists. Refresh the review list.')
     if action.action != decision:
+        if data.approve:
+            # Approval publishes to the Client, so the site-visit gate applies first (T3.2b).
+            from app.services.site_visit_service import require_completed_visit
+            require_completed_visit(db, floor.project_id)
         record(db, user, decision, 'review', review_id, note)
         db.flush()
         if data.approve:
@@ -142,7 +146,8 @@ def decide(db, user, review_id, data):
             from app.services.approved_draft_presentation import approved_drafts
             if approved_drafts(db,floor.project_id):
                 from app.services.approved_bom_publication import publish
-                publish(db,user,floor.project_id)
+                # Returning only withdraws a plan from the Client's BOM; never gated.
+                publish(db,user,floor.project_id,require_site_visit=False)
         from app.services import project_workflow_service as workflow
         workflow.record(db, floor.project_id, 'for_approval' if data.approve else 'for_design', user,
                         'Admin approved the draft for the Client.' if data.approve else 'Admin returned the draft to the Designer.')

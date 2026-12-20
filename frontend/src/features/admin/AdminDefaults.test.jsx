@@ -31,3 +31,17 @@ describe('bid rates in shared defaults (T1.4)', () => {
     })
   })
 })
+
+describe('site-visit publication gate (T3.2b)', () => {
+  it('shows the saved gate setting and sends it when changed', async () => {
+    const record = { ...RECORD, settings: { ...RECORD.settings, require_site_visit_before_publication: true } }
+    applicationDefaults.mockResolvedValueOnce(record).mockResolvedValueOnce({ ...record, revision: 5 })
+    render(<AdminDefaults />)
+    const gate = await screen.findByLabelText(/Require a completed site visit/)
+    expect(gate.checked).toBe(true)
+    fireEvent.click(gate)
+    fireEvent.click(screen.getByRole('button', { name: 'Save new-plan defaults' }))
+    await waitFor(() => expect(applicationDefaults).toHaveBeenCalledTimes(2))
+    expect(applicationDefaults.mock.calls[1][0]).toMatchObject({ require_site_visit_before_publication: false, show_wiring: true })
+  })
+})

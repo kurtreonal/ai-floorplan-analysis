@@ -48,6 +48,7 @@ All outputs are planning and estimation results, not approved electrical designs
   requests, assignments, draft submit/return/approve and publication record stages
   automatically. On the project page an Admin can move a project to any stage the
   workflow allows (other moves are refused), and everyone sees the history in time order.
+  Older projects with no recorded stage get one worked out from their current state.
 - While a request is Submitted, Validated or Returned, the project page shows its
   required fields: project name, location, contact number, service category and scope,
   allocated budget, floor-plan availability, and the floor-plan files when the Client
@@ -66,7 +67,12 @@ All outputs are planning and estimation results, not approved electrical designs
   Times are local wall-clock times. The `site_visits` table is new: run
   `python -m app.core.schema` on an existing database; until then the panel stays empty
   and scheduling answers 503.
-  Older projects with no recorded stage get one worked out from their current state.
+- Site-visit publication gate: Admin settings → "6. Client publication" has "Require a
+  completed site visit before publishing", on by default. While it is on, approving a
+  Designer proposal and publishing the approved BOM both answer 409 until the project has
+  a site visit marked completed. An Admin can turn it off. Returning a proposal is never
+  blocked. On an existing database, run `python -m app.core.schema` first so visits can be
+  recorded; without the `site_visits` table every approval waits.
 - Services: one category (New construction, Renovation or Maintenance / repair; a single
   choice) and at least one scope (Electrical, Data, CCTV). "Other" was retired; older
   projects' multi-select services are mapped onto the new fields for display and editing.

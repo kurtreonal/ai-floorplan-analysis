@@ -8,7 +8,7 @@ The whole flow runs inside one rolled-back transaction on the isolated
 ``ved_electrical_verify`` database. All records are synthetic. Passwords are random per
 run, so no password-like literal is committed.
 """
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 import re
 from secrets import token_urlsafe
@@ -24,11 +24,19 @@ from app.core.database import get_db, get_engine
 from app.main import create_app
 from app.models import Role, User
 from app.models.client_workflow import LocalCredential
+from app.models.site_visit import SiteVisit
 from app.services import local_accounts
 from app.services.local_accounts import hash_password
 from tests.managed_accounts import client_role
 
 ORIGIN = 'http://localhost:5173'
+
+
+@pytest.fixture(scope='module', autouse=True)
+def site_visit_table():
+    # The publication gate (T3.2b) reads site_visits; create the additive table on its own
+    # connection before any test transaction opens (MySQL DDL commits implicitly).
+    SiteVisit.__table__.create(get_engine(), checkfirst=True)
 PASSWORDS = {role: token_urlsafe(12) for role in ('ADMIN', 'DESIGNER', 'CLIENT')}
 PROFILE = dict(phone_number='0917 555 0101', location='Quezon City')
 
@@ -203,6 +211,20 @@ def test_client_admin_designer_role_flow_over_http(flow):
     preview = ok(admin.get(f'/api/admin/draft-submissions/{review_id}/bom'))
     assert designer.post(f'/api/admin/draft-submissions/{review_id}', json={'approve': True, 'note': 'Fine.'}).status_code == 403
     assert admin.post(f'/api/admin/draft-submissions/{review_id}', json={'approve': True, 'note': '   '}).status_code == 422
+    # T3.2b: the site-visit gate is on by default, so nothing reaches the Client before a
+    # completed visit.
+    assert ok(admin.get('/api/application-defaults'))['settings']['require_site_visit_before_publication'] is True
+    for gated in (admin.post(f'/api/admin/draft-submissions/{review_id}', json={'approve': True, 'note': 'Approved for the Client.'}),
+                  admin.post(f'/api/projects/{project_id}/approved-bom')):
+        assert gated.status_code == 409 and 'completed site visit' in gated.text
+    assert [row['status'] for row in ok(admin.get('/api/admin/draft-submissions')) if row['review_id'] == review_id] == ['submitted']
+    soon = (datetime.now() + timedelta(days=1)).replace(microsecond=0)
+    visit = ok(designer.post(f'/api/projects/{project_id}/site-visits', json={
+        'scheduled_start': soon.isoformat(), 'scheduled_end': (soon + timedelta(hours=1)).isoformat()}), 201)
+    stored = flow['db'].get(SiteVisit, visit['id'])  # the visit has now taken place
+    stored.scheduled_start, stored.scheduled_end = datetime.now() - timedelta(hours=2), datetime.now() - timedelta(hours=1)
+    flow['db'].flush()
+    ok(designer.patch(f"/api/projects/{project_id}/site-visits/{visit['id']}", json={'status': 'completed'}))
     ok(admin.post(f'/api/admin/draft-submissions/{review_id}', json={'approve': True, 'note': 'Approved for the Client.'}))
     assert ok(admin.get(f'/api/projects/{project_id}/workflow'))['stage'] == 'for_approval'
     approved = [item for item in ok(designer.get('/api/notifications'))['items'] if item['title'] == 'Proposal approved']
