@@ -40,3 +40,9 @@ export function allowedLayoutsForScopes(scopes=[]){
 export function localToday(now = new Date()) {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 }
+
+// Local wall-clock time as YYYY-MM-DDTHH:MM, the format datetime-local inputs use (T3.2).
+export function localMinute(now = new Date()) {
+  const pad = value => String(value).padStart(2, '0')
+  return `${localToday(now)}T${pad(now.getHours())}:${pad(now.getMinutes())}`
+}

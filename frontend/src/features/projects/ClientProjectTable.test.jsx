@@ -42,3 +42,12 @@ it('offers Edit request on a returned request only', () => {
   fireEvent.click(within(row('Returned again')).getByRole('button', { name: 'Edit request' }))
   expect(onEdit).toHaveBeenCalledWith(returned)
 })
+
+// T3.2: the Client sees the next scheduled site visit.
+it('shows the next site visit when one is scheduled', () => {
+  const visiting = { ...base, id: 7, name: 'Visit booked', intake_status: 'pending_admin', workflow_stage: 'site_visit_scheduled', next_site_visit: { scheduled_start: '2099-01-06T13:00:00', scheduled_end: '2099-01-06T14:00:00' } }
+  render(<ClientProjectTable projects={[visiting, rows[0]]} onOpen={() => {}} onSubmit={() => {}} />)
+  const row = name => screen.getByRole('rowheader', { name: new RegExp(name) }).closest('tr')
+  expect(row('Visit booked').querySelector('.client-site-visit').textContent).toBe(`Site visit: ${new Date('2099-01-06T13:00:00').toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`)
+  expect(row('Asked, pending').querySelector('.client-site-visit')).toBeNull()
+})
