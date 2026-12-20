@@ -211,11 +211,9 @@ def test_client_admin_designer_role_flow_over_http(flow):
     preview = ok(admin.get(f'/api/admin/draft-submissions/{review_id}/bom'))
     assert designer.post(f'/api/admin/draft-submissions/{review_id}', json={'approve': True, 'note': 'Fine.'}).status_code == 403
     assert admin.post(f'/api/admin/draft-submissions/{review_id}', json={'approve': True, 'note': '   '}).status_code == 422
-    # T3.2b: with the site-visit gate on, nothing reaches the Client before a completed visit.
-    defaults = ok(admin.get('/api/application-defaults'))
-    assert defaults['settings']['require_site_visit_before_publication'] is False  # off by default
-    ok(admin.put('/api/admin/application-defaults', json={
-        **defaults['settings'], 'require_site_visit_before_publication': True, 'expected_revision': defaults['revision']}))
+    # T3.2b: the site-visit gate is on by default, so nothing reaches the Client before a
+    # completed visit.
+    assert ok(admin.get('/api/application-defaults'))['settings']['require_site_visit_before_publication'] is True
     for gated in (admin.post(f'/api/admin/draft-submissions/{review_id}', json={'approve': True, 'note': 'Approved for the Client.'}),
                   admin.post(f'/api/projects/{project_id}/approved-bom')):
         assert gated.status_code == 409 and 'completed site visit' in gated.text

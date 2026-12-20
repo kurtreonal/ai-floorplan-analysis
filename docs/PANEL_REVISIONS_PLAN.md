@@ -267,8 +267,9 @@ Rules these decisions change, to be updated in the ticket that implements them:
   `ClientProjectTable.test.jsx`. Follow-up for T5.2: offer only times inside the Client's
   availability slots (not built; no availability is assumed).
 - **T3.2b done 21 December 2026.** Application default
-  `require_site_visit_before_publication` (off by default; Admin settings section
-  "6. Client publication"). When on, `site_visit_service.require_completed_visit` blocks
+  `require_site_visit_before_publication` (Admin settings section "6. Client
+  publication"). On by default, per Q3 (user decision 21 December 2026); an Admin can
+  turn it off. When on, `site_visit_service.require_completed_visit` blocks
   draft approval (`draft_approval_service.decide`) and approved-BOM publication
   (`approved_bom_publication.publish`) with 409 until a visit is completed. The republish
   that follows returning a proposal skips the gate, since it only withdraws a plan.
