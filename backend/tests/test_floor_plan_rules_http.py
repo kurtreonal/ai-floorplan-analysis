@@ -90,3 +90,25 @@ def test_upload_rules_refuse_without_leaving_a_partial_floor(flow, monkeypatch):
     for project_id in (lighting_only, full):
         assert ok(client.get(f'/api/client/projects/{project_id}/files')) == []
     assert _originals() == before
+
+
+def test_clients_read_only_the_extra_charge_percent(flow):
+    """T2.4b (S16): the upload notice shows Clients the extra-charge percentage, and no other bid rate."""
+    from decimal import Decimal
+    marker = flow['marker']
+    admin, client, designer = flow['browser'](), flow['browser'](), flow['browser']()
+    sign_in(admin, flow['admin_username'], PASSWORDS['ADMIN'], 'ADMIN')
+    for role, http in (('CLIENT', client), ('DESIGNER', designer)):
+        ok(admin.post('/api/admin/accounts', json=account(role, marker)), 201)
+        sign_in(http, f'{role.lower()}-{marker}', PASSWORDS[role], role)
+
+    current = ok(admin.get('/api/application-defaults'))
+    ok(admin.put('/api/admin/application-defaults', json={
+        **current['settings'], 'labor_rate_per_square_meter': '450', 'extra_charge_percent': '7.5',
+        'markup_percent': '12', 'expected_revision': current['revision']}))
+    rules = ok(client.get('/api/client/upload-rules'))
+    assert set(rules) == {'extra_charge_percent'}
+    assert Decimal(rules['extra_charge_percent']) == Decimal('7.5')
+    # The full defaults, with labor rate and markup, stay closed to Clients.
+    assert client.get('/api/application-defaults').status_code == 403
+    assert designer.get('/api/client/upload-rules').status_code == 403

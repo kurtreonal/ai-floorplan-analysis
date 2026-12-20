@@ -218,6 +218,12 @@ Rules these decisions change, to be updated in the ticket that implements them:
   wrote. Fewer than three files, or a scope without all three layouts, gets 422. The Client
   form offers "All layouts" only when the scope allows all three. Covered by
   `test_floor_plan_rules_http.py` and `ClientPlanSubmission.test.jsx`.
+- **T2.4b done 21 December 2026.** The Client upload dialog shows "What you can add": file
+  types, the project's allowed layout types (CCTV uses the Data layout), the "All layouts"
+  rule when it applies, optional plans for maintenance or repair, and the extra charge.
+  `GET /api/client/upload-rules` (Client only) returns just `extra_charge_percent` from the
+  Admin settings; labor rate and markup stay Admin-only. A failed rules request changes only
+  the notice. T2.4 is complete.
 
 ### Phase 3 — Admin workflow
 

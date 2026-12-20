@@ -13,6 +13,12 @@ def get_defaults(user=Depends(require_roles('ADMIN','DESIGNER')),session:Session
     except SQLAlchemyError:
         session.rollback();raise HTTPException(503,'Defaults are temporarily unavailable.') from None
 
+@router.get('/api/client/upload-rules',response_model=service.ClientUploadRules)
+def get_client_upload_rules(user=Depends(require_roles('CLIENT')),session:Session=Depends(get_db)):
+    try:return service.client_upload_rules(session)
+    except SQLAlchemyError:
+        session.rollback();raise HTTPException(503,'Upload rules are temporarily unavailable.') from None
+
 @router.put('/api/admin/application-defaults',response_model=service.DefaultsResponse)
 def put_defaults(data:service.DefaultsWrite,request:Request,user=Depends(require_roles('ADMIN')),session:Session=Depends(get_db)):
     from app.services.local_accounts import require_same_origin

@@ -64,6 +64,16 @@ def for_role(result, role_name):
     return result
 
 
+class ClientUploadRules(BaseModel):
+    """What the Client upload notice may show (T2.4b): the extra-charge percentage only.
+    Labor rate and markup stay Admin-only (user decision, 21 December 2026)."""
+    extra_charge_percent:Decimal|None=None
+
+
+def client_upload_rules(session):
+    return dict(extra_charge_percent=effective(session)['extra_charge_percent'])
+
+
 def effective(session):
     return retrieve(session)['settings']
 

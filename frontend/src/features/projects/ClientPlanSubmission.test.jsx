@@ -40,3 +40,26 @@ it('offers "All layouts" only when the project allows all three layout types', a
   await screen.findByLabelText('Floor-plan file 1')
   expect(screen.queryByLabelText(/All layouts/)).toBeNull()
 })
+
+// T2.4b (panel item S16): the notice lists what can be added and the extra-charge percentage.
+it('shows the allowed layout types and the extra-charge percentage from settings', async () => {
+  workflowRequest.mockImplementation(path => Promise.resolve(path === '/client/upload-rules' ? { extra_charge_percent: '7.50' } : []))
+  render(<ClientPlanSubmission project={project(['lighting', 'power'])} />)
+  const notice = await screen.findByRole('region', { name: 'Floor-plan upload rules' })
+  await waitFor(() => expect(notice.textContent).toContain('Extra charge: 7.5% of the material estimate is added to the bid.'))
+  expect(notice.textContent).toContain('Layout types for this project: Lighting layout, Power layout.')
+  expect(notice.textContent).not.toContain('All layouts')
+  expect(notice.textContent).not.toMatch(/labor|markup/i)
+})
+
+it('says when no extra charge is set, and keeps the form usable if the rules fail to load', async () => {
+  workflowRequest.mockImplementation(path => Promise.resolve(path === '/client/upload-rules' ? { extra_charge_percent: null } : []))
+  render(<ClientPlanSubmission project={project(['lighting', 'power', 'data'])} />)
+  expect((await screen.findByRole('region', { name: 'Floor-plan upload rules' })).textContent).toContain('No extra charge is set.')
+  cleanup()
+  workflowRequest.mockImplementation(path => path === '/client/upload-rules' ? Promise.reject(new Error('offline')) : Promise.resolve([]))
+  render(<ClientPlanSubmission project={project(['lighting', 'power', 'data'])} />)
+  await waitFor(() => expect(screen.getByRole('region', { name: 'Floor-plan upload rules' }).textContent).toContain('Extra charges could not be loaded right now.'))
+  expect(screen.getByLabelText('Floor-plan file 1')).toBeTruthy()
+  expect(screen.queryByRole('alert')).toBeNull()
+})

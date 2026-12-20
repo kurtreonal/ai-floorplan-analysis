@@ -60,6 +60,10 @@ All outputs are planning and estimation results, not approved electrical designs
   to send separate lighting, power and data files for one floor. The three are saved
   together or not at all: if any file fails, no floor, plan or stored file is left. "All"
   is offered only when the project's scope allows all three layouts.
+- Above the files, the Client sees what they can add: file types, the allowed layout
+  types, the "All layouts" rule, that plans are optional for maintenance or repair, and
+  the extra-charge percentage the Admin set (`GET /api/client/upload-rules`). Labor rate
+  and markup are never sent to Clients.
 - A plan without a custom name is shown as "<floor> – <layout> layout" (for example
   "Ground Floor – Lighting + Power layout"), so renaming the floor renames it. A name a
   Designer gives the plan always wins.
