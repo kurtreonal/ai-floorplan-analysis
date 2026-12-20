@@ -1,0 +1,24 @@
+/* @vitest-environment jsdom */
+import { cleanup, render, screen } from '@testing-library/react'
+import { afterEach, expect, it } from 'vitest'
+import { ClientProjectTable } from './ClientProjectTable.jsx'
+
+afterEach(cleanup)
+
+const base = { location: 'Quezon City', created_at: '2026-12-20T00:00:00Z', allocated_budget: '90000', approved_bom: null, approved: false }
+const rows = [
+  { ...base, id: 1, name: 'Asked, pending', intake_status: 'pending_admin', workflow_stage: 'submitted', requested_designer_name: 'Synthetic Designer A', assigned_designer_name: null },
+  { ...base, id: 2, name: 'Asked, changed', intake_status: 'assigned', workflow_stage: 'for_design', requested_designer_name: 'Synthetic Designer A', assigned_designer_name: 'Synthetic Designer B' },
+  { ...base, id: 3, name: 'Asked, confirmed', intake_status: 'assigned', workflow_stage: 'for_design', requested_designer_name: 'Synthetic Designer B', assigned_designer_name: 'Synthetic Designer B' },
+  { ...base, id: 4, name: 'No preference', intake_status: 'pending_admin', workflow_stage: 'submitted', requested_designer_name: null, assigned_designer_name: null },
+]
+
+// T2.3 (panel item S9): the Client sees their request, then the Admin's final choice.
+it('shows the requested Designer until the Admin decides, then the assigned one', () => {
+  render(<ClientProjectTable projects={rows} onOpen={() => {}} onSubmit={() => {}} />)
+  const designer = name => screen.getByRole('rowheader', { name: new RegExp(name) }).closest('tr').querySelector('.client-designer').textContent
+  expect(designer('Asked, pending')).toBe('Requested: Synthetic Designer A · awaiting Admin')
+  expect(designer('Asked, changed')).toBe('Designer: Synthetic Designer B · you asked for Synthetic Designer A')
+  expect(designer('Asked, confirmed')).toBe('Designer: Synthetic Designer B')
+  expect(designer('No preference')).toBe('Designer: VED will assign one')
+})

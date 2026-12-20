@@ -132,7 +132,11 @@ def allocate(db, project, data, admin):
     db.flush()
     from app.services import project_workflow_service as workflow
     if workflow.current_stage(db, project.id) in workflow.BEFORE_DESIGN:
-        workflow.record(db, project.id, 'for_design', admin, 'Admin assigned a Designer.')
+        requested = db.get(User, intake.get('preferred_designer_id')) if intake.get('preferred_designer_id') else None
+        note = (f'Admin confirmed the requested Designer, {designer.display_name}.' if requested and requested.id == designer.id
+                else f'Admin assigned {designer.display_name}; the Client asked for {requested.display_name}.' if requested
+                else f'Admin assigned {designer.display_name}.')
+        workflow.record(db, project.id, 'for_design', admin, note)
     if 'designer_instructions' in data.model_fields_set:
         from app.services.project_comments import capture
         capture(db, admin, assignment, previous=previous_instructions)
@@ -171,8 +175,18 @@ def client_projects(db, client):
              'intake_status':details(db,db.get(ProjectAssignment,x.id),'intake_details').get('status','assigned'),
              'workflow_stage':stages[x.id],'workflow_stage_label':workflow.LABELS[stages[x.id]],
              'allowed_layout_types':allowed_layout_types(selection(x,details(db,db.get(ProjectAssignment,x.id),'intake_details'))[1]),
-             'approved': x.id in approved_projects}
+             'approved': x.id in approved_projects, **designer_choice(db, x)}
             for x in projects]
+
+
+def designer_choice(db, project):
+    """The Designer the Client asked for and the one the Admin assigned (T2.3, panel item S9).
+    A pending request is owned by the reviewing Admin, so nobody is assigned yet."""
+    intake = details(db, db.get(ProjectAssignment, project.id), 'intake_details')
+    requested = db.get(User, intake['preferred_designer_id']) if intake.get('preferred_designer_id') else None
+    assigned = db.get(User, project.owner_id) if intake.get('status', 'assigned') != 'pending_admin' else None
+    return {'requested_designer_name': requested.display_name if requested else None,
+            'assigned_designer_name': assigned.display_name if assigned else None}
 
 
 def client_publication(db, client, project_id):

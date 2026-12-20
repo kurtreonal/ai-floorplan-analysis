@@ -108,6 +108,7 @@ Rules these decisions change, to be updated in the ticket that implements them:
 - Done 20 December 2026: A-13 (Admin proposal reviews, new activity entries and Designer approval notices name a plan, not its database id).
 - Done 20 December 2026: A-14 (Client BOM path rows name the missing wire or conduit product instead of an internal path id, metres show two decimals, and the Designer's BOM names plans).
 - Done 20 December 2026: A-15 (the first assignment of a Client request no longer sends the reviewing Admin a notice meant for a replaced Designer). All browser-walk items A-11 to A-15 are fixed.
+- **Closed 21 December 2026.** The user reported no further panel-demo bugs (step C), so T0.3 ends at A-15.
 - Acceptance: each defect reproduced by a test, then fixed; lint, frontend tests, build
   and backend tests pass at or above the baseline.
 
@@ -191,6 +192,13 @@ Rules these decisions change, to be updated in the ticket that implements them:
 - S20 is data entry: the Admin creates accounts for VED's actual Designers.
 - Acceptance: disabled or unknown Designers can't be chosen; the Admin's final choice is
   visible to the Client.
+- **Done 21 December 2026.** Removed, disabled, unknown and non-Designer ids are refused
+  (422). The submission event names the requested Designer (or "no Designer preference"),
+  and the first assignment's event says whether the Admin confirmed it or assigned someone
+  else. `GET /api/client/projects` returns `requested_designer_name` and
+  `assigned_designer_name`, and the Client's project table shows them. S20 needs no code:
+  the Admin creates VED's Designer accounts in Accounts. Covered by
+  `test_designer_request_http.py` and `ClientProjectTable.test.jsx`.
 
 **T2.4 Floor-plan rules, extra-charges modal, layout uploads** (S16, S17) — depends on T1.3
 - A modal lists which floor plans and categories can be added, with any extra charges read
