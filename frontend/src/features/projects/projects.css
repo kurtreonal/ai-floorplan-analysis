@@ -439,3 +439,5 @@
 .plan-lifecycle-actions { display: flex; justify-content: flex-end; gap: .75rem; flex-wrap: wrap; }
 .floor-plan-trash { margin-top: 1rem; }
 .floor-plan-trash li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: .75rem 0; }
+/* T3.1 Admin checklist of a request's required fields. */
+.intake-checklist{display:grid;gap:10px;margin:12px 0}.intake-checklist h3{font-size:15px;margin:0}.intake-checklist ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13px}.intake-checklist li.missing{color:var(--danger,#b42318);font-weight:600}.intake-decision{display:grid;gap:6px;max-width:520px}.intake-decision label{display:grid;gap:4px;font-size:13px}

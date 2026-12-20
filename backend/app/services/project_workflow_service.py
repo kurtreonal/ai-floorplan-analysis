@@ -20,7 +20,8 @@ STAGES = (
     'client_rejected', 'bid_finalized', 'in_progress', 'completed',
 )
 LABELS = {
-    'submitted': 'Submitted', 'for_validation': 'For validation',
+    # for_validation is reached by the Admin's Validate decision (T3.1), so it reads "Validated".
+    'submitted': 'Submitted', 'for_validation': 'Validated',
     'returned_to_client': 'Returned to client', 'site_visit_scheduled': 'Site visit scheduled',
     'for_quotation': 'For quotation', 'for_design': 'For design', 'for_review': 'For review',
     'for_approval': 'For client approval', 'client_approved': 'Client approved',
@@ -116,7 +117,11 @@ def transition(db, project, stage, actor, note=None):
     current = current_stage(db, project.id)
     if stage not in TRANSITIONS.get(current, ()):
         raise HTTPException(409, f'A project that is "{LABELS[current]}" cannot move to "{LABELS.get(stage, stage)}".')
-    return record(db, project.id, stage, actor, note)
+    from app.services import intake_validation_service as intake_check
+    intake_check.require_move(db, project, stage, note)
+    event = record(db, project.id, stage, actor, note.strip() if note else note)
+    intake_check.record_decision(db, project, stage, actor, note)
+    return event
 
 
 def history(db, project_id):
@@ -130,5 +135,13 @@ def history(db, project_id):
 
 def summary(db, project_id, *, can_move=False):
     stage = current_stage(db, project_id)
-    return {'stage': stage, 'label': LABELS[stage], 'history': history(db, project_id),
+    from app.services import intake_validation_service as intake_check
+    checklist = intake_check.checklist(db, db.get(Project, project_id)) if stage in intake_check.CHECKLIST_STAGES else None
+    return {'stage': stage, 'label': LABELS[stage], 'history': history(db, project_id), 'checklist': checklist,
             'allowed_next': [{'stage': s, 'label': LABELS[s]} for s in TRANSITIONS[stage]] if can_move else []}
+
+
+def return_notes(db, project_ids):
+    """{project_id: note} for projects currently returned to the Client (T3.1)."""
+    return {pid: event.note for pid, event in _latest_events(db, list(project_ids)).items()
+            if event.stage == 'returned_to_client'}

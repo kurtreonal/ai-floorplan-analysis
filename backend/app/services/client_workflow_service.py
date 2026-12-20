@@ -169,12 +169,14 @@ def client_projects(db, client):
             costs[project.id]={key:captured['estimate'][key] for key in ('totals','estimated','incomplete')} if captured else None
     from app.services import project_workflow_service as workflow
     stages=workflow.current_stages(db,[x.id for x in projects])
+    returned=workflow.return_notes(db,[x.id for x in projects])
     from app.services.service_taxonomy import allowed_layout_types, selection
     return [{'id': x.id, 'name': x.name, 'location': x.location,'created_at':x.created_at,'blueprint_availability':x.blueprint_availability,
              'approved_bom':costs[x.id], 'allocated_budget':allocated(db,x.id),
              'intake_status':details(db,db.get(ProjectAssignment,x.id),'intake_details').get('status','assigned'),
              'workflow_stage':stages[x.id],'workflow_stage_label':workflow.LABELS[stages[x.id]],
              'allowed_layout_types':allowed_layout_types(selection(x,details(db,db.get(ProjectAssignment,x.id),'intake_details'))[1]),
+             'return_note':returned.get(x.id),
              'approved': x.id in approved_projects, **designer_choice(db, x)}
             for x in projects]
 

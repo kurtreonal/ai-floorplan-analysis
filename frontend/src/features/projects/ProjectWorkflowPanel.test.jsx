@@ -33,4 +33,40 @@ describe('project workflow panel', () => {
     expect(await screen.findByText('Workflow stage: For design')).toBeTruthy()
     expect(screen.queryByLabelText('Move to')).toBeNull()
   })
+
+  // T3.1 (panel item S19): required fields, then Validate or Return with a note.
+  const INTAKE = {
+    stage: 'submitted', label: 'Submitted', history: [],
+    checklist: [{ key: 'name', label: 'Project name', complete: true }, { key: 'floor_plans', label: 'Floor-plan files', complete: false }],
+    allowed_next: [{ stage: 'for_validation', label: 'Validated' }, { stage: 'returned_to_client', label: 'Returned to client' }],
+  }
+
+  it('blocks Validate while a required field is missing, and returns with a note', async () => {
+    workflowRequest.mockResolvedValueOnce(INTAKE).mockResolvedValueOnce({ ...INTAKE, stage: 'returned_to_client', label: 'Returned to client', allowed_next: [{ stage: 'for_validation', label: 'Validated' }] })
+    render(<ProjectWorkflowPanel projectId={7} canMove />)
+    expect((await screen.findByText(/Floor-plan files/)).textContent).toContain('(missing)')
+    expect(screen.getByRole('button', { name: 'Validate request' }).disabled).toBe(true)
+    expect(screen.getByRole('button', { name: 'Return to Client' }).disabled).toBe(true)
+    fireEvent.change(screen.getByLabelText('Note for the Client'), { target: { value: ' Send the ground floor. ' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Return to Client' }))
+    await waitFor(() => expect(workflowRequest).toHaveBeenLastCalledWith('/projects/7/workflow', { method: 'POST', body: { stage: 'returned_to_client', note: 'Send the ground floor.' } }))
+    expect(await screen.findByText('Workflow stage: Returned to client')).toBeTruthy()
+  })
+
+  it('validates once every required field is complete', async () => {
+    const complete = { ...INTAKE, checklist: INTAKE.checklist.map(item => ({ ...item, complete: true })) }
+    workflowRequest.mockResolvedValueOnce(complete).mockResolvedValueOnce({ ...complete, stage: 'for_validation', label: 'Validated', allowed_next: [] })
+    render(<ProjectWorkflowPanel projectId={7} canMove />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Validate request' }))
+    await waitFor(() => expect(workflowRequest).toHaveBeenLastCalledWith('/projects/7/workflow', { method: 'POST', body: { stage: 'for_validation', note: null } }))
+    expect(await screen.findByText('Workflow stage: Validated')).toBeTruthy()
+  })
+
+  it('shows Designers the checklist without decision controls', async () => {
+    workflowRequest.mockResolvedValueOnce({ ...INTAKE, allowed_next: [] })
+    render(<ProjectWorkflowPanel projectId={7} />)
+    expect(await screen.findByText('Required fields')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Validate request' })).toBeNull()
+    expect(screen.queryByLabelText('Note for the Client')).toBeNull()
+  })
 })

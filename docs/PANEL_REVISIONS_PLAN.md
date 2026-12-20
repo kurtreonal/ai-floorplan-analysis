@@ -231,6 +231,16 @@ Rules these decisions change, to be updated in the ticket that implements them:
 - Admin checklist on the request with Validate or Return-with-notes; both record events.
 - Acceptance: missing required fields block Validate; Return reopens editing for the
   Client only.
+- Split 21 December 2026 into T3.1a (checklist, Validate, Return) and T3.1b (the Client
+  edits a returned request and sends it again).
+- **T3.1a done 21 December 2026.** `intake_validation_service.checklist` lists the request's
+  required fields (the fields a Client request already requires, plus floor-plan files
+  when marked available now). Moving to `for_validation` (now labelled "Validated") is
+  refused with 422 and the missing labels while any item is missing; `returned_to_client`
+  needs a note (422). Both record an activity entry. The workflow summary carries the
+  checklist in the intake stages; the Client project list shows the return note. Covered
+  by `test_intake_validation_http.py`, `ProjectWorkflowPanel.test.jsx` and
+  `ClientProjectTable.test.jsx`.
 
 **T3.2 Site visits** (S21, S6) — depends on T1.1
 - New table `site_visits` (`project_id`, `scheduled_start`, `scheduled_end`, `status`,
