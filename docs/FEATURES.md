@@ -54,6 +54,10 @@ All outputs are planning and estimation results, not approved electrical designs
   marked them available now. The Admin can Validate only when all are complete, or Return
   the request with a note; the Client sees that note on their project list. Both record
   a workflow event and an activity entry (REQUEST_VALIDATED, REQUEST_RETURNED).
+- A returned request shows "Edit request" to its Client, who can change the project
+  details, scope, budget and floor-plan availability, then send it again. That moves it
+  back to Submitted (CLIENT_REQUEST_RESUBMITTED) and closes editing until the Admin
+  returns it again. Only that Client can edit it; Admins and Designers get 403.
   Older projects with no recorded stage get one worked out from their current state.
 - Services: one category (New construction, Renovation or Maintenance / repair; a single
   choice) and at least one scope (Electrical, Data, CCTV). "Other" was retired; older

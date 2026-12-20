@@ -241,6 +241,13 @@ Rules these decisions change, to be updated in the ticket that implements them:
   checklist in the intake stages; the Client project list shows the return note. Covered
   by `test_intake_validation_http.py`, `ProjectWorkflowPanel.test.jsx` and
   `ClientProjectTable.test.jsx`.
+- **T3.1b done 21 December 2026.** `GET /api/client/projects/{id}/request` returns the
+  request's details, the return note and `editable`; `PUT` on the same path (Client only)
+  saves the edit when the request is returned and still pending, otherwise 409. Saving
+  records `submitted` and CLIENT_REQUEST_RESUBMITTED. A changed start date must be today
+  or later. The Client portal offers "Edit request" on a returned row. T3.1 is complete.
+  Known limit (as with the Admin project editor): narrowing the scopes does not re-check
+  layout types of plans already uploaded.
 
 **T3.2 Site visits** (S21, S6) — depends on T1.1
 - New table `site_visits` (`project_id`, `scheduled_start`, `scheduled_end`, `status`,

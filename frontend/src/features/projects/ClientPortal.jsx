@@ -9,6 +9,7 @@ import { Button } from '../../components/ui/button.jsx'
 import { Viewer3DErrorBoundary } from '../viewer-3d/Viewer3DErrorBoundary.jsx'
 import {ClientPlanSubmission} from './ClientPlanSubmission.jsx'
 import {ClientProjectTable} from './ClientProjectTable.jsx'
+import {ClientRequestEdit} from './ClientRequestEdit.jsx'
 import {ApprovedClientBOM} from './ApprovedClientBOM.jsx'
 import {AccountDialog} from '../settings/AccountDialog.jsx'
 const Canvas = lazy(() => import('../viewer-3d/Viewer3DCanvas.jsx').then(m => ({ default: m.Viewer3DCanvas })))
@@ -18,6 +19,7 @@ export function ClientPortal() {
   const [view,setView] = useState('2d')
   const [submission,setSubmission]=useState(null),[refresh,setRefresh]=useState(0)
   const [submissionBusy,setSubmissionBusy]=useState(false),[submissionNotice,setSubmissionNotice]=useState('')
+  const [editing,setEditing]=useState(null),[editBusy,setEditBusy]=useState(false)
   function startSubmission(project={}){setSubmissionNotice('');setSubmission(project)}
   useEffect(() => { const c = new AbortController(); workflowRequest('/client/projects', { signal: c.signal }).then(setProjects).catch(e => { if (e.name !== 'AbortError') setError(e.message) }).finally(() => { if (!c.signal.aborted) setBusy(false) }); return () => c.abort() }, [refresh])
   async function open(id) { setBusy(true); setError(''); setPublication(null)
@@ -37,7 +39,8 @@ export function ClientPortal() {
     {submissionNotice&&<p role="status" className="contact-success">{submissionNotice}</p>}
     {!publication && !busy && <div className="client-project-overview">{[[FolderOpen,'Projects',projects.length],[Clock,'In progress',projects.filter(project=>!project.approved).length],[CheckCircle2,'Ready to view',projects.filter(project=>project.approved).length]].map(([Icon,label,count])=><div key={label}><span><Icon size={18}/>{label}</span><strong>{count}</strong></div>)}</div>}
     {submission && <AccountDialog title={submission.id?`Add floor plans · ${submission.name}`:'New project request'} description="Share the project details and available floor plans. Admin reviews your request and assigns a Designer." className="client-project-dialog" busy={submissionBusy} onClose={()=>{setSubmission(null);setRefresh(n=>n+1)}}><ClientPlanSubmission key={submission.id || 'new'} embedded onBusyChange={setSubmissionBusy} project={submission.id?submission:undefined} onSubmitted={message=>{setSubmissionNotice(message);setSubmission(null);setRefresh(n=>n+1)}} onClose={()=>{setSubmission(null);setRefresh(n=>n+1)}}/></AccountDialog>}
-    {!publication && !busy && <ClientProjectTable projects={projects} onOpen={open} onSubmit={startSubmission}/>}
+    {editing && <AccountDialog title={`Edit request · ${editing.name}`} description="Admin returned this request. Update the details and send it again." className="client-project-dialog" busy={editBusy} onClose={()=>{setEditing(null);setRefresh(n=>n+1)}}><ClientRequestEdit project={editing} onBusyChange={setEditBusy} onClose={()=>setEditing(null)} onSaved={message=>{setSubmissionNotice(message);setEditing(null);setRefresh(n=>n+1)}}/></AccountDialog>}
+    {!publication && !busy && <ClientProjectTable projects={projects} onOpen={open} onSubmit={startSubmission} onEdit={project=>{setSubmissionNotice('');setEditing(project)}}/>}
     {publication && <><p className="client-publication-note">{publication.estimate?'Published':'Approved'} {new Date(publication.approved_at).toLocaleDateString()} - Read-only planning presentation</p>
       <label className="studio-field">Floor / approved layout<select value={floor} onChange={e => setFloor(e.target.value)}>{publication.layouts.map(x => <option key={x.id} value={x.id}>{x.floor_name || `Floor ${x.floor_id}`} · Version {x.version}</option>)}</select></label>
       {approvedDraft && <div className="workflow-dashboard-tabs" role="group" aria-label="Read-only layout view"><Button variant={view==='2d'?'default':'outline'} aria-pressed={view==='2d'} onClick={()=>setView('2d')}>2D layout</Button><Button variant={view==='3d'?'default':'outline'} aria-pressed={view==='3d'} onClick={()=>setView('3d')}>3D view</Button></div>}

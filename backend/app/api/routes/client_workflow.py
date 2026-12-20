@@ -36,6 +36,20 @@ def submit_project(data: intake.ClientProjectRequest, request: Request,
     return {'id':project.id,'name':project.name,'intake_status':'pending_admin'}
 
 
+@router.get('/client/projects/{project_id}/request')
+def client_request(project_id:int,user:User=Depends(require_roles('CLIENT')),db:Session=Depends(get_db)):
+    """The request's details, the Admin's return note, and whether the Client may edit it (T3.1b)."""
+    return intake.request_details(db,user,project_id)
+
+
+@router.put('/client/projects/{project_id}/request')
+def resubmit_request(project_id:int,data:intake.ClientRequestDetails,request:Request,
+                     user:User=Depends(require_roles('CLIENT')),db:Session=Depends(get_db)):
+    """Edit a request the Admin returned and send it again; any other time returns 409."""
+    require_same_origin(request)
+    return intake.resubmit(db,user,project_id,data)
+
+
 @router.get('/client/projects/{project_id}/files')
 def submitted_files(project_id:int,user:User=Depends(require_roles('CLIENT')),db:Session=Depends(get_db)):
     return intake.submission_files(db,user,project_id)

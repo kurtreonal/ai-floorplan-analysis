@@ -14,12 +14,20 @@ from app.services.activity_log import record
 from app.services.intake_schema import details,require_fields
 
 
-class ClientProjectRequest(ProjectMetadata):
+class ClientRequestDetails(ProjectMetadata):
+    """The fields a Client request requires; also the body of a returned request's edit (T3.1b)."""
     blueprint_availability: BlueprintAvailability
     allocated_budget: Decimal=Field(ge=0,max_digits=14,decimal_places=2)
     name: str = Field(min_length=1, max_length=255)
     contact_number: str = Field(min_length=7, max_length=64, pattern=r'^[+0-9() .\-]+$')
     location: str = Field(min_length=1, max_length=500)
+
+    @model_validator(mode='after')
+    def service_selection(self):
+        return require_service_selection(self)
+
+
+class ClientProjectRequest(ClientRequestDetails):
     preferred_designer_id: int | None = Field(default=None, gt=0)
     request_id: UUID
 
@@ -27,10 +35,6 @@ class ClientProjectRequest(ProjectMetadata):
     @classmethod
     def start_date_not_past(cls, value):
         return not_in_past(value)
-
-    @model_validator(mode='after')
-    def service_selection(self):
-        return require_service_selection(self)
 
 
 def designers(db):
@@ -167,3 +171,40 @@ def upload_all(db,client,project_id,floor_id,files,upload_directory,max_size,req
     except Exception:
         db.rollback()
         raise
+
+
+# T3.1b: a request the Admin returned is editable by its Client only, until sent again.
+EDITABLE=('name','location','contact_number','preferred_start_date','blueprint_availability')
+
+
+def request_details(db,client,project_id):
+    require_fields(db,(ProjectAssignment,'intake_details'))
+    project=own_project(db,client,project_id)
+    intake=details(db,db.get(ProjectAssignment,project_id),'intake_details')
+    from app.services.service_taxonomy import selection
+    from app.services.project_budget import allocated
+    from app.services import project_workflow_service as workflow
+    category,scopes=selection(project,intake)
+    returned=workflow.return_notes(db,[project_id]).get(project_id)
+    return {'id':project.id,**{key:getattr(project,key) for key in EDITABLE},'service_category':category,'service_scopes':scopes,
+            'allocated_budget':allocated(db,project_id),'return_note':returned,
+            'editable':intake.get('status')=='pending_admin' and workflow.current_stage(db,project_id)=='returned_to_client'}
+
+
+def resubmit(db,client,project_id,data):
+    require_fields(db,(ProjectAssignment,'intake_details'))
+    project=own_project(db,client,project_id,pending=True)
+    from app.services import project_workflow_service as workflow
+    if workflow.current_stage(db,project_id)!='returned_to_client':
+        raise HTTPException(409,'Only a request the Admin returned to you can be edited.')
+    if data.preferred_start_date!=project.preferred_start_date:
+        try:not_in_past(data.preferred_start_date)
+        except ValueError as error:raise HTTPException(422,str(error)) from None
+    for key in EDITABLE:setattr(project,key,getattr(data,key))
+    assignment=db.get(ProjectAssignment,project_id)
+    assignment.intake_details={**(assignment.intake_details or {}),'service_category':data.service_category,
+        'service_scopes':data.service_scopes,'allocated_budget':str(data.allocated_budget.quantize(Decimal('.01')))}
+    record(db,client,'CLIENT_REQUEST_RESUBMITTED','project',project_id,'Client updated the returned request and sent it again.')
+    workflow.record(db,project_id,'submitted',client,'Client updated the request and sent it again.')
+    db.commit()
+    return request_details(db,client,project_id)
