@@ -2,91 +2,60 @@
 
 # VED Electrical Services
 
-**AI-driven floor plan analysis and 3D visualization for automated electrical layout and cost estimation**
-
-Upload a floor plan, review what the AI finds, and get a synchronized 2D/3D electrical
-layout, wiring routes, a bill of materials and a PDF cost estimate.
+**Upload a floor plan, review what the AI finds, and get a synchronized 2D/3D electrical
+layout, wiring routes, a bill of materials and a cost estimate.**
 
 [![Security checks](https://github.com/kurtreonal/ai-floorplan-analysis/actions/workflows/security.yml/badge.svg)](https://github.com/kurtreonal/ai-floorplan-analysis/actions/workflows/security.yml)
 [![Frontend demo](https://img.shields.io/badge/demo-vercel-000000?logo=vercel&logoColor=white)](https://ai-floorplan-analysis.vercel.app)
 ![Status](https://img.shields.io/badge/status-thesis%20prototype-f97316)
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
-![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
-![Konva](https://img.shields.io/badge/Konva-2D%20editor-0D83CD)
-![Three.js](https://img.shields.io/badge/Three.js-3D%20viewer-000000?logo=threedotjs&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.141-009688?logo=fastapi&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
+![Three.js](https://img.shields.io/badge/Three.js-3D-000000?logo=threedotjs&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL%20%2F%20MariaDB-4479A1?logo=mysql&logoColor=white)
-![OpenCV](https://img.shields.io/badge/OpenCV-4.14-5C3EE8?logo=opencv&logoColor=white)
 ![YOLO](https://img.shields.io/badge/Ultralytics-YOLO-111F68)
 
 </div>
 
 > [!IMPORTANT]
 > This is a **planning and estimation tool**. Generated layouts, routes and costs are
-> not permit-ready or professionally approved electrical designs; a licensed
-> engineer must review them before installation or permit use.
+> not permit-ready or professionally approved electrical designs. A licensed engineer
+> must review them before installation or permit use.
 
 ## Contents
 
-- [About](#about)
 - [Features](#features)
 - [How it works](#how-it-works)
-- [Tech stack](#tech-stack)
-- [Getting started](#getting-started)
-- [Project structure](#project-structure)
-- [Documentation](#documentation)
+- [Quick start](#quick-start)
 - [Project status](#project-status)
-- [Contributing](#contributing)
-- [Acknowledgements and license](#acknowledgements-and-license)
-
-## About
-
-Electrical designers at VED Electrical Services plan wiring from scanned floor plans
-by hand: counting outlets, switches and fixtures, tracing routes, and pricing
-materials in spreadsheets. This system automates the repetitive parts while keeping
-the designer in control.
-
-An uploaded plan (JPG, PNG or PDF) is analysed for walls, rooms and electrical
-symbols. The designer confirms or corrects every proposal, and the reviewed result
-becomes one **canonical geometry** that drives the 2D editor, the 3D viewer, wiring
-routes, material quantities and the cost estimate, so all views always agree.
-
-![Theoretical framework: Admin, Client and Designer around the four system modules and the MySQL database](docs/framework/ved-theoretical-framework.png)
+- [Documentation](#documentation)
+- [Contributing and license](#contributing-and-license)
 
 ## Features
 
-**For Designers**
+| Role | What they do |
+|---|---|
+| **Client** | Request a project, upload floor plans or say they come later, optionally ask for a Designer, then follow the project's stage, site visits, quotations, the approved layout in 3D and the final bid |
+| **Admin** | Validate or return requests, assign Designers, schedule site visits, write quotations, approve Designer proposals, finalize the bid with labor and markup, and manage users, legends, materials and prices |
+| **Designer** | Review AI-detected walls, rooms and electrical symbols, edit the layout in 2D and 3D, route wiring and conduit, and price the bill of materials |
 
-- Upload floor plans; originals are stored unchanged and validated by type, size and pages.
-- AI proposals for walls, rooms, electrical symbols and visible wiring, each one
-  reviewable: confirm, reject, reclassify, move or add.
-- Canvas-first 2D workspace (Konva) with a synchronized 3D view and 3D Studio
-  (Three.js / React Three Fiber).
-- Scale and floor-elevation review, so measurements are based on approved values.
-- Wiring and conduit routing with A* pathfinding at ceiling level, with wall drops
-  and multi-floor risers.
-- Bill of materials with brand/model selection and catalog or client-supplied prices.
-- PDF and spreadsheet exports, clearly labelled as draft planning or captured estimate.
-
-**For Administrators**
-
-- Invitation-only user accounts (password sign-in, optional linked Google account).
-- Projects, client association and designer assignment.
-- Approved symbol legends, materials, price history and application defaults.
-- Approve and publish specific layout and estimate versions to clients.
-- Symbol labelling: upload floor plans and legend sheets, box every symbol with its
-  approved legend entry, and export the labels after the assigned Dataset Approver
-  approves them. These answer keys measure and train the detector. See
-  [Symbol labelling](backend/README.md#symbol-labelling).
-
-**For Clients**
-
-- Read-only access to the layouts and estimates the Admin has published.
+- **AI is advisory.** A trained YOLO model proposes symbols; every proposal stays reviewable until a Designer confirms, corrects or removes it.
+- **One shared geometry.** The reviewed layout drives the 2D editor, the 3D viewer, routing and the material quantities, so every view agrees.
+- **Costs come from the server.** Prices live in the database, and each estimate keeps the prices of its moment.
+- **Exports:** PDF cost estimates and supplier-style CSV/XLSX bills of materials.
 
 ## How it works
+
+```mermaid
+flowchart LR
+    C1["Client<br/>sends a request"] --> A1["Admin<br/>validates, visits site,<br/>quotes, assigns"]
+    A1 --> D1["Designer<br/>reviews AI results,<br/>edits 2D/3D, routes, prices"]
+    D1 --> A2["Admin<br/>approves and<br/>finalizes the bid"]
+    A2 --> C2["Client<br/>sees the layout,<br/>BOM and final bid"]
+```
+
+<details>
+<summary><b>The analysis pipeline</b></summary>
 
 ```mermaid
 flowchart LR
@@ -103,16 +72,16 @@ flowchart LR
     K --> L[PDF report]
 ```
 
-- **Backend authority:** FastAPI enforces every role and does all quantity and cost
-  calculations. The frontend only displays results.
-- **Prices from the database:** an estimate captures the unit prices of its moment,
-  so later price changes never alter it.
-- **AI is advisory:** model output is validated against a strict schema and stays a
-  proposal until a designer approves it. The current detector is a trained
-  YOLO-family model; a local vision-language model is being evaluated as its
-  successor (see [`docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`](docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md)).
+- Uploads (JPG, PNG, PDF) are validated by type, size and pages; the original is never changed.
+- FastAPI enforces every role and does all quantity and cost calculations. The frontend only displays them.
+- Routes run at ceiling level with wall drops and multi-floor risers, using A* pathfinding.
 
-## Tech stack
+![Theoretical framework: Admin, Client and Designer around the four system modules and the MySQL database](docs/framework/ved-theoretical-framework.png)
+
+</details>
+
+<details>
+<summary><b>Tech stack</b></summary>
 
 | Layer | Technologies |
 |---|---|
@@ -121,18 +90,36 @@ flowchart LR
 | Backend | Python 3.13, FastAPI, Uvicorn, Pydantic, SQLAlchemy 2, Authlib (OAuth 2.0 / OIDC) |
 | Database | MySQL / MariaDB through PyMySQL (XAMPP for local development) |
 | AI / CV | OpenCV, NumPy, Pillow, pypdfium2, Ultralytics YOLO |
-| Testing | pytest / unittest, Vitest with Testing Library, ESLint |
+| Testing | pytest, Vitest with Testing Library, ESLint |
 | Hosting | Frontend on Vercel; the API runs locally |
 
-## Getting started
+</details>
 
-### Prerequisites
+## Quick start
 
-- Windows 11 (the documented environment), Git
-- Python **3.13.7** and Node.js **22.19.0** (npm 10.9)
-- MySQL or MariaDB on `127.0.0.1:3306` (XAMPP works)
+Needs Windows 11, Python **3.13**, Node.js **22** and MySQL or MariaDB on `127.0.0.1:3306`
+(XAMPP works). Once installed, one command starts MySQL, the API (port 8000) and the
+frontend (port 5173), then opens the app:
 
-### Install
+```powershell
+.\start-dev.cmd
+```
+
+Run the checks (backend tests use only the isolated `ved_electrical_verify` database):
+
+```powershell
+backend\.venv\Scripts\python.exe scripts\run_isolated_backend_tests.py
+cd frontend; npm.cmd run lint; npm.cmd test; npm.cmd run build
+```
+
+> [!NOTE]
+> Symbol detection needs trained weights, and uploaded drawings live in private
+> folders set by `.env`. Neither is in Git. See
+> [`docs/MIGRATION_HANDOFF.md`](docs/MIGRATION_HANDOFF.md) to copy them from an
+> existing installation.
+
+<details>
+<summary><b>Full setup</b></summary>
 
 ```powershell
 git clone https://github.com/kurtreonal/ai-floorplan-analysis.git
@@ -154,6 +141,7 @@ cd ai-floorplan-analysis
    .\.venv\Scripts\python.exe -m app.core.schema   # creates missing tables only
    ```
 
+   Run the last command again after pulling a change that adds a table.
 4. **Frontend.**
 
    ```powershell
@@ -163,27 +151,8 @@ cd ai-floorplan-analysis
 
 5. **Git hooks** (once per clone): `powershell -File scripts/install_git_hooks.ps1`.
 
-> [!NOTE]
-> Symbol detection needs trained weights in `storage/training/`, and uploaded
-> drawings live in private folders set by `.env`. Neither is in Git; copy them from
-> an existing installation as described in
-> [`docs/MIGRATION_HANDOFF.md`](docs/MIGRATION_HANDOFF.md).
-
-### Run
-
-One command from the repository root starts everything:
-
-```powershell
-.\start-dev.cmd
-```
-
-It starts XAMPP MySQL if it isn't running and opens the API (port 8000) and the
-frontend (port 5173) in their own windows. It waits until both answer, then opens
-the app. A server already running on its port is left alone. Close a window to stop
-that server; MySQL keeps running. Options: `-NoBrowser`, `-SkipMySql`,
-`-XamppDir <path>`.
-
-To start them by hand instead, start MySQL first, then use two terminals:
+**Start the servers by hand** instead of `start-dev.cmd` (options: `-NoBrowser`,
+`-SkipMySql`, `-XamppDir <path>`): start MySQL, then use two terminals.
 
 ```powershell
 # Terminal 1, in backend/
@@ -196,24 +165,14 @@ $env:APP_ENV='development'; $env:AUTO_START_INTERPRETATION_WORKER='true'
 npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-Open <http://localhost:5173>. API docs are at <http://localhost:8000/docs>.
+Open <http://localhost:5173>. API docs are at <http://localhost:8000/docs>. Check the
+environment templates with `backend\.venv\Scripts\python.exe scripts\validate_env.py`.
+In PowerShell use `npm.cmd`, because the execution policy may block `npm.ps1`.
 
-### Test
+</details>
 
-```powershell
-backend\.venv\Scripts\python.exe scripts\validate_env.py
-backend\.venv\Scripts\python.exe scripts\run_isolated_backend_tests.py
-```
-
-```powershell
-cd frontend; npm.cmd run lint; npm.cmd test; npm.cmd run build
-```
-
-Backend tests run only against the isolated `ved_electrical_verify` database, never
-the live one. In PowerShell use `npm.cmd`, because the execution policy may block
-`npm.ps1`.
-
-## Project structure
+<details>
+<summary><b>Project structure</b></summary>
 
 ```text
 ai-floorplan-analysis/
@@ -228,40 +187,44 @@ ai-floorplan-analysis/
 └── CLAUDE.md          Claude Code quick start
 ```
 
+</details>
+
+## Project status
+
+The full Client → Admin → Designer → Admin → Client workflow runs locally, through the
+final bid with labor and markup. Next: Client approve/reject decisions, project
+messaging with availability, and AI placement proposals. Progress is tracked in
+[`docs/PANEL_REVISIONS_PLAN.md`](docs/PANEL_REVISIONS_PLAN.md), and the latest summary
+is in [`docs/MIGRATION_HANDOFF.md` §6](docs/MIGRATION_HANDOFF.md#6-where-development-stands-as-of-22-december-2026).
+
+> [!NOTE]
+> Vercel serves the frontend only; there is no hosted backend yet.
+
 ## Documentation
 
 | Document | What it covers |
 |---|---|
+| [`docs/FEATURES.md`](docs/FEATURES.md) | What the app does, by role and area |
 | [`docs/MIGRATION_HANDOFF.md`](docs/MIGRATION_HANDOFF.md) | New-machine setup, private data restore, current status |
-| [`docs/REPOSITORY_REFERENCE.md`](docs/REPOSITORY_REFERENCE.md) | Map of the code: every API route, table, module and script |
-| [`docs/history/`](docs/history/) | Original functional spec and per-ticket backend notes (history) |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Layers, authentication, schema, API surface and AI design |
-| [`docs/geometry.md`](docs/geometry.md) | The canonical geometry schema shared by 2D, 3D, routing and costing |
-| [`docs/FEATURES.md`](docs/FEATURES.md) | What the app does, by area |
-| [`docs/AUDIT.md`](docs/AUDIT.md) | Open bugs, issues and the cleanup checklist |
-| [`docs/PANEL_REVISIONS_PLAN.md`](docs/PANEL_REVISIONS_PLAN.md) | Ticket plan for the thesis panel's revision list |
-| [`docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`](docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md) | Researched plan for better symbol detection on complex scans |
-| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Production deployment and repository protection checklist |
-| [`backend/README.md`](backend/README.md) | Backend setup, API details and verification |
+| [`docs/REPOSITORY_REFERENCE.md`](docs/REPOSITORY_REFERENCE.md) | Map of the code, run and verify commands |
+| [`docs/geometry.md`](docs/geometry.md) | The canonical geometry shared by 2D, 3D, routing and costing |
+| [`docs/PANEL_REVISIONS_PLAN.md`](docs/PANEL_REVISIONS_PLAN.md) | Ticket plan and status for the thesis panel's revisions |
+| [`docs/AUDIT.md`](docs/AUDIT.md) | Known bugs, test status and the cleanup checklist |
+| [`docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`](docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md) | Plan for better symbol detection on complex scans |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Production deployment and repository protection |
+| [`backend/README.md`](backend/README.md) | Backend setup, API details and symbol labelling |
+| [`docs/history/`](docs/history/) | Original functional spec and per-ticket backend notes |
 
-## Project status
-
-The local Client–Admin–Designer workflow works end to end: sign-in, projects,
-upload, AI proposals, review, synchronized 2D/3D, routing, BOM pricing, client
-publication, a contact inbox and PDF exports. The latest summary is in
-[`docs/MIGRATION_HANDOFF.md` §6](docs/MIGRATION_HANDOFF.md#6-where-development-stands-as-of-5-november-2026).
-
-Open work: the local vision-language model migration, a hosted backend (Vercel
-serves only the frontend), frontend bundle size, and a backlog of older tests.
-
-## Contributing
+## Contributing and license
 
 Work is planned as small tickets with explicit acceptance criteria. Read
 [`CONTRIBUTING.md`](CONTRIBUTING.md) and the binding rules in [`AGENTS.md`](AGENTS.md)
 before opening a pull request. Never commit `.env` files, private drawings, database
 dumps or model weights.
 
-## Acknowledgements and license
+<details>
+<summary><b>Acknowledgements and license</b></summary>
 
 - Wall-editor interactions adapt [blueprint3d-modern](https://github.com/charmlinn/blueprint3d-modern)
   (MIT); see [`THIRD_PARTY_NOTICES`](THIRD_PARTY_NOTICES).
@@ -272,3 +235,5 @@ dumps or model weights.
 
 This repository has no license file, so no reuse rights are granted by default.
 Contact the maintainers before reusing the code.
+
+</details>

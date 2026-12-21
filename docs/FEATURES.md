@@ -151,8 +151,15 @@ All outputs are planning and estimation results, not approved electrical designs
   Admin has created; removed or disabled accounts are not offered). A request belongs
   to the reviewing Admin until it is assigned. The project list shows the requested
   Designer until then, and afterwards the assigned one, noting a change.
+- Follows each request's workflow stage. A returned request shows the Admin's note and
+  "Edit request"; the Client can change it and send it again.
+- The project list shows the next scheduled site visit and the latest published
+  quotation; all published quotation versions are listed for the project.
 - Sees only associated projects and Admin-approved plans: a read-only 3D view, the
-  captured BOM and its PDF download. Never Designer drafts.
+  captured BOM and its PDF downloads. Never Designer drafts.
+- Once the Admin publishes a finalized bid's quotation, the approved BOM and the cost
+  estimate PDF also show the extra charges, labor and markup as amounts and the final
+  bid total. Rates, floor area and percentages stay Admin-only.
 
 ## Designer workspace
 
@@ -212,7 +219,8 @@ All outputs are planning and estimation results, not approved electrical designs
      price.
 - Exports: supplier-style CSV and XLSX. Draft exports carry a `DRAFT BOM` status line
   and their assumptions; estimate exports carry the estimate ID, version and a
-  captured-prices statement.
+  captured-prices statement. A project-wide export also lists the finalized bid (or the
+  Admin's non-binding labor preview) after the totals.
 
 ## Messaging and notifications
 

@@ -37,7 +37,7 @@ Three roles, all enforced by FastAPI:
 | `.github/`, `.githooks/` | The GitHub security workflow, and the pre-commit hook that blocks `.env*` files |
 | `vercel.json` | Frontend-only hosting config. There is no hosted backend |
 
-Private data that Git does not carry: `.env`, `frontend/.env.local`, the private data root (`*_DIR` keys in `.env`; on this PC `D:/VED-private/app-storage/*`), `storage/training/`, `models/vlm/` and the MySQL dump. See `docs/MIGRATION_HANDOFF.md` §2.
+Private data that Git does not carry: `.env`, `frontend/.env.local`, the private data root (`*_DIR` keys in `.env`), `storage/training/`, `models/vlm/` and the MySQL dump. See `docs/MIGRATION_HANDOFF.md` §2.
 
 ## 3. Architecture
 
@@ -47,13 +47,13 @@ Browser (http://localhost:5173, hash routes)
    ▼
 FastAPI  app.main:create_app()  (http://localhost:8000)
    ├─ middleware: SessionMiddleware (signed cookie) → CORS (credentialed, origins from CORS_ALLOWED_ORIGINS)
-   ├─ 30 route modules under /api/...   (§9.A, 153 operations)
-   ├─ services/      (95 modules: business rules, pricing, BOM, approvals, workflow)
+   ├─ 30 route modules under /api/...   (169 operations; list at /docs)
+   ├─ services/      (101 modules: business rules, pricing, BOM, approvals, workflow)
    ├─ repositories/  (31 modules: SQLAlchemy queries)
-   ├─ models/        (44 modules → 51 MySQL tables, §9.B)
+   ├─ models/        (50 modules → 61 MySQL tables, §9)
    ├─ geometry/ + routing/   canonical geometry, A* routing, measurements
    ├─ ai/            preprocessing, wall_detection, symbol_detection (YOLO power80),
-   │                 floor_plan_interpretation (37 modules), ocr
+   │                 floor_plan_interpretation (33 modules), ocr
    └─ workers/       interpretation_worker (AUTO_START_INTERPRETATION_WORKER), demo_worker
    ▼
 MySQL / MariaDB  ved_electrical  (XAMPP, 127.0.0.1:3306, user ved_app)
@@ -111,13 +111,13 @@ cd frontend
 npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort     # open http://localhost:5173/
 ```
 
-| Check | Command | Current result (this PC, 1 Dec 2026) |
+| Check | Command | Current result (22 Dec 2026) |
 |---|---|---|
 | Env templates | `backend\.venv\Scripts\python.exe scripts\validate_env.py` | PASS |
 | Compile | `backend\.venv\Scripts\python.exe -m compileall -q backend/app backend/tests scripts` | PASS |
-| Backend tests | `backend\.venv\Scripts\python.exe scripts\run_isolated_backend_tests.py` (isolated `ved_electrical_verify` only) | 391–392 failed / 1593–1594 passed / 4 skipped / 8 errors. Baseline 400 / 1586 (§7, P3) |
+| Backend tests | `backend\.venv\Scripts\python.exe scripts\run_isolated_backend_tests.py` (isolated `ved_electrical_verify` only) | 1978 passed / 4 skipped (one known flaky pricing test, `docs/AUDIT.md` §4) |
 | Frontend lint / build | `npm.cmd run lint`, `npm.cmd run build` | PASS (known large-chunk warnings) |
-| Frontend tests | `npm.cmd test` | 246 failed / 675 passed + 6 new loopback tests. Baseline 246 / 675 (§7, P4) |
+| Frontend tests | `npm.cmd test` | 977 passed / 0 failed |
 
 Node 22.19.0 (documented) and Node 24.22.3 give identical lint, build and test results.
 

@@ -1,6 +1,6 @@
 # Audit and cleanup checklist
 
-Status on 12 December 2026, after a keep-it-simple cleanup pass. This is the one
+Status on 12 December 2026, after a keep-it-simple cleanup pass; test status updated 22 December 2026. This is the one
 list of known bugs, open issues and simplification work. Tick items as they are
 done; delete a section once it is empty.
 
@@ -17,13 +17,13 @@ done; delete a section once it is empty.
 Still-valid facts from the removed notes are in `docs/FEATURES.md`. Everything removed
 is in Git history (`git log --all -- <path>`).
 
-## 2. Test status (16 December 2026, after the backlog fixes)
+## 2. Test status (22 December 2026, after T3.4)
 
 | Suite | Result |
 |---|---|
-| Frontend (`npm.cmd test`) | **929 passed, 0 failed**; all 127 test files load |
+| Frontend (`npm.cmd test`) | **977 passed, 0 failed**; all 140 test files load |
 | Frontend lint and build | PASS |
-| Backend (isolated DB) | **1914 passed, 0 failed**, 4 skipped (17 December, T2.1). The flaky pricing pair (§4) passed this run |
+| Backend (isolated DB) | **1978 passed**, 4 skipped. In the full run one test of the flaky pricing pair (§4) failed; it passes alone |
 | `compileall` (app, tests, scripts) | PASS |
 | Markdown links | All resolve |
 
@@ -175,6 +175,7 @@ Still to do (each as its own change):
 
 ## 6. Planned work (tracked elsewhere)
 
-- Panel revisions: `docs/PANEL_REVISIONS_PLAN.md` (50 items, open questions for VED).
+- Panel revisions: `docs/PANEL_REVISIONS_PLAN.md`. Phases 0 to 3 are done (through T3.4,
+  22 December 2026); T4.1 is next. All open questions were answered on 16 December 2026.
 - Symbol detection on complex scans: `docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`
   (SD0 measured; accuracy waits on VED full-page labels).

@@ -141,36 +141,10 @@ The explicit development-only schema command:
 ```
 
 It imports registered models and calls `Base.metadata.create_all()` to create missing
-tables. It does not run at startup and is not a migration system. The prototype schema
-has these twenty-five application tables:
-
-```text
-roles
-users
-dataset_approver_assignments
-projects
-project_floors
-floor_plans
-floor_plan_sources
-floor_plan_pages
-floor_elevation_settings
-page_scale_settings
-processing_jobs
-processing_job_attempts
-processing_job_cancellations
-processing_artifacts
-floor_plan_interpretation_runs
-floor_plan_interpretation_reviews
-walls
-detected_symbols
-detection_reviews
-symbol_legends
-symbol_legend_history
-detection_class_corrections
-manual_symbols
-layout_versions
-layout_save_requests
-```
+tables. It does not run at startup and is not a migration system. It prints the
+registered application tables when it finishes: 61 as of 22 December 2026. The
+SQLAlchemy models in `app/models/` are the full list. Run it again after pulling a
+change that adds a table; it never alters or drops existing ones.
 
 Alembic and production migrations stay deferred. Never run schema initialization as
 an automatic repair against an unexpected database.
