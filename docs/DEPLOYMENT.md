@@ -14,6 +14,9 @@ build at `localhost`.
 - Register the exact production `/api/auth/callback` HTTPS URL with the OAuth/OIDC provider.
 - Keep database, OAuth and session secrets only in the platforms' encrypted environment settings.
 - Run `python scripts/validate_env.py`, backend tests, frontend lint and the frontend production build.
+- Schema changes: `python -m app.core.schema` creates missing tables but runs only with
+  `APP_ENV=development`, and production schema migration is deferred (`AGENTS.md` §21).
+  Plan how a production database gets new tables before deploying a version that adds them.
 - On the deployed origins, confirm `/health`, login, callback, `/api/auth/me`, role authorization, logout, and `401` after logout.
 - Inspect the built bundle for `localhost`, private URLs, source maps and secret names.
 - Confirm HTTPS, HSTS, credentialed CORS, secure cookies, logging redaction and rollback procedures.

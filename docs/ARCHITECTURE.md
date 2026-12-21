@@ -576,8 +576,12 @@ created by the same additive top-up:
 | `project_workflow_events` | Project workflow stage history; the latest row is the current stage (T1.1, 16 December 2026) |
 | `placement_rule_sets` | Versioned AI device-placement rules; one active version, earlier versions unchanged (T1.4, 17 December 2026) |
 | `account_signup_requests` | Google sign-ups awaiting Admin activation or rejection; one per provider + subject (T2.1, 17 December 2026) |
+| `site_visits` | Scheduled, completed or cancelled site visits per project (T3.2, 21 December 2026) |
+| `project_quotations` | Versioned quotations, written by hand or saved from a finalized bid; published versions are visible to the Client (T3.3, 21 December 2026) |
+| `project_bid_finalizations` | Finalized bids: approved-BOM total, extra charges, labor, markup and grand total, with the rates used (T3.4, 22 December 2026) |
 
-The SQLAlchemy models in `backend/app/models/` are the full, current table list.
+The SQLAlchemy models in `backend/app/models/` are the full, current table list (61
+tables on 22 December 2026).
 
 ## 7. Implemented API surface
 

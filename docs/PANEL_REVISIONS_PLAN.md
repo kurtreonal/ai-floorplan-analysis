@@ -1,7 +1,11 @@
 # Panel Revisions Plan
 
 The thesis panel's revision list has 23 manuscript items (M1–M23) and 27 system items
-(S1–S27). This document turns every item into a ticket. Nothing here is implemented yet.
+(S1–S27). This document turns every item into a ticket.
+
+**Status on 22 December 2026:** Phases 0 to 3 are done: T0.1–T0.4, T1.1–T1.4, T2.1,
+T2.3, T2.4 and T3.1–T3.4. Not started: T2.2 (needs T4.1's table), T4.1 (next), T4.2,
+T5.1, T5.2 and T6.1–T6.3 (T6.1 waits on Q1). Each ticket below says when it was done.
 
 The source list is the panel's Revisions List Form (kept locally as
 `docs/VED-Revisions-List.pdf`, not committed because it names the team and adviser).
@@ -91,7 +95,7 @@ Rules these decisions change, to be updated in the ticket that implements them:
 - Acceptance: preview equals the committed estimate with conductor counts 3 and 4;
   `line_total = quantity × captured_unit_price` on every export; regression tests added.
 
-**T0.3 Bug and UI/UX fix batches** (S1, S2) — depends on T0.1
+**T0.3 Bug and UI/UX fix batches** (S1, S2) — depends on T0.1; **closed 21 December 2026** (A-02 to A-15)
 - One small ticket per audit cluster (sign-in, intake, editor, client portal …).
 - Done 18 December 2026: A-02 (the overall estimate page shows the approved BOM and the
   combined working BOM; no snapshot dead end for new projects) and A-03 (layout approval
@@ -184,7 +188,7 @@ Rules these decisions change, to be updated in the ticket that implements them:
   version).
 - Acceptance: a request is blocked until the current terms version is acknowledged.
 
-**T2.3 Designer request** (S9, S20)
+**T2.3 Designer request** (S9, S20) — **done 21 December 2026**
 - `GET /api/client/designers` lists active Designers (names only). The Client's choice is
   stored as `preferred_designer_id` (existing) and shown as a request.
 - `allocate` in `backend/app/services/client_workflow_service.py` confirms or changes it;
@@ -200,7 +204,7 @@ Rules these decisions change, to be updated in the ticket that implements them:
   the Admin creates VED's Designer accounts in Accounts. Covered by
   `test_designer_request_http.py` and `ClientProjectTable.test.jsx`.
 
-**T2.4 Floor-plan rules, extra-charges modal, layout uploads** (S16, S17) — depends on T1.3
+**T2.4 Floor-plan rules, extra-charges modal, layout uploads** (S16, S17) — depends on T1.3; **done 21 December 2026**
 - A modal lists which floor plans and categories can be added, with any extra charges read
   from settings.
 - `backend/app/services/client_intake_service.py` `upload` and
@@ -227,7 +231,7 @@ Rules these decisions change, to be updated in the ticket that implements them:
 
 ### Phase 3 — Admin workflow
 
-**T3.1 Admin validation of required fields** (S19) — depends on T1.1
+**T3.1 Admin validation of required fields** (S19) — depends on T1.1; **done 21 December 2026**
 - Admin checklist on the request with Validate or Return-with-notes; both record events.
 - Acceptance: missing required fields block Validate; Return reopens editing for the
   Client only.
@@ -249,7 +253,7 @@ Rules these decisions change, to be updated in the ticket that implements them:
   Known limit (as with the Admin project editor): narrowing the scopes does not re-check
   layout types of plans already uploaded.
 
-**T3.2 Site visits** (S21, S6) — depends on T1.1
+**T3.2 Site visits** (S21, S6) — depends on T1.1; **done 21 December 2026**
 - New table `site_visits` (`project_id`, `scheduled_start`, `scheduled_end`, `status`,
   `notes`, `scheduled_by`).
 - Visits must be in the future and, once T5.2 exists, inside a Client availability slot.
@@ -275,7 +279,7 @@ Rules these decisions change, to be updated in the ticket that implements them:
   that follows returning a proposal skips the gate, since it only withdraws a plan.
   Covered by `test_role_flow_http.py` and `AdminDefaults.test.jsx`.
 
-**T3.3 Quotations** (S13)
+**T3.3 Quotations** (S13) — **done 21 December 2026**
 - New table `project_quotations` (`project_id`, `version`, `scope_summary`, `amount`,
   `currency`, `valid_until`, `created_by`, `published_at`). Exact meaning per Q2.
 - Acceptance: versioned (an edit creates a new version); can be created before budget and
@@ -296,7 +300,7 @@ Rules these decisions change, to be updated in the ticket that implements them:
   carry `latest_quotation`. Covered by `test_quotations_http.py`,
   `QuotationsPanel.test.jsx` and `ClientProjectTable.test.jsx`.
 
-**T3.4 Bid finalization with labor and markup** (S22–S24) — depends on T1.4
+**T3.4 Bid finalization with labor and markup** (S22–S24) — depends on T1.4; **done 22 December 2026**
 - New table `project_bid_finalizations` (`project_id`, `estimate_id`, `material_total`,
   captured `labor_rate`/`labor_basis`/`labor_amount`, `markup_percent`, `markup_amount`,
   `grand_total`, `finalized_by`, `finalized_at`). `estimates` and `estimate_items` stay

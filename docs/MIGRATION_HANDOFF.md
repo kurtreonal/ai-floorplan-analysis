@@ -293,12 +293,20 @@ regressions.
 
 ---
 
-## 6. Where development stands (as of 5 November 2026)
+## 6. Where development stands (as of 22 December 2026)
 
 The Client–Admin–Designer planning app works end to end on the local machine:
 login, projects, upload, AI proposals, Designer review, synchronized 2D/3D
 workspace, routing/wiring, BOM pricing and PDF export. These are **planning and
 estimation outputs**, not professionally approved electrical designs.
+
+Since the November handoff, the panel-revision tickets added the Admin workflow
+around that core: workflow stages, Google sign-up requests, a Designer request,
+floor-plan upload rules with an extra-charges notice, request validation and return,
+site visits with an optional publication gate, versioned quotations, and a final bid
+with labor and markup (T3.4, merged 22 December 2026). The schema has 61 tables; run
+`python -m app.core.schema` after pulling a change that adds one. Test baselines are
+in `CLAUDE.md` (backend 1978, frontend 977, both 0 failed).
 
 What the app does is described by area in `docs/FEATURES.md`. Open bugs, issues
 and the cleanup checklist are in `docs/AUDIT.md`. Thesis deliverables (DFD, ERD,
@@ -323,15 +331,17 @@ Git history.
     (no licence-backed assignment needed); nobody approves labels they drew.
   - `start-dev.cmd` (§3.7) starts the whole stack with one command.
 
-- **Panel revisions (10 December 2026):** the thesis panel's 50 revision items are planned
-  as tickets in `docs/PANEL_REVISIONS_PLAN.md`. All 11 open questions in its section 5 were
-  answered on 16 December 2026. Phase 0 and T1.1 (workflow stages) are done.
+- **Panel revisions:** the thesis panel's 27 system items are planned as tickets in
+  `docs/PANEL_REVISIONS_PLAN.md`. All 11 open questions were answered on 16 December
+  2026. Phases 0 to 3 are done (T0.1–T0.4, T1.1–T1.4, T2.1, T2.3, T2.4, T3.1–T3.4).
+  Next: T4.1 (Client decisions), then T2.2 and T4.2, T5.1–T5.2 and T6.1–T6.3 (T6.1
+  waits on the placement-rules question Q1).
 
-- **Local VLM migration (U-series):** the branch name reflects ongoing
-  localization experiments. The production detector is still the trained
-  YOLO-family multiclass detector (`DEVELOPMENT_SYMBOL_PROFILE=power80`). The
-  rules and gates are in the old local VLM migration plan (in Git history). Don't download
-  models or start U-tickets without explicit authorization.
+- **Local VLM migration:** retired on 16 December 2026, with its gateway, training and
+  evaluation code (in Git history). The branch name is historical. The production
+  detector is the trained YOLO-family multiclass detector
+  (`DEVELOPMENT_SYMBOL_PROFILE=power80`). Don't download models or train without
+  explicit authorization.
 - **Fresh-database bootstrap:** there is no command that creates the first
   Admin on an empty database. `app.core.seed` seeds roles only. Restoring the
   dump (§3.3) is the supported path.
@@ -358,7 +368,9 @@ Git history.
 | DB dump | PASS | 51 tables, 20,986,438 bytes, SHA-256 above; `Dump completed` trailer present. |
 | New-PC restore | NOT TESTED | Run §4 on the new PC. |
 
-**Suggested first ticket on the new PC:** repair the test fixtures for the
+The backlog in this table was cleared on 16 December 2026; current baselines are in §6.
+
+**Suggested first ticket on the new PC (done 16 December 2026):** repair the test fixtures for the
 managed-account sign-in model (backend 401s) and update the frontend tests
 whose labels drifted. Do it before more feature work, so regressions show up
 again.
