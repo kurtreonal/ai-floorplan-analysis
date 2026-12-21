@@ -109,4 +109,4 @@ def require_completed_visit(db, project_id):
     completed = _table_ready(db) and db.scalar(select(SiteVisit.id).where(
         SiteVisit.project_id == project_id, SiteVisit.status == 'completed').limit(1))
     if not completed:
-        raise HTTPException(409, 'This project needs a completed site visit before anything is published to the Client.')
+        raise HTTPException(409, 'This project needs a completed site visit before its estimate is published to the Client. Quotations can still be published.')
