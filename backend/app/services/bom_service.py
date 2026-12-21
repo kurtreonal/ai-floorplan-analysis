@@ -144,8 +144,9 @@ def planning_context(bom):
     return status, notes
 
 
-def planning_csv(bom, *, xlsx=False):
+def planning_csv(bom, *, xlsx=False, extra_notes=()):
     status, notes = planning_context(bom)
+    notes = [*notes, *extra_notes]  # labor and markup rows for a project-wide export (T3.4b)
     if xlsx:
         from app.services.bom_spreadsheet import supplier_xlsx
         return supplier_xlsx(bom['planning']['items'], bom['planning']['priced_subtotals'], status=status, notes=notes)

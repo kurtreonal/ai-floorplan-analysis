@@ -3,7 +3,7 @@ const layouts = { lighting: 'Lighting layout', power: 'Power layout', data: 'Dat
 
 // All quantities, captured prices, line totals and grand totals come from the API.
 // This adapter formats records; it never recalculates estimate amounts.
-export function pdfReportData({ planning, estimate, project, subject }) {
+export function pdfReportData({ planning, estimate, project, subject, bid = null }) {
   const snapshot = Boolean(estimate)
   const raw = snapshot ? estimate.items : planning.display_groups?.flatMap(group => group.components) ?? planning.items
   const rows = raw.map(row => ({
@@ -19,7 +19,7 @@ export function pdfReportData({ planning, estimate, project, subject }) {
   }))
   const totals = snapshot ? estimate.totals || (estimate.currency && estimate.total != null ? { [estimate.currency]: estimate.total } : {}) : planning.priced_subtotals || {}
   const incomplete = snapshot ? Boolean(estimate.incomplete) : Boolean(planning.cost_summary?.incomplete || planning.unpriced_items || planning.missing_inputs?.length)
-  return { project, subject, rows, totals, incomplete,
+  return { project, subject, rows, totals, incomplete, bid,
     status: snapshot ? estimate.kind === 'approved_bom' ? 'Admin-published BOM' : `Saved estimate${estimate.version_number || estimate.version ? ` · Version ${estimate.version_number || estimate.version}` : ''}` : 'Draft bill of materials',
     createdAt: new Date().toISOString(),
     basis: snapshot ? 'Captured quantities and prices from the selected published or saved version.' : 'Calculated quantities and current prices from the displayed BOM.',

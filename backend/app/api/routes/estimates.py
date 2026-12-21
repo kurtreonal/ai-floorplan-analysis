@@ -96,12 +96,19 @@ def export_draft_bom(project_id: ProjectId, format: Literal['csv', 'xlsx'] = 'cs
         custom_width_mm: Annotated[float | None, Query(gt=0, le=10000, allow_inf_nan=False)] = None,
         custom_height_mm: Annotated[float | None, Query(gt=0, le=10000, allow_inf_nan=False)] = None,
         user: User = Depends(require_roles('ADMIN', 'DESIGNER')), session: Session = Depends(get_db)):
+    def bid_rows():
+        # Labor is project-wide, so only a project-wide export carries it (T3.4b).
+        if floor_plan_id is not None:
+            return ()
+        from app.services.bid_finalization_service import summary
+        from app.services.bom_export import bid_notes
+        return bid_notes(summary(session, user.role.name, project_id))
     value = execute(session, lambda: planning_csv(reviewed_bom(session, user, project_id,
         floor_plan_id=floor_plan_id, processing_job_id=processing_job_id,device_materials=device_materials,
         conduit_material_id=conduit_material_id, wire_material_id=wire_material_id, paper_size=paper_size,
         conduit_price_per_meter=conduit_price_per_meter, scale_denominator=scale_denominator,
         custom_width_mm=custom_width_mm, custom_height_mm=custom_height_mm,
-        wire_meters_per_unit=wire_meters_per_unit, wire_price_per_meter=wire_price_per_meter,purchase_pricing=purchase_pricing), xlsx=format=='xlsx'))
+        wire_meters_per_unit=wire_meters_per_unit, wire_price_per_meter=wire_price_per_meter,purchase_pricing=purchase_pricing), xlsx=format=='xlsx', extra_notes=bid_rows()))
     return Response(value, media_type=XLSX_MIME if format=='xlsx' else 'text/csv', headers={'Content-Disposition': f'attachment; filename="VED-Bill-of-Materials-{project_id}.{format}"'})
 
 

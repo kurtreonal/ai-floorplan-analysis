@@ -114,3 +114,34 @@ def finalize(db, actor, project, data):
     db.commit()
     db.refresh(row)
     return response(db, row)
+
+
+AMOUNTS_SHOWN = ('currency', 'material_total', 'extra_charge_amount', 'labor_amount', 'markup_amount', 'grand_total')
+
+
+def summary(db, role, project_id):
+    """Labor and markup for estimate documents and exports (T3.4b).
+
+    The Admin sees the latest finalization with its rates, or before finalizing a labelled,
+    non-binding preview of the current rates. The Designer sees the finalized amounts. The
+    Client sees the amounts once that finalization's quotation version is published. The
+    labor rate, floor area and percentages stay Admin-only (user decision, 22 December 2026).
+    """
+    row = db.scalar(select(ProjectBidFinalization).where(ProjectBidFinalization.project_id == project_id)
+                    .order_by(ProjectBidFinalization.id.desc()).limit(1)) if _table_ready(db) else None
+    if row is None:
+        if role != 'ADMIN':
+            return None
+        from app.services.application_defaults_service import effective
+        rates = effective(db)
+        return {'kind': 'preview', 'binding': False,
+                **{key: None if rates.get(key) is None else str(_cents(rates[key])) for key in RATE_NAMES}}
+    if role == 'ADMIN':
+        return {'kind': 'finalized', 'binding': True, **response(db, row)}
+    if role == 'CLIENT':
+        from app.models.project_quotation import ProjectQuotation
+        quotation = db.get(ProjectQuotation, row.quotation_id) if row.quotation_id else None
+        if quotation is None or quotation.published_at is None:
+            return None
+    return {'kind': 'finalized', 'binding': True, **{key: str(getattr(row, key)) for key in AMOUNTS_SHOWN},
+            'finalized_at': row.finalized_at.isoformat() if row.finalized_at else None}

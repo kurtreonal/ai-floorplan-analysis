@@ -123,3 +123,46 @@ def test_finalizing_captures_rates_and_adds_a_quotation_version(flow):
 
     assert 'BID_FINALIZED' in set(db.scalars(select(AdminActivity.action).where(
         AdminActivity.target_type == 'project', AdminActivity.target_id == project_id)))
+
+
+AMOUNTS_ONLY = {'kind', 'binding', 'currency', 'material_total', 'extra_charge_amount', 'labor_amount',
+                'markup_amount', 'grand_total', 'finalized_at'}
+
+
+def test_bid_summary_shows_rates_to_the_admin_and_amounts_to_others(flow):
+    """T3.4b: a non-binding preview before finalizing (Admin only); afterwards the Admin sees
+    the rates, the Designer the amounts, and the Client the amounts once the quote is published
+    (user decision, 22 December 2026: labor rate, floor area and percentages stay Admin-only)."""
+    marker, db = flow['marker'], flow['db']
+    admin, designer, client = (flow['browser']() for _ in range(3))
+    sign_in(admin, flow['admin_username'], PASSWORDS['ADMIN'], 'ADMIN')
+    designer_id = ok(admin.post('/api/admin/accounts', json=account('DESIGNER', marker)), 201)['id']
+    client_id = ok(admin.post('/api/admin/accounts', json=account('CLIENT', marker)), 201)['id']
+    sign_in(designer, f'designer-{marker}', PASSWORDS['DESIGNER'], 'DESIGNER')
+    sign_in(client, f'client-{marker}', PASSWORDS['CLIENT'], 'CLIENT')
+    project_id = ok(client.post('/api/client/projects', json=dict(
+        name=f'Bid summary {marker}', location='Quezon City', contact_number='0917 555 0101',
+        blueprint_availability='later', allocated_budget='90000', service_category='renovation',
+        service_scopes=['electrical'], request_id=str(uuid4()))), 201)['id']
+    ok(admin.put(f'/api/projects/{project_id}/assignment', json={
+        'client_id': client_id, 'designer_id': designer_id, 'blueprint_availability': 'later'}))
+    admin_id = db.scalar(select(LocalCredential.user_id).where(LocalCredential.username == flow['admin_username']))
+    staff, mine = f'/api/projects/{project_id}/bid-summary', f'/api/client/projects/{project_id}/bid-summary'
+    _rates(admin, labor_rate_per_square_meter='450.50', extra_charge_percent='5', markup_percent='12.5')
+
+    # Before finalizing: a labelled, non-binding preview of the rates, for the Admin only.
+    assert ok(admin.get(staff)) == {'kind': 'preview', 'binding': False, 'labor_rate_per_square_meter': '450.50',
+                                    'extra_charge_percent': '5.00', 'markup_percent': '12.50'}
+    assert ok(designer.get(staff)) is None and ok(client.get(mine)) is None
+    assert client.get(staff).status_code == 403 and designer.get(mine).status_code == 403
+
+    _approved_bom(db, admin_id, project_id)
+    final = ok(admin.post(f'/api/projects/{project_id}/bid-finalizations', json={'floor_area_square_meters': '80.5'}), 201)
+    full = ok(admin.get(staff))
+    assert (full['kind'], full['binding'], full['labor_rate'], full['floor_area_square_meters'], full['grand_total']) == (
+        'finalized', True, '450.50', '80.50', '41507.16')
+    amounts = ok(designer.get(staff))
+    assert set(amounts) == AMOUNTS_ONLY and amounts['labor_amount'] == '36265.25' and amounts['markup_amount'] == '4611.91'
+    assert ok(client.get(mine)) is None  # its quotation version is not published yet
+    ok(admin.post(f"/api/projects/{project_id}/quotations/{final['quotation_id']}/publish"))
+    assert ok(client.get(mine)) == amounts

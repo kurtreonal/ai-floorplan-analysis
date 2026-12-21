@@ -92,6 +92,13 @@ All outputs are planning and estimation results, not approved electrical designs
   not set. Each finalization saves its grand total as a new, unpublished quotation version,
   and moves a project at "Client approved" to "Bid finalized". The
   `project_bid_finalizations` table is new: run `python -m app.core.schema`.
+- Labor and markup in estimates: under the approved BOM (estimate page and Client portal)
+  and in the cost-estimate PDF, the finalized bid adds lines for extra charges, labor and
+  markup and a "Final bid total". The Admin's copy shows the rates and floor area; the
+  Designer and the Client see the amounts only, and the Client only once that bid's
+  quotation version is published. Before any finalization the Admin sees a non-binding
+  preview of the current rates instead. A project-wide BOM CSV or XLSX export lists the
+  same rows after the totals.
 - Services: one category (New construction, Renovation or Maintenance / repair; a single
   choice) and at least one scope (Electrical, Data, CCTV). "Other" was retired; older
   projects' multi-select services are mapped onto the new fields for display and editing.
