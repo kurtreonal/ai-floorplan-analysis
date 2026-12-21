@@ -95,3 +95,4 @@ from app.models.placement_rule_set import PlacementRuleSet
 from app.models.account_signup import AccountSignupRequest
 from app.models.site_visit import SiteVisit
 from app.models.project_quotation import ProjectQuotation
+from app.models.project_bid_finalization import ProjectBidFinalization

@@ -83,6 +83,15 @@ All outputs are planning and estimation results, not approved electrical designs
   published versions. Quotations aren't held back by the site-visit gate. The
   `project_quotations` table is new: run `python -m app.core.schema` on an existing
   database.
+- Final bid (Admin only): on the project page the Admin enters the floor area and
+  finalizes the bid from the approved BOM. The server adds the extra charges (a percentage
+  of materials), labor (rate per m² × floor area) and then markup on that subtotal, using
+  the rates in Admin settings at that moment. Those rates and every amount are kept with
+  the finalization, so later rate changes never alter it. Finalizing is refused while the
+  approved BOM has unpriced or unmeasured rows, uses more than one currency, or a rate is
+  not set. Each finalization saves its grand total as a new, unpublished quotation version,
+  and moves a project at "Client approved" to "Bid finalized". The
+  `project_bid_finalizations` table is new: run `python -m app.core.schema`.
 - Services: one category (New construction, Renovation or Maintenance / repair; a single
   choice) and at least one scope (Electrical, Data, CCTV). "Other" was retired; older
   projects' multi-select services are mapped onto the new fields for display and editing.

@@ -77,16 +77,23 @@ def latest_published(db, project_ids):
     return {q.project_id: client_response(q) for q in rows}
 
 
-def create(db, actor, project, data):
+def add_version(db, actor, project_id, *, scope_summary, amount, currency, valid_until=None, source='manual'):
+    """Save the next version without committing (also used by bid finalization, T3.4)."""
     _require_table(db)
-    db.scalar(select(Project.id).where(Project.id == project.id).with_for_update())
-    version = (db.scalar(select(func.max(ProjectQuotation.version)).where(ProjectQuotation.project_id == project.id)) or 0) + 1
-    quotation = ProjectQuotation(project_id=project.id, version=version, scope_summary=data.scope_summary,
-                                 amount=data.amount, currency=data.currency, valid_until=data.valid_until,
-                                 source='manual', created_by=actor.id)
+    db.scalar(select(Project.id).where(Project.id == project_id).with_for_update())
+    version = (db.scalar(select(func.max(ProjectQuotation.version)).where(ProjectQuotation.project_id == project_id)) or 0) + 1
+    quotation = ProjectQuotation(project_id=project_id, version=version, scope_summary=scope_summary[:2000],
+                                 amount=amount, currency=currency, valid_until=valid_until,
+                                 source=source, created_by=actor.id)
     db.add(quotation)
     db.flush()
-    record(db, actor, 'QUOTATION_CREATED', 'project', project.id, f'Saved quotation version {version} ({_money(quotation)}).')
+    record(db, actor, 'QUOTATION_CREATED', 'project', project_id, f'Saved quotation version {version} ({_money(quotation)}).')
+    return quotation
+
+
+def create(db, actor, project, data):
+    quotation = add_version(db, actor, project.id, scope_summary=data.scope_summary, amount=data.amount,
+                            currency=data.currency, valid_until=data.valid_until)
     db.commit()
     db.refresh(quotation)
     return response(db, quotation)
