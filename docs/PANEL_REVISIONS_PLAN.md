@@ -280,6 +280,21 @@ Rules these decisions change, to be updated in the ticket that implements them:
   `currency`, `valid_until`, `created_by`, `published_at`). Exact meaning per Q2.
 - Acceptance: versioned (an edit creates a new version); can be created before budget and
   Designer assignment; the Client sees published versions only.
+- Meaning settled with the user 21 December 2026 (refines Q2; S13 asks for quotations
+  "when the Client visits or talks with VED, before … the budget or Designer"): the Admin
+  writes early quotations by hand; when T3.4 finalizes the bid, its estimate-based total
+  becomes a new version with `source` = the finalization. Quotations aren't gated by the
+  site-visit setting. Client acceptance stays with T4.1.
+- **T3.3 done 21 December 2026.** New `project_quotations` table (also `source`,
+  `created_at`, `published_by`; unique `project_id` + `version`), `quotation_service.py`,
+  `/api/projects/{id}/quotations` (GET for the Admin and the assigned Designer; POST and
+  POST `/{quotation_id}/publish` for the Admin) and `GET /api/client/projects/{id}/quotations`
+  (published versions of the Client's own project). Validation: amount > 0, a scope
+  summary, a three-letter currency, a validity date from today on (422); publishing twice
+  → 409; publishing an expired version → 422. Publishing records `for_quotation` where
+  the workflow allows it. Activity: QUOTATION_CREATED, QUOTATION_PUBLISHED. Client rows
+  carry `latest_quotation`. Covered by `test_quotations_http.py`,
+  `QuotationsPanel.test.jsx` and `ClientProjectTable.test.jsx`.
 
 **T3.4 Bid finalization with labor and markup** (S22–S24) — depends on T1.4
 - New table `project_bid_finalizations` (`project_id`, `estimate_id`, `material_total`,
@@ -291,6 +306,8 @@ Rules these decisions change, to be updated in the ticket that implements them:
   Unfinalized projects can show a labelled, non-binding labor preview.
 - Acceptance: totals computed on the server; later settings changes don't alter past
   finalizations; Admin-only, and only for an approved estimate.
+- Also (T3.3 decision): finalizing saves the grand total as a new `project_quotations`
+  version with `source` = `bid_finalization`.
 
 ### Phase 4 — Client approval and agreement
 

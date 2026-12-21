@@ -51,3 +51,14 @@ it('shows the next site visit when one is scheduled', () => {
   expect(row('Visit booked').querySelector('.client-site-visit').textContent).toBe(`Site visit: ${new Date('2099-01-06T13:00:00').toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`)
   expect(row('Asked, pending').querySelector('.client-site-visit')).toBeNull()
 })
+
+// T3.3: the Client sees the newest published quotation.
+it('shows the latest published quotation when there is one', () => {
+  const quoted = { ...base, id: 8, name: 'Quoted job', intake_status: 'pending_admin', workflow_stage: 'for_quotation', latest_quotation: { version: 2, amount: '118000.00', currency: 'PHP', valid_until: '2099-01-31', scope_summary: 'Rewire.' } }
+  render(<ClientProjectTable projects={[quoted, rows[0]]} onOpen={() => {}} onSubmit={() => {}} />)
+  const row = name => screen.getByRole('rowheader', { name: new RegExp(name) }).closest('tr')
+  const money = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'PHP' }).format(118000)
+  const until = new Date('2099-01-31T00:00:00').toLocaleDateString([], { dateStyle: 'medium' })
+  expect(row('Quoted job').querySelector('.client-quotation').textContent).toBe(`Quotation v2: ${money} · valid until ${until}`)
+  expect(row('Asked, pending').querySelector('.client-quotation')).toBeNull()
+})

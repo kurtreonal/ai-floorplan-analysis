@@ -36,6 +36,8 @@ PROJECT_DATA_TABLES = frozenset({
     "project_workflow_events",
     # Added 21 December 2026: site visits (T3.2).
     "site_visits",
+    # Added 21 December 2026: quotation versions (T3.3).
+    "project_quotations",
 })
 
 

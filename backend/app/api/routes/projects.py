@@ -12,6 +12,7 @@ from app.models.client_workflow import ProjectAssignment
 from app.services.local_accounts import require_same_origin
 from fastapi import Request
 from app.schemas.project import ProjectCreate, ProjectResponse, ProjectUpdate, WorkflowMove
+from app.schemas.project_quotation import QuotationCreate
 from app.schemas.site_visit import SiteVisitCreate, SiteVisitUpdate
 from app.services.project_service import (
     ProjectNotFoundError,
@@ -115,6 +116,37 @@ def update_site_visit(project_id: Annotated[int, Path(gt=0)], visit_id: Annotate
     require_same_origin(request)
     project = _project_or_404(database_session, current_user, project_id)
     return site_visit_service.update(database_session, current_user, project, visit_id, data)
+
+
+@router.get('/{project_id}/quotations')
+def list_quotations(project_id: Annotated[int, Path(gt=0)],
+                    current_user: User = Depends(require_roles('ADMIN', 'DESIGNER')),
+                    database_session: Session = Depends(get_db)):
+    """Every quotation version, newest first (T3.3): Admin, or the project's assigned Designer."""
+    from app.services import quotation_service
+    return quotation_service.quotations(database_session, _project_or_404(database_session, current_user, project_id))
+
+
+@router.post('/{project_id}/quotations', status_code=status.HTTP_201_CREATED)
+def create_quotation(project_id: Annotated[int, Path(gt=0)], data: QuotationCreate, request: Request,
+                     current_user: User = Depends(require_roles('ADMIN')),
+                     database_session: Session = Depends(get_db)):
+    """Save a new quotation version; earlier versions are never changed."""
+    from app.services import quotation_service
+    require_same_origin(request)
+    project = _project_or_404(database_session, current_user, project_id)
+    return quotation_service.create(database_session, current_user, project, data)
+
+
+@router.post('/{project_id}/quotations/{quotation_id}/publish')
+def publish_quotation(project_id: Annotated[int, Path(gt=0)], quotation_id: Annotated[int, Path(gt=0)], request: Request,
+                      current_user: User = Depends(require_roles('ADMIN')),
+                      database_session: Session = Depends(get_db)):
+    """Show a quotation version to the Client; published again or expired returns 409 or 422."""
+    from app.services import quotation_service
+    require_same_origin(request)
+    project = _project_or_404(database_session, current_user, project_id)
+    return quotation_service.publish(database_session, current_user, project, quotation_id)
 
 
 @router.patch('/{project_id}', response_model=ProjectResponse)

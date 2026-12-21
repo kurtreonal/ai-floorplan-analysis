@@ -172,13 +172,15 @@ def client_projects(db, client):
     returned=workflow.return_notes(db,[x.id for x in projects])
     from app.services.site_visit_service import next_visits
     upcoming=next_visits(db,[x.id for x in projects])
+    from app.services.quotation_service import latest_published
+    quoted=latest_published(db,[x.id for x in projects])
     from app.services.service_taxonomy import allowed_layout_types, selection
     return [{'id': x.id, 'name': x.name, 'location': x.location,'created_at':x.created_at,'blueprint_availability':x.blueprint_availability,
              'approved_bom':costs[x.id], 'allocated_budget':allocated(db,x.id),
              'intake_status':details(db,db.get(ProjectAssignment,x.id),'intake_details').get('status','assigned'),
              'workflow_stage':stages[x.id],'workflow_stage_label':workflow.LABELS[stages[x.id]],
              'allowed_layout_types':allowed_layout_types(selection(x,details(db,db.get(ProjectAssignment,x.id),'intake_details'))[1]),
-             'return_note':returned.get(x.id),'next_site_visit':upcoming.get(x.id),
+             'return_note':returned.get(x.id),'next_site_visit':upcoming.get(x.id),'latest_quotation':quoted.get(x.id),
              'approved': x.id in approved_projects, **designer_choice(db, x)}
             for x in projects]
 

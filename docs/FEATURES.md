@@ -73,6 +73,16 @@ All outputs are planning and estimation results, not approved electrical designs
   a site visit marked completed. An Admin can turn it off. Returning a proposal is never
   blocked. On an existing database, run `python -m app.core.schema` first so visits can be
   recorded; without the `site_visits` table every approval waits.
+- Quotations: on the project page the Admin writes a quotation when the Client first
+  visits or talks with VED, before a Designer is assigned or an estimate exists: the quoted
+  scope, an amount, a currency and an optional validity date. Every save is a new version;
+  older versions never change. Publishing a version shows it to the Client (moving the
+  project to "For quotation" where the workflow allows it); an expired version can't be
+  published. The assigned Designer can read them. The Client sees the newest published
+  version on their project list, and `/api/client/projects/{id}/quotations` lists all
+  published versions. Quotations aren't held back by the site-visit gate. The
+  `project_quotations` table is new: run `python -m app.core.schema` on an existing
+  database.
 - Services: one category (New construction, Renovation or Maintenance / repair; a single
   choice) and at least one scope (Electrical, Data, CCTV). "Other" was retired; older
   projects' multi-select services are mapped onto the new fields for display and editing.
