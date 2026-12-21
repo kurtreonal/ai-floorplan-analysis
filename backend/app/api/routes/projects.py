@@ -12,6 +12,7 @@ from app.models.client_workflow import ProjectAssignment
 from app.services.local_accounts import require_same_origin
 from fastapi import Request
 from app.schemas.project import ProjectCreate, ProjectResponse, ProjectUpdate, WorkflowMove
+from app.schemas.project_bid_finalization import BidFinalizationCreate
 from app.schemas.project_quotation import QuotationCreate
 from app.schemas.site_visit import SiteVisitCreate, SiteVisitUpdate
 from app.services.project_service import (
@@ -147,6 +148,26 @@ def publish_quotation(project_id: Annotated[int, Path(gt=0)], quotation_id: Anno
     require_same_origin(request)
     project = _project_or_404(database_session, current_user, project_id)
     return quotation_service.publish(database_session, current_user, project, quotation_id)
+
+
+@router.get('/{project_id}/bid-finalizations')
+def bid_finalizations(project_id: Annotated[int, Path(gt=0)],
+                      current_user: User = Depends(require_roles('ADMIN')),
+                      database_session: Session = Depends(get_db)):
+    """The approved BOM the bid is finalized from, and every past finalization (T3.4)."""
+    from app.services import bid_finalization_service
+    return bid_finalization_service.state(database_session, _project_or_404(database_session, current_user, project_id))
+
+
+@router.post('/{project_id}/bid-finalizations', status_code=status.HTTP_201_CREATED)
+def finalize_bid(project_id: Annotated[int, Path(gt=0)], data: BidFinalizationCreate, request: Request,
+                 current_user: User = Depends(require_roles('ADMIN')),
+                 database_session: Session = Depends(get_db)):
+    """Capture materials, add-on, labor and markup into a final bid and a new quotation version."""
+    from app.services import bid_finalization_service
+    require_same_origin(request)
+    project = _project_or_404(database_session, current_user, project_id)
+    return bid_finalization_service.finalize(database_session, current_user, project, data)
 
 
 @router.patch('/{project_id}', response_model=ProjectResponse)

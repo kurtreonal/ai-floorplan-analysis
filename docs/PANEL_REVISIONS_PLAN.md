@@ -308,6 +308,20 @@ Rules these decisions change, to be updated in the ticket that implements them:
   finalizations; Admin-only, and only for an approved estimate.
 - Also (T3.3 decision): finalizing saves the grand total as a new `project_quotations`
   version with `source` = `bid_finalization`.
+- Split 22 December 2026 into T3.4a (finalization) and T3.4b (labor and markup in the
+  estimate document, BOM export and spreadsheet, plus the non-binding labor preview).
+  User decisions, 21 December 2026: an approved BOM with unpriced or unmeasured rows
+  can't be finalized; any project with an Admin-approved BOM can be (no wait for T4.1).
+- **T3.4a done 22 December 2026.** New `project_bid_finalizations` table (`estimate_id` is
+  `publication_id`, the approved BOM's publication; also `currency`, the extra-charge
+  percent and amount, `subtotal` and `quotation_id`), `bid_finalization_service.py` and
+  `/api/projects/{id}/bid-finalizations` (GET, POST; Admin only). Order: materials +
+  extra % of materials + labor rate × the floor area the Admin enters, then markup % on
+  that subtotal, each rounded to the cent. Refused (422) without an approved BOM, with an
+  incomplete or mixed-currency BOM, a rate not set, or an area ≤ 0. Each finalization adds
+  an unpublished quotation version (`source` = `bid_finalization`) and records
+  BID_FINALIZED; the stage moves to `bid_finalized` where the workflow allows it. Covered by
+  `test_bid_finalization_http.py` and `BidFinalizationPanel.test.jsx`.
 
 ### Phase 4 — Client approval and agreement
 
