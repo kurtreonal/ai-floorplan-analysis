@@ -170,8 +170,8 @@ Still to do (each as its own change):
 - [x] **Unused project status column.** T1.1 (16 December 2026) added
   `project_workflow_events`; the Admin, Designer and Client screens now show the workflow
   stage. `projects.status` stays only for archiving.
-- [x] **Knowledge graph.** Rebuilt on 16 December 2026 (12,595 nodes, 37,123 edges,
-  527 communities). Rebuild again after the file split.
+- [x] **Knowledge graph.** Rebuilt on 22 December 2026 from main after T3.4 (13,136
+  nodes, 535 communities). Rebuild again after the file split.
 
 ## 6. Planned work (tracked elsewhere)
 
