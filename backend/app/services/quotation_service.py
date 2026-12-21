@@ -1,0 +1,113 @@
+"""Project quotations (panel item S13; ticket T3.3).
+
+The Admin saves quotation versions by hand and publishes them; the assigned Designer reads
+them; the Client sees published versions of their own project only. Publishing is not held
+back by the site-visit gate, since S13 allows a quotation after a talk with VED (user
+decision, 21 December 2026). Client acceptance comes with ticket T4.1.
+"""
+from datetime import date, datetime
+
+from fastapi import HTTPException
+from sqlalchemy import func, inspect, select
+
+from app.models import Project, User
+from app.models.project_quotation import ProjectQuotation
+from app.services.activity_log import record
+
+
+def _table_ready(db):
+    """project_quotations is additive (python -m app.core.schema); older databases may lack it."""
+    key = ('table', ProjectQuotation.__tablename__)
+    if key not in db.info:
+        db.info[key] = inspect(db.connection()).has_table(ProjectQuotation.__tablename__)
+    return db.info[key]
+
+
+def _require_table(db):
+    if not _table_ready(db):
+        raise HTTPException(503, 'Admin must finish the quotation database setup before saving quotations.')
+
+
+def _money(quotation):
+    return f'{quotation.currency} {quotation.amount:,.2f}'
+
+
+def client_response(quotation):
+    return {'id': quotation.id, 'version': quotation.version, 'scope_summary': quotation.scope_summary,
+            'amount': str(quotation.amount), 'currency': quotation.currency,
+            'valid_until': quotation.valid_until.isoformat() if quotation.valid_until else None,
+            'published_at': quotation.published_at.isoformat() if quotation.published_at else None}
+
+
+def response(db, quotation):
+    names = {uid: db.get(User, uid) for uid in {quotation.created_by, quotation.published_by} if uid}
+    return {**client_response(quotation), 'source': quotation.source,
+            'created_at': quotation.created_at.isoformat() if quotation.created_at else None,
+            'created_by_name': getattr(names.get(quotation.created_by), 'display_name', None),
+            'published_by_name': getattr(names.get(quotation.published_by), 'display_name', None)}
+
+
+def _versions(db, project_id, *, published=False):
+    query = select(ProjectQuotation).where(ProjectQuotation.project_id == project_id)
+    if published:
+        query = query.where(ProjectQuotation.published_at.is_not(None))
+    return db.scalars(query.order_by(ProjectQuotation.version.desc())).all()
+
+
+def quotations(db, project):
+    """Every version, newest first (Admin and the assigned Designer)."""
+    return [response(db, q) for q in _versions(db, project.id)] if _table_ready(db) else []
+
+
+def client_quotations(db, client, project_id):
+    from app.services.client_intake_service import own_project
+    project = own_project(db, client, project_id)
+    return [client_response(q) for q in _versions(db, project.id, published=True)] if _table_ready(db) else []
+
+
+def latest_published(db, project_ids):
+    """The newest published version per project, for the Client's project list."""
+    if not project_ids or not _table_ready(db):
+        return {}
+    newest = (select(ProjectQuotation.project_id, func.max(ProjectQuotation.version).label('version'))
+              .where(ProjectQuotation.project_id.in_(project_ids), ProjectQuotation.published_at.is_not(None))
+              .group_by(ProjectQuotation.project_id).subquery())
+    rows = db.scalars(select(ProjectQuotation).join(newest, (ProjectQuotation.project_id == newest.c.project_id)
+                                                    & (ProjectQuotation.version == newest.c.version)))
+    return {q.project_id: client_response(q) for q in rows}
+
+
+def create(db, actor, project, data):
+    _require_table(db)
+    db.scalar(select(Project.id).where(Project.id == project.id).with_for_update())
+    version = (db.scalar(select(func.max(ProjectQuotation.version)).where(ProjectQuotation.project_id == project.id)) or 0) + 1
+    quotation = ProjectQuotation(project_id=project.id, version=version, scope_summary=data.scope_summary,
+                                 amount=data.amount, currency=data.currency, valid_until=data.valid_until,
+                                 source='manual', created_by=actor.id)
+    db.add(quotation)
+    db.flush()
+    record(db, actor, 'QUOTATION_CREATED', 'project', project.id, f'Saved quotation version {version} ({_money(quotation)}).')
+    db.commit()
+    db.refresh(quotation)
+    return response(db, quotation)
+
+
+def publish(db, actor, project, quotation_id):
+    _require_table(db)
+    quotation = db.scalar(select(ProjectQuotation).where(ProjectQuotation.id == quotation_id,
+                                                         ProjectQuotation.project_id == project.id).with_for_update())
+    if quotation is None:
+        raise HTTPException(404, 'Quotation not found.')
+    if quotation.published_at is not None:
+        raise HTTPException(409, 'This quotation version is already published.')
+    if quotation.valid_until is not None and quotation.valid_until < date.today():
+        raise HTTPException(422, 'This quotation has expired. Save a new version with a later validity date.')
+    quotation.published_at, quotation.published_by = datetime.now(), actor.id
+    record(db, actor, 'QUOTATION_PUBLISHED', 'project', project.id,
+           f'Published quotation version {quotation.version} ({_money(quotation)}) to the Client.')
+    from app.services import project_workflow_service as workflow
+    if 'for_quotation' in workflow.TRANSITIONS.get(workflow.current_stage(db, project.id), ()):
+        workflow.record(db, project.id, 'for_quotation', actor, f'Quotation version {quotation.version} published.')
+    db.commit()
+    db.refresh(quotation)
+    return response(db, quotation)

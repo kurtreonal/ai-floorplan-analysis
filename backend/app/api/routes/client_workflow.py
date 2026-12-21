@@ -50,6 +50,13 @@ def resubmit_request(project_id:int,data:intake.ClientRequestDetails,request:Req
     return intake.resubmit(db,user,project_id,data)
 
 
+@router.get('/client/projects/{project_id}/quotations')
+def client_quotations(project_id:int,user:User=Depends(require_roles('CLIENT')),db:Session=Depends(get_db)):
+    """Published quotation versions of the Client's own project, newest first (T3.3)."""
+    from app.services.quotation_service import client_quotations as published
+    return published(db,user,project_id)
+
+
 @router.get('/client/projects/{project_id}/files')
 def submitted_files(project_id:int,user:User=Depends(require_roles('CLIENT')),db:Session=Depends(get_db)):
     return intake.submission_files(db,user,project_id)
