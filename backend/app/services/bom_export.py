@@ -108,3 +108,26 @@ def assembly_price_csv(assemblies):
             row['brand'],row['code'],clean(row['specifications']),'piece',
             row['unit_price'] if row['unit_price'] is not None else '',row['currency'] or '']])
     return '\ufeff'+stream.getvalue()
+
+
+def bid_notes(bid):
+    """Labor and markup rows after the totals (T3.4b), from bid_finalization_service.summary.
+
+    Rates appear only when the summary carries them (the Admin's copy).
+    """
+    if not bid:
+        return []
+    if bid['kind'] == 'preview':
+        title = 'LABOR AND MARKUP PREVIEW (NOT BINDING)'
+        shown = lambda key: bid.get(key) or 'Not set'
+        return [[title, 'Labor rate per m²', shown('labor_rate_per_square_meter'),
+                 'Labor is added when the Admin finalizes the bid with the floor area.'],
+                [title, 'Extra charges % of materials', shown('extra_charge_percent')],
+                [title, 'Markup %', shown('markup_percent')]]
+    currency, rates = bid['currency'], 'labor_rate' in bid
+    label = lambda name, detail: f'{name} ({detail})' if rates else name
+    return [['FINAL BID', 'Materials (approved BOM)', currency, bid['material_total']],
+            ['FINAL BID', label('Extra charges', f"{bid.get('extra_charge_percent')}% of materials"), currency, bid['extra_charge_amount']],
+            ['FINAL BID', label('Labor', f"{bid.get('floor_area_square_meters')} m² × {currency} {bid.get('labor_rate')}"), currency, bid['labor_amount']],
+            ['FINAL BID', label('Markup', f"{bid.get('markup_percent')}%"), currency, bid['markup_amount']],
+            ['FINAL BID', 'Final bid total', currency, bid['grand_total']]]

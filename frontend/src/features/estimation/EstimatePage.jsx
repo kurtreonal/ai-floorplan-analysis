@@ -23,7 +23,7 @@ function ApprovedBOMSection({ projectId, approved }) {
   </section>
   return <>
     <p className="studio-panel-note">Client cost, published {new Date(approved.value.published_at).toLocaleString()}. Later changes to the plans don't change it until an Admin approves and publishes again.</p>
-    <ApprovedClientBOM estimate={approved.value.estimate} projectId={projectId} />
+    <ApprovedClientBOM estimate={approved.value.estimate} projectId={projectId} bidUrl={`/projects/${projectId}/bid-summary`} />
   </>
 }
 

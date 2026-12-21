@@ -57,6 +57,14 @@ def client_quotations(project_id:int,user:User=Depends(require_roles('CLIENT')),
     return published(db,user,project_id)
 
 
+@router.get('/client/projects/{project_id}/bid-summary')
+def client_bid_summary(project_id:int,user:User=Depends(require_roles('CLIENT')),db:Session=Depends(get_db)):
+    """The finalized bid's amounts once its quotation version is published (T3.4b); no rates."""
+    from app.services.client_intake_service import own_project
+    from app.services.bid_finalization_service import summary
+    return summary(db,'CLIENT',own_project(db,user,project_id).id)
+
+
 @router.get('/client/projects/{project_id}/files')
 def submitted_files(project_id:int,user:User=Depends(require_roles('CLIENT')),db:Session=Depends(get_db)):
     return intake.submission_files(db,user,project_id)

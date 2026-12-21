@@ -322,6 +322,17 @@ Rules these decisions change, to be updated in the ticket that implements them:
   an unpublished quotation version (`source` = `bid_finalization`) and records
   BID_FINALIZED; the stage moves to `bid_finalized` where the workflow allows it. Covered by
   `test_bid_finalization_http.py` and `BidFinalizationPanel.test.jsx`.
+- **T3.4b done 22 December 2026.** `bid_finalization_service.summary` and
+  `GET /api/projects/{id}/bid-summary` (Admin, assigned Designer) and
+  `GET /api/client/projects/{id}/bid-summary`. The Admin gets the latest finalization with
+  rates, or before any a non-binding preview of the current rates; the Designer gets the
+  amounts; the Client gets the amounts once that finalization's quotation version is
+  published (user decision, 22 December 2026: the labor rate, floor area and percentages
+  stay Admin-only). `bom_export.bid_notes` adds the rows to the project-wide BOM CSV/XLSX
+  (`bom_export.py`, `bom_spreadsheet.py` via `planning_csv`); `bidLines.js` feeds
+  `EstimateDocument.js` (cost-estimate PDF) and `ApprovedClientBOM.jsx`. Covered by
+  `test_bid_finalization_http.py`, `test_bid_export_notes.py`, `bidLines.test.js` and
+  `ApprovedClientBOM.test.jsx`. T3.4 is complete.
 
 ### Phase 4 — Client approval and agreement
 

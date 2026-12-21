@@ -1,6 +1,7 @@
 import { createElement as h } from 'react'
 import { Document, Page, View, Text, Image, StyleSheet } from '@react-pdf/renderer'
 import { displayUnit } from '../../utils/displayUnits.js'
+import { bidLines } from './bidLines.js'
 
 const styles = StyleSheet.create({
   page: { paddingTop: 30, paddingBottom: 62, paddingHorizontal: 34, fontFamily: 'Helvetica', fontSize: 9, color: '#173448' },
@@ -18,6 +19,7 @@ const styles = StyleSheet.create({
   muted: { color: '#536b7d', fontSize: 7, marginTop: 2 },
   total: { flexDirection: 'row', justifyContent: 'space-between', backgroundColor: '#eef4f7', padding: 10, marginTop: 8, fontFamily: 'Helvetica-Bold', fontSize: 11 },
   note: { fontSize: 8, lineHeight: 1.5, marginTop: 10, color: '#536b7d' },
+  bidRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 5, paddingHorizontal: 10, borderBottomWidth: .5, borderBottomColor: '#d6e0e7' },
   footer: { position: 'absolute', bottom: 25, left: 34, right: 34, borderTopWidth: .5, borderTopColor: '#cbd8e0', paddingTop: 8, flexDirection: 'row', justifyContent: 'space-between', fontSize: 7, color: '#536b7d' },
 })
 const widths = ['8%', '42%', '12%', '9%', '14%', '15%']
@@ -29,6 +31,7 @@ const cell = (content, index, key) => h(View, { key, style: [styles.cell, { widt
 // Shared React-PDF document: browser pdf(...).toBlob() and Node renderToFile/Stream.
 export function EstimateDocument({ report, logo }) {
   const project = report.project
+  const bid = bidLines(report.bid)
   const field = (label, value) => h(Text, { key: label, style: styles.field }, h(Text, { style: styles.label }, `${label}: `), String(value || 'Not provided'))
   return h(Document, { title: report.subject, author: 'VED Electrical Services', subject: report.subject },
     h(Page, { size: 'A4', style: styles.page, wrap: true },
@@ -46,6 +49,10 @@ export function EstimateDocument({ report, logo }) {
       !report.rows.length && h(Text, { style: styles.note }, 'No materials in this version.'),
       h(View, { wrap: false }, ...Object.entries(report.totals).map(([currency, total]) => h(View, { key: currency, style: styles.total }, h(Text, null, report.incomplete ? 'Priced subtotal' : 'Total estimate'), h(Text, null, money(total, currency)))),
         !Object.keys(report.totals).length && h(Text, { style: styles.note }, 'No priced total available.'),
+        // T3.4b: the finalized bid's labor and markup, or the Admin's non-binding preview.
+        bid?.binding && h(View, { key: 'bid' }, ...bid.lines.map(([label, amount]) => h(View, { key: label, style: styles.bidRow }, h(Text, null, label), h(Text, null, money(amount, bid.currency)))),
+          h(View, { style: styles.total }, h(Text, null, 'Final bid total'), h(Text, null, money(bid.total, bid.currency)))),
+        bid && !bid.binding && h(Text, { style: styles.note }, bid.note),
         h(Text, { style: styles.note }, report.basis),
         report.incomplete && h(Text, { style: styles.note }, 'Partial estimate: some materials still need prices or measurements.'),
         h(Text, { style: styles.note }, 'For planning and cost estimation. This document does not represent professional electrical approval.'))))

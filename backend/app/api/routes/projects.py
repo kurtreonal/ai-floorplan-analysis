@@ -170,6 +170,16 @@ def finalize_bid(project_id: Annotated[int, Path(gt=0)], data: BidFinalizationCr
     return bid_finalization_service.finalize(database_session, current_user, project, data)
 
 
+@router.get('/{project_id}/bid-summary')
+def bid_summary(project_id: Annotated[int, Path(gt=0)],
+                current_user: User = Depends(require_roles('ADMIN', 'DESIGNER')),
+                database_session: Session = Depends(get_db)):
+    """Labor and markup for estimate documents: the Admin's full copy or preview, the Designer's amounts."""
+    from app.services.bid_finalization_service import summary
+    project = _project_or_404(database_session, current_user, project_id)
+    return summary(database_session, current_user.role.name, project.id)
+
+
 @router.patch('/{project_id}', response_model=ProjectResponse)
 def update_project_endpoint(project_id: Annotated[int, Path(gt=0)], project_data: ProjectUpdate,
         current_user: User = Depends(require_roles('ADMIN')), database_session: Session = Depends(get_db)):

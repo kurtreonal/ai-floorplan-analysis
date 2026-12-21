@@ -5,7 +5,7 @@ import { fetchProject } from '../../api/projects.js'
 import vedLogo from '../../assets/ved-logo.png'
 import { pdfReportData } from './pdfReportData.js'
 
-export function PDFExportButton({ projectId, project, planning, estimate, subject = 'Bill of materials', label = 'Export BOM PDF', disabled = false }) {
+export function PDFExportButton({ projectId, project, planning, estimate, bid = null, subject = 'Bill of materials', label = 'Export BOM PDF', disabled = false }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   async function download() {
@@ -16,7 +16,7 @@ export function PDFExportButton({ projectId, project, planning, estimate, subjec
         import('@react-pdf/renderer'), import('./EstimateDocument.js'), import('react'),
         project ? Promise.resolve(project) : fetchProject(projectId),
       ])
-      const report = pdfReportData({ planning, estimate, project: details, subject })
+      const report = pdfReportData({ planning, estimate, project: details, subject, bid })
       const blob = await pdf(createElement(EstimateDocument, { report, logo: vedLogo })).toBlob()
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
