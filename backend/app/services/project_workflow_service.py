@@ -117,6 +117,10 @@ def transition(db, project, stage, actor, note=None):
     current = current_stage(db, project.id)
     if stage not in TRANSITIONS.get(current, ()):
         raise HTTPException(409, f'A project that is "{LABELS[current]}" cannot move to "{LABELS.get(stage, stage)}".')
+    if stage == 'in_progress':
+        from app.services.client_decision_service import final_bid_accepted
+        if not final_bid_accepted(db, project.id):
+            raise HTTPException(409, 'Work can start once the Client has accepted the final bid.')
     from app.services import intake_validation_service as intake_check
     intake_check.require_move(db, project, stage, note)
     event = record(db, project.id, stage, actor, note.strip() if note else note)

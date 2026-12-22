@@ -129,6 +129,8 @@ def finalize(db, actor, project, data):
     from app.services import project_workflow_service as workflow
     if 'bid_finalized' in workflow.TRANSITIONS.get(workflow.current_stage(db, project.id), ()):
         workflow.record(db, project.id, 'bid_finalized', actor, f'Bid finalized at {currency} {grand_total:,.2f}.')
+    from app.services.client_decision_service import bid_reoffered
+    bid_reoffered(db, project.id, actor, f'Bid finalized again at {currency} {grand_total:,.2f}.')
     db.commit()
     db.refresh(row)
     return response(db, row)

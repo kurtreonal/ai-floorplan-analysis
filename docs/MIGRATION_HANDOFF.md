@@ -303,10 +303,10 @@ estimation outputs**, not professionally approved electrical designs.
 Since the November handoff, the panel-revision tickets added the Admin workflow
 around that core: workflow stages, Google sign-up requests, a Designer request,
 floor-plan upload rules with an extra-charges notice, request validation and return,
-site visits with an optional publication gate, versioned quotations, and a final bid
-with labor and markup (T3.4, merged 22 December 2026). The schema has 61 tables; run
-`python -m app.core.schema` after pulling a change that adds one. Test baselines are
-in `CLAUDE.md` (backend 1983, frontend 979, both 0 failed).
+site visits with an optional publication gate, versioned quotations, a final bid
+with labor and markup (T3.4), and Client decisions (T4.1, 22 December 2026). The schema
+has 62 tables; run `python -m app.core.schema` after pulling a change that adds one. Test baselines are
+in `CLAUDE.md` (backend 1993, frontend 981, both 0 failed).
 
 What the app does is described by area in `docs/FEATURES.md`. Open bugs, issues
 and the cleanup checklist are in `docs/AUDIT.md`. Thesis deliverables (DFD, ERD,
@@ -333,8 +333,8 @@ Git history.
 
 - **Panel revisions:** the thesis panel's 27 system items are planned as tickets in
   `docs/PANEL_REVISIONS_PLAN.md`. All 11 open questions were answered on 16 December
-  2026. Phases 0 to 3 are done (T0.1–T0.4, T1.1–T1.4, T2.1, T2.3, T2.4, T3.1–T3.4).
-  Next: T4.1 (Client decisions), then T2.2 and T4.2, T5.1–T5.2 and T6.1–T6.3 (T6.1
+  2026. Phases 0 to 3 (T0.1–T0.4, T1.1–T1.4, T2.1, T2.3, T2.4, T3.1–T3.4) and T4.1 are done.
+  Next: T4.2 (Client approval cards) and T2.2, then T5.1–T5.2 and T6.1–T6.3 (T6.1
   waits on the placement-rules question Q1).
 
 - **Local VLM migration:** retired on 16 December 2026, with its gateway, training and

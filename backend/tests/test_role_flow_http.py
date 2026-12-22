@@ -24,6 +24,7 @@ from app.core.database import get_db, get_engine
 from app.main import create_app
 from app.models import Role, User
 from app.models.client_workflow import LocalCredential
+from app.models.client_decision import ClientDecision
 from app.models.site_visit import SiteVisit
 from app.services import local_accounts
 from app.services.local_accounts import hash_password
@@ -36,7 +37,11 @@ ORIGIN = 'http://localhost:5173'
 def site_visit_table():
     # The publication gate (T3.2b) reads site_visits; create the additive table on its own
     # connection before any test transaction opens (MySQL DDL commits implicitly).
-    SiteVisit.__table__.create(get_engine(), checkfirst=True)
+    # Step 12 records a Client decision (T4.1).
+    for model in (SiteVisit, ClientDecision):
+        model.__table__.create(get_engine(), checkfirst=True)
+
+
 PASSWORDS = {role: token_urlsafe(12) for role in ('ADMIN', 'DESIGNER', 'CLIENT')}
 PROFILE = dict(phone_number='0917 555 0101', location='Quezon City')
 
@@ -245,6 +250,14 @@ def test_client_admin_designer_role_flow_over_http(flow):
     assert view['project']['id'] == project_id
     # The Client's copy adds only the comparison with the allocated budget.
     comparison = view['estimate'].pop('budget_comparison')
+    # The Client approves this version once; the Admin sees it and the stage moves (T4.1).
+    assert view['decision'] is None
+    decision = dict(subject_type='publication', subject_id=view['publication_id'], decision='approved')
+    ok(client.post(f'/api/projects/{project_id}/client-decisions', json=decision), 201)
+    assert client.post(f'/api/projects/{project_id}/client-decisions', json=decision).status_code == 409
+    assert ok(client.get(f'/api/client/projects/{project_id}/publication'))['decision']['decision'] == 'approved'
+    assert [row['outdated'] for row in ok(admin.get(f'/api/projects/{project_id}/client-decisions'))] == [False]
+    assert ok(admin.get(f'/api/projects/{project_id}/workflow'))['stage'] == 'client_approved'
     assert view['estimate'] == estimate
     assert comparison['allocated_budget'] == '150000.00' and comparison['estimated_total'] == estimate['total']
     # Two hand-placed outlets at the Designer's price; the drawn wire is measured but not

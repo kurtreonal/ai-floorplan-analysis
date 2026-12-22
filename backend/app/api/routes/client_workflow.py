@@ -206,9 +206,14 @@ def publish_approved_bom(project_id:int,request:Request,user:User=Depends(requir
     require_same_origin(request)
     from app.models import Project
     get_accessible_project(db,current_user=user,project_id=project_id)
+    db.commit()  # a fresh snapshot after the lock, so a decision made while waiting is seen (T4.1)
     db.scalar(select(Project).where(Project.id==project_id).with_for_update())
-    from app.services.approved_bom_publication import publish
+    from app.services.approved_bom_publication import latest,publish
+    before=latest(db,project_id)
     result=publish(db,user,project_id,refresh_prices=True)
+    if before and result['publication_id']!=before['publication_id']:
+        from app.services.client_decision_service import bom_replaced
+        bom_replaced(db,project_id,user)
     db.commit()
     return {'published_at':result['published_at'],'estimate':result['estimate']}
 

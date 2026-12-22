@@ -212,11 +212,15 @@ def client_publication(db, client, project_id):
         drafts = approved_drafts(db, project_id, documents=True)
         if not drafts:
             raise HTTPException(404, 'Admin has not approved a layout for this project yet.')
+        from app.services.client_decision_service import PUBLICATION, by_subject
         if cost:
             from app.services.project_budget import comparison
             cost={**cost,'estimate':{**cost['estimate'],'budget_comparison':comparison(db,project_id,cost['estimate'].get('totals',{}),incomplete=cost['estimate'].get('incomplete',False))}}
         return {'project': {'id': project.id, 'name': project.name, 'location': project.location, 'client_name': project.client_name},
-            'approved_at': cost['published_at'] if cost else max(x['approved_at'] for x in drafts), 'layouts': drafts, 'estimate': cost['estimate'] if cost else None}
+            'approved_at': cost['published_at'] if cost else max(x['approved_at'] for x in drafts), 'layouts': drafts, 'estimate': cost['estimate'] if cost else None,
+            # What a decision refers to, and the Client's decision once made (T4.1).
+            'publication_id': cost['publication_id'] if cost else None,
+            'decision': by_subject(db, PUBLICATION, [cost['publication_id']]).get(cost['publication_id']) if cost else None}
     layouts = db.scalars(select(LayoutVersion).where(LayoutVersion.id.in_(publication.layout_version_ids),
                                                     LayoutVersion.project_id == project_id)).all()
     from app.services.canonical_extension_storage import retrieve_canonical_extension

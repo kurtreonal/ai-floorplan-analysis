@@ -40,6 +40,8 @@ PROJECT_DATA_TABLES = frozenset({
     "project_quotations",
     # Added 22 December 2026: finalized bids (T3.4).
     "project_bid_finalizations",
+    # Added 22 December 2026: Client decisions (T4.1).
+    "client_decisions",
 })
 
 

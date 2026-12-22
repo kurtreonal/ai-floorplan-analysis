@@ -50,7 +50,7 @@ FastAPI  app.main:create_app()  (http://localhost:8000)
    ├─ 30 route modules under /api/...   (169 operations; list at /docs)
    ├─ services/      (101 modules: business rules, pricing, BOM, approvals, workflow)
    ├─ repositories/  (31 modules: SQLAlchemy queries)
-   ├─ models/        (50 modules → 61 MySQL tables, §9)
+   ├─ models/        (51 modules → 62 MySQL tables, §9)
    ├─ geometry/ + routing/   canonical geometry, A* routing, measurements
    ├─ ai/            preprocessing, wall_detection, symbol_detection (YOLO power80),
    │                 floor_plan_interpretation (33 modules), ocr
@@ -115,9 +115,9 @@ npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort     # open http://l
 |---|---|---|
 | Env templates | `backend\.venv\Scripts\python.exe scripts\validate_env.py` | PASS |
 | Compile | `backend\.venv\Scripts\python.exe -m compileall -q backend/app backend/tests scripts` | PASS |
-| Backend tests | `backend\.venv\Scripts\python.exe scripts\run_isolated_backend_tests.py` (isolated `ved_electrical_verify` only) | 1983 passed / 4 skipped (one known flaky pricing test, `docs/AUDIT.md` §4) |
+| Backend tests | `backend\.venv\Scripts\python.exe scripts\run_isolated_backend_tests.py` (isolated `ved_electrical_verify` only) | 1993 passed / 4 skipped (one known flaky pricing test, `docs/AUDIT.md` §4) |
 | Frontend lint / build | `npm.cmd run lint`, `npm.cmd run build` | PASS (known large-chunk warnings) |
-| Frontend tests | `npm.cmd test` | 979 passed / 0 failed |
+| Frontend tests | `npm.cmd test` | 981 passed / 0 failed |
 
 Node 22.19.0 (documented) and Node 24.22.3 give identical lint, build and test results.
 

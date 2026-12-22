@@ -12,6 +12,7 @@ from app.models.client_workflow import ProjectAssignment
 from app.services.local_accounts import require_same_origin
 from fastapi import Request
 from app.schemas.project import ProjectCreate, ProjectResponse, ProjectUpdate, WorkflowMove
+from app.schemas.client_decision import ClientDecisionCreate
 from app.schemas.project_bid_finalization import BidFinalizationCreate
 from app.schemas.project_quotation import QuotationCreate
 from app.schemas.site_visit import SiteVisitCreate, SiteVisitUpdate
@@ -178,6 +179,25 @@ def bid_summary(project_id: Annotated[int, Path(gt=0)],
     from app.services.bid_finalization_service import summary
     project = _project_or_404(database_session, current_user, project_id)
     return summary(database_session, current_user.role.name, project.id)
+
+
+@router.get('/{project_id}/client-decisions')
+def list_client_decisions(project_id: Annotated[int, Path(gt=0)],
+                          current_user: User = Depends(require_roles('ADMIN', 'DESIGNER')),
+                          database_session: Session = Depends(get_db)):
+    """What the Client approved or rejected, by whom and when, newest first (T4.1)."""
+    from app.services import client_decision_service
+    return client_decision_service.decisions(database_session, _project_or_404(database_session, current_user, project_id))
+
+
+@router.post('/{project_id}/client-decisions', status_code=status.HTTP_201_CREATED)
+def record_client_decision(project_id: Annotated[int, Path(gt=0)], data: ClientDecisionCreate, request: Request,
+                           current_user: User = Depends(require_roles('CLIENT')),
+                           database_session: Session = Depends(get_db)):
+    """The Client approves or rejects a published version once; a second decision returns 409."""
+    from app.services import client_decision_service
+    require_same_origin(request)
+    return client_decision_service.decide(database_session, current_user, project_id, data)
 
 
 @router.patch('/{project_id}', response_model=ProjectResponse)

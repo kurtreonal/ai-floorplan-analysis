@@ -554,9 +554,11 @@ that mapping.
   their layouts and captured BOM to the client; delete projects from active lists while keeping
   originals and history; manage users, symbol legends and materials; update
   material prices; inspect administrative records.
-- **CLIENT:** read only the Admin-approved layouts and captured BOMs for
-  associated projects; manage their own sign-in methods; never access designer
-  drafts or mutation endpoints.
+- **CLIENT:** read only the Admin-approved layouts, captured BOMs and published
+  quotations for associated projects; send and correct their own project requests and
+  files; approve or reject, once per version, what the Admin published to them (T4.1);
+  manage their own sign-in methods; never access designer drafts or Designer and Admin
+  mutation endpoints.
 
 Never trust user IDs, project owner IDs or role names supplied by the frontend
 without server-side validation.
