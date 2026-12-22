@@ -3,6 +3,7 @@ import { ProjectWorkflowPanel } from './ProjectWorkflowPanel.jsx'
 import { SiteVisitsPanel } from './SiteVisitsPanel.jsx'
 import { QuotationsPanel } from './QuotationsPanel.jsx'
 import { BidFinalizationPanel } from './BidFinalizationPanel.jsx'
+import { ProjectMessagesButton } from '../messages/ProjectMessagesButton.jsx'
 import { ClientDecisionsPanel } from './ClientDecisionsPanel.jsx'
 import { stageLabel } from './workflowStages.js'
 
@@ -113,7 +114,7 @@ export function ProjectDetailPage({ projectId, session }) {
           <span className="project-kicker mono">PROJECT METADATA</span>
           <h1 id="project-detail-title">{project.name}</h1>
         </div>
-        <div className="studio-detail-actions"><span className="project-status project-detail-status mono">
+        <div className="studio-detail-actions"><ProjectMessagesButton project={project}/><span className="project-status project-detail-status mono">
           {stageLabel(project)}
         </span></div>
       </div>

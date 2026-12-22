@@ -177,6 +177,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(symbol_labelling_router)
     from app.api.routes.draft_approvals import router as draft_approvals_router
     application.include_router(draft_approvals_router)
+    # Before the notifications router, whose /api/notifications/{identity} would match first.
+    from app.api.routes.project_messages import router as project_messages_router
+    application.include_router(project_messages_router)
     from app.api.routes.notifications import router as notifications_router
     application.include_router(notifications_router)
     from app.api.routes.contact import router as contact_router

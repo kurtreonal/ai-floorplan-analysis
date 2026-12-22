@@ -116,7 +116,7 @@ nothing on the old PC until the new PC passes §4.
 | Git | any recent | git-scm.com |
 | Python | **3.13.7** (64-bit, per-user) | `C:/VED-private/installers/python-3.13.7-amd64.exe` |
 | Node.js / npm | **22.19.0** / 10.9.3 | `C:/VED-private/installers/node-v22.19.0-win-x64.zip`, extracted to `%LOCALAPPDATA%\Programs\node-v22.19.0-win-x64` and added to PATH |
-| MySQL | XAMPP's MariaDB 10.4.32, on `127.0.0.1:3306` | apachefriends.org. You only need the MySQL module; Apache/PHP are optional. |
+| MySQL | XAMPP's MariaDB 10.4.32 or 10.11.16, on `127.0.0.1:3306` | apachefriends.org. You only need the MySQL module; Apache/PHP are optional. |
 
 In PowerShell, call `npm.cmd`, not `npm`, because the `npm.ps1` shim can be
 blocked by the execution policy.
@@ -304,9 +304,10 @@ Since the November handoff, the panel-revision tickets added the Admin workflow
 around that core: workflow stages, Google sign-up requests, a Designer request,
 floor-plan upload rules with an extra-charges notice, request validation and return,
 site visits with an optional publication gate, versioned quotations, a final bid
-with labor and markup (T3.4), Client decisions (T4.1–T4.2) and the Client's agreement to the
-process and terms (T2.2, 22 December 2026). The schema has 63 tables; run `python -m app.core.schema` after pulling a change that adds one. Test baselines are
-in `CLAUDE.md` (backend 1999, frontend 998, both 0 failed).
+with labor and markup (T3.4), Client decisions (T4.1–T4.2), the Client's agreement to the
+process and terms (T2.2) and project messages (T5.1, 22 December 2026). The schema has 65
+tables; run `python -m app.core.schema` after pulling a change that adds one. Test baselines
+are in `CLAUDE.md` (backend 2005, frontend 1004, both 0 failed).
 
 What the app does is described by area in `docs/FEATURES.md`. Open bugs, issues
 and the cleanup checklist are in `docs/AUDIT.md`. Thesis deliverables (DFD, ERD,
@@ -333,8 +334,8 @@ Git history.
 
 - **Panel revisions:** the thesis panel's 27 system items are planned as tickets in
   `docs/PANEL_REVISIONS_PLAN.md`. All 11 open questions were answered on 16 December
-  2026. Phases 0 to 4 (T0.1–T0.4, T1.1–T1.4, T2.1–T2.4, T3.1–T3.4, T4.1, T4.2) are
-  done. Next: T5.1–T5.2 and T6.1–T6.3 (VED still has
+  2026. Phases 0 to 4 (T0.1–T0.4, T1.1–T1.4, T2.1–T2.4, T3.1–T3.4, T4.1, T4.2) and T5.1 are
+  done. Next: T5.2 and T6.1–T6.3 (VED still has
   to confirm the placement rules T6.1 starts from).
 
 - **Local VLM migration:** retired on 16 December 2026, with its gateway, training and

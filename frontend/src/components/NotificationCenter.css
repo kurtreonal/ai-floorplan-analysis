@@ -31,7 +31,7 @@
 .studio-topbar-start { display:flex; align-items:center; gap:12px; min-width:0; }
 .studio-topbar:has(.notification-trigger) { padding-top:10px; padding-bottom:10px; }
 
-/* Keep the bell in the same top-left position on every Designer screen. */
+/* Keep the bell in the same top-left position on every screen. */
 .notification-trigger { position:fixed; top:14px; left:14px; z-index:40; }
 .studio-shell:has(.notification-trigger)>.studio-sidebar .studio-brand { margin-left:46px; }
 .studio-shell:has(.notification-trigger)>.studio-sidebar .studio-brand img { max-width:125px; }

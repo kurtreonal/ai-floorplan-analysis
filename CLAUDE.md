@@ -28,7 +28,7 @@ Code and the Windows details that are easy to get wrong.
 |---|---|
 | Python | 3.13.7, venv at `backend/.venv`. Always call `backend\.venv\Scripts\python.exe`, never a bare `python`. |
 | Node | 22.19.0 portable at `%LOCALAPPDATA%\Programs\node-v22.19.0-win-x64`. In PowerShell use **`npm.cmd`**, not `npm`. |
-| DB | XAMPP MariaDB 10.4 on `127.0.0.1:3306`, database `ved_electrical`, app user `ved_app`. Credentials are only in the root `.env`. |
+| DB | XAMPP MariaDB 10.11 on `127.0.0.1:3306`, database `ved_electrical`, app user `ved_app`. Credentials are only in the root `.env`. |
 | Private data root | The `app-storage` folder that the `*_DIR` keys in `.env` point to; the drive can differ per PC |
 | Detector weights | `storage/training/power-quality-20261007-tail-contrast-v12/weights/last.pt` (profile `power80`). Git-ignored. |
 | GPU | RTX 2060 (6 GB). The venv has the CUDA build `torch 2.15.0+cu132` (optional; see `docs/MIGRATION_HANDOFF.md` §3.4). Detection stays on CPU unless `DEVELOPMENT_SYMBOL_DEVICE=cuda:0` is set. |
@@ -77,7 +77,7 @@ cd frontend; npm.cmd run lint; npm.cmd test; npm.cmd run build
 - **Never** run backend tests against the real `ved_electrical` database.
   `run_isolated_backend_tests.py` refuses to start unless `TEST_DATABASE_URL`
   points to the restricted, empty `ved_electrical_verify` schema.
-- Baseline (22 December 2026): frontend 998 passed, 0 failed. Backend 1999 passed,
+- Baseline (22 December 2026): frontend 1004 passed, 0 failed. Backend 2005 passed,
   0 failed. One of a flaky pricing pair (`docs/AUDIT.md` §4) may occasionally fail in a
   full run; any other failure is new, so check whether your change caused it.
 - Report every acceptance criterion as PASS / FAIL / NOT TESTED / BLOCKED

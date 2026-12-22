@@ -7,9 +7,16 @@ import emptyIcon from '../assets/icons8/notification-off.png'
 import './NotificationCenter.css'
 import { AccountDialog } from '../features/settings/AccountDialog.jsx'
 import { MessageReader } from '../features/contact/MessageReader.jsx'
+import { useProjectMessages } from '../features/messages/projectMessagesContext.js'
 
-export function NotificationCenter() {
-  const [open,setOpen]=useState(false),[kind,setKind]=useState('system'),[feed,setFeed]=useState(null),[error,setError]=useState(''),[reading,setReading]=useState(false)
+const LABELS={system:'System',comments:'Comments',messages:'Messages'}
+
+// Every role sees unread project messages here (T5.1). System updates and review comments are
+// still for Designers only.
+export function NotificationCenter({role='DESIGNER'}) {
+  const designer=role==='DESIGNER',kinds=designer?['system','comments','messages']:['messages']
+  const messages=useProjectMessages()
+  const [open,setOpen]=useState(false),[kind,setKind]=useState(kinds[0]),[feed,setFeed]=useState(null),[error,setError]=useState(''),[reading,setReading]=useState(false)
   const anchor=useRef(null),sequence=useRef(0)
   const [commentLimit,setCommentLimit]=useState(50)
   const [report,setReport]=useState(null),[reportError,setReportError]=useState('')
@@ -27,13 +34,14 @@ export function NotificationCenter() {
     catch(e){if(!signal?.aborted&&request===sequence.current)setError(e.message)}
   },[])
   useEffect(()=>{
+    if(!designer)return
     const controller=new AbortController()
     queueMicrotask(()=>{if(!controller.signal.aborted)load(controller.signal)})
     const refresh=()=>{if(!document.hidden)load(controller.signal)}
     const timer=window.setInterval(refresh,60000)
     window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh)
     return ()=>{controller.abort();window.clearInterval(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh)}
-  },[load])
+  },[load,designer])
   useEffect(()=>{
     if(!open)return
     const place=()=>{const bounds=anchor.current?.getBoundingClientRect();if(!bounds)return
@@ -48,7 +56,11 @@ export function NotificationCenter() {
     try{const result=await workflowRequest('/notifications/read',{method:'POST',body:{kind,through_id:through}});if(request===sequence.current){setFeed(result);setError('')}}
     catch(e){setError(e.message)}finally{setReading(false)}
   }
-  const count=(feed?.unread?.system||0)+(feed?.unread?.comments||0)
+  const unread={system:feed?.unread?.system||0,comments:feed?.unread?.comments||0,messages:messages.total}
+  const count=unread.system+unread.comments+unread.messages
+  function reload(){if(designer)load();messages.refresh()}
+  // Open on a tab that has something new.
+  function toggle(value){setOpen(value);if(!value)return;reload();if(!unread[kind])setKind(kinds.find(item=>unread[item])||kind)}
   const allItems=feed?.items.filter(item=>item.kind===kind)||[]
   const items=kind==='comments'?allItems.slice(0,commentLimit):allItems
   const instructions=kind==='comments'?(feed?.instructions || []):[]
@@ -62,19 +74,20 @@ export function NotificationCenter() {
     const parsed=new Date(/[zZ]|[+-]\d\d:\d\d$/.test(value)?value:value+'Z')
     return parsed.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
   }
-  return <><Dialog.Root open={open} onOpenChange={value=>{setOpen(value);if(value)load()}} modal={false}>
+  return <><Dialog.Root open={open} onOpenChange={toggle} modal={false}>
     <Dialog.Trigger asChild><button ref={anchor} type="button" className="notification-trigger" aria-label={`Notifications${count?`, ${count} unread`:''}`} title="Notifications"><Bell size={19}/>{count>0&&<span className="notification-badge">{count>99?'99+':count}</span>}</button></Dialog.Trigger>
     <Dialog.Portal><Dialog.Content className="notification-panel" style={position}>
       <div className="notification-heading"><Dialog.Title>Notifications</Dialog.Title><Dialog.Close className="notification-icon-button" aria-label="Close notifications"><X size={18}/></Dialog.Close></div>
-      <Dialog.Description className="notification-sr-only">Admin updates and comments for your assigned work.</Dialog.Description>
-      <div className="notification-tabs" role="tablist" aria-label="Notification type">{['system','comments'].map(value=><button type="button" key={value} role="tab" id={`notification-${value}-tab`} aria-controls={`notification-${value}-panel`} aria-selected={kind===value} tabIndex={kind===value?0:-1} onKeyDown={event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();const next=event.key==='Home'?'system':event.key==='End'?'comments':value==='system'?'comments':'system';setKind(next);document.getElementById(`notification-${next}-tab`)?.focus()}}} onClick={()=>setKind(value)}>{value==='system'?<Bell size={15}/>:<MessageSquare size={15}/>} {value==='system'?'System':'Comments'}{feed?.unread[value]>0&&<span>{feed.unread[value]}</span>}</button>)}</div>
-      <div className="notification-toolbar"><span>{feed?`${feed.unread[kind]} unread`:'Loading…'}</span><button type="button" disabled={reading||!feed?.unread[kind]} onClick={()=>read()}><CheckCheck size={14}/>Mark read</button></div>
-      {error&&<div className="notification-error" role="alert">{error}<button type="button" onClick={()=>load()}><RefreshCw size={14}/>Retry</button></div>}
-      <div className="notification-items" role="tabpanel" id={`notification-${kind}-panel`} aria-labelledby={`notification-${kind}-tab`} tabIndex={0}>
+      <Dialog.Description className="notification-sr-only">{designer?'Admin updates, comments and project messages for your assigned work.':'Unread project messages.'}</Dialog.Description>
+      {designer&&<div className="notification-tabs" role="tablist" aria-label="Notification type">{kinds.map(value=><button type="button" key={value} role="tab" id={`notification-${value}-tab`} aria-controls={`notification-${value}-panel`} aria-selected={kind===value} tabIndex={kind===value?0:-1} onKeyDown={event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();const at=kinds.indexOf(value),next=event.key==='Home'?kinds[0]:event.key==='End'?kinds.at(-1):kinds[(at+(event.key==='ArrowRight'?1:-1)+kinds.length)%kinds.length];setKind(next);document.getElementById(`notification-${next}-tab`)?.focus()}}} onClick={()=>setKind(value)}>{value==='system'?<Bell size={15}/>:<MessageSquare size={15}/>} {LABELS[value]}{unread[value]>0&&<span>{unread[value]}</span>}</button>)}</div>}
+      <div className="notification-toolbar"><span>{feed||kind==='messages'?`${unread[kind]} unread`:'Loading…'}</span>{kind!=='messages'&&<button type="button" disabled={reading||!feed?.unread[kind]} onClick={()=>read()}><CheckCheck size={14}/>Mark read</button>}</div>
+      {(kind==='messages'?messages.error:error)&&<div className="notification-error" role="alert">{kind==='messages'?messages.error:error}<button type="button" onClick={reload}><RefreshCw size={14}/>Retry</button></div>}
+      <div className="notification-items" role={designer?'tabpanel':undefined} id={`notification-${kind}-panel`} aria-labelledby={designer?`notification-${kind}-tab`:undefined} tabIndex={0}>
+        {kind==='messages'&&messages.projects.map(item=><button type="button" key={item.project_id} className="notification-item is-unread" onClick={()=>{setOpen(false);messages.open({id:item.project_id,name:item.project_name})}}><span className="notification-sender">{item.latest.sender_name}</span><strong>{item.project_name}</strong><small>{item.unread} unread</small><p className="notification-preview">{item.latest.body}</p><time dateTime={item.latest.created_at}>{new Date(item.latest.created_at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</time></button>)}
         {instructions.length>0&&<div className="notification-saved-instructions"><h3>Saved Admin instructions</h3>{instructions.map(item=><button type="button" key={item.id} className="notification-item" onClick={()=>openInstructions(item)}><span className="notification-sender">VED Admin</span><strong>{item.project_name}</strong><p className="notification-preview">{item.body}</p><small>Saved project instructions</small></button>)}</div>}
         {items.map(item=><button type="button" key={item.id} className={`notification-item${item.unread?' is-unread':''}`} onClick={()=>openReport(item)}><span className="notification-sender">{item.sender_name || 'VED Admin'}</span><strong>{item.title}</strong>{item.context&&<small>{item.context}</small>}<p className="notification-preview">{item.body}</p><time dateTime={item.created_at}>{timeText(item.created_at)}</time></button>)}
         {kind==='comments'&&allItems.length>items.length&&<button type="button" className="notification-more" onClick={()=>setCommentLimit(current=>current+50)}>Show older comments ({allItems.length-items.length} more)</button>}
-        {feed&&!items.length&&!instructions.length&&!error&&<div className="notification-empty"><img src={emptyIcon} width="64" height="64" alt=""/><strong>{kind==='comments'?'No comments yet':'You’re all caught up'}</strong><p>{kind==='comments'?'Admin review comments and project instructions will appear here.':'Important updates from Admin will appear here.'}</p><a href="https://icons8.com/icons/set/no-notification" target="_blank" rel="noreferrer">Icons by Icons8</a></div>}
+        {(kind==='messages'?!messages.projects.length&&!messages.error:feed&&!items.length&&!instructions.length&&!error)&&<div className="notification-empty"><img src={emptyIcon} width="64" height="64" alt=""/><strong>{kind==='comments'?'No comments yet':'You’re all caught up'}</strong><p>{kind==='comments'?'Admin review comments and project instructions will appear here.':kind==='messages'?'New project messages will appear here. Read earlier ones from the project.':'Important updates from Admin will appear here.'}</p><a href="https://icons8.com/icons/set/no-notification" target="_blank" rel="noreferrer">Icons by Icons8</a></div>}
       </div>
     </Dialog.Content></Dialog.Portal>
   </Dialog.Root>{report&&<AccountDialog title={report.title} description={report.loading?'Loading report…':report.context||'System report'} onClose={closeReport}>
