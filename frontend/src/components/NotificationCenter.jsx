@@ -71,8 +71,7 @@ export function NotificationCenter({role='DESIGNER'}) {
   }
   function timeText(value){
     if(!value)return 'Original date not recorded'
-    const parsed=new Date(/[zZ]|[+-]\d\d:\d\d$/.test(value)?value:value+'Z')
-    return parsed.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
+    return new Date(value).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
   }
   return <><Dialog.Root open={open} onOpenChange={toggle} modal={false}>
     <Dialog.Trigger asChild><button ref={anchor} type="button" className="notification-trigger" aria-label={`Notifications${count?`, ${count} unread`:''}`} title="Notifications"><Bell size={19}/>{count>0&&<span className="notification-badge">{count>99?'99+':count}</span>}</button></Dialog.Trigger>
