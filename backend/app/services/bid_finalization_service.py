@@ -55,11 +55,32 @@ def _approved_bom(db, project_id):
             'incomplete': bool(estimate.get('incomplete'))}
 
 
+def _finalizations(db, project_id):
+    return db.scalars(select(ProjectBidFinalization).where(ProjectBidFinalization.project_id == project_id)
+                      .order_by(ProjectBidFinalization.id.desc())).all() if _table_ready(db) else []
+
+
+def _current(rows, bom):
+    """Finalizations of the approved BOM the Client sees now, newest first.
+
+    A price refresh that changes a price, another approved plan or a returned plan replaces that
+    BOM or withdraws it. Bids made from the old one stay in the history but no longer apply.
+    """
+    return [row for row in rows if bom and row.publication_id == bom['publication_id']]
+
+
+def is_current(db, project_id, quotation_id):
+    """Whether this quotation version was finalized from the current approved BOM."""
+    rows = _current(_finalizations(db, project_id), _approved_bom(db, project_id))
+    return any(row.quotation_id == quotation_id for row in rows)
+
+
 def state(db, project):
     """What the Admin needs before finalizing: the approved BOM, and every past finalization."""
-    rows = db.scalars(select(ProjectBidFinalization).where(ProjectBidFinalization.project_id == project.id)
-                      .order_by(ProjectBidFinalization.id.desc())).all() if _table_ready(db) else []
-    return {'approved_bom': _approved_bom(db, project.id), 'finalizations': [response(db, row) for row in rows]}
+    rows, bom = _finalizations(db, project.id), _approved_bom(db, project.id)
+    current = _current(rows, bom)
+    return {'approved_bom': bom, 'finalizations': [response(db, row) for row in rows],
+            'current_finalization_id': current[0].id if current else None}
 
 
 def finalize(db, actor, project, data):
@@ -91,13 +112,10 @@ def finalize(db, actor, project, data):
     markup = _cents(subtotal * markup_percent / 100)
     grand_total = subtotal + markup
 
-    from app.services.quotation_service import add_version
+    from app.services.quotation_service import BID_SCOPE_SUMMARY, BID_SOURCE, add_version
     currency = bom['currency']
-    summary = (f'Final bid from the approved BOM: materials {currency} {materials:,.2f}; extra charges '
-               f'{extra_percent}% ({currency} {extra:,.2f}); labor {area} m² × {currency} {labor_rate:,.2f} '
-               f'({currency} {labor:,.2f}); markup {markup_percent}% ({currency} {markup:,.2f}).')
-    quotation = add_version(db, actor, project.id, scope_summary=summary, amount=grand_total, currency=currency,
-                            source='bid_finalization')
+    quotation = add_version(db, actor, project.id, scope_summary=BID_SCOPE_SUMMARY, amount=grand_total,
+                            currency=currency, source=BID_SOURCE)
     row = ProjectBidFinalization(project_id=project.id, publication_id=bom['publication_id'], currency=currency,
                                  material_total=materials, extra_charge_percent=extra_percent, extra_charge_amount=extra,
                                  labor_rate=labor_rate, labor_basis=LABOR_BASIS, floor_area_square_meters=area,
@@ -122,26 +140,29 @@ AMOUNTS_SHOWN = ('currency', 'material_total', 'extra_charge_amount', 'labor_amo
 def summary(db, role, project_id):
     """Labor and markup for estimate documents and exports (T3.4b).
 
-    The Admin sees the latest finalization with its rates, or before finalizing a labelled,
-    non-binding preview of the current rates. The Designer sees the finalized amounts. The
-    Client sees the amounts once that finalization's quotation version is published. The
-    labor rate, floor area and percentages stay Admin-only (user decision, 22 December 2026).
+    Only finalizations of the current approved BOM count, so a final total never appears beside
+    a BOM it was not made from. The Admin sees the newest with its rates; without one, a labelled,
+    non-binding preview of the current rates, marked outdated if an earlier bid no longer applies.
+    The Designer sees the newest one's amounts. The Client sees the amounts of the newest one
+    whose quotation version is published. The labor rate, floor area and percentages stay
+    Admin-only (user decision, 22 December 2026).
     """
-    row = db.scalar(select(ProjectBidFinalization).where(ProjectBidFinalization.project_id == project_id)
-                    .order_by(ProjectBidFinalization.id.desc()).limit(1)) if _table_ready(db) else None
+    rows = _finalizations(db, project_id)
+    current = _current(rows, _approved_bom(db, project_id)) if rows else []
+    if role == 'CLIENT' and current:
+        from app.models.project_quotation import ProjectQuotation
+        published = set(db.scalars(select(ProjectQuotation.id).where(
+            ProjectQuotation.id.in_([row.quotation_id for row in current]), ProjectQuotation.published_at.is_not(None))))
+        current = [row for row in current if row.quotation_id in published]
+    row = current[0] if current else None
     if row is None:
         if role != 'ADMIN':
             return None
         from app.services.application_defaults_service import effective
         rates = effective(db)
-        return {'kind': 'preview', 'binding': False,
+        return {'kind': 'preview', 'binding': False, **({'outdated': True} if rows else {}),
                 **{key: None if rates.get(key) is None else str(_cents(rates[key])) for key in RATE_NAMES}}
     if role == 'ADMIN':
         return {'kind': 'finalized', 'binding': True, **response(db, row)}
-    if role == 'CLIENT':
-        from app.models.project_quotation import ProjectQuotation
-        quotation = db.get(ProjectQuotation, row.quotation_id) if row.quotation_id else None
-        if quotation is None or quotation.published_at is None:
-            return None
     return {'kind': 'finalized', 'binding': True, **{key: str(getattr(row, key)) for key in AMOUNTS_SHOWN},
             'finalized_at': row.finalized_at.isoformat() if row.finalized_at else None}

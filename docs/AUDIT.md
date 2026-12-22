@@ -17,13 +17,13 @@ done; delete a section once it is empty.
 Still-valid facts from the removed notes are in `docs/FEATURES.md`. Everything removed
 is in Git history (`git log --all -- <path>`).
 
-## 2. Test status (22 December 2026, after T3.4)
+## 2. Test status (22 December 2026, after the T3.4 fixes)
 
 | Suite | Result |
 |---|---|
-| Frontend (`npm.cmd test`) | **977 passed, 0 failed**; all 140 test files load |
+| Frontend (`npm.cmd test`) | **979 passed, 0 failed**; all 140 test files load |
 | Frontend lint and build | PASS |
-| Backend (isolated DB) | **1978 passed**, 4 skipped. In the full run one test of the flaky pricing pair (§4) failed; it passes alone |
+| Backend (isolated DB) | **1983 passed**, 4 skipped. In the full run one test of the flaky pricing pair (§4) failed; it passes alone |
 | `compileall` (app, tests, scripts) | PASS |
 | Markdown links | All resolve |
 
@@ -98,6 +98,16 @@ is in Git history (`git log --all -- <path>`).
     recovery. Existing passwords keep working.
   - Removed the backup-email, trusted-device and contact-email screens and routes.
     `tests/test_simple_sign_in.py` covers the new flows.
+- [x] **B7. Final bid reached the wrong readers (T3.3/T3.4).** Found by code review and fixed
+  on 22 December 2026, each with a test in `test_bid_finalization_http.py`:
+  - The final bid's quotation text held the labor rate, floor area and percentages, which the
+    Client and Designer could read. Every bid version now shows one fixed text, including
+    versions saved earlier (their stored text is left as it was).
+  - Publishing that version skipped the site-visit gate. Hand-written quotations stay ungated.
+  - A bid was still shown after its approved BOM was replaced or withdrawn. It is now marked
+    outdated, and its unpublished version is refused (409).
+  - The Client saw no final bid while a newer one was unpublished. They now keep the
+    published one.
 
 ## 4. Backend test backlog (cleared 16 December 2026)
 

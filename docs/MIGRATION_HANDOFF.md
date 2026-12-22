@@ -306,7 +306,7 @@ floor-plan upload rules with an extra-charges notice, request validation and ret
 site visits with an optional publication gate, versioned quotations, and a final bid
 with labor and markup (T3.4, merged 22 December 2026). The schema has 61 tables; run
 `python -m app.core.schema` after pulling a change that adds one. Test baselines are
-in `CLAUDE.md` (backend 1978, frontend 977, both 0 failed).
+in `CLAUDE.md` (backend 1983, frontend 979, both 0 failed).
 
 What the app does is described by area in `docs/FEATURES.md`. Open bugs, issues
 and the cleanup checklist are in `docs/AUDIT.md`. Thesis deliverables (DFD, ERD,

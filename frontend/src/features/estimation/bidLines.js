@@ -8,7 +8,8 @@ export function bidLines(bid) {
     const parts = [part(bid.labor_rate_per_square_meter, v => `labor ${v} per m²`, 'labor rate not set'),
       part(bid.extra_charge_percent, v => `extra charges ${v}% of materials`, 'extra charges not set'),
       part(bid.markup_percent, v => `markup ${v}%`, 'markup not set')]
-    return { binding: false, note: `Labor and markup preview, not binding: ${parts.join(', ')}. Labor is added when the Admin finalizes the bid with the floor area.` }
+    const outdated = bid.outdated ? 'The last final bid used an earlier approved BOM, so it no longer applies. ' : ''
+    return { binding: false, note: `${outdated}Labor and markup preview, not binding: ${parts.join(', ')}. Labor is added when the Admin finalizes the bid with the floor area.` }
   }
   const rates = 'labor_rate' in bid
   const label = (name, detail) => rates ? `${name} (${detail})` : name
