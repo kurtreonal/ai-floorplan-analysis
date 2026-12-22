@@ -4,7 +4,7 @@ The thesis panel's revision list has 23 manuscript items (M1–M23) and 27 syste
 (S1–S27). This document turns every item into a ticket.
 
 **Status on 22 December 2026:** Phases 0 to 3 are done: T0.1–T0.4, T1.1–T1.4, T2.1,
-T2.3, T2.4 and T3.1–T3.4. Not started: T2.2 (needs T4.1's table), T4.1 (next), T4.2,
+T2.3, T2.4 and T3.1–T3.4. T4.1 is done too. Not started: T4.2 and T2.2 (both next),
 T5.1, T5.2 and T6.1–T6.3 (T6.1 waits on Q1). Each ticket below says when it was done.
 
 The source list is the panel's Revisions List Form (kept locally as
@@ -343,7 +343,7 @@ Rules these decisions change, to be updated in the ticket that implements them:
 
 ### Phase 4 — Client approval and agreement
 
-**T4.1 Client decisions** (S10, S12)
+**T4.1 Client decisions** (S10, S12) — **done 22 December 2026**
 - New table `client_decisions` (`project_id`, `subject_type` quotation / budget /
   publication / finalization / process_terms, `subject_id`, `subject_version`, `decision`,
   `reason`, `decided_by`, `decided_at`).
@@ -351,6 +351,17 @@ Rules these decisions change, to be updated in the ticket that implements them:
   subjects; decisions are immutable. Update `AGENTS.md` §23 for the Client role.
 - Acceptance: a second decision on the same version → 409; rejecting requires a reason;
   decisions move the workflow stage; the Admin sees who decided and when.
+- User decisions, 22 December 2026: the Client decides on the published plan with its BOM
+  (which covers the budget) and on each quotation, including the final bid, so there are no
+  separate budget or finalization subjects. An early quotation's acceptance is recorded
+  only. Accepting the final bid keeps "Bid finalized"; the Admin moves it to "In progress",
+  which is refused before that acceptance. A newer bid needs a new acceptance, and the
+  accepted one stays the agreed price until then.
+- Built: `client_decision_service.py`, `GET`/`POST /api/projects/{id}/client-decisions`,
+  a `decision` on the Client's quotations and publication, and `ClientDecisionsPanel.jsx`
+  on the project page. A unique key refuses simultaneous second decisions. `process_terms`
+  comes with T2.2. Covered by `test_client_decisions_http.py`, `test_role_flow_http.py` and
+  `ClientDecisionsPanel.test.jsx`.
 
 **T4.2 Client pricing view** (S10, S11) — depends on T4.1
 - Quick check-and-approve cards in `ClientPortal.jsx` / `ApprovedClientBOM.jsx`: quotation,

@@ -4,8 +4,8 @@ The Admin saves quotation versions by hand and publishes them; the assigned Desi
 them; the Client sees published versions of their own project only. Publishing is not held
 back by the site-visit gate, since S13 allows a quotation after a talk with VED (user
 decision, 21 December 2026), except for a version made from the final bid: that one carries
-the estimate, so it needs the visit and an approved BOM that is still current. Client
-acceptance comes with ticket T4.1.
+the estimate, so it needs the visit and an approved BOM that is still current. The Client
+accepts or rejects published versions in client_decision_service (T4.1).
 """
 from datetime import date, datetime
 
@@ -39,19 +39,27 @@ def _money(quotation):
     return f'{quotation.currency} {quotation.amount:,.2f}'
 
 
-def client_response(quotation):
+def client_response(quotation, decision=None):
     # Bid versions saved before 22 December 2026 stored the rates in their text, and saved
     # versions are never rewritten, so the stored text of a bid version is not shown to anyone.
     scope = BID_SCOPE_SUMMARY if quotation.source == BID_SOURCE else quotation.scope_summary
     return {'id': quotation.id, 'version': quotation.version, 'scope_summary': scope,
             'amount': str(quotation.amount), 'currency': quotation.currency,
             'valid_until': quotation.valid_until.isoformat() if quotation.valid_until else None,
-            'published_at': quotation.published_at.isoformat() if quotation.published_at else None}
+            'published_at': quotation.published_at.isoformat() if quotation.published_at else None, 'decision': decision}
+
+
+def _client_copies(db, rows):
+    from app.services.client_decision_service import QUOTATION, by_subject
+    decided = by_subject(db, QUOTATION, [q.id for q in rows])
+    return [client_response(q, decided.get(q.id)) for q in rows]
 
 
 def response(db, quotation):
     names = {uid: db.get(User, uid) for uid in {quotation.created_by, quotation.published_by} if uid}
-    return {**client_response(quotation), 'source': quotation.source,
+    shown = client_response(quotation)
+    del shown['decision']  # staff read decisions, with who decided, from client-decisions
+    return {**shown, 'source': quotation.source,
             'created_at': quotation.created_at.isoformat() if quotation.created_at else None,
             'created_by_name': getattr(names.get(quotation.created_by), 'display_name', None),
             'published_by_name': getattr(names.get(quotation.published_by), 'display_name', None)}
@@ -72,7 +80,7 @@ def quotations(db, project):
 def client_quotations(db, client, project_id):
     from app.services.client_intake_service import own_project
     project = own_project(db, client, project_id)
-    return [client_response(q) for q in _versions(db, project.id, published=True)] if _table_ready(db) else []
+    return _client_copies(db, _versions(db, project.id, published=True)) if _table_ready(db) else []
 
 
 def latest_published(db, project_ids):
@@ -83,8 +91,8 @@ def latest_published(db, project_ids):
               .where(ProjectQuotation.project_id.in_(project_ids), ProjectQuotation.published_at.is_not(None))
               .group_by(ProjectQuotation.project_id).subquery())
     rows = db.scalars(select(ProjectQuotation).join(newest, (ProjectQuotation.project_id == newest.c.project_id)
-                                                    & (ProjectQuotation.version == newest.c.version)))
-    return {q.project_id: client_response(q) for q in rows}
+                                                    & (ProjectQuotation.version == newest.c.version))).all()
+    return {q.project_id: shown for q, shown in zip(rows, _client_copies(db, rows))}
 
 
 def add_version(db, actor, project_id, *, scope_summary, amount, currency, valid_until=None, source='manual'):
@@ -131,7 +139,10 @@ def publish(db, actor, project, quotation_id):
     record(db, actor, 'QUOTATION_PUBLISHED', 'project', project.id,
            f'Published quotation version {quotation.version} ({_money(quotation)}) to the Client.')
     from app.services import project_workflow_service as workflow
-    if 'for_quotation' in workflow.TRANSITIONS.get(workflow.current_stage(db, project.id), ()):
+    if quotation.source == BID_SOURCE:
+        from app.services.client_decision_service import bid_reoffered
+        bid_reoffered(db, project.id, actor, f'Final bid published again as quotation version {quotation.version}.')
+    elif 'for_quotation' in workflow.TRANSITIONS.get(workflow.current_stage(db, project.id), ()):
         workflow.record(db, project.id, 'for_quotation', actor, f'Quotation version {quotation.version} published.')
     db.commit()
     db.refresh(quotation)

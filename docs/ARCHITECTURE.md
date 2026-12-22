@@ -579,8 +579,9 @@ created by the same additive top-up:
 | `site_visits` | Scheduled, completed or cancelled site visits per project (T3.2, 21 December 2026) |
 | `project_quotations` | Versioned quotations, written by hand or saved from a finalized bid; published versions are visible to the Client (T3.3, 21 December 2026) |
 | `project_bid_finalizations` | Finalized bids: approved-BOM total, extra charges, labor, markup and grand total, with the rates used (T3.4, 22 December 2026) |
+| `client_decisions` | What the Client approved or rejected: subject, version, reason, who and when; one per version, never changed (T4.1, 22 December 2026) |
 
-The SQLAlchemy models in `backend/app/models/` are the full, current table list (61
+The SQLAlchemy models in `backend/app/models/` are the full, current table list (62
 tables on 22 December 2026).
 
 ## 7. Implemented API surface

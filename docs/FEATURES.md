@@ -45,8 +45,8 @@ All outputs are planning and estimation results, not approved electrical designs
 - Every project has a workflow stage: Submitted, Validated, Returned to client,
   Site visit scheduled, For quotation, For design, For review, For client approval,
   Client approved, Client rejected, Bid finalized, In progress, Completed. Client
-  requests, assignments, draft submit/return/approve and publication record stages
-  automatically. On the project page an Admin can move a project to any stage the
+  requests, assignments, draft submit/return/approve, publication and Client decisions
+  record stages automatically. On the project page an Admin can move a project to any stage the
   workflow allows (other moves are refused), and everyone sees the history in time order.
   Older projects with no recorded stage get one worked out from their current state.
 - While a request is Submitted, Validated or Returned, the project page shows its
@@ -98,6 +98,25 @@ All outputs are planning and estimation results, not approved electrical designs
   (a price refresh that changes a price, another approved plan) or withdrawn (a returned
   plan), the bid stays in the history but is no longer shown as the final total, and its
   unpublished version can't be published. The Admin is told to finalize again.
+- Client decisions: the Client approves or rejects two things the Admin published: the
+  approved plan with its BOM, and each quotation, including the final bid. Rejecting needs
+  a reason. A decision is final for that version (a second one answers 409) and is kept as
+  proof of agreement. Only the version the Client sees now can be decided on: a replaced
+  plan or BOM, an older or expired quotation, and a final bid made from an earlier BOM are
+  refused. "Client decisions" on the project page shows the Admin and the assigned Designer
+  what was decided, by whom, when and why. The `client_decisions` table is new: run
+  `python -m app.core.schema` on an existing database.
+  - Approving the plan moves the project from "For client approval" to "Client approved";
+    rejecting it moves it to "Client rejected". If a price refresh then changes the BOM,
+    the project returns to "For client approval".
+  - A decision on a quotation written by hand is recorded only; the stage doesn't move.
+  - Accepting the final bid keeps "Bid finalized", and the Admin can then move the project
+    to "In progress"; until then that move is refused. Rejecting it moves the project to
+    "Client rejected", and the next final bid returns it to "Bid finalized".
+  - After an acceptance the Admin can still publish a newer quotation or bid. The accepted
+    one stays marked "Agreed price" until the Client accepts the newer one.
+  - The API is ready (`POST /api/projects/{id}/client-decisions`, Client only); the
+    Client's approve and reject buttons come with ticket T4.2.
 - Labor and markup in estimates: under the approved BOM (estimate page and Client portal)
   and in the cost-estimate PDF, the finalized bid adds lines for extra charges, labor and
   markup and a "Final bid total". The Admin's copy shows the rates and floor area; the

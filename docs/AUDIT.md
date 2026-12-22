@@ -17,13 +17,13 @@ done; delete a section once it is empty.
 Still-valid facts from the removed notes are in `docs/FEATURES.md`. Everything removed
 is in Git history (`git log --all -- <path>`).
 
-## 2. Test status (22 December 2026, after the T3.4 fixes)
+## 2. Test status (22 December 2026, after T4.1)
 
 | Suite | Result |
 |---|---|
-| Frontend (`npm.cmd test`) | **979 passed, 0 failed**; all 140 test files load |
+| Frontend (`npm.cmd test`) | **981 passed, 0 failed**; all 141 test files load |
 | Frontend lint and build | PASS |
-| Backend (isolated DB) | **1983 passed**, 4 skipped. In the full run one test of the flaky pricing pair (§4) failed; it passes alone |
+| Backend (isolated DB) | **1993 passed**, 4 skipped. In the full run one test of the flaky pricing pair (§4) failed; it passes alone |
 | `compileall` (app, tests, scripts) | PASS |
 | Markdown links | All resolve |
 
@@ -186,6 +186,6 @@ Still to do (each as its own change):
 ## 6. Planned work (tracked elsewhere)
 
 - Panel revisions: `docs/PANEL_REVISIONS_PLAN.md`. Phases 0 to 3 are done (through T3.4,
-  22 December 2026); T4.1 is next. All open questions were answered on 16 December 2026.
+  22 December 2026), and T4.1; T4.2 and T2.2 are next. All open questions were answered on 16 December 2026.
 - Symbol detection on complex scans: `docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`
   (SD0 measured; accuracy waits on VED full-page labels).
