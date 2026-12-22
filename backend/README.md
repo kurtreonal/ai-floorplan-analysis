@@ -85,16 +85,16 @@ notes are in Git history.
 ### Resetting accounts or projects (maintenance)
 
 `backend\.venv\Scripts\python.exe scripts/reset_local_accounts.py`, run from the repository
-root, prints a read-only plan. Stop the backend and its workers before adding `--apply`.
+root, prints a read-only plan. Add `--apply` only when the owner explicitly asks for that
+reset (AGENTS.md §21), and stop the backend and its workers first.
 
 - Every applied reset first saves a full MySQL dump under the Git-ignored `storage/reports/`.
   Keep it private; recovery means restoring that snapshot.
 - **Default mode** clears cached profile fields, removes only unreferenced test accounts and
   test roles, and rotates the session key, so everyone signs in again. Roles, ownership,
   Google accounts and project content are kept.
-- **`--projects-only`** (needs explicit authorization) removes the reviewed project tables in
-  one transaction, in foreign-key order. Unknown dependencies stop it before anything is
-  deleted. Accounts, catalogs, legends and training files are kept, and no files are
+- **`--projects-only`** removes the reviewed project tables in one transaction, in
+  foreign-key order. Unknown dependencies stop it before anything is deleted. Accounts, catalogs, legends and training files are kept, and no files are
   deleted.
 
 ## Authentication and authorization

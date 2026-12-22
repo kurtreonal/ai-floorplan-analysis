@@ -327,8 +327,8 @@ Git history.
     SD3 retraining needs them fully labelled and approved first; then
     `scripts/prepare_sd3_dataset.py` builds the dataset and
     `scripts/train_sd3_detector.py --train` (only with the user's approval) trains.
-  - Since 16 December 2026, Designers and Admins draw labels and an Admin approves them
-    (no licence-backed assignment needed); nobody approves labels they drew.
+  - Since 16 December 2026, Designers and Admins draw labels, and an Admin or the
+    assigned Dataset Approver approves them; nobody approves labels they drew.
   - `start-dev.cmd` (§3.7) starts the whole stack with one command.
 
 - **Panel revisions:** the thesis panel's 27 system items are planned as tickets in
