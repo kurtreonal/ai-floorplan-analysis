@@ -12,6 +12,7 @@ import {ClientProjectTable} from './ClientProjectTable.jsx'
 import {ClientRequestEdit} from './ClientRequestEdit.jsx'
 import {ApprovedClientBOM} from './ApprovedClientBOM.jsx'
 import {ClientApprovals} from './ClientApprovals.jsx'
+import {ClientAvailabilityButton} from './ClientAvailability.jsx'
 import {ProjectMessagesButton} from '../messages/ProjectMessagesButton.jsx'
 import {AccountDialog} from '../settings/AccountDialog.jsx'
 const Canvas = lazy(() => import('../viewer-3d/Viewer3DCanvas.jsx').then(m => ({ default: m.Viewer3DCanvas })))
@@ -46,7 +47,7 @@ export function ClientPortal() {
       scene = buildDraftRoomScene(approvedDraft,layout.width,layout.height,.8,presentations)
     } else scene = buildCanonicalScene(layout.geometry,layout.extension)
   } catch { /* A malformed historical layout must not expose another revision. */ } }
-  return <section className="client-portal" aria-busy={busy}><header className="client-portal-heading"><div><span className="project-kicker">CLIENT WORKSPACE</span><h1>{opened ? opened.project.name : 'Your projects'}</h1><p>{opened?'What VED has published for this project.':'Track your requests and open the designs VED has published for you.'}</p></div>{!opened && <Button disabled={busy} onClick={()=>startSubmission()}><Plus size={18}/>New project</Button>}{opened && <div className="client-portal-actions"><ProjectMessagesButton project={opened.project}/><Button variant="outline" disabled={busy} onClick={close}><ArrowLeft size={16}/>Your projects</Button></div>}</header>
+  return <section className="client-portal" aria-busy={busy}><header className="client-portal-heading"><div><span className="project-kicker">CLIENT WORKSPACE</span><h1>{opened ? opened.project.name : 'Your projects'}</h1><p>{opened?'What VED has published for this project.':'Track your requests and open the designs VED has published for you.'}</p></div>{!opened && <Button disabled={busy} onClick={()=>startSubmission()}><Plus size={18}/>New project</Button>}{opened && <div className="client-portal-actions"><ProjectMessagesButton project={opened.project}/><ClientAvailabilityButton canEdit project={opened.project}/><Button variant="outline" disabled={busy} onClick={close}><ArrowLeft size={16}/>Your projects</Button></div>}</header>
     {error && <p className="client-page-error" role="alert">{error}</p>}{busy && <p className="client-loading" role="status">Loading your workspace...</p>}
     {submissionNotice&&<p role="status" className="contact-success">{submissionNotice}</p>}
     {!opened && !busy && <div className="client-project-overview">{[[FolderOpen,'Projects',projects.length],[Clock,'In progress',projects.filter(project=>!project.approved).length],[CheckCircle2,'Ready to view',projects.filter(project=>project.approved).length]].map(([Icon,label,count])=><div key={label}><span><Icon size={18}/>{label}</span><strong>{count}</strong></div>)}</div>}

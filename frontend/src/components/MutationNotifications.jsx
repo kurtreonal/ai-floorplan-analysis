@@ -6,7 +6,7 @@ import { notify } from './notifications.js'
 
 function actionMessage(path, method) {
   if (/\/auth\/|\/notifications/.test(path)) return null
-  if (/\/projects\/\d+\/messages$/.test(path)) return null
+  if (/\/projects\/\d+\/(?:messages|availability(?:\/\d+)?)$/.test(path)) return null
   if (/\/contact\/\d+\/read$/.test(path)) return null
   if (/\/contact\/\d+\/reply$/.test(path)) return 'Reply sent. The user can read it in Contact Admin.'
   if (/\/contact$/.test(path)) return 'Message sent in VED.'

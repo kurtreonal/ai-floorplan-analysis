@@ -99,3 +99,4 @@ from app.models.project_bid_finalization import ProjectBidFinalization
 from app.models.client_decision import ClientDecision
 from app.models.process_terms import ProcessTerms
 from app.models.project_message import ProjectMessage, ProjectMessageRead
+from app.models.client_availability import ClientAvailabilitySlot

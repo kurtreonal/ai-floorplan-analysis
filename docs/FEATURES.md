@@ -67,6 +67,9 @@ All outputs are planning and estimation results, not approved electrical designs
   Times are local wall-clock times. The `site_visits` table is new: run
   `python -m app.core.schema` on an existing database; until then the panel stays empty
   and scheduling answers 503.
+- The Client's free times limit site visits: while the Client has upcoming ones, the visit form
+  offers only those and the server refuses anything else. If the Client gave none, any future
+  time can be booked and the page says so. "Client's free times" lists them, read-only.
 - Site-visit publication gate: Admin settings → "6. Client publication" has "Require a
   completed site visit before publishing", on by default. While it is on, approving a
   Designer proposal and publishing the approved BOM both answer 409 until the project has
@@ -191,6 +194,10 @@ All outputs are planning and estimation results, not approved electrical designs
   Designer until then, and afterwards the assigned one, noting a change.
 - Follows each request's workflow stage. A returned request shows the Admin's note and
   "Edit request"; the Client can change it and send it again.
+- "Free times" on each project lets the Client add and remove the times they are free for a site
+  visit (at least 30 minutes, up to 30 upcoming ones). A time with a booked visit stays until
+  VED cancels the visit. The `client_availability_slots` table is new: run
+  `python -m app.core.schema` on an existing database.
 - The project list shows the next scheduled site visit, the latest published quotation and
   what still waits for the Client's decision. A project can be opened as soon as VED has
   published a quotation, even before there is a plan.

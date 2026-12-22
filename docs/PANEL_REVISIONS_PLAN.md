@@ -3,9 +3,9 @@
 The thesis panel's revision list has 23 manuscript items (M1–M23) and 27 system items
 (S1–S27). This document turns every item into a ticket.
 
-**Status on 22 December 2026:** Phases 0 to 4 are done: T0.1–T0.4, T1.1–T1.4, T2.1–T2.4,
-T3.1–T3.4, T4.1 and T4.2. T5.1 is done too. Not started: T5.2 (next) and T6.1–T6.3 (VED
-still has to confirm the rule values for T6.1). Each ticket below says when it was done.
+**Status on 23 December 2026:** Phases 0 to 5 are done: T0.1–T0.4, T1.1–T1.4, T2.1–T2.4,
+T3.1–T3.4, T4.1–T4.2 and T5.1–T5.2. Not started: T6.1–T6.3 (VED still has to confirm the
+rule values for T6.1). Each ticket below says when it was done.
 
 The source list is the panel's Revisions List Form (kept locally as
 `docs/VED-Revisions-List.pdf`, not committed because it names the team and adviser).
@@ -269,7 +269,7 @@ labor; R2 updates it.
 **T3.2 Site visits** (S21, S6) — depends on T1.1; **done 21 December 2026**
 - New table `site_visits` (`project_id`, `scheduled_start`, `scheduled_end`, `status`,
   `notes`, `scheduled_by`).
-- Visits must be in the future and, once T5.2 exists, inside a Client availability slot.
+- Visits must be in the future and, since T5.2, inside the Client's upcoming free times.
   A configurable gate keeps the quotation/estimate unpublished until a visit is completed.
 - Acceptance: past time → 422; the gate is enforced when enabled.
 - Split 21 December 2026 into T3.2a (visits) and T3.2b (the publication gate).
@@ -281,8 +281,8 @@ labor; R2 updates it.
   Scheduling records `site_visit_scheduled` when the current stage allows it. Activity:
   SITE_VISIT_SCHEDULED, SITE_VISIT_COMPLETED, SITE_VISIT_CANCELLED. Client rows carry
   `next_site_visit`. Covered by `test_site_visits_http.py`, `SiteVisitsPanel.test.jsx` and
-  `ClientProjectTable.test.jsx`. Follow-up for T5.2: offer only times inside the Client's
-  availability slots (not built; no availability is assumed).
+  `ClientProjectTable.test.jsx`. The limit to the Client's free
+  times came with T5.2.
 - **T3.2b done 21 December 2026.** Application default
   `require_site_visit_before_publication` (Admin settings section "6. Client
   publication"). On by default, per Q3 (user decision 21 December 2026); an Admin can
@@ -411,10 +411,29 @@ labor; R2 updates it.
   60-second poll in `ProjectMessagesProvider.jsx` feeds the bell, the project buttons and the
   dialog. Covered by `test_project_messages_http.py` and `projectMessages.test.jsx`.
 
-**T5.2 Client availability** (S5, S6)
+**T5.2 Client availability** (S5, S6) — **done 23 December 2026**
 - New table `client_availability_slots` (`client_user_id`, `project_id`, `starts_at`,
   `ends_at`); a modal shows them to the Admin and Designer.
 - Acceptance: past or overlapping slots → 422; site visits offer only times inside slots.
+- User decision, 23 December 2026: while the Client has no upcoming times, a visit can be
+  booked for any future time, and the page says so. Always requiring a time could leave a
+  project stuck, because publishing needs a completed visit (T3.2b).
+- Built: `client_availability_service.py` and `GET`/`POST /api/projects/{id}/availability`,
+  `DELETE …/{slot_id}`. Only the project's own Client writes; the Admin and the assigned
+  Designer read; everyone else gets 404. `site_visit_service.schedule` refuses a visit
+  outside the times with 422.
+- Rules: a visit must fit completely, and times that touch count as one. A time is 30 minutes
+  to 24 hours long, ends within a year, and a project has up to 30 upcoming ones (constants in
+  the service). Times are local without a zone, like site visits. Slots and visits share the
+  project lock, so two saves at once can't overlap or leave a new visit in a removed time. A
+  time that a booked visit relies on can't be removed (409) until the visit is cancelled.
+- Limits: times are per project, so a Client may give the same hour to two projects. There is
+  no editing (remove and add again), repeating time, email or calendar link. A visit booked
+  before the Client gave times stays booked. If the project moves to another Client, the
+  earlier Client's times stop counting.
+- Pages: `ClientAvailability.jsx` (the dialog for all roles) and `SiteVisitsPanel.jsx`. Covered
+  by `test_client_availability_http.py`, `ClientAvailability.test.jsx` and
+  `SiteVisitsPanel.test.jsx`.
 
 ### Phase 6 — AI placement proposals
 
