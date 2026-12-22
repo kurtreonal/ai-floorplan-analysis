@@ -2,14 +2,14 @@
 
 ## Status and ownership
 
-Ticket U2 freezes the advisory machine-output boundary before model selection.
+This contract fixes the shape of the pipeline's advisory machine output (ticket U2).
 The Python implementation is
 `backend/app/ai/floor_plan_interpretation/candidate.py`; representative
 synthetic fixtures are under `fixtures/`.
 
 This contract is not K1 canonical geometry. It contains source-pixel evidence
-that remains advisory until later authenticated human review. It creates no
-database table, endpoint, model runtime, review decision, or canonical layout.
+that remains advisory until authenticated human review. The pipeline stores it in
+`floor_plan_interpretation_runs`.
 
 ## Host envelope versus generated payload
 
@@ -57,15 +57,15 @@ interpretation candidate is invalid.”
 
 ## Frozen U9 review identity
 
-Later U9 records use `vlm:<candidate_run_id>:<kind>:<local_id>`, where kind is
+Review records use `vlm:<candidate_run_id>:<kind>:<local_id>`, where kind is
 `scale`, `wall`, `room`, `opening`, `symbol`, `panel`, `segment`, or
 `connection`. The `vlm:` namespace cannot collide with existing `detected:`,
-`manual:`, or legacy YOLO identities. U2 defines this identity; U9 owns durable
-machine-run and append-only review storage.
+`manual:`, or legacy YOLO identities. The prefix is a historical name kept for
+stored records. Machine runs and append-only reviews are stored separately.
 
 ## Frozen U11 projection boundary
 
-| Candidate evidence | Later canonical destination |
+| Candidate evidence | Canonical destination |
 |---|---|
 | Approved source plane | Additive extension-v2 source reference |
 | Approved walls and room boundaries | New immutable K1-v1 base snapshot |
@@ -75,9 +75,8 @@ machine-run and append-only review storage.
 | Approved source-visible segments | K1-v1 route plus extension-v2 `observed` provenance |
 | Unknown, ambiguous, rejected, or incomplete records | Candidate/review history only |
 
-Metric conversion requires approved PRE6 scale/elevation. U11 must create the
-new K1-v1 snapshot and its one-to-one extension transactionally under ADR 0001.
-U2 does not implement that adapter or alter K1 v1.
+Metric conversion requires an approved scale and elevation. The adapter creates a
+new K1-v1 snapshot and its extension under ADR 0001 and never alters K1 v1.
 
 ## Explicit non-goals
 

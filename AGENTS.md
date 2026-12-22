@@ -13,9 +13,9 @@ explicitly overrides a rule for its subdirectory.
 
 - **New or migrated machine:** follow `docs/MIGRATION_HANDOFF.md` before coding.
   Git does not carry the database, `.env` secrets, uploaded drawings
-  (`C:/VED-private/app-storage`) or trained detector weights (`storage/training/`).
+  (the `*_DIR` folders in `.env`) or trained detector weights (`storage/training/`).
   Without them the app cannot analyze plans.
-- **Active branch:** `codex/vlm-localization-experiment` (ahead of `main`).
+- **Active branch:** `codex/vlm-localization-experiment`.
 - **Latest status:** `docs/MIGRATION_HANDOFF.md` §6. Per-feature docs are in `docs/*.md`.
 - **Claude Code:** `CLAUDE.md` imports this file and adds Windows run and verify commands.
 - **Tests:** run backend tests only through `scripts/run_isolated_backend_tests.py`,
@@ -48,8 +48,12 @@ Keep this stack unless the user explicitly requests a change.
 
 ## Frontend
 
-JavaScript, React, Vite, React Router, Axios and/or TanStack Query,
-Konva.js / React-Konva, Three.js / React Three Fiber, React Hook Form, Zod.
+JavaScript, React, Vite, Tailwind CSS, Konva.js / React-Konva, Three.js / React Three
+Fiber. Navigation uses the hash router in `frontend/src/routes/`, and API calls use the
+Fetch-based modules in `frontend/src/api/`.
+
+React Router, Axios, TanStack Query, React Hook Form and Zod are allowed but not
+installed. Add one only when a ticket needs it.
 
 ### Important JavaScript Rule
 
@@ -57,16 +61,15 @@ The project uses **JavaScript, not TypeScript**. Do not migrate it. Do not creat
 `.ts` or `.tsx` files, `tsconfig.json`, TypeScript interfaces or TypeScript-only
 syntax. Frontend source files are `.js` and `.jsx`.
 
-For type-like validation, prefer runtime validation (Zod; Pydantic on the backend),
-documented object shapes and clear naming.
+For type-like validation, use runtime checks (explicit guards on the frontend, Pydantic
+on the backend), documented object shapes and clear naming.
 
 ## Backend
 
 Python, FastAPI, Uvicorn, Pydantic, Pydantic Settings, SQLAlchemy, MySQL.
 
 - FastAPI is required. Do not introduce Flask unless the user explicitly asks.
-- PyMySQL is the intended SQLAlchemy MySQL driver once database connectivity is
-  introduced in B1. Do not claim it is installed before that ticket.
+- PyMySQL is the SQLAlchemy MySQL driver.
 
 ## AI / Computer Vision
 
@@ -74,9 +77,8 @@ Python, OpenCV, Ultralytics YOLO, NumPy, Pillow, PDF-to-image processing, local 
 
 - The trained YOLO symbol detector (I1–I4, profile `power80`) is the production
   detector. Improve it through `docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`.
-- The local vision-language-model (VLM) migration was retired on 16 December 2026,
-  with its gateway, training, evaluation and release-control code. Detection quality
-  is measured with approved labelling sets (`scripts/score_labelling_set.py`).
+- No vision-language model is part of the pipeline. Measure detection quality with
+  approved labelling sets (`scripts/score_labelling_set.py`).
 - A text-only LLM cannot interpret scanned pixels.
 - Keep the AI/CV pipeline and any training environment separate from HTTP route
   logic.
@@ -97,25 +99,18 @@ geometry as the 2D editor. Never maintain a separate, unrelated 3D geometry mode
 
 # 3. Repository Architecture
 
-Preferred root structure:
-
 ```text
 ved-electrical-services/
-│
-├── frontend/
-├── backend/
-├── models/
-│   ├── yolo/                 # legacy comparison/rollback artifacts
-│   └── vlm/                  # ignored; retired VLM experiment (local only)
-├── storage/
+├── frontend/           # React app (§4)
+├── backend/            # FastAPI app and tests (§5)
+├── models/             # local model files, Git-ignored
+├── storage/            # local runtime and training files, Git-ignored
 ├── docs/
 ├── scripts/
-├── docker/
 ├── .env.example
-├── .gitignore
 ├── AGENTS.md
-├── README.md
-└── docker-compose.yml
+├── CLAUDE.md
+└── README.md
 ```
 
 Do not reorganize the repository without a specific reason and explicit task scope.
@@ -125,37 +120,17 @@ Do not reorganize the repository without a specific reason and explicit task sco
 # 4. Frontend Structure
 
 ```text
-frontend/
-│
-├── src/
-│   ├── app/
-│   ├── routes/
-│   ├── components/
-│   ├── features/
-│   │   ├── auth/
-│   │   ├── dashboard/
-│   │   ├── projects/
-│   │   ├── floor-plans/
-│   │   ├── processing/
-│   │   ├── detection-review/
-│   │   ├── editor-2d/
-│   │   ├── viewer-3d/
-│   │   ├── routing/
-│   │   ├── estimation/
-│   │   ├── reports/
-│   │   └── admin/
-│   ├── api/
-│   ├── hooks/
-│   ├── stores/
-│   ├── utils/
-│   └── assets/
-│
-├── package.json
-└── vite.config.js
+frontend/src/
+├── api/                # Fetch-based API modules
+├── assets/
+├── components/         # shared UI; ui/ holds the primitives
+├── features/           # admin, auth, contact, detection-review, editor-2d,
+│                       #   estimation, projects, routing, settings, viewer-3d
+├── geometry/           # canonical geometry helpers
+├── lib/
+├── routes/             # hash router and route parsing
+└── utils/
 ```
-
-Use JavaScript files such as `App.jsx`, `main.jsx`, `ProjectPage.jsx`, `api.js`,
-`projectService.js` and `geometryUtils.js`. Never convert them to `.tsx`.
 
 ---
 
@@ -163,53 +138,19 @@ Use JavaScript files such as `App.jsx`, `main.jsx`, `ProjectPage.jsx`, `api.js`,
 
 ```text
 backend/
-│
 ├── app/
 │   ├── main.py
-│   ├── core/
-│   │   ├── config.py
-│   │   ├── database.py
-│   │   ├── security.py
-│   │   ├── logging.py
-│   │   └── exceptions.py
-│   ├── api/
-│   │   ├── dependencies.py
-│   │   └── routes/
-│   │       ├── auth.py
-│   │       ├── users.py
-│   │       ├── projects.py
-│   │       ├── floor_plans.py
-│   │       ├── processing.py
-│   │       ├── symbols.py
-│   │       ├── layouts.py
-│   │       ├── routing.py
-│   │       ├── materials.py
-│   │       ├── estimates.py
-│   │       ├── reports.py
-│   │       └── admin.py
-│   ├── models/
-│   ├── schemas/
+│   ├── ai/             # preprocessing, wall_detection, symbol_detection,
+│   │                   #   floor_plan_interpretation, ocr
+│   ├── api/            # dependencies.py and routes/
+│   ├── core/           # config, database, oauth, schema, seed
+│   ├── geometry/       # canonical geometry, coordinates, walls, measurement
+│   ├── models/         # SQLAlchemy models
 │   ├── repositories/
-│   ├── services/
-│   ├── ai/
-│   │   ├── preprocessing/
-│   │   ├── wall_detection/
-│   │   ├── symbol_detection/
-│   │   ├── floor_plan_interpretation/
-│   │   └── ocr/
-│   ├── geometry/
-│   │   ├── coordinates.py
-│   │   ├── walls.py
-│   │   ├── rooms.py
-│   │   └── transforms.py
-│   ├── routing/
-│   │   ├── graph.py
-│   │   ├── astar.py
-│   │   ├── route_rules.py
-│   │   └── measurements.py
-│   └── reports/
-│       ├── generator.py
-│       └── templates/
+│   ├── routing/        # A* graph, engine, measurements, draft wiring
+│   ├── schemas/        # Pydantic schemas
+│   ├── services/       # business logic
+│   └── workers/
 ├── tests/
 └── requirements.txt
 ```
@@ -318,7 +259,9 @@ power outlets, wall switches, lighting fixtures and data connection ports.
   the approved VED symbol legend does not represent. The drawing-specific approved
   legend controls first; PEC references support review but never silently create
   project classes.
-- The YOLO confidence threshold is `0.50` and stays configurable.
+- The production detector drops scores below `0.50`, set by `THRESHOLD` in
+  `backend/app/ai/floor_plan_interpretation/multiclass_symbol_detector.py`.
+  `YOLO_CONFIDENCE_THRESHOLD` changes only the older `symbol_detection` pipeline.
 - A confidence score is not proof. Use explicit evidence, deterministic validation,
   review state and the metrics defined by the candidate contract.
 - Low-confidence detections stay reviewable; never accept them silently. Useful
@@ -446,7 +389,8 @@ length. Never shortcut through floors without a valid vertical connector.
 
 Material prices come from the database. Never hard-code official prices in React
 components, JavaScript constants, FastAPI routes, AI modules, routing code or PDF
-templates. Recommended data areas: `materials`, `material_prices`, `price_history`.
+templates. Prices live in `materials` and `material_prices`; `material_prices` rows are
+append-only, so they are also the price history.
 
 An estimate captures the unit price used at that moment. Later Admin price changes
 must not silently modify earlier estimate totals.
@@ -466,16 +410,16 @@ visual Three.js mesh lengths when canonical route geometry is available.
 The backend calculation is authoritative. The frontend displays backend results and
 keeps no separate hidden calculation.
 
-The Client's cost is the BOM captured when an Admin approves a Designer proposal
-(decision D1 of the panel audit, 18 December 2026). Estimate snapshots are no longer
-published to Clients; any older publication stays readable.
+The Client's cost is the BOM captured when an Admin approves a Designer proposal.
+Estimate snapshots are not published to Clients; an existing publication stays
+readable.
 
 ---
 
 # 21. Database Rules
 
-MySQL, SQLAlchemy, and PyMySQL once database connectivity is introduced. Do not
-scatter raw SQL; use SQLAlchemy models, repository methods and service-layer logic.
+MySQL through SQLAlchemy with the PyMySQL driver. Do not scatter raw SQL; use
+SQLAlchemy models, repository methods and service-layer logic.
 
 MySQL is required. XAMPP is the preferred Windows local MySQL workflow but not a
 production dependency. Host, port, user, password and database name stay
@@ -500,12 +444,11 @@ architecture. Production schema migration is deferred.
 
 # 22. Core Database Areas
 
-Tables may resemble: `roles`, `users`; `projects`, `project_floors`, `floor_plans`;
-`processing_jobs`, `processed_images`; `rooms`, `walls`, `doors`, `windows`;
-`symbol_legends`, `detected_symbols`, `manual_corrections`; `layout_versions`;
-`electrical_panels`, `wiring_routes`, `route_segments`; `materials`,
-`material_prices`, `price_history`; `estimates`, `estimate_items`; `reports`;
-`audit_logs`.
+The models in `backend/app/models/` are the current table list. Core tables include
+`roles`, `users`; `projects`, `project_floors`, `floor_plans`; `processing_jobs`;
+`symbol_legends`, `detected_symbols`, `detection_reviews`; `walls`, `layout_versions`;
+`generated_route_versions`; `materials`, `material_prices`; `estimates`,
+`estimate_items`; `project_quotations`; `admin_activity`.
 
 Inspect the existing schema before creating a table that might duplicate a domain
 concept.
@@ -527,7 +470,7 @@ the existing signed server session.
 - A Google sign-in with an identity VED does not know never creates a user. It records a
   pending sign-up request (matched by provider + subject only, never email) and gets no
   session. Only an Admin can activate it, which creates a managed CLIENT account linked to
-  that identity, or reject it, which keeps it blocked (panel item S8, ticket T2.1).
+  that identity, or reject it, which keeps it blocked.
 - Unmanaged legacy Designer/Client records need Admin setup. Existing explicitly
   assigned Admin identities keep bootstrap access.
 - Removing a user's access revokes their sessions and both sign-in methods while
@@ -556,7 +499,7 @@ that mapping.
   material prices; inspect administrative records.
 - **CLIENT:** read only the Admin-approved layouts, captured BOMs and published
   quotations for associated projects; send and correct their own project requests and
-  files; approve or reject, once per version, what the Admin published to them (T4.1);
+  files; approve or reject, once per version, what the Admin published to them;
   manage their own sign-in methods; never access designer drafts or Designer and Admin
   mutation endpoints.
 
@@ -571,19 +514,16 @@ Use resource-oriented APIs, for example:
 
 ```text
 /api/auth
-/api/users
 /api/projects
 /api/projects/{project_id}/floors
 /api/projects/{project_id}/floor-plans
 /api/floor-plans/{floor_plan_id}/process
 /api/processing-jobs/{job_id}
 /api/floor-plans/{floor_plan_id}/detections
-/api/projects/{project_id}/layouts
+/api/projects/{project_id}/floors/{project_floor_id}/layouts
 /api/projects/{project_id}/routes
-/api/materials
 /api/projects/{project_id}/estimates
-/api/projects/{project_id}/reports
-/api/admin
+/api/admin/materials
 ```
 
 Use Pydantic request and response schemas. Do not return raw SQLAlchemy models when
@@ -623,31 +563,9 @@ data.
 
 # 27. Environment Configuration
 
-Configuration comes from environment variables, for example:
-
-```env
-APP_ENV=development
-
-API_HOST=0.0.0.0
-API_PORT=8000
-
-DATABASE_URL=mysql+pymysql://root:change_me@127.0.0.1:3306/ved_electrical
-
-OAUTH_CLIENT_ID=change_me
-OAUTH_CLIENT_SECRET=change_me
-OAUTH_REDIRECT_URI=http://localhost:8000/api/auth/callback
-OAUTH_DISCOVERY_URL=change_me
-SESSION_SECRET=change_me
-
-UPLOAD_DIR=storage/uploads
-PROCESSED_DIR=storage/processed
-REPORT_DIR=storage/reports
-
-# Symbol detector
-YOLO_MODEL_PATH=models/yolo/electrical-symbols.pt
-
-FRONTEND_URL=http://localhost:5173
-```
+Configuration comes from environment variables. `.env.example` is the template: it
+holds the keys with safe placeholder values. Copy it to `.env` and put real values only
+there.
 
 Never commit real credentials. Keep `.env.example` safe for public version control.
 
@@ -682,8 +600,8 @@ const value: string = ""
 function foo(input: Wall): Project {}
 ```
 
-Validate at runtime where needed: Zod at frontend boundaries, Pydantic at backend
-boundaries, explicit guards in JavaScript utilities. Do not add JSDoc type
+Validate at runtime where needed: Pydantic at backend boundaries, explicit guards at
+frontend boundaries and in JavaScript utilities. Do not add JSDoc type
 complexity just to imitate TypeScript unless it clearly improves an existing module.
 
 ---
@@ -694,15 +612,15 @@ Use functional components and hooks for local behavior. Do not put all project
 state in one giant component; split features by responsibility (project workspace,
 upload panel, processing status, detection review, 2D editor, 3D viewer, routing
 controls, estimate panel, report panel). Keep API calls in dedicated API/service
-modules, not scattered `fetch`/Axios calls in visual components.
+modules, not scattered `fetch` calls in visual components.
 
 ---
 
 # 30. State Management Rules
 
-Use the simplest existing state strategy that satisfies the feature, and prefer
-installed server-state tools for API-backed data. Check the repository before adding
-a global state library.
+Use the simplest existing state strategy that satisfies the feature. No server-state or
+global state library is installed; check whether an existing hook covers the need before
+proposing one.
 
 Canonical project data persisted by FastAPI/MySQL is authoritative. Frontend state
 may be optimistic or temporary but must sync with the backend for saved changes.
@@ -714,8 +632,7 @@ may be optimistic or temporary but must sync with the backend for saved changes.
 Inspect the existing test setup before introducing a framework.
 
 - **Backend:** pytest, plus the FastAPI test client / HTTPX where already used.
-- **Frontend:** follow the existing setup. If none exists and a ticket requires one,
-  keep the choice minimal and document it.
+- **Frontend:** Vitest with Testing Library and jsdom.
 
 Important areas: authentication, authorization, upload validation, image
 preprocessing, coordinate transformations, AI output normalization, 2D-to-3D
@@ -749,30 +666,16 @@ call, schema-initialization check or calculation.
 
 # 34. Required Agent Workflow
 
-## Step 1 — Inspect
+Start from the code that owns the behavior: its API and data contract, its database
+tables and its existing tests. Then make the smallest coherent change that satisfies
+the ticket, and leave unrelated modules as they are.
 
-Read the relevant files first. Determine which feature owns the behavior, which
-files implement it, the API/data contract, the database tables, the existing tests,
-and what could break.
+Before reporting, run the checks the change calls for: frontend lint, tests and build;
+backend tests; FastAPI endpoint checks; and schema-initialization checks when the
+ticket requires them.
 
-## Step 2 — Plan
-
-Establish the smallest implementation plan. Do not rewrite unrelated modules.
-
-## Step 3 — Implement
-
-Make the smallest coherent change that satisfies the ticket.
-
-## Step 4 — Verify
-
-Run the relevant commands: frontend build and tests, backend tests, FastAPI
-endpoint checks, schema-initialization checks when the ticket requires them, and
-linting if configured.
-
-## Step 5 — Report
-
-Files changed, what changed, tests run, acceptance criteria status, known
-limitations.
+Report the files changed, what changed, the tests run, the status of each acceptance
+criterion and the known limitations.
 
 For a multi-ticket authorized sequence, publish a progress checkpoint after every
 separately committed/merged ticket: branch and commit state, acceptance criteria,

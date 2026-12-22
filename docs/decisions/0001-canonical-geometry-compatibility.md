@@ -3,7 +3,7 @@
 - Status: Accepted
 - Decision date: 2026-09-06
 - Owning ticket: PRE11
-- Current implemented contracts: K1 schema version 1; separate extension versions 2 through 6
+- Current implemented contracts: K1 schema version 1; separate extension versions 2 through 7
 - Original PRE11 decision is retained below; see the implementation addendum.
 
 The implementation log of 19–24 October that used to follow this decision was
@@ -12,8 +12,8 @@ removed on 12 December 2026 (see Git history). Current pricing rules are in
 
 ## October 11 implementation addendum
 
-U11 has since implemented extension version 2 in the separate immutable
-`layout_extensions` record. K1 remains version 1. Extension version 3 now adds
+U11 has since implemented extension version 2 as a separate JSON file per layout
+version (`backend/app/services/canonical_extension_storage.py`), not as a database record. K1 remains version 1. Extension version 3 now adds
 optional explicit symbol `installation` data (`elevation_meters`, nullable
 canonical `wall_id`) in `symbol_details`. Python and JavaScript dispatch by
 integer extension version; version 2 still rejects the new field and unknown

@@ -1,15 +1,11 @@
-# Device Migration Handoff — 29 November 2026
+# Device Migration Handoff
 
-This is the handoff for moving development to another Windows PC. It is written
-for people and AI agents (Claude Code, Codex). It explains:
+How to move development to another Windows PC, for people and AI agents. Written on
+29 November 2026 for the last move, which is complete; the current status is in §6.
 
-1. what is in Git and what is not;
-2. how to copy the private local data;
-3. how to set up the new machine and check that it works;
-4. where development stands and where to continue.
-
-The previous migration (7 September 2026) followed the same pattern. Its private
-report is `C:/VED-private/DEVICE_MIGRATION_REPORT.md` on the old PC.
+1. what is in Git and what is not (§1–§2);
+2. how to set up the new machine and check that it works (§3–§4);
+3. where development stands and where to continue (§6).
 
 ---
 
@@ -19,9 +15,7 @@ report is `C:/VED-private/DEVICE_MIGRATION_REPORT.md` on the old PC.
 |---|---|
 | Remote | `https://github.com/kurtreonal/ai-floorplan-analysis.git` |
 | Active branch | `codex/vlm-localization-experiment`. Check out this branch, **not** `main`. |
-| `main` | Behind the active branch; merge `8a2fe2c` reconciled them on 30 October. |
-| Last commit before this handoff | `8a2fe2c merge: reconcile main with workspace integration` |
-| Handoff commit | The commit that adds this file. It also publishes all uncommitted work from 30 October to 5 November (see §6). |
+| `main` | Pull requests merge here; the active branch is then brought level with it. |
 
 ```powershell
 git clone https://github.com/kurtreonal/ai-floorplan-analysis.git
@@ -32,6 +26,9 @@ git checkout codex/vlm-localization-experiment
 ---
 
 ## 2. What Git does NOT carry (copy these by hand)
+
+Paths, sizes and hashes below are from the 29 November 2026 move. For another move, make a
+new database dump and archive first; do not reuse the old ones.
 
 A Git push does not move the database, secrets, uploaded drawings or trained
 weights. They are Git-ignored on purpose: they are private or too large. The
@@ -44,7 +41,7 @@ table lists everything the running app needs.
 | `<repo>/.env` | Backend secrets: DB URL, Google OAuth client, session secret, SMTP, test DB URL | **Yes.** Copy it privately; never commit it. |
 | `<repo>/frontend/.env.local` | `VITE_AUTH_ENABLED=true`, `VITE_API_BASE_URL=http://localhost:8000` | **Yes**, for sign-in. Recreate it from `frontend/.env.example` if it is lost. |
 | `<repo>/storage/training/` | Trained symbol-detector weights for the active `power80` profile (`power-quality-20261007-tail-contrast-v12/weights/last.pt`), the `lamps80`/`original56` rollback weights, legend glyph crops, PEC artwork and reviewed-draft captures | **Yes.** Without it, symbol detection and legend artwork fail. |
-| `<repo>/models/vlm/` | SmolVLM-256M base model, experimental adapters, pull-station template, training env | Only for VLM experiments and the pull-station probe. |
+| `<repo>/models/vlm/` | SmolVLM-256M base model, experimental adapters, pull-station template, training env | Only for the pull-station probe and old experiments. |
 | `<repo>/storage/admin-reset/` | Backups made before the workspace reset | Keep them for recovery. The app doesn't need them. |
 | `<repo>/storage/previews/`, `storage/reports/`, `storage/logs/`, `outputs/` | Older derived previews, verification screenshots and exports | Optional. |
 | `<repo>/docs/blueprints/`, `docs/electrical-symbols/` (if present) | Private licensed references and source plans | Only for training and reference work. |
@@ -276,7 +273,7 @@ no provider change, as long as the ports stay the same.
 | Env template | `backend\.venv\Scripts\python.exe scripts\validate_env.py` | `Environment template validation passed.` |
 | Python deps | `.\.venv\Scripts\python.exe -m pip check` | No broken requirements. |
 | Compile | `backend\.venv\Scripts\python.exe -m compileall -q backend/app backend/tests scripts` | Exit 0. |
-| Backend tests (isolated DB) | `backend\.venv\Scripts\python.exe scripts\run_isolated_backend_tests.py` | Pass; see §5 for the last measured result. |
+| Backend tests (isolated DB) | `backend\.venv\Scripts\python.exe scripts\run_isolated_backend_tests.py` | Pass; the baseline is in `CLAUDE.md`. |
 | Frontend lint / tests / build | `npm.cmd run lint`, `npm.cmd test`, `npm.cmd run build` in `frontend/` | Exit 0. The build prints large-chunk warnings; those are known. |
 | DB restore | Compare row counts on old and new PC for `users`, `projects`, `floor_plans`, `layout_versions`, `materials`, `estimates` | Identical. |
 | Originals | Open an existing project, then its floor plan review image | The image loads (this proves `app-storage` was mapped). |
@@ -286,10 +283,13 @@ no provider change, as long as the ports stay the same.
 
 ---
 
-## 5. Verification run on the old PC before the handoff
+## 5. Last migration
 
-See §7. The new PC should reproduce the same numbers. Don't count them as new
-regressions.
+The move from the old PC finished in December 2026: the archive and database were restored
+and the app has run on the new PC since then. The old PC's test results from 29 November
+are in Git history. Compare a new machine with the current baseline in `CLAUDE.md`. The
+current PC keeps the private data root on another drive than §2 lists; the `*_DIR` keys in
+`.env` always say where it is.
 
 ---
 
@@ -334,8 +334,8 @@ Git history.
 - **Panel revisions:** the thesis panel's 27 system items are planned as tickets in
   `docs/PANEL_REVISIONS_PLAN.md`. All 11 open questions were answered on 16 December
   2026. Phases 0 to 3 (T0.1–T0.4, T1.1–T1.4, T2.1, T2.3, T2.4, T3.1–T3.4) and T4.1 are done.
-  Next: T4.2 (Client approval cards) and T2.2, then T5.1–T5.2 and T6.1–T6.3 (T6.1
-  waits on the placement-rules question Q1).
+  Next: T4.2 (Client approval cards) and T2.2, then T5.1–T5.2 and T6.1–T6.3 (VED still has
+  to confirm the placement rules T6.1 starts from).
 
 - **Local VLM migration:** retired on 16 December 2026, with its gateway, training and
   evaluation code (in Git history). The branch name is historical. The production
@@ -352,25 +352,3 @@ Git history.
 - **Brand reference prices:** prices in `docs/catalog/device-brand-quotes-*.json`
   are dated public reference quotes, not negotiated VED prices. Admin must
   confirm them.
-
----
-
-## 7. Handoff verification results (old PC, 29 November 2026)
-
-| Check | Status | Result |
-|---|---|---|
-| Python compile (`backend/app`, `backend/tests`, `scripts`) | PASS | Exit 0. |
-| Frontend lint | PASS | Exit 0. This needed one fix: `eslint.config.js` now ignores the vendored minified Draco decoder in `public/studio-devices/draco/`. |
-| Frontend production build | PASS | Exit 0, with the known large-chunk warnings. |
-| Frontend tests (`npm.cmd test`) | FAIL (known backlog) | 246 failed, 675 passed (921). The last commit before this work (`8a2fe2c`) already failed 218 and passed 703. The 30 Oct–5 Nov UI work changed labels and controls in detection review, routing and analysis settings without updating those tests. |
-| Backend tests (`scripts/run_isolated_backend_tests.py`, isolated DB) | FAIL (known backlog) | 400 failed, 1586 passed, 4 skipped, 8 errors, 1357 subtests passed (6 min 16 s). Most failures are `401 AUTHENTICATION_REQUIRED`: older fixtures create sessions that the 25 October managed-account model (local credential, account access and link checks) now rejects. A baseline for `8a2fe2c` wasn't measured. |
-| Backend tests, re-measured on the new PC (10 December 2026, isolated DB) | FAIL (known backlog) | 87 failed, 1855 passed, 4 skipped, 1446 subtests passed, after the BOM pricing and export fixes in the old review and pricing audit (in Git history). Use this as the current backend baseline. |
-| DB dump | PASS | 51 tables, 20,986,438 bytes, SHA-256 above; `Dump completed` trailer present. |
-| New-PC restore | NOT TESTED | Run §4 on the new PC. |
-
-The backlog in this table was cleared on 16 December 2026; current baselines are in §6.
-
-**Suggested first ticket on the new PC (done 16 December 2026):** repair the test fixtures for the
-managed-account sign-in model (backend 401s) and update the frontend tests
-whose labels drifted. Do it before more feature work, so regressions show up
-again.

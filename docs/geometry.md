@@ -1,7 +1,7 @@
 # Canonical Geometry Schema v1
 
-K1 defines the renderer-independent geometry document shared by future 2D,
-3D, routing, and estimation work. One document describes one project floor in
+K1 defines the renderer-independent geometry document shared by 2D, 3D,
+routing, and estimation. One document describes one project floor in
 one floor-plan coordinate plane. Version 1 is implemented by the frozen Python
 contracts in `backend/app/geometry/canonical.py` and the dependency-free
 JavaScript normalizer in `frontend/src/geometry/canonicalGeometry.js`.
@@ -190,7 +190,7 @@ coordinates in an accessible inspector. Source pixels are converted back with
 `x = pixel_x / pixels_per_meter` and `y = pixel_y / pixels_per_meter`, then the
 complete document is normalized. The authoritative value remains
 `geometry.symbols[*].position` in meters; Konva always derives its displayed
-node from that field, and future 3D must consume the same field.
+node from that field, and 3D consumes the same field.
 
 K5 preserves symbol IDs, class, status, source and processing provenance,
 ordering, and all unrelated floor, coordinate, wall, room, symbol, and route
@@ -205,39 +205,25 @@ service locks the floor, rejects stale writes, and records successful request
 identities so identical retries return the original snapshot. K5 preserves the
 same request identity across its uncertain-result check and retry.
 
-## Accepted local-VLM adapter boundary
+## From detection to canonical geometry
 
-PRE11 freezes the compatibility policy in
-`decisions/0001-canonical-geometry-compatibility.md`. This version-1 contract
-and existing K2 snapshots remain native and readable without rewrite.
-Candidate/review records own source document, page, region, raw evidence, and
-human-decision provenance. An additive canonical extension version 2 is
-reserved, but not implemented,
-for approved source-plane references, first-class openings and panels, optional
-symbol orientation/bounds, and observed/generated route provenance. U2 defines
-compatible candidate data in `FLOOR_PLAN_INTERPRETATION_CANDIDATE_V1.md`; U11 owns any extension dispatcher, exact
-version-2 extension validators, additive persistence, adapter, and new
-append-only version-1 base snapshots.
+The compatibility policy is in `decisions/0001-canonical-geometry-compatibility.md`.
+Version 1 and existing snapshots stay readable without rewriting. Openings, panels,
+device mounting and route provenance are an additive extension (versions 2 to 7), stored
+beside the version-1 snapshot and never inside it.
 
-The local multimodal migration does not change K1 into a model-output schema.
-The VLM will produce a separate, source-pixel
-`FloorPlanInterpretationCandidate` with page/model/prompt/adapter provenance,
-scale evidence, OCR, walls, rooms, symbols, panels, observed routes,
-ambiguities, and warnings. That document must pass strict application
-validation and VED review before a deterministic adapter can create K1 values.
+The analysis pipeline writes a separate, source-pixel `FloorPlanInterpretationCandidate`
+(`FLOOR_PLAN_INTERPRETATION_CANDIDATE_V1.md`) with its page and model provenance, scale
+evidence, OCR, walls, rooms, symbols, panels, observed routes, ambiguities and warnings.
+It must pass strict validation and Designer review before the deterministic adapter
+creates canonical values.
 
-The adapter may convert coordinates to meters only from explicitly approved
-scale evidence. It must preserve the original candidate and human-decision
-history instead of overwriting machine output. Only approved candidates enter
-K2 snapshots. Raw VLM text, tile-local coordinates, token probabilities,
-Konva nodes, and Three.js meshes are never canonical geometry.
-
-Routes visibly traced from the uploaded drawing are `observed` evidence. Future
-A* routes are `generated` geometry with separate algorithm/rule provenance. A
-page with no visible wiring contributes no observed route; the VLM must not
-design or infer one merely to populate `routes`. U2 defines the candidate side
-and U11 must implement the
-accepted PRE11 ownership and versioning policy without changing K1 v1 in place.
+- Coordinates convert to meters only from explicitly approved scale evidence.
+- The original candidate and the human decisions are kept, never overwritten.
+- Raw detector output, tile coordinates, Konva nodes and Three.js meshes are never
+  canonical geometry.
+- Routes traced from the drawing are `observed`; A* routes are `generated`, with their own
+  provenance. A page with no visible wiring has no observed route, and none is invented.
 
 ## Downstream mapping and non-goals
 
@@ -276,13 +262,12 @@ symbols are floor-position markers with stored class identity, not inferred
 mounting heights. Top/perspective controls and explicit saved-layout reload
 are implemented. Rendering creates no separate persisted geometry.
 
-U11 extension metadata is accepted alongside the base response, but extension
-entities are not rendered by this viewer. Extended snapshots remain read-only
-in the K1 editor to prevent a base-only save from dropping reviewed extension
+Extension data is accepted alongside the base response. The viewer uses its
+device mounting and wiring connections but does not draw openings or panels.
+Extended snapshots remain read-only in the K1 editor to prevent a base-only save from dropping reviewed extension
 data. Their interpretation review workspace owns editing.
 
 K5 implements canonical symbol selection, repositioning, and explicit snapshot
-saving. It does not implement wall/room/route editing, symbol class/status
-changes, deletion, resizing, undo/redo, canonical Three.js rendering, routing algorithms,
-quantities, estimates, or reports. The explicit floor elevation still lives in
+saving only. Walls, rooms, routes, symbol class and status, deletion and undo/redo
+are edited in the interpretation review workspace. The explicit floor elevation still lives in
 the snapshot because `project_floors` has no elevation column.
