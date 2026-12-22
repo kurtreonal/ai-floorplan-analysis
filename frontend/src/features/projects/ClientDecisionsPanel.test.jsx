@@ -40,3 +40,13 @@ it('says when there is no decision yet, and shows a load error', async () => {
   render(<ClientDecisionsPanel projectId={7} />)
   expect((await screen.findByRole('alert')).textContent).toBe('Could not load.')
 })
+
+// T2.2: staff see that the Client agreed, to which version, when, and the exact text.
+it('shows the agreement to the process and terms with its text', async () => {
+  workflowRequest.mockResolvedValueOnce([{ ...BASE, id: 1, amount: null, currency: null, subject_type: 'process_terms', subject_version: 2, decision: 'approved', terms_body: 'Second text.' }])
+  render(<ClientDecisionsPanel projectId={7} />)
+  const row = within((await screen.findByText('Process and terms version 2')).closest('li'))
+  expect(row.getByText('Agreed')).toBeTruthy()
+  expect(row.getByText(/2026.* · Test Client/)).toBeTruthy()
+  expect(row.getByText('Second text.').closest('details')).toBeTruthy()
+})

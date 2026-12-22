@@ -6,7 +6,7 @@ function readHashRoute() {
   let route=hash.split('?')[0]
   if (route === '/app/settings') {
     const section = new URLSearchParams(hash.includes('?') ? hash.slice(hash.indexOf('?') + 1) : '').get('section')
-    if (['account','preferences','users','defaults','workspace-data'].includes(section)) route += `?section=${section}`
+    if (['account','preferences','users','defaults','process-terms','workspace-data'].includes(section)) route += `?section=${section}`
   }
   if (/\/interpretation\/[1-9]\d*$/.test(route)) {
     const action=new URLSearchParams(hash.includes('?')?hash.slice(hash.indexOf('?')+1):'').get('measure')

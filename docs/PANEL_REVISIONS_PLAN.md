@@ -3,9 +3,8 @@
 The thesis panel's revision list has 23 manuscript items (M1–M23) and 27 system items
 (S1–S27). This document turns every item into a ticket.
 
-**Status on 22 December 2026:** Phases 0 to 3 are done: T0.1–T0.4, T1.1–T1.4, T2.1,
-T2.3, T2.4 and T3.1–T3.4. T4.1 and T4.2 are done too. Not started: T2.2 (next), T5.1,
-T5.2 and T6.1–T6.3 (VED still has to confirm the rule values for T6.1). Each ticket
+**Status on 22 December 2026:** Phases 0 to 4 are done: T0.1–T0.4, T1.1–T1.4, T2.1–T2.4,
+T3.1–T3.4, T4.1 and T4.2. Not started: T5.1 (next), T5.2 and T6.1–T6.3 (VED still has to confirm the rule values for T6.1). Each ticket
 below says when it was done.
 
 The source list is the panel's Revisions List Form (kept locally as
@@ -180,12 +179,27 @@ labor; R2 updates it.
 - Acceptance: unknown Google user sees a pending message; after activation sign-in works
   as CLIENT; rejected stays blocked; repeat sign-ins create no duplicate request.
 
-**T2.2 Guided client process and agreement to terms** (S7, S12) — needs T4.1's table
+**T2.2 Guided client process and agreement to terms** (S7, S12) — needs T4.1's table;
+**done 22 December 2026**
 - `ClientPortal.jsx` flow: process explanation (steps, assets, charges) → acknowledgement
   → project request → uploads.
 - The acknowledgement is a `client_decisions` row (subject `process_terms`, with the terms
   version).
 - Acceptance: a request is blocked until the current terms version is acknowledged.
+- User decisions, 22 December 2026: while no Admin has saved a text, requests are allowed
+  and there is nothing to agree to; the editor starts from a draft that only describes the
+  app's steps, for VED to review; a returned request needs a new agreement only when the
+  text changed since.
+- Built: the append-only `process_terms` table and `process_terms_service.py`,
+  `GET /api/client/process-terms`, `GET`/`POST /api/admin/process-terms`, and `terms_version`
+  on the request. The agreement is stored in the same transaction as the request and never
+  moves the workflow stage. A missing or old version answers 409 `TERMS_NOT_AGREED`; the page
+  then shows the new text and keeps what was typed. Charges still come from
+  `GET /api/client/upload-rules`. The Admin edits the text in `AdminProcessTerms.jsx`; staff
+  see the agreement and its exact text in "Client decisions". Adding files to a request that
+  was already sent, and projects an Admin creates, need no agreement. Covered by
+  `test_process_terms_http.py`, `ClientPlanSubmission.test.jsx`, `ClientRequestEdit.test.jsx`,
+  `AdminProcessTerms.test.jsx` and `ClientDecisionsPanel.test.jsx`.
 
 **T2.3 Designer request** (S9, S20) — **done 21 December 2026**
 - `GET /api/client/designers` lists active Designers (names only). The Client's choice is
@@ -359,7 +373,7 @@ labor; R2 updates it.
 - Built: `client_decision_service.py`, `GET`/`POST /api/projects/{id}/client-decisions`,
   a `decision` on the Client's quotations and publication, and `ClientDecisionsPanel.jsx`
   on the project page. A unique key refuses simultaneous second decisions. `process_terms`
-  comes with T2.2. Covered by `test_client_decisions_http.py`, `test_role_flow_http.py` and
+  was added by T2.2. Covered by `test_client_decisions_http.py`, `test_role_flow_http.py` and
   `ClientDecisionsPanel.test.jsx`.
 
 **T4.2 Client pricing view** (S10, S11) — depends on T4.1; **done 22 December 2026**

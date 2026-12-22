@@ -21,11 +21,31 @@ router = APIRouter(prefix='/api', tags=['client workflow'])
 logger = logging.getLogger(__name__)
 
 from app.services import client_intake_service as intake
+from app.services import process_terms_service as process_terms
 
 
 @router.get('/client/designers')
 def preferred_designers(user: User = Depends(require_roles('CLIENT')), db: Session = Depends(get_db)):
     return intake.designers(db)
+
+
+@router.get('/client/process-terms')
+def client_process_terms(user: User = Depends(require_roles('CLIENT')), db: Session = Depends(get_db)):
+    """The process and terms a new request must agree to; version is null while none is saved (T2.2)."""
+    return process_terms.client_view(process_terms.current(db))
+
+
+@router.get('/admin/process-terms')
+def admin_process_terms(user: User = Depends(require_roles('ADMIN')), db: Session = Depends(get_db)):
+    return process_terms.admin_view(db)
+
+
+@router.post('/admin/process-terms', status_code=201)
+def save_process_terms(data: process_terms.ProcessTermsCreate, request: Request,
+                       user: User = Depends(require_roles('ADMIN')), db: Session = Depends(get_db)):
+    """Save a new version; earlier versions stay as proof of what Clients agreed to."""
+    require_same_origin(request)
+    return process_terms.save(db, user, data)
 
 
 @router.post('/client/projects', status_code=201)

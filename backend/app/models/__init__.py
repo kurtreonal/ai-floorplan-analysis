@@ -97,3 +97,4 @@ from app.models.site_visit import SiteVisit
 from app.models.project_quotation import ProjectQuotation
 from app.models.project_bid_finalization import ProjectBidFinalization
 from app.models.client_decision import ClientDecision
+from app.models.process_terms import ProcessTerms

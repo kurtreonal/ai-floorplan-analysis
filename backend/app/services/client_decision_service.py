@@ -2,7 +2,9 @@
 
 User decisions, 22 December 2026. The Client decides on two things: the approved plan with
 its BOM, and each quotation, including the final bid. A decision is final for that version;
-a newer version gets its own. Only the plan and the final bid can move the workflow stage:
+a newer version gets its own. The agreement to the process and terms (T2.2) is a third
+subject, recorded with the request in process_terms_service and never accepted here.
+Only the plan and the final bid can move the workflow stage:
 accepting an early, hand-written quotation is recorded only, and accepting the final bid
 leaves the stage at "Bid finalized" for the Admin to start the job. An accepted quotation
 stays the agreed price until the Client accepts a newer one.
@@ -15,9 +17,11 @@ from sqlalchemy.exc import IntegrityError
 
 from app.models import User
 from app.models.client_decision import ClientDecision
+from app.models.process_terms import ProcessTerms
 from app.models.project_quotation import ProjectQuotation
 from app.services import project_workflow_service as workflow
 from app.services.activity_log import record
+from app.services.process_terms_service import SUBJECT as PROCESS_TERMS
 from app.services.quotation_service import BID_SOURCE
 
 PUBLICATION, QUOTATION = 'publication', 'quotation'
@@ -206,6 +210,7 @@ def decisions(db, project):
     quotations = {q.id: q for q in db.scalars(select(ProjectQuotation).where(ProjectQuotation.id.in_(ids(QUOTATION))))} if ids(QUOTATION) else {}
     boms = {p.admin_activity_id: (p.document.get('estimate') or {}) for p in db.scalars(select(DraftBomPublication).where(
         DraftBomPublication.admin_activity_id.in_(ids(PUBLICATION))))} if ids(PUBLICATION) else {}
+    texts = dict(db.execute(select(ProcessTerms.id, ProcessTerms.body).where(ProcessTerms.id.in_(ids(PROCESS_TERMS)))).all()) if ids(PROCESS_TERMS) else {}
     shown = _shown_publication(db, project.id) if ids(PUBLICATION) else None
     agreed = next((q.id for q in _accepted_quotations(db, project.id)), None)
     result = []
@@ -219,6 +224,8 @@ def decisions(db, project):
             'amount': str(quotation.amount) if quotation else bom.get('total'),
             'currency': quotation.currency if quotation else bom.get('currency'),
             'agreed_price': quotation is not None and quotation.id == agreed,
+            # The exact text the Client agreed to before the request (T2.2).
+            'terms_body': texts.get(row.subject_id) if row.subject_type == PROCESS_TERMS else None,
             # The plan or its costs changed after this decision, so the Client decides again.
             'outdated': row.subject_type == PUBLICATION and (shown or {}).get('publication_id') != row.subject_id})
     return result
@@ -234,7 +241,7 @@ def bid_reoffered(db, project_id, actor, note):
     """After the Client rejects a final bid, the next one returns the project to "Bid finalized"."""
     if not _table_ready(db) or workflow.current_stage(db, project_id) != 'client_rejected':
         return
-    last = db.scalar(select(ClientDecision).where(ClientDecision.project_id == project_id)
+    last = db.scalar(select(ClientDecision).where(ClientDecision.project_id == project_id, ClientDecision.subject_type != PROCESS_TERMS)
                      .order_by(ClientDecision.id.desc()).limit(1))
     if last is None or last.subject_type != QUOTATION or last.decision != REJECTED:
         return

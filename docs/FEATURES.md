@@ -145,6 +145,13 @@ All outputs are planning and estimation results, not approved electrical designs
 - Admin settings → Shared defaults → Bid rates: labor rate per m² of floor area, extra
   charges (% of materials) and markup (% of materials + labor). They start empty (no
   assumed rates) and only Admins can see or change them. Used by bid finalization (T3.4).
+- Admin settings → Process and terms: the text a Client must agree to before sending a
+  project request. Each save is a new version, and earlier versions stay readable as proof
+  of what was agreed. Until the first save, the page warns that Clients agree to nothing and
+  offers a draft of the app's steps for VED to review. It has no legal terms. The
+  `process_terms` table is new: run `python -m app.core.schema` on an existing database.
+- "Client decisions" on the project page also shows the Client's agreement to the process
+  and terms: the version, who agreed, when, and the exact text.
 - Placement rules for AI device placement are stored as versions; saving creates a new
   active version and keeps earlier ones unchanged (`/api/admin/placement-rules`, Admin
   only). Each rule names its source and is marked reference until VED confirms it. The
@@ -171,6 +178,12 @@ All outputs are planning and estimation results, not approved electrical designs
 
 ## Client
 
+- A new project request has two steps: the process and terms (how it works, what to prepare
+  and the extra charge the Admin set), then the project details and floor plans. Once an
+  Admin has saved the text, the Client ticks a checkbox to continue, and the server refuses
+  a request without agreement to the current version. If the text changes meanwhile, the
+  Client reads the new one and nothing typed is lost. A returned request needs a new
+  agreement only when the text changed.
 - Sends project requests and floor-plan files (or none, if the plan is not yet
   available), optionally requesting one of VED's active Designers (the accounts the
   Admin has created; removed or disabled accounts are not offered). A request belongs
