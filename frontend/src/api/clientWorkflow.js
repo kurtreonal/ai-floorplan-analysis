@@ -13,6 +13,7 @@ export async function workflowRequest(path, { method = 'GET', body, signal } = {
     const message = data?.detail?.error?.message || (typeof data?.detail === 'string' ? data.detail : Array.isArray(data?.detail)?data.detail.map(x=>`${String(x.loc?.at(-1) || 'Field').replaceAll('_',' ')}: ${x.msg}`).join('. '):null)
     const failure = new Error(message || (response.status === 403 ? 'Your account cannot perform this action.' : 'This request could not be completed.'))
     failure.status = response.status
+    failure.code = data?.detail?.error?.code
     throw failure
   }
   return response.status === 204 ? null : response.json()

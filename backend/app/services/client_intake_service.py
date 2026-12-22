@@ -21,6 +21,8 @@ class ClientRequestDetails(ProjectMetadata):
     name: str = Field(min_length=1, max_length=255)
     contact_number: str = Field(min_length=7, max_length=64, pattern=r'^[+0-9() .\-]+$')
     location: str = Field(min_length=1, max_length=500)
+    # The process and terms version the Client agreed to (T2.2); checked against the current one.
+    terms_version: int | None = Field(default=None, gt=0)
 
     @model_validator(mode='after')
     def service_selection(self):
@@ -57,7 +59,7 @@ def own_project(db, client, project_id, *, pending=False):
 def submit(db, client, data):
     require_fields(db,(ProjectAssignment,'intake_details'),(FloorPlan,'display_name'))
     db.scalar(select(User).where(User.id==client.id).with_for_update())
-    fingerprint=hashlib.sha256(json.dumps(data.model_dump(mode='json'),sort_keys=True).encode()).hexdigest()
+    fingerprint=hashlib.sha256(json.dumps(data.model_dump(mode='json',exclude={'terms_version'}),sort_keys=True).encode()).hexdigest()
     for assignment in db.scalars(select(ProjectAssignment).where(ProjectAssignment.client_id==client.id)).all():
         if details(db,assignment,'intake_details').get('request_id')==str(data.request_id):
             if details(db,assignment,'intake_details').get('request_hash')!=fingerprint:
@@ -65,12 +67,14 @@ def submit(db, client, data):
             return db.get(Project,assignment.project_id)
     if data.preferred_designer_id and data.preferred_designer_id not in {u['id'] for u in designers(db)}:
         raise HTTPException(422,'Choose an available preferred designer.')
+    from app.services import process_terms_service as process_terms
+    terms=process_terms.require_agreement(db,data.terms_version)
     from app.models.role import Role
     admin = next((u for u in db.scalars(select(User).join(Role).where(Role.name=='ADMIN').order_by(User.id)).all()
                   if account_enabled(db,u.id)),None)
     if not admin: raise HTTPException(503,'An Admin account is needed to receive your submission.')
     project = Project(owner_id=admin.id, client_name=client.display_name,
-        **data.model_dump(exclude={'request_id','preferred_designer_id','service_types','service_category','service_scopes','client_name','layout_type','allocated_budget'}))
+        **data.model_dump(exclude={'request_id','terms_version','preferred_designer_id','service_types','service_category','service_scopes','client_name','layout_type','allocated_budget'}))
     db.add(project); db.flush()
     db.add(ProjectAssignment(project_id=project.id,client_id=client.id,created_by_user_id=client.id,
         intake_details={'status':'pending_admin','preferred_designer_id':data.preferred_designer_id,
@@ -80,6 +84,7 @@ def submit(db, client, data):
     requested=db.get(User,data.preferred_designer_id) if data.preferred_designer_id else None
     workflow.record(db,project.id,'submitted',client,f'Client submitted a project request and asked for {requested.display_name}.' if requested
         else 'Client submitted a project request with no Designer preference.')
+    process_terms.record_agreement(db,client,project.id,terms)
     db.commit()
     return project
 
@@ -185,10 +190,15 @@ def request_details(db,client,project_id):
     from app.services.project_budget import allocated
     from app.services import project_workflow_service as workflow
     category,scopes=selection(project,intake)
+    editable=intake.get('status')=='pending_admin' and workflow.current_stage(db,project_id)=='returned_to_client'
+    from app.services import process_terms_service as process_terms
+    terms=process_terms.to_agree(db,project_id) if editable else None
     returned=workflow.return_notes(db,[project_id]).get(project_id)
     return {'id':project.id,**{key:getattr(project,key) for key in EDITABLE},'service_category':category,'service_scopes':scopes,
             'allocated_budget':allocated(db,project_id),'return_note':returned,
-            'editable':intake.get('status')=='pending_admin' and workflow.current_stage(db,project_id)=='returned_to_client'}
+            'editable':editable,
+            # Set only when the text changed since this request was agreed to (T2.2).
+            'terms_to_agree':process_terms.client_view(terms) if terms else None}
 
 
 def resubmit(db,client,project_id,data):
@@ -200,11 +210,14 @@ def resubmit(db,client,project_id,data):
     if data.preferred_start_date!=project.preferred_start_date:
         try:not_in_past(data.preferred_start_date)
         except ValueError as error:raise HTTPException(422,str(error)) from None
+    from app.services import process_terms_service as process_terms
+    terms=process_terms.require_agreement(db,data.terms_version,project_id)
     for key in EDITABLE:setattr(project,key,getattr(data,key))
     assignment=db.get(ProjectAssignment,project_id)
     assignment.intake_details={**(assignment.intake_details or {}),'service_category':data.service_category,
         'service_scopes':data.service_scopes,'allocated_budget':str(data.allocated_budget.quantize(Decimal('.01')))}
     record(db,client,'CLIENT_REQUEST_RESUBMITTED','project',project_id,'Client updated the returned request and sent it again.')
     workflow.record(db,project_id,'submitted',client,'Client updated the request and sent it again.')
+    process_terms.record_agreement(db,client,project_id,terms)
     db.commit()
     return request_details(db,client,project_id)

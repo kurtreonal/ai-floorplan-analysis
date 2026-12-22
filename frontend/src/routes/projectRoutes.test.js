@@ -12,6 +12,7 @@ describe('project hash routes', () => {
     expect(parseProjectRoute('/app')).toEqual({ view: 'dashboard', projectId: null })
     expect(parseProjectRoute('/app/projects')).toEqual({ view: 'dashboard', projectId: null, section: 'projects' })
     expect(parseProjectRoute('/app/settings')).toEqual({ view: 'settings', projectId: null, settingsSection: 'account' })
+    expect(parseProjectRoute('/app/settings?section=process-terms').settingsSection).toBe('process-terms')
     expect(parseProjectRoute('/app/projects/42')).toEqual({ view: 'project', projectId: 42 })
     expect(getProjectHref(42)).toBe('#/app/projects/42')
   })

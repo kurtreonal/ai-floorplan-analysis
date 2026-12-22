@@ -17,7 +17,7 @@ class ClientDecision(Base):
                                        name='uq_client_decision_subject'),)
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     project_id: Mapped[int] = mapped_column(BigInteger, ForeignKey('projects.id'), index=True)
-    # 'publication' (the approved plan and its BOM) or 'quotation'; T2.2 adds 'process_terms'.
+    # 'publication' (the approved plan and its BOM), 'quotation', or 'process_terms' (T2.2).
     subject_type: Mapped[str] = mapped_column(String(24))
     subject_id: Mapped[int] = mapped_column(BigInteger)
     subject_version: Mapped[int] = mapped_column(BigInteger)

@@ -12,13 +12,13 @@ simplification work. Finished items are removed; their full notes are in Git his
 | Very large files and "Demo" names | §5 |
 | Package barrel imports | §5 |
 
-## 2. Test status (22 December 2026, after T4.2)
+## 2. Test status (22 December 2026, after T2.2)
 
 | Suite | Result |
 |---|---|
-| Frontend (`npm.cmd test`) | **991 passed, 0 failed**; all 144 test files load |
+| Frontend (`npm.cmd test`) | **998 passed, 0 failed**; all 145 test files load |
 | Frontend lint and build | PASS |
-| Backend (isolated DB) | **1995 passed**, 4 skipped, 0 failed. One of the flaky pricing pair (§4) may still fail in some full runs |
+| Backend (isolated DB) | **1999 passed**, 4 skipped, 0 failed. One of the flaky pricing pair (§4) may still fail in some full runs |
 | `compileall` (app, tests, scripts) | PASS |
 
 ## 3. Bugs

@@ -1,15 +1,7 @@
 import {LAYOUT_TYPES} from './projectIntake.js'
+import {extraChargeText} from './extraCharge.js'
 
-// T2.4b (panel item S16): what a Client can add, and the extra charge read from Admin
-// settings. Only the extra-charge percentage reaches Clients; labor rate and markup stay
-// Admin-only (user decision, 21 December 2026).
-function extraChargeText(rules,failed){
-  if(failed)return 'Extra charges could not be loaded right now. Admin confirms any charges when reviewing your request.'
-  if(!rules)return 'Checking extra charges…'
-  if(rules.extra_charge_percent==null)return 'No extra charge is set.'
-  return `Extra charge: ${Number(rules.extra_charge_percent)}% of the material estimate is added to the bid.`
-}
-
+// T2.4b (panel item S16): what a Client can add, and the extra charge from Admin settings.
 export function UploadRulesNotice({allowed,scopes=[],rules,failed}){
   const names=LAYOUT_TYPES.filter(([id])=>allowed.includes(id)).map(([,label])=>label)
   const all=['lighting','power','data'].every(id=>allowed.includes(id))
