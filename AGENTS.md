@@ -507,6 +507,9 @@ that mapping.
   manage their own sign-in methods; never access designer drafts or Designer and Admin
   mutation endpoints.
 
+A project's Client, every Admin and its assigned Designer share that project's messages;
+nobody else can read or post there.
+
 Never trust user IDs, project owner IDs or role names supplied by the frontend
 without server-side validation.
 

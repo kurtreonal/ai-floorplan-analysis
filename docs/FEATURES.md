@@ -273,6 +273,17 @@ All outputs are planning and estimation results, not approved electrical designs
   and Designers write to the Admin inbox. Replies append to the conversation.
 - The public landing page has a contact form for visitors (no account; Admin replies
   by email link). Limit: five messages per hour per user or address.
+- Project messages: each project has one conversation between its Client, VED Admin and the
+  assigned Designer. Nobody else can read or post; a Designer who is reassigned loses access
+  at once, and the new one sees the earlier messages. A Client can write as soon as the
+  request is sent. Messages are plain text (up to 2,000 characters) and can't be edited or
+  deleted. The `project_messages` and `project_message_reads` tables are new: run
+  `python -m app.core.schema` on an existing database.
+  - Every role has a bell with the number of unread project messages. A Designer finds them
+    in the bell's Messages tab. Opening one shows the conversation without leaving the page.
+  - The conversation also opens from "Project messages" on the project page, or "Messages"
+    in the Client's project list. New messages appear within a minute.
+  - This is separate from the Inbox above, which stays for messages to VED Admin.
 - Designers get comment and system notifications (catalog/default changes) from
   existing Admin activity records.
 

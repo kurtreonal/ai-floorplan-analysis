@@ -20,6 +20,7 @@ import { ClientPortal } from '../projects/ClientPortal.jsx'
 import '../projects/clientWorkflow.css'
 import { MutationNotifications } from '../../components/MutationNotifications.jsx'
 import { NotificationCenter } from '../../components/NotificationCenter.jsx'
+import { ProjectMessagesProvider } from '../messages/ProjectMessagesProvider.jsx'
 import { ContactCenter } from '../contact/ContactCenter.jsx'
 import { AdminWorkspace } from '../admin/AdminWorkspace.jsx'
 
@@ -54,10 +55,11 @@ export function ProtectedAppPage({ route, session }) {
   return (
     <UserPreferencesProvider key={session.user.id ?? session.user.email ?? 'session'} userId={session.user.id ?? session.user.email ?? 'session'} loadSharedDefaults={session.user.role !== 'CLIENT'}>
     <MutationNotifications/>
+    <ProjectMessagesProvider>
     <div className={`project-app studio-shell${projectRoute.view === 'demo-interpretation' ? ' studio-canvas-first' : ''}`}>
       <WorkspaceSidebar projectRoute={projectRoute} session={session} navigationBlocked={navigationBlocked} />
       <div className="studio-content">
-      <header className="studio-topbar"><div className="studio-topbar-start">{projectRoute.view!=='demo-interpretation' && session.user.role==='DESIGNER' && <NotificationCenter/>}<span className="mono">VED / {projectRoute.projectId ? `PROJECT ${projectRoute.projectId}` : projectRoute.view === 'administration' ? 'ADMINISTRATION' : !projectRoute.section && projectRoute.view === 'dashboard' ? 'DASHBOARD' : 'WORKSPACE'}</span></div><ContactCenter isAdmin={session.user.role==='ADMIN'}/></header>
+      <header className="studio-topbar"><div className="studio-topbar-start">{projectRoute.view!=='demo-interpretation' && <NotificationCenter role={session.user.role}/>}<span className="mono">VED / {projectRoute.projectId ? `PROJECT ${projectRoute.projectId}` : projectRoute.view === 'administration' ? 'ADMINISTRATION' : !projectRoute.section && projectRoute.view === 'dashboard' ? 'DASHBOARD' : 'WORKSPACE'}</span></div><ContactCenter isAdmin={session.user.role==='ADMIN'}/></header>
 
       {session.error && (
         <div className="auth-message auth-message-error project-shell-error" role="alert">
@@ -127,6 +129,7 @@ export function ProtectedAppPage({ route, session }) {
       </main>
       </div>
     </div>
+    </ProjectMessagesProvider>
     </UserPreferencesProvider>
   )
 }
