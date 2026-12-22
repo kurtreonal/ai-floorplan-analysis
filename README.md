@@ -196,7 +196,7 @@ final bid with labor and markup, and the API records the Client's decisions. Nex
 Client's approve/reject screens, project messaging with availability, and AI placement
 proposals. Progress is tracked in
 [`docs/PANEL_REVISIONS_PLAN.md`](docs/PANEL_REVISIONS_PLAN.md), and the latest summary
-is in [`docs/MIGRATION_HANDOFF.md` §6](docs/MIGRATION_HANDOFF.md#6-where-development-stands-as-of-22-december-2026).
+is in [`docs/MIGRATION_HANDOFF.md` §6](docs/MIGRATION_HANDOFF.md#6-where-development-stands-as-of-23-december-2026).
 
 > [!NOTE]
 > Vercel serves the frontend only; there is no hosted backend yet.

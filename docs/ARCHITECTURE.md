@@ -180,14 +180,14 @@ until a client request is assigned). Roles and ownership always come from the da
 
 ## 7. Database
 
-The models in `backend/app/models/` are the full list: 65 tables on 22 December 2026.
+The models in `backend/app/models/` are the full list: 66 tables on 23 December 2026.
 `python -m app.core.schema` creates missing tables and prints the list. It never alters or
 drops anything, and there are no migrations.
 
 | Area | Tables |
 |---|---|
 | Accounts | `roles`, `users`, `account_access`, `local_credentials`, `linked_identities`, `account_emails`, `email_challenges`, `account_signup_requests`, `trusted_devices` (unused) |
-| Projects and workflow | `projects`, `project_floors`, `project_assignments`, `project_workflow_events`, `site_visits`, `client_decisions`, `process_terms`, `project_messages`, `project_message_reads`, `application_defaults`, `admin_activity`, `contact_messages` |
+| Projects and workflow | `projects`, `project_floors`, `project_assignments`, `project_workflow_events`, `site_visits`, `client_availability_slots`, `client_decisions`, `process_terms`, `project_messages`, `project_message_reads`, `application_defaults`, `admin_activity`, `contact_messages` |
 | Plans and files | `floor_plans`, `floor_plan_sources`, `floor_plan_pages`, `floor_plan_lifecycle_events`, `processing_artifacts`, `floor_elevation_settings`, `page_scale_settings`, `plan_measurement_settings` |
 | Processing and review | `processing_jobs`, `processing_job_attempts`, `processing_job_cancellations`, `processing_drawing_selections`, `interpretation_page_outcomes`, `floor_plan_interpretation_runs`, `floor_plan_interpretation_reviews`, `interpretation_releases` (unused) |
 | Older detection path | `walls`, `detected_symbols`, `detection_reviews`, `detection_class_corrections`, `manual_symbols` |
@@ -201,12 +201,12 @@ seeds `ADMIN` and `DESIGNER`; `scripts/provision_client_workflow.py` adds `CLIEN
 
 ## 8. API
 
-178 operations on 22 December 2026. The live list is at `/docs` while the API runs.
+181 operations on 23 December 2026. The live list is at `/docs` while the API runs.
 
 | Prefix | Covers |
 |---|---|
 | `/api/auth` | Password and Google sign-in, session, email codes, sign-in methods |
-| `/api/projects` | Projects, floors, uploads, scale and height settings, layouts, routes, BOM, estimates, client pricing, workflow, site visits, quotations, bids, Client decisions, project messages |
+| `/api/projects` | Projects, floors, uploads, scale and height settings, layouts, routes, BOM, estimates, client pricing, workflow, site visits, Client availability, quotations, bids, Client decisions, project messages |
 | `/api/floor-plans`, `/api/processing-jobs` | Processing jobs, interpretation runs and reviews, stored detections, review images |
 | `/api/client` | Client portal, process and terms, project requests and files, published plans, BOMs and quotations |
 | `/api/admin` | Accounts, sign-up requests, draft approvals, legends, labelling, materials, pairings, defaults, process and terms, placement rules, activity, workspace reset |

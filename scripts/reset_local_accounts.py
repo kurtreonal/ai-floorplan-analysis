@@ -44,6 +44,8 @@ PROJECT_DATA_TABLES = frozenset({
     "client_decisions",
     # Added 22 December 2026: project messages (T5.1).
     "project_messages", "project_message_reads",
+    # Added 23 December 2026: Client availability (T5.2).
+    "client_availability_slots",
 })
 
 
