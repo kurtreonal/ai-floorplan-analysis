@@ -12,7 +12,7 @@ import { STAGE_GROUPS, stageLabel } from '../projects/workflowStages.js'
 
 const date = value => {
   if (!value) return null
-  const parsed = new Date(/[zZ]|[+-]\d\d:\d\d$/.test(value) ? value : `${value}Z`)
+  const parsed = new Date(value)
   return Number.isNaN(parsed.getTime()) ? null : parsed
 }
 const when = value => date(value)?.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) || 'Date unavailable'
