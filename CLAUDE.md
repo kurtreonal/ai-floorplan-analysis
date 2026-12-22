@@ -12,7 +12,7 @@ Code and the Windows details that are easy to get wrong.
 ## Start here (new machine or new session)
 
 1. **New PC?** Read `docs/MIGRATION_HANDOFF.md` first. It lists the private
-   files Git does not carry: `C:/VED-private/`, `.env`,
+   files Git does not carry: the private data root, `.env`,
    `frontend/.env.local`, `storage/training/`, `models/vlm/` and the MySQL
    dump. It also has the restore and verification steps. Don't start feature
    work until its §4 checklist passes.
@@ -29,7 +29,7 @@ Code and the Windows details that are easy to get wrong.
 | Python | 3.13.7, venv at `backend/.venv`. Always call `backend\.venv\Scripts\python.exe`, never a bare `python`. |
 | Node | 22.19.0 portable at `%LOCALAPPDATA%\Programs\node-v22.19.0-win-x64`. In PowerShell use **`npm.cmd`**, not `npm`. |
 | DB | XAMPP MariaDB 10.4 on `127.0.0.1:3306`, database `ved_electrical`, app user `ved_app`. Credentials are only in the root `.env`. |
-| Private data root | `C:/VED-private/app-storage/*`, set by the `*_DIR` keys in `.env` |
+| Private data root | The `app-storage` folder that the `*_DIR` keys in `.env` point to; the drive can differ per PC |
 | Detector weights | `storage/training/power-quality-20261007-tail-contrast-v12/weights/last.pt` (profile `power80`). Git-ignored. |
 | GPU | RTX 2060 (6 GB). The venv has the CUDA build `torch 2.15.0+cu132` (optional; see `docs/MIGRATION_HANDOFF.md` §3.4). Detection stays on CPU unless `DEVELOPMENT_SYMBOL_DEVICE=cuda:0` is set. |
 | MySQL client tools | `C:\xampp\mysql\bin\mysql.exe`, `mysqldump.exe` |

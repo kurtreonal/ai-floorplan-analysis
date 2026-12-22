@@ -167,9 +167,9 @@ assume it.
 ## 4. Failure analysis
 
 Evidence: progress-ledger entries in the old VLM progress log (in Git history),
-the old detection corrections note (in Git history), the "Development
-symbol-quality experiments" section of `backend/README.md`, and the code in
-§3.
+the old detection corrections note and the old "Development symbol-quality
+experiments" section of `backend/README.md` (both in Git history), and the code
+in §3.
 
 ### F1. Symbols are too small when they reach the model
 

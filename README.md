@@ -192,8 +192,9 @@ ai-floorplan-analysis/
 ## Project status
 
 The full Client → Admin → Designer → Admin → Client workflow runs locally, through the
-final bid with labor and markup. Next: Client approve/reject decisions, project
-messaging with availability, and AI placement proposals. Progress is tracked in
+final bid with labor and markup, and the API records the Client's decisions. Next: the
+Client's approve/reject screens, project messaging with availability, and AI placement
+proposals. Progress is tracked in
 [`docs/PANEL_REVISIONS_PLAN.md`](docs/PANEL_REVISIONS_PLAN.md), and the latest summary
 is in [`docs/MIGRATION_HANDOFF.md` §6](docs/MIGRATION_HANDOFF.md#6-where-development-stands-as-of-22-december-2026).
 
@@ -206,14 +207,14 @@ is in [`docs/MIGRATION_HANDOFF.md` §6](docs/MIGRATION_HANDOFF.md#6-where-develo
 |---|---|
 | [`docs/FEATURES.md`](docs/FEATURES.md) | What the app does, by role and area |
 | [`docs/MIGRATION_HANDOFF.md`](docs/MIGRATION_HANDOFF.md) | New-machine setup, private data restore, current status |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Layers, authentication, schema, API surface and AI design |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | How the app is built: layers, pipeline, roles, schema and API |
 | [`docs/REPOSITORY_REFERENCE.md`](docs/REPOSITORY_REFERENCE.md) | Map of the code, run and verify commands |
 | [`docs/geometry.md`](docs/geometry.md) | The canonical geometry shared by 2D, 3D, routing and costing |
 | [`docs/PANEL_REVISIONS_PLAN.md`](docs/PANEL_REVISIONS_PLAN.md) | Ticket plan and status for the thesis panel's revisions |
-| [`docs/AUDIT.md`](docs/AUDIT.md) | Known bugs, test status and the cleanup checklist |
+| [`docs/AUDIT.md`](docs/AUDIT.md) | Open issues and test status |
 | [`docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`](docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md) | Plan for better symbol detection on complex scans |
 | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Production deployment and repository protection |
-| [`backend/README.md`](backend/README.md) | Backend setup, API details and symbol labelling |
+| [`backend/README.md`](backend/README.md) | Backend setup, maintenance and symbol labelling |
 | [`docs/history/`](docs/history/) | Original functional spec and per-ticket backend notes |
 
 ## Contributing and license

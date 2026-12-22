@@ -5,7 +5,7 @@ The thesis panel's revision list has 23 manuscript items (M1–M23) and 27 syste
 
 **Status on 22 December 2026:** Phases 0 to 3 are done: T0.1–T0.4, T1.1–T1.4, T2.1,
 T2.3, T2.4 and T3.1–T3.4. T4.1 is done too. Not started: T4.2 and T2.2 (both next),
-T5.1, T5.2 and T6.1–T6.3 (T6.1 waits on Q1). Each ticket below says when it was done.
+T5.1, T5.2 and T6.1–T6.3 (VED still has to confirm the rule values for T6.1). Each ticket below says when it was done.
 
 The source list is the panel's Revisions List Form (kept locally as
 `docs/VED-Revisions-List.pdf`, not committed because it names the team and adviser).
@@ -21,12 +21,10 @@ The source list is the panel's Revisions List Form (kept locally as
 | S25, S27 AI placement | VED supplies placement rules, stored as Admin settings. AI placements are proposals a Designer must accept. |
 | S1–S3 UI/UX, demo bugs, cost estimate | Start with our own end-to-end audit, then fix what it finds. |
 
-Rules these decisions change, to be updated in the ticket that implements them:
-
-- `AGENTS.md` §23: sign-in stops being strictly invitation-only (T2.1), and the Client
-  role gains approve/reject actions (T4.1).
-- Manuscript Chapter 1 scope (paragraph 123 of the 4 November revision) currently excludes
-  labor; T3.4 and M2 update it.
+Rules these decisions changed: `AGENTS.md` §23 (Google sign-up requests in T2.1, Client
+decisions in T4.1).
+Still open: manuscript Chapter 1 scope (paragraph 123 of the 4 November revision) excludes
+labor; R2 updates it.
 
 ## 2. Constraints for every ticket
 
@@ -383,7 +381,7 @@ Rules these decisions change, to be updated in the ticket that implements them:
 
 ### Phase 6 — AI placement proposals
 
-**T6.1 Placement-rule editor** (S25) — depends on T1.4; blocked by Q1
+**T6.1 Placement-rule editor** (S25) — depends on T1.4; Q1 is answered (§5), VED confirms the rule values
 - Admin UI for `placement_rule_sets` with schema-validated rules.
 - Acceptance: activating a new version leaves earlier proposals unchanged.
 
