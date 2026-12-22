@@ -120,7 +120,8 @@ def bid_notes(bid):
     if bid['kind'] == 'preview':
         title = 'LABOR AND MARKUP PREVIEW (NOT BINDING)'
         shown = lambda key: bid.get(key) or 'Not set'
-        return [[title, 'Labor rate per m²', shown('labor_rate_per_square_meter'),
+        outdated = [[title, 'The last final bid used an earlier approved BOM. Finalize the bid again.']] if bid.get('outdated') else []
+        return [*outdated, [title, 'Labor rate per m²', shown('labor_rate_per_square_meter'),
                  'Labor is added when the Admin finalizes the bid with the floor area.'],
                 [title, 'Extra charges % of materials', shown('extra_charge_percent')],
                 [title, 'Markup %', shown('markup_percent')]]

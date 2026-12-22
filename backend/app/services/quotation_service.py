@@ -3,7 +3,9 @@
 The Admin saves quotation versions by hand and publishes them; the assigned Designer reads
 them; the Client sees published versions of their own project only. Publishing is not held
 back by the site-visit gate, since S13 allows a quotation after a talk with VED (user
-decision, 21 December 2026). Client acceptance comes with ticket T4.1.
+decision, 21 December 2026), except for a version made from the final bid: that one carries
+the estimate, so it needs the visit and an approved BOM that is still current. Client
+acceptance comes with ticket T4.1.
 """
 from datetime import date, datetime
 
@@ -13,6 +15,11 @@ from sqlalchemy import func, inspect, select
 from app.models import Project, User
 from app.models.project_quotation import ProjectQuotation
 from app.services.activity_log import record
+
+BID_SOURCE = 'bid_finalization'
+# The only text ever shown for a final bid's version. The labor rate, floor area and
+# percentages stay Admin-only (user decision, 22 December 2026).
+BID_SCOPE_SUMMARY = 'Final bid from the approved BOM: materials, extra charges, labor and markup.'
 
 
 def _table_ready(db):
@@ -33,7 +40,10 @@ def _money(quotation):
 
 
 def client_response(quotation):
-    return {'id': quotation.id, 'version': quotation.version, 'scope_summary': quotation.scope_summary,
+    # Bid versions saved before 22 December 2026 stored the rates in their text, and saved
+    # versions are never rewritten, so the stored text of a bid version is not shown to anyone.
+    scope = BID_SCOPE_SUMMARY if quotation.source == BID_SOURCE else quotation.scope_summary
+    return {'id': quotation.id, 'version': quotation.version, 'scope_summary': scope,
             'amount': str(quotation.amount), 'currency': quotation.currency,
             'valid_until': quotation.valid_until.isoformat() if quotation.valid_until else None,
             'published_at': quotation.published_at.isoformat() if quotation.published_at else None}
@@ -109,6 +119,14 @@ def publish(db, actor, project, quotation_id):
         raise HTTPException(409, 'This quotation version is already published.')
     if quotation.valid_until is not None and quotation.valid_until < date.today():
         raise HTTPException(422, 'This quotation has expired. Save a new version with a later validity date.')
+    if quotation.source == BID_SOURCE:
+        from app.services.bid_finalization_service import is_current
+        from app.services.site_visit_service import require_completed_visit
+        if not is_current(db, project.id, quotation.id):
+            raise HTTPException(409, 'This final bid was made from an earlier approved BOM. Finalize the bid again '
+                                     'and publish that version.')
+        require_completed_visit(db, project.id, 'This project needs a completed site visit before its final bid '
+                                                'is published to the Client.')
     quotation.published_at, quotation.published_by = datetime.now(), actor.id
     record(db, actor, 'QUOTATION_PUBLISHED', 'project', project.id,
            f'Published quotation version {quotation.version} ({_money(quotation)}) to the Client.')

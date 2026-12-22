@@ -8,8 +8,9 @@ const shown = value => new Date(value).toLocaleString([], { dateStyle: 'medium',
 // T3.4 (panel items S22-S24): the Admin finalizes the bid from the approved BOM. The server
 // adds the extra charges, labor (rate x the floor area entered here) and markup, captures
 // the rates in use, and saves the grand total as a new quotation version. Nothing is
-// calculated here; the panel only shows the server's figures.
-export function BidFinalizationPanel({ projectId, onChanged }) {
+// calculated here; the panel only shows the server's figures. The server also says which
+// finalization still matches the approved BOM; refreshKey reloads it when the page does.
+export function BidFinalizationPanel({ projectId, refreshKey, onChanged }) {
   const [state, setState] = useState(null)
   const [area, setArea] = useState('')
   const [busy, setBusy] = useState(false), [error, setError] = useState('')
@@ -18,7 +19,7 @@ export function BidFinalizationPanel({ projectId, onChanged }) {
     const c = new AbortController()
     workflowRequest(url, { signal: c.signal }).then(setState).catch(e => { if (e.name !== 'AbortError') setError(e.message) })
     return () => c.abort()
-  }, [url])
+  }, [url, refreshKey])
 
   async function finalize(event) {
     event.preventDefault()
@@ -42,8 +43,9 @@ export function BidFinalizationPanel({ projectId, onChanged }) {
         <label>Floor area (m²)<input type="number" required min="0.01" step="0.01" value={area} disabled={busy} onChange={e => setArea(e.target.value)}/></label>
         <Button type="submit" disabled={busy}>{busy ? 'Finalizing…' : 'Finalize bid'}</Button>
       </form>}
-      {state.finalizations.length > 0 && <ul className="bid-finalization-list">{state.finalizations.map((f, index) => <li key={f.id}>
-        <strong>{money(f.grand_total, f.currency)}</strong>{index === 0 && <span className="quotation-status"> Current</span>}
+      {state.finalizations.length > 0 && !state.current_finalization_id && <p role="note">The approved BOM changed after the last final bid, so that bid no longer applies. Finalize the bid again.</p>}
+      {state.finalizations.length > 0 && <ul className="bid-finalization-list">{state.finalizations.map(f => <li key={f.id}>
+        <strong>{money(f.grand_total, f.currency)}</strong>{f.id === state.current_finalization_id && <span className="quotation-status"> Current</span>}
         <small>{shown(f.finalized_at)}{f.finalized_by_name ? ` · ${f.finalized_by_name}` : ''}</small>
         <dl>
           <dt>Materials</dt><dd>{money(f.material_total, f.currency)}</dd>

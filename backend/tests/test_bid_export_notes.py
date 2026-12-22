@@ -31,6 +31,8 @@ def test_preview_rows_are_labelled_not_binding_and_name_unset_rates():
          'Labor is added when the Admin finalizes the bid with the floor area.'],
         ['LABOR AND MARKUP PREVIEW (NOT BINDING)', 'Extra charges % of materials', '5.00'],
         ['LABOR AND MARKUP PREVIEW (NOT BINDING)', 'Markup %', 'Not set']]
+    assert bid_notes({**PREVIEW, 'outdated': True})[0] == [
+        'LABOR AND MARKUP PREVIEW (NOT BINDING)', 'The last final bid used an earlier approved BOM. Finalize the bid again.']
 
 
 def test_rows_reach_the_csv_and_the_spreadsheet():

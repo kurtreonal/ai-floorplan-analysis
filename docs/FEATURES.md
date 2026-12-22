@@ -80,7 +80,7 @@ All outputs are planning and estimation results, not approved electrical designs
   project to "For quotation" where the workflow allows it); an expired version can't be
   published. The assigned Designer can read them. The Client sees the newest published
   version on their project list, and `/api/client/projects/{id}/quotations` lists all
-  published versions. Quotations aren't held back by the site-visit gate. The
+  published versions. Quotations written by hand aren't held back by the site-visit gate. The
   `project_quotations` table is new: run `python -m app.core.schema` on an existing
   database.
 - Final bid (Admin only): on the project page the Admin enters the floor area and
@@ -90,14 +90,20 @@ All outputs are planning and estimation results, not approved electrical designs
   the finalization, so later rate changes never alter it. Finalizing is refused while the
   approved BOM has unpriced or unmeasured rows, uses more than one currency, or a rate is
   not set. Each finalization saves its grand total as a new, unpublished quotation version,
-  and moves a project at "Client approved" to "Bid finalized". The
+  and moves a project at "Client approved" to "Bid finalized". That version's text names
+  what the total covers, never the rates or floor area, and publishing it needs the
+  completed site visit while the gate is on. The
   `project_bid_finalizations` table is new: run `python -m app.core.schema`.
+- A final bid applies only to the approved BOM it was made from. When that BOM is replaced
+  (a price refresh that changes a price, another approved plan) or withdrawn (a returned
+  plan), the bid stays in the history but is no longer shown as the final total, and its
+  unpublished version can't be published. The Admin is told to finalize again.
 - Labor and markup in estimates: under the approved BOM (estimate page and Client portal)
   and in the cost-estimate PDF, the finalized bid adds lines for extra charges, labor and
   markup and a "Final bid total". The Admin's copy shows the rates and floor area; the
-  Designer and the Client see the amounts only, and the Client only once that bid's
-  quotation version is published. Before any finalization the Admin sees a non-binding
-  preview of the current rates instead. A project-wide BOM CSV or XLSX export lists the
+  Designer and the Client see the amounts only, and the Client only the newest bid whose
+  quotation version is published. Without a bid for the current BOM the Admin sees a
+  non-binding preview of the current rates instead. A project-wide BOM CSV or XLSX export lists the
   same rows after the totals.
 - Services: one category (New construction, Renovation or Maintenance / repair; a single
   choice) and at least one scope (Electrical, Data, CCTV). "Other" was retired; older

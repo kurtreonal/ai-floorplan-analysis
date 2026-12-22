@@ -16,7 +16,7 @@ const FINAL = { id: 1, currency: 'PHP', material_total: '600.00', extra_charge_p
 // T3.4 (panel items S22-S24): the server computes the bid; the panel sends only the area.
 it('finalizes with the floor area and shows the server breakdown', async () => {
   workflowRequest.mockResolvedValueOnce({ approved_bom: BOM, finalizations: [] }).mockResolvedValueOnce(FINAL)
-    .mockResolvedValueOnce({ approved_bom: BOM, finalizations: [FINAL] })
+    .mockResolvedValueOnce({ approved_bom: BOM, finalizations: [FINAL], current_finalization_id: 1 })
   const onChanged = vi.fn()
   render(<BidFinalizationPanel projectId={7} onChanged={onChanged} />)
   expect(await screen.findByText(money(600))).toBeTruthy()
@@ -39,4 +39,17 @@ it('offers no finalize form without a complete approved BOM', async () => {
   render(<BidFinalizationPanel projectId={7} />)
   expect(await screen.findByText('No approved BOM yet. Approve a Designer proposal first.')).toBeTruthy()
   expect(screen.queryByLabelText('Floor area (m²)')).toBeNull()
+})
+
+// A newer approved BOM leaves the old bid in the history but no longer current.
+it('marks only the bid of the current approved BOM as current, and reloads with the page', async () => {
+  workflowRequest.mockResolvedValueOnce({ approved_bom: BOM, finalizations: [FINAL], current_finalization_id: 1 })
+    .mockResolvedValueOnce({ approved_bom: { ...BOM, publication_id: 10 }, finalizations: [FINAL], current_finalization_id: null })
+  const { rerender } = render(<BidFinalizationPanel projectId={7} refreshKey={0} />)
+  expect(await screen.findByText('Current')).toBeTruthy()
+  expect(screen.queryByRole('note')).toBeNull()
+  rerender(<BidFinalizationPanel projectId={7} refreshKey={1} />)
+  expect((await screen.findByRole('note')).textContent).toMatch(/no longer applies. Finalize the bid again/)
+  expect(screen.queryByText('Current')).toBeNull()
+  expect(screen.getByText(money(41507.16))).toBeTruthy()
 })

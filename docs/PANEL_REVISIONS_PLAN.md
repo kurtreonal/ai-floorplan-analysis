@@ -337,6 +337,9 @@ Rules these decisions change, to be updated in the ticket that implements them:
   `EstimateDocument.js` (cost-estimate PDF) and `ApprovedClientBOM.jsx`. Covered by
   `test_bid_finalization_http.py`, `test_bid_export_notes.py`, `bidLines.test.js` and
   `ApprovedClientBOM.test.jsx`. T3.4 is complete.
+- **Fixed after review, 22 December 2026** (AUDIT.md B7): final-bid quotation text exposed the
+  Admin-only rates; publishing it skipped the site-visit gate; a bid outlived the approved BOM
+  it was made from; and the Client lost a published bid when a newer one was unpublished.
 
 ### Phase 4 — Client approval and agreement
 
