@@ -128,7 +128,7 @@ def test_finalizing_captures_rates_and_adds_a_quotation_version(flow):
 
 
 AMOUNTS_ONLY = {'kind', 'binding', 'currency', 'material_total', 'extra_charge_amount', 'labor_amount',
-                'markup_amount', 'grand_total', 'finalized_at'}
+                'markup_amount', 'grand_total', 'finalized_at', 'decision'}
 
 
 def test_bid_summary_shows_rates_to_the_admin_and_amounts_to_others(flow):

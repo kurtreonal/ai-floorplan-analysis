@@ -155,7 +155,8 @@ def client_projects(db, client):
         .where(ProjectAssignment.client_id == client.id, Project.status != 'archived')
         .order_by(Project.updated_at.desc())).all()
     from app.services.approved_bom_publication import latest
-    costs={};approved_projects=set()
+    costs={};approved_projects=set();plans_to_decide=set()
+    from app.services.client_decision_service import plan_can_decide
     from app.services.draft_approval_service import returned_after
     for project in projects:
         captured=latest(db,project.id,verify_approvals=True)
@@ -167,6 +168,7 @@ def client_projects(db, client):
             costs[project.id]={'totals':{estimate.currency:str(estimate.total)},'estimated':False,'incomplete':False} if estimate else None
         else:
             costs[project.id]={key:captured['estimate'][key] for key in ('totals','estimated','incomplete')} if captured else None
+            if plan_can_decide(db,captured):plans_to_decide.add(project.id)
     from app.services import project_workflow_service as workflow
     stages=workflow.current_stages(db,[x.id for x in projects])
     returned=workflow.return_notes(db,[x.id for x in projects])
@@ -181,6 +183,7 @@ def client_projects(db, client):
              'workflow_stage':stages[x.id],'workflow_stage_label':workflow.LABELS[stages[x.id]],
              'allowed_layout_types':allowed_layout_types(selection(x,details(db,db.get(ProjectAssignment,x.id),'intake_details'))[1]),
              'return_note':returned.get(x.id),'next_site_visit':upcoming.get(x.id),'latest_quotation':quoted.get(x.id),
+             'plan_can_decide':x.id in approved_projects and x.id in plans_to_decide,
              'approved': x.id in approved_projects, **designer_choice(db, x)}
             for x in projects]
 
@@ -212,7 +215,7 @@ def client_publication(db, client, project_id):
         drafts = approved_drafts(db, project_id, documents=True)
         if not drafts:
             raise HTTPException(404, 'Admin has not approved a layout for this project yet.')
-        from app.services.client_decision_service import PUBLICATION, by_subject
+        from app.services.client_decision_service import plan_can_decide, plan_decision
         if cost:
             from app.services.project_budget import comparison
             cost={**cost,'estimate':{**cost['estimate'],'budget_comparison':comparison(db,project_id,cost['estimate'].get('totals',{}),incomplete=cost['estimate'].get('incomplete',False))}}
@@ -220,7 +223,7 @@ def client_publication(db, client, project_id):
             'approved_at': cost['published_at'] if cost else max(x['approved_at'] for x in drafts), 'layouts': drafts, 'estimate': cost['estimate'] if cost else None,
             # What a decision refers to, and the Client's decision once made (T4.1).
             'publication_id': cost['publication_id'] if cost else None,
-            'decision': by_subject(db, PUBLICATION, [cost['publication_id']]).get(cost['publication_id']) if cost else None}
+            'decision': plan_decision(db, cost), 'can_decide': plan_can_decide(db, cost)}
     layouts = db.scalars(select(LayoutVersion).where(LayoutVersion.id.in_(publication.layout_version_ids),
                                                     LayoutVersion.project_id == project_id)).all()
     from app.services.canonical_extension_storage import retrieve_canonical_extension

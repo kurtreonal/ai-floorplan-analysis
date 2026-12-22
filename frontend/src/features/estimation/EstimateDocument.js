@@ -20,6 +20,8 @@ const styles = StyleSheet.create({
   total: { flexDirection: 'row', justifyContent: 'space-between', backgroundColor: '#eef4f7', padding: 10, marginTop: 8, fontFamily: 'Helvetica-Bold', fontSize: 11 },
   note: { fontSize: 8, lineHeight: 1.5, marginTop: 10, color: '#536b7d' },
   bidRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 5, paddingHorizontal: 10, borderBottomWidth: .5, borderBottomColor: '#d6e0e7' },
+  decisions: { marginTop: 10, padding: 10, borderWidth: .5, borderColor: '#cbd8e0' },
+  decision: { fontSize: 9, lineHeight: 1.4 },
   footer: { position: 'absolute', bottom: 25, left: 34, right: 34, borderTopWidth: .5, borderTopColor: '#cbd8e0', paddingTop: 8, flexDirection: 'row', justifyContent: 'space-between', fontSize: 7, color: '#536b7d' },
 })
 const widths = ['8%', '42%', '12%', '9%', '14%', '15%']
@@ -53,6 +55,8 @@ export function EstimateDocument({ report, logo }) {
         bid?.binding && h(View, { key: 'bid' }, ...bid.lines.map(([label, amount]) => h(View, { key: label, style: styles.bidRow }, h(Text, null, label), h(Text, null, money(amount, bid.currency)))),
           h(View, { style: styles.total }, h(Text, null, 'Final bid total'), h(Text, null, money(bid.total, bid.currency)))),
         bid && !bid.binding && h(Text, { style: styles.note }, bid.note),
+        report.decisions?.length > 0 && h(View, { key: 'decisions', style: styles.decisions }, h(Text, { style: styles.product }, 'Client decisions'),
+          ...report.decisions.map(line => h(Text, { key: line, style: styles.decision }, line))),
         h(Text, { style: styles.note }, report.basis),
         report.incomplete && h(Text, { style: styles.note }, 'Partial estimate: some materials still need prices or measurements.'),
         h(Text, { style: styles.note }, 'For planning and cost estimation. This document does not represent professional electrical approval.'))))

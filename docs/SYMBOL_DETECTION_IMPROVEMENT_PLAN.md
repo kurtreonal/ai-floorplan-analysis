@@ -419,11 +419,11 @@ in the private folder
     - **Register.** `scripts/register_labelling_set.py` registers a split's
       pages. It hash-checks each page and copies it verbatim into private
       processed storage, and runs as a dry run unless `--commit` is given.
-    - **Label.** Admins draw boxes, pick the exact catalog legend entry (or
+    - **Label.** Designers and Admins draw boxes, pick the exact catalog legend entry (or
       mark a symbol out-of-catalog), mark skip areas, and save append-only
       revisions. "Mark complete" flags a page as ready for approval.
-    - **Approve.** Only the assigned VED AI Dataset Approver can approve, only
-      the latest complete revision, and never a revision they authored.
+    - **Approve.** An Admin or the assigned VED AI Dataset Approver can approve,
+      only the latest complete revision, and never a revision they authored.
     - **Download.** "Download approved labels" exports approved pages only.
     - **Score.** `scripts/score_labelling_set.py` scores detector proposals
       against that export with the §8 matching rules.

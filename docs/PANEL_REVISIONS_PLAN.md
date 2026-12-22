@@ -4,8 +4,9 @@ The thesis panel's revision list has 23 manuscript items (M1–M23) and 27 syste
 (S1–S27). This document turns every item into a ticket.
 
 **Status on 22 December 2026:** Phases 0 to 3 are done: T0.1–T0.4, T1.1–T1.4, T2.1,
-T2.3, T2.4 and T3.1–T3.4. T4.1 is done too. Not started: T4.2 and T2.2 (both next),
-T5.1, T5.2 and T6.1–T6.3 (VED still has to confirm the rule values for T6.1). Each ticket below says when it was done.
+T2.3, T2.4 and T3.1–T3.4. T4.1 and T4.2 are done too. Not started: T2.2 (next), T5.1,
+T5.2 and T6.1–T6.3 (VED still has to confirm the rule values for T6.1). Each ticket
+below says when it was done.
 
 The source list is the panel's Revisions List Form (kept locally as
 `docs/VED-Revisions-List.pdf`, not committed because it names the team and adviser).
@@ -361,11 +362,18 @@ labor; R2 updates it.
   comes with T2.2. Covered by `test_client_decisions_http.py`, `test_role_flow_http.py` and
   `ClientDecisionsPanel.test.jsx`.
 
-**T4.2 Client pricing view** (S10, S11) — depends on T4.1
+**T4.2 Client pricing view** (S10, S11) — depends on T4.1; **done 22 December 2026**
 - Quick check-and-approve cards in `ClientPortal.jsx` / `ApprovedClientBOM.jsx`: quotation,
   budget against estimate, floor plans and finalized total, all from the backend.
 - Acceptance: approve with one confirm step; no Designer drafts visible; the PDF shows the
   decision.
+- Built: `ClientApprovals.jsx` in the Client portal only, with one card for the plan, its
+  costs and the budget, and one for the newest quotation or final bid. The Client's quotations
+  and publication now carry `can_decide` (and quotations a `closed_reason`) from the same rules
+  that refuse a decision. The bid summary and the staff's approved BOM carry the `decision`,
+  which both PDFs print. A project with only an early quotation can now be opened. Covered by
+  `test_client_decisions_http.py`, `test_role_flow_http.py`, `ClientApprovals.test.jsx`,
+  `ClientPortal.test.jsx`, `ClientProjectTable.test.jsx` and `EstimateDocument.test.js`.
 
 ### Phase 5 — Messaging and availability
 

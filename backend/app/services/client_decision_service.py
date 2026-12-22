@@ -46,6 +46,16 @@ def by_subject(db, subject_type, subject_ids):
     return {row.subject_id: client_response(row) for row in rows}
 
 
+def plan_decision(db, document):
+    """The Client's decision on this approved BOM, or None."""
+    publication_id = (document or {}).get('publication_id')
+    return by_subject(db, PUBLICATION, [publication_id]).get(publication_id) if publication_id else None
+
+
+def plan_can_decide(db, document):
+    return bool(document) and _table_ready(db) and plan_decision(db, document) is None
+
+
 def _shown_publication(db, project_id):
     """The approved BOM the Client sees now, or None (as client_publication chooses it)."""
     from app.models.client_workflow import ProjectPublication
@@ -68,6 +78,38 @@ def _decided(db, project_id, subject_type, subject_id):
         ClientDecision.subject_id == subject_id)) is not None
 
 
+def _closed_reason(db, project_id, quotation, newest_id):
+    """Why an undecided published quotation can't be decided now, in words for the Client, or None."""
+    if quotation.id != newest_id:
+        return 'VED has published a newer quotation. Decide on that version.'
+    if quotation.valid_until is not None and quotation.valid_until < date.today():
+        return 'This quotation has expired. Ask VED for a new version.'
+    if quotation.source == BID_SOURCE:
+        from app.services.bid_finalization_service import is_current
+        if not is_current(db, project_id, quotation.id):
+            return ('This final bid was made from an earlier version of the approved plan and costs. '
+                    'VED needs to publish an updated bid.')
+    return None
+
+
+def quotation_states(db, quotations, newest_ids):
+    """{quotation_id: decision fields} for the Client's cards (T4.2), by the rules decide() enforces."""
+    ready = _table_ready(db)
+    decided = by_subject(db, QUOTATION, [q.id for q in quotations])
+    agreed = {}
+    for project_id in {q.project_id for q in quotations if (decided.get(q.id) or {}).get('decision') == APPROVED}:
+        agreed[project_id] = next((q.id for q in _accepted_quotations(db, project_id)), None)
+    states = {}
+    for q in quotations:
+        decision = decided.get(q.id)
+        closed = None if decision or not ready else _closed_reason(
+            db, q.project_id, q, q.id if q.id in newest_ids else None)
+        states[q.id] = {'decision': decision, 'can_decide': ready and not decision and closed is None,
+                        'closed_reason': closed, 'agreed_price': agreed.get(q.project_id) == q.id,
+                        'final_bid': q.source == BID_SOURCE}
+    return states
+
+
 def _quotation_subject(db, project_id, quotation_id):
     published = db.scalars(select(ProjectQuotation).where(
         ProjectQuotation.project_id == project_id, ProjectQuotation.published_at.is_not(None))
@@ -75,15 +117,9 @@ def _quotation_subject(db, project_id, quotation_id):
     quotation = next((q for q in published if q.id == quotation_id), None)
     if quotation is None:
         raise HTTPException(404, 'Quotation not found.')
-    if quotation is not published[0]:
-        raise HTTPException(409, 'VED has published a newer quotation. Decide on that version.')
-    if quotation.valid_until is not None and quotation.valid_until < date.today():
-        raise HTTPException(409, 'This quotation has expired. Ask VED for a new version.')
-    if quotation.source == BID_SOURCE:
-        from app.services.bid_finalization_service import is_current
-        if not is_current(db, project_id, quotation.id):
-            raise HTTPException(409, 'This final bid was made from an earlier version of the approved plan and costs. '
-                                     'VED needs to publish an updated bid.')
+    closed = _closed_reason(db, project_id, quotation, published[0].id)
+    if closed:
+        raise HTTPException(409, closed)
     return quotation
 
 

@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { displayUnit } from '../../utils/displayUnits.js'
 import { workflowRequest } from '../../api/clientWorkflow.js'
 import { bidLines } from '../estimation/bidLines.js'
-import {ProjectBudgetSummary} from './ProjectBudgetSummary.jsx'
 import { PDFExportButton } from '../estimation/PDFExportButton.jsx'
 // Captured documents from before panel audit A-14 stored metres as "9.6000".
 const quantity=value=>new Intl.NumberFormat(undefined,{maximumFractionDigits:2}).format(Number(value))
@@ -10,7 +9,9 @@ const money=(value,currency)=>value==null?'Not priced':new Intl.NumberFormat(und
 
 // bidUrl: the bid summary for this reader (T3.4b). Clients get it once the finalized bid's
 // quotation is published; Admins also see a non-binding preview before finalizing.
-export function ApprovedClientBOM({estimate,project,projectId,bidUrl}){
+// decision: the Client's decision on this BOM, printed on both PDFs (T4.2). The buttons to
+// decide are in ClientApprovals, never here, because staff see this component too.
+export function ApprovedClientBOM({estimate,project,projectId,bidUrl,decision}){
   const totals=estimate.totals || (estimate.currency && estimate.total!=null?{[estimate.currency]:estimate.total}:{})
   const [bid,setBid]=useState(null)
   useEffect(()=>{
@@ -21,9 +22,8 @@ export function ApprovedClientBOM({estimate,project,projectId,bidUrl}){
   },[bidUrl])
   const lines=bidLines(bid)
   return <section className="workflow-panel"><h2>{estimate.kind==='approved_bom'?'Approved project BOM':'Approved estimate'}</h2>
-    <PDFExportButton project={project} projectId={projectId} estimate={estimate} subject="Approved project bill of materials"/>
-    <PDFExportButton project={project} projectId={projectId} estimate={estimate} bid={bid} subject="Approved project cost estimate" label="Export cost estimate PDF"/>
-    <ProjectBudgetSummary comparison={estimate.budget_comparison}/>
+    <PDFExportButton project={project} projectId={projectId} estimate={estimate} decision={decision} subject="Approved project bill of materials"/>
+    <PDFExportButton project={project} projectId={projectId} estimate={estimate} bid={bid} decision={decision} subject="Approved project cost estimate" label="Export cost estimate PDF"/>
     <p>{estimate.estimated?'Estimated total':'Captured quantities and prices'}{estimate.incomplete?' · Some items need measurements or prices.':''}</p>
     <div className="studio-table-scroll"><table className="studio-project-table"><thead><tr><th>Category</th><th>Product / brand</th><th>Quantity</th><th>Unit price</th><th>Cost</th></tr></thead><tbody>{estimate.items.map((item,index)=>{
       const shared=Number(item.quantity)===0 && item.cost!=null && Number(item.cost)===0

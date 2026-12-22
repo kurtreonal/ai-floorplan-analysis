@@ -164,7 +164,10 @@ def summary(db, role, project_id):
         rates = effective(db)
         return {'kind': 'preview', 'binding': False, **({'outdated': True} if rows else {}),
                 **{key: None if rates.get(key) is None else str(_cents(rates[key])) for key in RATE_NAMES}}
+    from app.services.client_decision_service import QUOTATION, by_subject
+    shown = {'kind': 'finalized', 'binding': True,  # the decision is printed on the PDF (T4.2)
+             'decision': by_subject(db, QUOTATION, [row.quotation_id]).get(row.quotation_id)}
     if role == 'ADMIN':
-        return {'kind': 'finalized', 'binding': True, **response(db, row)}
-    return {'kind': 'finalized', 'binding': True, **{key: str(getattr(row, key)) for key in AMOUNTS_SHOWN},
+        return {**shown, **response(db, row)}
+    return {**shown, **{key: str(getattr(row, key)) for key in AMOUNTS_SHOWN},
             'finalized_at': row.finalized_at.isoformat() if row.finalized_at else None}

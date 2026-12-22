@@ -434,11 +434,15 @@ FastAPI connects directly to MySQL, not through phpMyAdmin. phpMyAdmin is option
 administration tooling; FastAPI needs neither Apache nor PHP.
 
 SQLAlchemy models define the prototype schema. Development may initialize it with
-`Base.metadata.create_all()`, and the database may be reset or recreated while the
-schema is experimental. `create_all()` creates missing tables but never migrates or
-transforms existing ones. Do not introduce Alembic, migration files or migration
-commands in the prototype phase unless the user explicitly changes the
-architecture. Production schema migration is deferred.
+`Base.metadata.create_all()`, which creates missing tables but never migrates or
+transforms existing ones. Only the isolated test database (`ved_electrical_verify`) may be
+reset or recreated. The live `ved_electrical` database holds real projects: never drop,
+reset or recreate it. Its backed-up maintenance script,
+`scripts/reset_local_accounts.py --apply`, runs only when the user explicitly asks for it.
+
+Do not introduce Alembic, migration files or migration commands in the prototype phase
+unless the user explicitly changes the architecture. Production schema migration is
+deferred.
 
 ---
 
@@ -838,7 +842,8 @@ Most importantly:
 - Preserve original uploaded floor plans.
 - Keep cost calculations backend-authoritative.
 - Keep private drawings and model training artifacts local and Git-ignored.
-- Require Admin approval before labels enter a training release.
+- Require approval by an Admin or the assigned Dataset Approver before labels enter a
+  training release, and never by the person who drew them (§12).
 - Version, evaluate and approve detector models offline; never learn directly from a
   production request.
 - Implement work as small, verifiable tickets.
