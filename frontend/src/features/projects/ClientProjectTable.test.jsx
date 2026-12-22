@@ -62,3 +62,21 @@ it('shows the latest published quotation when there is one', () => {
   expect(row('Quoted job').querySelector('.client-quotation').textContent).toBe(`Quotation v2: ${money} · valid until ${until}`)
   expect(row('Asked, pending').querySelector('.client-quotation')).toBeNull()
 })
+
+// T4.2: the Client sees what still needs their decision, and can open an early quotation.
+it('names what waits for a decision and opens a quotation without a published plan', () => {
+  const quotation = { version: 1, amount: '1000.00', currency: 'PHP', valid_until: null, can_decide: true, final_bid: false }
+  const early = { ...base, id: 9, name: 'Early quote', intake_status: 'pending_admin', workflow_stage: 'for_quotation', latest_quotation: quotation }
+  const both = { ...base, id: 10, name: 'Ready job', approved: true, intake_status: 'assigned', workflow_stage: 'bid_finalized', plan_can_decide: true, latest_quotation: { ...quotation, final_bid: true } }
+  const decided = { ...early, id: 11, name: 'Decided job', latest_quotation: { ...quotation, can_decide: false } }
+  const onOpen = vi.fn()
+  render(<ClientProjectTable projects={[early, both, decided, rows[0]]} onOpen={onOpen} onSubmit={() => {}} />)
+  const row = name => screen.getByRole('rowheader', { name: new RegExp(name) }).closest('tr')
+  expect(row('Early quote').querySelector('.client-decision-needed').textContent).toBe('Waiting for your decision: quotation')
+  expect(row('Ready job').querySelector('.client-decision-needed').textContent).toBe('Waiting for your decision: plan and costs, final bid')
+  expect(row('Decided job').querySelector('.client-decision-needed')).toBeNull()
+  fireEvent.click(within(row('Early quote')).getByRole('button', { name: 'View quotation' }))
+  expect(onOpen).toHaveBeenCalledWith(early)
+  expect(within(row('Ready job')).getByRole('button', { name: 'View project' })).toBeTruthy()
+  expect(within(row('Asked, pending')).queryByRole('button', { name: /^View/ })).toBeNull()
+})

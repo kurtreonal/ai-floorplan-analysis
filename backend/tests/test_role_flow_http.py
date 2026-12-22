@@ -242,7 +242,7 @@ def test_client_admin_designer_role_flow_over_http(flow):
     assert published['published_at'] and estimate['kind'] == 'approved_bom'
     assert estimate['total'] == preview['total'] and estimate['incomplete'] == preview['incomplete']
     for staff in (admin, designer):
-        assert ok(staff.get(f'/api/projects/{project_id}/approved-bom')) == published
+        assert ok(staff.get(f'/api/projects/{project_id}/approved-bom')) == {**published, 'decision': None}  # not decided yet
 
     # 12. The Client opens the publication: the approved layout and the same BOM.
     assert designer.get(f'/api/client/projects/{project_id}/publication').status_code == 403
@@ -251,11 +251,15 @@ def test_client_admin_designer_role_flow_over_http(flow):
     # The Client's copy adds only the comparison with the allocated budget.
     comparison = view['estimate'].pop('budget_comparison')
     # The Client approves this version once; the Admin sees it and the stage moves (T4.1).
-    assert view['decision'] is None
+    assert view['decision'] is None and view['can_decide'] is True
+    listed = lambda: next(row for row in ok(client.get('/api/client/projects')) if row['id'] == project_id)
+    assert listed()['plan_can_decide'] is True
     decision = dict(subject_type='publication', subject_id=view['publication_id'], decision='approved')
     ok(client.post(f'/api/projects/{project_id}/client-decisions', json=decision), 201)
     assert client.post(f'/api/projects/{project_id}/client-decisions', json=decision).status_code == 409
-    assert ok(client.get(f'/api/client/projects/{project_id}/publication'))['decision']['decision'] == 'approved'
+    decided = ok(client.get(f'/api/client/projects/{project_id}/publication'))
+    assert decided['decision']['decision'] == 'approved' and decided['can_decide'] is False
+    assert listed()['plan_can_decide'] is False
     assert [row['outdated'] for row in ok(admin.get(f'/api/projects/{project_id}/client-decisions'))] == [False]
     assert ok(admin.get(f'/api/projects/{project_id}/workflow'))['stage'] == 'client_approved'
     assert view['estimate'] == estimate

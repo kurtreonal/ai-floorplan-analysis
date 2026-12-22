@@ -115,8 +115,8 @@ All outputs are planning and estimation results, not approved electrical designs
     "Client rejected", and the next final bid returns it to "Bid finalized".
   - After an acceptance the Admin can still publish a newer quotation or bid. The accepted
     one stays marked "Agreed price" until the Client accepts the newer one.
-  - The API is ready (`POST /api/projects/{id}/client-decisions`, Client only); the
-    Client's approve and reject buttons come with ticket T4.2.
+  - The estimate PDFs show the Client's decision on the plan and on the final bid, or that
+    it is still awaited, in the Client's and the staff's copies.
 - Labor and markup in estimates: under the approved BOM (estimate page and Client portal)
   and in the cost-estimate PDF, the finalized bid adds lines for extra charges, labor and
   markup and a "Final bid total". The Admin's copy shows the rates and floor area; the
@@ -178,8 +178,15 @@ All outputs are planning and estimation results, not approved electrical designs
   Designer until then, and afterwards the assigned one, noting a change.
 - Follows each request's workflow stage. A returned request shows the Admin's note and
   "Edit request"; the Client can change it and send it again.
-- The project list shows the next scheduled site visit and the latest published
-  quotation; all published quotation versions are listed for the project.
+- The project list shows the next scheduled site visit, the latest published quotation and
+  what still waits for the Client's decision. A project can be opened as soon as VED has
+  published a quotation, even before there is a plan.
+- "Plans and prices from VED" on the project shows two cards: "Plan and costs" (the approved
+  floor plans, the material total and the comparison with the budget) and the newest
+  quotation or final bid. Each has its own Approve and Reject with one confirm step, which
+  says the decision can't be changed; rejecting needs a reason. A version that can't be
+  decided on says why. If VED changed something meanwhile, the page explains it and reloads
+  the current version. Earlier quotations are listed below, with the agreed price marked.
 - Sees only associated projects and Admin-approved plans: a read-only 3D view, the
   captured BOM and its PDF downloads. Never Designer drafts.
 - Once the Admin publishes a finalized bid's quotation, the approved BOM and the cost

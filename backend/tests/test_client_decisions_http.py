@@ -211,3 +211,50 @@ def test_a_simultaneous_second_decision_is_refused(deal, monkeypatch):
     monkeypatch.setattr(client_decision_service, '_decided', lambda *_: False)
     assert deal['decide']('publication', bom, 'rejected', 'Second tab.').status_code == 409
     assert [d['decision'] for d in deal['decisions']()] == ['approved']
+
+
+def _states(deal):
+    listed = ok(deal['client'].get(f"{deal['mine']}/quotations"))
+    return {q['id']: (q['can_decide'], q['closed_reason'], q['agreed_price'], q['final_bid']) for q in listed}
+
+
+def test_the_client_is_told_which_quotation_can_be_decided(deal):
+    """T4.2: the same rules that refuse a decision decide what the Client's cards offer."""
+    db = deal['db']
+    row = lambda: next(p for p in ok(deal['client'].get('/api/client/projects')) if p['id'] == deal['project_id'])
+    early = deal['quotation']()
+    assert _states(deal) == {early: (True, None, False, False)} and row()['latest_quotation']['can_decide'] is True
+    ok(deal['decide']('quotation', early), 201)
+    assert _states(deal) == {early: (False, None, True, False)} and row()['latest_quotation']['can_decide'] is False
+
+    expiring = deal['quotation'](valid_until=str(date.today()))
+    db.get(ProjectQuotation, expiring).valid_until = date.today() - timedelta(days=1)
+    db.flush()
+    state = _states(deal)[expiring]
+    assert state[0] is False and 'expired' in state[1]
+
+    final = deal['published_bid']()
+    states = _states(deal)
+    assert states[final] == (True, None, False, True)
+    assert states[expiring][0] is False and 'newer' in states[expiring][1]
+    assert states[early] == (False, None, True, False)  # still the agreed price
+    _approved_bom(db, deal['admin_id'], deal['project_id'], total='900.00')
+    outdated = _states(deal)[final]
+    assert outdated[0] is False and outdated[1] == deal['decide']('quotation', final).json()['detail']
+
+
+def test_the_bid_summary_carries_the_clients_decision_for_the_pdf(deal):
+    mine, staff = f"{deal['mine']}/bid-summary", f"{deal['base']}/bid-summary"
+    final = deal['published_bid']()
+    assert ok(deal['client'].get(mine))['decision'] is None
+    ok(deal['decide']('quotation', final, 'rejected', 'Over budget.'), 201)
+    for shown in (ok(deal['client'].get(mine)), ok(deal['admin'].get(staff)), ok(deal['designer'].get(staff))):
+        assert (shown['decision']['decision'], shown['decision']['reason']) == ('rejected', 'Over budget.')
+    deal['finalize']('90')  # a newer, unpublished bid has no decision yet
+    assert ok(deal['admin'].get(staff))['decision'] is None
+    assert ok(deal['client'].get(mine))['decision']['decision'] == 'rejected'
+    # Staff exports of the approved BOM show the plan decision as well.
+    bom = f"{deal['base']}/approved-bom"
+    assert ok(deal['admin'].get(bom))['decision'] is None
+    ok(deal['decide']('publication', deal['bom']()), 201)
+    assert ok(deal['designer'].get(bom))['decision']['decision'] == 'approved'

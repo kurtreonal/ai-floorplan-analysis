@@ -230,7 +230,7 @@ def test_staff_read_the_approved_bom_the_client_sees(context):
     from app.services.approved_bom_publication import ACTION
     client,session,snapshot,app,other,admin=context[0],context[3],context[4],context[5],context[6],context[7]
     url=f'/api/projects/{snapshot.project_id}/approved-bom'
-    assert client.get(url).json()=={'published_at':None,'estimate':None}
+    assert client.get(url).json()=={'published_at':None,'estimate':None,'decision':None}
     activity=AdminActivity(actor_id=admin.id,action=ACTION,target_type='project',target_id=snapshot.project_id,summary='Published the approved project BOM.')
     session.add(activity);session.flush()
     estimate={'kind':'approved_bom','items':[],'totals':{'PHP':'600.00'},'currency':'PHP','total':'600.00','incomplete':False,'estimated':False}
@@ -243,7 +243,7 @@ def test_staff_read_the_approved_bom_the_client_sees(context):
             app.dependency_overrides[get_current_user]=user
             read=client.get(url)
             assert read.status_code==200,read.text
-            assert read.json()=={'published_at':'2026-12-18T02:00:00','estimate':estimate}
+            assert read.json()=={'published_at':'2026-12-18T02:00:00','estimate':estimate,'decision':None}
         app.dependency_overrides[get_current_user]=lambda:other
         assert client.get(url).status_code==404  # not this Designer's project
     finally:

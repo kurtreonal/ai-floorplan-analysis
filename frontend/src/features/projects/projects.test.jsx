@@ -33,7 +33,8 @@ vi.mock('../../api/projects.js', async () => {
 })
 
 // Admin creates projects for a managed client and assigns a designer.
-vi.mock('../../api/clientWorkflow.js', () => ({ workflowRequest: vi.fn(async () => [
+// The project page's panels get an empty list, not the accounts.
+vi.mock('../../api/clientWorkflow.js', () => ({ workflowRequest: vi.fn(async path => !path.startsWith('/admin/') ? [] : [
   { id: 5, role: 'CLIENT', username: 'client', label: 'D4 Test Client', disabled: false },
   { id: 6, role: 'DESIGNER', username: 'designer', label: 'D4 Designer', disabled: false },
 ]) }))

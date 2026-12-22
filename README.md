@@ -35,7 +35,7 @@ layout, wiring routes, a bill of materials and a cost estimate.**
 
 | Role | What they do |
 |---|---|
-| **Client** | Request a project, upload floor plans or say they come later, optionally ask for a Designer, then follow the project's stage, site visits, quotations, the approved layout in 3D and the final bid |
+| **Client** | Request a project, upload floor plans or say they come later, optionally ask for a Designer, then follow the project's stage and site visits, and approve or reject the quotations, the approved plan with its costs, and the final bid |
 | **Admin** | Validate or return requests, assign Designers, schedule site visits, write quotations, approve Designer proposals, finalize the bid with labor and markup, and manage users, legends, materials and prices |
 | **Designer** | Review AI-detected walls, rooms and electrical symbols, edit the layout in 2D and 3D, route wiring and conduit, and price the bill of materials |
 

@@ -39,27 +39,26 @@ def _money(quotation):
     return f'{quotation.currency} {quotation.amount:,.2f}'
 
 
-def client_response(quotation, decision=None):
+def client_response(quotation):
     # Bid versions saved before 22 December 2026 stored the rates in their text, and saved
     # versions are never rewritten, so the stored text of a bid version is not shown to anyone.
     scope = BID_SCOPE_SUMMARY if quotation.source == BID_SOURCE else quotation.scope_summary
     return {'id': quotation.id, 'version': quotation.version, 'scope_summary': scope,
             'amount': str(quotation.amount), 'currency': quotation.currency,
             'valid_until': quotation.valid_until.isoformat() if quotation.valid_until else None,
-            'published_at': quotation.published_at.isoformat() if quotation.published_at else None, 'decision': decision}
+            'published_at': quotation.published_at.isoformat() if quotation.published_at else None}
 
 
-def _client_copies(db, rows):
-    from app.services.client_decision_service import QUOTATION, by_subject
-    decided = by_subject(db, QUOTATION, [q.id for q in rows])
-    return [client_response(q, decided.get(q.id)) for q in rows]
+def _client_copies(db, rows, newest_ids):
+    """The Client's copies, with their decision or whether they can still decide (T4.1, T4.2)."""
+    from app.services.client_decision_service import quotation_states
+    states = quotation_states(db, rows, newest_ids)
+    return [{**client_response(q), **states[q.id]} for q in rows]
 
 
 def response(db, quotation):
     names = {uid: db.get(User, uid) for uid in {quotation.created_by, quotation.published_by} if uid}
-    shown = client_response(quotation)
-    del shown['decision']  # staff read decisions, with who decided, from client-decisions
-    return {**shown, 'source': quotation.source,
+    return {**client_response(quotation), 'source': quotation.source,
             'created_at': quotation.created_at.isoformat() if quotation.created_at else None,
             'created_by_name': getattr(names.get(quotation.created_by), 'display_name', None),
             'published_by_name': getattr(names.get(quotation.published_by), 'display_name', None)}
@@ -80,7 +79,8 @@ def quotations(db, project):
 def client_quotations(db, client, project_id):
     from app.services.client_intake_service import own_project
     project = own_project(db, client, project_id)
-    return _client_copies(db, _versions(db, project.id, published=True)) if _table_ready(db) else []
+    rows = _versions(db, project.id, published=True) if _table_ready(db) else []
+    return _client_copies(db, rows, {q.id for q in rows[:1]})
 
 
 def latest_published(db, project_ids):
@@ -92,7 +92,7 @@ def latest_published(db, project_ids):
               .group_by(ProjectQuotation.project_id).subquery())
     rows = db.scalars(select(ProjectQuotation).join(newest, (ProjectQuotation.project_id == newest.c.project_id)
                                                     & (ProjectQuotation.version == newest.c.version))).all()
-    return {q.project_id: shown for q, shown in zip(rows, _client_copies(db, rows))}
+    return {q.project_id: shown for q, shown in zip(rows, _client_copies(db, rows, {q.id for q in rows}))}
 
 
 def add_version(db, actor, project_id, *, scope_summary, amount, currency, valid_until=None, source='manual'):

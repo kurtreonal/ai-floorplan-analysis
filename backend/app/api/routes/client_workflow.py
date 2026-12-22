@@ -224,7 +224,8 @@ def approved_bom(project_id:int,user:User=Depends(require_roles('ADMIN','DESIGNE
     get_accessible_project(db,current_user=user,project_id=project_id)
     from app.services.approved_bom_publication import latest
     cost=latest(db,project_id,verify_approvals=True)
-    return {'published_at':cost['published_at'] if cost else None,'estimate':cost['estimate'] if cost else None}
+    from app.services.client_decision_service import plan_decision
+    return {'published_at':cost['published_at'] if cost else None,'estimate':cost['estimate'] if cost else None,'decision':plan_decision(db,cost)}
 
 
 @router.get('/client/projects/{project_id}/publication')
