@@ -75,7 +75,9 @@ Entry: `src/main.jsx` → `App.jsx`. `useHashRoute()` reads `window.location.has
 
 | Hash route | View |
 |---|---|
-| `#/app`, `#/app/projects`, `#/app/clients`, `#/app/clients/{client}/projects` | dashboard |
+| `#/app` | home: what needs the Admin or the Designer (Clients: their projects) |
+| `#/app/projects`, `#/app/clients`, `#/app/clients/{client}/projects` | project list; the client links preset its search |
+| `#/app/projects/new` | new project (Admin) |
 | `#/app/settings` | user settings (account, sign-in methods, preferences; Admin also users, defaults, workspace data) |
 | `#/app/admin[/users\|reviews\|activity\|labelling\|prices\|assemblies\|pairs\|legends]` | administration (Admin; Designers open Symbol labelling only) |
 | `#/app/projects/{id}` | project detail (floors, uploads, processing jobs) |
@@ -116,7 +118,7 @@ npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort     # open http://l
 | Compile | `backend\.venv\Scripts\python.exe -m compileall -q backend/app backend/tests scripts` | PASS |
 | Backend tests | `backend\.venv\Scripts\python.exe scripts\run_isolated_backend_tests.py` (isolated `ved_electrical_verify` only) | 2045 passed / 4 skipped |
 | Frontend lint / build | `npm.cmd run lint`, `npm.cmd run build` | PASS (known large-chunk warnings) |
-| Frontend tests | `npm.cmd test` | 1232 passed / 0 failed |
+| Frontend tests | `npm.cmd test` | 1290 passed / 0 failed |
 
 Node 22.19.0 (documented) and Node 24.22.3 give identical lint, build and test results.
 

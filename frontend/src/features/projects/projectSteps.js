@@ -1,5 +1,6 @@
-// Where a project is and whose turn it is, for the project page (U6). The backend owns the stages;
-// this only puts them into five steps and plain words. It never decides what someone may do.
+// Where a project is and whose turn it is, for the project page (U6) and the lists (U7, workRows.js).
+// The backend owns the stages; this only puts them into five steps and plain words. It never
+// decides what someone may do.
 import { getAdminHref, getDemoInterpretationHref, getEstimateHref, getProjectHref } from '../../routes/projectRoutes.js'
 import { messageDay } from '../messages/messageDate.js'
 
@@ -9,10 +10,11 @@ const STEP_OF = { submitted: 0, for_validation: 0, returned_to_client: 0, site_v
 const NOTHING = 'You have nothing to do now.'
 
 export const money = (amount, currency = 'PHP') => new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(Number(amount))
-export const dayInText = value => { const day = messageDay(value); return day === 'Today' ? 'today' : day }
-export const onDay = value => { const day = dayInText(value); return day === 'today' ? day : `on ${day}` }
-const listed = names => names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
-const quoted = text => `“${text.trim()}”`
+const yesterday = value => { const day = new Date(); day.setDate(day.getDate() - 1); return new Date(value).toDateString() === day.toDateString() }
+export const dayInText = value => { const day = messageDay(value); return day === 'Today' ? 'today' : yesterday(value) ? 'yesterday' : day }
+export const onDay = value => { const day = dayInText(value); return ['today', 'yesterday'].includes(day) ? day : `on ${day}` }
+export const listed = names => names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
+export const quoted = text => `“${text.trim()}”`
 
 export const isRequest = project => project.intake_status === 'pending_admin'
 export const stageOf = (project, workflow) => workflow?.stage || project.workflow_stage || (isRequest(project) ? 'submitted' : 'for_design')
@@ -34,92 +36,93 @@ export function bidState({ bids, quotations, decisions } = {}) {
   return { state, bid, quotation, decision, replaced: !bid && (bids.finalizations || []).length > 0 }
 }
 
-const next = (title, text, action) => ({ kind: 'next', lead: 'Next step', title, text, action })
-const wait = (who, title, text, action) => ({ kind: 'wait', lead: who, title, text, action })
+// `key` names the step, so the lists can call it by a short name of their own.
+const next = (key, title, text, action) => ({ key, kind: 'next', lead: 'Next step', title, text, action })
+const wait = (key, who, title, text, action) => ({ key, kind: 'wait', lead: who, title, text, action })
 
 function adminRequest({ project, stage, workflow }, client) {
-  if (stage === 'returned_to_client') return wait(`Waiting for ${client}`, 'The request is back with the client', `${NOTHING} It comes back to your Home when ${client} sends it again.`)
+  if (stage === 'returned_to_client') return wait('returned', `Waiting for ${client}`, 'The request is back with the client', `${NOTHING} It comes back to your Home when ${client} sends it again.`)
   if (stage === 'submitted') {
     const missing = (workflow?.checklist || []).filter(item => !item.complete).map(item => item.label.toLowerCase())
-    return next(`Check the request from ${client}`, missing.length ? `Still missing: ${listed(missing)}. Return the request, or add them yourself in “Edit project details”.`
+    return next('request', `Check the request from ${client}`, missing.length ? `Still missing: ${listed(missing)}. Return the request, or add them yourself in “Edit project details”.`
       : project.blueprint_availability === 'available_now' ? 'Every required detail is here. Look at them and at the floor plan, then accept or return the request.'
         : 'Every required detail is here. Look at them, then accept or return the request.', { label: 'Go to the decision', task: 'decision' })
   }
   const asked = project.preferred_designer_name ? `${client} asked for ${project.preferred_designer_name}.` : `${client} has no preferred designer.`
   const before = stage === 'site_visit_scheduled' ? 'A site visit is booked.' : stage === 'for_quotation' ? 'A quotation was sent.' : 'The request is complete.'
-  return next('Assign a designer', `${before} ${asked}`, { label: 'Choose a designer', task: 'decision' })
+  return next('assign', 'Assign a designer', `${before} ${asked}`, { label: 'Choose a designer', task: 'decision' })
 }
 
 function adminBid({ project, stage, history, costs }, client) {
   const now = bidState(costs), toCosts = getProjectHref(project.id, 'costs')
-  if (!now) return next('Set the final bid', 'See the approved plan’s cost, and add labor, extra charges and markup.', { label: 'Open the costs', href: toCosts, main: true })
-  if (now.state === 'no-list') return next('Send the material list', 'The plan is approved, but its materials and prices are not with the client yet.', { label: 'Open the costs', href: toCosts, main: true })
-  if (now.state === 'unpriced') return next('Complete the material list', 'Some materials have no price or no measured length. Fix them, then approve the plan again.', { label: 'Open the material list', href: getEstimateHref(project.id), main: true })
+  if (!now) return next('bid', 'Set the final bid', 'See the approved plan’s cost, and add labor, extra charges and markup.', { label: 'Open the costs', href: toCosts, main: true })
+  if (now.state === 'no-list') return next('list', 'Send the material list', 'The plan is approved, but its materials and prices are not with the client yet.', { label: 'Open the costs', href: toCosts, main: true })
+  if (now.state === 'unpriced') return next('unpriced', 'Complete the material list', 'Some materials have no price or no measured length. Fix them, then approve the plan again.', { label: 'Open the material list', href: getEstimateHref(project.id), main: true })
   if (now.state === 'ready') {
     const approved = history.findLast(event => event.stage === 'client_approved')
-    return next(now.replaced ? 'Set the final bid again' : 'Set the final bid', now.replaced ? 'The plan or its prices changed after the last final bid, so that one no longer counts.'
+    return next('bid', now.replaced ? 'Set the final bid again' : 'Set the final bid', now.replaced ? 'The plan or its prices changed after the last final bid, so that one no longer counts.'
       : approved ? `${client} approved the plan and its materials ${onDay(approved.created_at)}.` : 'The plan and its materials are approved.', { label: 'Set the final bid', task: 'bid', href: toCosts, main: true })
   }
   const price = money(now.bid.grand_total, now.bid.currency)
-  if (now.state === 'saved') return next('Publish the final bid', `Version ${now.quotation?.version ?? ''} is saved for ${price}. ${client} cannot see it until you publish it.`.replace('  ', ' '), { label: 'Publish the final bid', task: 'publish', main: true })
-  if (now.state === 'sent') return wait(`Waiting for ${client}`, 'The final bid is with the client', `${NOTHING} It comes back to your Home when ${client} answers.`)
-  if (now.state === 'approved' && stage === 'bid_finalized') return next('Start the work', `${client} approved the final bid of ${price} ${onDay(now.decision.decided_at)}.`, { label: 'Start the work', task: 'start', main: true })
-  return next('Set a new final bid', `${client} rejected the last one.${now.decision?.reason ? ` ${quoted(now.decision.reason)}` : ''}`, { label: 'Set a new final bid', task: 'bid', href: toCosts, main: true })
+  if (now.state === 'saved') return next('publish', 'Publish the final bid', `Version ${now.quotation?.version ?? ''} is saved for ${price}. ${client} cannot see it until you publish it.`.replace('  ', ' '), { label: 'Publish the final bid', task: 'publish', main: true })
+  if (now.state === 'sent') return wait('bid-sent', `Waiting for ${client}`, 'The final bid is with the client', `${NOTHING} It comes back to your Home when ${client} answers.`)
+  if (now.state === 'approved' && stage === 'bid_finalized') return next('start', 'Start the work', `${client} approved the final bid of ${price} ${onDay(now.decision.decided_at)}.`, { label: 'Start the work', task: 'start', main: true })
+  return next('new-bid', 'Set a new final bid', `${client} rejected the last one.${now.decision?.reason ? ` ${quoted(now.decision.reason)}` : ''}`, { label: 'Set a new final bid', task: 'bid', href: toCosts, main: true })
 }
 
 function admin(view, client, designer) {
   const { project, stage, costs, history } = view
   if (isRequest(project)) return adminRequest(view, client)
-  if (stage === 'for_review') return next('Check the plan', `${designer} sent it. Look at the plan and its materials, then approve it for ${client} or return it with a note.`, { label: 'Open Reviews', href: getAdminHref('reviews'), main: true })
-  if (stage === 'for_approval') return wait(`Waiting for ${client}`, 'The plan is with the client', `${NOTHING} It comes back to your Home when ${client} answers.`)
+  if (stage === 'for_review') return next('review', 'Check the plan', `${designer} sent it. Look at the plan and its materials, then approve it for ${client} or return it with a note.`, { label: 'Open Reviews', href: getAdminHref('reviews'), main: true })
+  if (stage === 'for_approval') return wait('plan-sent', `Waiting for ${client}`, 'The plan is with the client', `${NOTHING} It comes back to your Home when ${client} answers.`)
   if (stage === 'client_rejected' && !rejection(costs?.decisions, true)) {
     const answer = rejection(costs?.decisions)
-    return next(`${client} rejected the plan`, answer?.reason ? quoted(answer.reason) : 'Send it back, so the designer can correct it.', { label: 'Send it back to the designer', task: 'redesign', main: true })
+    return next('redesign', `${client} rejected the plan`, answer?.reason ? quoted(answer.reason) : 'Send it back, so the designer can correct it.', { label: 'Send it back to the designer', task: 'redesign', main: true })
   }
   if (['client_approved', 'bid_finalized', 'client_rejected'].includes(stage)) return adminBid(view, client)
-  if (stage === 'in_progress') return wait('The work has started', 'The project is under way', 'Mark it as finished when the job is done.', { label: 'Mark as finished', task: 'finish' })
+  if (stage === 'in_progress') return wait('working', 'The work has started', 'The project is under way', 'Mark it as finished when the job is done.', { label: 'Mark as finished', task: 'finish' })
   if (stage === 'completed') return finished(history)
-  return wait(`Waiting for ${designer}`, `${designer} draws the plan`, `${stage === 'site_visit_scheduled' ? 'A site visit is booked. ' : ''}${NOTHING} The plan comes to your Reviews when it is ready.`)
+  return wait('drawing', `Waiting for ${designer}`, `${designer} draws the plan`, `${stage === 'site_visit_scheduled' ? 'A site visit is booked. ' : ''}${NOTHING} The plan comes to your Reviews when it is ready.`)
 }
 
-const finished = history => wait('Finished', 'This project is finished', `It was completed ${onDay(history.findLast(event => event.stage === 'completed')?.created_at)}.`)
+const finished = history => wait('finished', 'Finished', 'This project is finished', `It was completed ${onDay(history.findLast(event => event.stage === 'completed')?.created_at)}.`)
 
 const planName = plan => plan.name || plan.display_name || plan.original_filename
 const editor = (project, plan) => plan.latest_job?.status === 'completed' ? getDemoInterpretationHref(project.id, plan.project_floor_id, plan.id, plan.latest_job.job_id) : null
 
 function designerPlans({ project, plans, stage, costs }, client) {
   const toPlans = getProjectHref(project.id, 'plans')
-  if (!plans) return next('Work on the plan', 'Open the plans of this project.', { label: 'Open the plans', href: toPlans, main: true })
+  if (!plans) return next('plans', 'Work on the plan', 'Open the plans of this project.', { label: 'Open the plans', href: toPlans, main: true })
   const open = plan => ({ label: 'Open the plan', href: editor(project, plan) || toPlans, main: true })
   const returned = plans.filter(plan => plan.submission?.status === 'returned')
   if (returned.length) {
     const [plan] = returned, { decided_by_name: by, decided_at: at, message } = plan.submission
-    return next(`Correct ${planName(plan)}`, `${by || 'VED'} returned it ${onDay(at)}${message ? `: ${quoted(message)}` : '.'}${returned.length > 1 ? ` ${returned.length - 1} more came back too.` : ''}`, open(plan))
+    return next('correct', `Correct ${planName(plan)}`, `${by || 'VED'} returned it ${onDay(at)}${message ? `: ${quoted(message)}` : '.'}${returned.length > 1 ? ` ${returned.length - 1} more came back too.` : ''}`, open(plan))
   }
   if (!plans.length) {
-    if (project.blueprint_availability === 'unavailable') return next('Start a blank plan', `${client} has no floor plan, so you draw it yourself.`, { label: 'Start a blank plan', task: 'blank', href: toPlans, main: true })
-    return next('Add the floor plan', project.blueprint_availability === 'later' ? `${client} sends it later. Add it when you have it.` : 'Upload the client’s floor plan, so the software can read it.', { label: 'Add the floor plan', task: 'upload', href: toPlans, main: true })
+    if (project.blueprint_availability === 'unavailable') return next('blank', 'Start a blank plan', `${client} has no floor plan, so you draw it yourself.`, { label: 'Start a blank plan', task: 'blank', href: toPlans, main: true })
+    return next('upload', 'Add the floor plan', project.blueprint_availability === 'later' ? `${client} sends it later. Add it when you have it.` : 'Upload the client’s floor plan, so the software can read it.', { label: 'Add the floor plan', task: 'upload', href: toPlans, main: true })
   }
   const answer = stage === 'for_design' && rejection(costs?.decisions)
-  if (answer) return next(plans.length > 1 ? 'Correct the plans' : `Correct ${planName(plans[0])}`, `${client} rejected ${plans.length > 1 ? 'them' : 'it'}${answer.reason ? `: ${quoted(answer.reason)}` : '.'}`, plans.length > 1 ? { label: 'Open the plans', href: toPlans, main: true } : open(plans[0]))
+  if (answer) return next('correct', plans.length > 1 ? 'Correct the plans' : `Correct ${planName(plans[0])}`, `${client} rejected ${plans.length > 1 ? 'them' : 'it'}${answer.reason ? `: ${quoted(answer.reason)}` : '.'}`, plans.length > 1 ? { label: 'Open the plans', href: toPlans, main: true } : open(plans[0]))
   const busy = plans.find(plan => ['queued', 'processing'].includes(plan.latest_job?.status))
   const unread = plans.find(plan => !plan.latest_job || ['failed', 'cancelled'].includes(plan.latest_job.status))
   const unsent = plans.find(plan => plan.latest_job?.status === 'completed' && (plan.submission?.status ?? 'not_submitted') === 'not_submitted')
-  if (unsent) return next(`Finish ${planName(unsent)}`, 'Check the devices and the wiring, then send the plan to VED.', open(unsent))
-  if (unread) return next('Find the devices', `${planName(unread)} is uploaded. The software reads it, then you check what it found.`, { label: 'Open the plans', href: toPlans, main: true })
-  if (busy) return wait('The software is working', `It is reading ${planName(busy)}`, 'You can leave this page. Check what it found when it is done.')
-  return wait('Waiting for VED', 'VED is checking the plan', `${NOTHING} VED approves the plan or returns it with a note.`)
+  if (unsent) return next('finish', `Finish ${planName(unsent)}`, 'Check the devices and the wiring, then send the plan to VED.', open(unsent))
+  if (unread) return next('read', 'Find the devices', `${planName(unread)} is uploaded. The software reads it, then you check what it found.`, { label: 'Open the plans', href: toPlans, main: true })
+  if (busy) return wait('reading', 'The software is working', `It is reading ${planName(busy)}`, 'You can leave this page. Check what it found when it is done.')
+  return wait('checking', 'Waiting for VED', 'VED is checking the plan', `${NOTHING} VED approves the plan or returns it with a note.`)
 }
 
 function designerView(view, client) {
   const { stage, costs, history } = view
-  if (stage === 'for_approval') return wait(`Waiting for ${client}`, 'The plan is with the client', `${NOTHING} VED approved it, and ${client} decides next.`)
+  if (stage === 'for_approval') return wait('plan-sent', `Waiting for ${client}`, 'The plan is with the client', `${NOTHING} VED approved it, and ${client} decides next.`)
   if (stage === 'client_rejected') {
     const bid = rejection(costs?.decisions, true), answer = bid || rejection(costs?.decisions)
-    return wait('Waiting for VED', bid ? `${client} rejected the final bid` : `${client} rejected the plan`, `${answer?.reason ? `${quoted(answer.reason)} ` : ''}VED decides what happens next.`)
+    return wait('rejected', 'Waiting for VED', bid ? `${client} rejected the final bid` : `${client} rejected the plan`, `${answer?.reason ? `${quoted(answer.reason)} ` : ''}VED decides what happens next.`)
   }
-  if (stage === 'client_approved' || stage === 'bid_finalized') return wait('Waiting for VED', 'The plan is approved', `${NOTHING} VED sets the final bid with the client.`)
-  if (stage === 'in_progress') return wait('The work has started', 'The project is under way', NOTHING)
+  if (stage === 'client_approved' || stage === 'bid_finalized') return wait('bidding', 'Waiting for VED', 'The plan is approved', `${NOTHING} VED sets the final bid with the client.`)
+  if (stage === 'in_progress') return wait('working', 'The work has started', 'The project is under way', NOTHING)
   if (stage === 'completed') return finished(history)
   return designerPlans(view, client)
 }

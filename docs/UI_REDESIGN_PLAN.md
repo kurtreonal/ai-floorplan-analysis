@@ -40,7 +40,7 @@ canvas that the owner has. Nothing here changes prices, routing, permissions or 
 | U4 | Landing page with a sample plan to try | U1 | Done 24 December 2026, then changed (see below) |
 | U5 | Menus and profile menu; old links still open. Messages in one place | U1 | Done 24 December 2026 (see below) |
 | U6 | Project page: progress, next step, tabs | U5 | Done 24 December 2026 (see below) |
-| U7 | Home for Admin and Designer | U5 | Not started |
+| U7 | Home for Admin and Designer | U5 | Done, 24 December 2026 |
 | U8 | Client pages, including phone | U5 | Not started |
 | U9 | Prices and materials, People, Settings | U5 | Not started |
 | U10 | Plan editor and 3D view | U5 | Not started |
@@ -66,12 +66,12 @@ kind on purpose: other kinds froze the page for seconds while the browser prepar
 
 ### U5: differences from the design
 
-- The Designer's menu has one more item, Updates. It holds the notices from VED that used to be
-  in the bell, until U7 gives them a place on the Designer's home page.
+- The notices from VED that used to be in the bell had a menu item of their own, Updates, until
+  U7 moved them to the Designer's home page.
 - Your account does not show the phone number and the location. No API sends them to the person
   they belong to, and U5 does not change the server.
-- Pages that are not rebuilt yet (home, project lists, prices, People, settings forms) keep their
-  old inside under the new menu and headings. U7 to U9 rebuild them.
+- Pages that are not rebuilt yet (Client pages, prices, People, settings forms) keep their old
+  inside under the new menu and headings. U8 and U9 rebuild them.
 
 New shared parts: `PageHeading`, `PageSection` and `TabsNav` in `components/ui/`, and
 `refreshMenuCounts()` in `components/useMenuCounts.js`, which a screen calls after a change that
@@ -94,6 +94,31 @@ New shared parts: `FormField` and `ChoiceGroup`, `FormDialog` and `ConfirmDialog
 `components/ui/`, `lib/useSend.js` (one send at a time, with its error) and `lib/focusBack.js`
 (the keyboard returns to the button that opened a dialog).
 
+### U7: differences from the design
+
+- The Designer's second tab is "Waiting for others", not "With VED": those projects also wait for
+  the Client, or for the software to read a plan.
+- The Designer's home has an Updates button beside the title. The panel it opens is the one from
+  the plan editor and still has its old look; U10 rebuilds it.
+- A message from a Designer in a project says "Read the message from…" to an Admin, because the
+  Designer usually writes to the Client.
+- "Publish the final bid" on the home page only opens the Costs tab. Nothing is published there.
+- More than three messages, or more than three new accounts, become one task. More than eight
+  tasks show the first eight and a "Show more" button.
+- The list is sorted by name, and its tabs replace the old status filter. Sorting by last update
+  is gone; the home page puts what waited longest first.
+
+`workRows.js` turns every project into one line (step, who it waits for, what they do) from the
+rules in `projectSteps.js`. `homeTasks.js` adds messages, new accounts and the first setup. The
+pages are `HomePage.jsx`, `ProjectsPage.jsx` and `NewProjectPage.jsx` in `features/projects/`. The
+old client list is gone: its links open Projects with the Client's name in the search, and a
+Client account is deleted in People.
+
+New shared parts: `lib/useLoaded.js` (loads a page, and again when someone returns to it after a
+minute) and `lib/leftNote.js` (one line that the next page shows once).
+
+Found on the way, for U10: the "?" of the help button in the plan editor is dark on dark.
+
 ### Until a screen has its own ticket
 
 The old CSS keeps working. Its color names (`--ink`, `--paper-line`, `--orange`…) point to the
@@ -104,7 +129,7 @@ Each ticket deletes the old CSS of the screens it rebuilds.
 
 | Data | Where | Shown by |
 |---|---|---|
-| Note sent with a plan; who approved or returned it, and when | `.../floor-plans/{id}/submission`, `/api/admin/draft-submissions` | U7, U10 |
+| Note sent with a plan; who approved or returned it, and when | `.../floor-plans/{id}/submission`, `/api/admin/draft-submissions` | U7 (the note on the Admin's home), U10 |
 | A Client's visits and project timeline | `/api/client/projects/{id}/site-visits`, `/timeline` | U8 |
 | Who returned a request, and when | `/api/client/projects`, `/request` | U8 |
 | All conversations in one list | `/api/conversations` | U5 |

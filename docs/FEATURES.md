@@ -27,7 +27,7 @@ All outputs are planning and estimation results, not approved electrical designs
 
 - Every page has one menu at the left; on a phone it folds behind "Menu" at the top.
   - Admin: Home, Projects, Reviews, Messages, Prices and materials, People, Settings.
-  - Designer: My work, Projects, Messages, Symbol labelling, and Updates from VED.
+  - Designer: My work, Projects, Messages, Symbol labelling.
   - Client: My projects, Messages.
 - A number beside a menu item counts what is waiting: unread messages, plans to review,
   people waiting for an account. It is read again every minute and after each change.
@@ -82,11 +82,15 @@ All outputs are planning and estimation results, not approved electrical designs
 
 ## Admin
 
-- Lands on the dashboard at `#/app`: active projects, pending Client requests,
-  submitted proposals, unread messages, project stages, recent projects, team
-  assignment counts and shortcuts to prices, assemblies, wire/conduit pairings,
-  legends and shared defaults. Missing counts show a dash.
-- Creates projects (Client, location, budget, service category and scope, floor-plan availability:
+- Home (`#/app`) says how many things need the Admin and starts with the most urgent one:
+  requests to check, plans to review, rejected plans, final bids, designers to assign, messages
+  and new accounts. Below it is what waits for a Designer or a Client. Before the first project it
+  lists what VED still needs: material prices, the process and terms, and a Designer. If something
+  can't be read, the page says which part instead of leaving it out.
+- Projects (`#/app/projects`) lists every project with its Client, Designer, step and who it waits
+  for, with tabs by who has to act and a search on project, Client, Designer or location. Old
+  links to one Client's projects open it with that Client's name in the search.
+- Creates projects on their own page, `#/app/projects/new` (Client, location, budget, service category and scope, floor-plan availability:
   available now / later / unavailable), associates a Client and assigns a Designer.
   A Client's preferred Designer only pre-fills the choice. The project history records
   whether the Admin confirmed the request or assigned someone else.
@@ -280,8 +284,9 @@ All outputs are planning and estimation results, not approved electrical designs
 
 ## Designer workspace
 
-- Navigation: Clients → projects → floor plans → workspace. Projects show "New" or a
-  day count for 30 days.
+- My work (`#/app`) starts with the most urgent task, such as correcting a returned plan, and
+  shows who each other open project waits for. Updates from VED open beside its title. Projects
+  lists every assigned project, with tabs and a search.
 - The Plans tab lists the plans by floor, with one status each and everything else under the
   plan's More button: rename, what the plan shows, find the devices again, the found devices,
   the original file, file details, trash. A reading can be stopped and tried again.
@@ -364,7 +369,7 @@ All outputs are planning and estimation results, not approved electrical designs
   with the unread count and who wrote last. Each person sees only what they could already open.
   Reading and replying stay with the two APIs above.
 - Designers get comment and system notifications (catalog/default changes) from
-  existing Admin activity records, under Updates in their menu and in the plan editor's bell.
+  existing Admin activity records, under Updates on their home page and in the plan editor's bell.
 
 The note with a plan, who returned a request, and the Client's visits and history are ready on
 the server (24 December 2026). No screen shows them yet; the redesigned screens will.

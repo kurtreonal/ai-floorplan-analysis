@@ -3,13 +3,12 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { messageTime } from '../features/messages/messageDate.js'
 import { ProjectAge } from '../features/projects/ProjectAge.jsx'
+import { onDay } from '../features/projects/projectSteps.js'
 import { AdminActivity } from '../features/admin/AdminActivity.jsx'
-import { AdminDashboard } from '../features/admin/AdminDashboard.jsx'
 import { NotificationCenter } from '../components/NotificationCenter.jsx'
 import { workflowRequest } from '../api/clientWorkflow.js'
 
 vi.mock('../api/clientWorkflow.js', () => ({ workflowRequest: vi.fn() }))
-vi.mock('../features/admin/useAdminOverview.js', () => ({ useAdminOverview: () => ({ resources: {}, loading: false, updatedAt: null, refresh() {} }) }))
 afterEach(() => { cleanup(); vi.useRealTimers() })
 
 // The API sends database times as local time without a zone. Reading them as UTC showed them
@@ -44,7 +43,11 @@ it('shows the time of a change in the activity log unchanged', async () => {
   expect(await screen.findByText(LOCAL.toLocaleString())).toBeTruthy()
 })
 
-it('keeps an evening update on its own day in the Admin dashboard', () => {
-  render(<AdminDashboard loadState="ready" onRefreshProjects={vi.fn()} onProjectCreated={vi.fn()} projects={[{ id: 1, name: 'Evening project', client_name: 'Test Client', status: 'draft', created_at: STORED, updated_at: STORED }]}/>)
-  expect(screen.getAllByText(LOCAL.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }), { exact: false }).length).toBeGreaterThan(0)
+it('keeps an evening on its own day in the project texts', () => {
+  vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 11, 23, 1, 0))
+  expect(onDay(STORED)).toBe('yesterday')
+  vi.setSystemTime(new Date(2026, 11, 22, 23, 59))
+  expect(onDay(STORED)).toBe('today')
+  vi.setSystemTime(new Date(2026, 11, 24, 0, 1))
+  expect(onDay(STORED)).toMatch(/^on /)
 })

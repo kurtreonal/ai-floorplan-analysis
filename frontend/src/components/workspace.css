@@ -31,17 +31,14 @@
 .studio-preferences-root[data-theme="dark"] {
   color-scheme: dark; --workspace-shadow: 0 6px 24px rgb(0 0 0 / 40%);
 }
-.studio-preferences-root :is(.project-create-panel,.project-list-panel,.studio-panel) { background: var(--surface-card); color: var(--text-primary); }
+.studio-preferences-root .studio-panel { background: var(--surface-card); color: var(--text-primary); }
 .studio-preferences-root :is(.detection-review-page,.layout-editor-page,.viewer-3d-page) { color: var(--text-primary); }
 .studio-preferences-root :is(.studio-project-context small,.project-kicker) { color: var(--text-secondary); }
 .studio-preferences-root .studio-project-context { min-height: 64px; }
-.studio-preferences-root :is(.studio-mode-active,.project-dashboard-hero) { color: var(--text-primary); background: var(--surface-card); border-color: var(--border); }
-.studio-preferences-root :is(.project-dashboard-hero p,.project-dashboard-count strong) { color: var(--text-secondary); }
-.studio-preferences-root .btn-accent { color: var(--on-action); background: var(--orange); border-color: var(--orange); }
-.studio-preferences-root .btn-accent:hover:not(:disabled) { color: var(--on-action); background: var(--orange-hover); border-color: var(--orange-hover); }
+.studio-preferences-root .studio-mode-active { color: var(--text-primary); background: var(--surface-card); border-color: var(--border); }
 .studio-preferences-root :is(button,input,select,textarea) { accent-color: var(--ved-ink); }
 .studio-preferences-root :is(a,button,input,select,textarea,summary):not([data-slot]):focus-visible { outline: 3px solid var(--text-primary); outline-offset: 3px; }
-.studio-preferences-root :is(.project-alert,.project-state-error,.layout-error,.viewer-3d-scope-note,.demo-stale-rooms-banner,.studio-height-warning) { color: var(--text-primary); background: var(--surface-raised); border-color: var(--border-strong); }
+.studio-preferences-root :is(.layout-error,.viewer-3d-scope-note,.demo-stale-rooms-banner,.studio-height-warning) { color: var(--text-primary); background: var(--surface-raised); border-color: var(--border-strong); }
 .studio-preferences-root :is(.demo-selected-editor,.demo-wiring-panel,.studio-wire-method,.layout-metadata > div) { color: var(--text-primary); background: var(--surface-card); border-color: var(--border); }
 .studio-preferences-root :is(.demo-next-step,.studio-wire-method p,.demo-canvas-note) { color: var(--text-secondary); }
 .studio-preferences-root .project-form input { border-color: var(--border-strong); }
@@ -63,7 +60,6 @@
 .studio-project-table thead { background: var(--paper); color: var(--ink-soft); font-size: 11px; }
 .studio-project-table h3 { font-size: 16px; min-width: 160px; }
 .studio-project-table small { color: var(--ink-soft); font-size: 10px; font-weight: 400; }
-.studio-project-table .project-open-link { white-space: nowrap; margin: 0; }
 .studio-project-table tbody tr:hover { background: var(--paper); }
 .studio-settings { width: 100%; max-width: 1100px; margin-inline: auto; }
 .studio-settings h1 { font-size: 32px; margin: 8px 0; }
@@ -77,27 +73,7 @@
 .studio-shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); background: var(--ved-background); }
 .studio-shell .project-app-main { width: auto; min-width: 0; max-width: 1900px; margin: 0; padding: 34px 44px 56px; }
 .studio-sheet-overlay { position: fixed; inset: 0; z-index: 50; background: rgb(12 17 23 / 65%); }
-.studio-shell .project-dashboard-hero { padding: 30px; border-radius: 8px; align-items: center; }
-.studio-shell .project-dashboard-hero h1 { font-size: clamp(28px, 3vw, 42px); line-height: 1.15; }
-.studio-shell .project-dashboard-hero p { font-size: 14px; margin-top: 12px; }
-.studio-shell .project-dashboard-count strong { font-size: 40px; }
-.studio-shell .project-section-heading h2 { font-size: 24px; margin: 6px 0; }
-.studio-shell .project-list-panel, .studio-create-project { border-radius: 8px; box-shadow: none; }
-.studio-shell .project-list-panel { padding: 24px; }
-.studio-create-project { margin-top: 20px; border: 1px solid var(--paper-line); background: var(--white); }
-.studio-create-project summary { padding: 17px 22px; cursor: pointer; font-weight: 700; }
-.studio-create-project summary > svg { display: inline; vertical-align: middle; margin-right: 10px; }
-.studio-create-project summary > span { color: var(--ink-soft); font-size: 12px; font-weight: 400; margin-left: 20px; }
-.studio-create-project .project-create-panel { margin: 0; border: 0; border-top: 1px solid var(--paper-line); padding: 22px; box-shadow: none; }
-.studio-create-project .project-form { margin-top: 18px; }
-.studio-project-filters { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 20px 0; }
-.studio-project-filters > label { display: flex; align-items: center; gap: 7px; }
-.studio-project-filters .studio-search { position: relative; flex: 1; min-width: 180px; }
-.studio-search { position: relative; display: block; min-width: 0; }
-.studio-search > svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-soft); pointer-events: none; }
-.studio-search input { padding-left: 38px; }
-.studio-project-filters select, .studio-field select { width: 100%; min-height: 40px; padding: 8px 11px; border: 1px solid var(--paper-line); border-radius: 6px; background: var(--white); color: var(--ink); font: inherit; font-size: 13px; }
-.studio-project-filters > .mono { color: var(--ink-soft); font-size: 10px; }
+.studio-field select { width: 100%; min-height: 40px; padding: 8px 11px; border: 1px solid var(--paper-line); border-radius: 6px; background: var(--white); color: var(--ink); font: inherit; font-size: 13px; }
 .studio-shell .studio-project-grid { gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
 .studio-shell .project-status { border-color: var(--paper-line); background: var(--paper); color: var(--ink); }
 .studio-shell .layout-editor-page, .studio-shell .viewer-3d-page, .studio-shell .detection-review-page { max-width: none; gap: 16px; }
@@ -210,11 +186,6 @@
   .studio-shell .project-app-main { padding: 20px 20px 40px; }
 }
 @media (max-width: 760px) {
-  .studio-shell .project-dashboard-hero { padding: 22px; gap: 18px; }
-  .studio-shell .project-dashboard-count { min-width: 60px; }
-  .studio-shell .project-dashboard-count strong { font-size: 32px; }
-  .studio-create-project summary > span { display: none; }
-  .studio-shell .project-list-panel { padding: 18px; }
   .studio-page-heading { flex-direction: column; }
   .studio-metric-grid { grid-template-columns: minmax(0, 1fr); }
   .studio-mode-bar > .mono { width: 100%; margin: 0; font-size: 8px; }
@@ -496,8 +467,6 @@
 .studio-preferences-root[data-theme="dark"] {
   --status-info: #A8CCFA; --status-info-bg: #1B3049;
 }
-.studio-preferences-root .project-alert-success { color: var(--status-success); background: var(--status-success-bg); border-color: var(--status-success); }
-.studio-preferences-root :is(.project-alert-error,.project-state-error) { color: var(--status-error); background: var(--status-error-bg); border-color: var(--status-error); }
 .studio-preferences-root :is(.demo-stale-rooms-banner,.studio-height-warning) { color: var(--status-warning); background: var(--status-warning-bg); border-color: var(--status-warning); }
 
 /* Inspectors follow their available width, independently of the window size. */

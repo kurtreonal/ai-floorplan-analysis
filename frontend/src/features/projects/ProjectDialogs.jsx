@@ -7,6 +7,7 @@ import { ChoiceGroup, FormField } from '../../components/ui/form-field.jsx'
 import { Input } from '../../components/ui/input.jsx'
 import { NativeSelect } from '../../components/ui/native-select.jsx'
 import { Textarea } from '../../components/ui/textarea.jsx'
+import { leaveNote } from '../../lib/leftNote.js'
 import { useSend } from '../../lib/useSend.js'
 import { BLUEPRINT_AVAILABILITY, intakePayload, intakeValues, localToday, SERVICE_CATEGORIES, SERVICE_SCOPES } from './projectIntake.js'
 import { useAccounts } from './useAccounts.js'
@@ -100,6 +101,7 @@ export function DeleteProjectDialog({ project, returnTo, onClose }) {
   const { busy, error, run } = useSend()
   const remove = () => run(async () => {
     try { await deleteProject(project.id) } catch { throw new Error('The project could not be deleted. Try again.') }
+    leaveNote(`${project.name} was deleted. Its original files and history are kept.`)
     window.location.assign('#/app/projects')
   })
   return <ConfirmDialog title={`Delete ${project.name}?`} description={`It leaves your project list and ${project.client_name || 'the client'} can no longer open it. The original files and the history are kept, but you cannot bring it back in the app.`}

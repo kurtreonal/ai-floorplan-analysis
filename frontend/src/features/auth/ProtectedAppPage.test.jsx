@@ -16,7 +16,9 @@ vi.mock('../admin/AdminSymbolLabelling.jsx', () => ({ AdminSymbolLabelling: () =
 vi.mock('../settings/AccountPage.jsx', () => ({ AccountPage: ({ user }) => <p>account {user.role}</p> }))
 vi.mock('../messages/MessagesPage.jsx', () => ({ MessagesPage: ({ user, conversation }) => <p>messages {user.role} {conversation?.kind} {conversation?.id}</p> }))
 vi.mock('../../api/clientWorkflow.js', () => ({ workflowRequest: vi.fn(() => new Promise(() => {})) }))
-vi.mock('../projects/ProjectDashboardPage.jsx', () => ({ ProjectDashboardPage: () => <p>dashboard</p> }))
+vi.mock('../projects/HomePage.jsx', () => ({ AdminHome: () => <p>admin home</p>, DesignerHome: () => <p>my work</p> }))
+vi.mock('../projects/ProjectsPage.jsx', () => ({ ProjectsPage: ({ role, clientFilter }) => <p>project list {role} {clientFilter}</p> }))
+vi.mock('../projects/NewProjectPage.jsx', () => ({ NewProjectPage: () => <p>new project</p> }))
 vi.mock('../projects/ProjectDetailPage.jsx', () => ({ ProjectDetailPage: () => <p>project</p> }))
 vi.mock('../detection-review/DemoInterpretationPage.jsx', () => ({
   DemoInterpretationPage: ({session}) => <p>workspace role {session?.user?.role}</p>,
@@ -100,7 +102,7 @@ describe('protected app detection route', () => {
     view.unmount()
     viewerState.shouldThrow = false
     render(<ProtectedAppPage route="/app" session={session} />)
-    expect(await screen.findByText('dashboard')).toBeTruthy()
+    expect(await screen.findByText('my work')).toBeTruthy()
   })
 })
 
@@ -111,11 +113,13 @@ describe('what each role can open', () => {
     expect(await screen.findByText(text)).toBeTruthy()
   }
   it.each([
+    ['ADMIN', '/app', 'admin home'], ['DESIGNER', '/app', 'my work'], ['ADMIN', '/app/projects', 'project list ADMIN'], ['DESIGNER', '/app/clients', 'project list DESIGNER'],
+    ['ADMIN', '/app/clients/id%3A5/projects', 'project list ADMIN id:5'], ['ADMIN', '/app/projects/new', 'new project'], ['DESIGNER', '/app/projects/new', 'Only an admin can open this page.'],
     ['ADMIN', '/app/admin/reviews', 'admin reviews'], ['ADMIN', '/app/settings?section=users', 'admin users'], ['ADMIN', '/app/admin/prices', 'admin prices'],
     ['ADMIN', '/app/settings?section=defaults', 'settings defaults'], ['ADMIN', '/app/admin/labelling', 'settings labelling'], ['ADMIN', '/app/admin/activity', 'settings activity'],
     ['ADMIN', '/app/settings', 'account ADMIN'], ['ADMIN', '/app/messages?open=project-7', 'messages ADMIN project 7'],
     ['DESIGNER', '/app/admin/labelling', 'labelling'], ['DESIGNER', '/app/admin/prices', 'Only an admin can open this page.'], ['DESIGNER', '/app/settings?section=defaults', 'account DESIGNER'],
-    ['CLIENT', '/app', 'client projects'], ['CLIENT', '/app/admin/users', 'client projects'], ['CLIENT', '/app/projects/15', 'client projects'],
+    ['CLIENT', '/app', 'client projects'], ['CLIENT', '/app/admin/users', 'client projects'], ['CLIENT', '/app/projects/15', 'client projects'], ['CLIENT', '/app/projects/new', 'client projects'],
     ['CLIENT', '/app/settings?section=workspace-data', 'account CLIENT'], ['CLIENT', '/app/account', 'account CLIENT'], ['CLIENT', '/app/messages?open=contact-12', 'messages CLIENT contact 12'],
   ])('shows a %s at %s: %s', open)
 

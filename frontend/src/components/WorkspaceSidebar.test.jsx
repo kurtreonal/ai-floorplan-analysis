@@ -13,7 +13,6 @@ let answers
 beforeEach(() => {
   answers = {
     '/conversations': { items: [], unread: 0, next_before: null }, '/admin/draft-submissions': [], '/admin/signup-requests': [],
-    '/notifications': { items: [], instructions: [], unread: { system: 1, comments: 2 }, latest: {} },
   }
   workflowRequest.mockImplementation(async path => { if (!(path in answers)) throw new Error(`Unexpected ${path}`); return answers[path] })
 })
@@ -38,7 +37,7 @@ it.each([
 })
 
 it.each([
-  ['/app/projects', 'Projects'], ['/app/clients', 'Projects'], ['/app/projects/15', 'Projects'], ['/app/projects/15/floors/2/layout', 'Projects'],
+  ['/app/projects', 'Projects'], ['/app/projects/new', 'Projects'], ['/app/clients', 'Projects'], ['/app/projects/15', 'Projects'], ['/app/projects/15/floors/2/layout', 'Projects'],
   ['/app/admin/reviews', 'Reviews'], ['/app/messages?open=project-7', 'Messages'], ['/app/admin/legends', 'Prices and materials'],
   ['/app/admin/users', 'People'], ['/app/settings?section=users', 'People'], ['/app/settings?section=defaults', 'Settings'], ['/app/admin/activity', 'Settings'], ['/app/admin/labelling', 'Settings'],
 ])('marks where %s belongs for an Admin', (route, item) => {
@@ -109,13 +108,6 @@ it('unfolds on a phone and closes after choosing', () => {
   expect(button.getAttribute('aria-expanded')).toBe('true')
   fireEvent.click(screen.getByRole('link', { name: 'People' }))
   expect(button.getAttribute('aria-expanded')).toBe('false')
-})
-
-it('shows the Designer updates from Admin in the menu', async () => {
-  render(menu('DESIGNER'))
-  fireEvent.click(await screen.findByRole('button', { name: 'Updates, 3 waiting' }))
-  const panel = await screen.findByRole('dialog', { name: 'Updates' })
-  expect(within(panel).getAllByRole('tab').map(tab => tab.textContent.trim())).toEqual(['System1', 'Comments2'])
 })
 
 it('opens the menu over the plan editor and gives the focus back', async () => {

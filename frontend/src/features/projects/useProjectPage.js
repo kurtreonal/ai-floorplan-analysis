@@ -14,10 +14,16 @@ function problem(error) {
 }
 
 /** The money part of a project. A part that can't be read is null, and only its own tab says so. */
-async function loadCosts(projectId, admin, signal) {
+export async function loadCosts(projectId, admin, signal) {
   const read = path => workflowRequest(`/projects/${projectId}/${path}`, { signal }).catch(() => null)
   const [bids, quotations, decisions] = await Promise.all([admin ? read('bid-finalizations') : null, read('quotations'), read('client-decisions')])
   return { bids: Array.isArray(bids?.finalizations) ? bids : null, quotations: Array.isArray(quotations) ? quotations : null, decisions: Array.isArray(decisions) ? decisions : null }
+}
+
+/** Its stage and history, or null when they can't be read. */
+export async function loadWorkflow(projectId, signal) {
+  const workflow = await workflowRequest(`/projects/${projectId}/workflow`, { signal }).catch(() => null)
+  return Array.isArray(workflow?.history) ? workflow : null
 }
 
 /** The project, its stage and history, and its costs. `reload` keeps the page as it is until the new answer is in. */
@@ -30,8 +36,8 @@ export function useProjectPage(projectId, role) {
     const controller = request.current = new AbortController(), { signal } = controller
     try {
       const project = await fetchProject(projectId, { signal })
-      const [workflow, costs] = await Promise.all([workflowRequest(`/projects/${projectId}/workflow`, { signal }).catch(() => null), loadCosts(projectId, role === 'ADMIN', signal)])
-      if (!signal.aborted) { setData({ project, workflow: Array.isArray(workflow?.history) ? workflow : null, costs }); setError(null) }
+      const [workflow, costs] = await Promise.all([loadWorkflow(projectId, signal), loadCosts(projectId, role === 'ADMIN', signal)])
+      if (!signal.aborted) { setData({ project, workflow, costs }); setError(null) }
     } catch (failure) {
       if (signal.aborted || failure.name === 'AbortError') return
       // Someone who may no longer open the project must not keep seeing it.

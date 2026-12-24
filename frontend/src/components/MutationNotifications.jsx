@@ -31,7 +31,9 @@ function actionMessage(path, method) {
   if (/\/application-defaults/.test(path)) return 'Shared defaults saved.'
   if (/\/measurement|\/scale|\/elevation/.test(path)) return 'Plan settings saved.'
   if (/\/reviews|\/review$/.test(path)) return 'Draft changes saved.'
-  if (/\/projects(?:\/\d+)?$/.test(path)) return method === 'DELETE' ? 'Project removed from active projects.' : method === 'POST' ? 'Project created.' : 'Project details saved.'
+  // The project list itself says that a project was deleted.
+  if (/\/projects\/\d+$/.test(path) && method === 'DELETE') return null
+  if (/\/projects(?:\/\d+)?$/.test(path)) return method === 'POST' ? 'Project created.' : 'Project details saved.'
   return 'Changes saved.'
 }
 

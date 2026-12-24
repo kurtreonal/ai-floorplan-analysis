@@ -13,6 +13,17 @@ function problem(error) {
   return 'The floor plans are temporarily unavailable.'
 }
 
+/** The plans of a project, each with its readings, newest first, and what VED answered. */
+export async function loadPlans(projectId, signal) {
+  const plans = await listFloorPlans(projectId, { signal })
+  return Promise.all(plans.map(async plan => {
+    const [history, submission] = await Promise.all([listProcessingJobs(plan.id, { signal }),
+      // Without it the plan still opens; only VED's answer is missing.
+      workflowRequest(`/projects/${projectId}/floor-plans/${plan.id}/submission`, { signal }).catch(() => null)])
+    return { ...plan, history, latest_job: history[0] || null, submission: submission?.status ? submission : null }
+  }))
+}
+
 /** Every floor of a project, and every plan with its newest reading (`latest_job`) and what VED
  *  answered (`submission`). `reload` keeps what is on screen until the new answer is in. */
 export function useProjectPlans(projectId) {
@@ -24,13 +35,7 @@ export function useProjectPlans(projectId) {
     request.current?.abort()
     const controller = request.current = new AbortController(), { signal } = controller
     try {
-      const [foundFloors, foundPlans] = await Promise.all([listProjectFloors(projectId, { signal }), listFloorPlans(projectId, { signal })])
-      const details = await Promise.all(foundPlans.map(async plan => {
-        const [history, submission] = await Promise.all([listProcessingJobs(plan.id, { signal }),
-          // Without it the plan still opens; only VED's answer is missing.
-          workflowRequest(`/projects/${projectId}/floor-plans/${plan.id}/submission`, { signal }).catch(() => null)])
-        return { ...plan, history, latest_job: history[0] || null, submission: submission?.status ? submission : null }
-      }))
+      const [foundFloors, details] = await Promise.all([listProjectFloors(projectId, { signal }), loadPlans(projectId, signal)])
       if (signal.aborted) return
       added.current = added.current.filter(plan => !details.some(found => found.id === plan.id))
       setFloors(foundFloors); setPlans([...details, ...added.current]); setError(null); setState('ready')

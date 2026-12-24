@@ -3,7 +3,6 @@ import vedLogo from '../assets/ved-logo.png'
 import vedLogoDark from '../assets/ved-logo-dark.png'
 import { useUserPreferences } from '../features/settings/useUserPreferences.js'
 import { cn } from '../lib/utils.js'
-import { NotificationCenter } from './NotificationCenter.jsx'
 import { MenuCount } from './MenuCount.jsx'
 import { menuItemClass } from './menuItemClass.js'
 import { Button } from './ui/button.jsx'
@@ -19,7 +18,7 @@ function Brand({ onNavigate }) {
   </a>
 }
 
-function MenuItems({ role, route, counts, onNavigate, className, children }) {
+function MenuItems({ role, route, counts, onNavigate, className }) {
   return <nav aria-label={`${ROLE_NAMES[role] || 'VED'} menu`} className={className}>
     <ul className="m-0 flex list-none flex-col gap-0.75 p-0">
       {workspaceMenu(role).map(({ label, icon, href, count, active }) => {
@@ -28,7 +27,6 @@ function MenuItems({ role, route, counts, onNavigate, className, children }) {
           <Icon name={icon}/><span className="min-w-0 flex-1">{label}</span><MenuCount value={counts[count]} active={here}/>
         </a></li>
       })}
-      {children && <li>{children}</li>}
     </ul>
   </nav>
 }
@@ -90,9 +88,7 @@ export function WorkspaceSidebar({ projectRoute, session, navigationBlocked = fa
     <Brand onNavigate={handleNavigate}/>
     {!client && <Button variant="outline" className="min-[861px]:hidden" aria-expanded={open} aria-controls="workspace-menu" onClick={() => setOpen(!open)}><Icon name={open ? 'close' : 'menu'}/>Menu<MenuCount value={total}/></Button>}
     <div id="workspace-menu" className={cn('flex min-h-0 flex-1 flex-col gap-3.5 phone:flex-none phone:basis-full', client ? 'phone:order-last' : !open && 'phone:hidden')}>
-      <MenuItems {...menu} className={client ? 'phone:[&>ul]:flex-row phone:[&_li]:flex-1' : undefined}>
-        {role === 'DESIGNER' && <NotificationCenter role={role} menuItem/>}
-      </MenuItems>
+      <MenuItems {...menu} className={client ? 'phone:[&>ul]:flex-row phone:[&_li]:flex-1' : undefined}/>
       {notice}
       {!client && <Profile session={session} onNavigate={handleNavigate} className="mt-auto"/>}
     </div>

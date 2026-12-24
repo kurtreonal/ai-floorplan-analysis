@@ -26,9 +26,9 @@ export function parseProjectRoute(route) {
     try { return { view: 'dashboard', projectId: null, section: 'projects', clientFilter: decodeURIComponent(clientProjects[1]) } }
     catch { return { view: 'invalid', projectId: null } }
   }
-  if (route === '/app/clients' || route === '/app/projects') {
-    return { view: 'dashboard', projectId: null, section: route === '/app/clients' ? 'clients' : 'projects' }
-  }
+  // Clients had a list of their own once; its address opens the projects.
+  if (route === '/app/clients' || route === '/app/projects') return { view: 'dashboard', projectId: null, section: 'projects' }
+  if (route === '/app/projects/new') return { view: 'new-project', projectId: null, section: 'projects' }
   if (route === '/app') {
     return { view: 'dashboard', projectId: null }
   }

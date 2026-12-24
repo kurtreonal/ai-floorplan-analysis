@@ -3,7 +3,9 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { WorkspaceSidebar } from '../../components/WorkspaceSidebar.jsx'
 import { getProtectedRouteRedirect } from '../../routes/authRoutes.js'
 import { parseProjectRoute } from '../../routes/projectRoutes.js'
-import { ProjectDashboardPage } from '../projects/ProjectDashboardPage.jsx'
+import { AdminHome, DesignerHome } from '../projects/HomePage.jsx'
+import { NewProjectPage } from '../projects/NewProjectPage.jsx'
+import { ProjectsPage } from '../projects/ProjectsPage.jsx'
 import { ProjectDetailPage } from '../projects/ProjectDetailPage.jsx'
 import { DetectionReviewPage } from '../detection-review/DetectionReviewPage.jsx'
 import { DemoInterpretationPage } from '../detection-review/DemoInterpretationPage.jsx'
@@ -71,7 +73,8 @@ export function ProtectedAppPage({ route, session }) {
       <main ref={content} id="content" tabIndex={-1} className="project-app-main outline-none">
         {session.error && <Alert variant="destructive" className="mb-5">{session.error}</Alert>}
         {shared || <>
-        {view === 'dashboard' && <ProjectDashboardPage key={`${projectRoute.section || 'dashboard'}:${projectRoute.clientFilter || ''}`} session={session} initialSection={projectRoute.section} clientFilter={projectRoute.clientFilter} />}
+        {view === 'dashboard' && (projectRoute.section ? <ProjectsPage key={projectRoute.clientFilter || ''} role={user.role} clientFilter={projectRoute.clientFilter}/> : admin ? <AdminHome/> : <DesignerHome/>)}
+        {view === 'new-project' && (admin ? <NewProjectPage/> : <p role="alert">Only an admin can open this page.</p>)}
         {view === 'administration' && (admin ? <AdminWorkspace key={projectRoute.adminSection} view={projectRoute.adminSection}/>
           : projectRoute.adminSection === 'labelling' ? <AdminSymbolLabelling page/>
             : <p role="alert">Only an admin can open this page.</p>)}

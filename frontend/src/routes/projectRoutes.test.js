@@ -11,6 +11,8 @@ describe('project hash routes', () => {
   it('parses the dashboard and positive project IDs', () => {
     expect(parseProjectRoute('/app')).toEqual({ view: 'dashboard', projectId: null })
     expect(parseProjectRoute('/app/projects')).toEqual({ view: 'dashboard', projectId: null, section: 'projects' })
+    expect(parseProjectRoute('/app/clients')).toEqual({ view: 'dashboard', projectId: null, section: 'projects' })
+    expect(parseProjectRoute('/app/projects/new')).toEqual({ view: 'new-project', projectId: null, section: 'projects' })
     expect(parseProjectRoute('/app/settings?section=process-terms').settingsSection).toBe('process-terms')
     expect(parseProjectRoute('/app/projects/42')).toEqual({ view: 'project', projectId: 42, tab: 'overview' })
     expect(getProjectHref(42)).toBe('#/app/projects/42')
