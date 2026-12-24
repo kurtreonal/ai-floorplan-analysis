@@ -7,7 +7,7 @@ import { cn } from '../../lib/utils.js'
 const LIST = 'relative [anchor-scope:--tab] after:absolute after:right-[anchor(right)] after:left-[anchor(left)] after:duration-200 after:ease-settle after:[position-anchor:--tab]'
 const TRIGGER = 'shrink-0 cursor-pointer border-0 bg-transparent text-base font-semibold transition-colors duration-150 focus-visible:outline-3 focus-visible:outline-ring disabled:cursor-default disabled:opacity-50 data-[state=active]:[anchor-name:--tab]'
 const LISTS = {
-  line: 'flex gap-6.5 overflow-x-auto border-b border-border after:bottom-0 after:h-0.75 after:bg-foreground after:transition-[left,right]',
+  line: 'flex gap-6.5 phone:gap-5 overflow-x-auto border-b border-border after:bottom-0 after:h-0.75 after:bg-foreground after:transition-[left,right]',
   pill: 'isolate -m-1 flex gap-1 overflow-x-auto p-1 after:top-[anchor(top)] after:bottom-[anchor(bottom)] after:-z-1 after:rounded-md after:bg-secondary after:transition-[inset]',
 }
 const TRIGGERS = {

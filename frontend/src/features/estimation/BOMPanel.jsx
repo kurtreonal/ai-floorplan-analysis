@@ -93,7 +93,7 @@ export function BOMPanel({ projectId, floorPlanId, processingJobId, estimate, re
     <Button variant="outline" disabled={!bom?.planning || busy} onClick={() => exportSnapshot(true)}>Download BOM</Button>
     <PDFExportButton projectId={projectId} planning={bom?.planning} disabled={busy} subject={floorPlanId ? `Bill of materials - Plan ${floorPlanId}` : 'Project bill of materials'}/>
     {!floorPlanId && <Button variant="outline" disabled={!estimate || busy} onClick={() => exportSnapshot()}>{busy ? 'Downloading…' : 'Download estimate BOM'}</Button>}</div></div>
-    {planningOptions && <div className="bom-layout-choice"><strong>{layoutValues(planningOptions.layout_type).map(type=>LAYOUT_TYPES.find(([key])=>key===type)?.[1]).filter(Boolean).join(' / ') || 'Layout type not set'}</strong><small>Material choices follow the layout selected before analysis. Change it in the saved floor plan’s Options.</small></div>}
+    {planningOptions && <div className="bom-layout-choice"><strong>{layoutValues(planningOptions.layout_type).map(type=>LAYOUT_TYPES.find(([key])=>key===type)?.[1]).filter(Boolean).join(' / ') || 'Layout type not set'}</strong><small>Material choices follow the layout selected before analysis. Change it on the project’s Plans tab, under More, “What the plan shows”.</small></div>}
     {unsaved && <p role="status">{draftPreview ? 'Live draft quantities; saved estimate snapshots are unchanged.' : 'Unsaved changes: this BOM shows saved items. Save to refresh quantities.'}</p>}
     {designer && <BOMPricingControls model={pricing}/>}
     {bom?.planning && <>

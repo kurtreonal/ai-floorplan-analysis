@@ -199,7 +199,7 @@ labor; R2 updates it.
   see the agreement and its exact text in "Client decisions". Adding files to a request that
   was already sent, and projects an Admin creates, need no agreement. Covered by
   `test_process_terms_http.py`, `ClientPlanSubmission.test.jsx`, `ClientRequestEdit.test.jsx`,
-  `AdminProcessTerms.test.jsx` and `ClientDecisionsPanel.test.jsx`.
+  `AdminProcessTerms.test.jsx` and `HistoryTab.test.jsx`.
 
 **T2.3 Designer request** (S9, S20) — **done 21 December 2026**
 - `GET /api/client/designers` lists active Designers (names only). The Client's choice is
@@ -256,7 +256,7 @@ labor; R2 updates it.
   refused with 422 and the missing labels while any item is missing; `returned_to_client`
   needs a note (422). Both record an activity entry. The workflow summary carries the
   checklist in the intake stages; the Client project list shows the return note. Covered
-  by `test_intake_validation_http.py`, `ProjectWorkflowPanel.test.jsx` and
+  by `test_intake_validation_http.py`, `ProjectDetailPage.test.jsx` and
   `ClientProjectTable.test.jsx`.
 - **T3.1b done 21 December 2026.** `GET /api/client/projects/{id}/request` returns the
   request's details, the return note and `editable`; `PUT` on the same path (Client only)
@@ -280,7 +280,7 @@ labor; R2 updates it.
   started and only from scheduled, cancelled only from scheduled (otherwise 409).
   Scheduling records `site_visit_scheduled` when the current stage allows it. Activity:
   SITE_VISIT_SCHEDULED, SITE_VISIT_COMPLETED, SITE_VISIT_CANCELLED. Client rows carry
-  `next_site_visit`. Covered by `test_site_visits_http.py`, `SiteVisitsPanel.test.jsx` and
+  `next_site_visit`. Covered by `test_site_visits_http.py`, `VisitsTab.test.jsx` and
   `ClientProjectTable.test.jsx`. The limit to the Client's free
   times came with T5.2.
 - **T3.2b done 21 December 2026.** Application default
@@ -311,7 +311,7 @@ labor; R2 updates it.
   → 409; publishing an expired version → 422. Publishing records `for_quotation` where
   the workflow allows it. Activity: QUOTATION_CREATED, QUOTATION_PUBLISHED. Client rows
   carry `latest_quotation`. Covered by `test_quotations_http.py`,
-  `QuotationsPanel.test.jsx` and `ClientProjectTable.test.jsx`.
+  `CostsTab.test.jsx` and `ClientProjectTable.test.jsx`.
 
 **T3.4 Bid finalization with labor and markup** (S22–S24) — depends on T1.4; **done 22 December 2026**
 - New table `project_bid_finalizations` (`project_id`, `estimate_id`, `material_total`,
@@ -338,7 +338,7 @@ labor; R2 updates it.
   incomplete or mixed-currency BOM, a rate not set, or an area ≤ 0. Each finalization adds
   an unpublished quotation version (`source` = `bid_finalization`) and records
   BID_FINALIZED; the stage moves to `bid_finalized` where the workflow allows it. Covered by
-  `test_bid_finalization_http.py` and `BidFinalizationPanel.test.jsx`.
+  `test_bid_finalization_http.py` and `CostsTab.test.jsx`.
 - **T3.4b done 22 December 2026.** `bid_finalization_service.summary` and
   `GET /api/projects/{id}/bid-summary` (Admin, assigned Designer) and
   `GET /api/client/projects/{id}/bid-summary`. The Admin gets the latest finalization with
@@ -371,10 +371,10 @@ labor; R2 updates it.
   which is refused before that acceptance. A newer bid needs a new acceptance, and the
   accepted one stays the agreed price until then.
 - Built: `client_decision_service.py`, `GET`/`POST /api/projects/{id}/client-decisions`,
-  a `decision` on the Client's quotations and publication, and `ClientDecisionsPanel.jsx`
+  a `decision` on the Client's quotations and publication, and `HistoryTab.jsx`
   on the project page. A unique key refuses simultaneous second decisions. `process_terms`
   was added by T2.2. Covered by `test_client_decisions_http.py`, `test_role_flow_http.py` and
-  `ClientDecisionsPanel.test.jsx`.
+  `HistoryTab.test.jsx`.
 
 **T4.2 Client pricing view** (S10, S11) — depends on T4.1; **done 22 December 2026**
 - Quick check-and-approve cards in `ClientPortal.jsx` / `ApprovedClientBOM.jsx`: quotation,
@@ -431,9 +431,9 @@ labor; R2 updates it.
   no editing (remove and add again), repeating time, email or calendar link. A visit booked
   before the Client gave times stays booked. If the project moves to another Client, the
   earlier Client's times stop counting.
-- Pages: `ClientAvailability.jsx` (the dialog for all roles) and `SiteVisitsPanel.jsx`. Covered
+- Pages: `ClientAvailability.jsx` (the dialog for all roles) and `VisitsTab.jsx`. Covered
   by `test_client_availability_http.py`, `ClientAvailability.test.jsx` and
-  `SiteVisitsPanel.test.jsx`.
+  `VisitsTab.test.jsx`.
 
 ### Phase 6 — AI placement proposals
 

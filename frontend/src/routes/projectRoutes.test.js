@@ -12,8 +12,17 @@ describe('project hash routes', () => {
     expect(parseProjectRoute('/app')).toEqual({ view: 'dashboard', projectId: null })
     expect(parseProjectRoute('/app/projects')).toEqual({ view: 'dashboard', projectId: null, section: 'projects' })
     expect(parseProjectRoute('/app/settings?section=process-terms').settingsSection).toBe('process-terms')
-    expect(parseProjectRoute('/app/projects/42')).toEqual({ view: 'project', projectId: 42 })
+    expect(parseProjectRoute('/app/projects/42')).toEqual({ view: 'project', projectId: 42, tab: 'overview' })
     expect(getProjectHref(42)).toBe('#/app/projects/42')
+  })
+
+  it('keeps the open tab of a project in the address', () => {
+    for (const tab of ['plans', 'costs', 'visits', 'history']) {
+      expect(getProjectHref(42, tab)).toBe(`#/app/projects/42/${tab}`)
+      expect(parseProjectRoute(`/app/projects/42/${tab}`)).toEqual({ view: 'project', projectId: 42, tab })
+    }
+    for (const tab of ['overview', 'other', '../admin', undefined]) expect(getProjectHref(42, tab)).toBe('#/app/projects/42')
+    for (const route of ['/app/projects/42/other', '/app/projects/0/plans', '/app/projects/x/plans', '/app/projects/42/plans/7']) expect(parseProjectRoute(route)).toEqual({ view: 'invalid', projectId: null })
   })
 
   it('keeps old settings links and the way back from Google working', () => {

@@ -76,7 +76,7 @@ export function ProtectedAppPage({ route, session }) {
           : projectRoute.adminSection === 'labelling' ? <AdminSymbolLabelling page/>
             : <p role="alert">Only an admin can open this page.</p>)}
         {view === 'project' && (
-          <ProjectDetailPage projectId={projectRoute.projectId} session={session} />
+          <ProjectDetailPage key={projectRoute.projectId} projectId={projectRoute.projectId} tab={projectRoute.tab} session={session} />
         )}
         {view === 'estimates' && <EstimatePage key={projectRoute.projectId} projectId={projectRoute.projectId} session={session} />}
         {view === 'detection-review' && (

@@ -90,15 +90,21 @@ All outputs are planning and estimation results, not approved electrical designs
   available now / later / unavailable), associates a Client and assigns a Designer.
   A Client's preferred Designer only pre-fills the choice. The project history records
   whether the Admin confirmed the request or assigned someone else.
+- The project page (Admin and Designer) shows the five steps of a project (Request, Design,
+  Approval, Final bid, Work), one card that says what to do next or whom VED waits for, and five
+  tabs: Overview, Plans, Costs, Visits, History. Each tab has its own address
+  (`#/app/projects/{id}/costs`), so Back and refresh keep it open. Editing the details, moving
+  the project by hand and deleting it are under More.
 - Every project has a workflow stage: Submitted, Validated, Returned to client,
   Site visit scheduled, For quotation, For design, For review, For client approval,
   Client approved, Client rejected, Bid finalized, In progress, Completed. Client
   requests, assignments, draft submit/return/approve, publication and Client decisions
-  record stages automatically. On the project page an Admin can move a project to any stage the
-  workflow allows (other moves are refused), and everyone sees the history in time order.
-  Older projects with no recorded stage get one worked out from their current state.
-- While a request is Submitted, Validated or Returned, the project page shows its
-  required fields: project name, location, contact number, service category and scope,
+  record stages automatically. Under More an Admin can move a project to any stage the
+  workflow allows, with a note (other moves are refused). The History tab lists everything,
+  newest first. Older projects with no recorded stage get one worked out from their current state.
+- While a request is Submitted, Validated or Returned, the Overview tab shows the
+  request and names what is missing. The required fields are project name, location,
+  contact number, service category and scope,
   allocated budget, floor-plan availability, and the floor-plan files when the Client
   marked them available now. The Admin can Validate only when all are complete, or Return
   the request with a note; the Client sees that note on their project list. The Client's
@@ -113,7 +119,7 @@ All outputs are planning and estimation results, not approved electrical designs
   the plan's submission status return it as `note`. It belongs to that submission only: a plan
   sent again without a note shows none. Once decided, the status also returns which Admin
   approved or returned the plan, and when.
-- Site visits: on the project page the Admin or the assigned Designer schedules a visit
+- Site visits: on the Visits tab the Admin or the assigned Designer schedules a visit
   (start and end, optional notes). It must start in the future and end after it starts.
   A scheduled visit is marked completed once it has started, or cancelled. Scheduling
   records the "Site visit scheduled" stage where the workflow allows it, and every change
@@ -130,7 +136,7 @@ All outputs are planning and estimation results, not approved electrical designs
   a site visit marked completed. An Admin can turn it off. Returning a proposal is never
   blocked. On an existing database, run `python -m app.core.schema` first so visits can be
   recorded; without the `site_visits` table every approval waits.
-- Quotations: on the project page the Admin writes a quotation when the Client first
+- Quotations: on the Costs tab the Admin writes a quotation when the Client first
   visits or talks with VED, before a Designer is assigned or an estimate exists: the quoted
   scope, an amount, a currency and an optional validity date. Every save is a new version;
   older versions never change. Publishing a version shows it to the Client (moving the
@@ -140,7 +146,7 @@ All outputs are planning and estimation results, not approved electrical designs
   published versions. Quotations written by hand aren't held back by the site-visit gate. The
   `project_quotations` table is new: run `python -m app.core.schema` on an existing
   database.
-- Final bid (Admin only): on the project page the Admin enters the floor area and
+- Final bid (Admin only): on the Costs tab the Admin enters the floor area and
   finalizes the bid from the approved BOM. The server adds the extra charges (a percentage
   of materials), labor (rate per m² × floor area) and then markup on that subtotal, using
   the rates in Settings at that moment. Those rates and every amount are kept with
@@ -160,8 +166,8 @@ All outputs are planning and estimation results, not approved electrical designs
   a reason. A decision is final for that version (a second one answers 409) and is kept as
   proof of agreement. Only the version the Client sees now can be decided on: a replaced
   plan or BOM, an older or expired quotation, and a final bid made from an earlier BOM are
-  refused. "Client decisions" on the project page shows the Admin and the assigned Designer
-  what was decided, by whom, when and why. The `client_decisions` table is new: run
+  refused. The History tab shows the Admin and the assigned Designer what was decided,
+  by whom, when and why. The `client_decisions` table is new: run
   `python -m app.core.schema` on an existing database.
   - Approving the plan moves the project from "For client approval" to "Client approved";
     rejecting it moves it to "Client rejected". If a price refresh then changes the BOM,
@@ -207,7 +213,7 @@ All outputs are planning and estimation results, not approved electrical designs
   of what was agreed. Until the first save, the page warns that Clients agree to nothing and
   offers a draft of the app's steps for VED to review. It has no legal terms. The
   `process_terms` table is new: run `python -m app.core.schema` on an existing database.
-- "Client decisions" on the project page also shows the Client's agreement to the process
+- The History tab also shows the Client's agreement to the process
   and terms: the version, who agreed, when, and the exact text.
 - Placement rules for AI device placement are stored as versions; saving creates a new
   active version and keeps earlier ones unchanged (`/api/admin/placement-rules`, Admin
@@ -220,13 +226,13 @@ All outputs are planning and estimation results, not approved electrical designs
   each need a comment. Unapprove returns the plan and withdraws the Client
   publication; returns supersede earlier submissions.
 - Approving a proposal publishes that plan and its BOM (captured quantities and prices)
-  to the Client; this BOM is the Client's cost. "Publish approved project BOM" on the
-  project page republishes it with current prices. Saved estimate snapshots are no longer
+  to the Client; this BOM is the Client's cost. "Send today's prices" on the
+  Costs tab republishes it with current prices. Saved estimate snapshots are no longer
   published to Clients (panel audit A-01, decision D1, 18 December 2026).
 - The approve dialog first shows the plan's priced subtotal and warns how many items
   have no price or are not fully measured. A gap warns; it does not block approval
   (panel audit A-05, decision D2, 19 December 2026).
-- "Overall cost estimation" on the project page opens the overall project estimate:
+- "Open the material list" on the Costs tab opens the overall project estimate:
   the approved BOM the Client currently sees (read-only), then the working BOM that
   combines every floor's saved plan. The older snapshot tools appear only for projects
   that already have snapshots or a saved canonical layout and route (audit A-02).
@@ -276,9 +282,12 @@ All outputs are planning and estimation results, not approved electrical designs
 
 - Navigation: Clients → projects → floor plans → workspace. Projects show "New" or a
   day count for 30 days.
-- Floors: Add floors is always visible. Each upload chooses one or more layout types
+- The Plans tab lists the plans by floor, with one status each and everything else under the
+  plan's More button: rename, what the plan shows, find the devices again, the found devices,
+  the original file, file details, trash. A reading can be stopped and tried again.
+- Floors: “Add a floor” is on the Plans tab. Each upload chooses one or more layout types
   (Lighting, Power, Data); the type filters the device palette and products but
-  never deletes detections. Plans are renamed under Options → File details.
+  never deletes detections.
 - Projects without a plan: with Admin endorsement and "Unavailable", the Designer
   creates a blank drawing from width, length and layout types
   (`POST /api/projects/{project_id}/manual-floor-plans`). No AI detection runs.

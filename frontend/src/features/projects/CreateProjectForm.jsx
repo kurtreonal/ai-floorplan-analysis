@@ -82,7 +82,7 @@ export function CreateProjectForm({ onCreated, onBusyChange, embedded = false })
 
       <form className="project-form" onSubmit={handleSubmit}>
         <label>Client account<select name="client_id" autoFocus={embedded} required disabled={isSubmitting}><option value="">Choose a client</option>{accounts.filter(x => x.role === 'CLIENT' && !x.disabled && x.username).map(x => <option key={x.id} value={x.id}>{x.label} · {x.username}</option>)}</select></label>
-        <label>Assigned designer<select name="designer_id" required disabled={isSubmitting}><option value="">Choose a designer</option>{accounts.filter(x => x.role === 'DESIGNER' && !x.disabled && x.username).map(x => <option key={x.id} value={x.id}>{x.label} · #{x.id}</option>)}</select><small>{accounts.filter(x => x.role === 'DESIGNER' && !x.disabled && x.username).length} available designers. Set up new users in Admin settings → Users.</small></label>
+        <label>Assigned designer<select name="designer_id" required disabled={isSubmitting}><option value="">Choose a designer</option>{accounts.filter(x => x.role === 'DESIGNER' && !x.disabled && x.username).map(x => <option key={x.id} value={x.id}>{x.label} · #{x.id}</option>)}</select><small>{accounts.filter(x => x.role === 'DESIGNER' && !x.disabled && x.username).length} available designers. Set up new users in People.</small></label>
         <ProjectIntakeFields values={values} onChange={updateField} disabled={isSubmitting} hideClient adminInstructions/>
 
         {error && <div className="project-alert project-alert-error" role="alert">{error}</div>}

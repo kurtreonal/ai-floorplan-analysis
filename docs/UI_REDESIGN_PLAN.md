@@ -39,7 +39,7 @@ canvas that the owner has. Nothing here changes prices, routing, permissions or 
 | U3 | Register with a form or Google; an Admin activates the account. Adds one table | U2 | Done 24 December 2026 |
 | U4 | Landing page with a sample plan to try | U1 | Done 24 December 2026, then changed (see below) |
 | U5 | Menus and profile menu; old links still open. Messages in one place | U1 | Done 24 December 2026 (see below) |
-| U6 | Project page: progress, next step, tabs | U5 | Not started |
+| U6 | Project page: progress, next step, tabs | U5 | Done 24 December 2026 (see below) |
 | U7 | Home for Admin and Designer | U5 | Not started |
 | U8 | Client pages, including phone | U5 | Not started |
 | U9 | Prices and materials, People, Settings | U5 | Not started |
@@ -71,11 +71,28 @@ kind on purpose: other kinds froze the page for seconds while the browser prepar
 - Your account does not show the phone number and the location. No API sends them to the person
   they belong to, and U5 does not change the server.
 - Pages that are not rebuilt yet (home, project lists, prices, People, settings forms) keep their
-  old inside under the new menu and headings. U6 to U9 rebuild them.
+  old inside under the new menu and headings. U7 to U9 rebuild them.
 
 New shared parts: `PageHeading`, `PageSection` and `TabsNav` in `components/ui/`, and
 `refreshMenuCounts()` in `components/useMenuCounts.js`, which a screen calls after a change that
 the menu counts.
+
+### U6: differences from the design
+
+- A new request has the tabs too. A quotation and a site visit can come before a Designer is
+  assigned, so they need a place from the start.
+- The total of a final bid shows after it is saved, not while typing: the server does the
+  calculation, and the page keeps no second one.
+- A plan's row stays in place while the page loads its list again (`usePlanReading.js`). Rebuilding
+  it lost a "Try again" that was pressed right after "Stop".
+
+`projectSteps.js` decides the progress bar and the next step card from the stage the server
+returns. The tabs are `OverviewTab`, `RequestTab`, `PlansTab`, `CostsTab`, `VisitsTab` and
+`HistoryTab` in `features/projects/`; they replace the panels the old page stacked.
+
+New shared parts: `FormField` and `ChoiceGroup`, `FormDialog` and `ConfirmDialog` in
+`components/ui/`, `lib/useSend.js` (one send at a time, with its error) and `lib/focusBack.js`
+(the keyboard returns to the button that opened a dialog).
 
 ### Until a screen has its own ticket
 

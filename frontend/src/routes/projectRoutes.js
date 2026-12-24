@@ -1,4 +1,6 @@
 const SETTINGS_SECTIONS = ['defaults', 'process-terms', 'workspace-data']
+// The tabs of a project's page. The plain address opens the first one, Overview.
+const PROJECT_TABS = ['plans', 'costs', 'visits', 'history']
 
 export function parseProjectRoute(route) {
   const query=new URLSearchParams(route.includes('?') ? route.slice(route.indexOf('?')+1):'')
@@ -101,7 +103,7 @@ export function parseProjectRoute(route) {
     return { view: 'detection-review', projectId, floorPlanId, processingJobId }
   }
 
-  const match = route.match(/^\/app\/projects\/([^/]+)$/)
+  const match = route.match(/^\/app\/projects\/([^/]+)(?:\/(plans|costs|visits|history))?$/)
   if (!match || !/^[1-9]\d*$/.test(match[1])) {
     return { view: 'invalid', projectId: null }
   }
@@ -111,7 +113,7 @@ export function parseProjectRoute(route) {
     return { view: 'invalid', projectId: null }
   }
 
-  return { view: 'project', projectId }
+  return { view: 'project', projectId, tab: match[2] || 'overview' }
 }
 
 export function getAdminHref(section = 'users') {
@@ -122,9 +124,9 @@ export function getMessagesHref(conversation) {
   return `#/app/messages${conversation ? `?open=${conversation.kind}-${conversation.id}` : ''}`
 }
 
-export function getProjectHref(projectId) {
+export function getProjectHref(projectId, tab) {
   if (!Number.isSafeInteger(projectId) || projectId <= 0) throw new Error('Invalid project ID.')
-  return `#/app/projects/${projectId}`
+  return `#/app/projects/${projectId}${PROJECT_TABS.includes(tab) ? `/${tab}` : ''}`
 }
 
 export function getEstimateHref(projectId) {

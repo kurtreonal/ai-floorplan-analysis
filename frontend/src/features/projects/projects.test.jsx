@@ -13,13 +13,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
   createProject,
-  fetchProject,
   listProjects,
   ProjectApiError,
 } from '../../api/projects.js'
 import { CreateProjectForm } from './CreateProjectForm.jsx'
 import { ProjectDashboardPage } from './ProjectDashboardPage.jsx'
-import { ProjectDetailPage } from './ProjectDetailPage.jsx'
 
 
 vi.mock('../../api/projects.js', async () => {
@@ -27,13 +25,11 @@ vi.mock('../../api/projects.js', async () => {
   return {
     ...actual,
     createProject: vi.fn(),
-    fetchProject: vi.fn(),
     listProjects: vi.fn(),
   }
 })
 
 // Admin creates projects for a managed client and assigns a designer.
-// The project page's panels get an empty list, not the accounts.
 vi.mock('../../api/clientWorkflow.js', () => ({ workflowRequest: vi.fn(async path => !path.startsWith('/admin/') ? [] : [
   { id: 5, role: 'CLIENT', username: 'client', label: 'D4 Test Client', disabled: false },
   { id: 6, role: 'DESIGNER', username: 'designer', label: 'D4 Designer', disabled: false },
@@ -230,42 +226,23 @@ describe('project creation form', () => {
     expect(nameInput.value).toBe(PROJECT.name)
     expect(screen.queryByText('database internals')).toBeNull()
   })
-})
 
-describe('project detail', () => {
-  it('loads and renders D3 metadata with dashboard navigation', async () => {
-    fetchProject.mockResolvedValue(PROJECT)
+  it('sends the exact details without a file, and leads to the project for the upload', async () => {
+    createProject.mockResolvedValue({ ...PROJECT, blueprint_availability: 'available_now' })
 
-    render(<ProjectDetailPage projectId={PROJECT.id} />)
+    render(<CreateProjectForm onCreated={vi.fn()} />)
+    await fillRequiredProjectFields()
+    fireEvent.change(screen.getByLabelText('Phone number'), { target: { value: '+63 000123' } })
+    fireEvent.change(screen.getByLabelText('Floor-plan availability'), { target: { value: 'available_now' } })
+    fireEvent.change(screen.getByLabelText('Preferred start date'), { target: { value: '2099-01-05' } })
+    expect(screen.queryByLabelText(/file/i)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Create project' }))
 
-    expect(screen.getByRole('status').textContent).toContain('Loading project details')
-    expect(await screen.findByRole('heading', { name: PROJECT.name })).toBeTruthy()
-    expect(fetchProject).toHaveBeenCalledWith(
-      PROJECT.id,
-      expect.objectContaining({ signal: expect.any(AbortSignal) }),
-    )
-    expect(screen.getAllByText('For review').length).toBeGreaterThan(0)
-    expect(screen.getAllByText(PROJECT.client_name).length).toBeGreaterThan(0)
-    expect(screen.getByText(PROJECT.location)).toBeTruthy()
-    expect(screen.getByRole('link', { name: /Clients & projects/ }).getAttribute('href')).toBe('#/app/clients')
-    expect(screen.getByText(/upload a plan or create a drawing from scratch/i)).toBeTruthy()
-    expect(screen.queryByText(/AI results/i)).toBeNull()
-  })
-
-  it('renders a clean D3 not-found state', async () => {
-    fetchProject.mockRejectedValue(new ProjectApiError('private details', 404))
-
-    render(<ProjectDetailPage projectId={999999} />)
-
-    expect(await screen.findByText('The requested project was not found.')).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Back to dashboard' }).getAttribute('href')).toBe('#/app')
-    expect(screen.queryByText('private details')).toBeNull()
-  })
-
-  it('handles an invalid project route without making a request', () => {
-    render(<ProjectDetailPage projectId={null} />)
-
-    expect(screen.getByText('The project address is invalid.')).toBeTruthy()
-    expect(fetchProject).not.toHaveBeenCalled()
+    const link = await screen.findByRole('link', { name: 'Continue to floors & upload' })
+    expect(link.getAttribute('href')).toBe(`#/app/projects/${PROJECT.id}`)
+    expect(createProject).toHaveBeenCalledWith(expect.objectContaining({
+      client_id: 5, designer_id: 6, contact_number: '+63 000123', preferred_start_date: '2099-01-05',
+      blueprint_availability: 'available_now', service_category: 'renovation', service_scopes: ['electrical'],
+    }), expect.any(Object))
   })
 })

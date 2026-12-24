@@ -31,7 +31,7 @@
 .studio-preferences-root[data-theme="dark"] {
   color-scheme: dark; --workspace-shadow: 0 6px 24px rgb(0 0 0 / 40%);
 }
-.studio-preferences-root :is(.project-create-panel,.project-list-panel,.project-detail,.project-detail-error,.studio-panel) { background: var(--surface-card); color: var(--text-primary); }
+.studio-preferences-root :is(.project-create-panel,.project-list-panel,.studio-panel) { background: var(--surface-card); color: var(--text-primary); }
 .studio-preferences-root :is(.detection-review-page,.layout-editor-page,.viewer-3d-page) { color: var(--text-primary); }
 .studio-preferences-root :is(.studio-project-context small,.project-kicker) { color: var(--text-secondary); }
 .studio-preferences-root .studio-project-context { min-height: 64px; }
@@ -65,46 +65,6 @@
 .studio-project-table small { color: var(--ink-soft); font-size: 10px; font-weight: 400; }
 .studio-project-table .project-open-link { white-space: nowrap; margin: 0; }
 .studio-project-table tbody tr:hover { background: var(--paper); }
-.studio-floorplan-table { --plan-success: var(--ink); --plan-success-bg: var(--paper); width: 100%; min-width: 460px; table-layout: fixed; border-collapse: collapse; margin-top: 14px; font-size: 12px; text-align: left; }
-.studio-floorplan-table th, .studio-floorplan-table td { padding: 12px 16px; border-bottom: 1px solid var(--paper-line); vertical-align: middle; }
-.studio-floorplan-table thead { background: var(--paper); color: var(--ink-soft); font-size: 11px; }
-.studio-floorplan-table th[scope="row"] { font-size: 13px; font-weight: 600; }
-.plan-filename { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.studio-floorplan-table .plan-status-cell { width: 140px; }
-.studio-floorplan-table .plan-actions-cell { width: 230px; text-align: right; }
-.studio-floorplan-table tbody tr:hover { background: var(--paper); }
-.plan-status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 5px; color: var(--ink-soft); background: var(--paper); font-size: 11px; font-weight: 500; white-space: nowrap; }
-.plan-status-badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
-.plan-status-badge[data-state="completed"] { color: var(--plan-success); background: var(--plan-success-bg); }
-.plan-status-badge:is([data-state="failed"], [data-state="unavailable"], [data-state="start_error"]) { color: var(--accent-dim); }
-.plan-row-actions { display: flex; align-items: flex-start; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
-.studio-floorplan-table .btn, .plan-row-options > summary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--paper-line); border-radius: 6px; min-height: 34px; padding: 6px 10px; margin: 0; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; text-decoration: none; }
-.studio-floorplan-table .btn:hover { transform: none; }
-.studio-floorplan-table .plan-row-primary { background: var(--ink); border-color: var(--ink); color: var(--white); }
-.plan-row-options > summary { color: var(--ink-soft); background: var(--white); list-style: none; }
-.plan-row-options > summary::-webkit-details-marker { display: none; }
-.plan-row-options > summary:hover { color: var(--ink); background: var(--paper); }
-.plan-row-options[open] > summary svg { transform: rotate(180deg); }
-.plan-row-options-body { position: fixed; inset: auto; position-area: bottom span-left; position-try-fallbacks: flip-block, flip-inline; width: 240px; max-height: min(360px, 40dvh); overflow-y: auto; margin: 6px 0; padding: 14px; border: 1px solid var(--paper-line); border-radius: 8px; text-align: left; background: var(--white); color: var(--ink); box-shadow: 0 8px 28px #0f203025; }
-.plan-row-options-body:popover-open { display: grid; gap: 12px; }
-.plan-row-options-body > small { color: var(--ink-soft); font-size: 10px; }
-.plan-row-options-body label { display: grid; gap: 6px; font-size: 11px; color: var(--ink-soft); }
-.plan-row-options-body input { width: 100%; min-width: 0; padding: 6px; border: 1px solid var(--paper-line); border-radius: 4px; color: var(--ink); background: var(--paper); }
-.plan-row-review-link { font-weight: 600; font-size: 11px; text-decoration: underline; text-underline-offset: 3px; }
-.plan-file-details { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--paper-line); margin: 0; }
-.plan-file-details dt { font-size: 10px; color: var(--ink-soft); }
-.plan-file-details dd { margin: 0; overflow-wrap: anywhere; font-size: 11px; }
-.plan-options-metadata > summary { cursor: pointer; font-size: 11px; font-weight: 600; }
-.plan-options-metadata .plan-file-details { margin-top: 10px; }
-.plan-row-progress { display: flex; gap: 6px; align-items: center; font-size: 10px; color: var(--ink-soft); margin-top: 6px; }
-.plan-row-progress progress { width: 65px; height: 4px; accent-color: var(--accent-dim); }
-.plan-row-error, .plan-row-notice { text-align: left; margin: 8px 0 0; font-size: 12px; overflow-wrap: anywhere; }
-.plan-row-error { border-left: 3px solid var(--accent-dim); padding-left: 8px; }
-@media (max-width: 900px) {
-  .studio-floorplan-table .plan-status-cell { width: 110px; }
-  .studio-floorplan-table .plan-actions-cell { width: 210px; }
-  .studio-floorplan-table th, .studio-floorplan-table td { padding: 12px 10px; }
-}
 .studio-settings { width: 100%; max-width: 1100px; margin-inline: auto; }
 .studio-settings h1 { font-size: 32px; margin: 8px 0; }
 .studio-settings > p, .studio-settings small { color: var(--ink-soft); }
@@ -122,8 +82,8 @@
 .studio-shell .project-dashboard-hero p { font-size: 14px; margin-top: 12px; }
 .studio-shell .project-dashboard-count strong { font-size: 40px; }
 .studio-shell .project-section-heading h2 { font-size: 24px; margin: 6px 0; }
-.studio-shell .project-list-panel, .studio-shell .project-detail, .studio-create-project { border-radius: 8px; box-shadow: none; }
-.studio-shell .project-list-panel, .studio-shell .project-detail { padding: 24px; }
+.studio-shell .project-list-panel, .studio-create-project { border-radius: 8px; box-shadow: none; }
+.studio-shell .project-list-panel { padding: 24px; }
 .studio-create-project { margin-top: 20px; border: 1px solid var(--paper-line); background: var(--white); }
 .studio-create-project summary { padding: 17px 22px; cursor: pointer; font-weight: 700; }
 .studio-create-project summary > svg { display: inline; vertical-align: middle; margin-right: 10px; }
@@ -139,12 +99,7 @@
 .studio-project-filters select, .studio-field select { width: 100%; min-height: 40px; padding: 8px 11px; border: 1px solid var(--paper-line); border-radius: 6px; background: var(--white); color: var(--ink); font: inherit; font-size: 13px; }
 .studio-project-filters > .mono { color: var(--ink-soft); font-size: 10px; }
 .studio-shell .studio-project-grid { gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
-.studio-shell .project-card { border-color: var(--paper-line); border-radius: 7px; border-top: 3px solid var(--line-cyan-dim); padding: 20px; box-shadow: none; transition: border-color .15s, box-shadow .15s; }
-.studio-shell .project-card:hover { border-color: var(--accent); box-shadow: 0 6px 20px #0f203010; }
-.studio-shell .project-card h3 { font-size: 20px; overflow-wrap: anywhere; }
 .studio-shell .project-status { border-color: var(--paper-line); background: var(--paper); color: var(--ink); }
-.studio-detail-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.studio-shell .project-detail h1 { font-size: clamp(28px, 3vw, 42px); }
 .studio-shell .layout-editor-page, .studio-shell .viewer-3d-page, .studio-shell .detection-review-page { max-width: none; gap: 16px; }
 .studio-shell .layout-page-header h1, .studio-shell .viewer-3d-header h1 { font-size: clamp(26px, 3vw, 36px); }
 .studio-mode-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 7px; border: 1px solid var(--paper-line); border-radius: 7px; background: var(--white); }
@@ -212,13 +167,6 @@
 .studio-panel-heading > .mono { font-size: 8px; color: var(--ink-soft); }
 .studio-panel-note { color: var(--ink-soft); font-size: 11px; line-height: 1.7; }
 .studio-table-scroll { width: 100%; min-width: 0; max-width: 100%; overflow-x: auto; }
-.project-detail, .project-detail > :is(section,div), .project-floor-panel, .session-upload-section, .project-floor-designer-tools > :is(div,details) { min-width: 0; max-width: 100%; }
-.plan-options-heading { position: sticky; top: -14px; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -14px -14px 10px; padding: 10px 14px; border-bottom: 1px solid var(--paper-line); background: var(--white); font-size: 13px; }
-.plan-options-heading button { min-width: 34px; min-height: 34px; }
-@media (max-width: 640px) {
-  .plan-row-options-body { position-area: none; top: 50%; left: 50%; right: auto; bottom: auto; transform: translate(-50%,-50%); margin: 0; width: min(360px,calc(100vw - 32px)); max-height: calc(100dvh - 32px); }
-  .project-info-table tr > :nth-child(2) { display: none; }
-}
 .studio-estimate-table { border-collapse: collapse; width: 100%; font-size: 12px; }
 .studio-estimate-table th, .studio-estimate-table td { padding: 15px 8px; border-bottom: 1px solid var(--paper-line); text-align: right; white-space: nowrap; }
 .studio-estimate-table th:first-child, .studio-estimate-table td:first-child { text-align: left; }
@@ -266,7 +214,7 @@
   .studio-shell .project-dashboard-count { min-width: 60px; }
   .studio-shell .project-dashboard-count strong { font-size: 32px; }
   .studio-create-project summary > span { display: none; }
-  .studio-shell .project-list-panel, .studio-shell .project-detail { padding: 18px; }
+  .studio-shell .project-list-panel { padding: 18px; }
   .studio-page-heading { flex-direction: column; }
   .studio-metric-grid { grid-template-columns: minmax(0, 1fr); }
   .studio-mode-bar > .mono { width: 100%; margin: 0; font-size: 8px; }
@@ -548,13 +496,9 @@
 .studio-preferences-root[data-theme="dark"] {
   --status-info: #A8CCFA; --status-info-bg: #1B3049;
 }
-.studio-preferences-root .plan-status-badge[data-state="completed"],
 .studio-preferences-root .project-alert-success { color: var(--status-success); background: var(--status-success-bg); border-color: var(--status-success); }
-.studio-preferences-root .plan-status-badge:is([data-state="failed"],[data-state="unavailable"],[data-state="start_error"],[data-state="monitor_error"]),
-.studio-preferences-root :is(.project-alert-error,.project-state-error,.plan-row-error) { color: var(--status-error); background: var(--status-error-bg); border-color: var(--status-error); }
-.studio-preferences-root .plan-status-badge[data-state="queued"],
+.studio-preferences-root :is(.project-alert-error,.project-state-error) { color: var(--status-error); background: var(--status-error-bg); border-color: var(--status-error); }
 .studio-preferences-root :is(.demo-stale-rooms-banner,.studio-height-warning) { color: var(--status-warning); background: var(--status-warning-bg); border-color: var(--status-warning); }
-.studio-preferences-root .plan-status-badge:is([data-state="processing"],[data-state="starting"]) { color: var(--status-info); background: var(--status-info-bg); }
 
 /* Inspectors follow their available width, independently of the window size. */
 .studio-canvas-first .studio-device-workbench > .demo-review-tools[data-collapsed="false"] {
