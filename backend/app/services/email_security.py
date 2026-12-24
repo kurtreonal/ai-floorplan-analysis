@@ -13,7 +13,8 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from app.models import User
 from app.models.account_security import AccountEmail, EmailChallenge
-from app.services.local_accounts import account_enabled, session_revision, invalidate_sessions, credential_for, hash_password
+from app.services.local_accounts import (account_enabled, session_revision, invalidate_sessions, credential_for, hash_password,
+    record_password_change)
 
 logger = logging.getLogger(__name__)
 
@@ -164,5 +165,6 @@ def reset_password(db, user, password):
         raise HTTPException(403, 'Admin must configure this account before password recovery is available.')
     credential.password_hash = hash_password(password)
     credential.failed_attempts, credential.locked_until = 0, None
+    record_password_change(db, user, user.id)
     invalidate_sessions(db, user.id)
     db.commit()

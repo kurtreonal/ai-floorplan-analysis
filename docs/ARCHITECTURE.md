@@ -201,7 +201,7 @@ seeds `ADMIN` and `DESIGNER`; `scripts/provision_client_workflow.py` adds `CLIEN
 
 ## 8. API
 
-181 operations on 23 December 2026. The live list is at `/docs` while the API runs.
+184 operations on 24 December 2026. The live list is at `/docs` while the API runs.
 
 | Prefix | Covers |
 |---|---|
@@ -211,6 +211,7 @@ seeds `ADMIN` and `DESIGNER`; `scripts/provision_client_workflow.py` adds `CLIEN
 | `/api/client` | Client portal, process and terms, project requests and files, published plans, BOMs and quotations |
 | `/api/admin` | Accounts, sign-up requests, draft approvals, legends, labelling, materials, pairings, defaults, process and terms, placement rules, activity, workspace reset |
 | `/api/contact`, `/api/notifications` | Contact inbox, notifications and unread project messages |
+| `/api/conversations` | Project conversations and contact messages in one list |
 
 Responses use Pydantic schemas and never expose storage paths, provider subjects or stack
 traces. Most application errors have this shape:

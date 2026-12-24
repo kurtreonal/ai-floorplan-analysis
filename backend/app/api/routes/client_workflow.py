@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.api.dependencies import require_roles
 from app.core.database import get_db
 from app.models import User
+from app.schemas.client_history import ClientHistoryEvent, ClientSiteVisit
 from app.schemas.client_workflow import ManagedAccountCreate, ManagedAccountUpdate, AccountDelete, ProjectAllocation
 from app.services.local_accounts import require_same_origin, create_client, create_account
 from app.services.project_service import get_accessible_project
@@ -83,6 +84,20 @@ def client_bid_summary(project_id:int,user:User=Depends(require_roles('CLIENT'))
     from app.services.client_intake_service import own_project
     from app.services.bid_finalization_service import summary
     return summary(db,'CLIENT',own_project(db,user,project_id).id)
+
+
+@router.get('/client/projects/{project_id}/site-visits',response_model=list[ClientSiteVisit])
+def client_site_visits(project_id:int,user:User=Depends(require_roles('CLIENT')),db:Session=Depends(get_db)):
+    """Every visit to the Client's own project, newest first, without the internal notes."""
+    from app.services.client_history_service import site_visits
+    return site_visits(db,user,project_id)
+
+
+@router.get('/client/projects/{project_id}/timeline',response_model=list[ClientHistoryEvent])
+def client_history(project_id:int,user:User=Depends(require_roles('CLIENT')),db:Session=Depends(get_db)):
+    """What happened on the Client's own project, newest first: only what they were shown or did."""
+    from app.services.client_history_service import history
+    return history(db,user,project_id)
 
 
 @router.get('/client/projects/{project_id}/files')

@@ -23,6 +23,9 @@ All outputs are planning and estimation results, not approved electrical designs
   - **Change password** in User settings: code → new password. The old password is not
     needed, so an Admin who forgot it can still change it.
   - **Change email**: a code to the new address confirms it.
+- Every new password is logged with who set it and when, never the password itself
+  (PASSWORD_CHANGED, or PASSWORD_SET_BY_ADMIN). `/api/auth/methods` returns the date as
+  `password_changed_at`; it is null for a password last changed before 24 December 2026.
 - Connecting or disconnecting Google needs no password. Codes use the SMTP settings in
   `.env`; without them the screens say email is not set up. If the mail server rejects
   the sender sign-in (for Gmail, a revoked App Password), every code email fails for
@@ -53,12 +56,18 @@ All outputs are planning and estimation results, not approved electrical designs
   required fields: project name, location, contact number, service category and scope,
   allocated budget, floor-plan availability, and the floor-plan files when the Client
   marked them available now. The Admin can Validate only when all are complete, or Return
-  the request with a note; the Client sees that note on their project list. Both record
+  the request with a note; the Client sees that note on their project list. The Client's
+  project list and request also return who sent it back and when (`returned_by_name`,
+  `returned_at`). Both record
   a workflow event and an activity entry (REQUEST_VALIDATED, REQUEST_RETURNED).
 - A returned request shows "Edit request" to its Client, who can change the project
   details, scope, budget and floor-plan availability, then send it again. That moves it
   back to Submitted (CLIENT_REQUEST_RESUBMITTED) and closes editing until the Admin
   returns it again. Only that Client can edit it; Admins and Designers get 403.
+- A Designer can send a note (up to 500 characters) with a plan. The Admin's review list and
+  the plan's submission status return it as `note`. It belongs to that submission only: a plan
+  sent again without a note shows none. Once decided, the status also returns which Admin
+  approved or returned the plan, and when.
 - Site visits: on the project page the Admin or the assigned Designer schedules a visit
   (start and end, optional notes). It must start in the future and end after it starts.
   A scheduled visit is marked completed once it has started, or cancelled. Scheduling
@@ -201,6 +210,11 @@ All outputs are planning and estimation results, not approved electrical designs
 - The project list shows the next scheduled site visit, the latest published quotation and
   what still waits for the Client's decision. A project can be opened as soon as VED has
   published a quotation, even before there is a plan.
+- `/api/client/projects/{id}/site-visits` lists every visit to the Client's own project (booked,
+  completed and cancelled), without VED's internal notes. `/api/client/projects/{id}/timeline`
+  lists what happened, newest first: requests sent and returned, terms agreed, completed visits,
+  plans and quotations published, the Client's decisions, and work started or completed. It
+  shows only what the Client saw or did; a plan sent back to the Designer is not in it.
 - "Plans and prices from VED" on the project shows two cards: "Plan and costs" (the approved
   floor plans, the material total and the comparison with the budget) and the newest
   quotation or final bid. Each has its own Approve and Reject with one confirm step, which
@@ -291,8 +305,15 @@ All outputs are planning and estimation results, not approved electrical designs
   - The conversation also opens from "Project messages" on the project page, or "Messages"
     in the Client's project list. New messages appear within a minute.
   - This is separate from the Inbox above, which stays for messages to VED Admin.
+- `/api/conversations` lists both kinds of conversation together, newest first, 30 at a time,
+  with the unread count and who wrote last. Each person sees only what they could already open.
+  Reading and replying stay with the two APIs above.
 - Designers get comment and system notifications (catalog/default changes) from
   existing Admin activity records.
+
+The note with a plan, the password date, who returned a request, the Client's visits and
+history, and the one conversation list are ready on the server (24 December 2026). No screen
+shows them yet; the redesigned screens will.
 
 ## Where the older notes went
 

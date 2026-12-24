@@ -12,7 +12,7 @@ from app.core.config import Settings, get_settings
 from app.core.database import get_db, get_engine
 from app.main import create_app
 from app.models import Role, User
-from app.models.account_security import AccountEmail, EmailChallenge
+from app.models.account_security import AccountEmail, AdminActivity, EmailChallenge
 from app.models.client_workflow import LocalCredential
 from app.services import local_accounts
 from app.services.local_accounts import hash_password
@@ -108,6 +108,39 @@ class SimpleSignInTests(unittest.TestCase):
         self.assertEqual(self.client.put('/api/auth/credentials', json=body).status_code, 200)
         self.client.cookies.clear()
         self.assertEqual(self.login(self.username, CHANGED).status_code, 200)
+
+    def forget_addresses(self):
+        """Later tests expect an account whose email was never verified."""
+        self.db.execute(delete(EmailChallenge).where(EmailChallenge.user_id == self.user.id))
+        self.db.execute(delete(AccountEmail).where(AccountEmail.user_id == self.user.id))
+        self.db.flush()
+
+    def test_account_shows_when_the_password_last_changed_and_never_logs_it(self):
+        self.addCleanup(self.forget_addresses)
+        self.db.execute(delete(AdminActivity).where(AdminActivity.target_type == 'user', AdminActivity.target_id == self.user.id))
+        self.assertEqual(self.login(self.username, FIRST).status_code, 200)
+        # Unknown until a change is recorded: the date is never guessed.
+        self.assertIsNone(self.client.get('/api/auth/methods').json()['password_changed_at'])
+        challenge = self.client.post('/api/auth/password-code').json()
+        body = {'username': self.username, 'password': CHANGED, 'confirm_password': CHANGED, 'challenge_id': challenge['challenge_id']}
+        wrong = '00000' if self.sent[0][1] != '00000' else '11111'
+        self.assertEqual(self.client.put('/api/auth/credentials', json={**body, 'code': wrong}).status_code, 400)
+        self.assertIsNone(self.client.get('/api/auth/methods').json()['password_changed_at'])
+        self.assertEqual(self.client.put('/api/auth/credentials', json={**body, 'code': self.sent[0][1]}).status_code, 200)
+        first = self.client.get('/api/auth/methods').json()['password_changed_at']
+        self.assertIsNotNone(first)
+        # Forgot password counts too (a second code normally has to wait a minute).
+        self.db.execute(delete(EmailChallenge).where(EmailChallenge.user_id == self.user.id))
+        challenge = self.client.post('/api/auth/recover', json={'identifier': self.username}).json()
+        self.client.post('/api/auth/verify-code', json={'challenge_id': challenge['challenge_id'], 'code': self.sent[1][1]})
+        self.assertEqual(self.client.post('/api/auth/reset-password', json={'password': NEW, 'confirm_password': NEW}).status_code, 200)
+        self.assertEqual(self.login(self.username, NEW).status_code, 200)
+        self.assertGreaterEqual(self.client.get('/api/auth/methods').json()['password_changed_at'], first)
+        rows = self.db.scalars(select(AdminActivity).where(AdminActivity.target_type == 'user', AdminActivity.target_id == self.user.id)).all()
+        self.assertEqual([(row.action, row.actor_id) for row in rows], [('PASSWORD_CHANGED', self.user.id)] * 2)
+        for row in rows:
+            for secret in (FIRST, NEW, CHANGED, self.sent[0][1], self.sent[1][1]):
+                self.assertNotIn(secret, row.summary)
 
     def test_change_password_rejects_a_wrong_code_and_short_passwords(self):
         self.assertEqual(self.login(self.username, FIRST).status_code, 200)

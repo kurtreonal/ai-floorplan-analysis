@@ -13,6 +13,13 @@ class Submission(BaseModel):
     model_config = ConfigDict(extra='forbid')
     candidate_run_id: str = Field(pattern=r'^[a-f0-9]{32}$')
     revision_number: int = Field(gt=0, strict=True)
+    # Optional words for the Admin; an empty note is the same as none.
+    note: str | None = Field(default=None, max_length=500)
+
+    @field_validator('note')
+    @classmethod
+    def trimmed_note(cls, value):
+        return (value or '').strip() or None
 
 
 class Decision(BaseModel):

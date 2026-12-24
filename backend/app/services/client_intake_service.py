@@ -193,9 +193,9 @@ def request_details(db,client,project_id):
     editable=intake.get('status')=='pending_admin' and workflow.current_stage(db,project_id)=='returned_to_client'
     from app.services import process_terms_service as process_terms
     terms=process_terms.to_agree(db,project_id) if editable else None
-    returned=workflow.return_notes(db,[project_id]).get(project_id)
+    returned=workflow.return_details(db,[project_id])[project_id]
     return {'id':project.id,**{key:getattr(project,key) for key in EDITABLE},'service_category':category,'service_scopes':scopes,
-            'allocated_budget':allocated(db,project_id),'return_note':returned,
+            'allocated_budget':allocated(db,project_id),**returned,
             'editable':editable,
             # Set only when the text changed since this request was agreed to (T2.2).
             'terms_to_agree':process_terms.client_view(terms) if terms else None}

@@ -180,6 +180,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Before the notifications router, whose /api/notifications/{identity} would match first.
     from app.api.routes.project_messages import router as project_messages_router
     application.include_router(project_messages_router)
+    from app.api.routes.conversations import router as conversations_router
+    application.include_router(conversations_router)
     from app.api.routes.client_availability import router as client_availability_router
     application.include_router(client_availability_router)
     from app.api.routes.notifications import router as notifications_router

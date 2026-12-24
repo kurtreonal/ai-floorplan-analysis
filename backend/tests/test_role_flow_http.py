@@ -23,6 +23,7 @@ from app.core.config import Settings, get_settings
 from app.core.database import get_db, get_engine
 from app.main import create_app
 from app.models import Role, User
+from app.models.account_security import AdminActivity
 from app.models.client_workflow import LocalCredential
 from app.models.client_decision import ClientDecision
 from app.models.site_visit import SiteVisit
@@ -199,13 +200,25 @@ def test_client_admin_designer_role_flow_over_http(flow):
     # 9. The Designer submits the draft; the project moves to For review.
     submission = f'/api/projects/{project_id}/floor-plans/{plan_id}/submission'
     assert designer.post(submission, json={'candidate_run_id': run_id, 'revision_number': revision + 1}).status_code == 409
-    ok(designer.post(submission, json={'candidate_run_id': run_id, 'revision_number': revision}))
+    assert designer.post(submission, json={'candidate_run_id': run_id, 'revision_number': revision, 'note': 'x' * 501}).status_code == 422
+    sent = ok(designer.post(submission, json={'candidate_run_id': run_id, 'revision_number': revision, 'note': '  The panel is by the door.  '}))
+    assert (sent['status'], sent['note'], sent['decided_by_name'], sent['decided_at']) == ('submitted', 'The panel is by the door.', None, None)
+    assert ok(admin.get(f'/api/projects/{project_id}/workflow'))['stage'] == 'for_review'
+    # The Admin reads the note, returns the plan, and the Designer sees who did and when.
+    [waiting] = [row for row in ok(admin.get('/api/admin/draft-submissions')) if row['project_id'] == project_id]
+    assert waiting['note'] == 'The panel is by the door.' and waiting['message'].startswith('Submitted planning draft')
+    ok(admin.post(f"/api/admin/draft-submissions/{waiting['review_id']}", json={'approve': False, 'note': 'Move the panel.'}))
+    back = ok(designer.get(submission))
+    assert (back['status'], back['message'], back['decided_by_name']) == ('returned', 'Move the panel.', 'Flow Admin') and back['decided_at']
+    # Sent again with a blank note: the earlier note belongs to the earlier submission.
+    again = ok(designer.post(submission, json={'candidate_run_id': run_id, 'revision_number': revision, 'note': '   '}))
+    assert (again['status'], again['note'], again['decided_by_name']) == ('submitted', None, None)
     assert ok(admin.get(f'/api/projects/{project_id}/workflow'))['stage'] == 'for_review'
     assert client.get(f'/api/client/projects/{project_id}/publication').status_code == 404  # a draft is never shown
 
     # 10. Admin finds the submission, previews its BOM and approves it.
     pending = [row for row in ok(admin.get('/api/admin/draft-submissions')) if row['project_id'] == project_id]
-    assert len(pending) == 1 and pending[0]['status'] == 'submitted'
+    assert len(pending) == 1 and pending[0]['status'] == 'submitted' and pending[0]['note'] is None
     # Staff see the plan's name, never its database id (panel audit A-13).
     plan_label = 'Ground floor \u2013 Power layout'
     assert pending[0]['floor_plan_name'] == plan_label
@@ -262,6 +275,13 @@ def test_client_admin_designer_role_flow_over_http(flow):
     assert listed()['plan_can_decide'] is False
     assert [row['outdated'] for row in ok(admin.get(f'/api/projects/{project_id}/client-decisions'))] == [False]
     assert ok(admin.get(f'/api/projects/{project_id}/workflow'))['stage'] == 'client_approved'
+    # The Client's own history, newest first. Returning the plan to the Designer is not in it.
+    history = ok(client.get(f'/api/client/projects/{project_id}/timeline'))
+    assert [event['kind'] for event in history if event['kind'] != 'visit_completed'] == [
+        'plan_decided', 'plan_sent', 'design_started', 'request_sent']
+    assert (history[0]['mine'], history[0]['decision'], history[0]['amount']) == (True, 'approved', None)
+    assert [event['at'] for event in history if event['kind'] == 'visit_completed'] == [stored.scheduled_start.isoformat()]
+    assert 'Move the panel.' not in str(history) and 'by the door' not in str(history)
     assert view['estimate'] == estimate
     assert comparison['allocated_budget'] == '150000.00' and comparison['estimated_total'] == estimate['total']
     # Two hand-placed outlets at the Designer's price; the drawn wire is measured but not
@@ -279,3 +299,26 @@ def test_client_admin_designer_role_flow_over_http(flow):
     assert layout['kind'] == 'approved_draft' and layout['floor_id'] == floor_id
     assert [s['id'] for s in layout['draft']['symbols']] == ['manual-symbol-0001', 'manual-symbol-0002']
     assert [w['id'] for w in layout['draft']['observed_wiring']] == ['manual-wiring-0001']
+
+
+def test_a_password_set_by_the_admin_shows_its_date_and_who_set_it(flow):
+    marker = flow['marker']
+    admin, client = flow['browser'](), flow['browser']()
+    sign_in(admin, flow['admin_username'], PASSWORDS['ADMIN'], 'ADMIN')
+    client_id = ok(admin.post('/api/admin/accounts', json=account('CLIENT', marker)), 201)['id']
+    sign_in(client, f'client-{marker}', PASSWORDS['CLIENT'], 'CLIENT')
+    assert ok(client.get('/api/auth/methods'))['password_changed_at'] is None
+
+    def save(**changes):
+        [row] = [x for x in ok(admin.get('/api/admin/accounts')) if x['id'] == client_id]
+        kept = {key: value for key, value in account('CLIENT', marker).items() if 'password' not in key}
+        ok(admin.put(f'/api/admin/accounts/{client_id}', json={**kept, 'expected_revision': row['revision'], **changes}))
+    save(location='Makati City')  # an edit without a new password records nothing
+    changed = token_urlsafe(12)
+    save(password=changed, confirm_password=changed)
+    sign_in(client, f'client-{marker}', changed, 'CLIENT')
+    assert ok(client.get('/api/auth/methods'))['password_changed_at']
+    [entry] = flow['db'].scalars(select(AdminActivity).where(AdminActivity.target_type == 'user',
+        AdminActivity.target_id == client_id, AdminActivity.action.like('PASSWORD%'))).all()
+    assert (entry.action, entry.actor_id) == ('PASSWORD_SET_BY_ADMIN', ok(admin.get('/api/auth/me'))['id'])
+    assert changed not in entry.summary

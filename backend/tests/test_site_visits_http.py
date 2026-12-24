@@ -76,6 +76,17 @@ def test_site_visits_are_future_and_kept_to_admin_and_assigned_designer(flow):
     [row] = [p for p in ok(client.get('/api/client/projects')) if p['id'] == project_id]
     assert row['next_site_visit'] is None
 
+    # The Client's own list has every visit, newest first, and never the internal notes.
+    mine = f'/api/client/projects/{project_id}/site-visits'
+    assert ok(client.get(mine)) == [
+        {'id': second['id'], 'scheduled_start': _at(3, 13), 'scheduled_end': _at(3, 14), 'status': 'cancelled'},
+        {'id': first['id'], 'scheduled_start': done['scheduled_start'], 'scheduled_end': done['scheduled_end'], 'status': 'completed'}]
+    assert admin.get(mine).status_code == designer.get(mine).status_code == 403
+    ok(admin.post('/api/admin/accounts', json=account('CLIENT', marker + 'y')), 201)
+    stranger = flow['browser']()
+    sign_in(stranger, f'client-{marker}y', PASSWORDS['CLIENT'], 'CLIENT')
+    assert stranger.get(mine).status_code == stranger.get(f'/api/client/projects/{project_id}/timeline').status_code == 404
+
     actions = flow['db'].scalars(select(AdminActivity.action).where(
         AdminActivity.target_type == 'project', AdminActivity.target_id == project_id)).all()
     assert {'SITE_VISIT_SCHEDULED', 'SITE_VISIT_COMPLETED', 'SITE_VISIT_CANCELLED'} <= set(actions)

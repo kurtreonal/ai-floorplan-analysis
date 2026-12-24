@@ -88,6 +88,25 @@ def lock_account(db, user_id):
     return db.scalar(select(User).where(User.id == user_id).with_for_update().execution_options(populate_existing=True))
 
 
+PASSWORD_ACTIONS = ('PASSWORD_CHANGED', 'PASSWORD_SET_BY_ADMIN')
+
+
+def record_password_change(db, actor, user_id):
+    """Audit a new password by who set it and when; never the password itself."""
+    from app.services.activity_log import record
+    own = actor.id == user_id
+    record(db, actor, PASSWORD_ACTIONS[0 if own else 1], 'user', user_id,
+           'Changed their own password.' if own else 'Admin set a new password for this account.')
+
+
+def password_changed_at(db, user_id):
+    """When the password last changed, or None if it has not changed since this was first recorded."""
+    from app.models.account_security import AdminActivity
+    return db.scalar(select(AdminActivity.created_at).where(AdminActivity.target_type == 'user',
+        AdminActivity.target_id == user_id, AdminActivity.action.in_(PASSWORD_ACTIONS))
+        .order_by(AdminActivity.id.desc()).limit(1))
+
+
 def access_for(db, user_id):
     return db.get(AccountAccess, user_id)
 

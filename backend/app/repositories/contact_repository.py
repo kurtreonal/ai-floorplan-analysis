@@ -38,10 +38,16 @@ def list_messages(db, *, user, before=None, folder='inbox'):
     return list(db.execute(query.order_by(latest.c.latest_id.desc()).limit(31)))
 
 
-def unread_count(db, user):
+def unread_threads(db, user):
+    """{conversation id: unread messages in it} for every conversation with something unread."""
     roots = select(ContactMessage.id).where(ContactMessage.thread_id.is_(None), visible(ContactMessage, user))
-    return db.scalar(select(func.count(func.distinct(func.coalesce(ContactMessage.thread_id, ContactMessage.id))))
-        .where(ContactMessage.is_read.is_(False), incoming(ContactMessage, user), func.coalesce(ContactMessage.thread_id, ContactMessage.id).in_(roots))) or 0
+    root_id = func.coalesce(ContactMessage.thread_id, ContactMessage.id)
+    return dict(db.execute(select(root_id, func.count()).where(ContactMessage.is_read.is_(False),
+        incoming(ContactMessage, user), root_id.in_(roots)).group_by(root_id)).all())
+
+
+def unread_count(db, user):
+    return len(unread_threads(db, user))
 
 
 def conversation(db, identity):
