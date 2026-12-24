@@ -4,12 +4,5 @@
 .workflow-panel details>summary{cursor:pointer;padding:12px 0;font-weight:600}
 .client-pricing-source{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px}
 .designer-instructions p { white-space: pre-wrap; overflow-wrap: anywhere; }
-.project-floor-create-form select { width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px; border: 1px solid var(--paper-line); border-radius: 6px; background: var(--white); color: var(--ink); font: inherit; }
-.project-floor-create-form small { display: block; font-size: 12px; line-height: 1.5; }
 .project-budget-summary{display:flex;flex-wrap:wrap;gap:14px 28px;padding:16px 0}.project-budget-summary>div{display:grid;gap:5px}.project-budget-summary small{font-size:12px}.project-budget-summary strong{font-size:18px}.project-budget-summary>small{flex-basis:100%}
 .client-muted { color:var(--text-secondary,var(--ink-soft)); }
-/* T2.2 process and terms: Admin editor and staff record. */
-.process-terms{display:grid;gap:10px;font-size:14px}.process-terms h3{margin:8px 0 0;font-size:16px}.process-terms p{margin:0}.process-terms ol{margin:0;padding-left:20px;list-style:decimal}.process-terms ul{margin:0;padding-left:20px;list-style:disc}.process-terms li+li{margin-top:4px}
-.process-terms-body{white-space:pre-line;overflow-wrap:anywhere;line-height:1.6}.process-terms .process-terms-body{max-height:340px;overflow:auto;padding:14px;border:1px solid var(--paper-line);border-radius:8px}
-.process-terms-form label{display:grid;gap:8px;font-size:14px}.process-terms-form textarea{width:100%;min-width:0;padding:12px 14px;border:1px solid var(--border-strong,var(--paper-line));border-radius:8px;background:var(--surface-canvas,var(--white));color:inherit;font:inherit;line-height:1.6;resize:vertical}.process-terms-warning{padding:12px 14px;border:1px solid var(--status-warning,#8A5A12);border-radius:8px}
-.process-terms-history{margin-top:12px;font-size:13px}.process-terms-history summary{cursor:pointer;min-height:32px}.process-terms-history article{border-top:1px solid var(--paper-line);padding:10px 0}.process-terms-history h3{font-size:14px;margin:0 0 6px}

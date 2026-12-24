@@ -68,7 +68,7 @@ describe('the final bid', () => {
   it('names the settings that are still missing', async () => {
     summary = { ...RATES, markup_percent: null }
     show({ bids: { approved_bom: BOM, finalizations: [], current_finalization_id: null } })
-    expect((await screen.findByRole('link', { name: 'Settings' })).getAttribute('href')).toBe('#/app/settings?section=defaults')
+    expect((await screen.findByRole('link', { name: 'Settings' })).getAttribute('href')).toBe('#/app/settings?section=rates')
     expect(screen.getByText('Not set')).toBeTruthy()
   })
 

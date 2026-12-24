@@ -11,6 +11,7 @@ import { FormField } from '../../components/ui/form-field.jsx'
 import { Icon } from '../../components/ui/icon.jsx'
 import { Input } from '../../components/ui/input.jsx'
 import { Loading } from '../../components/ui/loading.jsx'
+import { HeadingActions } from '../../components/ui/page-heading.jsx'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table.jsx'
 import { matches } from '../../lib/matches.js'
 import { useLoaded } from '../../lib/useLoaded.js'
@@ -62,7 +63,7 @@ export function AdminWiringPairs() {
   const suggest = () => single.run(async () => {
     const added = (await workflowRequest('/admin/application-defaults/pairing-proposals')).filter(pair => !paired.has(pair.wire_material_id))
     if (added.length) await store(current => [...current, ...added])
-    setNote({ text: added.length ? `${count(added.length, 'suggested pair was', 'suggested pairs were')} added. They are planning guesses, so check each one.` : 'There is no suggestion for these wires. Add a pair for each one.' })
+    setNote({ plain: !added.length, text: added.length ? `${count(added.length, 'suggested pair was', 'suggested pairs were')} added. They are planning guesses, so check each one.` : 'There is no suggestion for these wires. Add a pair for each one.' })
   })
   const remove = async () => {
     if (!await single.run(() => store(current => current.filter(pair => pair.wire_material_id !== act.pair.wire_material_id)))) return
@@ -72,15 +73,13 @@ export function AdminWiringPairs() {
   const close = () => { single.setError(''); setAct(null) }
 
   return <div className="animate-in duration-200 fade-in-0">
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
-      <p className="m-0 max-w-[68ch] leading-normal">Each wire has a standard conduit. Designers can also pick the other conduits you allow.</p>
-      {lone.length > 0 && <Button id="pair-add" disabled={!record.writable} onClick={() => open('add')}><Icon name="plus"/>Add a pair</Button>}
-    </div>
+    {lone.length > 0 && <HeadingActions><Button id="pair-add" disabled={!record.writable} onClick={() => open('add')}><Icon name="plus"/>Add a pair</Button></HeadingActions>}
+    <p className="mt-0 mb-5 max-w-[68ch] leading-normal">Each wire has a standard conduit. Designers can also pick the other conduits you allow.</p>
     <div className="flex flex-col gap-3 not-empty:mb-5">
       {!record.writable && <Alert variant="warning">Pairs can’t be changed now, because the shared settings can’t be saved.</Alert>}
       {broken.length > 0 && <Alert variant="warning">{count(broken.length, 'pair uses', 'pairs use')} a product that left the catalog. Edit or remove {broken.length === 1 ? 'it' : 'them'} first: {broken.map(pair => nameOf(pair.wire_material_id)).join(', ')}.</Alert>}
       {lone.length > 0 && <Alert variant="warning" className="items-center"><div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2"><span>{count(lone.length, 'wire has', 'wires have')} no conduit yet, so {lone.length === 1 ? 'its' : 'their'} routes have no conduit cost.</span><Button variant="outline" disabled={single.busy || !record.writable} onClick={suggest}>{single.busy && !act ? 'Adding…' : 'Add suggested pairs'}</Button></div></Alert>}
-      {note && <Alert variant="success">{note.text}</Alert>}
+      {note && <Alert variant={note.plain ? 'default' : 'success'}>{note.text}</Alert>}
       {single.error && !act && <Alert variant="destructive">{single.error}</Alert>}
     </div>
     {!pairs.length ? <Empty><EmptyTitle>No pairs yet</EmptyTitle><EmptyDescription className="mb-0">{lone.length ? 'Add the suggested pairs, or make your own.' : 'Add wires and conduits in Prices first.'}</EmptyDescription></Empty> : <>

@@ -71,16 +71,19 @@ describe('labelling history and editing helpers', () => {
     expect(historyUndo(historyStart([]))).toEqual(historyStart([]))
   })
 
-  it('nudges and duplicates inside the page, cycles selection and keeps recent labels unique', async () => {
-    const { duplicateItem, nextSelection, nudge, pushRecent } = await import('./labellingGeometry.js')
+  it('nudges and duplicates inside the page, steps through the boxes and keeps recent labels unique', async () => {
+    const { duplicateItem, nudge, pushRecent, stepSelection } = await import('./labellingGeometry.js')
     const item = { id: 'a', kind: 'symbol', x: 95, y: 5, width: 10, height: 10, catalog_legend_id: 3 }
     expect(nudge(item, 10, -10, 100, 80)).toMatchObject({ x: 90, y: 0 })
     const copy = duplicateItem(item, 100, 80, 'b')
     expect(copy).toMatchObject({ id: 'b', x: 90, y: 10, catalog_legend_id: 3 })
     const items = [{ id: 'a' }, { id: 'b' }, { id: 'c' }]
-    expect(nextSelection(items, 'c', 1)).toBe('a')
-    expect(nextSelection(items, null, -1)).toBe('c')
-    expect(nextSelection([], 'a', 1)).toBeNull()
+    expect(stepSelection(items, null, 1)).toBe('a')
+    expect(stepSelection(items, 'a', 1)).toBe('b')
+    expect(stepSelection(items, null, -1)).toBe('c')
+    // Past the last box there is none, so Tab can leave the sheet.
+    expect(stepSelection(items, 'c', 1)).toBeNull()
+    expect(stepSelection([], 'a', 1)).toBeNull()
     expect(pushRecent([3, 2, 1], 2)).toEqual([2, 3, 1])
     expect(pushRecent(Array.from({ length: 9 }, (_, index) => index + 1), 42)).toHaveLength(9)
   })

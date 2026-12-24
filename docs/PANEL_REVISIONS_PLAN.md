@@ -173,7 +173,7 @@ labor; R2 updates it.
 - `resolve_external_user` in `backend/app/services/authentication.py` records or refreshes
   a request for an unknown identity and returns `ACCOUNT_PENDING_ACTIVATION` (no session).
   Matching uses provider + subject only, never email.
-- Admin activates or rejects in `frontend/src/features/admin/AdminUsers.jsx`; activation
+- Admin activates or rejects in `frontend/src/features/admin/NewAccounts.jsx` (since U9); activation
   creates the CLIENT user, `LinkedIdentity` and `AccountAccess`.
 - Update `AGENTS.md` §23 and the sign-in page text (`SignInPage.jsx`).
 - Acceptance: unknown Google user sees a pending message; after activation sign-in works

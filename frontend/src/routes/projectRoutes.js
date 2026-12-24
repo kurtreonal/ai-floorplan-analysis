@@ -1,4 +1,5 @@
-const SETTINGS_SECTIONS = ['defaults', 'process-terms', 'workspace-data']
+const SETTINGS_SECTIONS = ['rates', 'defaults', 'process-terms', 'workspace-data']
+const PEOPLE_TABS = ['clients', 'designers', 'new']
 // The tabs of a project's page. The plain address opens the first one, Overview.
 const PROJECT_TABS = ['plans', 'costs', 'visits', 'history', 'messages']
 
@@ -20,7 +21,7 @@ export function parseProjectRoute(route) {
     return { view: 'messages', projectId: null, conversation: kind ? { kind, id: Number(id) } : null, compose: query.has('new') }
   }
   const adminSection = route.match(/^\/app\/admin(?:\/(users|reviews|activity|labelling|prices|assemblies|pairs|legends))?$/)
-  if (adminSection) return { view: 'administration', projectId: null, adminSection: adminSection[1] || 'users' }
+  if (adminSection) return { view: 'administration', projectId: null, adminSection: adminSection[1] || 'users', ...PEOPLE_TABS.includes(query.get('show')) && { people: query.get('show') } }
   const clientProjects = route.match(/^\/app\/clients\/([^/]+)\/projects$/)
   if (clientProjects) {
     try { return { view: 'dashboard', projectId: null, section: 'projects', clientFilter: decodeURIComponent(clientProjects[1]) } }
@@ -118,6 +119,11 @@ export function parseProjectRoute(route) {
 
 export function getAdminHref(section = 'users') {
   return `#/app/admin/${['users','reviews','activity','labelling','prices','assemblies','pairs','legends'].includes(section) ? section : 'users'}`
+}
+
+/** The People page, open at 'clients', 'designers' or 'new' accounts. */
+export function getPeopleHref(tab) {
+  return `${getAdminHref('users')}${PEOPLE_TABS.includes(tab) ? `?show=${tab}` : ''}`
 }
 
 export function getMessagesHref(conversation) {

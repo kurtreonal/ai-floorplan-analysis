@@ -10,7 +10,7 @@ const money=(value,currency)=>value==null?'Not priced':new Intl.NumberFormat(und
 // bidUrl: the bid summary for this reader (T3.4b). Clients get it once the finalized bid's
 // quotation is published; Admins also see a non-binding preview before finalizing.
 // decision: the Client's decision on this BOM, printed on both PDFs (T4.2). The buttons to
-// decide are in ClientApprovals, never here, because staff see this component too.
+// decide are on the Client's own page, never here, because staff see this component too.
 export function ApprovedClientBOM({estimate,project,projectId,bidUrl,decision}){
   const totals=estimate.totals || (estimate.currency && estimate.total!=null?{[estimate.currency]:estimate.total}:{})
   const [bid,setBid]=useState(null)

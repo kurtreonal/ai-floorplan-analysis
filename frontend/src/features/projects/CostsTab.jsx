@@ -54,7 +54,7 @@ function FinalBid({ projectId, client, costs, rates, ready, onChanged }) {
     {canSave && <form className="mt-4 flex flex-col items-start gap-4" onSubmit={save} noValidate>
       <FormField label="Floor area in m²" className="w-full max-w-50">{props => <Input type="number" min="0.01" step="0.01" value={area} disabled={busy} onChange={event => { setArea(event.target.value); setError('') }} {...props}/>}</FormField>
       {!bid && <div className="w-full"><Amounts rows={[['Materials', money(bom.total, bom.currency)], ...(rates?.kind === 'preview' ? [['Extra charges', rates.extra_charge_percent == null ? 'Not set' : percent(rates.extra_charge_percent)], ['Labor', rates.labor_rate_per_square_meter == null ? 'Not set' : `${money(rates.labor_rate_per_square_meter, bom.currency)} per m²`], ['Markup', rates.markup_percent == null ? 'Not set' : percent(rates.markup_percent)]] : [])]}/>
-        <p className="mt-2 mb-0 text-[15px] text-muted-foreground">{unset ? <>Set the missing rates in <a href="#/app/settings?section=defaults" className="font-semibold text-foreground underline underline-offset-3">Settings</a> first.</> : 'VED works out the total when you save.'}</p></div>}
+        <p className="mt-2 mb-0 text-[15px] text-muted-foreground">{unset ? <>Set the missing rates in <a href="#/app/settings?section=rates" className="font-semibold text-foreground underline underline-offset-3">Settings</a> first.</> : 'VED works out the total when you save.'}</p></div>}
       <FieldError>{error}</FieldError>
       <Button type="submit" variant={bid ? 'outline' : 'default'} disabled={busy}>{busy ? 'Saving…' : bid ? 'Save again as a new version' : 'Save the final bid'}</Button>
     </form>}

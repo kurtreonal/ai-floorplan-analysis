@@ -7,10 +7,10 @@ import { Input } from '../../components/ui/input.jsx'
 import { Textarea } from '../../components/ui/textarea.jsx'
 import { RecipientPicker } from './RecipientPicker.jsx'
 
-/** Starts a conversation with one person (Admin), or with VED's office (everyone else). */
-export function NewMessageDialog({ admin, title, onSent, onClose }) {
+/** Starts a conversation with one person (Admin), or with VED's office (everyone else). `to` is the person, when known. */
+export function NewMessageDialog({ admin, title, to = null, onSent, onClose }) {
   const id = useId()
-  const [recipient, setRecipient] = useState(null)
+  const [recipient, setRecipient] = useState(to)
   const [errors, setErrors] = useState({}), [failure, setFailure] = useState(''), [busy, setBusy] = useState(false)
   async function submit(event) {
     event.preventDefault()

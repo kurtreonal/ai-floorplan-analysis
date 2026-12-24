@@ -78,8 +78,9 @@ Entry: `src/main.jsx` → `App.jsx`. `useHashRoute()` reads `window.location.has
 | `#/app` | home: what needs the Admin or the Designer (Clients: their projects) |
 | `#/app/projects`, `#/app/clients`, `#/app/clients/{client}/projects` | project list; the client links preset its search |
 | `#/app/projects/new` | new project (Admin) |
-| `#/app/settings` | user settings (account, sign-in methods, preferences; Admin also users, defaults, workspace data) |
-| `#/app/admin[/users\|reviews\|activity\|labelling\|prices\|assemblies\|pairs\|legends]` | administration (Admin; Designers open Symbol labelling only) |
+| `#/app/settings` | Your account (every role) |
+| `#/app/settings?section=rates\|defaults\|process-terms\|workspace-data` | Settings (Admin) |
+| `#/app/admin[/users\|reviews\|activity\|labelling\|prices\|assemblies\|pairs\|legends]` | People, Reviews, the Settings parts Activity log and Symbol labelling, and Prices and materials (Admin; Designers open Symbol labelling only). `users?show=clients\|designers\|new` opens a tab of People |
 | `#/app/projects/{id}` | project detail (floors, uploads, processing jobs) |
 | `#/app/projects/{id}/estimates` | estimates / BOM |
 | `#/app/projects/{id}/floor-plans/{plan}/detections/{job}` | detection review |
@@ -118,7 +119,7 @@ npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort     # open http://l
 | Compile | `backend\.venv\Scripts\python.exe -m compileall -q backend/app backend/tests scripts` | PASS |
 | Backend tests | `backend\.venv\Scripts\python.exe scripts\run_isolated_backend_tests.py` (isolated `ved_electrical_verify` only) | 2045 passed / 4 skipped |
 | Frontend lint / build | `npm.cmd run lint`, `npm.cmd run build` | PASS (known large-chunk warnings) |
-| Frontend tests | `npm.cmd test` | 1339 passed / 0 failed |
+| Frontend tests | `npm.cmd test` | 1374 passed / 0 failed |
 
 Node 22.19.0 (documented) and Node 24.22.3 give identical lint, build and test results.
 

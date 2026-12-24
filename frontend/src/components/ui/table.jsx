@@ -9,3 +9,5 @@ export function TableBody(props) { return <tbody {...props} /> }
 export function TableRow({ className, ...props }) { return <tr className={cn('border-b border-border', className)} {...props} /> }
 export function TableHead({ className, ...props }) { return <th scope="col" className={cn('px-2 py-2.5 text-left align-bottom text-sm font-semibold text-muted-foreground first:pl-0 last:pr-0', className)} {...props} /> }
 export function TableCell({ className, ...props }) { return <td className={cn('px-2 py-3 align-middle first:pl-0 last:pr-0', className)} {...props} /> }
+/** What a line is about: its first cell. */
+export function TableName({ className, ...props }) { return <th scope="row" className={cn('py-3 pr-4 pl-2 first:pl-0 text-left align-middle font-semibold wrap-anywhere', className)} {...props} /> }

@@ -14,7 +14,7 @@ const MENUS = {
     MESSAGES,
     { label: 'Prices and materials', icon: 'tag', href: getAdminHref('prices'), active: adminIn('prices', 'assemblies', 'pairs', 'legends') },
     { label: 'People', icon: 'people', href: getAdminHref('users'), count: 'people', active: adminIn('users') },
-    { label: 'Settings', icon: 'settings', href: '#/app/settings?section=defaults', active: route => route.view === 'settings' || adminIn('labelling', 'activity')(route) },
+    { label: 'Settings', icon: 'settings', href: '#/app/settings?section=rates', active: route => route.view === 'settings' || adminIn('labelling', 'activity')(route) },
   ],
   DESIGNER: [
     { ...HOME, label: 'My work' }, PROJECTS, MESSAGES,

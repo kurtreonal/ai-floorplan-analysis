@@ -1,7 +1,9 @@
 // JavaScript adaptation of shadcn/ui Tabs (MIT); Radix owns keys and focus. The line under the
 // open tab is anchored to it, so it slides when another tab opens. With variant="pill" (on the list
 // and its triggers) the open tab is a dark block that slides the same way.
+import { useEffect, useRef } from 'react'
 import * as TabsPrimitive from '@radix-ui/react-tabs'
+import { showCurrent } from '../../lib/showCurrent.js'
 import { cn } from '../../lib/utils.js'
 
 const LIST = 'relative [anchor-scope:--tab] after:absolute after:right-[anchor(right)] after:left-[anchor(left)] after:duration-200 after:ease-settle after:[position-anchor:--tab]'
@@ -29,7 +31,9 @@ export function TabsContent({ className, ...props }) {
 
 // Tabs that are pages: each has its own address, so they are links.
 export function TabsNav({ label, items, current, className }) {
-  return <nav aria-label={label} className={cn(LIST, LISTS.line, className)}>
+  const row = useRef(null)
+  useEffect(() => showCurrent(row.current), [current])
+  return <nav ref={row} aria-label={label} className={cn(LIST, LISTS.line, className)}>
     {items.map(({ id, label: text, href, count }) => <a key={id} data-slot="tabs-link" href={href} aria-current={id === current ? 'page' : undefined} data-state={id === current ? 'active' : 'inactive'} className={cn(TRIGGER, TRIGGERS.line, 'inline-flex items-center gap-2 no-underline')}>{text}{count}</a>)}
   </nav>
 }

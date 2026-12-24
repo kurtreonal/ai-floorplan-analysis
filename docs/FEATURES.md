@@ -33,10 +33,11 @@ All outputs are planning and estimation results, not approved electrical designs
   people waiting for an account. It is read again every minute and after each change.
 - The button with the person's name opens Your account, the dark theme and Sign out. It is
   the same for every role.
-- Settings (Admin only) holds what everyone shares: shared defaults, process and terms,
-  symbol labelling, the activity log and workspace data.
+- Settings (Admin only) holds what everyone shares: bid rates, shared defaults, process and
+  terms, symbol labelling, the activity log and workspace data.
 - Old addresses still open the right page: `#/app/settings` opens Your account, and
   `#/app/settings?section=users` opens People.
+- The parts of People and Settings have their own addresses, so refresh and Back keep the open one.
 - The plan editor fills the window, so its menu opens from the button at the top left.
 
 ## Accounts and sign-in
@@ -47,13 +48,13 @@ All outputs are planning and estimation results, not approved electrical designs
   in (Your account → Signing in).
 - Google sign-up (T2.1): someone VED does not know who signs in with Google sees "VED has
   not opened your account yet" and gets no session. The request appears under
-  People → Sign-up requests; Activate creates a Client account linked to that Google
+  People → New accounts; Activate creates a Client account linked to that Google
   account and emails them (they can set a password later with "Forgot password"), Reject
   keeps it blocked.
   Repeat sign-ins update the same request.
 - Register (U3, `#/register`): name, email, phone, city and password, or "Continue with
   Google". A 5-digit code confirms the email, then the person waits for an Admin in the same
-  sign-up list. Activate opens a Client account with the password they chose and emails them;
+  list. Activate opens a Client account with the password they chose and emails them;
   Reject erases the form and keeps that email address out. Registering can never give the
   Admin or Designer role. If the email already has an account, the page looks the same and its
   owner gets an email about it. Signing in too early says "VED has not opened your account
@@ -132,8 +133,8 @@ All outputs are planning and estimation results, not approved electrical designs
 - The Client's free times limit site visits: while the Client has upcoming ones, the visit form
   offers only those and the server refuses anything else. If the Client gave none, any future
   time can be booked and the page says so. "Client's free times" lists them, read-only.
-- Site-visit publication gate: Settings → Shared defaults → "6. Client publication" has "Require a
-  completed site visit before publishing", on by default. While it is on, approving a
+- Site-visit publication gate: Settings → Shared defaults → Site visit has "A site visit must be
+  completed first", on by default. While it is on, approving a
   Designer proposal and publishing the approved BOM both answer 409 until the project has
   a site visit marked completed. An Admin can turn it off. Returning a proposal is never
   blocked. On an existing database, run `python -m app.core.schema` first so visits can be
@@ -206,9 +207,15 @@ All outputs are planning and estimation results, not approved electrical designs
 - A plan without a custom name is shown as "<floor> – <layout> layout" (for example
   "Ground Floor – Lighting + Power layout"), so renaming the floor renames it. A name a
   Designer gives the plan always wins.
-- Settings → Shared defaults → Bid rates: labor rate per m² of floor area, extra
+- Settings → Bid rates: labor rate per m² of floor area, extra
   charges (% of materials) and markup (% of materials + labor). They start empty (no
   assumed rates) and only Admins can see or change them. Used by bid finalization (T3.4).
+  An example with made-up amounts shows what the three rates do.
+- Settings → Shared defaults: heights, standard wires, paper and scale, what Designers see first,
+  and the site-visit rule. Each group is one sentence until it is changed, and saves only its
+  own values. New plans start with them; plans that exist do not change.
+- If someone else saved a setting, a price or a text first, the page keeps what was typed and
+  loads the newer version to compare. Nothing is replaced without a second save.
 - Settings → Process and terms: the text a Client must agree to before sending a
   project request. Each save is a new version, and earlier versions stay readable as proof
   of what was agreed. Until the first save, the page warns that Clients agree to nothing and
@@ -237,12 +244,30 @@ All outputs are planning and estimation results, not approved electrical designs
   the approved BOM the Client currently sees (read-only), then the working BOM that
   combines every floor's saved plan. The older snapshot tools appear only for projects
   that already have snapshots or a saved canonical layout and route (audit A-02).
-- Catalog: add materials (code, name, category, unit, price, currency, and purchase
-  length for rolls), device assemblies, wire and conduit pairs and shared defaults.
+- Prices and materials has four parts: Prices, Assemblies, Wire and conduit, and Symbol legends. Each is
+  a table with search; Add and Edit open a panel at the side.
+- Prices: add a material (code, name, category, unit, price, currency, and purchase length for
+  rolls), change a price, or import an Excel file. A note counts the materials without a price and
+  shows only those. The import lists every price of the file first, and saves the ticked ones.
+- Assemblies: a whole device made of priced parts. The page lists the devices on the symbol list
+  that still have no complete cost, and opens the assembly that is missing.
+- Symbol legends: the symbols Designers can place. An Admin adds, renames, imports or turns off a symbol
+  and chooses its picture. Turning a symbol off hides it from Designers and deletes nothing.
 - Wire and conduit: a searchable table with the standard conduit of each wire, the conduit
   under the floor and how many other conduits Designers may pick. Add and Edit open a panel at
   the side. "Add suggested pairs" adds a planning guess for each wire that has none; the Admin
   checks each one.
+- People lists Clients, Designers and new accounts. A person's panel shows how to reach them and
+  their projects. From there the Admin writes a message, edits the account or removes access.
+  Removing keeps projects, files and history. A blocked account leaves the list, and the app has no
+  way to unblock it yet.
+- Symbol labelling (Admin: in Settings; Designer: in the menu): sets of sheets. In a set, someone
+  draws a box around each symbol, names it and sends the sheet for approval; another person approves
+  it. Training sets show the software's suggestions to accept or remove. Sheets of the final test
+  never do. Everything works with the mouse, and most of it with one key ("?" lists them).
+- Activity log: the newest 200 changes, with search and a link to the project.
+- Workspace data: a reset takes the projects out of the lists and closes the other accounts. It
+  shows the numbers first, needs a typed sentence, waits five minutes and can be cancelled.
 
 ## Client
 

@@ -20,8 +20,6 @@
 .proposal-decision-form textarea { width:100%; min-height:120px; resize:vertical; border:1px solid var(--paper-line); border-radius:8px; padding:12px; color:var(--ink); background:var(--white); font:inherit; font-size:13px; line-height:1.6; }
 .proposal-decision-form textarea:focus-visible { outline:2px solid #c94a28; outline-offset:2px; }
 .proposal-dialog-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:10px; margin-top:10px; }
-.assembly-choice-action { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-.assembly-choice-action select { min-width:180px; width:min(100%,320px); max-width:100%; }
 .proposal-bom-check { display:grid; gap:6px; border:1px solid var(--paper-line); border-radius:8px; padding:10px 12px; font-size:12px; line-height:1.6; }
 .proposal-bom-check small { color:var(--ink-soft); font-size:10px; }
 .proposal-bom-warning { color:#8a3a12; font-weight:600; }

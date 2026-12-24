@@ -1,5 +1,7 @@
 import { API_BASE_URL } from './auth.js'
 
+const failed=(response,message)=>Object.assign(new Error(message),{status:response.status})
+
 export async function createAdminCatalogItem(data){
   const response=await fetch(`${API_BASE_URL}/api/admin/materials`,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
   const body=await response.json().catch(()=>null)
@@ -9,7 +11,7 @@ export async function createAdminCatalogItem(data){
 
 export async function adminMaterialCatalog({signal}={}){
   const response=await fetch(`${API_BASE_URL}/api/admin/materials`,{credentials:'include',signal})
-  if(!response.ok)throw new Error('Material prices could not be loaded. Check your session and retry.')
+  if(!response.ok)throw failed(response,'Material prices could not be loaded. Check your session and retry.')
   const rows=await response.json()
   if(!Array.isArray(rows))throw new Error('Material prices are unavailable.')
   return rows
@@ -18,7 +20,7 @@ export async function adminMaterialCatalog({signal}={}){
 export async function saveAdminMaterialPrice(material,data){
   const response=await fetch(`${API_BASE_URL}/api/admin/materials/${material.id}/price`,{method:'PUT',credentials:'include',
     headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,expected_revision:material.revision})})
-  if(!response.ok)throw new Error(response.status===409 ? 'Price changed. Reload before saving again.':'Price was not saved. Reload and try again.')
+  if(!response.ok)throw failed(response,response.status===409 ? 'Price changed. Reload before saving again.':'The price was not saved. Try again.')
 }
 
 export async function adminAssemblies(data,materialId,{signal}={}){
@@ -26,7 +28,7 @@ export async function adminAssemblies(data,materialId,{signal}={}){
     credentials:'include',signal,method:data?(materialId?'PUT':'POST'):'GET',
     ...(data?{headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})})
   const body=await response.json().catch(()=>null)
-  if(!response.ok)throw new Error(typeof body?.detail==='string'?body.detail:'Device assemblies are unavailable. Reload and retry.')
+  if(!response.ok)throw failed(response,typeof body?.detail==='string'?body.detail:'Device assemblies are unavailable. Reload and retry.')
   if(!body||!Array.isArray(body.assemblies))throw new Error('Device assemblies are unavailable.')
   return body
 }

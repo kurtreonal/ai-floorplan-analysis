@@ -19,23 +19,5 @@
 .project-empty-state h3 { font-size: 26px; }
 .project-empty-state p { margin: 8px 0 0; color: var(--ink-soft); }
 .project-back-link { display: inline-block; margin-bottom: 28px; font-weight: 700; }
-
-.project-floor-create-form { display: grid; gap: 14px; margin-top: 18px; }
-.project-floor-create-form label { display: grid; gap: 7px; font-weight: 600; }
-.project-floor-create-form input {
-  width: 100%;
-  min-height: 46px;
-  padding: 10px 12px;
-  border: 1px solid #aaa594;
-  border-radius: 2px;
-  color: var(--ink);
-  background: var(--white);
-  font: inherit;
-}
-.project-floor-create-form input:focus-visible {
-  outline: 3px solid var(--line-cyan);
-  outline-offset: 3px;
-}
-.project-floor-create-form input:disabled { cursor: wait; opacity: 0.68; }
 /* T3.4b final bid lines under the approved BOM. */
 .bid-lines{margin-top:10px}.bid-lines td{text-align:right}.bid-preview{margin-top:10px}

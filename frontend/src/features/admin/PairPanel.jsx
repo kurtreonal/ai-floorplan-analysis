@@ -2,23 +2,15 @@ import { useMemo, useRef, useState } from 'react'
 import { Button } from '../../components/ui/button.jsx'
 import { Checkbox } from '../../components/ui/checkbox.jsx'
 import { Combobox } from '../../components/ui/combobox.jsx'
-import { ConfirmDialog } from '../../components/ui/confirm-dialog.jsx'
 import { ChoiceGroup, FormField } from '../../components/ui/form-field.jsx'
 import { Input } from '../../components/ui/input.jsx'
-import { SidePanel } from '../../components/ui/side-panel.jsx'
+import { PanelPart, SidePanel } from '../../components/ui/side-panel.jsx'
 import { Textarea } from '../../components/ui/textarea.jsx'
 import { matches } from '../../lib/matches.js'
 import { useSend } from '../../lib/useSend.js'
 import { pairErrors, pairForm, pairFromForm } from './wirePairs.js'
 
 const UNIT = { roll: 'roll', length: 'length' }
-
-function Part({ title, intro, children }) {
-  return <section className="flex flex-col gap-4 border-t border-border pt-6 first:border-t-0 first:pt-0">
-    <div><h3 className="m-0 text-[19px] leading-tight font-semibold">{title}</h3>{intro && <p className="mt-1 mb-0 leading-normal text-muted-foreground">{intro}</p>}</div>
-    {children}
-  </section>
-}
 
 /** A product, and below it how long one roll or length is. A product sold per meter needs no length. */
 function Product({ label, options, value, onChange, error, length, onLength, lengthError, name }) {
@@ -59,7 +51,7 @@ function OtherConduits({ conduits, always, value, onChange }) {
 /** Adds the conduits of a wire, or changes them. `pair` is empty for a new one; `wires` are then the wires without a pair. */
 export function PairPanel({ pair, wires, conduits, wireName, returnTo, onSave, onClose }) {
   const start = useMemo(() => pairForm(pair), [pair])
-  const [form, setForm] = useState(start), [tried, setTried] = useState(false), [leaving, setLeaving] = useState(false)
+  const [form, setForm] = useState(start), [tried, setTried] = useState(false)
   const fields = useRef(null)
   const { busy, error, run } = useSend()
   const put = change => setForm(current => ({ ...current, ...change }))
@@ -72,25 +64,23 @@ export function PairPanel({ pair, wires, conduits, wireName, returnTo, onSave, o
     if (first) { fields.current?.querySelector(`[data-field="${first}"]`)?.focus(); return }
     if (await run(() => onSave(pairFromForm(form)))) onClose()
   }
-  const close = () => JSON.stringify(form) === JSON.stringify(start) ? onClose() : setLeaving(true)
 
-  return <SidePanel title={pair ? 'Edit the pair' : 'Add a pair'} description={pair ? wireName : 'Choose a wire, then the conduit it runs in.'} submit="Save pair" busy={busy} returnTo={returnTo} onSubmit={save} onClose={close}
+  return <SidePanel title={pair ? 'Edit the pair' : 'Add a pair'} description={pair ? wireName : 'Choose a wire, then the conduit it runs in.'} submit="Save pair" busy={busy} returnTo={returnTo} dirty={JSON.stringify(form) !== JSON.stringify(start)} onSubmit={save} onClose={onClose}
     error={tried && Object.keys(wrong).length ? 'Correct the marked fields to save.' : error}>
     <div ref={fields} className="contents">
-      {!pair ? <Part title="Wire"><Product name="wire" label="Wire or cable" options={wires} value={form.wire} onChange={wire => put({ wire, wireLength: '' })} error={shown.wire} length={form.wireLength} onLength={wireLength => put({ wireLength })} lengthError={shown.wireLength}/></Part>
-        : UNIT[wires.find(option => option.id === pair.wire_material_id)?.unit] && <Part title="Wire"><FormField label={`Meters in one ${UNIT[wires.find(option => option.id === pair.wire_material_id).unit]}`} optional error={shown.wireLength} className="max-w-60">{props => <Input inputMode="decimal" autoComplete="off" data-field="wireLength" value={form.wireLength} onChange={event => put({ wireLength: event.target.value })} {...props}/>}</FormField></Part>}
-      <Part title="Conduit">
+      {!pair ? <PanelPart title="Wire"><Product name="wire" label="Wire or cable" options={wires} value={form.wire} onChange={wire => put({ wire, wireLength: '' })} error={shown.wire} length={form.wireLength} onLength={wireLength => put({ wireLength })} lengthError={shown.wireLength}/></PanelPart>
+        : UNIT[wires.find(option => option.id === pair.wire_material_id)?.unit] && <PanelPart title="Wire"><FormField label={`Meters in one ${UNIT[wires.find(option => option.id === pair.wire_material_id).unit]}`} optional error={shown.wireLength} className="max-w-60">{props => <Input inputMode="decimal" autoComplete="off" data-field="wireLength" value={form.wireLength} onChange={event => put({ wireLength: event.target.value })} {...props}/>}</FormField></PanelPart>}
+      <PanelPart title="Conduit">
         <Product name="conduit" label="Standard conduit" options={conduits} value={form.conduit} onChange={conduit => put({ conduit, conduitLength: '' })} error={shown.conduit} length={form.conduitLength} onLength={conduitLength => put({ conduitLength })} lengthError={shown.conduitLength}/>
         <ChoiceGroup legend="Under the floor" name="pair-floor" inline options={[['same', 'The same conduit'], ['other', 'A different conduit']]} value={form.floor} onChange={floor => put({ floor })}/>
         {form.floor === 'other' && <div className="animate-in duration-200 fade-in-0 slide-in-from-top-1"><Product name="floorConduit" label="Conduit under the floor" options={conduits} value={form.floorConduit} onChange={floorConduit => put({ floorConduit, floorLength: '' })} error={shown.floorConduit} length={form.floorLength} onLength={floorLength => put({ floorLength })} lengthError={shown.floorLength}/></div>}
-      </Part>
-      <Part title="Other conduits designers can pick" intro="A designer sees only the conduits you allow for this wire."><OtherConduits conduits={conduits} always={always} value={form.options} onChange={options => put({ options })}/></Part>
-      <Part title="In a route">
+      </PanelPart>
+      <PanelPart title="Other conduits designers can pick" intro="A designer sees only the conduits you allow for this wire."><OtherConduits conduits={conduits} always={always} value={form.options} onChange={options => put({ options })}/></PanelPart>
+      <PanelPart title="In a route">
         <FormField label="Number of wires" optional hint="Empty means the number on the plan. For a data cable, leave it empty." error={shown.count}>{props => <Input inputMode="numeric" autoComplete="off" className="max-w-40" data-field="count" value={form.count} onChange={event => put({ count: event.target.value })} {...props}/>}</FormField>
         <FormField label="Based on" hint="The product and how it is installed." error={shown.basis}>{props => <Textarea rows={3} maxLength={500} data-field="basis" value={form.basis} onChange={event => put({ basis: event.target.value })} {...props}/>}</FormField>
         <label className="flex min-h-11 w-fit cursor-pointer items-start gap-3 py-1"><Checkbox checked={form.guess} onChange={event => put({ guess: event.target.checked })}/><span>This is a planning guess<span className="block text-[15px] text-muted-foreground">Costs that use it are marked as estimated. Clear this when VED has checked the pair.</span></span></label>
-      </Part>
+      </PanelPart>
     </div>
-    {leaving && <ConfirmDialog title="Leave without saving?" description="Your changes to this pair will be lost." confirm="Leave" keep="Keep editing" variant="destructive" onClose={() => setLeaving(false)} onConfirm={onClose}/>}
   </SidePanel>
 }

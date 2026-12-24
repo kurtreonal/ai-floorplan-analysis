@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { getProtectedRouteRedirect } from './authRoutes.js'
 import {
   getDemoInterpretationHref, getDetectionReviewHref, getLayoutHref, getProjectHref,
-  getMessagesHref, getViewer3dHref, getEstimateHref, parseProjectRoute,
+  getMessagesHref, getPeopleHref, getViewer3dHref, getEstimateHref, parseProjectRoute,
 } from './projectRoutes.js'
 
 
@@ -30,8 +30,15 @@ describe('project hash routes', () => {
   it('keeps old settings links and the way back from Google working', () => {
     for (const route of ['/app/account', '/app/settings', '/app/settings?section=account', '/app/settings?section=preferences', '/app/settings?section=other']) expect(parseProjectRoute(route)).toEqual({ view: 'account', projectId: null })
     expect(parseProjectRoute('/app/settings?section=users')).toEqual({ view: 'administration', projectId: null, adminSection: 'users' })
-    for (const section of ['defaults', 'process-terms', 'workspace-data']) expect(parseProjectRoute(`/app/settings?section=${section}`)).toEqual({ view: 'settings', projectId: null, settingsSection: section })
+    for (const section of ['rates', 'defaults', 'process-terms', 'workspace-data']) expect(parseProjectRoute(`/app/settings?section=${section}`)).toEqual({ view: 'settings', projectId: null, settingsSection: section })
     expect(parseProjectRoute('/app/admin')).toEqual({ view: 'administration', projectId: null, adminSection: 'users' })
+  })
+
+  it('keeps the open part of People in the address', () => {
+    const people = { view: 'administration', projectId: null, adminSection: 'users' }
+    for (const tab of ['clients', 'designers', 'new']) expect(parseProjectRoute(getPeopleHref(tab).slice(1))).toEqual({ ...people, people: tab })
+    expect(getPeopleHref()).toBe('#/app/admin/users')
+    expect(parseProjectRoute('/app/admin/users?show=other')).toEqual(people)
   })
 
   it('keeps the open conversation in the address', () => {

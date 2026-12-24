@@ -421,7 +421,7 @@ in the private folder
       processed storage, and runs as a dry run unless `--commit` is given.
     - **Label.** Designers and Admins draw boxes, pick the exact catalog legend entry (or
       mark a symbol out-of-catalog), mark skip areas, and save append-only
-      revisions. "Mark complete" flags a page as ready for approval.
+      revisions. "Send for approval" flags a page as ready.
     - **Approve.** An Admin or the assigned VED AI Dataset Approver can approve,
       only the latest complete revision, and never a revision they authored.
     - **Download.** "Download approved labels" exports approved pages only.

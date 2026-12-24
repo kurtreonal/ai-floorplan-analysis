@@ -130,7 +130,7 @@ The live list is at `/docs` while the server runs. Behavior that the schema does
 
 ## Symbol labelling
 
-Admin → **Symbol labelling** builds the answer keys used to measure and train the
+Settings → **Symbol labelling** (Designers: in the menu) builds the answer keys used to measure and train the
 symbol detector (SD0 in
 [`docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`](../docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md)).
 Labels become truth only after an Admin or the assigned Dataset Approver approves them, and
@@ -217,12 +217,12 @@ by `python -m app.core.schema`, which never changes existing tables.
 
 **Workspace**
 
-- **Active label:** a sticky choice applied to every new box. The last nine labels sit
+- **Name:** a sticky choice applied to every new box. The last nine names sit
   on keys 1–9.
-- **Continuous drawing:** on by default; `C` toggles it.
+- **Keep drawing after a box:** on by default; `C` toggles it.
 - **Editing:** undo/redo, duplicate, nudge, Tab selection.
 - **View:** keyboard zoom and fit; `Space`+drag pans.
-- **Saving:** `Ctrl+S` saves; `Ctrl+Enter` saves and marks complete.
+- **Saving:** `Ctrl+S` saves; `Ctrl+Enter` asks, then saves and sends the sheet for approval.
 - `?` lists every shortcut.
 
 **Scripts**

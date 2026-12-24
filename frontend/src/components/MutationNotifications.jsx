@@ -6,12 +6,11 @@ import { notify } from './notifications.js'
 
 function actionMessage(path, method) {
   if (/\/auth\/|\/notifications/.test(path)) return null
+  // The Admin's own pages, except Reviews, say it themselves.
+  if (/^#\/app\/(admin\/(?!reviews)|settings)/.test(window.location.hash)) return null
   if (/\/projects\/\d+\/(?:messages|availability(?:\/\d+)?)$/.test(path)) return null
   // The Messages page shows its own notices.
   if (/\/contact(?:\/\d+\/(?:read|reply))?$/.test(path)) return null
-  if (/\/admin\/process-terms$/.test(path)) return 'Process and terms saved.'
-  if (/\/workspace-reset\/\d+\/cancel$/.test(path)) return 'Reset cancelled. Workspace data kept.'
-  if (/\/workspace-reset$/.test(path)) return 'Reset scheduled. You have five minutes to cancel.'
   // The Client's pages show the result of a request, a file or a decision themselves.
   if (/\/client\/projects(?:\/|$)|\/client-decisions$/.test(path)) return null
   if (/\/floor-plans\/\d+\/name$/.test(path)) return 'Floor-plan name saved.'
@@ -20,16 +19,12 @@ function actionMessage(path, method) {
   if (/\/item-assignments\/materials$/.test(path)) return 'Material choices saved. BOM updated.'
   if (/\/preview|\/bom\/|\/draft-preview|\/heartbeat|\/poll/.test(path)) return null
   if (/\/assignment$/.test(path)) return 'Project assignment saved.'
-  if (/\/symbol-labelling\/pages\/\d+\/approval$/.test(path)) return 'Labels approved.'
   if (/\/submission$/.test(path)) return 'Saved draft submitted to Admin.'
   if (/\/draft-submissions\//.test(path)) return 'Draft review decision saved.'
   if (/\/client-pricing$/.test(path) && method === 'DELETE') return 'Client pricing removed. Saved estimates are unchanged.'
-  if (/\/admin\/accounts/.test(path)) return method === 'DELETE' ? 'User access removed.' : method === 'POST' ? 'User account created.' : 'User changes saved.'
   if (/\/process|\/interpretation.*jobs|\/drawing-selection/.test(path)) return 'Analysis request accepted.'
   if (/\/symbol-legends/.test(path)) return 'Legend changes saved.'
   if (/\/prices|\/pricing|\/materials|\/assemblies/.test(path)) return 'Material pricing updated.'
-  // Wire and conduit is saved with the shared defaults, and has its own notices.
-  if (/\/application-defaults/.test(path)) return window.location.hash.startsWith('#/app/admin/pairs') ? null : 'Shared defaults saved.'
   if (/\/measurement|\/scale|\/elevation/.test(path)) return 'Plan settings saved.'
   if (/\/reviews|\/review$/.test(path)) return 'Draft changes saved.'
   // The project list itself says that a project was deleted.

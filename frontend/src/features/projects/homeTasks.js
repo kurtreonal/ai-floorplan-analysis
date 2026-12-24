@@ -2,7 +2,7 @@
 // before the first project, setting up VED.
 import { workflowRequest } from '../../api/clientWorkflow.js'
 import { adminMaterialCatalog } from '../../api/materialPrices.js'
-import { getAdminHref, getMessagesHref } from '../../routes/projectRoutes.js'
+import { getAdminHref, getMessagesHref, getPeopleHref } from '../../routes/projectRoutes.js'
 import { listed, onDay, quoted } from './projectSteps.js'
 import { loadRows } from './workRows.js'
 
@@ -22,8 +22,8 @@ export function messageTasks(conversations) {
 
 export function accountTasks(requests) {
   const waiting = requests.filter(item => item.status === 'pending')
-  if (waiting.length <= MOST) return waiting.map(item => ({ id: `account-${item.source}-${item.id}`, title: 'Activate the account of', name: item.name || item.email, text: `Registered ${onDay(item.created_at)} with ${item.source === 'google' ? 'Google' : 'email'}`, label: 'See the account', href: getAdminHref('users') }))
-  return [{ id: 'accounts', title: `Activate ${waiting.length} new accounts`, text: `The first one registered ${onDay(waiting.map(item => item.created_at).sort()[0])}`, label: 'See the accounts', href: getAdminHref('users') }]
+  if (waiting.length <= MOST) return waiting.map(item => ({ id: `account-${item.source}-${item.id}`, title: 'Activate the account of', name: item.name || item.email, text: `Registered ${onDay(item.created_at)} with ${item.source === 'google' ? 'Google' : 'email'}`, label: 'See the account', href: getPeopleHref('new') }))
+  return [{ id: 'accounts', title: `Activate ${waiting.length} new accounts`, text: `The first one registered ${onDay(waiting.map(item => item.created_at).sort()[0])}`, label: 'See the accounts', href: getPeopleHref('new') }]
 }
 
 /** What VED needs before its first project. Something that can't be read is not a task. */
@@ -31,7 +31,7 @@ export function setupTasks({ materials, terms, accounts }) {
   return [
     materials && !materials.some(item => item.unit_price != null) && { id: 'setup-prices', title: 'Add your material prices', text: 'Estimates and final bids use only the prices you enter.', label: 'Add prices', href: getAdminHref('prices') },
     terms && !terms.versions?.length && { id: 'setup-terms', title: 'Write the process and terms', text: 'Clients agree to this text before they send a request', label: 'Write the text', href: '#/app/settings?section=process-terms' },
-    accounts && !accounts.some(item => item.role === 'DESIGNER' && !item.disabled) && { id: 'setup-designers', title: 'Add your designers', text: 'They draw the plans you assign to them', label: 'Create an account', href: getAdminHref('users') },
+    accounts && !accounts.some(item => item.role === 'DESIGNER' && !item.disabled) && { id: 'setup-designers', title: 'Add your designers', text: 'They draw the plans you assign to them', label: 'Create an account', href: getPeopleHref('designers') },
   ].filter(Boolean)
 }
 

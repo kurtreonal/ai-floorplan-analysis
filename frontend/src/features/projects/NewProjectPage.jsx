@@ -9,7 +9,7 @@ import { PageHeading } from '../../components/ui/page-heading.jsx'
 import { PageSection } from '../../components/ui/page-section.jsx'
 import { Textarea } from '../../components/ui/textarea.jsx'
 import { refreshMenuCounts } from '../../components/useMenuCounts.js'
-import { getAdminHref, getProjectHref } from '../../routes/projectRoutes.js'
+import { getPeopleHref, getProjectHref } from '../../routes/projectRoutes.js'
 import { intakePayload, intakeValues, isAmount, isPhone, localToday, plainAmount, SERVICE_CATEGORIES, SERVICE_SCOPES } from './projectIntake.js'
 import { useAccounts } from './useAccounts.js'
 
@@ -92,7 +92,7 @@ export function NewProjectPage() {
     {loadError && <Alert variant="destructive" className="mb-5">The clients and designers could not be loaded. Open this page again.</Alert>}
     <form ref={form} noValidate onSubmit={create}>
       <PageSection title="Client"><div className={PAIR}>
-        <FormField label="Client account" error={errorOf('client')} hint={<>No account yet? <a href={getAdminHref('users')} className="text-inherit underline underline-offset-3">Create one in People</a>.</>}>{props => <NativeSelect {...field('client', props)} onChange={pickClient}><option value="">{clients.people ? 'Choose a client' : 'Loading…'}</option>{options(clients.people || [])}</NativeSelect>}</FormField>
+        <FormField label="Client account" error={errorOf('client')} hint={<>No account yet? <a href={getPeopleHref('clients')} className="text-inherit underline underline-offset-3">Create one in People</a>.</>}>{props => <NativeSelect {...field('client', props)} onChange={pickClient}><option value="">{clients.people ? 'Choose a client' : 'Loading…'}</option>{options(clients.people || [])}</NativeSelect>}</FormField>
         <FormField label="Contact number" error={errorOf('contactNumber')}>{props => <Input type="tel" maxLength={64} autoComplete="off" {...field('contactNumber', props)}/>}</FormField>
       </div></PageSection>
       <PageSection title="Project"><div className={PAIR}>

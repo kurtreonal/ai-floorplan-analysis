@@ -60,7 +60,7 @@ export function ProtectedAppPage({ route, session }) {
   const settings = admin && (view === 'settings' ? projectRoute.settingsSection : view === 'administration' && ['labelling', 'activity'].includes(projectRoute.adminSection) && projectRoute.adminSection)
   const shared = view === 'account' || (view === 'settings' && !admin) ? <AccountPage user={user}/>
     : view === 'messages' ? <MessagesPage user={user} conversation={projectRoute.conversation} compose={projectRoute.compose}/>
-      : settings ? <AdminSettings section={settings}/>
+      : settings ? <AdminSettings section={settings} userId={user.id}/>
         : user.role === 'CLIENT' ? <ClientPortal user={user} route={projectRoute}/> : null
 
   return (
@@ -76,8 +76,8 @@ export function ProtectedAppPage({ route, session }) {
         {shared || <>
         {view === 'dashboard' && (projectRoute.section ? <ProjectsPage key={projectRoute.clientFilter || ''} role={user.role} clientFilter={projectRoute.clientFilter}/> : admin ? <AdminHome/> : <DesignerHome/>)}
         {view === 'new-project' && (admin ? <NewProjectPage/> : <p role="alert">Only an admin can open this page.</p>)}
-        {view === 'administration' && (admin ? <AdminWorkspace key={projectRoute.adminSection} view={projectRoute.adminSection}/>
-          : projectRoute.adminSection === 'labelling' ? <AdminSymbolLabelling page/>
+        {view === 'administration' && (admin ? <AdminWorkspace key={projectRoute.adminSection} view={projectRoute.adminSection} people={projectRoute.people}/>
+          : projectRoute.adminSection === 'labelling' ? <AdminSymbolLabelling page userId={user.id}/>
             : <p role="alert">Only an admin can open this page.</p>)}
         {view === 'project' && (
           <ProjectDetailPage key={projectRoute.projectId} projectId={projectRoute.projectId} tab={projectRoute.tab} session={session} />

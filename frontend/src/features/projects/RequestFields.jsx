@@ -2,6 +2,7 @@ import { useId } from 'react'
 import { Button } from '../../components/ui/button.jsx'
 import { Checkbox } from '../../components/ui/checkbox.jsx'
 import { FieldError } from '../../components/ui/field.jsx'
+import { ChosenFile, FilePick } from '../../components/ui/file-pick.jsx'
 import { ChoiceGroup, FormField } from '../../components/ui/form-field.jsx'
 import { Icon } from '../../components/ui/icon.jsx'
 import { Input } from '../../components/ui/input.jsx'
@@ -53,31 +54,16 @@ export function PlanFields({ form, sizeNeeded = false, children }) {
   </>
 }
 
-/** A button that opens the file window. The name of the chosen file stands beside it. */
-function FilePick({ name, label, file, invalid, describedBy, disabled, onPick }) {
-  function pick(event) {
-    const chosen = event.target.files?.[0]
-    if (chosen) { const problem = fileProblem(chosen); onPick(problem ? null : chosen, problem ? `${chosen.name}: ${problem}` : '') }
-    event.target.value = '' // The same file can be chosen again.
-  }
-  return <span className="relative inline-flex min-h-11 items-center justify-center rounded-md border border-input bg-background px-4.5 font-semibold transition-colors duration-150 hover:bg-accent has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ring has-disabled:opacity-50">
-    <span aria-hidden="true">{file ? 'Change the file' : 'Choose a file'}</span>
-    <input type="file" name={name} accept={FLOOR_PLAN_ACCEPT} disabled={disabled} aria-label={label} aria-invalid={invalid || undefined} aria-describedby={describedBy} onChange={pick} className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"/>
-  </span>
-}
-
-const Chosen = ({ file, none }) => file ? <span className="flex min-w-0 items-center gap-1.75 font-semibold wrap-anywhere text-success"><Icon name="check" className="size-4.5"/>{file.name}</span> : <span className="text-[15px] text-muted-foreground">{none}</span>
-
 function Floor({ row, title, allowed, floors, disabled, error, onChange, onRemove }) {
   const id = useId(), apart = isApart(row, allowed), locked = disabled || row.sent, name = `floor-${row.id}`
-  const wrong = row.problem || error, common = { invalid: Boolean(wrong), describedBy: wrong ? `${id}-error` : undefined, disabled: locked }
+  const wrong = row.problem || error, common = { invalid: Boolean(wrong), describedBy: wrong ? `${id}-error` : undefined, disabled: locked, accept: FLOOR_PLAN_ACCEPT, check: fileProblem }
   return <li className="rounded-lg bg-muted p-4.5">
     <div className="flex min-h-9 items-center justify-between gap-3"><p className="m-0 font-semibold">{title}{row.sent && <span className="ml-3 text-success">Sent</span>}</p>{onRemove && !row.sent && <Button variant="ghost" size="sm" className="text-base underline underline-offset-3" disabled={disabled} aria-label={`Remove ${title}`} onClick={onRemove}>Remove</Button>}</div>
     <div className="mt-2 flex flex-col gap-3">
       {floors.length > 0 && <FormField label="Which floor" className="max-w-75">{props => <NativeSelect value={row.floor} disabled={locked} onChange={event => onChange({ floor: event.target.value })} {...props}><option value="">A new floor</option>{floors.map(floor => <option key={floor.id} value={floor.id}>{floorLabel(floor)}</option>)}</NativeSelect>}</FormField>}
-      {apart ? <ul className="m-0 list-none p-0">{PLAN_FILES.map(([type, label], index) => <li key={type} className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 border-t border-border py-2"><span className="min-w-0 flex-[1_1_130px]"><strong className="block font-semibold">{label}</strong><Chosen file={row.files[type]} none="No file yet"/></span>
+      {apart ? <ul className="m-0 list-none p-0">{PLAN_FILES.map(([type, label], index) => <li key={type} className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 border-t border-border py-2"><span className="min-w-0 flex-[1_1_130px]"><strong className="block font-semibold">{label}</strong><ChosenFile file={row.files[type]} none="No file yet"/></span>
         <FilePick {...common} name={index ? `${name}-${type}` : name} label={`${label} file for ${title}`} file={row.files[type]} onPick={(file, problem) => onChange({ files: { ...row.files, [type]: file }, problem })}/></li>)}</ul>
-        : <><div className="flex flex-wrap items-center gap-x-3.5 gap-y-2"><FilePick {...common} name={name} label={`File for ${title}`} file={row.file} onPick={(file, problem) => onChange({ file, problem })}/><Chosen file={row.file} none="PDF, JPG or PNG"/></div>
+        : <><div className="flex flex-wrap items-center gap-x-3.5 gap-y-2"><FilePick {...common} name={name} label={`File for ${title}`} file={row.file} onPick={(file, problem) => onChange({ file, problem })}/><ChosenFile file={row.file} none="PDF, JPG or PNG"/></div>
           {allowed.length > 1 && <ChoiceGroup legend="What does the file show?" options={PLAN_FILES.filter(([type]) => allowed.includes(type))} value={shownTypes(row, allowed)} onChange={types => onChange({ types })} multiple inline disabled={locked}/>}</>}
       {allowed.length === PLAN_FILES.length && <label className="flex min-h-11 cursor-pointer items-center gap-3"><Checkbox checked={row.apart} disabled={locked} onChange={event => onChange({ apart: event.target.checked, problem: '' })}/>Lighting, power and data are in separate files</label>}
       <FieldError id={`${id}-error`}>{wrong}</FieldError>

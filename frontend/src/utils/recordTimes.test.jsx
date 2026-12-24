@@ -6,8 +6,10 @@ import { onDay } from '../features/projects/projectSteps.js'
 import { AdminActivity } from '../features/admin/AdminActivity.jsx'
 import { NotificationCenter } from '../components/NotificationCenter.jsx'
 import { workflowRequest } from '../api/clientWorkflow.js'
+import { listProjects } from '../api/projects.js'
 
 vi.mock('../api/clientWorkflow.js', () => ({ workflowRequest: vi.fn() }))
+vi.mock('../api/projects.js', () => ({ listProjects: vi.fn() }))
 afterEach(() => { cleanup(); vi.useRealTimers() })
 
 // The API sends database times as local time without a zone. Reading them as UTC showed them
@@ -31,9 +33,10 @@ it('shows a notification time unchanged', async () => {
 })
 
 it('shows the time of a change in the activity log unchanged', async () => {
+  listProjects.mockResolvedValue([])
   workflowRequest.mockResolvedValue([{ id: 1, action: 'PRICE_UPDATED', target_type: 'material', target_id: 4, summary: 'Test', actor_name: 'Test Admin', created_at: STORED }])
   render(<AdminActivity/>)
-  expect(await screen.findByText(LOCAL.toLocaleString())).toBeTruthy()
+  expect(await screen.findByRole('cell', { name: messageTime(STORED) })).toBeTruthy()
 })
 
 it('keeps an evening on its own day in the project texts', () => {

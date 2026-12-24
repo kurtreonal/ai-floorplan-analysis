@@ -47,7 +47,7 @@ canvas that the owner has. Nothing here changes prices, routing, permissions or 
 | U6 | Project page: progress, next step, tabs | U5 | Done 24 December 2026 (see below) |
 | U7 | Home for Admin and Designer | U5 | Done, 24 December 2026 |
 | U8 | Client pages, including phone | U5 | Done 24 December 2026 (see below) |
-| U9 | Prices and materials, People, Settings | U5 | Wire and conduit done early, 24 December 2026 (see below); the rest not started |
+| U9 | Prices and materials, People, Settings | U5 | Done 24 December 2026 (see below) |
 | U10 | Plan editor and 3D view | U5 | Not started |
 | U11 | Remove the old icon package and unused CSS; walk every role once more | all | Not started |
 
@@ -176,6 +176,42 @@ keyboard keeps its place. The form itself ignores a second press.
 
 Found on the way, for U10: the 3D view takes a plan without a scale to be 40 m long and draws
 devices at their true size on it, so on a small plan they are hard to see.
+
+### U9: differences from the design
+
+- The price table has no "Last changed" column and no "since" date: `GET /api/admin/materials` sends
+  no date, and U9 does not change the server.
+- A blocked account leaves the People list, because the server lists active accounts only. It can't
+  be unblocked in the app. The form says so before the Admin saves it.
+- New accounts is a tab of People with an address of its own (`#/app/admin/users?show=new`). It
+  opens first while someone waits.
+- Settings opens at Bid rates, which has a page of its own. Its example amount is made up and says
+  so; the server still calculates every real bid.
+- Shared defaults shows each group as one sentence. Change opens that group only, and saves only
+  its values.
+- Symbol labelling starts with a table of sets, because there is more than one. The design showed
+  one open set.
+- On a scan, boxes with a name are blue and the selected box is orange. A suggestion shows its
+  score, not a percentage: the score is not a tested chance of being right.
+- The bar above a sheet always has the same height, so the drawing does not jump under the mouse.
+  On a narrow page the bar stands below the sheet.
+
+A Designer had no names to choose from in Symbol labelling: the page read a list that only an Admin
+may open, and hid the refusal. It now reads the list of symbols that Designers may use.
+
+The pages are in `features/admin/`: `AdminMaterialCatalog.jsx`, `AdminAssemblies.jsx`,
+`AdminLegendPanel.jsx` and `AdminWiringPairs.jsx` (each with its own side panel), `PeoplePage.jsx`
+with `NewAccounts.jsx`, `AdminSettings.jsx` with one file for each part, and `LabellingSetPage.jsx`
+with `LabellingSheet.jsx`. The admin pages say what was saved themselves, so the general note in the
+corner stays quiet there.
+
+New shared parts: `table.jsx`, `list-search.jsx` and `file-pick.jsx` in `components/ui/`,
+`lib/saveFile.js` and `lib/showCurrent.js` (brings the open tab of a sideways row into view).
+
+Found on the way:
+- **Reviews has no ticket.** The Admin's Reviews page has an approved design, but no ticket in this
+  plan names it. It still has its old look. The owner decides where it goes.
+- For U10: `features/detection-review/devicePicker.css` is not used by any file.
 
 ### Until a screen has its own ticket
 

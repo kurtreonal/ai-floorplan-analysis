@@ -60,17 +60,6 @@
 .studio-project-table h3 { font-size: 16px; min-width: 160px; }
 .studio-project-table small { color: var(--ink-soft); font-size: 10px; font-weight: 400; }
 .studio-project-table tbody tr:hover { background: var(--paper); }
-.studio-settings { width: 100%; min-width: 0; }
-.studio-settings :is(.admin-config-grid, .admin-config-checks) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
-.studio-settings p { max-width: 80ch; }
-.studio-settings h1 { font-size: 32px; margin: 8px 0; }
-.studio-settings > p, .studio-settings small { color: var(--ink-soft); }
-.studio-settings fieldset { border: 1px solid var(--paper-line); border-radius: 8px; padding: 20px; margin-top: 24px; }
-.studio-settings legend { font-weight: 600; padding: 0 8px; }
-.studio-settings fieldset > label:not(.studio-field) { display: flex; align-items: center; gap: 10px; margin: 14px 0; }
-.studio-settings input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent-dim); }
-.studio-settings .studio-field input { width:100%; min-width:0; min-height:40px; padding:9px 12px; border:1px solid var(--paper-line); border-radius:6px; background:var(--white); color:var(--ink); font:inherit; }
-.studio-settings :is(p, small) { font-size: 13px; }
 .studio-shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); background: var(--ved-background); }
 .studio-shell .project-app-main { width: 100%; min-width: 0; max-width: 1900px; margin: 0 auto; padding: 34px 44px 56px; }
 .studio-sheet-overlay { position: fixed; inset: 0; z-index: 50; background: rgb(12 17 23 / 65%); }

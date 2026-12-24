@@ -39,7 +39,7 @@ modules, never in a route function.
 | Device names | `devicePresentation` resolves names from the approved legend or the immutable candidate. It never approves a class. Unknown symbols are not drawn as invented equipment. |
 | Draft 3D | `draftRoomScene` maps draft X/Y to Three.js X/Z. `devicePlacement` gives ceiling/wall mounting and visual sizes. Neither changes the plan coordinates or sets an approved scale. |
 | Saved 2D/3D | `LayoutEditorPage` and `Viewer3DPage` read the same current-layout endpoint. `canonicalScene.js` builds floors, rooms, verified walls and symbol markers from it. |
-| Symbol labelling | `AdminSymbolLabelling.jsx`, `LabellingCanvas.jsx` (source-image pixels) and `labellingGeometry.js` (pure box, history and shortcut rules). Saved labels are backend revisions, not Konva state. |
+| Symbol labelling | `AdminSymbolLabelling.jsx` (the sets), `LabellingSetPage.jsx`, `LabellingSheet.jsx`, `LabellingCanvas.jsx` (source-image pixels) and `labellingGeometry.js` (pure box, history and shortcut rules). Saved labels are backend revisions, not Konva state. |
 
 Konva pan/zoom and Three.js view state are presentation only. The frontend holds no
 official prices, approvals or competing geometry.

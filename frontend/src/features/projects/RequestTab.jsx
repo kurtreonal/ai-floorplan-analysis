@@ -9,7 +9,7 @@ import { Icon } from '../../components/ui/icon.jsx'
 import { Loading } from '../../components/ui/loading.jsx'
 import { Textarea } from '../../components/ui/textarea.jsx'
 import { useSend } from '../../lib/useSend.js'
-import { getAdminHref } from '../../routes/projectRoutes.js'
+import { getPeopleHref } from '../../routes/projectRoutes.js'
 import { messageDay } from '../messages/messageDate.js'
 import { DetailsList } from './DetailsList.jsx'
 import { PartAction, PartHeading } from './PartHeading.jsx'
@@ -57,7 +57,7 @@ function Assign({ project, onChanged }) {
     <PartHeading id="decision-title" tabIndex={-1} title="Who draws the plan?"/>
     <form className="mt-3 flex max-w-[640px] flex-col gap-4.5" onSubmit={assign}>
       {loadError ? <p role="alert" className="m-0 text-destructive">{loadError}</p> : !people ? <Loading label="Loading the designers…" plain rows={2}/>
-        : !people.length ? <p className="m-0">No designer can sign in yet. Add one in <a href={getAdminHref('users')} className="font-semibold text-foreground underline underline-offset-3">People</a>.</p>
+        : !people.length ? <p className="m-0">No designer can sign in yet. Add one in <a href={getPeopleHref('designers')} className="font-semibold text-foreground underline underline-offset-3">People</a>.</p>
           : <ChoiceGroup legend="Designer" options={people.map(person => [String(person.id), person.id === project.preferred_designer_id ? `${person.label} (asked for)` : person.label])} value={designer} onChange={value => { setPicked(value); setWrong('') }} disabled={busy} error={wrong}/>}
       <FormField label="Instructions for the designer" optional>{props => <Textarea rows={3} maxLength={2000} value={text} disabled={busy} onChange={event => setText(event.target.value)} {...props}/>}</FormField>
       <FieldError>{error}</FieldError>
