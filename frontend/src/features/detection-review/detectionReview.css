@@ -109,7 +109,7 @@
 .studio-ruler-guide { padding-top: 8px; border-top: 1px solid var(--paper-line); }
 .studio-ruler-guide > div { display: flex; flex-wrap: wrap; gap: 5px; }
 .studio-ruler-guide button { font-size: 11px; padding: 4px 8px; height: auto; min-height: 32px; }
-.bom-use-ruler { padding: 0; border: 0; background: transparent; color: var(--orange); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.bom-use-ruler { padding: 0; border: 0; background: transparent; color: var(--ved-brown); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .studio-sheet-menu { position: absolute; top: 76px; left: 78px; z-index: 21; font-size: 12px; }
 .studio-sheet-menu > summary { cursor: pointer; padding: 8px 12px; border: 1px solid var(--paper-line); border-radius: 8px; background: var(--white); color: var(--ink); box-shadow: 0 2px 8px #18273610; }
 .studio-sheet-fields { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; gap: 9px; }
@@ -117,7 +117,7 @@
 .studio-sheet-fields :is(input,select) { width: 100%; min-width: 0; min-height: 34px; padding: 7px 9px; border: 1px solid var(--paper-line); border-radius: 6px; background: var(--white); color: var(--ink); font: inherit; }
 .studio-sheet-fields small { color: var(--ink-soft); font-size: 11px; line-height: 1.5; }
 .studio-sheet-fields > button { justify-self: start; }
-.studio-sheet-fields small button { color: var(--orange); text-decoration: underline; }
+.studio-sheet-fields small button { color: var(--ved-brown); text-decoration: underline; }
 .studio-sheet-menu .studio-sheet-fields { width: min(280px,calc(100vw - 110px)); max-height: calc(100dvh - 170px); overflow: auto; margin-top: 6px; padding: 14px; border: 1px solid var(--paper-line); border-radius: 10px; background: var(--white); box-shadow: 0 6px 24px #18273618; }
 .studio-scale-actions { position: absolute; top: 76px; left: 78px; z-index: 21; display: flex; flex-wrap: wrap; gap: 7px; max-width: calc(100% - 150px); }
 .studio-scale-actions button { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 8px 12px; border: 1px solid var(--paper-line); border-radius: 8px; background: var(--white); color: var(--ink); font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; box-shadow: 0 2px 8px #18273610; }
@@ -159,13 +159,13 @@
 @media (max-width: 760px) { .demo-workspace-toolbar { flex-direction: column; align-items: stretch; } .demo-view-switch { width: 100%; } .demo-view-switch button { flex: 1; } }
 .measurement-setup-summary { margin:0; display:grid; gap:.65rem; }
 .measurement-setup-summary > div { display:flex; justify-content:space-between; gap:1rem; }
-.measurement-setup-summary dt { color:var(--muted); }
+.measurement-setup-summary dt { color:var(--ink-soft); }
 .measurement-setup-summary dd { margin:0; text-align:right; overflow-wrap:anywhere; }
 .measurement-advanced > summary { cursor:pointer; padding:.6rem 0; }
 .measurement-advanced .studio-sheet-fields { margin-top:.5rem; }
 .studio-draft-submission { display:flex; align-items:center; flex-wrap:wrap; gap:12px; padding:12px 24px; font-size:13px; }
 .wiring-setting-attention{padding:10px;margin:8px 0;border:2px solid var(--orange,#d65229);border-radius:8px;background:rgba(230,105,50,.08)}
-.wiring-setting-attention>strong{display:block;margin-bottom:6px;font-size:.82rem;color:var(--orange,#d65229)}
+.wiring-setting-attention>strong{display:block;margin-bottom:6px;font-size:.82rem;color:var(--ved-brown)}
 .wiring-fix-guide{padding:10px 12px;border-left:3px solid var(--orange,#d65229);background:rgba(230,105,50,.08);line-height:1.5}
 .room-measurement-summary{padding:14px;background:var(--surface-raised,#f7f4ed);border:1px solid var(--paper-line,#ddd4c4);border-radius:10px;margin:12px 0}.room-measurement-summary h4{margin:0 0 10px;font-size:14px}.room-measurement-summary dl{display:grid;gap:10px;margin:0}.room-measurement-summary dl>div{display:flex;justify-content:space-between;gap:16px;font-size:13px}.room-measurement-summary dt{color:var(--ink-soft,#596a74)}.room-measurement-summary dd{margin:0;font-weight:600;text-align:right}.room-measurement-summary p{font-size:12px;line-height:1.5}
 

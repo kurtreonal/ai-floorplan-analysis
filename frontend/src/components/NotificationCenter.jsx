@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { Bell, CheckCheck, MessageSquare, RefreshCw, X } from 'lucide-react'
 import { workflowRequest } from '../api/clientWorkflow.js'
-import emptyIcon from '../assets/icons8/notification-off.png'
+import { Icon } from './ui/icon.jsx'
 import './NotificationCenter.css'
 import { AccountDialog } from '../features/settings/AccountDialog.jsx'
 import { MessageReader } from '../features/contact/MessageReader.jsx'
@@ -86,7 +86,7 @@ export function NotificationCenter({role='DESIGNER'}) {
         {instructions.length>0&&<div className="notification-saved-instructions"><h3>Saved Admin instructions</h3>{instructions.map(item=><button type="button" key={item.id} className="notification-item" onClick={()=>openInstructions(item)}><span className="notification-sender">VED Admin</span><strong>{item.project_name}</strong><p className="notification-preview">{item.body}</p><small>Saved project instructions</small></button>)}</div>}
         {items.map(item=><button type="button" key={item.id} className={`notification-item${item.unread?' is-unread':''}`} onClick={()=>openReport(item)}><span className="notification-sender">{item.sender_name || 'VED Admin'}</span><strong>{item.title}</strong>{item.context&&<small>{item.context}</small>}<p className="notification-preview">{item.body}</p><time dateTime={item.created_at}>{timeText(item.created_at)}</time></button>)}
         {kind==='comments'&&allItems.length>items.length&&<button type="button" className="notification-more" onClick={()=>setCommentLimit(current=>current+50)}>Show older comments ({allItems.length-items.length} more)</button>}
-        {(kind==='messages'?!messages.projects.length&&!messages.error:feed&&!items.length&&!instructions.length&&!error)&&<div className="notification-empty"><img src={emptyIcon} width="64" height="64" alt=""/><strong>{kind==='comments'?'No comments yet':'You’re all caught up'}</strong><p>{kind==='comments'?'Admin review comments and project instructions will appear here.':kind==='messages'?'New project messages will appear here. Read earlier ones from the project.':'Important updates from Admin will appear here.'}</p><a href="https://icons8.com/icons/set/no-notification" target="_blank" rel="noreferrer">Icons by Icons8</a></div>}
+        {(kind==='messages'?!messages.projects.length&&!messages.error:feed&&!items.length&&!instructions.length&&!error)&&<div className="notification-empty"><Icon name="bell-off" className="mb-3.5 size-12"/><strong>{kind==='comments'?'No comments yet':'You’re all caught up'}</strong><p>{kind==='comments'?'Admin review comments and project instructions will appear here.':kind==='messages'?'New project messages will appear here. Read earlier ones from the project.':'Important updates from Admin will appear here.'}</p></div>}
       </div>
     </Dialog.Content></Dialog.Portal>
   </Dialog.Root>{report&&<AccountDialog title={report.title} description={report.loading?'Loading report…':report.context||'System report'} onClose={closeReport}>

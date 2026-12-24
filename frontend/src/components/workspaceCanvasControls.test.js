@@ -24,8 +24,8 @@ describe('canvas zoom bar contrast (A-12)', () => {
 
   it('pairs --white and --text-primary as card surface and text in both themes', () => {
     expect(css).toMatch(/--white:\s*var\(--surface-card\)/)
-    const dark = css.slice(css.indexOf('.studio-preferences-root[data-theme="dark"]'))
-    expect(dark).toMatch(/--surface-card:\s*var\(--slate-card\)/)
-    expect(dark).toMatch(/--text-primary:\s*var\(--mist-primary\)/)
+    // Both come from the theme, whose light and dark pairs ui/theme.test.js checks.
+    expect(css).toMatch(/--surface-card:\s*var\(--ved-background\)/)
+    expect(css).toMatch(/--text-primary:\s*var\(--ved-ink\)/)
   })
 })

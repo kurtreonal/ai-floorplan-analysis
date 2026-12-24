@@ -24,10 +24,11 @@ DRAFT = """How your project works with VED
 1. You send a project request with your contact details, location, budget and the work you need.
 2. You add your floor plans if you have them. You can also say they will come later.
 3. VED checks the request. If something is missing, VED returns it with a note and you can correct it.
-4. VED assigns a Designer and may schedule a site visit.
+4. VED assigns a Designer and may schedule a site visit. If you add the times you are free, the visit is set within them.
 5. The Designer prepares the electrical layout and the list of materials. VED reviews them before you see them.
 6. VED publishes the plan with its costs, and quotations. You approve or reject each one. A decision can't be changed, but VED can publish a new version for you to decide on.
-7. VED starts the work after you approve the final bid.
+7. VED sends a final bid for the plan you approved. It adds labor and other charges to the cost of the materials.
+8. VED starts the work after you approve the final bid.
 
 The plans and costs in this app are for planning and estimation. They are not permit-ready or professionally approved electrical plans."""
 

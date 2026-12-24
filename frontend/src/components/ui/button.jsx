@@ -1,19 +1,24 @@
-// shadcn/ui composition pattern (MIT), adapted to VED's existing tokens.
+// shadcn/ui composition pattern (MIT) in VED's theme colors.
 import { Slot } from '@radix-ui/react-slot'
 import { cva } from 'class-variance-authority'
 import { cn } from '../../lib/utils.js'
 
 const buttonVariants = cva(
-  'inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--line-cyan-dim)] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
+  'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md border border-transparent text-center leading-tight font-semibold no-underline transition-[color,background-color,border-color,transform] duration-150 active:not-disabled:scale-[.98] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        default: 'bg-[var(--accent)] text-[var(--ink)] hover:bg-[var(--navy)] hover:text-[var(--white)]',
-        outline: 'border border-[var(--paper-line)] bg-[var(--white)] text-[var(--ink)] hover:bg-[var(--paper)]',
-        secondary: 'bg-[var(--navy)] text-[var(--white)] hover:bg-[var(--ink)]',
-        ghost: 'text-[var(--ink-soft)] hover:bg-[var(--paper)] hover:text-[var(--ink)]',
+        default: 'bg-primary text-primary-foreground hover:bg-primary-hover',
+        outline: 'border-input bg-background text-foreground hover:bg-accent',
+        secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary-hover',
+        ghost: 'text-foreground hover:bg-accent',
+        destructive: 'border-destructive bg-background text-destructive hover:bg-destructive-soft',
       },
-      size: { default: 'h-10 px-4', sm: 'h-9 px-3', icon: 'size-10' },
+      size: {
+        default: 'min-h-11 px-4.5 py-2 text-base [&_svg]:size-5',
+        sm: 'min-h-9 px-3 py-1.5 text-sm [&_svg]:size-4',
+        icon: 'size-11 [&_svg]:size-5',
+      },
     },
     defaultVariants: { variant: 'default', size: 'default' },
   },

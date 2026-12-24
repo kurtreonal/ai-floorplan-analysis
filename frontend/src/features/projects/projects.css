@@ -440,7 +440,7 @@
 .floor-plan-trash { margin-top: 1rem; }
 .floor-plan-trash li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: .75rem 0; }
 /* T3.1 Admin checklist of a request's required fields. */
-.intake-checklist{display:grid;gap:10px;margin:12px 0}.intake-checklist h3{font-size:15px;margin:0}.intake-checklist ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13px}.intake-checklist li.missing{color:var(--danger,#b42318);font-weight:600}.intake-decision{display:grid;gap:6px;max-width:520px}.intake-decision label{display:grid;gap:4px;font-size:13px}
+.intake-checklist{display:grid;gap:10px;margin:12px 0}.intake-checklist h3{font-size:15px;margin:0}.intake-checklist ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13px}.intake-checklist li.missing{color:var(--ved-red);font-weight:600}.intake-decision{display:grid;gap:6px;max-width:520px}.intake-decision label{display:grid;gap:4px;font-size:13px}
 /* T3.2 site visits on the project page. */
 .site-visit-list{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}.site-visit-list li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;border-bottom:1px solid var(--border,#d8d4ca);padding:6px 0}.site-visit-list li p{flex-basis:100%;margin:0;font-size:13px}.site-visit-status{font-size:12px;font-weight:600}.site-visit-actions{display:flex;gap:6px;margin-left:auto}.site-visit-form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.site-visit-form label{display:grid;gap:4px;font-size:13px}.site-visit-notes{flex:1 1 220px}
 /* T3.3 quotations on the project page. */

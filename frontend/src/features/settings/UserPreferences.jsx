@@ -37,6 +37,11 @@ export function UserPreferencesProvider({ userId, children, loadSharedDefaults =
     } catch { setStorageError('Preferences apply for this session but could not be saved in this browser.') }
   }
   const theme = preferences.theme === 'system' ? (systemDark ? 'dark' : 'light') : preferences.theme
+  // Menus and dialogs open at the end of the page, outside the element below.
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    return () => { delete document.documentElement.dataset.theme }
+  }, [theme])
   return <PreferencesContext.Provider value={{ preferences, updatePreferences, storageError, resolvedTheme: theme }}>
     <div className="studio-preferences-root" data-theme={theme}>{defaultsReady ? children:<p role="status">Opening workspace…</p>}</div>
   </PreferencesContext.Provider>

@@ -29,8 +29,9 @@ modules, never in a route function.
 - Navigation is a small hash router (`src/routes/`). API calls are Fetch-based modules in
   `src/api/`; components never call `fetch` themselves.
 - 2D uses Konva / React-Konva. 3D uses Three.js / React Three Fiber and is lazy-loaded.
-- Shared UI primitives are in `components/ui` (Radix Slot/Dialog, CVA,
-  clsx/tailwind-merge, Lucide icons).
+- Shared UI parts are in `components/ui`: shadcn/ui adapted to JSX, on Radix, CVA and
+  clsx/tailwind-merge. Theme colors for light and dark are in `src/index.css`. New screens
+  draw icons with `components/ui/icon.jsx` (Material Symbols); older ones still use Lucide.
 
 | Part | How it works |
 |---|---|

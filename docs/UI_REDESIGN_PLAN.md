@@ -1,0 +1,77 @@
+# UI redesign: build plan
+
+The owner approved the final design on 24 December 2026. This file turns it into tickets.
+The design itself (68 screens, light, dark and phone, with motion) is on a private design
+canvas that the owner has. Nothing here changes prices, routing, permissions or project data.
+
+## Rules for every screen
+
+1. One main action per screen, as the only orange button.
+2. The top of the page says where the project is and what to do next.
+3. Rare or advanced things sit behind a tab or a "More" menu. Nothing is removed.
+4. Plain words, and project names instead of id numbers.
+5. Every screen is built from the parts in `frontend/src/components/ui/`.
+6. Colors come from the theme names (`bg-background`, `text-muted-foreground`,
+   `border-border`…), never from color codes. Each name has a light and a dark value in
+   `frontend/src/index.css`.
+7. Text is at least 14 px and buttons are at least 44 px tall. The plan editor may use 36 px
+   buttons.
+8. Motion takes 120 to 250 ms in the app, never loops, and stops with "reduce motion" on.
+   Amounts and quantities never count up.
+
+## What it is built with
+
+- React (JavaScript), Tailwind CSS and shadcn/ui parts copied into `components/ui/` as our own
+  files. Radix supplies the keyboard and focus behavior of menus, tabs and dialogs.
+- Checkbox, switch, select and label are the browser's own controls with VED styling, so
+  forms stay simple to use on a phone and simple to test.
+- Icons: Google Material Symbols (Apache 2.0), drawn by `components/ui/icon.jsx`. Only the
+  icons in use are copied into `components/ui/iconPaths.js`. Electrical symbols on plans do
+  not change: they come from the approved VED legend.
+- Motion: Tailwind transitions and `tw-animate-css`.
+
+## Tickets
+
+| Ticket | Work | Needs | Status |
+|---|---|---|---|
+| U1 | Theme, shared parts, icon set, motion settings | – | Done 24 December 2026 |
+| U2 | Sign-in and forgot password: one page, one step | U1 | Not started |
+| U3 | Register with a form or Google; an Admin activates the account. Adds one table | U2 | Not started |
+| U4 | Landing page with a sample plan to try | U1 | Not started |
+| U5 | Menus and profile menu; old links still open. Messages in one place | U1 | Not started |
+| U6 | Project page: progress, next step, tabs | U5 | Not started |
+| U7 | Home for Admin and Designer | U5 | Not started |
+| U8 | Client pages, including phone | U5 | Not started |
+| U9 | Prices and materials, People, Settings | U5 | Not started |
+| U10 | Plan editor and 3D view | U5 | Not started |
+| U11 | Remove the old icon package and unused CSS; walk every role once more | all | Not started |
+
+U3 is the only ticket that changes the server. T6.1 (placement rules screen) comes after U5,
+because it adds an Admin screen.
+
+### Until a screen has its own ticket
+
+The old CSS keeps working. Its color names (`--ink`, `--paper-line`, `--orange`…) point to the
+new theme, so screens that are not rebuilt yet already use the new colors in light and dark.
+Each ticket deletes the old CSS of the screens it rebuilds.
+
+## Server data that is ready but not shown yet
+
+| Data | Where | Shown by |
+|---|---|---|
+| Note sent with a plan; who approved or returned it, and when | `.../floor-plans/{id}/submission`, `/api/admin/draft-submissions` | U7, U10 |
+| A Client's visits and project timeline | `/api/client/projects/{id}/site-visits`, `/timeline` | U8 |
+| Who returned a request, and when | `/api/client/projects`, `/request` | U8 |
+| All conversations in one list | `/api/conversations` | U5 |
+| Date of the last password change | `/api/auth/methods` | U5 |
+
+## Every ticket is finished when
+
+- frontend lint, tests and build pass, and tests that look for old labels are updated in the
+  same ticket;
+- the changed screens are opened for each role that uses them, in light, dark and at phone
+  width, and compared with the design;
+- they work by keyboard and with "reduce motion" on;
+- every new package, icon, picture or font is in `THIRD_PARTY_NOTICES`;
+- U3 also has a full isolated backend run, and tests that a registration can never become an
+  Admin or a Designer.

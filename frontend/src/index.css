@@ -1,5 +1,72 @@
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
 @import "tailwindcss";
+@import "tw-animate-css";
+
+/* The VED theme. Change a color here and it changes everywhere, in light and dark.
+   Screens use the Tailwind names below (bg-background, text-muted-foreground…), never a color
+   code. The plan editors and drawings stay on light paper in the dark theme. */
+:root,
+[data-theme="light"],
+:is(.studio-canvas-first, .studio-viewport-frame, .layout-editor-page, .viewer-3d-page) {
+  --ved-background: #FFFFFF; --ved-popover: #FFFFFF; --ved-cream: #F7F5EE; --ved-cream-deep: #EDE8DA;
+  --ved-ink: #151515; --ved-ink-hover: #33312D; --ved-on-ink: #FFFFFF;
+  --ved-muted: #5F5B52; --ved-muted-strong: #4C483F; --ved-line: #DDD7C8; --ved-edge: #8A8474;
+  --ved-orange: #FA8E01; --ved-orange-hover: #E98200; --ved-orange-soft: #FFF0D9; --ved-brown: #8A4600;
+  --ved-green: #1E6B3E; --ved-green-soft: #E6F2EA; --ved-red: #B3261E; --ved-red-soft: #FCEBE9;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --ved-background: #171613; --ved-popover: #24221D; --ved-cream: #1F1D19; --ved-cream-deep: #2E2B25;
+  --ved-ink: #F3EFE6; --ved-ink-hover: #D9D3C4; --ved-on-ink: #151515;
+  --ved-muted: #B3AC9C; --ved-muted-strong: #C6BFAF; --ved-line: #3B372F; --ved-edge: #8F8979;
+  --ved-orange: #FA8E01; --ved-orange-hover: #FFA32B; --ved-orange-soft: #3A2A12; --ved-brown: #FFC16B;
+  --ved-green: #84D3A1; --ved-green-soft: #17301F; --ved-red: #FF9C93; --ved-red-soft: #3D1D1A;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'IBM Plex Sans', Arial, sans-serif;
+  --font-heading: 'Space Grotesk', Arial, sans-serif;
+  --radius-sm: 5px;
+  --radius-md: 7px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --ease-settle: cubic-bezier(.2, .7, .2, 1);
+
+  --color-background: var(--ved-background);
+  --color-foreground: var(--ved-ink);
+  --color-popover: var(--ved-popover);
+  --color-popover-foreground: var(--ved-ink);
+  --color-muted: var(--ved-cream);
+  --color-muted-foreground: var(--ved-muted);
+  --color-accent: var(--ved-cream-deep);
+  --color-accent-muted: var(--ved-muted-strong);
+  --color-primary: var(--ved-orange);
+  --color-primary-hover: var(--ved-orange-hover);
+  --color-primary-foreground: #151515;
+  --color-secondary: var(--ved-ink);
+  --color-secondary-hover: var(--ved-ink-hover);
+  --color-secondary-foreground: var(--ved-on-ink);
+  --color-border: var(--ved-line);
+  --color-input: var(--ved-edge);
+  --color-ring: var(--ved-ink);
+  --color-success: var(--ved-green);
+  --color-success-soft: var(--ved-green-soft);
+  --color-warning: var(--ved-brown);
+  --color-warning-soft: var(--ved-orange-soft);
+  --color-destructive: var(--ved-red);
+  --color-destructive-soft: var(--ved-red-soft);
+}
+
+/* "Reduce motion" in the user's system settings: everything goes straight to its end state. */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important;
+  }
+}
+
+/* Older screens only, until their own ticket (docs/UI_REDESIGN_PLAN.md). */
 
 :root {
   --navy-deep: #151515;
@@ -11,7 +78,7 @@
   --paper-line: #d8d2c2;
   --ink: #0f2030;
   --ink-soft: #41586b;
-  --accent: #ff6a3d;
+  --accent: #FA8E01;
   --accent-dim: #c94e28;
   --white: #fdfcf8;
   --radius: 2px;

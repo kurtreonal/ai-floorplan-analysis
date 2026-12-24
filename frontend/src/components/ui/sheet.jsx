@@ -1,6 +1,6 @@
 // JavaScript adaptation of shadcn/ui Sheet; Radix owns focus and dismissal.
 import * as SheetPrimitive from '@radix-ui/react-dialog'
-import { X } from 'lucide-react'
+import { Icon } from './icon.jsx'
 import { cn } from '../../lib/utils.js'
 import { useUserPreferences } from '../../features/settings/useUserPreferences.js'
 
@@ -14,7 +14,7 @@ export function SheetContent({ className, children, ...props }) {
     <SheetPrimitive.Overlay className="studio-sheet-overlay" />
     <SheetPrimitive.Content data-theme={resolvedTheme} className={cn('studio-preferences-root studio-sheet-content', className)} {...props}>
       {children}
-      <SheetPrimitive.Close className="studio-sheet-close" aria-label="Close navigation"><X size={20} aria-hidden="true" /></SheetPrimitive.Close>
+      <SheetPrimitive.Close className="studio-sheet-close" aria-label="Close navigation"><Icon name="close" /></SheetPrimitive.Close>
     </SheetPrimitive.Content>
   </SheetPrimitive.Portal>
 }
