@@ -37,7 +37,7 @@ canvas that the owner has. Nothing here changes prices, routing, permissions or 
 | U1 | Theme, shared parts, icon set, motion settings | – | Done 24 December 2026 |
 | U2 | Sign-in and forgot password: one page, one step | U1 | Done 24 December 2026 |
 | U3 | Register with a form or Google; an Admin activates the account. Adds one table | U2 | Done 24 December 2026 |
-| U4 | Landing page with a sample plan to try | U1 | Done 24 December 2026 |
+| U4 | Landing page with a sample plan to try | U1 | Done 24 December 2026, then changed (see below) |
 | U5 | Menus and profile menu; old links still open. Messages in one place | U1 | Not started |
 | U6 | Project page: progress, next step, tabs | U5 | Not started |
 | U7 | Home for Admin and Designer | U5 | Not started |
@@ -48,6 +48,21 @@ canvas that the owner has. Nothing here changes prices, routing, permissions or 
 
 U3 is the only ticket that changes the server. T6.1 (placement rules screen) comes after U5,
 because it adds an Admin screen.
+
+### U4 after the owner saw it
+
+The owner found the first home page too simple and too cartoonish, and asked for the menu link
+motion of their own portfolio. So it now differs from the design canvas:
+
+- the opening is dark, with a furnished house in real 3D in place of the drawn one;
+- the devices are the app's own models, and can be seen up close;
+- five bars with the section's name cross the page when a menu link is chosen;
+- the sign-in pages show a picture of the same house.
+
+The code is in `frontend/src/features/landing/`: `house.js` (sizes, devices, wiring),
+`houseModel.js` (the 3D shapes), `HouseCanvas.jsx` (the scene, loaded only when needed) and
+`House3D.jsx` (the picture, the light and turn buttons). Every surface there is of one simple
+kind on purpose: other kinds froze the page for seconds while the browser prepared them.
 
 ### Until a screen has its own ticket
 

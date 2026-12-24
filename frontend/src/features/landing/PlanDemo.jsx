@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button } from '../../components/ui/button.jsx'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs.jsx'
 import { cn } from '../../lib/utils.js'
-import { DeviceButton, SampleHouse, SamplePlan, SymbolIcon } from './SampleArt.jsx'
-import { PLAN, PLAN_TILT, planPoint, roomName } from './house.js'
+import { House3D } from './House3D.jsx'
+import { DevicePhoto, DeviceButton, SamplePlan, SymbolIcon } from './SampleArt.jsx'
+import { PLAN, planPoint, roomName } from './house.js'
 import { NAMES, STEPS, withArticle } from './samplePlan.js'
 
 const NEXT = { plan: 'Find the devices', devices: 'Check the devices', check: 'Draw the wiring', wiring: 'See it in 3D' }
@@ -16,21 +17,22 @@ function words(step, { devices, unsure }) {
     devices: [`${devices.length} devices found`, left ? `The software marks what it recognizes. It is unsure about the ${left} in orange.` : 'Every device is confirmed.'],
     check: [left ? `${left} ${left === 1 ? 'device needs' : 'devices need'} an answer` : 'All devices are checked', left ? 'In a real project the designer does this part.' : 'Next, the wiring. You can still change or undo an answer.'],
     wiring: ['Wiring along the ceiling and walls', 'Wires follow the ceiling, then drop down the wall to each outlet and switch. The length includes every drop.'],
-    view3d: ['The same plan in 3D', 'Your corrections are here too. Select a light to switch it on or off.'],
+    view3d: ['The same plan in 3D', 'Your corrections are here too. Drag the house to turn it, select a light to switch it, or look at a device up close.'],
   }[step]
 }
 
 /** The sample plan: five steps, from a plain drawing to the wired house in 3D. */
 export function PlanDemo({ state, sample, onChange, lit, onLight }) {
-  const { step } = state
-  return <Tabs value={step} onValueChange={(next) => onChange({ type: 'step', step: next })}>
+  const { step } = state, [focus, setFocus] = useState(null)
+  const act = (action) => { setFocus(null); onChange(action) }
+  return <Tabs value={step} onValueChange={(next) => act({ type: 'step', step: next })}>
     <TabsList variant="pill" aria-label="Steps of the sample plan" className="mb-2">
       {STEPS.map(([id, name]) => <TabsTrigger key={id} variant="pill" value={id}>{name}</TabsTrigger>)}
     </TabsList>
     <TabsContent value={step} className="animate-none">
       <div className="grid overflow-hidden rounded-lg border border-input bg-background min-[900px]:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="px-2.5 pt-3.5 pb-5"><Stage step={step} sample={sample} onChange={onChange} lit={lit} onLight={onLight}/></div>
-        <Panel state={state} sample={sample} onChange={onChange}/>
+        <div className={cn('transition-colors duration-500', step === 'view3d' ? 'bg-secondary' : 'px-2.5 pt-3.5 pb-5')}><Stage step={step} sample={sample} onChange={act} lit={lit} onLight={onLight} focus={focus} onFocus={setFocus}/></div>
+        <Panel state={state} sample={sample} onChange={act} focus={focus} onFocus={setFocus}/>
       </div>
     </TabsContent>
   </Tabs>
@@ -40,26 +42,36 @@ export function PlanDemo({ state, sample, onChange, lit, onLight }) {
 const NEAR = { size: 2.15, center: 23.3, most: 53.5 }
 const nearTo = (value, total) => -Math.min(NEAR.most, Math.max(0, (value / total) * 100 - NEAR.center))
 
-/** The flat plan and the house share one box. Going to 3D, the plan tilts onto the floor of the house. */
-function Stage({ step, sample, onChange, lit, onLight }) {
-  const solid = step === 'view3d', near = step === 'check'
-  const [x, y] = planPoint(sample.picked.x, sample.picked.y)
+/** The flat plan and the house share one box. Going to 3D, the plan becomes the floor and the walls rise from it. */
+function Stage({ step, sample, onChange, lit, onLight, focus, onFocus }) {
+  const solid = step === 'view3d', near = step === 'check', [risen, setRisen] = useState(false)
+  const [x, y] = planPoint(sample.picked.x, sample.picked.y), covered = solid && risen
+  if (!solid && risen) setRisen(false)
   return <div className="relative aspect-[832/620] overflow-hidden">
-    <div data-testid="flat-plan" inert={solid} style={{ '--near': `translate(${nearTo(x, PLAN.width).toFixed(2)}%, ${nearTo(y, PLAN.height).toFixed(2)}%)`, transform: solid ? PLAN_TILT : undefined }}
-      className={cn('@container absolute top-0 left-0 z-1 aspect-[832/620] w-full origin-top-left ease-[cubic-bezier(.6,0,.2,1)]',
-        solid ? 'opacity-0 [transition:transform_560ms,opacity_340ms_560ms]' : '[transition:opacity_340ms,transform_560ms_340ms]',
-        near && 'max-[900px]:w-[215%] max-[900px]:transform-(--near) max-[900px]:transition-none')}>
+    {solid && <House3D start="plan" angle={0.75} label="The sample house in 3D" devices={sample.devices} lit={lit} onLight={onLight} focus={focus} onFocus={onFocus} onReady={() => setRisen(true)} className="absolute inset-0"/>}
+    <div data-testid="flat-plan" inert={solid} style={{ '--near': `translate(${nearTo(x, PLAN.width).toFixed(2)}%, ${nearTo(y, PLAN.height).toFixed(2)}%)` }}
+      className={cn('@container absolute top-0 left-0 aspect-[832/620] w-full bg-background', covered ? 'opacity-0 transition-opacity duration-500' : 'transition-none', near && 'max-[900px]:w-[215%] max-[900px]:transform-(--near)')}>
       <SamplePlan label="Sample floor plan, 11 by 8 meters" labels={near ? 'full' : 'auto'} wired={step === 'wiring' || solid ? sample.devices : []}/>
       {step !== 'plan' && sample.devices.map((device, index) => <DeviceButton key={device.id} device={device} near={near} delay={index * 22}
         asks={sample.unsure.some(({ id }) => id === device.id)} picked={near && device.id === sample.picked.id} onPick={() => onChange({ type: 'pick', id: device.id })}/>)}
     </div>
-    <div data-testid="solid-house" inert={!solid} className={cn('@container absolute inset-0', solid ? '[transition:opacity_340ms_520ms]' : 'opacity-0 [transition:opacity_340ms]')}>
-      <SampleHouse label="The sample house in 3D" devices={sample.devices} lit={lit} onLight={onLight}/>
-    </div>
   </div>
 }
 
-function Panel({ state, sample, onChange }) {
+/** One device of each kind to look at up close in the 3D view. */
+function LookCloser({ devices, focus, onFocus }) {
+  return <div role="group" aria-label="Look at a device up close" className="grid grid-cols-2 gap-2">{COUNTS.map(([kind]) => {
+    const device = devices.find((one) => one.kind === kind && one.room === 'living') ?? devices.find((one) => one.kind === kind)
+    if (!device) return null
+    const on = devices.find(({ id }) => id === focus)?.kind === kind
+    return <button key={kind} type="button" aria-pressed={on} onClick={() => onFocus(on ? null : device.id)}
+      className="flex cursor-pointer flex-col items-center gap-1 rounded-lg border border-input bg-background px-2 pt-2.5 pb-2 font-medium transition-colors duration-150 hover:bg-accent focus-visible:outline-3 focus-visible:outline-ring aria-pressed:border-primary aria-pressed:ring-2 aria-pressed:ring-primary">
+      <DevicePhoto kind={kind} className="h-20"/>{NAMES[kind]}
+    </button>
+  })}</div>
+}
+
+function Panel({ state, sample, onChange, focus, onFocus }) {
   const { step } = state, { counts, meters, said } = sample
   const [title, text] = words(step, sample)
   const heading = useRef(null), acted = useRef(false)
@@ -76,7 +88,8 @@ function Panel({ state, sample, onChange }) {
     </div>
     {step === 'check' && <Question picked={sample.picked} onAnswer={(kind) => act({ type: 'answer', kind })}/>}
     {step === 'check' && said && <p role="status" className="-my-1.5 flex flex-wrap items-center gap-x-3">{said}<Button variant="ghost" className="px-1 underline underline-offset-3" onClick={() => act({ type: 'undo' })}>Undo</Button></p>}
-    {step !== 'plan' && <dl className="m-0 border-t border-border pt-2.5">
+    {step === 'view3d' && <LookCloser devices={sample.devices} focus={focus} onFocus={onFocus}/>}
+    {step !== 'plan' && step !== 'view3d' && <dl className="m-0 border-t border-border pt-2.5">
       {COUNTS.map(([kind, name]) => <div key={kind} className="flex items-center gap-2.5 py-1.75">
         <dt className="flex flex-1 items-center gap-2.5"><SymbolIcon kind={kind} className="size-7.5 shrink-0"/>{name}</dt><dd className="m-0 font-semibold tabular-nums">{counts[kind]}</dd>
       </div>)}

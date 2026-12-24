@@ -1,9 +1,7 @@
 import { useEffect, useRef } from 'react'
 
 import vedLogo from '../../assets/ved-logo.png'
-import { HousePicture } from '../landing/HouseArt.jsx'
-
-const LIT_ROOMS = new Set(['living', 'kitchen'])
+import { HousePicture } from '../landing/House3D.jsx'
 
 /** The page around sign-in, registration and password recovery: the form, and a picture beside it. */
 export function AuthLayout({ children }) {
@@ -14,7 +12,7 @@ export function AuthLayout({ children }) {
       </a>
       <main className="mt-[clamp(28px,6vw,64px)] flex flex-col gap-5 leading-normal">{children}</main>
     </div>
-    <div aria-hidden="true" className="hidden items-center overflow-hidden bg-muted pl-5 min-[900px]:flex"><HousePicture lit={LIT_ROOMS} className="w-full"/></div>
+    <div aria-hidden="true" className="hidden bg-secondary min-[900px]:block"><HousePicture className="sticky top-0 h-svh"/></div>
   </div>
 }
 

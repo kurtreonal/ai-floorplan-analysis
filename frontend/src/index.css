@@ -73,6 +73,20 @@
   to { stroke-dasharray: var(--length) var(--length); stroke-dashoffset: 0; }
 }
 
+/* The bars that cross the home page when a menu link is chosen (SectionWipe.jsx). */
+.wipe-bar { transform: translate(101%); animation: wipe-bar 1.5s cubic-bezier(.76, 0, .24, 1) both; }
+.wipe-label { opacity: 0; animation: wipe-label 1.5s cubic-bezier(.76, 0, .24, 1) both; }
+@keyframes wipe-bar { 0% { transform: translate(-101%); } 42%, 58% { transform: translate(0); } to { transform: translate(101%); } }
+@keyframes wipe-label {
+  0%, 30% { opacity: 0; transform: translateY(60%); }
+  45%, 60% { opacity: 1; transform: none; }
+  75%, to { opacity: 0; transform: translateY(-60%); }
+}
+
+/* A home page heading that is uncovered from its first line down, once. */
+.text-wipe { mask: linear-gradient(#000 40%, transparent 60%) 0 0 / 100% 250% no-repeat; animation: text-wipe 1.1s cubic-bezier(.33, 1, .68, 1) both; }
+@keyframes text-wipe { from { mask-position: 0 100%; } to { mask-position: 0 0; } }
+
 /* Older screens only, until their own ticket (docs/UI_REDESIGN_PLAN.md). */
 
 :root {

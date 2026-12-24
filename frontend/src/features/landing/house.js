@@ -1,5 +1,5 @@
-// One made-up house, in meters. The sign-in picture and the landing page plan and 3D view all
-// draw from it, so their rooms, devices, wiring and quantities always agree. No client data.
+// One made-up house, in meters. The flat plan and the 3D house on the landing page both draw from
+// it, so their rooms, devices, wiring and quantities always agree. No client data.
 export const HOUSE = { width: 11, depth: 8, wall: 0.16, ceiling: 2.6 }
 
 // from, to, and the openings along the wall: start, end and kind (window, door or gap)
@@ -38,11 +38,7 @@ export const DEVICES = [
   ['p1', 'panel', 1.5, 7.65, 'living', 98],
 ].map(([id, kind, x, y, room, sure]) => ({ id, kind, x, y, room, sure }))
 export const roomName = (id) => ROOMS.find((room) => room.id === id).name.toLowerCase()
-export const PANEL = DEVICES.find((device) => device.kind === 'panel')
 export const LIGHTS = DEVICES.filter((device) => device.kind === 'light')
-
-/** The rooms that are lit: the switch is on, and the plan still has a light there. */
-export const litRooms = (lit, devices) => new Set(devices.filter((device) => device.kind === 'light' && lit.has(device.room)).map((device) => device.room))
 
 // Height of each kind of device above the floor. Wiring runs at the ceiling and drops to it.
 const HEIGHT = { outlet: 0.3, switch: 1.2, light: HOUSE.ceiling, panel: 1.6 }
@@ -71,7 +67,6 @@ function run(line) {
   const length = line.slice(1).reduce((sum, point, index) => sum + Math.hypot(point[0] - line[index][0], point[1] - line[index][1]), 0)
   return { path: `M${line.map((point) => point.map(round).join(' ')).join('L')}`, length: Math.ceil(length) + 2 }
 }
-export const points = (list) => list.map((point) => point.map(round).join(',')).join(' ')
 
 /** How long the wiring to the given devices is, in meters, with the drops. Shared stretches count once. */
 export function wiringLength(devices) {
@@ -114,63 +109,48 @@ export const PLAN_WALLS = WALLS.flatMap(({ vertical, start, end, across, opening
   return parts
 })
 
-// ---- 3D picture ----------------------------------------------------------------------------
-// Seen from above and turned 45 degrees. The numbers match the approved drawing.
-const SIZE = 52, TURN = 0.7071, TILT = 0.6, RISE = 0.7
-const CUT = 1.25, SILL = 0.7 // walls are cut low so the rooms show
-export const housePoint = (x, y, z = 0) => [
-  HOUSE.depth * TURN * SIZE + 40 + (x - y) * TURN * SIZE,
-  140 + (x + y) * TURN * TILT * SIZE - z * RISE * SIZE,
-]
+// ---- 3D house --------------------------------------------------------------------------------
+export const CUT = 1.4 // walls are solid up to here and see-through above, so the rooms show
 
-// The part of the 3D picture that fills the same box as the plan, and the CSS transform that lays
-// the plan on the floor of that picture.
-export const HOUSE_VIEW = { x: -24, y: -6, width: 827, height: 616 }
-export const PLAN_TILT = (() => {
-  const across = PLAN.width / HOUSE_VIEW.width, down = PLAN.height / HOUSE_VIEW.height, turn = (TURN * SIZE) / PLAN.scale
-  const [x, y] = housePoint(-PLAN.left / PLAN.scale, -PLAN.top / PLAN.scale)
-  const move = [((x - HOUSE_VIEW.x) / HOUSE_VIEW.width) * 100, ((y - HOUSE_VIEW.y) / HOUSE_VIEW.height) * 100]
-  const matrix = [turn * across, turn * TILT * down, -turn * across, turn * TILT * down, 0, 0]
-  return `translate(${move.map((n) => `${n.toFixed(3)}%`).join(',')}) matrix(${matrix.map((n) => +n.toFixed(4)).join(',')})`
-})()
-const face = (...corners) => points(corners.map((corner) => housePoint(...corner)))
-
-export const devicePoint = (device) => housePoint(device.x, device.y, HEIGHT[device.kind])
-
-export const HOUSE_SHADOW = face([-0.08, 8.08], [11.08, 8.08], [11.08, -0.08], [12.1, 0.9], [12.1, 9.1], [0.95, 9.1])
-
-export const HOUSE_FLOORS = ROOMS.map(({ id, box: [x0, y0, x1, y1] }) => {
-  const lamp = LIGHTS.find((light) => light.room === id)
-  const [cx, cy] = housePoint(lamp.x, lamp.y), radius = { living: 1.9, kitchen: 1.45 }[id] ?? 1.2
-  return { id, points: face([x0, y0], [x1, y0], [x1, y1], [x0, y1]), pool: { cx: round(cx), cy: round(cy), rx: round(radius * SIZE), ry: round(radius * SIZE * TILT) } }
-})
-
-/** Every visible side of every wall, far ones first so the near ones cover them. */
-export const HOUSE_WALLS = WALLS.flatMap(({ vertical, start, end, across, openings }) => {
-  const half = HOUSE.wall / 2, blocks = []
-  const add = (from, to, height) => {
-    const count = Math.max(1, Math.ceil((to - from) / 0.8))
-    for (let i = 0; i < count; i++) {
-      const a = from + ((to - from) * i) / count, b = from + ((to - from) * (i + 1)) / count
-      blocks.push({ box: vertical ? [across - half, a, across + half, b] : [a, across - half, b, across + half], height, last: i === count - 1, vertical })
-    }
-  }
-  let from = start - half
-  for (const [open, close, kind] of [...openings, [end + half]]) {
-    add(from, open, CUT)
-    if (kind === 'window') add(open, close, SILL)
+/** Every wall as blocks along it. `outside` is the way an outer wall faces, or null. */
+export const WALL_PARTS = WALLS.flatMap(({ vertical, start, end, across, openings }) => {
+  const last = vertical ? HOUSE.width : HOUSE.depth
+  const outside = across === 0 ? (vertical ? [-1, 0] : [0, -1]) : across === last ? (vertical ? [1, 0] : [0, 1]) : null
+  const parts = []
+  let from = start - HOUSE.wall / 2
+  for (const [open, close, kind] of [...openings, [end + HOUSE.wall / 2]]) {
+    parts.push({ vertical, across, from, to: open, kind: 'wall', outside })
+    if (kind) parts.push({ vertical, across, from: open, to: close, kind, outside })
     from = close
   }
-  return blocks
-}).sort((a, b) => a.box.reduce((sum, n) => sum + n) - b.box.reduce((sum, n) => sum + n)).flatMap(({ box: [x0, y0, x1, y1], height: z, last, vertical }) => [
-  (vertical || last) && { side: 'right', points: face([x1, y0, z], [x1, y1, z], [x1, y1], [x1, y0]) },
-  (!vertical || last) && { side: 'left', points: face([x0, y1, z], [x1, y1, z], [x1, y1], [x0, y1]) },
-  { side: 'top', points: face([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]) },
-].filter(Boolean))
+  return parts
+})
 
-/** One line per device, from the panel along the ceiling and down to the device. */
-export function houseRun(device) {
-  const line = [housePoint(PANEL.x, PANEL.y, HEIGHT.panel), ...chain(device.id).map((node) => housePoint(node.x, node.y, HOUSE.ceiling))]
-  if (device.kind !== 'light') line.push(devicePoint(device))
-  return run(line)
+/** Where a wall device sits: the point on the face of its wall, and the way it faces. */
+export function onWall(device) {
+  let best
+  for (const { vertical, across, from, to, kind } of WALL_PARTS) {
+    const along = vertical ? device.y : device.x, away = (vertical ? device.x : device.y) - across
+    if (kind !== 'wall' || along < from || along > to || Math.abs(away) >= (best?.away ?? 0.5)) continue
+    const side = Math.sign(away), face = across + (side * HOUSE.wall) / 2
+    best = { away: Math.abs(away), x: vertical ? face : along, y: vertical ? along : face, facing: vertical ? [side, 0] : [0, side] }
+  }
+  return best
 }
+
+// On the plan the wiring is drawn a little off the wall so it can be read. The real conduit runs on it.
+const BESIDE = HOUSE.wall / 2 + 0.03
+function toWall(value, lines) {
+  const line = lines.find((at) => Math.abs(value - at) < 0.36)
+  return line === undefined ? value : line + Math.sign(value - line) * BESIDE
+}
+const onRoute = ({ x, y }) => [toWall(x, [0, 4, 7.6, 11]), toWall(y, x > 7.6 ? [0, 3, 8] : [0, 3.6, 8])]
+
+/** The conduit from the panel to one device, as [x, y, height]: up, along the ceiling, and down again. */
+export function conduit(device) {
+  const line = chain(device.id).map((node) => [...onRoute(node), HOUSE.ceiling])
+  line.unshift([line[0][0], line[0][1], HEIGHT.panel])
+  if (device.kind !== 'light') line.push([line.at(-1)[0], line.at(-1)[1], HEIGHT[device.kind] + 0.09]) // to the top of its plate
+  return line.filter((point, index) => index === 0 || point.some((value, axis) => Math.abs(value - line[index - 1][axis]) > 0.01))
+}
+export const heightOf = (device) => HEIGHT[device.kind]

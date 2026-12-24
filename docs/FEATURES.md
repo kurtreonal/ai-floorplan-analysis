@@ -8,8 +8,14 @@ All outputs are planning and estimation results, not approved electrical designs
 
 - The public home page (U4) introduces the app to people without an account. It has a sample
   house to try: see the devices found, answer the two the software is unsure about, draw the
-  wiring, and tilt the plan into 3D. The count, the wiring length and the material list follow
-  each correction.
+  wiring, and watch the plan rise into 3D. The count, the wiring length and the material list
+  follow each correction.
+- The 3D house is furnished and lit at night. Visitors can turn it, switch each light, and look
+  at an outlet, a switch, a light and the panel up close. The devices are the app's own 3D
+  models, without the maker's name. A picture of the house takes its place while it loads, and
+  stays in browsers that cannot show 3D.
+- A menu link covers the page with five dark bars and the name of the section, then uncovers it.
+  With "reduce motion" on, the page jumps there at once.
 - The house and its numbers are made up and labelled as a sample. It shows quantities and
   lengths, never prices, and sends nothing to the server.
 - The rest explains the project steps, what the Client receives, what each role can do, and

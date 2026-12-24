@@ -1,10 +1,11 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import vedLogo from '../../assets/ved-logo.png'
 import { Icon } from '../../components/ui/icon.jsx'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table.jsx'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs.jsx'
 import { cn } from '../../lib/utils.js'
-import { SampleHouse, SamplePlan } from './SampleArt.jsx'
+import { House3D } from './House3D.jsx'
+import { DevicePhoto, SamplePlan } from './SampleArt.jsx'
 import { DEVICES, HOUSE } from './house.js'
 
 export const WIDTH = 'mx-auto w-full max-w-310 px-8 max-[900px]:px-5'
@@ -12,10 +13,20 @@ export const HALVES = 'grid grid-cols-2 gap-10 max-[900px]:grid-cols-1 max-[900p
 const AREA = `${HOUSE.width * HOUSE.depth} m²`
 
 export function Section({ className, children, ...props }) {
-  return <section className={cn('scroll-mt-4 py-23 max-[900px]:py-20', className)} {...props}><div className={WIDTH}>{children}</div></section>
+  return <section tabIndex={props.id ? -1 : undefined} className={cn('scroll-mt-16 py-23 outline-none max-[900px]:scroll-mt-14 max-[900px]:py-20', className)} {...props}><div className={WIDTH}>{children}</div></section>
 }
+/** A section heading. It is uncovered line by line, once, when it first comes into view. */
 export function Title({ className, ...props }) {
-  return <h2 className={cn('text-[clamp(30px,3.4vw,46px)] leading-[1.08] font-bold tracking-[-.02em] text-balance', className)} {...props}/>
+  const heading = useRef(null)
+  useEffect(() => {
+    const element = heading.current
+    if (!('IntersectionObserver' in window) || element.getBoundingClientRect().top < window.innerHeight * 0.9) return undefined
+    element.style.opacity = 0
+    const watcher = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { element.style.opacity = ''; element.classList.add('text-wipe'); watcher.disconnect() } }, { threshold: 0.4 })
+    watcher.observe(element)
+    return () => { watcher.disconnect(); element.style.opacity = '' }
+  }, [])
+  return <h2 ref={heading} className={cn('text-[clamp(32px,4vw,54px)] leading-[1.06] font-bold tracking-[-.025em] text-balance', className)} {...props}/>
 }
 
 /** Rises a little, once, when it first comes into view. */
@@ -68,7 +79,7 @@ function Quantities({ counts, first, amounts = false }) {
   return <Table className={amounts ? 'text-[15px]' : undefined}>
     <TableHeader><TableRow>{[first, 'Quantity', 'Unit', amounts && 'Amount'].filter(Boolean).map((name, index) => <TableHead key={name} className={cn('text-foreground', amounts ? 'text-[15px]' : 'text-base', index > 0 && 'text-right')}>{name}</TableHead>)}</TableRow></TableHeader>
     <TableBody>{ITEMS.map(([kind, name, unit]) => <TableRow key={kind}>
-      <th scope="row" className="py-2.75 text-left font-normal">{name}</th><TableCell className={number}>{counts[kind]}</TableCell><TableCell className={cn(number, 'text-muted-foreground')}>{unit}</TableCell>
+      <th scope="row" className="py-1.75 text-left font-normal"><span className="flex items-center gap-3">{!amounts && <DevicePhoto kind={kind} className="h-13"/>}{name}</span></th><TableCell className={number}>{counts[kind]}</TableCell><TableCell className={cn(number, 'text-muted-foreground')}>{unit}</TableCell>
       {amounts && <TableCell><span aria-hidden="true" className="ml-auto block h-2 w-13 rounded-sm bg-border"/><span className="sr-only">Not shown</span></TableCell>}
     </TableRow>)}</TableBody>
   </Table>
@@ -76,7 +87,7 @@ function Quantities({ counts, first, amounts = false }) {
 
 /** What a client gets for an approved plan, shown with the visitor's own sample plan. */
 export function WhatYouReceive({ sample, lit, onLight }) {
-  const { counts, devices, meters } = sample
+  const { counts, devices, meters } = sample, [focus, setFocus] = useState(null)
   const files = {
     list: <>
       <p className="m-0 mb-3 text-muted-foreground">Sample house, {AREA}</p>
@@ -86,8 +97,8 @@ export function WhatYouReceive({ sample, lit, onLight }) {
     </>,
     plan: <div className="relative mt-3.5 aspect-[832/620]"><SamplePlan label="Finished 2D plan with wiring" wired={devices} devices={devices}/></div>,
     view: <>
-      <div className="@container relative mt-3.5 aspect-[832/620]"><SampleHouse label="Finished plan in 3D" devices={devices} lit={lit} onLight={onLight}/></div>
-      <p className="mt-3.5 mb-0 text-muted-foreground">In your own project you can turn it and move closer.</p>
+      <House3D label="Finished plan in 3D" devices={devices} lit={lit} onLight={onLight} focus={focus} onFocus={setFocus} className="mt-3.5 aspect-[832/620] rounded-md"/>
+      <p className="mt-3.5 mb-0 text-muted-foreground">Drag to turn it. Select a device to see it up close.</p>
     </>,
     pdf: <div className="mx-auto mt-3.5 max-w-140 border border-input p-[clamp(18px,3vw,32px)] text-[15px]">
       <div className="flex items-start justify-between border-b-2 border-primary pb-3.5"><div><p className="m-0 mb-1 text-lg font-bold">VED Electrical Services</p><p className="m-0">Project: Sample house</p><p className="m-0">Subject: Material estimate</p></div><img src={vedLogo} alt="" width="64" height="32"/></div>

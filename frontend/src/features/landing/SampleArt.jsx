@@ -1,9 +1,14 @@
-// The sample house as a flat plan and in 3D, with the devices the visitor has left or changed.
+// The sample house as a flat plan, with the devices the visitor has left or changed.
 // A drawing keeps its own paper and ink colors in every theme, so these are not theme names.
 import { memo } from 'react'
 import { cn } from '../../lib/utils.js'
-import { House, Lamp, WallDevice } from './HouseArt.jsx'
-import { HOUSE, HOUSE_VIEW, LIGHTS, PLAN, PLAN_WALLS, ROOMS, devicePoint, houseRun, litRooms, planPoint, planRun, roomName } from './house.js'
+import light from '../../assets/devices/light.webp'
+import outlet from '../../assets/devices/outlet.webp'
+import panel from '../../assets/devices/panel.webp'
+import wallSwitch from '../../assets/devices/switch.webp'
+import { HOUSE, PLAN, PLAN_WALLS, ROOMS, planPoint, planRun, roomName } from './house.js'
+
+const PHOTOS = { outlet, switch: wallSwitch, light, panel }
 
 const INK = '#151515', PAPER = '#FFFFFF', WIRE = '#C96A00', GRAY = '#5F5B52'
 const percent = (value, total) => `${((value / total) * 100).toFixed(2)}%`
@@ -64,28 +69,9 @@ function PlanWires({ devices }) {
   </g>
 }
 
-/** The same house in 3D. Its lights are buttons. */
-export function SampleHouse({ label, devices, lit, onLight }) {
-  const wall = devices.filter((device) => device.kind !== 'light')
-  return <>
-    <svg viewBox={`${HOUSE_VIEW.x} ${HOUSE_VIEW.y} ${HOUSE_VIEW.width} ${HOUSE_VIEW.height}`} role="img" aria-label={label} className="absolute inset-0 size-full">
-      <House lit={litRooms(lit, devices)}/>
-      <g fill="none" stroke={WIRE} strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round">{devices.filter((device) => device.kind !== 'panel').map((device) => <path key={device.id} d={houseRun(device).path}/>)}</g>
-      {wall.map((device) => <g key={device.id} transform={`translate(${devicePoint(device)})`}><g className="scale-[1.25] max-[900px]:scale-[1.9]"><WallDevice kind={device.kind}/></g></g>)}
-    </svg>
-    <LampButtons view={HOUSE_VIEW} lights={devices.filter((device) => device.kind === 'light')} lit={lit} onLight={onLight}/>
-  </>
-}
-
-export function LampButtons({ view, lights = LIGHTS, lit, onLight }) {
-  return lights.map((light) => {
-    const [x, y] = devicePoint(light), on = lit.has(light.room)
-    return <button key={light.id} type="button" aria-pressed={on} aria-label={`Light in the ${roomName(light.room)}`} onClick={() => onLight(light.room)}
-      style={{ left: percent(x - view.x, view.width), top: percent(y - view.y, view.height) }}
-      className="group/lamp absolute grid size-11 -translate-1/2 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 focus-visible:outline-3 focus-visible:outline-ring">
-      <svg viewBox="-20 -14 40 28" aria-hidden="true" className="w-[max(5.1cqw,22px)] transition-transform duration-150 group-hover/lamp:scale-112"><Lamp on={on}/></svg>
-    </button>
-  })
+/** What a device looks like: a picture of the 3D model that the app uses. */
+export function DevicePhoto({ kind, className }) {
+  return <img src={PHOTOS[kind]} alt="" width="200" height="200" className={cn('w-auto', className)}/>
 }
 
 /** A device on the plan that can be picked. The ones to check are orange. */
