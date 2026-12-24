@@ -12,8 +12,8 @@ function actionMessage(path, method) {
   if (/\/admin\/process-terms$/.test(path)) return 'Process and terms saved.'
   if (/\/workspace-reset\/\d+\/cancel$/.test(path)) return 'Reset cancelled. Workspace data kept.'
   if (/\/workspace-reset$/.test(path)) return 'Reset scheduled. You have five minutes to cancel.'
-  if (/\/client\/projects\/\d+\/floor-plans$/.test(path)) return 'Floor plan sent to Admin.'
-  if (/\/client\/projects$/.test(path) && method==='POST') return 'Project request sent to Admin.'
+  // The Client's pages show the result of a request, a file or a decision themselves.
+  if (/\/client\/projects(?:\/|$)|\/client-decisions$/.test(path)) return null
   if (/\/floor-plans\/\d+\/name$/.test(path)) return 'Floor-plan name saved.'
   if (/\/floors\/\d+$/.test(path) && method==='PATCH') return 'Floor name saved.'
   if (/\/floors$/.test(path) && method==='POST') return 'Floor added.'

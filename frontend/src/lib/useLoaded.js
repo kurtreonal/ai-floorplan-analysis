@@ -27,5 +27,5 @@ export function useLoaded(load) {
     return () => { request.current?.abort(); for (const event of ['focus', 'visibilitychange']) window.removeEventListener(event, again) }
   }, [reload])
   const retry = useCallback(() => { setResult({ data: null, state: 'loading' }); reload() }, [reload])
-  return { ...result, retry }
+  return { ...result, retry, reload }
 }

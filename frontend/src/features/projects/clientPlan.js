@@ -1,0 +1,34 @@
+// One approved layout for the Client's drawing and 3D view. Both come from the same saved geometry.
+import { drawingBounds } from '../detection-review/detectionCanvasGeometry.js'
+import { deviceFamily } from '../detection-review/devicePresentation.js'
+import { buildDraftRoomScene } from '../detection-review/draftRoomScene.js'
+import { buildCanonicalScene } from '../viewer-3d/canonicalScene.js'
+
+/** A letter for a kind of device without a picture: "S" for a switch, or the next letter that is still free. */
+function letterFor(name, taken) {
+  const letter = [...name.toUpperCase(), ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].find(character => /\p{L}/u.test(character) && !taken.has(character)) || '•'
+  taken.add(letter)
+  return letter
+}
+
+export const layoutName = layout => `${layout.floor_name || `Floor ${layout.floor_id}`}, version ${layout.version}`
+
+/** `draft` is null for an older layout, which has only a 3D view; `scene` is null when neither can be shown. */
+export function planOf(layout, artwork) {
+  try {
+    if (layout.kind !== 'approved_draft') return { draft: null, presentations: {}, devices: [], scene: buildCanonicalScene(layout.geometry, layout.extension) }
+    const draft = { ...layout.draft, wirings: [...layout.draft.observed_wiring, ...layout.draft.generated_wiring.map(wire => ({ ...wire, origin: 'generated' }))] }
+    const presentations = {}, devices = new Map(), taken = new Set()
+    for (const symbol of draft.symbols) {
+      const name = symbol.class_name || 'Device', artworkSrc = artwork?.[symbol.symbol_legend_id] || artwork?.[`class:${symbol.class_id}`]
+      const device = devices.get(name) || { name, artwork: artworkSrc, mark: artworkSrc ? undefined : letterFor(name, taken), count: 0 }
+      devices.set(name, { ...device, count: device.count + (symbol.disposition === 'rejected' ? 0 : 1) })
+      presentations[symbol.id] = { name, label: name, family: deviceFamily(symbol.class_name), artworkSrc, mark: device.mark }
+    }
+    const { width, height } = drawingBounds(draft, layout.width, layout.height)
+    return { draft, shape: width / height, presentations, devices: [...devices.values()].filter(device => device.count), scene: buildDraftRoomScene(draft, layout.width, layout.height, .8, presentations) }
+  } catch {
+    // A malformed old layout must not open another version instead.
+    return { draft: null, presentations: {}, devices: [], scene: null }
+  }
+}

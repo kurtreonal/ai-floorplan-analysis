@@ -27,3 +27,22 @@
 @media(max-width:700px) { .studio-canvas-first .ved-studio-toolbar { top:110px; left:66px; gap:4px; } .ved-studio-toolbar button,.ved-studio-toolbar select { padding:6px; } }
 @media(max-width:900px) { .ved-studio-legend { display:none; } .studio-navigation-help summary span { display:none; } .studio-canvas-first .ved-studio-inspector { display:none; } }
 .ved-studio-estimated { position:absolute; left:16px; bottom:16px; z-index:5; padding:7px 10px; border:1px solid #d9c09b; border-radius:7px; background:#fff9ed; color:#77552e; font-size:12px; pointer-events:none; }
+/* U8, the Client's read-only view: its controls stand above and below the model, never over it. */
+section.viewer-3d-canvas.is-presentation { display:flex; flex-direction:column; gap:12px; height:auto; min-height:0; overflow:visible; border:0; border-radius:0; background:none; }
+.is-presentation > div:has(canvas) { flex:none; height:auto !important; max-height:78dvh; aspect-ratio:var(--plan-shape,1.5); border:1px solid var(--ved-line); border-radius:8px; }
+.is-presentation > .ved-studio-toolbar { position:static; width:auto; max-width:none; gap:8px; padding:0; border:0; border-radius:0; background:none; box-shadow:none; backdrop-filter:none; }
+.is-presentation > .ved-studio-toolbar > * { padding:0; }
+.is-presentation > .ved-studio-toolbar > [role=group] { display:flex; gap:8px; }
+.is-presentation > .ved-studio-toolbar :is(button,summary,[aria-label="Camera preset"]) { display:inline-flex; align-items:center; min-height:44px; padding:8px 14px; border:1px solid var(--ved-edge); border-radius:6px; background:var(--ved-background); color:var(--ved-ink); font-size:15px; font-weight:600; }
+.is-presentation > .ved-studio-toolbar button:hover:not(:disabled) { background:var(--ved-cream-deep); color:var(--ved-ink); }
+.is-presentation > .ved-studio-toolbar button[aria-pressed=true] { background:var(--ved-ink); color:var(--ved-on-ink); }
+.is-presentation .ved-studio-visibility { width:260px; margin-top:6px; border-color:var(--ved-line); background:var(--ved-popover); color:var(--ved-ink); }
+.is-presentation .ved-studio-visibility label { min-height:40px; font-size:15px; }
+.is-presentation > .ved-studio-estimated { position:static; order:1; align-self:flex-start; }
+.is-presentation > .ved-studio-estimated,.is-presentation > .studio-navigation-help :is(summary,p) { font-size:15px; }
+.is-presentation > .studio-navigation-help { position:static; order:2; width:auto; max-width:none; border:0; background:none; color:var(--ved-ink); box-shadow:none; transform:none; }
+.is-presentation > .studio-navigation-help summary { width:fit-content; min-height:44px; padding:10px 0; border:0; background:none; font-weight:600; }
+.is-presentation > .studio-navigation-help p { position:static; width:auto; max-width:44em; margin:0; padding:0; border:0; background:none; }
+.is-presentation .ved-studio-visibility label:has(input) { justify-content:flex-start; }
+.is-presentation .ved-studio-visibility select { min-height:44px; font-size:15px; background:var(--ved-background); color:var(--ved-ink); }
+@media(max-width:860px) { .is-presentation > .ved-studio-toolbar { position:relative; top:0; left:0; } .is-presentation > .ved-studio-toolbar details { position:static; } .is-presentation .ved-studio-visibility { right:0; width:auto; } }

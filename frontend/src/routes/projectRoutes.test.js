@@ -19,7 +19,7 @@ describe('project hash routes', () => {
   })
 
   it('keeps the open tab of a project in the address', () => {
-    for (const tab of ['plans', 'costs', 'visits', 'history']) {
+    for (const tab of ['plans', 'costs', 'messages', 'visits', 'history']) {
       expect(getProjectHref(42, tab)).toBe(`#/app/projects/42/${tab}`)
       expect(parseProjectRoute(`/app/projects/42/${tab}`)).toEqual({ view: 'project', projectId: 42, tab })
     }

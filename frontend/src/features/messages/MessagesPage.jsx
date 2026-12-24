@@ -73,7 +73,7 @@ export function MessagesPage({ user, conversation, compose = false }) {
       </section>
       <section aria-labelledby={conversation ? 'conversation-title' : undefined} aria-label={conversation ? undefined : 'Conversation'} className={cn('flex min-h-0 min-w-0 flex-col gap-4.5 px-6.5 pt-5.5 pb-6.5 phone:px-4 phone:pt-3 phone:pb-5', !conversation && 'phone:hidden')}>
         {!conversation && <div className="m-auto max-w-80 text-center text-muted-foreground"><Icon name="message" className="mx-auto mb-3 size-9"/><p className="m-0">Choose a conversation to read it.</p></div>}
-        {conversation?.kind === 'project' && <ProjectMessagesPanel key={`project-${conversation.id}`} projectId={conversation.id} heading linkToProject={user.role !== 'CLIENT'} onRead={readProject} onSent={changed} onBack={back}/>}
+        {conversation?.kind === 'project' && <ProjectMessagesPanel key={`project-${conversation.id}`} projectId={conversation.id} heading linkToProject onRead={readProject} onSent={changed} onBack={back}/>}
         {conversation?.kind === 'contact' && <OfficeConversation key={`contact-${conversation.id}`} id={conversation.id} user={user} onRead={changed} onBack={back}/>}
       </section>
     </div>

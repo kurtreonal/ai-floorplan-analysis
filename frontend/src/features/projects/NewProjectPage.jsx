@@ -10,23 +10,20 @@ import { PageSection } from '../../components/ui/page-section.jsx'
 import { Textarea } from '../../components/ui/textarea.jsx'
 import { refreshMenuCounts } from '../../components/useMenuCounts.js'
 import { getAdminHref, getProjectHref } from '../../routes/projectRoutes.js'
-import { intakePayload, intakeValues, localToday, SERVICE_CATEGORIES, SERVICE_SCOPES } from './projectIntake.js'
+import { intakePayload, intakeValues, isAmount, isPhone, localToday, plainAmount, SERVICE_CATEGORIES, SERVICE_SCOPES } from './projectIntake.js'
 import { useAccounts } from './useAccounts.js'
 
 const PLAN_CHOICES = [['available_now', 'Available now'], ['later', 'The client sends it later'], ['unavailable', 'There is none, draw it from scratch']]
 const PAIR = 'grid grid-cols-2 gap-x-5 gap-y-4.5 phone:grid-cols-1 wide:grid-cols-3 wide:gap-x-8'
 const FIELDS = ['client', 'contactNumber', 'name', 'location', 'allocatedBudget', 'serviceCategory', 'serviceScopes', 'blueprintAvailability', 'preferredStartDate', 'designer']
 
-/** "₱85,000" is a fine answer for 85000. */
-const amount = value => String(value).replace(/[₱,\s]/g, '')
-
 function check(values, today) {
   return {
     client: values.client ? '' : 'Choose a client.',
-    contactNumber: /^[+0-9() .-]{7,64}$/.test(values.contactNumber.trim()) ? '' : 'Enter a phone number with at least 7 digits.',
+    contactNumber: isPhone(values.contactNumber) ? '' : 'Enter a phone number with at least 7 digits.',
     name: values.name.trim() ? '' : 'Enter a project name.',
     location: values.location.trim() ? '' : 'Enter the location.',
-    allocatedBudget: /^\d{1,12}(\.\d{1,2})?$/.test(amount(values.allocatedBudget)) ? '' : 'Enter an amount in numbers, for example 85000.',
+    allocatedBudget: isAmount(values.allocatedBudget) ? '' : 'Enter an amount in numbers, for example 85000.',
     serviceCategory: values.serviceCategory ? '' : 'Choose one.',
     serviceScopes: values.serviceScopes.length ? '' : 'Choose at least one.',
     blueprintAvailability: values.blueprintAvailability ? '' : 'Choose one.',
@@ -78,7 +75,7 @@ export function NewProjectPage() {
     setBusy(true)
     try {
       const { client, designer, ...details } = values
-      const project = await createProject({ ...intakePayload({ ...details, allocatedBudget: amount(details.allocatedBudget) }, false, true), client_id: Number(client), designer_id: Number(designer) }, { signal: controller.signal })
+      const project = await createProject({ ...intakePayload({ ...details, allocatedBudget: plainAmount(details.allocatedBudget) }, false, true), client_id: Number(client), designer_id: Number(designer) }, { signal: controller.signal })
       if (controller.signal.aborted) return
       refreshMenuCounts()
       window.location.assign(getProjectHref(project.id))

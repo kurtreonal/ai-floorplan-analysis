@@ -42,7 +42,8 @@ function ProjectLoading() {
 }
 
 export function ProjectDetailPage({ projectId, tab = 'overview', session }) {
-  return projectId ? <ProjectPage projectId={projectId} tab={tab} role={session?.user?.role}/> : <Unavailable error="The project address is invalid."/>
+  // A Client's page has one tab more, for its messages.
+  return projectId ? <ProjectPage projectId={projectId} tab={TABS.some(([id]) => id === tab) ? tab : 'overview'} role={session?.user?.role}/> : <Unavailable error="The project address is invalid."/>
 }
 
 function ProjectPage({ projectId, tab, role }) {

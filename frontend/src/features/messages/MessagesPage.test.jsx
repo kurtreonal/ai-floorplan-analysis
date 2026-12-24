@@ -66,7 +66,7 @@ it('says so when nothing can be loaded, and tries again', async () => {
   expect(await within(list()).findAllByRole('link')).toHaveLength(2)
 })
 
-it('opens a project conversation with a link to the project, but not for a Client', async () => {
+it('opens a project conversation with a link to the project, for a Client too', async () => {
   const view = render(<MessagesPage user={ADMIN} conversation={{ kind: 'project', id: 7 }}/>)
   expect((await screen.findByRole('heading', { name: 'Test House' })).ownerDocument.activeElement.textContent).toBe('Test House')
   expect(screen.getByText('Project with Test Client (client) and Test Designer (designer)')).toBeTruthy()
@@ -74,7 +74,7 @@ it('opens a project conversation with a link to the project, but not for a Clien
   view.unmount()
   render(<MessagesPage user={CLIENT} conversation={{ kind: 'project', id: 7 }}/>)
   await screen.findByRole('heading', { name: 'Test House' })
-  expect(screen.queryByRole('link', { name: 'Open the project' })).toBeNull()
+  expect(screen.getByRole('link', { name: 'Open the project' }).getAttribute('href')).toBe('#/app/projects/7')
 })
 
 it('answers a person in the same conversation', async () => {

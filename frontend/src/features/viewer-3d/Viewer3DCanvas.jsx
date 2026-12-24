@@ -121,7 +121,7 @@ export function Viewer3DCanvas({ controlsRef, onControlsReady, scene, showRoof =
 
   return (
     <section
-      className="viewer-3d-canvas"
+      className={`viewer-3d-canvas${readOnlyPresentation ? ' is-presentation' : ''}`}
       aria-label="3D viewer"
       tabIndex={0}
       onPointerDownCapture={event => {
@@ -219,7 +219,7 @@ export function Viewer3DCanvas({ controlsRef, onControlsReady, scene, showRoof =
           onMoveWirePoint?.(activeTarget.wireId,activeTarget.index,
             {x:snap.point.x*scene.sourceScale,y:snap.point.y*scene.sourceScale},snap)
         }} />}
-      <details className="studio-navigation-help"><summary>Navigation <span>Left drag to orbit</span></summary><p>{editing ? 'Middle-drag orbit · right-drag pan · scroll zoom. Finish drawing to use keyboard movement.' : 'Left-drag orbit · right-drag look · middle-drag pan · scroll zoom. Click the scene, then use WASD / arrows to move, Q/E to descend/rise, Shift to move faster. Click without dragging to select.'}</p></details>
+      <details className="studio-navigation-help"><summary>{readOnlyPresentation ? 'How to move the model' : <>Navigation <span>Left drag to orbit</span></>}</summary><p>{readOnlyPresentation ? 'Drag to turn it. Scroll, or pinch with two fingers, to zoom. Drag with the middle mouse button or two fingers to move it. After a click on the model, the arrow keys also move it.' : editing ? 'Middle-drag orbit · right-drag pan · scroll zoom. Finish drawing to use keyboard movement.' : 'Left-drag orbit · right-drag look · middle-drag pan · scroll zoom. Click the scene, then use WASD / arrows to move, Q/E to descend/rise, Shift to move faster. Click without dragging to select.'}</p></details>
     </section>
   )
 }

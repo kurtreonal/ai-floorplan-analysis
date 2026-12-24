@@ -111,12 +111,10 @@ All outputs are planning and estimation results, not approved electrical designs
   contact number, service category and scope,
   allocated budget, floor-plan availability, and the floor-plan files when the Client
   marked them available now. The Admin can Validate only when all are complete, or Return
-  the request with a note; the Client sees that note on their project list. The Client's
-  project list and request also return who sent it back and when (`returned_by_name`,
-  `returned_at`). Both record
+  the request with a note; the Client sees the note, who sent it back and when. Both record
   a workflow event and an activity entry (REQUEST_VALIDATED, REQUEST_RETURNED).
-- A returned request shows "Edit request" to its Client, who can change the project
-  details, scope, budget and floor-plan availability, then send it again. That moves it
+- A returned request shows "Change these details" to its Client, who can change the project
+  details, scope, budget and floor-plan availability, then "Send again". That moves it
   back to Submitted (CLIENT_REQUEST_RESUBMITTED) and closes editing until the Admin
   returns it again. Only that Client can edit it; Admins and Designers get 403.
 - A Designer can send a note (up to 500 characters) with a plan. The Admin's review list and
@@ -127,7 +125,7 @@ All outputs are planning and estimation results, not approved electrical designs
   (start and end, optional notes). It must start in the future and end after it starts.
   A scheduled visit is marked completed once it has started, or cancelled. Scheduling
   records the "Site visit scheduled" stage where the workflow allows it, and every change
-  adds an activity entry. The Client sees the next scheduled visit on their project list.
+  adds an activity entry. The Client sees every visit on the project's Visits tab, and the next one on My projects.
   Times are local wall-clock times. The `site_visits` table is new: run
   `python -m app.core.schema` on an existing database; until then the panel stays empty
   and scheduling answers 503.
@@ -198,14 +196,13 @@ All outputs are planning and estimation results, not approved electrical designs
 - The service scope decides which plan layout types can be chosen: Electrical allows
   lighting and power, Data and CCTV allow data. Upload, Client upload, blank plans and
   layout changes refuse other types; older projects with no scope are not restricted.
-- A Client can send one file covering one or more layout types, or choose "All layouts"
-  to send separate lighting, power and data files for one floor. The three are saved
-  together or not at all: if any file fails, no floor, plan or stored file is left. "All"
+- A Client can send one file covering one or more layout types, or tick "Lighting, power and
+  data are in separate files" to send the three for one floor. The three are saved
+  together or not at all: if any file fails, no floor, plan or stored file is left. This
   is offered only when the project's scope allows all three layouts.
-- Above the files, the Client sees what they can add: file types, the allowed layout
-  types, the "All layouts" rule, that plans are optional for maintenance or repair, and
-  the extra-charge percentage the Admin set (`GET /api/client/upload-rules`). Labor rate
-  and markup are never sent to Clients.
+- Before a new request, the Client reads which files VED takes and the extra-charge percentage
+  the Admin set (`GET /api/client/upload-rules`). Labor rate and markup are never sent to
+  Clients.
 - A plan without a custom name is shown as "<floor> – <layout> layout" (for example
   "Ground Floor – Lighting + Power layout"), so renaming the floor renames it. A name a
   Designer gives the plan always wins.
@@ -255,32 +252,36 @@ All outputs are planning and estimation results, not approved electrical designs
   a request without agreement to the current version. If the text changes meanwhile, the
   Client reads the new one and nothing typed is lost. A returned request needs a new
   agreement only when the text changed.
-- Sends project requests and floor-plan files (or none, if the plan is not yet
-  available), optionally requesting one of VED's active Designers (the accounts the
-  Admin has created; removed or disabled accounts are not offered). A request belongs
-  to the reviewing Admin until it is assigned. The project list shows the requested
-  Designer until then, and afterwards the assigned one, noting a change.
-- Follows each request's workflow stage. A returned request shows the Admin's note and
-  "Edit request"; the Client can change it and send it again.
-- "Free times" on each project lets the Client add and remove the times they are free for a site
-  visit (at least 30 minutes, up to 30 upcoming ones). A time with a booked visit stays until
-  VED cancels the visit. The `client_availability_slots` table is new: run
+- Sends project requests and floor-plan files (or none, if the plan is not yet available),
+  optionally asking for one of VED's active Designers (the accounts the Admin has created;
+  removed or disabled accounts are not offered). If there is no plan, the form asks for the size
+  of the place and sends it as the first message. A request belongs to the reviewing Admin until
+  it is assigned.
+- If a file fails after the request itself arrived, the page keeps the form and "Send the rest"
+  sends only what is missing.
+- My projects puts what waits for the Client first: a returned request, a quotation, a plan or a
+  final bid. One card says what to do and opens the project. Each other project shows its step of
+  five, who has it now and the Designer (the requested one until VED assigns one).
+- Every project has its own address, so refresh, Back and a saved link open the same page. A page
+  of someone else's project says that it can't be opened.
+- The project page shows the five steps and what happens next. When something waits for an answer,
+  it stands above the tabs in this order: the plan in 2D and 3D, its materials and cost, then the
+  decision. The tabs are Plan, Messages, Visits, Quotations and History; Plan and Quotations
+  appear once there is something in them.
+- Decisions: Approve asks once more and says that the answer can't be changed. Reject needs a
+  reason. A version that can't be decided on says why. If VED changed something meanwhile, the
+  page explains it and loads the current version. A quotation can be answered before there is a
+  plan.
+- A returned request shows VED's note, who sent it back and when. The Client changes the details,
+  adds a floor plan if needed, and sends it again.
+- Visits: every visit to the project (booked, done and cancelled), without VED's internal notes,
+  and the Client's free times (at least 30 minutes, up to 30 upcoming ones). A time with a booked
+  visit stays until VED cancels the visit. The `client_availability_slots` table is new: run
   `python -m app.core.schema` on an existing database.
-- The project list shows the next scheduled site visit, the latest published quotation and
-  what still waits for the Client's decision. A project can be opened as soon as VED has
-  published a quotation, even before there is a plan.
-- `/api/client/projects/{id}/site-visits` lists every visit to the Client's own project (booked,
-  completed and cancelled), without VED's internal notes. `/api/client/projects/{id}/timeline`
-  lists what happened, newest first: requests sent and returned, terms agreed, completed visits,
-  plans and quotations published, the Client's decisions, and work started or completed. It
-  shows only what the Client saw or did; a plan sent back to the Designer is not in it.
-- "Plans and prices from VED" on the project shows two cards: "Plan and costs" (the approved
-  floor plans, the material total and the comparison with the budget) and the newest
-  quotation or final bid. Each has its own Approve and Reject with one confirm step, which
-  says the decision can't be changed; rejecting needs a reason. A version that can't be
-  decided on says why. If VED changed something meanwhile, the page explains it and reloads
-  the current version. Earlier quotations are listed below, with the agreed price marked.
-- Sees only associated projects and Admin-approved plans: a read-only 3D view, the
+- History lists what happened, newest first: requests sent and returned, terms agreed, completed
+  visits, plans and quotations published, the Client's decisions, and work started or completed.
+  It shows only what the Client saw or did; a plan sent back to the Designer is not in it.
+- Sees only associated projects and Admin-approved plans: a read-only drawing and 3D view, the
   captured BOM and its PDF downloads. Never Designer drafts.
 - Once the Admin publishes a finalized bid's quotation, the approved BOM and the cost
   estimate PDF also show the extra charges, labor and markup as amounts and the final
@@ -367,8 +368,8 @@ All outputs are planning and estimation results, not approved electrical designs
   request is sent. Messages are plain text (up to 2,000 characters) and can't be edited or
   deleted. The `project_messages` and `project_message_reads` tables are new: run
   `python -m app.core.schema` on an existing database.
-  - "Messages" on the project page and in the Client's project list opens the project's
-    conversation on the Messages page. New messages appear within a minute.
+  - "Messages" on the staff's project page opens the project's conversation on the Messages
+    page. A Client reads and writes on the project's own Messages tab, or on the Messages page. New messages appear within a minute.
   - The plan editor keeps its bell, which opens the conversation without leaving the drawing.
 - `/api/conversations` lists both kinds of conversation together, newest first, 30 at a time,
   with the unread count and who wrote last. Each person sees only what they could already open.
@@ -376,8 +377,8 @@ All outputs are planning and estimation results, not approved electrical designs
 - Designers get comment and system notifications (catalog/default changes) from
   existing Admin activity records, under Updates on their home page and in the plan editor's bell.
 
-The note with a plan, who returned a request, and the Client's visits and history are ready on
-the server (24 December 2026). No screen shows them yet; the redesigned screens will.
+The note with a plan shows on the Admin's home page. Who approved or returned a plan, and when,
+is ready on the server; the rebuilt plan editor will show it.
 
 ## Where the older notes went
 

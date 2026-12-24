@@ -7,6 +7,16 @@ export function fitCanvas(sourceWidth, sourceHeight, availableWidth, availableHe
 }
 
 // View transform only: locate the selected draft object without editing its geometry.
+/** The part of the sheet that has something on it. */
+export function drawingBounds(draft, width, height) {
+  let left=width, top=height, right=0, bottom=0, count=0
+  const point=p=>{if(p && Number.isFinite(p.x) && Number.isFinite(p.y)){left=Math.min(left,p.x);top=Math.min(top,p.y);right=Math.max(right,p.x);bottom=Math.max(bottom,p.y);count++}}
+  for(const wall of draft.walls)if(wall.disposition!=='rejected'){point(wall.start);point(wall.end)}
+  for(const symbol of draft.symbols)if(symbol.disposition!=='rejected')point(symbol.center)
+  for(const wire of draft.wirings || [])if(wire.disposition!=='rejected' && !wire.suppression_reason)for(const p of wire.points)point(p)
+  return count ? {x:left,y:top,width:Math.max(1,right-left),height:Math.max(1,bottom-top)} : {x:0,y:0,width,height}
+}
+
 export function focusCanvasItem(draft, selection, viewport, minimumSpan = 64) {
   const item = draft?.[`${selection?.kind}s`]?.find(value => value.id === selection.id && value.disposition !== 'rejected')
   if (!item) return null

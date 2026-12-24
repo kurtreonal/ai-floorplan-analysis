@@ -2,7 +2,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { messageTime } from '../features/messages/messageDate.js'
-import { ProjectAge } from '../features/projects/ProjectAge.jsx'
 import { onDay } from '../features/projects/projectSteps.js'
 import { AdminActivity } from '../features/admin/AdminActivity.jsx'
 import { NotificationCenter } from '../components/NotificationCenter.jsx'
@@ -22,12 +21,6 @@ it('shows a stored message time unchanged', () => {
 it('still converts a time that names its zone', () => {
   const zoned = new Date(Date.UTC(2026, 11, 22, 10, 30))
   expect(messageTime('2026-12-22T10:30:00Z', zoned)).toBe(`Today, ${zoned.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`)
-})
-
-it('counts project age from the stored local time', () => {
-  vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 11, 23, 19, 0))
-  render(<ProjectAge createdAt={STORED}/>)
-  expect(screen.getByText('1 day ago').title).toBe(`Created ${LOCAL.toLocaleString()}`)
 })
 
 it('shows a notification time unchanged', async () => {

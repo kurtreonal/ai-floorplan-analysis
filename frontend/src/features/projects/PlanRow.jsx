@@ -42,7 +42,7 @@ export function PlanRow({ project, plan, canEdit, onAct, onChanged }) {
       {state === 'completed' && version && <span className="mt-1 block text-[15px] text-muted-foreground">Version {version}</span>}
     </div>
     <div className="phone:col-span-2 phone:row-start-3 phone:empty:hidden">
-      {button && <Button id={`plan-read-${plan.id}`} variant="outline" size="sm" className="min-h-11 aria-disabled:cursor-default aria-disabled:opacity-50" aria-disabled={!button[1] || undefined} onClick={button[1]}>{state === 'completed' && <Icon name="redo"/>}{button[0]}</Button>}
+      {button && <Button id={`plan-read-${plan.id}`} variant="outline" size="sm" className="min-h-11" aria-disabled={!button[1] || undefined} onClick={button[1]}>{state === 'completed' && <Icon name="redo"/>}{button[0]}</Button>}
     </div>
     <DropdownMenu>
       <DropdownMenuTrigger asChild><Button id={`plan-menu-${plan.id}`} variant="ghost" size="icon" aria-label={`More for ${name}`} className="phone:col-start-2 phone:row-start-1"><Icon name="more"/></Button></DropdownMenuTrigger>

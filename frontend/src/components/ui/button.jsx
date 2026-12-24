@@ -4,7 +4,7 @@ import { cva } from 'class-variance-authority'
 import { cn } from '../../lib/utils.js'
 
 const buttonVariants = cva(
-  'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md border border-transparent text-center leading-tight font-semibold no-underline transition-[color,background-color,border-color,transform] duration-150 active:not-disabled:scale-[.98] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0',
+  'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md border border-transparent text-center leading-tight font-semibold no-underline transition-[color,background-color,border-color,transform] duration-150 active:not-disabled:scale-[.98] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-default aria-disabled:opacity-50 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
@@ -24,6 +24,8 @@ const buttonVariants = cva(
   },
 )
 
+/** While its form is being sent, a button takes `aria-disabled` instead of `disabled`, so the keyboard keeps its place.
+ *  The form itself must ignore a second press. */
 export function Button({ className, variant = 'default', size, asChild = false, type, ...props }) {
   const Component = asChild ? Slot : 'button'
   return <Component data-slot="button" data-variant={variant} type={asChild ? type : type ?? 'button'} className={cn(buttonVariants({ variant, size, className }))} {...props} />

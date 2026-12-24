@@ -4,7 +4,7 @@ import {wiringCheck} from './wiringCheck.js'
 import { ViewportFullscreenButton } from '../../components/ViewportFrame.jsx'
 import { Circle, Group, Image as KonvaImage, Layer, Line, Rect, Stage, Text } from 'react-konva'
 
-import { fitCanvas, focusCanvasItem } from './detectionCanvasGeometry.js'
+import { drawingBounds, fitCanvas, focusCanvasItem } from './detectionCanvasGeometry.js'
 import { LegendDeviceGlyph } from './LegendDeviceGlyph.jsx'
 import {isSelected,selectionItems} from './workspaceSelection.js'
 import {wirePlanMeasure} from './wireLength.js'
@@ -37,15 +37,6 @@ import {
 
 function roomPoints(boundary) {
   return boundary.flatMap((point) => [point.x, point.y])
-}
-
-function drawingBounds(draft, width, height) {
-  let left=width, top=height, right=0, bottom=0, count=0
-  const point=p=>{if(p && Number.isFinite(p.x) && Number.isFinite(p.y)){left=Math.min(left,p.x);top=Math.min(top,p.y);right=Math.max(right,p.x);bottom=Math.max(bottom,p.y);count++}}
-  for(const wall of draft.walls)if(wall.disposition!=='rejected'){point(wall.start);point(wall.end)}
-  for(const symbol of draft.symbols)if(symbol.disposition!=='rejected')point(symbol.center)
-  for(const wire of draft.wirings || [])if(wire.disposition!=='rejected' && !wire.suppression_reason)for(const p of wire.points)point(p)
-  return count ? {x:left,y:top,width:Math.max(1,right-left),height:Math.max(1,bottom-top)} : {x:0,y:0,width,height}
 }
 
 export function DemoInterpretationCanvas({
@@ -104,12 +95,14 @@ export function DemoInterpretationCanvas({
     if (!width || !height || !containerSize.width || !containerSize.height) {
       return { scale: 1, x: 0, y: 0 }
     }
-    const availableWidth = Math.max(64,containerSize.width-112)
-    const availableHeight = Math.max(64,containerSize.height-160)
+    // The editor keeps room for its floating tools; a drawing to look at fills its box.
+    const [left, top, sides, ends] = readOnlyPresentation ? [28, 28, 56, 56] : [72, 92, 112, 160]
+    const availableWidth = Math.max(64,containerSize.width-sides)
+    const availableHeight = Math.max(64,containerSize.height-ends)
     const frame=readOnlyPresentation ? contentFrame:paperFrame
     const fit = fitCanvas(frame.width, frame.height, availableWidth, availableHeight)
-    const initialX = Math.round(72+(availableWidth-fit.width)/2-frame.x*fit.scale)
-    const initialY = Math.round(92+(availableHeight-fit.height)/2-frame.y*fit.scale)
+    const initialX = Math.round(left+(availableWidth-fit.width)/2-frame.x*fit.scale)
+    const initialY = Math.round(top+(availableHeight-fit.height)/2-frame.y*fit.scale)
     return { scale: fit.scale, x: initialX, y: initialY }
   })()
 
@@ -309,11 +302,7 @@ export function DemoInterpretationCanvas({
   }
 
   // Fit to screen helper (resets user transform back to default fit)
-  const handleFit = () => {
-    if(!readOnlyPresentation){setUserTransform(null);return}
-    const fit=fitCanvas(paperFrame.width,paperFrame.height,Math.max(64,containerSize.width-112),Math.max(64,containerSize.height-160))
-    setUserTransform({scale:fit.scale,x:72+(containerSize.width-112-fit.width)/2-paperFrame.x*fit.scale,y:92+(containerSize.height-160-fit.height)/2-paperFrame.y*fit.scale})
-  }
+  const handleFit = () => setUserTransform(null)
   const handleFitDrawing=()=>{
     const fit=fitCanvas(contentFrame.width,contentFrame.height,Math.max(64,containerSize.width-112),Math.max(64,containerSize.height-160))
     setUserTransform({scale:fit.scale,x:72+(containerSize.width-112-fit.width)/2-contentFrame.x*fit.scale,y:92+(containerSize.height-160-fit.height)/2-contentFrame.y*fit.scale})
@@ -440,18 +429,18 @@ export function DemoInterpretationCanvas({
   }, [isSpaceHeld, tool, rightPanning])
 
   return (
-    <section className="demo-canvas-card" aria-label="Unified room wall and symbol review canvas">
+    <section className="demo-canvas-card" aria-label={readOnlyPresentation ? 'Floor plan' : 'Unified room wall and symbol review canvas'}>
       <ViewportFullscreenButton />
       {wiringSelection.error && <p role="alert" className="demo-preview-notice">{wiringSelection.error}</p>}
       {tool==='wire' && wireVertices.length>0 && <button type="button" className="btn-canvas-mini" style={{position:'absolute',top:64,left:80,zIndex:20}}
         onClick={()=>{if(wireVertices.length>=2 && onAddWire?.(wireVertices.map(v=>v.point),wireVertices)===false)return;setWireDrawingSession(null)}}>Done</button>}
-      <div className="demo-canvas-viewport-controls">
+      {!readOnlyPresentation && <div className="demo-canvas-viewport-controls">
         <button type="button" className="btn-canvas-mini" onClick={() => handleZoomStep(1.2)} title="Zoom In" aria-label="Zoom In">+</button>
         <button type="button" className="btn-canvas-mini" onClick={() => handleZoomStep(0.833)} title="Zoom Out" aria-label="Zoom Out">−</button>
         <button type="button" className="btn-canvas-mini" onClick={handleFit} title="Fit sheet to screen" aria-label="Fit sheet to screen">Fit sheet</button>
         <button type="button" className="btn-canvas-mini" onClick={handleFitDrawing} title="Fit drawing to screen" aria-label="Fit drawing to screen">Fit drawing</button>
         <span className="demo-zoom-label">{Math.round(stageTransform.scale * 100)}%</span>
-      </div>
+      </div>}
 
       <div
         ref={containerRef}
@@ -509,9 +498,9 @@ export function DemoInterpretationCanvas({
         >
           {/* Complete source sheet and overlays share the viewport transform. */}
           <Layer listening={false}>
-            <Rect name="source-paper-sheet" x={paperFrame.x} y={paperFrame.y} width={paperFrame.width} height={paperFrame.height}
+            {!readOnlyPresentation && <Rect name="source-paper-sheet" x={paperFrame.x} y={paperFrame.y} width={paperFrame.width} height={paperFrame.height}
               fill="#ffffff" stroke="#c7cdd4" strokeWidth={1/stageTransform.scale}
-              shadowColor="#182736" shadowOpacity={.12} shadowBlur={10/stageTransform.scale} shadowOffsetY={3/stageTransform.scale}/>
+              shadowColor="#182736" shadowOpacity={.12} shadowBlur={10/stageTransform.scale} shadowOffsetY={3/stageTransform.scale}/>}
             {!readOnlyPresentation && <Text x={paperFrame.x} y={paperFrame.y-22/stageTransform.scale}
               text={paperFrame.label} fontSize={12/stageTransform.scale} fill="#586574"/>}
             {layers.source && image && (
@@ -523,7 +512,7 @@ export function DemoInterpretationCanvas({
                 opacity={blueprintOpacity}
               />
             )}
-            <Rect x={0} y={0} width={width} height={height} stroke="#e3e7ec" strokeWidth={1/stageTransform.scale}/>
+            {!readOnlyPresentation && <Rect x={0} y={0} width={width} height={height} stroke="#e3e7ec" strokeWidth={1/stageTransform.scale}/>}
           </Layer>
 
           {/* Rooms Layer */}
@@ -847,7 +836,7 @@ export function DemoInterpretationCanvas({
                 {isSelected(selected,'symbol',symbol.id) && <Circle radius={18 / stageTransform.scale}
                   fill="#e3edff" stroke="#2563eb" strokeWidth={1.8 / stageTransform.scale} listening={false} />}
                 <LegendDeviceGlyph legendId={presentations[symbol.id]?.legendId} family={presentations[symbol.id]?.family || 'unknown'}
-                  artworkSrc={presentations[symbol.id]?.artworkSrc} sourceImage={image} sourceBounds={presentations[symbol.id]?.detectionBounds}
+                  artworkSrc={presentations[symbol.id]?.artworkSrc} mark={presentations[symbol.id]?.mark} sourceImage={image} sourceBounds={presentations[symbol.id]?.detectionBounds}
                   label={presentations[symbol.id]?.label} color={isSelected(selected,'symbol',symbol.id) ? '#2563eb' : '#af5837'} scale={stageTransform.scale} />
                 {(layers.names !== false || selected?.id === symbol.id) && <Text x={18 / stageTransform.scale} y={-6 / stageTransform.scale}
                   text={presentations[symbol.id]?.label || 'Unclassified device · proposal'} fontSize={11 / stageTransform.scale}

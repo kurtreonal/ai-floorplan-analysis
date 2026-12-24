@@ -1,7 +1,7 @@
 import { Group, Rect, Text, Image as KonvaImage } from 'react-konva'
 import { useLegendArtwork } from './legendArtwork.js'
 
-export function LegendDeviceGlyph({ legendId, artworkSrc, scale = 1, color = '#af5837', sourceImage, sourceBounds }) {
+export function LegendDeviceGlyph({ legendId, artworkSrc, mark = '?', scale = 1, color = '#af5837', sourceImage, sourceBounds }) {
   const { image } = useLegendArtwork(legendId, artworkSrc)
   const zoom = Number.isFinite(scale) && scale > 0 ? scale : 1
   const crop = sourceImage && sourceBounds && {
@@ -19,6 +19,6 @@ export function LegendDeviceGlyph({ legendId, artworkSrc, scale = 1, color = '#a
       cornerRadius={2/zoom} fill={raster ? undefined : '#fffdf8e6'} stroke={raster ? undefined : color} strokeWidth={1.2/zoom} dash={raster ? undefined : [3/zoom,2/zoom]}/>
     {raster ? <KonvaImage image={raster} crop={image ? undefined : crop} x={-width/2} y={-height/2}
       width={width} height={height} listening={false}/>
-      : <Text text="?" x={-width/2} y={-height/2} width={width} height={height} align="center" verticalAlign="middle" fontSize={18/zoom} fill={color}/>}
+      : <Text text={mark} x={-width/2} y={-height/2} width={width} height={height} align="center" verticalAlign="middle" fontSize={18/zoom} fill={color}/>}
   </Group>
 }

@@ -61,7 +61,7 @@ export function ProtectedAppPage({ route, session }) {
   const shared = view === 'account' || (view === 'settings' && !admin) ? <AccountPage user={user}/>
     : view === 'messages' ? <MessagesPage user={user} conversation={projectRoute.conversation} compose={projectRoute.compose}/>
       : settings ? <AdminSettings section={settings}/>
-        : user.role === 'CLIENT' ? <ClientPortal/> : null
+        : user.role === 'CLIENT' ? <ClientPortal user={user} route={projectRoute}/> : null
 
   return (
     <UserPreferencesProvider key={user.id ?? user.email ?? 'session'} userId={user.id ?? user.email ?? 'session'} loadSharedDefaults={user.role !== 'CLIENT'}>

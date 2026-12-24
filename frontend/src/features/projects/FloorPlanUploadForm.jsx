@@ -6,31 +6,8 @@ import { FieldError } from '../../components/ui/field.jsx'
 import { FormField } from '../../components/ui/form-field.jsx'
 import { Input } from '../../components/ui/input.jsx'
 import { NativeSelect } from '../../components/ui/native-select.jsx'
+import { FLOOR_PLAN_ACCEPT, fileProblem } from './floorPlanFile.js'
 import { LayoutTypeChoices } from './LayoutTypeChoices.jsx'
-
-
-export const FLOOR_PLAN_ACCEPT = '.jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf'
-
-const MIME_BY_EXTENSION = {
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.png': 'image/png',
-  '.pdf': 'application/pdf',
-}
-
-function validateSelectedFile(file) {
-  const dotIndex = file.name.lastIndexOf('.')
-  const extension = dotIndex >= 0 ? file.name.slice(dotIndex).toLowerCase() : ''
-  const expectedMime = MIME_BY_EXTENSION[extension]
-
-  if (!expectedMime) {
-    return 'Choose a PDF, JPG or PNG file.'
-  }
-  if (!file.type || file.type.toLowerCase() !== expectedMime) {
-    return 'This file is not what its name says. Save it again as a PDF, JPG or PNG.'
-  }
-  return null
-}
 
 function getUploadError(error) {
   if (error instanceof FloorPlanApiError) {
@@ -79,7 +56,7 @@ export function FloorPlanUploadForm({
       return
     }
 
-    const validationError = validateSelectedFile(selectedFile)
+    const validationError = fileProblem(selectedFile)
     if (validationError) {
       setFile(null)
       setError(validationError)

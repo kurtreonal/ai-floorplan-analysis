@@ -46,7 +46,7 @@ canvas that the owner has. Nothing here changes prices, routing, permissions or 
 | U5 | Menus and profile menu; old links still open. Messages in one place | U1 | Done 24 December 2026 (see below) |
 | U6 | Project page: progress, next step, tabs | U5 | Done 24 December 2026 (see below) |
 | U7 | Home for Admin and Designer | U5 | Done, 24 December 2026 |
-| U8 | Client pages, including phone | U5 | Not started |
+| U8 | Client pages, including phone | U5 | Done 24 December 2026 (see below) |
 | U9 | Prices and materials, People, Settings | U5 | Wire and conduit done early, 24 December 2026 (see below); the rest not started |
 | U10 | Plan editor and 3D view | U5 | Not started |
 | U11 | Remove the old icon package and unused CSS; walk every role once more | all | Not started |
@@ -75,8 +75,8 @@ kind on purpose: other kinds froze the page for seconds while the browser prepar
   U7 moved them to the Designer's home page.
 - Your account does not show the phone number and the location. No API sends them to the person
   they belong to, and U5 does not change the server.
-- Pages that are not rebuilt yet (Client pages, prices, People, settings forms) keep their old
-  inside under the new menu and headings. U8 and U9 rebuild them.
+- Pages that are not rebuilt yet (prices, People, settings forms) keep their old inside under
+  the new menu and headings. U9 rebuilds them.
 
 New shared parts: `PageHeading`, `PageSection` and `TabsNav` in `components/ui/`, and
 `refreshMenuCounts()` in `components/useMenuCounts.js`, which a screen calls after a change that
@@ -149,6 +149,34 @@ On a phone, the project list now shows the step under its bars, because the word
 New shared parts: `combobox.jsx` (one choice with search), `side-panel.jsx` (a form at the side),
 `loading.jsx` and `lib/matches.js` (the word search).
 
+### U8: differences from the design
+
+- After sending, a new request opens the project's own page with a short note, instead of a third
+  step. Back then goes to My projects, not to the empty form.
+- "Site visits" on My projects lists booked visits only. Free times are on each project's Visits
+  tab, because they belong to a project.
+- The final bid is compared with the budget in words ("within your budget"), without an amount:
+  the server does not send that difference, and the page keeps no second calculation. Under a plan,
+  the amount is the server's own. While prices are missing, only "over your budget" is shown.
+- Every tab has its own address (`#/app/projects/15/visits`), so refresh and Back work. The Plan
+  tab keeps the full plan and its materials after the answer.
+- A device without a picture in the legend shows a letter, and the list under the drawing says
+  what each letter means. It was a "?" for all of them.
+- "Zoom in" stands beside 2D and 3D, because on the drawing it covered devices.
+- The controls of the 3D view stand above and below the model, only for a Client. On a phone they
+  covered most of it.
+
+`clientSteps.js` decides the five steps, the next step card and the line on My projects from the
+stage and `can_decide`, which the server returns. The pages are `ClientHome.jsx`,
+`ClientProjectPage.jsx` (with `ClientTabs.jsx`, `ClientPlan.jsx`, `ClientCosts.jsx` and
+`ClientDecision.jsx`), `ClientRequestPage.jsx` and `ReturnedRequest.jsx` in `features/projects/`.
+
+While a form is being sent, its button takes `aria-disabled` instead of `disabled`, so the
+keyboard keeps its place. The form itself ignores a second press.
+
+Found on the way, for U10: the 3D view takes a plan without a scale to be 40 m long and draws
+devices at their true size on it, so on a small plan they are hard to see.
+
 ### Until a screen has its own ticket
 
 The old CSS keeps working. Its color names (`--ink`, `--paper-line`, `--orange`…) point to the
@@ -160,8 +188,8 @@ Each ticket deletes the old CSS of the screens it rebuilds.
 | Data | Where | Shown by |
 |---|---|---|
 | Note sent with a plan; who approved or returned it, and when | `.../floor-plans/{id}/submission`, `/api/admin/draft-submissions` | U7 (the note on the Admin's home), U10 |
-| A Client's visits and project timeline | `/api/client/projects/{id}/site-visits`, `/timeline` | U8 |
-| Who returned a request, and when | `/api/client/projects`, `/request` | U8 |
+| A Client's visits and project timeline | `/api/client/projects/{id}/site-visits`, `/timeline` | U8 (the Visits and History tabs) |
+| Who returned a request, and when | `/api/client/projects`, `/request` | U8 (My projects and the returned request) |
 | All conversations in one list | `/api/conversations` | U5 |
 | Date of the last password change | `/api/auth/methods` | U5 |
 

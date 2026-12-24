@@ -1,6 +1,6 @@
 const SETTINGS_SECTIONS = ['defaults', 'process-terms', 'workspace-data']
 // The tabs of a project's page. The plain address opens the first one, Overview.
-const PROJECT_TABS = ['plans', 'costs', 'visits', 'history']
+const PROJECT_TABS = ['plans', 'costs', 'visits', 'history', 'messages']
 
 export function parseProjectRoute(route) {
   const query=new URLSearchParams(route.includes('?') ? route.slice(route.indexOf('?')+1):'')
@@ -103,7 +103,7 @@ export function parseProjectRoute(route) {
     return { view: 'detection-review', projectId, floorPlanId, processingJobId }
   }
 
-  const match = route.match(/^\/app\/projects\/([^/]+)(?:\/(plans|costs|visits|history))?$/)
+  const match = route.match(/^\/app\/projects\/([^/]+)(?:\/(plans|costs|visits|history|messages))?$/)
   if (!match || !/^[1-9]\d*$/.test(match[1])) {
     return { view: 'invalid', projectId: null }
   }

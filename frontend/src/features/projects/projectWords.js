@@ -43,3 +43,34 @@ export function projectEvents(history, decisions, client) {
   const order = event => event.decision?.subject_type === 'process_terms' ? 0 : event.decision ? 2 : 1
   return [...stages, ...answers].map((event, index) => ({ ...event, index: order(event) * 10000 + index })).sort((one, other) => new Date(other.at) - new Date(one.at) || other.index - one.index)
 }
+
+/** What the Client told VED, for the Client. `request` comes from /client/projects/{id}/request. `named` also
+ *  has the name and the place, for a page where they can be changed. */
+export function requestDetails(request, named = false) {
+  return [
+    ...(named ? [['Name', request.name], ['Location', request.location]] : []),
+    ['Contact', request.contact_number], ['Work', [workText(request), includesText(request).replace(/^(Electrical|Data)/, word => workText(request) ? word.toLowerCase() : word)].filter(Boolean).join(', ')],
+    ['Budget', request.allocated_budget == null ? 'Not set' : money(request.allocated_budget)],
+    ['Start', request.preferred_start_date ? messageDay(`${request.preferred_start_date}T00:00:00`) : 'No date'],
+    !named && ['Floor plan', { available_now: 'You have one', later: 'You send it later', unavailable: 'No plan' }[request.blueprint_availability]],
+  ].filter(Boolean)
+}
+
+/** One line of the Client's own history, from /client/projects/{id}/timeline. */
+export function clientEvent(event) {
+  const who = event.mine === false ? 'Someone from your side' : 'You'
+  const offer = event.final_bid ? 'the final bid' : `quotation ${event.version}`, price = event.amount && money(event.amount, event.currency)
+  const said = event.decision === 'approved' ? 'approved' : 'rejected'
+  const [title, text] = {
+    request_sent: () => [`${who} sent the request`], request_sent_again: () => [`${who} sent the request again`],
+    request_returned: () => [`${event.by_name} from VED returned the request`, event.note],
+    terms_agreed: () => [`${who} agreed to the process and terms, version ${event.version}`],
+    design_started: () => ['A designer started on the plan'], visit_completed: () => ['Site visit completed'],
+    plan_sent: () => ['VED sent the plan and its cost'], plan_updated: () => ['VED sent a new plan or cost'],
+    quotation_sent: () => [`VED sent ${offer}`, price],
+    plan_decided: () => [`${who} ${said} the plan and its cost`, event.note],
+    quotation_decided: () => [`${who} ${said} ${offer}`, [price, event.note].filter(Boolean).join('. ')],
+    work_started: () => ['VED started the work'], work_completed: () => ['VED finished the work'],
+  }[event.kind]?.() || []
+  return title ? { title, text } : null
+}

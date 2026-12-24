@@ -115,7 +115,7 @@ labor; R2 updates it.
   and backend tests pass at or above the baseline.
 
 **T0.4 Block past dates** (S6) — **done 16 December 2026**
-- `frontend/src/features/projects/ProjectIntakeFields.jsx`: `min` = today.
+- `frontend/src/features/projects/RequestFields.jsx`: `min` = today.
 - `backend/app/schemas/project.py`: replace `ge=date(1000,1,1)` with a today-or-later
   check on write.
 - Acceptance: yesterday → 422; today → accepted; past days disabled in the picker; stored
@@ -137,7 +137,7 @@ labor; R2 updates it.
 - Projects with no events derive their stage from current signals (intake status,
   drafts, publication).
 - Acceptance: illegal transition → 409; stage shown in Admin, Designer and Client tables
-  (`frontend/src/features/projects/ClientProjectTable.jsx`); history in time order.
+  (`frontend/src/features/projects/ClientHome.jsx`); history in time order.
 
 **T1.2 Service taxonomy** (S14, S15) — **done 16 December 2026**
 - `intake_details` gains `service_category` (`new_construction`, `renovation`,
@@ -198,7 +198,7 @@ labor; R2 updates it.
   `GET /api/client/upload-rules`. The Admin edits the text in `AdminProcessTerms.jsx`; staff
   see the agreement and its exact text in "Client decisions". Adding files to a request that
   was already sent, and projects an Admin creates, need no agreement. Covered by
-  `test_process_terms_http.py`, `ClientPlanSubmission.test.jsx`, `ClientRequestEdit.test.jsx`,
+  `test_process_terms_http.py`, `ClientRequestPage.test.jsx`, `ClientProjectPage.test.jsx`,
   `AdminProcessTerms.test.jsx` and `HistoryTab.test.jsx`.
 
 **T2.3 Designer request** (S9, S20) — **done 21 December 2026**
@@ -215,13 +215,13 @@ labor; R2 updates it.
   else. `GET /api/client/projects` returns `requested_designer_name` and
   `assigned_designer_name`, and the Client's project table shows them. S20 needs no code:
   the Admin creates VED's Designer accounts in Accounts. Covered by
-  `test_designer_request_http.py` and `ClientProjectTable.test.jsx`.
+  `test_designer_request_http.py` and `clientSteps.test.js`.
 
 **T2.4 Floor-plan rules, extra-charges modal, layout uploads** (S16, S17) — depends on T1.3; **done 21 December 2026**
 - A modal lists which floor plans and categories can be added, with any extra charges read
   from settings.
 - `backend/app/services/client_intake_service.py` `upload` and
-  `frontend/src/features/projects/ClientPlanSubmission.jsx`: disallowed layout types →
+  `frontend/src/features/projects/ClientRequestPage.jsx`: disallowed layout types →
   422; "All" needs exactly three files (lighting, power, data) for one floor, saved
   together or not at all.
 - Acceptance: each rule has a test; a failed upload leaves no partial floor.
@@ -234,7 +234,7 @@ labor; R2 updates it.
   once, and on any failure rolls back (including a new floor) and removes every original it
   wrote. Fewer than three files, or a scope without all three layouts, gets 422. The Client
   form offers "All layouts" only when the scope allows all three. Covered by
-  `test_floor_plan_rules_http.py` and `ClientPlanSubmission.test.jsx`.
+  `test_floor_plan_rules_http.py` and `ClientRequestPage.test.jsx`.
 - **T2.4b done 21 December 2026.** The Client upload dialog shows "What you can add": file
   types, the project's allowed layout types (CCTV uses the Data layout), the "All layouts"
   rule when it applies, optional plans for maintenance or repair, and the extra charge.
@@ -257,7 +257,7 @@ labor; R2 updates it.
   needs a note (422). Both record an activity entry. The workflow summary carries the
   checklist in the intake stages; the Client project list shows the return note. Covered
   by `test_intake_validation_http.py`, `ProjectDetailPage.test.jsx` and
-  `ClientProjectTable.test.jsx`.
+  `clientSteps.test.js`.
 - **T3.1b done 21 December 2026.** `GET /api/client/projects/{id}/request` returns the
   request's details, the return note and `editable`; `PUT` on the same path (Client only)
   saves the edit when the request is returned and still pending, otherwise 409. Saving
@@ -281,7 +281,7 @@ labor; R2 updates it.
   Scheduling records `site_visit_scheduled` when the current stage allows it. Activity:
   SITE_VISIT_SCHEDULED, SITE_VISIT_COMPLETED, SITE_VISIT_CANCELLED. Client rows carry
   `next_site_visit`. Covered by `test_site_visits_http.py`, `VisitsTab.test.jsx` and
-  `ClientProjectTable.test.jsx`. The limit to the Client's free
+  `clientSteps.test.js`. The limit to the Client's free
   times came with T5.2.
 - **T3.2b done 21 December 2026.** Application default
   `require_site_visit_before_publication` (Admin settings section "6. Client
@@ -311,7 +311,7 @@ labor; R2 updates it.
   → 409; publishing an expired version → 422. Publishing records `for_quotation` where
   the workflow allows it. Activity: QUOTATION_CREATED, QUOTATION_PUBLISHED. Client rows
   carry `latest_quotation`. Covered by `test_quotations_http.py`,
-  `CostsTab.test.jsx` and `ClientProjectTable.test.jsx`.
+  `CostsTab.test.jsx` and `clientSteps.test.js`.
 
 **T3.4 Bid finalization with labor and markup** (S22–S24) — depends on T1.4; **done 22 December 2026**
 - New table `project_bid_finalizations` (`project_id`, `estimate_id`, `material_total`,
@@ -381,13 +381,13 @@ labor; R2 updates it.
   budget against estimate, floor plans and finalized total, all from the backend.
 - Acceptance: approve with one confirm step; no Designer drafts visible; the PDF shows the
   decision.
-- Built: `ClientApprovals.jsx` in the Client portal only, with one card for the plan, its
+- Built in the Client portal only (`ClientDecision.jsx` since U8), with one card for the plan, its
   costs and the budget, and one for the newest quotation or final bid. The Client's quotations
   and publication now carry `can_decide` (and quotations a `closed_reason`) from the same rules
   that refuse a decision. The bid summary and the staff's approved BOM carry the `decision`,
   which both PDFs print. A project with only an early quotation can now be opened. Covered by
-  `test_client_decisions_http.py`, `test_role_flow_http.py`, `ClientApprovals.test.jsx`,
-  `ClientPortal.test.jsx`, `ClientProjectTable.test.jsx` and `EstimateDocument.test.js`.
+  `test_client_decisions_http.py`, `test_role_flow_http.py`, `ClientDecision.test.jsx`,
+  `ClientProjectPage.test.jsx`, `clientSteps.test.js` and `EstimateDocument.test.js`.
 
 ### Phase 5 — Messaging and availability
 

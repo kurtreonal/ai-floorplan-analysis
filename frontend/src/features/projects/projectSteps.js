@@ -5,9 +5,9 @@ import { getAdminHref, getDemoInterpretationHref, getEstimateHref, getProjectHre
 import { messageDay } from '../messages/messageDate.js'
 
 export const STEPS = ['Request', 'Design', 'Approval', 'Final bid', 'Work']
-const STEP_OF = { submitted: 0, for_validation: 0, returned_to_client: 0, site_visit_scheduled: 1, for_quotation: 1, for_design: 1, for_review: 1,
+export const STEP_OF = { submitted: 0, for_validation: 0, returned_to_client: 0, site_visit_scheduled: 1, for_quotation: 1, for_design: 1, for_review: 1,
   for_approval: 2, client_rejected: 2, client_approved: 3, bid_finalized: 3, in_progress: 4, completed: 5 }
-const NOTHING = 'You have nothing to do now.'
+export const NOTHING = 'You have nothing to do now.'
 
 export const money = (amount, currency = 'PHP') => new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(Number(amount))
 const yesterday = value => { const day = new Date(); day.setDate(day.getDate() - 1); return new Date(value).toDateString() === day.toDateString() }
