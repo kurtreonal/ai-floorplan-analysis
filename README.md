@@ -85,7 +85,7 @@ flowchart LR
 
 | Layer | Technologies |
 |---|---|
-| Frontend | React 19, Vite 8, JavaScript/JSX (no TypeScript), Tailwind CSS 4, Radix UI, Lucide icons |
+| Frontend | React 19, Vite 8, JavaScript/JSX (no TypeScript), Tailwind CSS 4, shadcn/ui parts on Radix UI |
 | 2D / 3D | Konva / React-Konva, Three.js / React Three Fiber, `@react-pdf/renderer` for PDF export |
 | Backend | Python 3.13, FastAPI, Uvicorn, Pydantic, SQLAlchemy 2, Authlib (OAuth 2.0 / OIDC) |
 | Database | MySQL / MariaDB through PyMySQL (XAMPP for local development) |
@@ -211,6 +211,7 @@ is in [`docs/MIGRATION_HANDOFF.md` §6](docs/MIGRATION_HANDOFF.md#6-where-develo
 | [`docs/REPOSITORY_REFERENCE.md`](docs/REPOSITORY_REFERENCE.md) | Map of the code, run and verify commands |
 | [`docs/geometry.md`](docs/geometry.md) | The canonical geometry shared by 2D, 3D, routing and costing |
 | [`docs/PANEL_REVISIONS_PLAN.md`](docs/PANEL_REVISIONS_PLAN.md) | Ticket plan and status for the thesis panel's revisions |
+| [`docs/UI_REDESIGN_PLAN.md`](docs/UI_REDESIGN_PLAN.md) | Ticket plan and status for the redesign of every screen |
 | [`docs/AUDIT.md`](docs/AUDIT.md) | Open issues and test status |
 | [`docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`](docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md) | Plan for better symbol detection on complex scans |
 | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Production deployment and repository protection |
@@ -229,9 +230,11 @@ dumps or model weights.
 
 - Code, packages, icons, fonts, 3D assets and references by others are listed in
   [`THIRD_PARTY_NOTICES`](THIRD_PARTY_NOTICES).
-- Ultralytics YOLO is licensed under AGPL-3.0; review licensing before commercial use.
+- The symbol detector uses Ultralytics YOLO, which is AGPL-3.0. This project uses the same
+  license.
 
-This repository has no license file, so no reuse rights are granted by default.
-Contact the maintainers before reusing the code.
+This project is licensed under the GNU Affero General Public License v3.0. See
+[`LICENSE`](LICENSE). Anyone who runs a changed version for other people must offer them its
+source code. The VED Electrical Services name and logo are not licensed for reuse.
 
 </details>

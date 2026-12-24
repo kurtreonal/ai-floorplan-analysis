@@ -1,6 +1,6 @@
 # Audit: open issues and test status
 
-Updated 23 December 2026. This is the one list of known bugs, open issues and
+Updated 24 December 2026. This is the one list of known bugs, open issues and
 simplification work. Finished items are removed; their full notes are in Git history
 (`git log -p -- docs/AUDIT.md`).
 
@@ -11,11 +11,11 @@ simplification work. Finished items are removed; their full notes are in Git his
 | Very large files and "Demo" names | §5 |
 | Package barrel imports | §5 |
 
-## 2. Test status (backend 24 December 2026, frontend 23 December 2026)
+## 2. Test status (24 December 2026)
 
 | Suite | Result |
 |---|---|
-| Frontend (`npm.cmd test`) | **1016 passed, 0 failed**; all 148 test files load |
+| Frontend (`npm.cmd test`) | **1060 passed, 0 failed**; all 150 test files load |
 | Frontend lint and build | PASS |
 | Backend (isolated DB) | **2020 passed**, 4 skipped, 0 failed |
 | `compileall` (app, tests, scripts) | PASS |
