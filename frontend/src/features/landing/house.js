@@ -37,8 +37,12 @@ export const DEVICES = [
   ['l4', 'light', 9.3, 5.7, 'kitchen', 95], ['l5', 'light', 9.3, 1.4, 'bath', 54],
   ['p1', 'panel', 1.5, 7.65, 'living', 98],
 ].map(([id, kind, x, y, room, sure]) => ({ id, kind, x, y, room, sure }))
+export const roomName = (id) => ROOMS.find((room) => room.id === id).name.toLowerCase()
 export const PANEL = DEVICES.find((device) => device.kind === 'panel')
 export const LIGHTS = DEVICES.filter((device) => device.kind === 'light')
+
+/** The rooms that are lit: the switch is on, and the plan still has a light there. */
+export const litRooms = (lit, devices) => new Set(devices.filter((device) => device.kind === 'light' && lit.has(device.room)).map((device) => device.room))
 
 // Height of each kind of device above the floor. Wiring runs at the ceiling and drops to it.
 const HEIGHT = { outlet: 0.3, switch: 1.2, light: HOUSE.ceiling, panel: 1.6 }
@@ -62,25 +66,31 @@ function chain(id) {
 }
 
 const round = (value) => Math.round(value * 10) / 10
+// A line through the points, and its length for drawing it.
+function run(line) {
+  const length = line.slice(1).reduce((sum, point, index) => sum + Math.hypot(point[0] - line[index][0], point[1] - line[index][1]), 0)
+  return { path: `M${line.map((point) => point.map(round).join(' ')).join('L')}`, length: Math.ceil(length) + 2 }
+}
 export const points = (list) => list.map((point) => point.map(round).join(',')).join(' ')
 
-/** The wiring that reaches the given devices: each stretch once, and its length with the drops. */
-export function wiring(devices) {
+/** How long the wiring to the given devices is, in meters, with the drops. Shared stretches count once. */
+export function wiringLength(devices) {
   const stretches = new Map()
   for (const device of devices) {
-    const run = chain(device.id)
-    run.slice(1).forEach((node, index) => stretches.set(node.id, [run[index], node]))
+    const nodes = chain(device.id)
+    nodes.slice(1).forEach((node, index) => stretches.set(node.id, [nodes[index], node]))
   }
   const flat = [...stretches.values()].reduce((sum, [a, b]) => sum + Math.abs(a.x - b.x) + Math.abs(a.y - b.y), 0)
   const drops = devices.reduce((sum, device) => sum + HOUSE.ceiling - HEIGHT[device.kind], 0)
-  return { stretches: [...stretches.values()], meters: round(flat + drops) }
+  return round(flat + drops)
 }
 
 // ---- 2D plan -------------------------------------------------------------------------------
 export const PLAN = { width: 832, height: 620, scale: 64, left: 64, top: 62 }
 export const planPoint = (x, y) => [PLAN.left + x * PLAN.scale, PLAN.top + y * PLAN.scale]
-export const planWirePath = (stretches) => stretches.map(([a, b]) =>
-  `M${planPoint(a.x, a.y).map(round).join(' ')}L${planPoint(b.x, b.y).map(round).join(' ')}`).join('')
+
+/** One line per device, from the panel along the walls. */
+export const planRun = (device) => run(chain(device.id).map((node) => planPoint(node.x, node.y)))
 
 /** Lines of the plan: walls, the three thin lines of a window, and doors with their swing. */
 export const PLAN_WALLS = WALLS.flatMap(({ vertical, start, end, across, openings }) => {
@@ -112,6 +122,17 @@ export const housePoint = (x, y, z = 0) => [
   HOUSE.depth * TURN * SIZE + 40 + (x - y) * TURN * SIZE,
   140 + (x + y) * TURN * TILT * SIZE - z * RISE * SIZE,
 ]
+
+// The part of the 3D picture that fills the same box as the plan, and the CSS transform that lays
+// the plan on the floor of that picture.
+export const HOUSE_VIEW = { x: -24, y: -6, width: 827, height: 616 }
+export const PLAN_TILT = (() => {
+  const across = PLAN.width / HOUSE_VIEW.width, down = PLAN.height / HOUSE_VIEW.height, turn = (TURN * SIZE) / PLAN.scale
+  const [x, y] = housePoint(-PLAN.left / PLAN.scale, -PLAN.top / PLAN.scale)
+  const move = [((x - HOUSE_VIEW.x) / HOUSE_VIEW.width) * 100, ((y - HOUSE_VIEW.y) / HOUSE_VIEW.height) * 100]
+  const matrix = [turn * across, turn * TILT * down, -turn * across, turn * TILT * down, 0, 0]
+  return `translate(${move.map((n) => `${n.toFixed(3)}%`).join(',')}) matrix(${matrix.map((n) => +n.toFixed(4)).join(',')})`
+})()
 const face = (...corners) => points(corners.map((corner) => housePoint(...corner)))
 
 export const devicePoint = (device) => housePoint(device.x, device.y, HEIGHT[device.kind])
@@ -151,6 +172,5 @@ export const HOUSE_WALLS = WALLS.flatMap(({ vertical, start, end, across, openin
 export function houseRun(device) {
   const line = [housePoint(PANEL.x, PANEL.y, HEIGHT.panel), ...chain(device.id).map((node) => housePoint(node.x, node.y, HOUSE.ceiling))]
   if (device.kind !== 'light') line.push(devicePoint(device))
-  const length = line.slice(1).reduce((sum, point, index) => sum + Math.hypot(point[0] - line[index][0], point[1] - line[index][1]), 0)
-  return { path: `M${line.map((point) => point.map(round).join(' ')).join('L')}`, length: Math.ceil(length) + 2 }
+  return run(line)
 }

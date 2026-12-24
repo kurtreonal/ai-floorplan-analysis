@@ -4,6 +4,19 @@ What the app does today, by area. This replaces the dated checkpoint notes of
 October–November 2026; their full text is in Git history (see the end of this file).
 All outputs are planning and estimation results, not approved electrical designs.
 
+## Home page
+
+- The public home page (U4) introduces the app to people without an account. It has a sample
+  house to try: see the devices found, answer the two the software is unsure about, draw the
+  wiring, and tilt the plan into 3D. The count, the wiring length and the material list follow
+  each correction.
+- The house and its numbers are made up and labelled as a sample. It shows quantities and
+  lengths, never prices, and sends nothing to the server.
+- The rest explains the project steps, what the Client receives, what each role can do, and
+  that a Designer checks every suggestion and plans are not permit-ready. The contact form is
+  under "Messaging and notifications".
+- It works by keyboard and on a phone, and stays still for people who turned motion off.
+
 ## Accounts and sign-in
 
 - Admin creates Designer and Client accounts with a username and password
@@ -302,7 +315,7 @@ All outputs are planning and estimation results, not approved electrical designs
 
 - One Inbox/Sent layout for all roles. Admin can compose to any active user; Clients
   and Designers write to the Admin inbox. Replies append to the conversation.
-- The public landing page has a contact form for visitors (no account; Admin replies
+- The public home page has a contact form for visitors (no account; Admin replies
   by email link). Limit: five messages per hour per user or address.
 - Project messages: each project has one conversation between its Client, VED Admin and the
   assigned Designer. Nobody else can read or post; a Designer who is reassigned loses access

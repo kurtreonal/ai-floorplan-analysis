@@ -5,7 +5,6 @@
 .ved-contact-form textarea { resize: vertical; min-height: 106px; }
 .ved-contact-form :is(input,textarea):focus-visible { outline: 2px solid #125e82; outline-offset: 2px; }
 .ved-contact-form button[type=submit] { justify-self: start; min-height: 42px; }
-.contact-identity { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
 .contact-honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .contact-error { color: #a52c20; }
 .contact-success { color: #166343; }
@@ -20,12 +19,6 @@
 .contact-reply { padding: 14px; border-left: 3px solid #1c6985; background: #f0f7fa; }
 .contact-trigger { flex-shrink: 0; }
 .contact-trigger span { border-radius: 20px; background: #ff6a3d; color: #172b3b; padding: 1px 7px; }
-.landing-contact { padding: 64px 0; border-top: 1px solid #d4dce1; background: #f5f8fa; color: #102c41; scroll-margin-top: 100px; }
-.landing-contact .eyebrow { color: #1b617d; }
-.landing-contact-grid { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: 56px; align-items: start; }
-.landing-contact h2 { font-size: clamp(26px,4vw,38px); line-height: 1.2; margin: 12px 0 18px; }
-.landing-contact p { max-width: 40ch; line-height: 1.7; }
-@media(max-width: 700px) { .landing-contact-grid { grid-template-columns: minmax(0,1fr); gap: 24px; } .landing-contact { padding: 36px 0; } .contact-identity { grid-template-columns: minmax(0,1fr); } }
 @media(max-width: 480px) { .studio-topbar .studio-topbar-start > .mono { display: none; } }
 .pdf-export-control { display: inline-grid; gap: 5px; max-width: 100%; vertical-align: middle; }
 .pdf-export-control > small { max-width: 30ch; color: #a52c20; }

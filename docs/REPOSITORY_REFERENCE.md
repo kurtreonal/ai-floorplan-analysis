@@ -71,7 +71,7 @@ The core data contract is **canonical geometry**: verified walls, rooms, symbols
 
 ## 4. Frontend map
 
-Entry: `src/main.jsx` → `App.jsx`. `useHashRoute()` reads `window.location.hash`. When `VITE_AUTH_ENABLED=true`, `#/signin` shows `SignInPage` and `#/app...` shows `ProtectedAppPage`; anything else shows the landing page. `src/routes/projectRoutes.js` maps workspace routes to views:
+Entry: `src/main.jsx` → `App.jsx`. `useHashRoute()` reads `window.location.hash`. When `VITE_AUTH_ENABLED=true`, `#/signin`, `#/forgot` and `#/register` show `AuthPages`, and `#/app...` shows `ProtectedAppPage`; anything else shows `LandingPage` (`src/features/landing/`). `src/routes/projectRoutes.js` maps workspace routes to views:
 
 | Hash route | View |
 |---|---|
@@ -114,9 +114,9 @@ npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort     # open http://l
 |---|---|---|
 | Env templates | `backend\.venv\Scripts\python.exe scripts\validate_env.py` | PASS |
 | Compile | `backend\.venv\Scripts\python.exe -m compileall -q backend/app backend/tests scripts` | PASS |
-| Backend tests | `backend\.venv\Scripts\python.exe scripts\run_isolated_backend_tests.py` (isolated `ved_electrical_verify` only) | 2020 passed / 4 skipped |
+| Backend tests | `backend\.venv\Scripts\python.exe scripts\run_isolated_backend_tests.py` (isolated `ved_electrical_verify` only) | 2045 passed / 4 skipped |
 | Frontend lint / build | `npm.cmd run lint`, `npm.cmd run build` | PASS (known large-chunk warnings) |
-| Frontend tests | `npm.cmd test` | 1060 passed / 0 failed |
+| Frontend tests | `npm.cmd test` | 1094 passed / 0 failed |
 
 Node 22.19.0 (documented) and Node 24.22.3 give identical lint, build and test results.
 
