@@ -227,11 +227,8 @@ dumps or model weights.
 <details>
 <summary><b>Acknowledgements and license</b></summary>
 
-- Wall-editor interactions adapt [blueprint3d-modern](https://github.com/charmlinn/blueprint3d-modern)
-  (MIT); see [`THIRD_PARTY_NOTICES`](THIRD_PARTY_NOTICES).
-- 3D device models and icons are credited in
-  [`frontend/public/studio-devices/premade-v1/CREDITS.md`](frontend/public/studio-devices/premade-v1/CREDITS.md)
-  and [`frontend/src/assets/icons8/README.md`](frontend/src/assets/icons8/README.md).
+- Code, packages, icons, fonts, 3D assets and references by others are listed in
+  [`THIRD_PARTY_NOTICES`](THIRD_PARTY_NOTICES).
 - Ultralytics YOLO is licensed under AGPL-3.0; review licensing before commercial use.
 
 This repository has no license file, so no reuse rights are granted by default.

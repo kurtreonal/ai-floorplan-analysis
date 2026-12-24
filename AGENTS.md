@@ -711,6 +711,8 @@ Before adding a dependency:
 4. Keep frontend dependencies in `frontend/package.json`.
 5. Keep Python dependencies in the backend dependency file the project uses.
 6. Document new required environment/system dependencies.
+7. List every new package, icon, font, picture, 3D asset, adapted code or outside
+   source in `THIRD_PARTY_NOTICES`, in the same change.
 
 Never replace Konva or Three.js with another 2D/3D engine without explicit
 instruction.
