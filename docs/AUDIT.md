@@ -8,17 +8,16 @@ simplification work. Finished items are removed; their full notes are in Git his
 
 | Item | Where |
 |---|---|
-| Flaky pricing pair in full backend runs | §4 |
 | Very large files and "Demo" names | §5 |
 | Package barrel imports | §5 |
 
-## 2. Test status (23 December 2026, after T5.2)
+## 2. Test status (backend 24 December 2026, frontend 23 December 2026)
 
 | Suite | Result |
 |---|---|
 | Frontend (`npm.cmd test`) | **1016 passed, 0 failed**; all 148 test files load |
 | Frontend lint and build | PASS |
-| Backend (isolated DB) | **2012 passed**, 4 skipped, 0 failed. One of the flaky pricing pair (§4) may still fail in some full runs |
+| Backend (isolated DB) | **2020 passed**, 4 skipped, 0 failed |
 | `compileall` (app, tests, scripts) | PASS |
 
 ## 3. Bugs
@@ -37,13 +36,12 @@ None open. B1–B7 are fixed, each with a regression test where code changed:
 
 ## 4. Backend test backlog
 
-The 84 older failures were cleared on 16 December 2026. One issue is left:
-
-- [ ] **Flaky pricing pair.** `test_item_pricing.py::test_all_wiring_preview_skips_other_products_and_is_floor_scoped`
-  and `test_manual_item_prices.py::test_manual_price_captured_by_new_estimate_without_rewriting_old`.
-  Each passes alone and in smaller runs; in a full run one of them sometimes reads an empty
-  wire price. The database is empty before every run, so the suspect is shared in-process
-  state such as cached pricing defaults.
+None left. The 84 older failures were cleared on 16 December 2026, and the two pricing tests
+that sometimes failed in full runs were fixed on 23 December 2026. The cause was in the app,
+not the tests: `planning_bom` went through the floor plans in an unordered set, so for about one
+plan id in eight the bill listed the same rows in a different order. Prices were never wrong.
+`plan_order` in `draft_bom_service.py` now fixes the order (saved route first, then plans in row
+order), and `test_bill_order_never_depends_on_plan_ids` covers it.
 
 ## 5. Simplification checklist (KISS)
 

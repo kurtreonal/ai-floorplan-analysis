@@ -143,7 +143,7 @@ Severity: **High** means it gives a wrong or unreachable result in a main flow.
 | A-15 | Low | S1 | The first assignment of a Client request records `DESIGNER_ASSIGNMENT_CHANGED` for the previous owner, who is the reviewing Admin (intake makes the Admin the owner). The Admin's activity log then shows "Admin changed one of your project assignments…", text written for a Designer. | Admin assigns a pending request; Admin dashboard → Workspace activity. | `backend/app/services/client_workflow_service.py` (`allocate`, ~line 124) | T0.3 (Admin batch). **Fixed 20 December 2026:** `allocate` records `DESIGNER_ASSIGNMENT_CHANGED` only when the previous owner is a Designer, so the first assignment of a request leaves no Designer-directed text in the Admin's log. `PROJECT_ASSIGNED` still audits every assignment, and a real reassignment still tells the replaced Designer. Covered by `test_role_flow_http.py` (first assignment, then a reassignment away and back). Entries written before the fix stay in the log. |
 
 Already tracked elsewhere and not repeated here: the flaky pricing test pair
-(`docs/AUDIT.md` §4) and the large-file splits (`docs/AUDIT.md` §5). Panel items that
+(fixed 23 December 2026, `docs/AUDIT.md` §4) and the large-file splits (`docs/AUDIT.md` §5). Panel items that
 are planned features rather than defects stay in their tickets. Examples: the Admin
 assignment skips "For validation" (T3.1), and visitors get no explanation of the process
 before signing in (T2.2).

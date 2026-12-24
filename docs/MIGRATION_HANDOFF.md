@@ -307,7 +307,7 @@ site visits with an optional publication gate, versioned quotations, a final bid
 with labor and markup (T3.4), Client decisions (T4.1–T4.2), the Client's agreement to the
 process and terms (T2.2), project messages (T5.1) and the Client's free times for site
 visits (T5.2, 23 December 2026). The schema has 66 tables; run `python -m app.core.schema` after pulling a change that adds one. Test baselines
-are in `CLAUDE.md` (backend 2012, frontend 1016, both 0 failed).
+are in `CLAUDE.md` (backend 2020, frontend 1016, both 0 failed).
 
 What the app does is described by area in `docs/FEATURES.md`. Open bugs, issues
 and the cleanup checklist are in `docs/AUDIT.md`. Thesis deliverables (DFD, ERD,

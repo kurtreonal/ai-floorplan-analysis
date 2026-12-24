@@ -114,7 +114,7 @@ npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort     # open http://l
 |---|---|---|
 | Env templates | `backend\.venv\Scripts\python.exe scripts\validate_env.py` | PASS |
 | Compile | `backend\.venv\Scripts\python.exe -m compileall -q backend/app backend/tests scripts` | PASS |
-| Backend tests | `backend\.venv\Scripts\python.exe scripts\run_isolated_backend_tests.py` (isolated `ved_electrical_verify` only) | 2012 passed / 4 skipped (one known flaky pricing test, `docs/AUDIT.md` §4) |
+| Backend tests | `backend\.venv\Scripts\python.exe scripts\run_isolated_backend_tests.py` (isolated `ved_electrical_verify` only) | 2020 passed / 4 skipped |
 | Frontend lint / build | `npm.cmd run lint`, `npm.cmd run build` | PASS (known large-chunk warnings) |
 | Frontend tests | `npm.cmd test` | 1016 passed / 0 failed |
 

@@ -3,7 +3,7 @@ from decimal import Decimal
 import pytest
 from app.services.draft_bom_service import decimal_quantities, document_takeoff, price_rows
 from types import SimpleNamespace as NS
-from app.services.draft_bom_service import name_draft_symbols
+from app.services.draft_bom_service import name_draft_symbols, plan_order
 from app.services.draft_bom_service import paper_scale, apply_conduit_choice, apply_wire_choice
 
 
@@ -327,3 +327,10 @@ def test_decimal_quantities_normalizes_pass_through_device_rows():
     assert [r['quantity'] for r in rows[:4]] == [3, 2, Decimal('3.8'), Decimal('7.5')]
     assert rows[2]['quantity'] is original
     assert rows[4]['quantity'] is None
+
+
+def test_bill_order_never_depends_on_plan_ids():
+    # Eight ids in a row cover every position a small set could give them.
+    for plan_id in range(1, 9):
+        rows = [dict(floor_plan_id=value) for value in (plan_id + 1, plan_id, plan_id + 1, None)]
+        assert plan_order(rows) == [None, plan_id + 1, plan_id]
