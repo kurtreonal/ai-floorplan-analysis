@@ -25,6 +25,7 @@ export function returnedMessage(hash = window.location.hash) {
 
 /** The message for a failed request. */
 export function failureMessage(failure, unavailable = MESSAGES.unavailable) {
+  if (failure.code === 'ACCOUNT_WAITING') return MESSAGES.waiting
   if (failure.status === 429 && /^too many/i.test(failure.message)) return TOO_MANY
   if (!failure.status || failure.status >= 500) return unavailable
   return { title: failure.message }

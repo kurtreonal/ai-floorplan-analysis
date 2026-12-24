@@ -13,8 +13,16 @@ All outputs are planning and estimation results, not approved electrical designs
 - Google sign-up (T2.1): someone VED does not know who signs in with Google sees "VED has
   not opened your account yet" and gets no session. The request appears under Settings →
   Users → Sign-up requests; Activate creates a Client account linked to that Google
-  account (they can set a password later with "Forgot password"), Reject keeps it blocked.
+  account and emails them (they can set a password later with "Forgot password"), Reject
+  keeps it blocked.
   Repeat sign-ins update the same request.
+- Register (U3, `#/register`): name, email, phone, city and password, or "Continue with
+  Google". A 5-digit code confirms the email, then the person waits for an Admin in the same
+  sign-up list. Activate opens a Client account with the password they chose and emails them;
+  Reject erases the form and keeps that email address out. Registering can never give the
+  Admin or Designer role. If the email already has an account, the page looks the same and its
+  owner gets an email about it. Signing in too early says "VED has not opened your account
+  yet", and only when the password is right. Forms nobody confirms are erased after a day.
 - Sign-in is one step (U2): email or username with the password, or "Continue with Google".
   A wrong name and a wrong password get the same message, so it never tells whether an account
   exists. Someone already signed in goes straight to the app. There is no extra code step on

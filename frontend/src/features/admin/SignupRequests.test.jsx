@@ -21,6 +21,19 @@ describe('sign-up requests (T2.1)', () => {
     window.removeEventListener('ved:accounts-changed', changed)
   })
 
+  it('shows a registration with its details and says whether the client was emailed (U3)', async () => {
+    const form = { ...PENDING, source: 'form', phone_number: '0917 555 0142', location: 'Imus, Cavite' }
+    workflowRequest.mockResolvedValueOnce([form, { ...form, id: 8, name: 'Second Client', email: 'second@example.test' }])
+      .mockResolvedValueOnce({ status: 'activated', user_id: 40, emailed: true }).mockResolvedValueOnce({ status: 'activated', user_id: 41, emailed: false })
+    render(<SignupRequests />)
+    expect(await screen.findByText('new@example.test · 0917 555 0142 · Imus, Cavite')).toBeTruthy()
+    expect(screen.getAllByText(/^Registered /)).toHaveLength(2)
+    fireEvent.click(screen.getByRole('button', { name: 'Activate New Client' }))
+    expect((await screen.findByRole('status')).textContent).toBe('The account is open. We emailed new@example.test.')
+    fireEvent.click(await screen.findByRole('button', { name: 'Activate Second Client' }))
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('The account is open, but no email was sent. Tell Second Client that they can sign in.'))
+  })
+
   it('rejects a request without refreshing accounts', async () => {
     workflowRequest.mockResolvedValueOnce([PENDING]).mockResolvedValueOnce({ status: 'rejected' })
     render(<SignupRequests />)

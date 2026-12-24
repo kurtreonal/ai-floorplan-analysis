@@ -8,15 +8,22 @@ import re
 import secrets
 import smtplib
 import ssl
+import threading
+import time
 
 from fastapi import HTTPException
 from sqlalchemy import select
 from app.models import User
 from app.models.account_security import AccountEmail, EmailChallenge
-from app.services.local_accounts import (account_enabled, session_revision, invalidate_sessions, credential_for, hash_password,
+from app.services.local_accounts import (TOO_SOON, account_enabled, session_revision, invalidate_sessions, credential_for, hash_password,
     record_password_change)
 
 logger = logging.getLogger(__name__)
+
+CODE_EXPIRED = 'This code is invalid or expired. Request a new code.'
+CODE_WRONG = 'The code is incorrect. Check all five digits.'
+_unsent = {}  # challenge ids given out for unknown accounts: id -> [expires at, attempts]
+_unsent_lock = threading.Lock()
 
 
 def now():
@@ -60,11 +67,16 @@ def smtp_password(settings):
 
 
 def send(settings, email, code):
+    deliver(settings, email, 'Your VED verification code',
+            f'Your VED code is {code}. It expires in 5 minutes and can be used once.\n\nIf you did not request this, ignore this email. Never share this code.')
+
+
+def deliver(settings, email, subject, text):
     if not delivery_ready(settings):
         raise HTTPException(503, 'Email verification is not configured. Ask Admin to configure SMTP delivery; no code was sent.')
     message = EmailMessage()
-    message['From'], message['To'], message['Subject'] = normalize_email(settings.smtp_from_email), normalize_email(email), 'Your VED verification code'
-    message.set_content(f'Your VED code is {code}. It expires in 5 minutes and can be used once.\n\nIf you did not request this, ignore this email. Never share this code.')
+    message['From'], message['To'], message['Subject'] = normalize_email(settings.smtp_from_email), normalize_email(email), subject
+    message.set_content(text)
     try:
         client = smtplib.SMTP_SSL(settings.smtp_host, settings.smtp_port, timeout=12, context=ssl.create_default_context()) if settings.smtp_implicit_tls else smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=12)
         with client:
@@ -117,7 +129,7 @@ def issue(db, request, email, purpose):
     recent = list(db.scalars(select(EmailChallenge).where(EmailChallenge.user_id == email.user_id,
         EmailChallenge.created_at > now() - timedelta(hours=1)).order_by(EmailChallenge.created_at.desc())))
     if len(recent) >= 10 or recent and recent[0].created_at > now() - timedelta(seconds=60):
-        raise HTTPException(429, 'Please wait at least 60 seconds between codes. At most 10 codes can be requested per hour.')
+        raise HTTPException(429, TOO_SOON)
     identity, code = secrets.token_hex(16), f'{secrets.randbelow(100000):05d}'
     send(settings, email.email, code)
     challenge = EmailChallenge(id=identity, user_id=email.user_id, email_id=email.id, purpose=purpose,
@@ -140,15 +152,37 @@ def account_address(db, user):
     return record
 
 
+def pretend(request):
+    """The reply to "forgot password" for an unknown account: a challenge that no code can answer."""
+    identity, moment = secrets.token_hex(16), time.monotonic()
+    with _unsent_lock:
+        for key in [key for key, (expires, _) in _unsent.items() if expires <= moment]:
+            del _unsent[key]
+        _unsent[identity] = [moment + 300, 0]
+    request.session['email_challenge_id'] = identity
+    return {'challenge_id': identity, 'expires_in': 300, 'resend_after': 60}
+
+
+def _refuse_unsent(challenge_id):
+    """Answer a code for a pretended challenge exactly as a real one would."""
+    with _unsent_lock:
+        entry = _unsent.get(challenge_id)
+        if entry and entry[0] > time.monotonic() and entry[1] < 5:
+            entry[1] += 1
+            raise HTTPException(400, CODE_WRONG)
+
+
 def consume(db, request, challenge_id, code):
     challenge = db.scalar(select(EmailChallenge).where(EmailChallenge.id == challenge_id).with_for_update())
+    if request.session.get('email_challenge_id') == challenge_id and not challenge:
+        _refuse_unsent(challenge_id)
     if request.session.get('email_challenge_id') != challenge_id or not challenge or challenge.used or challenge.expires_at <= now() or challenge.attempts >= 5:
-        raise HTTPException(400, 'This code is invalid or expired. Request a new code.')
+        raise HTTPException(400, CODE_EXPIRED)
     challenge.attempts += 1
     valid = hmac.compare_digest(challenge.code_digest, digest(request.app.state.settings, f'{challenge.id}:{session_revision(db, challenge.user_id)}', code))
     if not valid:
         db.commit()
-        raise HTTPException(400, 'The code is incorrect. Check all five digits.')
+        raise HTTPException(400, CODE_WRONG)
     if not account_enabled(db, challenge.user_id):
         raise HTTPException(403, 'Account access is unavailable.')
     email = db.get(AccountEmail, challenge.email_id)

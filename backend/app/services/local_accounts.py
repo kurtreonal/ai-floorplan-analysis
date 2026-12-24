@@ -15,6 +15,7 @@ from app.models import User
 from app.models.client_workflow import LocalCredential, LinkedIdentity, AccountAccess
 from app.repositories.user_repository import find_role_by_name, find_user_by_external_identity
 
+TOO_SOON = 'Please wait at least 60 seconds between codes. At most 10 codes can be requested per hour.'
 _attempts = {}
 _attempt_lock = threading.Lock()
 
@@ -43,6 +44,21 @@ def throttle(request: Request, username: str):
         for key in keys:
             start, count = _attempts.get(key, (now, 0))
             _attempts[key] = (start, count + 1)
+
+
+def space_out(key: str):
+    """Allow one code a minute for this key, whether or not it belongs to an account."""
+    now = time.monotonic()
+    with _attempt_lock:
+        if now - _attempts.get(('code', key), (now - 60, 0))[0] < 60:
+            raise HTTPException(429, TOO_SOON)
+        _attempts[('code', key)] = (now, 1)
+
+
+def forget_code(key: str):
+    """No code went out after all, so the next request need not wait."""
+    with _attempt_lock:
+        _attempts.pop(('code', key), None)
 
 
 def hash_password(password: str, salt=None):
@@ -146,7 +162,12 @@ def user_for_identifier(db, identifier):
 def sign_in(db, data):
     user_id = user_for_identifier(db, data.username)
     credential = db.scalar(select(LocalCredential).where(LocalCredential.user_id == user_id).with_for_update()) if user_id else None
-    valid = verify_password(data.password, credential.password_hash if credential else None)
+    from app.services.registration_service import waiting
+    registration = None if credential else waiting(db, data.username)
+    # One check in every case, so the time it takes says nothing about the account.
+    valid = verify_password(data.password, credential.password_hash if credential else registration.password_hash if registration else None)
+    if valid and registration:
+        raise HTTPException(403, {'error': {'code': 'ACCOUNT_WAITING', 'message': 'VED has not opened your account yet. We will email you when it is ready.'}})
     now = datetime.now(timezone.utc).replace(tzinfo=None)
     if credential and credential.locked_until and credential.locked_until > now:
         valid = False

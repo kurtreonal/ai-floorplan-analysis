@@ -475,6 +475,10 @@ the existing signed server session.
   pending sign-up request (matched by provider + subject only, never email) and gets no
   session. Only an Admin can activate it, which creates a managed CLIENT account linked to
   that identity, or reject it, which keeps it blocked.
+- Someone can also register with a form. A code proves the email address, then the
+  registration waits in the same Admin list. Registering never creates a user, and an
+  activated registration is always a CLIENT. Keep only the password hash, erase the form once
+  it is reviewed, and never reveal that an email address already has an account.
 - Unmanaged legacy Designer/Client records need Admin setup. Existing explicitly
   assigned Admin identities keep bootstrap access.
 - Removing a user's access revokes their sessions and both sign-in methods while

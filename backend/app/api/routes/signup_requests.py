@@ -1,3 +1,5 @@
+from functools import partial
+
 from fastapi import APIRouter, Depends, HTTPException, Path, Request
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -13,7 +15,7 @@ router = APIRouter(prefix='/api/admin/signup-requests', tags=['sign-up requests'
 
 @router.get('')
 def signup_requests(user: User = Depends(require_roles('ADMIN')), db: Session = Depends(get_db)):
-    """Google sign-up requests, pending first (Admin only)."""
+    """People who asked for an account, with Google or with the form; pending first (Admin only)."""
     try:
         return service.listing(db)
     except SQLAlchemyError:
@@ -34,12 +36,12 @@ def _review(action, request_id, request, user, db):
 @router.post('/{request_id}/activate')
 def activate(request_id: Annotated[int, Path(gt=0)], request: Request,
              user: User = Depends(require_roles('ADMIN')), db: Session = Depends(get_db)):
-    """Create a CLIENT account for the request and link its Google identity."""
-    return _review(service.activate, request_id, request, user, db)
+    """Create a CLIENT account for the request and email its owner."""
+    return _review(partial(service.activate, settings=request.app.state.settings), request_id, request, user, db)
 
 
 @router.post('/{request_id}/reject')
 def reject(request_id: Annotated[int, Path(gt=0)], request: Request,
            user: User = Depends(require_roles('ADMIN')), db: Session = Depends(get_db)):
-    """Refuse the request; that Google account stays unable to sign in."""
+    """Refuse the request; that Google account or email address cannot ask again."""
     return _review(service.reject, request_id, request, user, db)

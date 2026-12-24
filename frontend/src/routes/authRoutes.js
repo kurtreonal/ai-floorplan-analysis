@@ -1,4 +1,4 @@
-const AUTH_ROUTES = ['/signin', '/forgot']
+const AUTH_ROUTES = ['/signin', '/forgot', '/register']
 export const isAuthRoute = (route) => AUTH_ROUTES.includes(route)
 
 /** Where a page inside the app sends someone without a session. Signing out needs no reason. */

@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react'
 
 import { AuthLayout } from './AuthLayout.jsx'
 import { ForgotPasswordPage } from './ForgotPasswordPage.jsx'
+import { RegisterPage } from './RegisterPage.jsx'
 import { SignInPage } from './SignInPage.jsx'
 
-const PAGES = { '/signin': SignInPage, '/forgot': ForgotPasswordPage }
+const PAGES = { '/signin': SignInPage, '/forgot': ForgotPasswordPage, '/register': RegisterPage }
 
 /** The pages for someone who is not signed in. A typed email or username follows them from page to page. */
 export function AuthPages({ route, session }) {
