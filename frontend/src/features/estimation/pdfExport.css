@@ -1,0 +1,2 @@
+.pdf-export-control { display: inline-grid; gap: 5px; max-width: 100%; vertical-align: middle; }
+.pdf-export-control > small { max-width: 30ch; color: var(--ved-red); }

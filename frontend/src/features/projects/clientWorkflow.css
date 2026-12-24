@@ -136,3 +136,9 @@
 .client-plan-submission>[role="alert"]{color:var(--status-error,#A33220);font-weight:600}.client-request-step{margin:0 0 14px;font-size:13px;color:var(--text-secondary,var(--ink-soft))}
 .process-terms-form label{display:grid;gap:8px;font-size:14px}.process-terms-form textarea{width:100%;min-width:0;padding:12px 14px;border:1px solid var(--border-strong,var(--paper-line));border-radius:8px;background:var(--surface-canvas,var(--white));color:inherit;font:inherit;line-height:1.6;resize:vertical}.process-terms-warning{padding:12px 14px;border:1px solid var(--status-warning,#8A5A12);border-radius:8px}
 .process-terms-history{margin-top:12px;font-size:13px}.process-terms-history summary{cursor:pointer;min-height:32px}.process-terms-history article{border-top:1px solid var(--paper-line);padding:10px 0}.process-terms-history h3{font-size:14px;margin:0 0 6px}
+.client-portal-actions { display:flex; flex-wrap:wrap; gap:10px; }
+.contact-success { color:var(--status-success); }
+.account-dialog.client-project-dialog { width:min(1120px,calc(100vw - 32px)); max-width:none; max-height:calc(100dvh - 40px); }
+.client-plan-submission.is-embedded { padding:0; margin:20px 0 0; border:0; border-radius:0; background:transparent; box-shadow:none; }
+.client-project-dialog .project-form { margin-top:0; }
+@media(max-width:480px) { .account-dialog.client-project-dialog { width:calc(100vw - 20px); max-height:calc(100dvh - 24px); padding:24px 16px; } }

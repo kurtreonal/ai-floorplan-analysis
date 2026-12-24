@@ -46,7 +46,8 @@ export function ProjectDashboardPage({ session, initialSection, clientFilter = n
   const createPanel = useRef(null)
   const isDesigner = session.user.role === 'DESIGNER'
   const administrationOnly = session.user.role === 'ADMIN' && !initialSection
-  const section = clientFilter?'projects':'clients'
+  // Projects and Clients are two lists with their own address; the home page of a Designer shows the clients.
+  const section = clientFilter || initialSection === 'projects' ? 'projects' : 'clients'
   const clients = [...new Set(projects.map(p => p.client_id ? `id:${p.client_id}` : `name:${p.client_name || 'Unassigned client'}`))].map(key => {
     const list = projects.filter(p => (p.client_id ? `id:${p.client_id}` : `name:${p.client_name || 'Unassigned client'}`) === key)
     return { key, name: list[0]?.client_name || 'Unassigned client', projects: list }
@@ -100,12 +101,12 @@ export function ProjectDashboardPage({ session, initialSection, clientFilter = n
       {!administrationOnly && <section className="project-dashboard-hero">
         <div>
           <span className="project-kicker mono">{isDesigner ? 'PROJECT CONTROL':'VED ADMIN'}</span>
-          <h1>{clientFilter?'Client projects':'Clients & projects'}</h1>
-          <p>{isDesigner ? 'Choose a client, open an assigned project, then continue to its floorplans.':'Manage clients, assign projects and publish approved work.'}</p>
+          <h1>{clientFilter ? 'Client projects' : section === 'projects' ? 'Projects' : isDesigner && !initialSection ? 'My work' : 'Clients'}</h1>
+          <p>{section === 'projects' ? <>Open a project to see its plans and costs. <a className="font-semibold underline underline-offset-3" href="#/app/clients">See them by client</a></> : <>Choose a client to see their projects. <a className="font-semibold underline underline-offset-3" href="#/app/projects">See all projects</a></>}</p>
         </div>
         <div className="project-dashboard-count mono">
-          <strong>{loadState === 'ready' ? initialSection === 'clients' ? clients.length : projects.length : '—'}</strong>
-          <span>{initialSection === 'clients' ? 'CLIENTS' : 'PROJECTS'}</span>
+          <strong>{loadState === 'ready' ? section === 'clients' ? clients.length : clientFilter ? filteredProjects.length : projects.length : '—'}</strong>
+          <span>{section === 'clients' ? 'CLIENTS' : 'PROJECTS'}</span>
         </div>
       </section>}
 

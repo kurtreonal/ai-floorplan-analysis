@@ -124,8 +124,8 @@ frontend/src/
 ├── api/                # Fetch-based API modules
 ├── assets/
 ├── components/         # shared UI; ui/ holds the primitives
-├── features/           # admin, auth, contact, detection-review, editor-2d, estimation,
-│                       #   landing, projects, routing, settings, viewer-3d
+├── features/           # admin, auth, detection-review, editor-2d, estimation,
+│                       #   landing, messages, projects, routing, settings, viewer-3d
 ├── geometry/           # canonical geometry helpers
 ├── lib/
 ├── routes/             # hash router and route parsing

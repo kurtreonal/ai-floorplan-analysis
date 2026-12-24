@@ -213,7 +213,7 @@ seeds `ADMIN` and `DESIGNER`; `scripts/provision_client_workflow.py` adds `CLIEN
 | `/api/floor-plans`, `/api/processing-jobs` | Processing jobs, interpretation runs and reviews, stored detections, review images |
 | `/api/client` | Client portal, process and terms, project requests and files, published plans, BOMs and quotations |
 | `/api/admin` | Accounts, sign-up requests, draft approvals, legends, labelling, materials, pairings, defaults, process and terms, placement rules, activity, workspace reset |
-| `/api/contact`, `/api/notifications` | Contact inbox, notifications and unread project messages |
+| `/api/contact`, `/api/notifications` | Messages with VED's office, notifications and unread project messages |
 | `/api/conversations` | Project conversations and contact messages in one list |
 
 Responses use Pydantic schemas and never expose storage paths, provider subjects or stack

@@ -8,7 +8,7 @@ const sources = [
   ['accounts', 'People', signal => workflowRequest('/admin/accounts', { signal })],
   ['proposals', 'Proposal reviews', signal => workflowRequest('/admin/draft-submissions', { signal })],
   ['activity', 'Activity', signal => workflowRequest('/admin/activity', { signal })],
-  ['inbox', 'Contact inbox', signal => workflowRequest('/contact', { signal })],
+  ['inbox', 'Messages', signal => workflowRequest('/conversations', { signal })],
   ['materials', 'Material catalog', signal => adminMaterialCatalog({ signal })],
   ['legends', 'Device legends', signal => fetchSymbolLegends({ signal })],
   ['defaults', 'Shared defaults', signal => applicationDefaults(null, signal)],
@@ -43,11 +43,7 @@ export function useAdminOverview() {
   }, [revision])
   useEffect(() => {
     window.addEventListener('ved:accounts-changed', refresh)
-    window.addEventListener('ved:contact-changed', refresh)
-    return () => {
-      window.removeEventListener('ved:accounts-changed', refresh)
-      window.removeEventListener('ved:contact-changed', refresh)
-    }
+    return () => window.removeEventListener('ved:accounts-changed', refresh)
   }, [refresh])
   return { resources, loading, updatedAt, refresh }
 }

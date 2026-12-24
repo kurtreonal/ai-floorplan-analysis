@@ -1,11 +1,22 @@
+const SETTINGS_SECTIONS = ['defaults', 'process-terms', 'workspace-data']
+
 export function parseProjectRoute(route) {
   const query=new URLSearchParams(route.includes('?') ? route.slice(route.indexOf('?')+1):'')
   route=route.split('?')[0]
   const measurementAction=['view','scale','wiring','heights','wire-height','device-height','material-wire','material-wire-length','material-conduit-length','material-conductor-count','product','product-conductors','product-wire-length','product-conduit-length','product-wire','product-conduit'].includes(query.get('measure')) ? query.get('measure'):null
   const measurementTarget=/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(query.get('target') || '') ? query.get('target'):null
   const measurementTargets=(query.get('targets') || '').split(',').filter(id=>/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(id)).slice(0,2048)
-  if (route === '/app/settings') return { view: 'settings', projectId: null,
-    settingsSection: ['account','preferences','users','defaults','process-terms','workspace-data'].includes(query.get('section')) ? query.get('section') : 'account' }
+  // Your account used to be the first tab of the settings, and connecting Google still returns there.
+  if (route === '/app/account') return { view: 'account', projectId: null }
+  if (route === '/app/settings') {
+    const section = query.get('section')
+    if (section === 'users') return { view: 'administration', projectId: null, adminSection: 'users' }
+    return SETTINGS_SECTIONS.includes(section) ? { view: 'settings', projectId: null, settingsSection: section } : { view: 'account', projectId: null }
+  }
+  if (route === '/app/messages') {
+    const [, kind, id] = query.get('open')?.match(/^(project|contact)-([1-9]\d{0,14})$/) || []
+    return { view: 'messages', projectId: null, conversation: kind ? { kind, id: Number(id) } : null, compose: query.has('new') }
+  }
   const adminSection = route.match(/^\/app\/admin(?:\/(users|reviews|activity|labelling|prices|assemblies|pairs|legends))?$/)
   if (adminSection) return { view: 'administration', projectId: null, adminSection: adminSection[1] || 'users' }
   const clientProjects = route.match(/^\/app\/clients\/([^/]+)\/projects$/)
@@ -105,6 +116,10 @@ export function parseProjectRoute(route) {
 
 export function getAdminHref(section = 'users') {
   return `#/app/admin/${['users','reviews','activity','labelling','prices','assemblies','pairs','legends'].includes(section) ? section : 'users'}`
+}
+
+export function getMessagesHref(conversation) {
+  return `#/app/messages${conversation ? `?open=${conversation.kind}-${conversation.id}` : ''}`
 }
 
 export function getProjectHref(projectId) {

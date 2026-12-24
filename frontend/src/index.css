@@ -24,6 +24,11 @@
   color-scheme: dark;
 }
 
+/* Below this width the menu moves to the top of the page (WorkspaceSidebar.jsx). */
+@custom-variant phone (@media (max-width: 860px));
+/* The theme someone chose, not the one of their device. Part of a dark page can stay light. */
+@custom-variant dark (&:is([data-theme="dark"] *):not([data-theme="light"] *));
+
 @theme inline {
   --font-sans: 'IBM Plex Sans', Arial, sans-serif;
   --font-heading: 'Space Grotesk', Arial, sans-serif;

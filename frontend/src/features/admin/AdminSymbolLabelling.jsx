@@ -16,6 +16,7 @@ import {
   uploadLabellingPage,
 } from '../../api/symbolLabelling.js'
 import { Button } from '../../components/ui/button.jsx'
+import { PageHeading } from '../../components/ui/page-heading.jsx'
 import { LabellingCanvas } from './LabellingCanvas.jsx'
 import { SearchableSelect } from './SearchableSelect.jsx'
 import {
@@ -43,7 +44,8 @@ import './labelling.css'
 const STATE_LABELS = { unlabelled: 'Not started', in_progress: 'In progress', complete: 'Complete — awaiting approval', approved: 'Approved' }
 const PURPOSE_LABELS = { sealed_test: 'Sealed test set', validation: 'Validation set', training: 'Training set' }
 
-export function AdminSymbolLabelling() {
+/** `page`: a Designer opens this as a page of its own. An Admin opens it as a part of Settings. */
+export function AdminSymbolLabelling({ page = false }) {
   const [capabilities, setCapabilities] = useState(null)
   const [sets, setSets] = useState([])
   const [setId, setSetId] = useState(null)
@@ -91,7 +93,7 @@ export function AdminSymbolLabelling() {
   return (
     <section className="labelling-panel" aria-label="Symbol labelling">
       <header className="labelling-header">
-        <div><h2>Symbol labelling</h2>
+        <div>{page ? <PageHeading title="Symbol labelling" className="mb-2"/> : <h2>Symbol labelling</h2>}
           <p>Answer keys for measuring and training the symbol detector. Upload floor plans and their legend sheets, draw a box around every symbol and pick its legend entry. Pages count as truth only after an Admin approves them, and nobody approves labels they drew.</p></div>
       </header>
       {error && <p role="alert" className="labelling-error">{error}</p>}

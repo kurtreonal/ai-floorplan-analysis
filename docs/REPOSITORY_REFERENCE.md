@@ -116,7 +116,7 @@ npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort     # open http://l
 | Compile | `backend\.venv\Scripts\python.exe -m compileall -q backend/app backend/tests scripts` | PASS |
 | Backend tests | `backend\.venv\Scripts\python.exe scripts\run_isolated_backend_tests.py` (isolated `ved_electrical_verify` only) | 2045 passed / 4 skipped |
 | Frontend lint / build | `npm.cmd run lint`, `npm.cmd run build` | PASS (known large-chunk warnings) |
-| Frontend tests | `npm.cmd test` | 1101 passed / 0 failed |
+| Frontend tests | `npm.cmd test` | 1156 passed / 0 failed |
 
 Node 22.19.0 (documented) and Node 24.22.3 give identical lint, build and test results.
 

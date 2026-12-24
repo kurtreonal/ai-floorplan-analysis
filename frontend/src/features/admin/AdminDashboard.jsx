@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { ArrowDownLeft, ArrowRight, Cable, Check, ClipboardCheck, Clock3, FilePlus2, FolderOpen, History, Mail, Package, Plus, RefreshCw, Settings, Shapes, Users, Wallet } from 'lucide-react'
 import { Button } from '../../components/ui/button.jsx'
-import { getAdminHref, getProjectHref } from '../../routes/projectRoutes.js'
+import { getAdminHref, getMessagesHref, getProjectHref } from '../../routes/projectRoutes.js'
+import { refreshMenuCounts } from '../../components/useMenuCounts.js'
 import { groupLegendChoices } from '../../api/legendChoices.js'
 import { CreateProjectForm } from '../projects/CreateProjectForm.jsx'
 import { ProjectAge } from '../projects/ProjectAge.jsx'
@@ -18,7 +19,6 @@ const date = value => {
 const when = value => date(value)?.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) || 'Date unavailable'
 const number = value => value == null ? '—' : value.toLocaleString()
 const counted = (value, label, plural = `${label}s`) => `${number(value)} ${value === 1 ? label : plural}`
-const openInbox = () => window.dispatchEvent(new Event('ved:open-admin-inbox'))
 
 function Metric({ label, value, detail, icon: Icon, href, onClick }) {
   const content = <><span className="admin-metric-label"><Icon size={17} aria-hidden="true"/>{label}</span><strong>{number(value)}</strong><span className="admin-metric-detail">{detail}<ArrowRight size={14} aria-hidden="true"/></span></>
@@ -48,14 +48,14 @@ export function AdminDashboard({ projects, loadState, projectError, onRefreshPro
   const peopleNeedSetup = ready('accounts') && missingAccounts.length > 0
   const stageCounts = STAGE_GROUPS.map(([label, stages]) => ({ label, count: projects.filter(project => stages.includes(project.workflow_stage)).length }))
   const shortcuts = [
-    { label: 'People & access', icon: Users, href: getAdminHref('users'), detail: ready('accounts') ? `${counted(clients.length, 'client')} · ${counted(designers.length, 'designer')}` : 'Client and Designer accounts' },
+    { label: 'People', icon: Users, href: getAdminHref('users'), detail: ready('accounts') ? `${counted(clients.length, 'client')} · ${counted(designers.length, 'designer')}` : 'Client and Designer accounts' },
     { label: 'Material prices', icon: Wallet, href: getAdminHref('prices'), detail: ready('materials') ? `${number(materials.length)} active items · ${number(materials.filter(item => item.unit_price == null).length)} need prices` : 'Products, pricing and imports' },
     { label: 'Device assemblies', icon: Package, href: getAdminHref('assemblies'), detail: ready('materials') ? counted(materials.filter(item => item.is_assembly).length, 'active assembly', 'active assemblies') : 'Device parts and combinations' },
     { label: 'Wire & conduit', icon: Cable, href: getAdminHref('pairs'), detail: ready('defaults') ? counted((settings.wire_conduit_pairs || []).length, 'configured pairing') : 'Compatible wiring materials' },
     { label: 'Device legends', icon: Shapes, href: getAdminHref('legends'), detail: ready('legends') ? `${number(groupLegendChoices(resources.legends.data).length)} available device entries` : 'Approved symbols and artwork' },
     { label: 'Shared defaults', icon: Settings, href: '#/app/settings?section=defaults', detail: ready('defaults') ? `${settings.ceiling_height_meters ?? '—'} mtrs ceiling · new-plan defaults` : 'Heights, materials and editor defaults' },
   ]
-  function reload() { refresh(); onRefreshProjects(); window.dispatchEvent(new Event('ved:refresh-admin-inbox')) }
+  function reload() { refresh(); onRefreshProjects(); refreshMenuCounts() }
   return <article className="admin-dashboard" aria-labelledby="admin-dashboard-title">
     <header className="admin-dashboard-heading"><div><span className="project-kicker mono">WORKSPACE OVERVIEW</span><h1 id="admin-dashboard-title">Admin dashboard</h1><p>Start projects, move reviews forward, and keep your workspace ready.</p></div>
       <div className="admin-dashboard-refresh"><small>{loading || loadState === 'loading' ? 'Updating overview…' : updatedAt ? `Last checked ${updatedAt.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}` : 'Workspace overview'}</small><Button type="button" variant="outline" disabled={loading} onClick={reload}><RefreshCw size={15} aria-hidden="true"/>Refresh</Button></div>
@@ -72,10 +72,10 @@ export function AdminDashboard({ projects, loadState, projectError, onRefreshPro
     {(failures.length > 0 || loadState === 'error') && <div className="admin-overview-error" role="alert"><strong>Some information could not be loaded.</strong><p>{loadState === 'error' ? `${projectError || 'Projects are unavailable.'} ` : ''}{failures.length ? `Unavailable sections: ${failures.join(', ')}.` : ''} Refresh to retry. Project creation and management links remain available.</p></div>}
 
     <section className="admin-dashboard-metrics" aria-label="Workspace summary">
-      <Metric label="Active projects" value={projectReady ? projects.length : null} detail="Across all clients" icon={FolderOpen} href="#/app/clients"/>
+      <Metric label="Active projects" value={projectReady ? projects.length : null} detail="Across all clients" icon={FolderOpen} href="#/app/projects"/>
       <Metric label="Client endorsements" value={projectReady ? pending.length : null} detail="Awaiting your assignment" icon={ArrowDownLeft} onClick={() => { const panel = document.getElementById('admin-attention'); panel?.scrollIntoView({ block: 'start' }); panel?.focus({ preventScroll: true }) }}/>
       <Metric label="Recent proposals" value={ready('proposals') ? awaiting.length : null} detail="Submitted for your review" icon={ClipboardCheck} href={getAdminHref('reviews')}/>
-      <Metric label="Unread messages" value={ready('inbox') ? inbox.unread : null} detail="Open the contact inbox" icon={Mail} onClick={openInbox}/>
+      <Metric label="Unread messages" value={ready('inbox') ? inbox.unread : null} detail="Open your messages" icon={Mail} href={getMessagesHref()}/>
     </section>
 
     <div className="admin-dashboard-columns">
@@ -83,7 +83,7 @@ export function AdminDashboard({ projects, loadState, projectError, onRefreshPro
         <div className="admin-attention-list">
           <a href={pending[0] ? getProjectHref(pending[0].id) : '#/app/clients'}><span className="admin-action-icon"><Users size={18} aria-hidden="true"/></span><div><strong>Endorse client requests</strong><small>{projectReady ? pending.length ? `${counted(pending.length, 'project')} ${pending.length === 1 ? 'needs' : 'need'} a Designer and your instructions.` : 'No client requests awaiting assignment.' : 'Client requests are not yet available.'}</small></div><span className="admin-action-count">{projectReady ? pending.length : '—'}</span><ArrowRight size={15} aria-hidden="true"/></a>
           <a href={getAdminHref('reviews')}><span className="admin-action-icon"><ClipboardCheck size={18} aria-hidden="true"/></span><div><strong>Review Designer proposals</strong><small>{ready('proposals') ? awaiting.length ? 'Open the saved plan, then approve or return with a comment.' : 'No awaiting proposals in recent review history.' : 'Proposal information is not yet available.'}</small></div><span className="admin-action-count">{ready('proposals') ? awaiting.length : '—'}</span><ArrowRight size={15} aria-hidden="true"/></a>
-          <button type="button" onClick={openInbox}><span className="admin-action-icon"><Mail size={18} aria-hidden="true"/></span><div><strong>Read messages</strong><small>Questions from Clients, Designers and website visitors.</small></div><span className="admin-action-count">{ready('inbox') ? inbox.unread : '—'}</span><ArrowRight size={15} aria-hidden="true"/></button>
+          <a href={getMessagesHref()}><span className="admin-action-icon"><Mail size={18} aria-hidden="true"/></span><div><strong>Read messages</strong><small>Questions from Clients, Designers and website visitors.</small></div><span className="admin-action-count">{ready('inbox') ? inbox.unread : '—'}</span><ArrowRight size={15} aria-hidden="true"/></a>
         </div>
         {projectReady && pending.length > 0 && <div className="admin-endorsement-preview"><h3>Latest client requests</h3>{[...pending].sort((a, b) => b.id - a.id).slice(0, 3).map(project => <a key={project.id} href={getProjectHref(project.id)}><span><strong>{project.name}</strong><small>{project.client_name || 'Client'} · {when(project.created_at)}</small></span><ArrowRight size={14} aria-hidden="true"/></a>)}</div>}
       </section>
@@ -112,7 +112,7 @@ export function AdminDashboard({ projects, loadState, projectError, onRefreshPro
     </div>
 
     {createOpen && <AccountDialog title="Create new project" description="Start with the client, project requirements and Designer assignment. A blueprint is optional." busy={creating} onClose={() => setCreateOpen(false)}>
-      {peopleNeedSetup && <p className="admin-setup-note">Need an account first? <a href={getAdminHref('users')}>Open People & access</a>.</p>}
+      {peopleNeedSetup && <p className="admin-setup-note">Need an account first? <a href={getAdminHref('users')}>Open People</a>.</p>}
       <CreateProjectForm embedded onBusyChange={setCreating} onCreated={project => { setCreateOpen(false); onProjectCreated(project) }}/>
     </AccountDialog>}
   </article>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowUpRight, Check, MessageSquare, RotateCcw } from 'lucide-react'
 import { workflowRequest } from '../../api/clientWorkflow.js'
 import { Button } from '../../components/ui/button.jsx'
+import { refreshMenuCounts } from '../../components/useMenuCounts.js'
 import { AccountDialog } from '../settings/AccountDialog.jsx'
 import './reviewDecisions.css'
 
@@ -46,7 +47,7 @@ export function AdminDraftReviews() {
     try{
       await workflowRequest(`/admin/draft-submissions/${decision.row.review_id}`,{method:'POST',body:{approve:decision.approve,note:note.trim(),expected_action_id:decision.row.action_id}})
       setMessage(decision.approve?'Proposal approved and published to the Client.':'Proposal returned to the Designer with your comment.')
-      setDecision(null);setLoading(true);setRefresh(x=>x+1)
+      setDecision(null);setLoading(true);setRefresh(x=>x+1);refreshMenuCounts()
     }catch(e){setError(e.message)}finally{setBusy(false)}
   }
   const visible=rows.filter(row=>row.status===filter)

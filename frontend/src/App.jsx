@@ -17,7 +17,7 @@ function App() {
 
   if (
     AUTH_ENABLED
-    && (appPath === '/app' || appPath === '/app/settings' || appPath === '/app/clients' || appPath.startsWith('/app/clients/') || appPath === '/app/projects' || appPath.startsWith('/app/projects/') || appPath === '/app/admin' || appPath.startsWith('/app/admin/'))
+    && /^\/app(\/(settings|account|messages)|\/(clients|projects|admin)(\/.*)?)?$/.test(appPath)
   ) {
     return <ProtectedAppPage route={route} session={session} />
   }

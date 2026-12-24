@@ -12,6 +12,13 @@ export function DropdownMenuContent({ className, sideOffset = 6, ...props }) {
 export function DropdownMenuItem({ className, variant, ...props }) {
   return <MenuPrimitive.Item data-slot="dropdown-menu-item" className={cn('flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-3 no-underline outline-none select-none data-highlighted:bg-accent data-disabled:cursor-default data-disabled:opacity-50', variant === 'destructive' ? 'text-destructive' : 'text-popover-foreground', className)} {...props} />
 }
+// Turns something on or off; the menu stays open so the change can be seen.
+export function DropdownMenuCheckboxItem({ className, children, onSelect, ...props }) {
+  return <MenuPrimitive.CheckboxItem data-slot="dropdown-menu-checkbox-item" className={cn('group flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-3 text-popover-foreground outline-none select-none data-highlighted:bg-accent data-disabled:cursor-default data-disabled:opacity-50', className)} onSelect={event => { event.preventDefault(); onSelect?.(event) }} {...props}>
+    {children}
+    <span aria-hidden="true" className="relative ml-auto h-5.5 w-9 shrink-0 rounded-full bg-input transition-colors duration-150 before:absolute before:top-0.75 before:left-0.75 before:size-4 before:rounded-full before:bg-background before:transition-transform before:duration-150 group-data-[state=checked]:bg-primary group-data-[state=checked]:before:translate-x-3.5 group-data-[state=checked]:before:bg-primary-foreground" />
+  </MenuPrimitive.CheckboxItem>
+}
 export function DropdownMenuLabel({ className, ...props }) {
   return <MenuPrimitive.Label className={cn('px-3 py-1.5 text-sm text-muted-foreground', className)} {...props} />
 }

@@ -38,7 +38,7 @@ export function BidFinalizationPanel({ projectId, refreshKey, onChanged }) {
       {!bom ? <p className="client-muted">No approved BOM yet. Approve a Designer proposal first.</p>
         : bom.incomplete ? <p role="note">The approved BOM still has unpriced or unmeasured rows. Price or measure them and approve the proposal again before finalizing.</p>
         : !bom.currency ? <p role="note">The approved BOM uses more than one currency, so it has no single material total.</p>
-        : <p>Approved BOM materials: <strong>{money(bom.total, bom.currency)}</strong>. Extra charges, labor and markup use the rates in Admin settings at the moment you finalize.</p>}
+        : <p>Approved BOM materials: <strong>{money(bom.total, bom.currency)}</strong>. Extra charges, labor and markup use the rates in Settings at the moment you finalize.</p>}
       {ready && <form className="bid-finalization-form" onSubmit={finalize}>
         <label>Floor area (m²)<input type="number" required min="0.01" step="0.01" value={area} disabled={busy} onChange={e => setArea(e.target.value)}/></label>
         <Button type="submit" disabled={busy}>{busy ? 'Finalizing…' : 'Finalize bid'}</Button>

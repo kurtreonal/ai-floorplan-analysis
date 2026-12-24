@@ -4,6 +4,7 @@ import { Button } from '../../components/ui/button.jsx'
 import { fetchProject } from '../../api/projects.js'
 import vedLogo from '../../assets/ved-logo.png'
 import { pdfReportData } from './pdfReportData.js'
+import './pdfExport.css'
 
 export function PDFExportButton({ projectId, project, planning, estimate, bid = null, decision, subject = 'Bill of materials', label = 'Export BOM PDF', disabled = false }) {
   const [busy, setBusy] = useState(false)

@@ -1,0 +1,2 @@
+// The look every row of the workspace menu shares.
+export const menuItemClass = 'flex min-h-11 w-full items-center gap-3 rounded-md border-0 bg-transparent px-3 text-left text-base font-medium text-foreground no-underline transition-colors duration-150 hover:bg-accent focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring aria-[current=page]:bg-secondary aria-[current=page]:text-secondary-foreground'

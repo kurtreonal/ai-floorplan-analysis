@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { getProtectedRouteRedirect } from './authRoutes.js'
 import {
   getDemoInterpretationHref, getDetectionReviewHref, getLayoutHref, getProjectHref,
-  getViewer3dHref, getEstimateHref, parseProjectRoute,
+  getMessagesHref, getViewer3dHref, getEstimateHref, parseProjectRoute,
 } from './projectRoutes.js'
 
 
@@ -11,10 +11,25 @@ describe('project hash routes', () => {
   it('parses the dashboard and positive project IDs', () => {
     expect(parseProjectRoute('/app')).toEqual({ view: 'dashboard', projectId: null })
     expect(parseProjectRoute('/app/projects')).toEqual({ view: 'dashboard', projectId: null, section: 'projects' })
-    expect(parseProjectRoute('/app/settings')).toEqual({ view: 'settings', projectId: null, settingsSection: 'account' })
     expect(parseProjectRoute('/app/settings?section=process-terms').settingsSection).toBe('process-terms')
     expect(parseProjectRoute('/app/projects/42')).toEqual({ view: 'project', projectId: 42 })
     expect(getProjectHref(42)).toBe('#/app/projects/42')
+  })
+
+  it('keeps old settings links and the way back from Google working', () => {
+    for (const route of ['/app/account', '/app/settings', '/app/settings?section=account', '/app/settings?section=preferences', '/app/settings?section=other']) expect(parseProjectRoute(route)).toEqual({ view: 'account', projectId: null })
+    expect(parseProjectRoute('/app/settings?section=users')).toEqual({ view: 'administration', projectId: null, adminSection: 'users' })
+    for (const section of ['defaults', 'process-terms', 'workspace-data']) expect(parseProjectRoute(`/app/settings?section=${section}`)).toEqual({ view: 'settings', projectId: null, settingsSection: section })
+    expect(parseProjectRoute('/app/admin')).toEqual({ view: 'administration', projectId: null, adminSection: 'users' })
+  })
+
+  it('keeps the open conversation in the address', () => {
+    const none = { view: 'messages', projectId: null, conversation: null, compose: false }
+    expect(parseProjectRoute('/app/messages')).toEqual(none)
+    expect(parseProjectRoute('/app/messages?new')).toEqual({ ...none, compose: true })
+    for (const conversation of [{ kind: 'project', id: 7 }, { kind: 'contact', id: 12 }]) expect(parseProjectRoute(getMessagesHref(conversation).slice(1))).toEqual({ ...none, conversation })
+    for (const open of ['project-0', 'project-', 'admin-3', 'project-7x', 'contact--1']) expect(parseProjectRoute(`/app/messages?open=${open}`)).toEqual(none)
+    expect(getMessagesHref()).toBe('#/app/messages')
   })
 
   it('parses and builds an exact detection review route', () => {

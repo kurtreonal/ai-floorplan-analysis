@@ -4,17 +4,19 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { Bell, CheckCheck, MessageSquare, RefreshCw, X } from 'lucide-react'
 import { workflowRequest } from '../api/clientWorkflow.js'
 import { Icon } from './ui/icon.jsx'
+import { MenuCount } from './MenuCount.jsx'
+import { menuItemClass } from './menuItemClass.js'
 import './NotificationCenter.css'
 import { AccountDialog } from '../features/settings/AccountDialog.jsx'
-import { MessageReader } from '../features/contact/MessageReader.jsx'
 import { useProjectMessages } from '../features/messages/projectMessagesContext.js'
 
 const LABELS={system:'System',comments:'Comments',messages:'Messages'}
 
-// Every role sees unread project messages here (T5.1). System updates and review comments are
-// still for Designers only.
-export function NotificationCenter({role='DESIGNER'}) {
-  const designer=role==='DESIGNER',kinds=designer?['system','comments','messages']:['messages']
+// The bell in the plan editor shows unread project messages to every role (T5.1), and system updates
+// and review comments to Designers. In the workspace menu (menuItem) messages have their own page,
+// so it is the Designer's "Updates" without them.
+export function NotificationCenter({role='DESIGNER',menuItem=false}) {
+  const designer=role==='DESIGNER',kinds=menuItem?['system','comments']:designer?['system','comments','messages']:['messages']
   const messages=useProjectMessages()
   const [open,setOpen]=useState(false),[kind,setKind]=useState(kinds[0]),[feed,setFeed]=useState(null),[error,setError]=useState(''),[reading,setReading]=useState(false)
   const anchor=useRef(null),sequence=useRef(0)
@@ -45,11 +47,13 @@ export function NotificationCenter({role='DESIGNER'}) {
   useEffect(()=>{
     if(!open)return
     const place=()=>{const bounds=anchor.current?.getBoundingClientRect();if(!bounds)return
+      // Beside the menu when there is room for it, otherwise below the button.
+      if(menuItem&&bounds.right+402<window.innerWidth){const top=Math.min(bounds.top,Math.max(12,window.innerHeight-520));setPosition({top,left:bounds.right+8,maxHeight:window.innerHeight-top-12});return}
       const top=Math.min(bounds.bottom+10,Math.max(12,window.innerHeight-270))
       setPosition({top,left:Math.max(12,Math.min(bounds.left,window.innerWidth-402)),maxHeight:window.innerHeight-top-12})}
     place();window.addEventListener('resize',place)
     return ()=>window.removeEventListener('resize',place)
-  },[open])
+  },[open,menuItem])
   async function read(through=feed?.latest?.[kind]) {
     if(!through||reading)return
     setReading(true);const request=++sequence.current
@@ -57,7 +61,7 @@ export function NotificationCenter({role='DESIGNER'}) {
     catch(e){setError(e.message)}finally{setReading(false)}
   }
   const unread={system:feed?.unread?.system||0,comments:feed?.unread?.comments||0,messages:messages.total}
-  const count=unread.system+unread.comments+unread.messages
+  const count=kinds.reduce((sum,item)=>sum+unread[item],0),title=menuItem?'Updates':'Notifications'
   function reload(){if(designer)load();messages.refresh()}
   // Open on a tab that has something new.
   function toggle(value){setOpen(value);if(!value)return;reload();if(!unread[kind])setKind(kinds.find(item=>unread[item])||kind)}
@@ -74,10 +78,10 @@ export function NotificationCenter({role='DESIGNER'}) {
     return new Date(value).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
   }
   return <><Dialog.Root open={open} onOpenChange={toggle} modal={false}>
-    <Dialog.Trigger asChild><button ref={anchor} type="button" className="notification-trigger" aria-label={`Notifications${count?`, ${count} unread`:''}`} title="Notifications"><Bell size={19}/>{count>0&&<span className="notification-badge">{count>99?'99+':count}</span>}</button></Dialog.Trigger>
+    <Dialog.Trigger asChild>{menuItem?<button ref={anchor} type="button" data-slot="menu-item" className={`${menuItemClass} cursor-pointer aria-expanded:bg-accent`}><Icon name="bell"/><span className="min-w-0 flex-1">Updates</span><MenuCount value={count}/></button>:<button ref={anchor} type="button" className="notification-trigger" aria-label={`Notifications${count?`, ${count} unread`:''}`} title="Notifications"><Bell size={19}/>{count>0&&<span className="notification-badge">{count>99?'99+':count}</span>}</button>}</Dialog.Trigger>
     <Dialog.Portal><Dialog.Content className="notification-panel" style={position}>
-      <div className="notification-heading"><Dialog.Title>Notifications</Dialog.Title><Dialog.Close className="notification-icon-button" aria-label="Close notifications"><X size={18}/></Dialog.Close></div>
-      <Dialog.Description className="notification-sr-only">{designer?'Admin updates, comments and project messages for your assigned work.':'Unread project messages.'}</Dialog.Description>
+      <div className="notification-heading"><Dialog.Title>{title}</Dialog.Title><Dialog.Close className="notification-icon-button" aria-label={`Close ${title.toLowerCase()}`}><X size={18}/></Dialog.Close></div>
+      <Dialog.Description className="notification-sr-only">{menuItem?'Admin updates and comments for your assigned work.':designer?'Admin updates, comments and project messages for your assigned work.':'Unread project messages.'}</Dialog.Description>
       {designer&&<div className="notification-tabs" role="tablist" aria-label="Notification type">{kinds.map(value=><button type="button" key={value} role="tab" id={`notification-${value}-tab`} aria-controls={`notification-${value}-panel`} aria-selected={kind===value} tabIndex={kind===value?0:-1} onKeyDown={event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();const at=kinds.indexOf(value),next=event.key==='Home'?kinds[0]:event.key==='End'?kinds.at(-1):kinds[(at+(event.key==='ArrowRight'?1:-1)+kinds.length)%kinds.length];setKind(next);document.getElementById(`notification-${next}-tab`)?.focus()}}} onClick={()=>setKind(value)}>{value==='system'?<Bell size={15}/>:<MessageSquare size={15}/>} {LABELS[value]}{unread[value]>0&&<span>{unread[value]}</span>}</button>)}</div>}
       <div className="notification-toolbar"><span>{feed||kind==='messages'?`${unread[kind]} unread`:'Loading…'}</span>{kind!=='messages'&&<button type="button" disabled={reading||!feed?.unread[kind]} onClick={()=>read()}><CheckCheck size={14}/>Mark read</button>}</div>
       {(kind==='messages'?messages.error:error)&&<div className="notification-error" role="alert">{kind==='messages'?messages.error:error}<button type="button" onClick={reload}><RefreshCw size={14}/>Retry</button></div>}
@@ -90,6 +94,6 @@ export function NotificationCenter({role='DESIGNER'}) {
       </div>
     </Dialog.Content></Dialog.Portal>
   </Dialog.Root>{report&&<AccountDialog title={report.title} description={report.loading?'Loading report…':report.context||'System report'} onClose={closeReport}>
-    {reportError&&<p role="alert">{reportError}</p>}{!report.loading&&!reportError&&<div className="notification-report">{report.kind==='comments'?report.changes.map(change=><MessageReader key={change.id} message={{sender_name:report.author,recipient_name:'You',created_at:change.created_at || report.created_at,message:change.description}}/>):<><small>{report.author} · {timeText(report.created_at)}</small><p>{report.effect}</p><ul>{report.changes.map(change=><li key={change.id}><strong>{change.title}</strong>{change.item_number&&<small>{change.item_number}</small>}<p>{change.description}</p>{change.current_price&&<small>Current price: {change.current_price.currency} {Number(change.current_price.amount).toLocaleString()} / {displayUnit(change.current_price.unit)}</small>}</li>)}</ul></>}{report.href&&report.kind==='comments'&&<a href={report.href} onClick={()=>setReport(null)}>{report.href.includes('/interpretation/')?'Open workspace':'Open project'}</a>}<button type="button" onClick={()=>{setReport(null);setOpen(true)}}>Back to notifications</button></div>}
+    {reportError&&<p role="alert">{reportError}</p>}{!report.loading&&!reportError&&<div className="notification-report">{report.kind==='comments'?report.changes.map(change=><div key={change.id}><strong>{report.author}</strong><small>{timeText(change.created_at || report.created_at)}</small><p>{change.description}</p></div>):<><small>{report.author} · {timeText(report.created_at)}</small><p>{report.effect}</p><ul>{report.changes.map(change=><li key={change.id}><strong>{change.title}</strong>{change.item_number&&<small>{change.item_number}</small>}<p>{change.description}</p>{change.current_price&&<small>Current price: {change.current_price.currency} {Number(change.current_price.amount).toLocaleString()} / {displayUnit(change.current_price.unit)}</small>}</li>)}</ul></>}{report.href&&report.kind==='comments'&&<a href={report.href} onClick={()=>setReport(null)}>{report.href.includes('/interpretation/')?'Open workspace':'Open project'}</a>}<button type="button" onClick={()=>{setReport(null);setOpen(true)}}>Back to {title.toLowerCase()}</button></div>}
   </AccountDialog>}</>
 }

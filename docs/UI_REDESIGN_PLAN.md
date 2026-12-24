@@ -38,7 +38,7 @@ canvas that the owner has. Nothing here changes prices, routing, permissions or 
 | U2 | Sign-in and forgot password: one page, one step | U1 | Done 24 December 2026 |
 | U3 | Register with a form or Google; an Admin activates the account. Adds one table | U2 | Done 24 December 2026 |
 | U4 | Landing page with a sample plan to try | U1 | Done 24 December 2026, then changed (see below) |
-| U5 | Menus and profile menu; old links still open. Messages in one place | U1 | Not started |
+| U5 | Menus and profile menu; old links still open. Messages in one place | U1 | Done 24 December 2026 (see below) |
 | U6 | Project page: progress, next step, tabs | U5 | Not started |
 | U7 | Home for Admin and Designer | U5 | Not started |
 | U8 | Client pages, including phone | U5 | Not started |
@@ -63,6 +63,19 @@ The code is in `frontend/src/features/landing/`: `house.js` (sizes, devices, wir
 `houseModel.js` (the 3D shapes), `HouseCanvas.jsx` (the scene, loaded only when needed) and
 `House3D.jsx` (the picture, the light and turn buttons). Every surface there is of one simple
 kind on purpose: other kinds froze the page for seconds while the browser prepared them.
+
+### U5: differences from the design
+
+- The Designer's menu has one more item, Updates. It holds the notices from VED that used to be
+  in the bell, until U7 gives them a place on the Designer's home page.
+- Your account does not show the phone number and the location. No API sends them to the person
+  they belong to, and U5 does not change the server.
+- Pages that are not rebuilt yet (home, project lists, prices, People, settings forms) keep their
+  old inside under the new menu and headings. U6 to U9 rebuild them.
+
+New shared parts: `PageHeading`, `PageSection` and `TabsNav` in `components/ui/`, and
+`refreshMenuCounts()` in `components/useMenuCounts.js`, which a screen calls after a change that
+the menu counts.
 
 ### Until a screen has its own ticket
 

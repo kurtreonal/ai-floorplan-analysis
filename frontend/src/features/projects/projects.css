@@ -1,40 +1,4 @@
-.project-app {
-  min-height: 100vh;
-  background:
-    linear-gradient(rgba(143, 212, 228, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(143, 212, 228, 0.08) 1px, transparent 1px),
-    var(--paper);
-  background-size: 40px 40px;
-}
-
-.project-app-header {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 14px max(24px, calc((100vw - 1180px) / 2));
-  border-bottom: 1px solid rgba(143, 212, 228, 0.24);
-  color: var(--white);
-  background: rgba(21, 21, 21, 0.96);
-  backdrop-filter: blur(8px);
-}
-
-.project-app-brand img { width: auto; height: 42px; }
-.project-user-controls { display: flex; align-items: center; gap: 16px; }
-.project-user-summary { display: grid; text-align: right; }
-.project-user-summary strong { font-size: 14px; }
-.project-user-summary span { color: var(--line-cyan); font-size: 11px; }
-.project-sign-out { padding: 9px 15px; border-color: rgba(143, 212, 228, 0.5); color: var(--white); }
-.project-sign-out:hover { color: var(--ink); }
-
-.project-app-main {
-  width: min(1180px, calc(100% - 48px));
-  margin: 0 auto;
-  padding: 56px 0 80px;
-}
+.project-app { min-height: 100vh; }
 
 .project-dashboard-hero {
   display: flex;
@@ -215,7 +179,6 @@
 .project-detail-grid dd { margin: 7px 0 0; overflow-wrap: anywhere; font-weight: 600; }
 .project-detail-error p { color: var(--ink-soft); }
 .project-detail-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-.project-shell-error { width: min(1180px, calc(100% - 48px)); margin: 12px auto 0; }
 
 .project-floor-panel {
   margin-top: 38px;
@@ -404,10 +367,6 @@
 }
 
 @media (max-width: 640px) {
-  .project-app-header { align-items: flex-start; padding: 12px 18px; }
-  .project-app-brand img { height: 36px; }
-  .project-user-summary { display: none; }
-  .project-app-main { width: min(100% - 28px, 1180px); padding-top: 28px; }
   .project-dashboard-hero { align-items: start; padding: 28px 24px; }
   .project-dashboard-count { display: none; }
   .project-form, .project-grid, .project-detail-grid, .session-upload-grid { grid-template-columns: 1fr; }

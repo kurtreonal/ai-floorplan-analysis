@@ -1,35 +1,37 @@
 import { useState } from 'react'
-import { AdminLegendPanel } from './AdminLegendPanel.jsx'
-import { AdminMaterialImport } from './AdminMaterialImport.jsx'
-import { AdminMaterialCatalog } from './AdminMaterialCatalog.jsx'
-import { AdminAssemblies } from './AdminAssemblies.jsx'
 import { Button } from '../../components/ui/button.jsx'
+import { PageHeading } from '../../components/ui/page-heading.jsx'
+import { TabsNav } from '../../components/ui/tabs.jsx'
+import { getAdminHref } from '../../routes/projectRoutes.js'
+import { AdminAssemblies } from './AdminAssemblies.jsx'
+import { AdminDraftReviews } from './AdminDraftReviews.jsx'
+import { AdminLegendPanel } from './AdminLegendPanel.jsx'
+import { AdminMaterialCatalog } from './AdminMaterialCatalog.jsx'
+import { AdminMaterialImport } from './AdminMaterialImport.jsx'
 import { AdminUsers } from './AdminUsers.jsx'
 import { AdminWiringPairs } from './AdminWiringPairs.jsx'
-import { AdminActivity } from './AdminActivity.jsx'
-import { AdminDraftReviews } from './AdminDraftReviews.jsx'
-import { AdminSymbolLabelling } from './AdminSymbolLabelling.jsx'
-import { getAdminHref } from '../../routes/projectRoutes.js'
-import { Users, ClipboardCheck, Cable, Shapes, Package, History, Settings, Coins, SquareDashedMousePointer } from 'lucide-react'
 import './adminCatalog.css'
 
-const sections = [
-  {id:'users',label:'Users',group:'Workspace',icon:Users},
-  {id:'reviews',label:'Draft reviews',group:'Workspace',icon:ClipboardCheck},
-  {id:'activity',label:'Activity log',group:'Workspace',icon:History},
-  {id:'labelling',label:'Symbol labelling',group:'Workspace',icon:SquareDashedMousePointer},
-  {id:'prices',label:'Material prices',group:'Catalog',icon:Coins},
-  {id:'assemblies',label:'Device assemblies',group:'Catalog',icon:Package},
-  {id:'pairs',label:'Wire & conduit',group:'Catalog',icon:Cable},
-  {id:'legends',label:'Device legends',group:'Catalog',icon:Shapes},
-]
+const CATALOG = [
+  { id: 'prices', label: 'Prices' }, { id: 'assemblies', label: 'Assemblies' },
+  { id: 'pairs', label: 'Wire and conduit' }, { id: 'legends', label: 'Symbol legends' },
+].map(tab => ({ ...tab, href: getAdminHref(tab.id) }))
 
-export function AdminWorkspace({ initialView = 'users' }){
-  const view = sections.some(section => section.id === initialView) ? initialView : 'users'
-  const [showImport,setShowImport]=useState(false)
-  return <section aria-label="Administration" className="admin-workspace">
-    <header className="admin-workspace-heading"><div><span className="project-kicker">ADMINISTRATION</span><h1>Manage your workspace</h1><p>People, approvals and the materials behind every estimate.</p></div><a href="#/app/settings"><Settings size={16}/>Admin settings</a></header>
-    <div className="admin-workspace-grid"><nav className="admin-section-nav" aria-label="Administration sections">{['Workspace','Catalog'].map(group=><div key={group}><h2>{group}</h2>{sections.filter(s=>s.group===group).map(({id,label,icon:Icon})=><a key={id} aria-current={view===id?'page':undefined} href={getAdminHref(id)}><Icon size={18} aria-hidden="true"/>{label}</a>)}</div>)}</nav>
-      <div className="admin-section-content">{view==='users' && <AdminUsers/>}{view==='activity' && <AdminActivity/>}{view==='reviews' && <AdminDraftReviews/>}{view==='labelling' && <AdminSymbolLabelling/>}{view==='pairs' && <AdminWiringPairs/>}{view==='legends' && <AdminLegendPanel/>}<div hidden={view!=='prices'}>{view==='prices'&&<AdminMaterialCatalog onImport={()=>setShowImport(current=>!current)} onOpenAssemblies={()=>window.location.assign(getAdminHref('assemblies'))}/>}{view==='prices' && showImport && <section className="admin-import-panel"><header><h2>Import price workbook</h2><Button variant="ghost" onClick={()=>setShowImport(false)}>Close import</Button></header><AdminMaterialImport/></section>}</div>{view==='assemblies'&&<AdminAssemblies/>}</div>
-    </div></section>
+function Prices() {
+  const [showImport, setShowImport] = useState(false)
+  return <>
+    <AdminMaterialCatalog onImport={() => setShowImport(current => !current)} onOpenAssemblies={() => window.location.assign(getAdminHref('assemblies'))}/>
+    {showImport && <section className="admin-import-panel"><header><h2>Import price workbook</h2><Button variant="ghost" onClick={() => setShowImport(false)}>Close import</Button></header><AdminMaterialImport/></section>}
+  </>
+}
+
+/** The Admin's People, Reviews, and Prices and materials pages. */
+export function AdminWorkspace({ view = 'users' }) {
+  if (view === 'reviews') return <section aria-label="Reviews" className="admin-section-content"><PageHeading title="Reviews" intro="Plans that designers sent for approval."/><AdminDraftReviews/></section>
+  if (view === 'users') return <section aria-label="People" className="admin-section-content"><PageHeading title="People" intro="Everyone who can sign in, and who is waiting for an account."/><AdminUsers/></section>
+  return <section aria-label="Prices and materials">
+    <PageHeading title="Prices and materials"/>
+    <TabsNav label="Prices and materials" items={CATALOG} current={view} className="mb-6"/>
+    <div className="admin-section-content">{view === 'assemblies' ? <AdminAssemblies/> : view === 'pairs' ? <AdminWiringPairs/> : view === 'legends' ? <AdminLegendPanel/> : <Prices/>}</div>
+  </section>
 }

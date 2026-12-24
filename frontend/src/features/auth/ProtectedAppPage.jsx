@@ -13,22 +13,23 @@ import { Viewer3DErrorBoundary } from '../viewer-3d/Viewer3DErrorBoundary.jsx'
 import '../projects/projects.css'
 import '../../components/workspace.css'
 import { UserPreferencesProvider } from '../settings/UserPreferences.jsx'
-import { UserSettingsPage } from '../settings/UserSettingsPage.jsx'
+import { AccountPage } from '../settings/AccountPage.jsx'
 import { AdminSymbolLabelling } from '../admin/AdminSymbolLabelling.jsx'
 import { AuthRecoveryScreen } from './AuthRecoveryScreen.jsx'
 import { ClientPortal } from '../projects/ClientPortal.jsx'
 import '../projects/clientWorkflow.css'
 import { MutationNotifications } from '../../components/MutationNotifications.jsx'
-import { NotificationCenter } from '../../components/NotificationCenter.jsx'
 import { ProjectMessagesProvider } from '../messages/ProjectMessagesProvider.jsx'
-import { ContactCenter } from '../contact/ContactCenter.jsx'
+import { MessagesPage } from '../messages/MessagesPage.jsx'
+import { AdminSettings } from '../admin/AdminSettings.jsx'
 import { AdminWorkspace } from '../admin/AdminWorkspace.jsx'
+import { Alert } from '../../components/ui/alert.jsx'
 
 const Viewer3DPage = lazy(() => import('../viewer-3d/Viewer3DPage.jsx'))
 
 export function ProtectedAppPage({ route, session }) {
   const [navigationBlocked, setNavigationBlocked] = useState(false)
-  const wasSignedIn = useRef(false)
+  const wasSignedIn = useRef(false), content = useRef(null)
   useEffect(() => {
     if (session.status === 'authenticated') wasSignedIn.current = true
     const redirect = getProtectedRouteRedirect(session.status, wasSignedIn.current)
@@ -50,34 +51,35 @@ export function ProtectedAppPage({ route, session }) {
   }
 
   const projectRoute = parseProjectRoute(route)
+  const { user } = session, { view } = projectRoute
+  const admin = user.role === 'ADMIN'
+  // The settings hold what is shared by everyone, so only an Admin has them.
+  const settings = admin && (view === 'settings' ? projectRoute.settingsSection : view === 'administration' && ['labelling', 'activity'].includes(projectRoute.adminSection) && projectRoute.adminSection)
+  const shared = view === 'account' || (view === 'settings' && !admin) ? <AccountPage user={user}/>
+    : view === 'messages' ? <MessagesPage user={user} conversation={projectRoute.conversation} compose={projectRoute.compose}/>
+      : settings ? <AdminSettings section={settings}/>
+        : user.role === 'CLIENT' ? <ClientPortal/> : null
 
   return (
-    <UserPreferencesProvider key={session.user.id ?? session.user.email ?? 'session'} userId={session.user.id ?? session.user.email ?? 'session'} loadSharedDefaults={session.user.role !== 'CLIENT'}>
+    <UserPreferencesProvider key={user.id ?? user.email ?? 'session'} userId={user.id ?? user.email ?? 'session'} loadSharedDefaults={user.role !== 'CLIENT'}>
     <MutationNotifications/>
     <ProjectMessagesProvider>
-    <div className={`project-app studio-shell${projectRoute.view === 'demo-interpretation' ? ' studio-canvas-first' : ''}`}>
+    <div className={`project-app studio-shell${view === 'demo-interpretation' ? ' studio-canvas-first' : ''}`}>
+      {/* A plain link would change the address, which is where the open page is kept. */}
+      <a href="#content" className="fixed top-3 left-3 z-70 -translate-y-20 rounded-md bg-secondary px-4 py-3 font-semibold text-secondary-foreground focus:translate-y-0" onClick={event => { event.preventDefault(); content.current?.focus() }}>Skip to content</a>
       <WorkspaceSidebar projectRoute={projectRoute} session={session} navigationBlocked={navigationBlocked} />
-      <div className="studio-content">
-      <header className="studio-topbar"><div className="studio-topbar-start">{projectRoute.view!=='demo-interpretation' && <NotificationCenter role={session.user.role}/>}<span className="mono">VED / {projectRoute.projectId ? `PROJECT ${projectRoute.projectId}` : projectRoute.view === 'administration' ? 'ADMINISTRATION' : !projectRoute.section && projectRoute.view === 'dashboard' ? 'DASHBOARD' : 'WORKSPACE'}</span></div><ContactCenter isAdmin={session.user.role==='ADMIN'}/></header>
-
-      {session.error && (
-        <div className="auth-message auth-message-error project-shell-error" role="alert">
-          {session.error}
-        </div>
-      )}
-
-      <main className="project-app-main">
-        {projectRoute.view === 'settings' && <UserSettingsPage key={projectRoute.settingsSection} initialSection={projectRoute.settingsSection} isAdmin={session.user.role==='ADMIN'}/>}
-        {session.user.role === 'CLIENT' && projectRoute.view !== 'settings' ? <ClientPortal/> : <>
-        {projectRoute.view === 'dashboard' && <ProjectDashboardPage key={`${projectRoute.section || 'dashboard'}:${projectRoute.clientFilter || ''}`} session={session} initialSection={projectRoute.section} clientFilter={projectRoute.clientFilter} />}
-        {projectRoute.view === 'administration' && (session.user.role === 'ADMIN' ? <AdminWorkspace key={projectRoute.adminSection} initialView={projectRoute.adminSection}/>
-          : session.user.role === 'DESIGNER' && projectRoute.adminSection === 'labelling' ? <AdminSymbolLabelling/>
-            : <p role="alert">Only Admin can open administration.</p>)}
-        {projectRoute.view === 'project' && (
+      <main ref={content} id="content" tabIndex={-1} className="project-app-main outline-none">
+        {session.error && <Alert variant="destructive" className="mb-5">{session.error}</Alert>}
+        {shared || <>
+        {view === 'dashboard' && <ProjectDashboardPage key={`${projectRoute.section || 'dashboard'}:${projectRoute.clientFilter || ''}`} session={session} initialSection={projectRoute.section} clientFilter={projectRoute.clientFilter} />}
+        {view === 'administration' && (admin ? <AdminWorkspace key={projectRoute.adminSection} view={projectRoute.adminSection}/>
+          : projectRoute.adminSection === 'labelling' ? <AdminSymbolLabelling page/>
+            : <p role="alert">Only an admin can open this page.</p>)}
+        {view === 'project' && (
           <ProjectDetailPage projectId={projectRoute.projectId} session={session} />
         )}
-        {projectRoute.view === 'estimates' && <EstimatePage key={projectRoute.projectId} projectId={projectRoute.projectId} session={session} />}
-        {projectRoute.view === 'detection-review' && (
+        {view === 'estimates' && <EstimatePage key={projectRoute.projectId} projectId={projectRoute.projectId} session={session} />}
+        {view === 'detection-review' && (
           <DetectionReviewPage
             key={`${projectRoute.projectId}-${projectRoute.floorPlanId}-${projectRoute.processingJobId}`}
             projectId={projectRoute.projectId}
@@ -85,7 +87,7 @@ export function ProtectedAppPage({ route, session }) {
             processingJobId={projectRoute.processingJobId}
           />
         )}
-        {projectRoute.view === 'demo-interpretation' && (
+        {view === 'demo-interpretation' && (
           <DemoInterpretationPage
             key={`${projectRoute.projectId}-${projectRoute.projectFloorId}-${projectRoute.floorPlanId}-${projectRoute.processingJobId}`}
             projectId={projectRoute.projectId}
@@ -98,7 +100,7 @@ export function ProtectedAppPage({ route, session }) {
             session={session}
           />
         )}
-        {projectRoute.view === 'layout' && (
+        {view === 'layout' && (
           <LayoutEditorPage
             key={`${projectRoute.projectId}-${projectRoute.projectFloorId}`}
             projectId={projectRoute.projectId}
@@ -107,7 +109,7 @@ export function ProtectedAppPage({ route, session }) {
             onDirtyChange={setNavigationBlocked}
           />
         )}
-        {projectRoute.view === 'viewer-3d' && (
+        {view === 'viewer-3d' && (
           <Viewer3DErrorBoundary
             key={`${projectRoute.projectId}-${projectRoute.projectFloorId}`}
             projectId={projectRoute.projectId}
@@ -121,12 +123,11 @@ export function ProtectedAppPage({ route, session }) {
             </Suspense>
           </Viewer3DErrorBoundary>
         )}
-        {projectRoute.view === 'invalid' && (
+        {view === 'invalid' && (
           <ProjectDetailPage projectId={null} session={session} />
         )}
         </>}
       </main>
-      </div>
     </div>
     </ProjectMessagesProvider>
     </UserPreferencesProvider>

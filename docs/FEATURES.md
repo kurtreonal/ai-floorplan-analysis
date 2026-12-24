@@ -23,15 +23,31 @@ All outputs are planning and estimation results, not approved electrical designs
   under "Messaging and notifications".
 - It works by keyboard and on a phone, and stays still for people who turned motion off.
 
+## Menus
+
+- Every page has one menu at the left; on a phone it folds behind "Menu" at the top.
+  - Admin: Home, Projects, Reviews, Messages, Prices and materials, People, Settings.
+  - Designer: My work, Projects, Messages, Symbol labelling, and Updates from VED.
+  - Client: My projects, Messages.
+- A number beside a menu item counts what is waiting: unread messages, plans to review,
+  people waiting for an account. It is read again every minute and after each change.
+- The button with the person's name opens Your account, the dark theme and Sign out. It is
+  the same for every role.
+- Settings (Admin only) holds what everyone shares: shared defaults, process and terms,
+  symbol labelling, the activity log and workspace data.
+- Old addresses still open the right page: `#/app/settings` opens Your account, and
+  `#/app/settings?section=users` opens People.
+- The plan editor fills the window, so its menu opens from the button at the top left.
+
 ## Accounts and sign-in
 
 - Admin creates Designer and Client accounts with a username and password
-  (Settings → Users). Names are first/middle/last; phone (7+ digits) and location are
+  (People). Names are first/middle/last; phone (7+ digits) and location are
   required. Google never merges users by email; existing users link Google after signing
-  in (User settings → Sign-in methods).
+  in (Your account → Signing in).
 - Google sign-up (T2.1): someone VED does not know who signs in with Google sees "VED has
-  not opened your account yet" and gets no session. The request appears under Settings →
-  Users → Sign-up requests; Activate creates a Client account linked to that Google
+  not opened your account yet" and gets no session. The request appears under
+  People → Sign-up requests; Activate creates a Client account linked to that Google
   account and emails them (they can set a password later with "Forgot password"), Reject
   keeps it blocked.
   Repeat sign-ins update the same request.
@@ -49,7 +65,7 @@ All outputs are planning and estimation results, not approved electrical designs
 - Passwords need at least 8 characters.
 - Every code goes to the account email (the profile email, shown masked):
   - **Forgot password** (`#/forgot`): the code and the new password on one page.
-  - **Change password** in User settings: code → new password. The old password is not
+  - **Change password** in Your account: code → new password. The old password is not
     needed, so an Admin who forgot it can still change it.
   - **Change email**: a code to the new address confirms it.
 - Every new password is logged with who set it and when, never the password itself
@@ -108,7 +124,7 @@ All outputs are planning and estimation results, not approved electrical designs
 - The Client's free times limit site visits: while the Client has upcoming ones, the visit form
   offers only those and the server refuses anything else. If the Client gave none, any future
   time can be booked and the page says so. "Client's free times" lists them, read-only.
-- Site-visit publication gate: Admin settings → "6. Client publication" has "Require a
+- Site-visit publication gate: Settings → Shared defaults → "6. Client publication" has "Require a
   completed site visit before publishing", on by default. While it is on, approving a
   Designer proposal and publishing the approved BOM both answer 409 until the project has
   a site visit marked completed. An Admin can turn it off. Returning a proposal is never
@@ -127,7 +143,7 @@ All outputs are planning and estimation results, not approved electrical designs
 - Final bid (Admin only): on the project page the Admin enters the floor area and
   finalizes the bid from the approved BOM. The server adds the extra charges (a percentage
   of materials), labor (rate per m² × floor area) and then markup on that subtotal, using
-  the rates in Admin settings at that moment. Those rates and every amount are kept with
+  the rates in Settings at that moment. Those rates and every amount are kept with
   the finalization, so later rate changes never alter it. Finalizing is refused while the
   approved BOM has unpriced or unmeasured rows, uses more than one currency, or a rate is
   not set. Each finalization saves its grand total as a new, unpublished quotation version,
@@ -183,10 +199,10 @@ All outputs are planning and estimation results, not approved electrical designs
 - A plan without a custom name is shown as "<floor> – <layout> layout" (for example
   "Ground Floor – Lighting + Power layout"), so renaming the floor renames it. A name a
   Designer gives the plan always wins.
-- Admin settings → Shared defaults → Bid rates: labor rate per m² of floor area, extra
+- Settings → Shared defaults → Bid rates: labor rate per m² of floor area, extra
   charges (% of materials) and markup (% of materials + labor). They start empty (no
   assumed rates) and only Admins can see or change them. Used by bid finalization (T3.4).
-- Admin settings → Process and terms: the text a Client must agree to before sending a
+- Settings → Process and terms: the text a Client must agree to before sending a
   project request. Each save is a new version, and earlier versions stay readable as proof
   of what was agreed. Until the first save, the page warns that Clients agree to nothing and
   offers a draft of the app's steps for VED to review. It has no legal terms. The
@@ -319,30 +335,30 @@ All outputs are planning and estimation results, not approved electrical designs
 
 ## Messaging and notifications
 
-- One Inbox/Sent layout for all roles. Admin can compose to any active user; Clients
-  and Designers write to the Admin inbox. Replies append to the conversation.
-- The public home page has a contact form for visitors (no account; Admin replies
-  by email link). Limit: five messages per hour per user or address.
+- Messages (`#/app/messages`) lists every conversation of a person in one place, newest first:
+  about a project, or with VED's office. "All", "Projects" and "VED office" narrow the list. The
+  open conversation is in the address, so Back and refresh keep it. Reading one clears its count.
+- "New message" lets an Admin write to any active user. Clients and Designers get "Ask VED",
+  which goes to every Admin. Replies are added to the same conversation.
+- The public home page has a contact form for visitors. They have no account, so an Admin
+  answers them by email from the same list. Limit: five messages per hour per user or address.
 - Project messages: each project has one conversation between its Client, VED Admin and the
   assigned Designer. Nobody else can read or post; a Designer who is reassigned loses access
   at once, and the new one sees the earlier messages. A Client can write as soon as the
   request is sent. Messages are plain text (up to 2,000 characters) and can't be edited or
   deleted. The `project_messages` and `project_message_reads` tables are new: run
   `python -m app.core.schema` on an existing database.
-  - Every role has a bell with the number of unread project messages. A Designer finds them
-    in the bell's Messages tab. Opening one shows the conversation without leaving the page.
-  - The conversation also opens from "Project messages" on the project page, or "Messages"
-    in the Client's project list. New messages appear within a minute.
-  - This is separate from the Inbox above, which stays for messages to VED Admin.
+  - "Messages" on the project page and in the Client's project list opens the project's
+    conversation on the Messages page. New messages appear within a minute.
+  - The plan editor keeps its bell, which opens the conversation without leaving the drawing.
 - `/api/conversations` lists both kinds of conversation together, newest first, 30 at a time,
   with the unread count and who wrote last. Each person sees only what they could already open.
   Reading and replying stay with the two APIs above.
 - Designers get comment and system notifications (catalog/default changes) from
-  existing Admin activity records.
+  existing Admin activity records, under Updates in their menu and in the plan editor's bell.
 
-The note with a plan, the password date, who returned a request, the Client's visits and
-history, and the one conversation list are ready on the server (24 December 2026). No screen
-shows them yet; the redesigned screens will.
+The note with a plan, who returned a request, and the Client's visits and history are ready on
+the server (24 December 2026). No screen shows them yet; the redesigned screens will.
 
 ## Where the older notes went
 
