@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 
 import { WorkspaceSidebar } from '../../components/WorkspaceSidebar.jsx'
 import { getProtectedRouteRedirect } from '../../routes/authRoutes.js'
@@ -28,8 +28,10 @@ const Viewer3DPage = lazy(() => import('../viewer-3d/Viewer3DPage.jsx'))
 
 export function ProtectedAppPage({ route, session }) {
   const [navigationBlocked, setNavigationBlocked] = useState(false)
+  const wasSignedIn = useRef(false)
   useEffect(() => {
-    const redirect = getProtectedRouteRedirect(session.status)
+    if (session.status === 'authenticated') wasSignedIn.current = true
+    const redirect = getProtectedRouteRedirect(session.status, wasSignedIn.current)
     if (redirect) {
       window.location.replace(redirect)
     }
@@ -37,17 +39,14 @@ export function ProtectedAppPage({ route, session }) {
 
   if (session.status === 'loading' || session.status === 'unauthenticated') {
     return (
-      <main className="auth-shell">
-        <div className="auth-message auth-route-status" role="status">
-          <span className="auth-spinner" aria-hidden="true" />
-          Verifying application access…
-        </div>
+      <main className="grid min-h-svh place-items-center bg-background text-muted-foreground">
+        <p className="m-0" role="status">Opening VED…</p>
       </main>
     )
   }
 
   if (session.status === 'error') {
-    return <AuthRecoveryScreen onRetry={session.retry} unavailable />
+    return <AuthRecoveryScreen onRetry={session.retry}/>
   }
 
   const projectRoute = parseProjectRoute(route)

@@ -10,16 +10,18 @@ All outputs are planning and estimation results, not approved electrical designs
   (Settings → Users). Names are first/middle/last; phone (7+ digits) and location are
   required. Google never merges users by email; existing users link Google after signing
   in (User settings → Sign-in methods).
-- Google sign-up (T2.1): someone VED does not know who signs in with Google sees "VED Admin
-  will review your request" and gets no session. The request appears under Settings →
+- Google sign-up (T2.1): someone VED does not know who signs in with Google sees "VED has
+  not opened your account yet" and gets no session. The request appears under Settings →
   Users → Sign-up requests; Activate creates a Client account linked to that Google
   account (they can set a password later with "Forgot password"), Reject keeps it blocked.
   Repeat sign-ins update the same request.
-- Sign-in works like Google's: enter an email or username, then the password, or use
-  "Sign in with Google". There is no extra code step on a new device.
+- Sign-in is one step (U2): email or username with the password, or "Continue with Google".
+  A wrong name and a wrong password get the same message, so it never tells whether an account
+  exists. Someone already signed in goes straight to the app. There is no extra code step on
+  a new device.
 - Passwords need at least 8 characters.
 - Every code goes to the account email (the profile email, shown masked):
-  - **Forgot password** on the sign-in page: code → new password.
+  - **Forgot password** (`#/forgot`): the code and the new password on one page.
   - **Change password** in User settings: code → new password. The old password is not
     needed, so an Admin who forgot it can still change it.
   - **Change email**: a code to the new address confirms it.

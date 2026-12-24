@@ -35,7 +35,7 @@ canvas that the owner has. Nothing here changes prices, routing, permissions or 
 | Ticket | Work | Needs | Status |
 |---|---|---|---|
 | U1 | Theme, shared parts, icon set, motion settings | – | Done 24 December 2026 |
-| U2 | Sign-in and forgot password: one page, one step | U1 | Not started |
+| U2 | Sign-in and forgot password: one page, one step | U1 | Done 24 December 2026 |
 | U3 | Register with a form or Google; an Admin activates the account. Adds one table | U2 | Not started |
 | U4 | Landing page with a sample plan to try | U1 | Not started |
 | U5 | Menus and profile menu; old links still open. Messages in one place | U1 | Not started |

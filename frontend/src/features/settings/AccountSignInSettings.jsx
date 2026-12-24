@@ -72,7 +72,7 @@ export function AccountSignInSettings() {
             <label>5-digit code<input {...CODE_INPUT}/></label>
             <label>Username<input name="username" defaultValue={methods.username || ''} required minLength={3} maxLength={80} pattern="[A-Za-z0-9._@+\-]+" autoComplete="username"/></label>
             <PasswordFields passwordLabel="New password" confirmLabel="Confirm new password" disabled={busy}/>
-            <button className="signin-switch" type="button" disabled={busy} onClick={sendPasswordCode}>Send another code</button>
+            <Button variant="ghost" size="sm" className="justify-self-start underline underline-offset-3" disabled={busy} onClick={sendPasswordCode}>Send another code</Button>
           </>}
           {editing === 'email' && (challenge ? <label>5-digit code<input {...CODE_INPUT}/></label>
             : <label>New email address<input name="email" type="email" required maxLength={254} defaultValue={methods.email || ''} autoComplete="email"/></label>)}

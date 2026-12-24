@@ -171,6 +171,10 @@ more_horiz, notifications, notifications_off, person, redo, remove,
 rotate_left, rotate_right, save, sell, settings, space_dashboard, straighten,
 task, undo, upload, visibility, visibility_off, warning
 
+The "G" on the "Continue with Google" button is Google's logo, used as its sign-in
+branding rules allow: https://developers.google.com/identity/branding-guidelines
+It is a trademark of Google LLC and is not covered by this project's license.
+
 Lucide icons come from the lucide-react package (section 2). Electrical symbols
 on plans come from the approved VED legend, not from an icon set.
 

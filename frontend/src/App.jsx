@@ -1,8 +1,9 @@
 import vedLogo from './assets/ved-logo.png'
 import { AUTH_ENABLED } from './api/auth.js'
 import { ProtectedAppPage } from './features/auth/ProtectedAppPage.jsx'
-import { SignInPage } from './features/auth/SignInPage.jsx'
+import { AuthPages } from './features/auth/AuthPages.jsx'
 import { useAuthSession } from './features/auth/useAuthSession.js'
+import { isAuthRoute } from './routes/authRoutes.js'
 import { useHashRoute } from './routes/useHashRoute.js'
 import { ContactForm } from './features/contact/ContactForm.jsx'
 
@@ -310,8 +311,8 @@ function App() {
   const appPath = route.split('?')[0]
   const session = useAuthSession({ enabled: AUTH_ENABLED })
 
-  if (AUTH_ENABLED && route === '/signin') {
-    return <SignInPage session={session} />
+  if (AUTH_ENABLED && isAuthRoute(route)) {
+    return <AuthPages route={route} session={session} />
   }
 
   if (

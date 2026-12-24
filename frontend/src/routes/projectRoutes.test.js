@@ -97,6 +97,7 @@ describe('project hash routes', () => {
     expect(getProtectedRouteRedirect('unauthenticated')).toBe(
       '#/signin?reason=authentication-required',
     )
+    expect(getProtectedRouteRedirect('unauthenticated', true)).toBe('#/signin')
     expect(getProtectedRouteRedirect('authenticated')).toBeNull()
   })
 })
