@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { workflowRequest } from '../../api/clientWorkflow.js'
 import { Button } from '../../components/ui/button.jsx'
+import { Loading } from '../../components/ui/loading.jsx'
 import { ProjectIntakeFields } from './ProjectIntakeFields.jsx'
 import { ProcessTermsAgreement } from './ProcessTermsAgreement.jsx'
 import { intakePayload, intakeValues } from './projectIntake.js'
@@ -36,7 +37,7 @@ export function ClientRequestEdit({ project, onSaved, onClose, onBusyChange }) {
     } finally { setBusy(false); onBusyChange?.(false) }
   }
 
-  if (!request) return error ? <p role="alert">{error}</p> : <p role="status">Loading your request…</p>
+  if (!request) return error ? <p role="alert">{error}</p> : <Loading label="Loading your request…"/>
   if (!request.editable) return <p className="client-muted">This request is not open for editing. Admin reopens it when something needs to change.</p>
   return <form className="client-plan-submission" onSubmit={submit}>
     {request.return_note && <p className="client-return-note"><strong>Returned by Admin:</strong> {request.return_note}</p>}

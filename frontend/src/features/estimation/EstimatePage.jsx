@@ -7,6 +7,7 @@ import { workflowRequest } from '../../api/clientWorkflow.js'
 import { getProjectHref } from '../../routes/projectRoutes.js'
 import { Button } from '../../components/ui/button.jsx'
 import { Input } from '../../components/ui/input.jsx'
+import { Loading } from '../../components/ui/loading.jsx'
 import { ApprovedClientBOM } from '../projects/ApprovedClientBOM.jsx'
 import { BOMPanel } from './BOMPanel.jsx'
 import { PDFExportButton } from './PDFExportButton.jsx'
@@ -14,7 +15,7 @@ import { PDFExportButton } from './PDFExportButton.jsx'
 // The Client's cost is the BOM an Admin captures when approving a Designer
 // proposal (panel audit D1). Staff see the same captured copy here.
 function ApprovedBOMSection({ projectId, approved }) {
-  if (approved.state === 'loading') return <p role="status">Loading the Client's approved BOM…</p>
+  if (approved.state === 'loading') return <Loading label="Loading the Client's approved BOM…" rows={2}/>
   if (approved.state === 'unavailable') return null  // project missing or not accessible; the page already says so
   if (approved.state === 'error') return <p role="alert">{approved.error}</p>
   if (!approved.value?.estimate) return <section className="workflow-panel" aria-labelledby="approved-bom-title">
@@ -192,7 +193,7 @@ function EstimateWorkspace({ projectId, session }) {
     </div>
     <div className="studio-estimate-workbench">
       <section className="studio-panel" aria-labelledby="estimate-history-title"><div className="studio-panel-heading"><h2 id="estimate-history-title">Estimate breakdown</h2><PDFExportButton projectId={projectId} estimate={selected} subject="Project cost estimate" label="Export cost estimate PDF"/></div>
-        {historyState === 'loading' && <p role="status">Loading saved estimates…</p>}
+        {historyState === 'loading' && <Loading label="Loading saved estimates…"/>}
         {historyError && <p role="alert">{historyError}</p>}
         {selected && <p className="studio-panel-note">Captured price source: {selected.source?.project_pricing
           ? `Client version ${selected.source.project_pricing.version_number} · ${selected.source.project_pricing.filename}`

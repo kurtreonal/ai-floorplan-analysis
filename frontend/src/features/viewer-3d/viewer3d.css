@@ -14,7 +14,7 @@
 .studio-navigation-help summary { cursor: pointer; padding: 7px 10px; border: 1px solid var(--paper-line, #bdc9c6); border-radius: 7px; background: var(--white, #fffdf5); }
 .studio-navigation-help p { position: absolute; bottom: 100%; margin: 0 0 8px; padding: 12px; width: min(320px, 55vw); border: 1px solid var(--paper-line, #bdc9c6); border-radius: 7px; background: var(--white, #fffdf5); line-height: 1.5; }
 .studio-navigation-help summary:focus-visible { outline: 2px solid var(--accent, #ff7a45); outline-offset: 3px; }
-.viewer-3d-webgl-fallback, .viewer-3d-route-state, .viewer-3d-error { display: grid; place-content: center; min-height: 320px; padding: 32px; border: 1px solid #cbd5df; border-radius: 12px; background: #fff; text-align: center; }
+.viewer-3d-webgl-fallback, .viewer-3d-error { display: grid; place-content: center; min-height: 320px; padding: 32px; border: 1px solid #cbd5df; border-radius: 12px; background: #fff; text-align: center; }
 .viewer-3d-error { gap: 12px; max-width: 760px; margin: 40px auto; }
 .viewer-3d-error h1, .viewer-3d-error p { margin: 0; }
 .viewer-3d-error a { color: #17324d; font-weight: 750; }

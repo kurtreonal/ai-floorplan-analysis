@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/button.jsx'
 import { FieldError } from '../../components/ui/field.jsx'
 import { ChoiceGroup, FormField } from '../../components/ui/form-field.jsx'
 import { Icon } from '../../components/ui/icon.jsx'
+import { Loading } from '../../components/ui/loading.jsx'
 import { Textarea } from '../../components/ui/textarea.jsx'
 import { useSend } from '../../lib/useSend.js'
 import { getAdminHref } from '../../routes/projectRoutes.js'
@@ -55,7 +56,7 @@ function Assign({ project, onChanged }) {
   return <section aria-labelledby="decision-title">
     <PartHeading id="decision-title" tabIndex={-1} title="Who draws the plan?"/>
     <form className="mt-3 flex max-w-[640px] flex-col gap-4.5" onSubmit={assign}>
-      {loadError ? <p role="alert" className="m-0 text-destructive">{loadError}</p> : !people ? <p role="status" className="m-0 text-muted-foreground">Loading the designers…</p>
+      {loadError ? <p role="alert" className="m-0 text-destructive">{loadError}</p> : !people ? <Loading label="Loading the designers…" plain rows={2}/>
         : !people.length ? <p className="m-0">No designer can sign in yet. Add one in <a href={getAdminHref('users')} className="font-semibold text-foreground underline underline-offset-3">People</a>.</p>
           : <ChoiceGroup legend="Designer" options={people.map(person => [String(person.id), person.id === project.preferred_designer_id ? `${person.label} (asked for)` : person.label])} value={designer} onChange={value => { setPicked(value); setWrong('') }} disabled={busy} error={wrong}/>}
       <FormField label="Instructions for the designer" optional>{props => <Textarea rows={3} maxLength={2000} value={text} disabled={busy} onChange={event => setText(event.target.value)} {...props}/>}</FormField>
@@ -67,7 +68,7 @@ function Assign({ project, onChanged }) {
 
 function RequestFiles({ project, planData }) {
   const { plans, state, error, retry } = planData
-  if (state === 'loading') return <p role="status" className="mt-3 mb-0 text-muted-foreground">Loading the files…</p>
+  if (state === 'loading') return <Loading label="Loading the files…" plain rows={2} className="mt-5"/>
   if (state === 'error') return <div className="mt-3 flex flex-col items-start gap-3"><p role="alert" className="m-0">{error}</p><Button variant="outline" onClick={retry}>Try again</Button></div>
   if (!plans.length) return <p className="mt-3 mb-0">{project.blueprint_availability === 'unavailable' ? 'The client has no floor plan. The designer draws it.' : project.blueprint_availability === 'later' ? 'The client sends the floor plan later.' : 'No file yet.'}</p>
   return <ul className="mt-3 mb-0 flex list-none flex-col gap-4 p-0">{plans.map(plan => <li key={plan.id}>

@@ -14,6 +14,7 @@ import { useSavedRoute } from '../routing/useSavedRoute.js'
 import { projectRoute } from '../routing/routeProjection.js'
 import { CircuitPlanningPanel } from '../routing/CircuitPlanningPanel.jsx'
 import { Button } from '../../components/ui/button.jsx'
+import { PageLoading } from '../../components/ui/loading.jsx'
 import { Box, Layers3, Save } from 'lucide-react'
 import { useUserPreferences } from '../settings/useUserPreferences.js'
 import { formatDisplayLength } from '../settings/userPreferences.js'
@@ -257,7 +258,7 @@ export function LayoutEditorPage({ projectId, projectFloorId, session, onDirtyCh
     setAnnouncement('Unsaved symbol position changes were discarded.')
   }
 
-  if (state.status === 'loading') return <div className="layout-page-state" role="status">Loading the current canonical layout…</div>
+  if (state.status === 'loading') return <PageLoading label="Opening the layout…"/>
 
   if (state.status === 'error') {
     return (

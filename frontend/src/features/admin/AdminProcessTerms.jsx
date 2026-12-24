@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { workflowRequest } from '../../api/clientWorkflow.js'
 import { Button } from '../../components/ui/button.jsx'
+import { Loading } from '../../components/ui/loading.jsx'
 
 const when = value => value ? new Date(value).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : ''
 
@@ -28,7 +29,7 @@ export function AdminProcessTerms() {
   }
   return <section aria-labelledby="process-terms-title"><h2 id="process-terms-title">Process and terms</h2>
     <p>Clients read this and tick a checkbox before they send a project request. VED keeps the version and the date with each request.</p>
-    {!record && !error && <p role="status">Loading the process and terms…</p>}
+    {!record && !error && <Loading label="Loading the process and terms…"/>}
     {record && <form className="admin-config-form process-terms-form" onSubmit={save}>
       {latest ? <p>Current: version {latest.version}, saved {when(latest.created_at)}{latest.created_by_name ? ` by ${latest.created_by_name}` : ''}.</p>
         : <p role="note" className="process-terms-warning"><strong>No text is saved yet, so Clients agree to nothing.</strong> The text below is a draft of how the app works, for VED to review. It has no legal terms. Clients see it only after you save it.</p>}

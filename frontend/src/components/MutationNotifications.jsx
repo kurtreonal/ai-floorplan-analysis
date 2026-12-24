@@ -28,7 +28,8 @@ function actionMessage(path, method) {
   if (/\/process|\/interpretation.*jobs|\/drawing-selection/.test(path)) return 'Analysis request accepted.'
   if (/\/symbol-legends/.test(path)) return 'Legend changes saved.'
   if (/\/prices|\/pricing|\/materials|\/assemblies/.test(path)) return 'Material pricing updated.'
-  if (/\/application-defaults/.test(path)) return 'Shared defaults saved.'
+  // Wire and conduit is saved with the shared defaults, and has its own notices.
+  if (/\/application-defaults/.test(path)) return window.location.hash.startsWith('#/app/admin/pairs') ? null : 'Shared defaults saved.'
   if (/\/measurement|\/scale|\/elevation/.test(path)) return 'Plan settings saved.'
   if (/\/reviews|\/review$/.test(path)) return 'Draft changes saved.'
   // The project list itself says that a project was deleted.

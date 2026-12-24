@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { X } from 'lucide-react'
 import { Button } from '../../components/ui/button.jsx'
+import { Loading } from '../../components/ui/loading.jsx'
 import { fetchItemPrices, saveIndividualPrices } from '../../api/itemPricing.js'
 import { legendDescription } from '../../api/legendChoices.js'
 import { displayUnit } from '../../utils/displayUnits.js'
@@ -56,7 +57,7 @@ export function IndividualPriceEditor({projectId,floorPlanId,disabled,onSaved}) 
           <Dialog.Close asChild><Button variant="ghost" size="icon" disabled={busy} aria-label="Close price editor"><X aria-hidden="true" size={18}/></Button></Dialog.Close></header>
         <div className="bom-price-filters"><input aria-label="Find device or path" placeholder="Find device or path…" value={query} onChange={event=>setQuery(event.target.value)}/>
           <select aria-label="Item type" value={filter} onChange={event=>setFilter(event.target.value)}><option value="all">All items</option><option value="device">Devices</option><option value="path">Wiring paths</option></select></div>
-        {!loaded && !error && <p role="status">Loading prices…</p>}
+        {!loaded && !error && <Loading label="Loading prices…"/>}
         <form onSubmit={event=>{event.preventDefault();save()}}>
           <fieldset disabled={busy || uncertain}>
             <div className="bom-price-items">{rows.map(row=><div key={row.item_key} className="bom-price-item">

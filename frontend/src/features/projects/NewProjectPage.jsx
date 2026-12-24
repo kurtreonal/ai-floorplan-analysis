@@ -14,7 +14,7 @@ import { intakePayload, intakeValues, localToday, SERVICE_CATEGORIES, SERVICE_SC
 import { useAccounts } from './useAccounts.js'
 
 const PLAN_CHOICES = [['available_now', 'Available now'], ['later', 'The client sends it later'], ['unavailable', 'There is none, draw it from scratch']]
-const PAIR = 'grid grid-cols-2 gap-x-5 gap-y-4.5 phone:grid-cols-1'
+const PAIR = 'grid grid-cols-2 gap-x-5 gap-y-4.5 phone:grid-cols-1 wide:grid-cols-3 wide:gap-x-8'
 const FIELDS = ['client', 'contactNumber', 'name', 'location', 'allocatedBudget', 'serviceCategory', 'serviceScopes', 'blueprintAvailability', 'preferredStartDate', 'designer']
 
 /** "₱85,000" is a fine answer for 85000. */
@@ -89,7 +89,7 @@ export function NewProjectPage() {
   }
 
   const loadError = clients.error || designers.error
-  return <div className="max-w-[1080px]">
+  return <div>
     <nav aria-label="Breadcrumb"><a href="#/app/projects" className="inline-flex min-h-9 items-center text-[15px] text-muted-foreground underline underline-offset-3 hover:text-foreground focus-visible:outline-3 focus-visible:outline-ring">Projects</a></nav>
     <PageHeading title="New project"/>
     {loadError && <Alert variant="destructive" className="mb-5">The clients and designers could not be loaded. Open this page again.</Alert>}
@@ -112,8 +112,10 @@ export function NewProjectPage() {
         <FormField label="Preferred start date" optional error={errorOf('preferredStartDate')}>{props => <Input type="date" min={today} max="9999-12-31" {...field('preferredStartDate', props)}/>}</FormField>
       </div></PageSection>
       <PageSection title="Designer">
-        <div className={PAIR}><FormField label="Assign to" error={errorOf('designer')}>{props => <NativeSelect {...field('designer', props)}><option value="">{designers.people ? 'Choose a designer' : 'Loading…'}</option>{options(designers.people || [])}</NativeSelect>}</FormField></div>
-        <FormField label="Instructions for the designer" optional>{props => <Textarea rows={3} maxLength={2000} {...field('designerInstructions', props)}/>}</FormField>
+        <div className={PAIR}>
+        <FormField label="Assign to" error={errorOf('designer')}>{props => <NativeSelect {...field('designer', props)}><option value="">{designers.people ? 'Choose a designer' : 'Loading…'}</option>{options(designers.people || [])}</NativeSelect>}</FormField>
+        <FormField label="Instructions for the designer" optional className="col-span-full wide:col-span-2">{props => <Textarea rows={3} maxLength={2000} {...field('designerInstructions', props)}/>}</FormField>
+        </div>
       </PageSection>
       <div className="flex flex-col gap-4.5 border-t border-border pt-6">
         {tried && wrong.length > 0 && <Alert variant="destructive">Correct {wrong.length === 1 ? '1 field' : `${wrong.length} fields`} above to create the project.</Alert>}

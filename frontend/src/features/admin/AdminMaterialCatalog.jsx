@@ -2,6 +2,7 @@ import { displayUnit } from '../../utils/displayUnits.js'
 import { useEffect,useRef,useState } from 'react'
 import { adminMaterialCatalog,saveAdminMaterialPrice } from '../../api/materialPrices.js'
 import { Button } from '../../components/ui/button.jsx'
+import { Loading } from '../../components/ui/loading.jsx'
 import { legendSearchText } from '../../api/legendChoices.js'
 import './adminCatalog.css'
 import {CatalogItemForm} from './CatalogItemForm.jsx'
@@ -26,6 +27,6 @@ export function AdminMaterialCatalog({onImport,onOpenAssemblies}){
     {error && <p role="alert">{error}</p>}{message && <p role="status">{message}</p>}
     <div className="material-import-table" ref={tableRef}><table><thead><tr><th>Material</th><th>Unit</th><th>Price</th><th><span className="sr-only">Action</span></th></tr></thead><tbody>{visible.slice(start,start+pageSize).map(row=><tr key={row.id}><td><strong>{row.name}</strong><small className="admin-item-meta">{row.code} / {row.category}</small>{!row.is_active && <small>Inactive</small>}</td><td>{displayUnit(row.unit)}</td><td>{row.unit_price===null?'—':`${row.currency} ${Number(row.unit_price).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:4})}`}</td><td><Button variant="ghost" title={row.is_assembly?'Change its parts in Device assemblies':undefined} disabled={busy || !row.is_active} onClick={()=>{if(row.is_assembly){onOpenAssemblies?.();return}setAdding(false);setEditing(row);setMessage('')}}>{row.is_assembly?'Edit assembly':'Edit price'}</Button></td></tr>)}</tbody></table></div>
     {visible.length>0 && <nav className="admin-pagination" aria-label="Catalog pages"><small role="status">{start+1}–{Math.min(start+pageSize,visible.length)} of {visible.length} items</small><Button variant="outline" disabled={currentPage===0} onClick={()=>changePage(currentPage-1)}>Previous</Button><span>Page {currentPage+1} of {pageCount}</span><Button variant="outline" disabled={currentPage+1===pageCount} onClick={()=>changePage(currentPage+1)}>Next</Button></nav>}
-    {loading && <p role="status">Loading materials…</p>}{!loading && !visible.length && !error && <p>No matching materials.</p>}
+    {loading && <Loading label="Loading materials…" rows={6}/>}{!loading && !visible.length && !error && <p>No matching materials.</p>}
   </section>
 }

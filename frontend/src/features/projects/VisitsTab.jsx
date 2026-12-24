@@ -7,6 +7,7 @@ import { Empty, EmptyDescription, EmptyTitle } from '../../components/ui/empty.j
 import { FieldError } from '../../components/ui/field.jsx'
 import { FormField } from '../../components/ui/form-field.jsx'
 import { Input } from '../../components/ui/input.jsx'
+import { Loading } from '../../components/ui/loading.jsx'
 import { NativeSelect } from '../../components/ui/native-select.jsx'
 import { useSend } from '../../lib/useSend.js'
 import { timeRange } from './availabilityTimes.js'
@@ -50,7 +51,7 @@ export function VisitsTab({ project, onChanged }) {
   const set = key => event => setForm(current => ({ ...current, [key]: event.target.value }))
   return <div className="grid grid-cols-2 items-start gap-x-14 gap-y-9 max-[1080px]:grid-cols-1">
     <section aria-labelledby="visits-title"><PartHeading id="visits-title" title="Site visits"/>
-      {visits === null ? !loadError && <p role="status" className="mt-3 mb-0 text-muted-foreground">Loading the visits…</p>
+      {visits === null ? !loadError && <Loading label="Loading the visits…" rows={2} className="mt-5"/>
         : !visits.length ? <Empty className="mt-4"><EmptyTitle>No site visits yet</EmptyTitle><EmptyDescription className="mb-0">Book one to measure the place or talk with {client}.</EmptyDescription></Empty>
           : <ul className="mt-1 mb-0 list-none p-0">{visits.map(visit => {
             const label = timeRange(visit.scheduled_start, visit.scheduled_end), [status, variant] = STATUS[visit.status] || [visit.status]

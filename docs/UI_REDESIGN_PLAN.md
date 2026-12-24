@@ -17,7 +17,12 @@ canvas that the owner has. Nothing here changes prices, routing, permissions or 
 7. Text is at least 14 px and buttons are at least 44 px tall. The plan editor may use 36 px
    buttons.
 8. Motion takes 120 to 250 ms in the app, never loops, and stops with "reduce motion" on.
-   Amounts and quantities never count up.
+   Amounts and quantities never count up. The one exception is loading: its animation repeats
+   for as long as something is on its way.
+9. A page fills the window up to 1,900 px. From 1,680 px wide (`wide:`), lists, forms and
+   tasks sit side by side instead of leaving the right half empty. Running text stays short.
+10. Whatever loads shows `Loading` or `PageLoading` from `components/ui/loading.jsx`, never
+    only a line of text.
 
 ## What it is built with
 
@@ -42,7 +47,7 @@ canvas that the owner has. Nothing here changes prices, routing, permissions or 
 | U6 | Project page: progress, next step, tabs | U5 | Done 24 December 2026 (see below) |
 | U7 | Home for Admin and Designer | U5 | Done, 24 December 2026 |
 | U8 | Client pages, including phone | U5 | Not started |
-| U9 | Prices and materials, People, Settings | U5 | Not started |
+| U9 | Prices and materials, People, Settings | U5 | Wire and conduit done early, 24 December 2026 (see below); the rest not started |
 | U10 | Plan editor and 3D view | U5 | Not started |
 | U11 | Remove the old icon package and unused CSS; walk every role once more | all | Not started |
 
@@ -118,6 +123,31 @@ New shared parts: `lib/useLoaded.js` (loads a page, and again when someone retur
 minute) and `lib/leftNote.js` (one line that the next page shows once).
 
 Found on the way, for U10: the "?" of the help button in the plan editor is dark on dark.
+
+### After the owner tried U7
+
+The owner found four faults on 24 December 2026. All four were fixed before U8:
+
+- **Wire and conduit** (part of U9) was one long form with a wall of checkboxes per wire. It is
+  now a searchable table, one line per wire. Add and Edit open a panel at the side, with search
+  in every product list. The conduits a Designer may pick are searched and ticked in one list.
+  Each pair is saved from its own panel, and leaving with unsaved changes asks first. If someone
+  else changed the pairs meanwhile, what was typed stays and the newest pairs are loaded.
+- **Loading.** A quick answer shows nothing. A slower one shows gray shapes in the place of the
+  content, with a light that crosses them. After four seconds a line says that it is still
+  working, beside a wire that carries a pulse to a lamp. The plan editor and the 3D view show
+  the larger wire. `index.html` holds the same wire for the moment before the app itself has
+  loaded. With "reduce motion" on, everything stands still and the text stays.
+- **Big screens.** Rule 9. Home puts the other projects beside the tasks, Projects adds the
+  location, New project has three fields in a row, and Messages, Your account and Settings use
+  the full width.
+- **Re-analyze** was hidden in the plan's More menu since U6. It is a button on the plan's row
+  again, and asks before it starts.
+
+On a phone, the project list now shows the step under its bars, because the word was cut off.
+
+New shared parts: `combobox.jsx` (one choice with search), `side-panel.jsx` (a form at the side),
+`loading.jsx` and `lib/matches.js` (the word search).
 
 ### Until a screen has its own ticket
 

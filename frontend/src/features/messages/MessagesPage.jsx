@@ -5,6 +5,7 @@ import { Alert } from '../../components/ui/alert.jsx'
 import { Badge } from '../../components/ui/badge.jsx'
 import { Button } from '../../components/ui/button.jsx'
 import { Icon } from '../../components/ui/icon.jsx'
+import { Loading } from '../../components/ui/loading.jsx'
 import { PageHeading } from '../../components/ui/page-heading.jsx'
 import { Skeleton } from '../../components/ui/skeleton.jsx'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs.jsx'
@@ -48,16 +49,16 @@ export function MessagesPage({ user, conversation, compose = false }) {
   function back() { window.location.assign(getMessagesHref()) }
   const newLabel = admin || user.role === 'DESIGNER' ? 'New message' : 'Ask VED'
 
-  return <section className="mx-auto max-w-[1080px] min-[861px]:mx-0" aria-label="Messages">
+  return <section aria-label="Messages">
     <PageHeading title="Messages"><Button variant="outline" onClick={() => { setSent(''); setWriting(true) }}>{newLabel}</Button></PageHeading>
     {sent && <Alert variant="success" className="mb-4">{sent}</Alert>}
-    <div className="grid min-h-140 grid-cols-[minmax(260px,350px)_minmax(0,1fr)] overflow-hidden rounded-xl border border-border min-[861px]:h-[calc(100dvh-160px)] phone:min-h-0 phone:grid-cols-1">
+    <div className="grid min-h-140 grid-cols-[minmax(260px,350px)_minmax(0,1fr)] wide:grid-cols-[440px_minmax(0,1fr)] overflow-hidden rounded-xl border border-border min-[861px]:h-[calc(100dvh-160px)] phone:min-h-0 phone:grid-cols-1">
       <section aria-label="Conversations" className={cn('flex min-h-0 min-w-0 flex-col border-r border-border bg-muted phone:border-r-0', conversation && 'phone:hidden')}>
         <Tabs value={kind} onValueChange={value => { setKind(value); setFeed(null) }} className="flex min-h-0 flex-1 flex-col">
           <TabsList aria-label="Filter the conversations" className="shrink-0 gap-5 px-4">{KINDS.map(([value, label]) => <TabsTrigger key={value} value={value}>{label}</TabsTrigger>)}</TabsList>
           <TabsContent value={kind} tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
             {error && <div className="p-4"><p role="alert" className="mt-0 mb-3 text-destructive">{error}</p><Button variant="outline" onClick={() => load()}>Try again</Button></div>}
-            {!feed && !error && <div role="status" aria-label="Loading conversations" className="flex flex-col gap-3 p-4">{[1, 2, 3].map(row => <Skeleton key={row} className="h-14"/>)}</div>}
+            {!feed && !error && <Loading label="Loading conversations" className="p-4">{[1, 2, 3, 4].map(row => <Skeleton key={row} className="h-14"/>)}</Loading>}
             {feed && !feed.items.length && <p className="m-0 p-4 text-muted-foreground">{EMPTY[kind]}</p>}
             <ul className="m-0 list-none p-0">{feed?.items.map(item => {
               const open = conversation?.kind === item.kind && conversation.id === item.id

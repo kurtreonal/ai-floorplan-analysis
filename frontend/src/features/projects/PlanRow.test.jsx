@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cancelProcessingJob, fetchProcessingJob, ProcessingJobApiError, startFloorPlanProcessing } from '../../api/processingJobs.js'
 import { workflowRequest } from '../../api/clientWorkflow.js'
@@ -308,11 +308,12 @@ describe('what the row offers', () => {
 
   it('reads a plan again only after asking', async () => {
     startFloorPlanProcessing.mockResolvedValueOnce({ job_id: 50, status: 'queued' })
-    show({}, read); openMenu()
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Find the devices again' }))
-    expect(await screen.findByText(/You then check every device again/)).toBeTruthy()
+    show({}, read)
+    fireEvent.click(button('Re-analyze'))
+    const dialog = within(await screen.findByRole('alertdialog', { name: 'Re-analyze this plan?' }))
+    expect(dialog.getByText(/It normally keeps what you corrected or added/)).toBeTruthy()
     expect(startFloorPlanProcessing).not.toHaveBeenCalled()
-    await press('Find them')
+    await act(async () => { fireEvent.click(dialog.getByRole('button', { name: 'Re-analyze' })) })
     expect(startFloorPlanProcessing).toHaveBeenCalledTimes(1)
   })
 
@@ -325,12 +326,17 @@ describe('what the row offers', () => {
   it('lets an Admin look, not change', async () => {
     show({ canEdit: false })
     expect(button('Find the devices')).toBeNull()
+    cleanup(); show({ canEdit: false }, read)
+    expect(button('Re-analyze')).toBeNull()
+    cleanup(); show({ canEdit: false })
     openMenu()
     expect((await screen.findAllByRole('menuitem')).map(item => item.textContent)).toEqual(['What the plan shows', 'Download the original', 'File details'])
   })
 
   it('never reads a plan that was drawn from a blank sheet', async () => {
-    show({}, { latest_job: { ...job('completed', 100), type: 'manual_drawing' } }); openMenu()
+    show({}, { latest_job: { ...job('completed', 100), type: 'manual_drawing' } })
+    expect(button('Re-analyze')).toBeNull()
+    openMenu()
     const items = (await screen.findAllByRole('menuitem')).map(item => item.textContent)
     expect(items).toContain('Download the blank sheet')
     expect(items.join()).not.toMatch(/Find the devices|found devices/)

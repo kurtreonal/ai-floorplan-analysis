@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { applicationDefaults } from '../../api/applicationDefaults.js'
 import { adminMaterialCatalog } from '../../api/materialPrices.js'
 import { Button } from '../../components/ui/button.jsx'
+import { Loading } from '../../components/ui/loading.jsx'
 import { SearchableSelect } from './SearchableSelect.jsx'
 import { materialOptions } from './materialOptions.js'
 
@@ -40,7 +41,7 @@ export function AdminDefaults() {
   }
   return <section aria-labelledby="admin-defaults-title"><h2 id="admin-defaults-title">New-plan defaults</h2>
     <p>Set the starting values for future floor plans. A Designer can still edit individual plans. Saved measurements and overrides keep priority.</p>
-    {!record && !error && <p role="status">Loading shared defaults…</p>}
+    {!record && !error && <Loading label="Loading shared defaults…" rows={5}/>}
     {record && <form key={record.revision} className="admin-config-form" onSubmit={save}>
       <fieldset disabled={busy || !record.writable} className="admin-config-group"><legend>1. Height and wiring assumptions</legend><p>Used when the drawing or saved plan does not provide a value. These remain planning assumptions.</p>
         <div className="admin-config-grid">

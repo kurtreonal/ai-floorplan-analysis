@@ -6,8 +6,8 @@ import { Field, FieldDescription, FieldError, FieldLabel } from './field.jsx'
 const Optional = () => <span className="font-normal text-muted-foreground"> (optional)</span>
 
 /** `children` gets the id and the aria attributes: {props => <Input {...props}/>} */
-export function FormField({ label, optional = false, hint, error, className, children }) {
-  const id = useId()
+export function FormField({ id: given, label, optional = false, hint, error, className, children }) {
+  const own = useId(), id = given || own
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined
   return <Field className={className}>
     <FieldLabel htmlFor={id}>{label}{optional && <Optional/>}</FieldLabel>

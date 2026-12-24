@@ -13,6 +13,7 @@ import { Viewer3DCanvas } from './Viewer3DCanvas.jsx'
 import { Viewer3DErrorBoundary } from './Viewer3DErrorBoundary.jsx'
 import './viewer3d.css'
 import { Button } from '../../components/ui/button.jsx'
+import { PageLoading } from '../../components/ui/loading.jsx'
 import { Box, Layers3, RotateCcw, RefreshCw, Scan, Move3D } from 'lucide-react'
 import { ViewportFrame } from '../../components/ViewportFrame.jsx'
 import { WorkspacePanel } from '../../components/WorkspacePanel.jsx'
@@ -95,7 +96,7 @@ function SavedViewer({ projectId, projectFloorId }) {
         <input type="checkbox" checked={inspectUnderground} onChange={(event) => setInspectUnderground(event.target.checked)} /> Inspect underground paths through floor (X-ray)
       </label>}
       {inspectUnderground && <p role="note">X-ray inspection only: blue paths retain their entered below-floor elevation; the floor is not penetrated visually or modified.</p>}
-      {layoutState.status === 'loading' && <p role="status">Loading saved layout…</p>}
+      {layoutState.status === 'loading' && <PageLoading label="Building the 3D view…"/>}
       {layoutState.status === 'error' && <p role="alert">{layoutState.message}</p>}
       {layoutState.status === 'ready' && <Viewer3DErrorBoundary
         key={canvasAttempt}

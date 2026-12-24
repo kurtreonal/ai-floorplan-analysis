@@ -4,6 +4,7 @@ import { importTrainedLegends, importApprovedPdfLegends, listAdminLegends, saveA
 import { groupLegendChoices, legendSearchText, legendDescription,legendSourceSuffix,legendDisplayName } from '../../api/legendChoices.js'
 import {LegendArtworkPicker} from './LegendArtworkPicker.jsx'
 import { Button } from '../../components/ui/button.jsx'
+import { Loading } from '../../components/ui/loading.jsx'
 import './adminCatalog.css'
 
 export function AdminLegendPanel() {
@@ -103,7 +104,7 @@ export function AdminLegendPanel() {
         <Button variant="ghost" disabled={busy || !ready} onClick={()=>save(record)}>{record.is_active?'Deactivate':'Activate'}</Button>
       </td></tr>)}
       </tbody></table></div>
-      {busy && !ready && <p role="status">Loading device legends…</p>}{ready && !visible.length && <p>No legends match these filters.</p>}
+      {busy && !ready && <Loading label="Loading device legends…" rows={5}/>}{ready && !visible.length && <p>No legends match these filters.</p>}
       <section className="admin-catalog-tools" aria-label="Combine legend sources"><h3>Add source libraries</h3><p>These combine with the current library. Duplicate names are shown once; their source links are retained.</p>
         <Button variant="outline" disabled={busy || !ready || showForm} onClick={() => importTrainingCatalog()}>Import trained legends</Button>
         <Button variant="outline" disabled={busy || !ready || showForm} onClick={() => importTrainingCatalog(true)}>Import approved drawing legends</Button>

@@ -61,7 +61,9 @@
 .studio-project-table h3 { font-size: 16px; min-width: 160px; }
 .studio-project-table small { color: var(--ink-soft); font-size: 10px; font-weight: 400; }
 .studio-project-table tbody tr:hover { background: var(--paper); }
-.studio-settings { width: 100%; max-width: 1100px; margin-inline: auto; }
+.studio-settings { width: 100%; min-width: 0; }
+.studio-settings :is(.admin-config-grid, .admin-config-checks) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
+.studio-settings p { max-width: 80ch; }
 .studio-settings h1 { font-size: 32px; margin: 8px 0; }
 .studio-settings > p, .studio-settings small { color: var(--ink-soft); }
 .studio-settings fieldset { border: 1px solid var(--paper-line); border-radius: 8px; padding: 20px; margin-top: 24px; }
@@ -71,7 +73,7 @@
 .studio-settings .studio-field input { width:100%; min-width:0; min-height:40px; padding:9px 12px; border:1px solid var(--paper-line); border-radius:6px; background:var(--white); color:var(--ink); font:inherit; }
 .studio-settings :is(p, small) { font-size: 13px; }
 .studio-shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); background: var(--ved-background); }
-.studio-shell .project-app-main { width: auto; min-width: 0; max-width: 1900px; margin: 0; padding: 34px 44px 56px; }
+.studio-shell .project-app-main { width: 100%; min-width: 0; max-width: 1900px; margin: 0 auto; padding: 34px 44px 56px; }
 .studio-sheet-overlay { position: fixed; inset: 0; z-index: 50; background: rgb(12 17 23 / 65%); }
 .studio-field select { width: 100%; min-height: 40px; padding: 8px 11px; border: 1px solid var(--paper-line); border-radius: 6px; background: var(--white); color: var(--ink); font: inherit; font-size: 13px; }
 .studio-shell .studio-project-grid { gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
@@ -352,7 +354,7 @@
 
 /* Canvas-first drafting desk. The document continues below into live takeoff. */
 .studio-shell.studio-canvas-first { grid-template-columns: minmax(0, 1fr); }
-.studio-shell.studio-canvas-first .project-app-main { padding: 0; max-width: none; width: 100%; }
+.studio-shell.studio-canvas-first .project-app-main { padding: 0; max-width: none; }
 .studio-canvas-first .studio-review-page { position: relative; width: 100%; min-width: 0; margin: 0; padding: 0; display: block; }
 .studio-canvas-first .studio-viewport-frame { border: 0; border-radius: 0; min-height: 100dvh; }
 .studio-canvas-first .studio-review-headerbar { position: absolute; top: 14px; left: 14px; right: 56px; z-index: 22; border: 0; border-radius: 0; padding: 0; gap: 8px; background: transparent; flex-wrap: nowrap; }

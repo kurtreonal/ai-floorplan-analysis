@@ -80,7 +80,7 @@ describe('protected app detection route', () => {
       signOut: vi.fn(), retry: vi.fn(), error: null, isSigningOut: false,
     }
     render(<ProtectedAppPage route="/app/projects/15/floors/2/viewer-3d" session={session} />)
-    expect((await screen.findByText(/Loading the 3D viewer/)).getAttribute('role')).toBe('status')
+    expect((await screen.findByText(/Loading the 3D viewer/)).closest('[role="status"]')).toBeTruthy()
     expect(screen.getByRole('navigation', { name: 'Designer menu' })).toBeTruthy()
     expect(await screen.findByText('viewer 15/2')).toBeTruthy()
   })

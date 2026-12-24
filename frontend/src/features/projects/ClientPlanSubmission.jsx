@@ -2,6 +2,7 @@ import {LayoutTypeChoices} from './LayoutTypeChoices.jsx'
 import {useEffect,useRef,useState} from 'react'
 import {workflowRequest} from '../../api/clientWorkflow.js'
 import {Button} from '../../components/ui/button.jsx'
+import { Loading } from '../../components/ui/loading.jsx'
 import {ProjectIntakeFields} from './ProjectIntakeFields.jsx'
 import {allowedLayoutsForScopes,intakePayload,intakeValues} from './projectIntake.js'
 import {FLOOR_PLAN_ACCEPT} from './FloorPlanUploadForm.jsx'
@@ -69,7 +70,7 @@ export function ClientPlanSubmission({project,onSubmitted,onClose,embedded=false
   return <section className={`workflow-panel client-plan-submission${embedded?' is-embedded':''}`} aria-label={embedded?'Project request form':undefined} aria-labelledby={embedded?undefined:'client-submission-title'}>{!embedded&&<header className="account-section-heading"><div><h2 id="client-submission-title">{project?`Send plans · ${project.name}`:'Project details'}</h2><p>Admin reviews your request and assigns a designer.</p></div><Button variant="ghost" onClick={onClose} disabled={busy}>Back to projects</Button></header>}
     {!project && <p className="client-request-step">{onTermsStep?'Step 1 of 2: Process and terms':'Step 2 of 2: Project details and floor plans'}</p>}
     {onTermsStep && error && <p role="alert">{error}</p>}
-    {onTermsStep && !terms && (termsFailed?<Button type="button" variant="outline" onClick={()=>{setError('');setTermsFailed(false)}}>Load the process and terms</Button>:<p role="status">Loading the process and terms…</p>)}
+    {onTermsStep && !terms && (termsFailed?<Button type="button" variant="outline" onClick={()=>{setError('');setTermsFailed(false)}}>Load the process and terms</Button>:<Loading label="Loading the process and terms…" plain/>)}
     {onTermsStep && terms && <ProcessTermsStep key={terms.version} terms={terms} rules={rules} rulesFailed={rulesFailed} onClose={embedded?onClose:undefined} onContinue={version=>{setError('');setAgreedTo(version)}}/>}
     <form onSubmit={submit} hidden={onTermsStep}>
       {!project && <div className="project-form"><ProjectIntakeFields values={values} hideClient disabled={busy || Boolean(createdId)} onChange={event=>setValues(current=>({...current,[event.target.name]:event.target.value}))}/>

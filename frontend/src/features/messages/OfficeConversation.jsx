@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { workflowRequest } from '../../api/clientWorkflow.js'
 import { Button } from '../../components/ui/button.jsx'
+import { Loading } from '../../components/ui/loading.jsx'
+import { Skeleton } from '../../components/ui/skeleton.jsx'
 import { ConversationHeading, MessageLog, ReplyForm } from './Conversation.jsx'
 
 const ROLES = { admin: 'VED admin', designer: 'designer', client: 'client', landing: 'website visitor' }
@@ -27,7 +29,7 @@ export function OfficeConversation({ id, user, onRead, onBack }) {
   }
 
   if (!data) return error ? <div><p role="alert">{error}</p><Button variant="outline" onClick={() => { setError(''); setAttempt(count => count + 1) }}>Try again</Button></div>
-    : <p role="status" className="text-muted-foreground">Loading messages…</p>
+    : <Loading label="Loading messages…" className="flex-1"><Skeleton className="h-16 w-3/5"/><Skeleton className="h-16 w-1/2 self-end"/><Skeleton className="h-16 w-2/3"/></Loading>
   const mine = data.sender_id === user.id
   const other = mine ? (data.recipient_id ? data.recipient_name : 'VED’s office') : `${data.sender_name} (${ROLES[data.source]})`
   return <>

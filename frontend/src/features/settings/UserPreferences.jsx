@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { PageLoading } from '../../components/ui/loading.jsx'
 import { normalizePreferences, preferenceKey, readPreferences } from './userPreferences.js'
 import { PreferencesContext } from './useUserPreferences.js'
 import { applicationDefaults } from '../../api/applicationDefaults.js'
@@ -43,6 +44,6 @@ export function UserPreferencesProvider({ userId, children, loadSharedDefaults =
     return () => { delete document.documentElement.dataset.theme }
   }, [theme])
   return <PreferencesContext.Provider value={{ preferences, updatePreferences, storageError, resolvedTheme: theme }}>
-    <div className="studio-preferences-root" data-theme={theme}>{defaultsReady ? children:<p role="status">Opening workspace…</p>}</div>
+    <div className="studio-preferences-root" data-theme={theme}>{defaultsReady ? children:<PageLoading label="Opening VED…" className="min-h-svh"/>}</div>
   </PreferencesContext.Provider>
 }

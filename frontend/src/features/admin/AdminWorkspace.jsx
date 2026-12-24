@@ -32,6 +32,6 @@ export function AdminWorkspace({ view = 'users' }) {
   return <section aria-label="Prices and materials">
     <PageHeading title="Prices and materials"/>
     <TabsNav label="Prices and materials" items={CATALOG} current={view} className="mb-6"/>
-    <div className="admin-section-content">{view === 'assemblies' ? <AdminAssemblies/> : view === 'pairs' ? <AdminWiringPairs/> : view === 'legends' ? <AdminLegendPanel/> : <Prices/>}</div>
+    {view === 'pairs' ? <AdminWiringPairs/> : <div className="admin-section-content">{view === 'assemblies' ? <AdminAssemblies/> : view === 'legends' ? <AdminLegendPanel/> : <Prices/>}</div>}
   </section>
 }

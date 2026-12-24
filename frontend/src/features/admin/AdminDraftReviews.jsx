@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowUpRight, Check, MessageSquare, RotateCcw } from 'lucide-react'
 import { workflowRequest } from '../../api/clientWorkflow.js'
 import { Button } from '../../components/ui/button.jsx'
+import { Loading } from '../../components/ui/loading.jsx'
 import { refreshMenuCounts } from '../../components/useMenuCounts.js'
 import { AccountDialog } from '../settings/AccountDialog.jsx'
 import './reviewDecisions.css'
@@ -62,7 +63,7 @@ export function AdminDraftReviews() {
       <td><a className="proposal-open" href={`#/app/projects/${row.project_id}/floors/${row.floor_id}/floor-plans/${row.floor_plan_id}/interpretation/${row.processing_job_id}`}><ArrowUpRight size={15}/>Open workspace</a></td>
       <td><div className="proposal-actions">{row.status==='submitted'&&<Button size="sm" disabled={busy||loading} onClick={()=>open(row,true)}><Check size={14}/>Approve</Button>}<Button size="sm" disabled={busy||loading} variant="outline" onClick={()=>open(row,false)}><RotateCcw size={14}/>{row.status==='approved'?'Unapprove':'Return'}</Button></div></td>
     </tr>)}</tbody></table></div>
-    {loading&&<p role="status">Loading proposals…</p>}{!loading&&!visible.length&&<p>{filter==='approved'?'No approved proposals.':'No proposals awaiting review. Returned proposals are with their Designer.'}</p>}
+    {loading&&<Loading label="Loading proposals…"/>}{!loading&&!visible.length&&<p>{filter==='approved'?'No approved proposals.':'No proposals awaiting review. Returned proposals are with their Designer.'}</p>}
     {decision&&<AccountDialog title={decision.approve?'Approve proposal':'Return to Designer'} description={decision.approve?'The saved plan and its captured BOM will be available to the Client.':'This plan leaves the review queue and returns to the Designer. An approved plan will also be removed from Client access.'} busy={busy} onClose={()=>{setDecision(null);setError('')}}>
       <form className="proposal-decision-form" onSubmit={decide}><p><strong>{decision.row.project_name}</strong> · {planLabel(decision.row)} · Revision {decision.row.revision_number}</p>
         {decision.approve&&<ApprovalBOMCheck preview={preview}/>}

@@ -39,6 +39,7 @@ import { predominantWireMethod } from './wireAssignments.js'
 import { connectTouchingWireEndpoints, detachDevice, moveConnectedDevice, moveConnectedWirePoint } from './deviceConnections.js'
 import './detectionReview.css'
 import { Button } from '../../components/ui/button.jsx'
+import { PageLoading } from '../../components/ui/loading.jsx'
 import { ArrowLeft, Box, Layers3, Undo2, Redo2, Save, Trash2, ChevronDown, List } from 'lucide-react'
 import { PlanInformation } from './PlanInformation.jsx'
 import { ReviewToolRail } from './ReviewToolRail.jsx'
@@ -741,7 +742,7 @@ export function DemoInterpretationPage({ projectId, projectFloorId, floorPlanId,
     }
   }
 
-  if (state.status === 'loading') return <div className="detection-state" role="status">Loading plan editor…</div>
+  if (state.status === 'loading') return <PageLoading label="Opening the plan…" className="min-h-dvh"/>
   if (state.status === 'error') return <section className="detection-state detection-error"><p role="alert">{state.error}</p><a href={getProjectHref(projectId)}>Back to project</a></section>
 
   const plane = state.record.candidate.payload.source_plane

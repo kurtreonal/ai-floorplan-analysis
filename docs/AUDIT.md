@@ -15,7 +15,7 @@ simplification work. Finished items are removed; their full notes are in Git his
 
 | Suite | Result |
 |---|---|
-| Frontend (`npm.cmd test`) | **1290 passed, 0 failed**; all 153 test files load |
+| Frontend (`npm.cmd test`) | **1311 passed, 0 failed**; all 155 test files load |
 | Frontend lint and build | PASS |
 | Backend (isolated DB) | **2045 passed**, 4 skipped, 0 failed |
 | `compileall` (app, tests, scripts) | PASS |

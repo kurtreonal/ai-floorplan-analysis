@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { CalendarClock } from 'lucide-react'
 import { workflowRequest } from '../../api/clientWorkflow.js'
 import { Button } from '../../components/ui/button.jsx'
+import { Loading } from '../../components/ui/loading.jsx'
 import { AccountDialog } from '../settings/AccountDialog.jsx'
 import { lastDay, timeRange } from './availabilityTimes.js'
 import { localMinute, localToday } from './projectIntake.js'
@@ -41,7 +42,7 @@ function AvailabilityPanel({ projectId, canEdit, onBusyChange }) {
   const field = (key, label, props) => <label>{label}<input required value={form[key]} disabled={busy} onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))} {...props}/></label>
 
   return <div className="availability">
-    {data === null ? (!error && <p role="status">Loading free times…</p>)
+    {data === null ? (!error && <Loading label="Loading free times…" plain/>)
       : data.slots.length === 0 ? <p className="availability-empty">{canEdit ? 'You have not added any times yet. VED can book a visit at any time until you do.' : 'The Client has not given any upcoming times.'}</p>
       : <ul className="availability-list">{data.slots.map(slot => { const label = timeRange(slot.starts_at, slot.ends_at)
         return <li key={slot.id}><span>{label}</span>{slot.has_visit ? <small>Site visit booked</small>

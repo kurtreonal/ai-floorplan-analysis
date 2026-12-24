@@ -5,7 +5,7 @@ import { Alert } from '../../components/ui/alert.jsx'
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle } from '../../components/ui/alert-dialog.jsx'
 import { Button } from '../../components/ui/button.jsx'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '../../components/ui/dialog.jsx'
-import { Skeleton } from '../../components/ui/skeleton.jsx'
+import { Loading } from '../../components/ui/loading.jsx'
 import { CodeField, PasswordField, TextField } from '../auth/AuthFields.jsx'
 import { messageDay } from '../messages/messageDate.js'
 
@@ -82,7 +82,7 @@ export function AccountSignInSettings() {
     finish('Google is disconnected. Sign in with your password.', { google_linked: false })
   })
 
-  if (!methods) return failure ? <Alert variant="destructive">{failure}</Alert> : <div role="status" aria-label="Loading how you sign in" className="flex flex-col gap-3">{[1, 2, 3].map(row => <Skeleton key={row} className="h-14"/>)}</div>
+  if (!methods) return failure ? <Alert variant="destructive">{failure}</Alert> : <Loading label="Loading how you sign in"/>
   const rows = [
     ['Email', methods.email || 'No email address', <Button key="email" variant="outline" aria-label="Change your email" disabled={!methods.email_delivery} onClick={() => open('email')}>Change</Button>],
     ['Password', methods.username ? `Works with your email or your username, ${methods.username}.${changedOn(methods.password_changed_at)}` : 'Not set', <Button key="password" variant="outline" aria-label={methods.username ? 'Change your password' : 'Set a password'} disabled={!methods.email_delivery} onClick={() => open('password')}>{methods.username ? 'Change' : 'Set'}</Button>],

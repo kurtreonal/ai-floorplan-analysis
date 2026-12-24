@@ -5,9 +5,33 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>VED Electrical Services</title>
+    <style>
+      /* Shown until the app has loaded, then React replaces it. Looks like PageLoading in components/ui/loading.jsx. */
+      .boot { display: flex; min-height: 100vh; min-height: 100svh; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 24px; text-align: center; font: 600 16px/1.5 'IBM Plex Sans', sans-serif; color: #151515; background: #fff; }
+      .boot p { margin: 0; }
+      .boot > * { animation: boot-show .3s .4s backwards; }
+      #root .boot-late { font-weight: 400; color: #5F5B52; animation-delay: 8s !important; }
+      .boot-pulse { animation: boot-pulse 1.8s cubic-bezier(.45, 0, .35, 1) infinite; }
+      .boot-lamp { opacity: .15; animation: boot-lamp 1.8s linear infinite; }
+      @keyframes boot-show { from { opacity: 0; visibility: hidden; } }
+      @keyframes boot-pulse { from { stroke-dashoffset: 24; } 75%, to { stroke-dashoffset: -140; } }
+      @keyframes boot-lamp { 0%, 62% { opacity: .15; } 74%, 84% { opacity: 1; } to { opacity: .15; } }
+      @media (prefers-reduced-motion: reduce) { .boot-pulse, .boot-lamp { animation: none; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot" role="status">
+        <svg viewBox="0 0 140 38" width="180" aria-hidden="true" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="20" width="10" height="16" rx="2.5" fill="#151515"/>
+          <path d="M10 28 H44 V10 H84 V28 H118" stroke="#DDD7C8"/>
+          <path class="boot-pulse" d="M10 28 H44 V10 H84 V28 H118" stroke="#FA8E01" stroke-dasharray="24 400" stroke-dashoffset="24"/>
+          <circle cx="127" cy="28" r="9" fill="#DDD7C8"/><circle class="boot-lamp" cx="127" cy="28" r="9" fill="#FA8E01"/>
+        </svg>
+        <p>Opening VED…</p>
+        <p class="boot-late">This takes longer than usual. If nothing opens, reload the page.</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

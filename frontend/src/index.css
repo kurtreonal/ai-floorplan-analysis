@@ -26,6 +26,8 @@
 
 /* Below this width the menu moves to the top of the page (WorkspaceSidebar.jsx). */
 @custom-variant phone (@media (max-width: 860px));
+/* From this width a page puts its parts side by side, so a big screen has no empty half. */
+@custom-variant wide (@media (min-width: 1680px));
 /* The theme someone chose, not the one of their device. Part of a dark page can stay light. */
 @custom-variant dark (&:is([data-theme="dark"] *):not([data-theme="light"] *));
 
@@ -61,6 +63,16 @@
   --color-warning-soft: var(--ved-orange-soft);
   --color-destructive: var(--ved-red);
   --color-destructive-soft: var(--ved-red-soft);
+
+  /* Loading only: a light crosses the gray shapes, and a pulse runs along a wire to its lamp. */
+  --animate-sweep: sweep 1.6s ease-in-out infinite;
+  --animate-pulse-run: pulse-run 1.8s cubic-bezier(.45, 0, .35, 1) infinite;
+  --animate-lamp: lamp 1.8s linear infinite;
+  --animate-lit: lit 1.6s ease-out;
+  @keyframes lit { from { background-color: var(--ved-orange-soft); } }
+  @keyframes sweep { from { translate: -100% 0; } 70%, to { translate: 100% 0; } }
+  @keyframes pulse-run { from { stroke-dashoffset: 24; } 75%, to { stroke-dashoffset: -140; } }
+  @keyframes lamp { 0%, 62% { opacity: .15; } 74%, 84% { opacity: 1; } to { opacity: .15; } }
 }
 
 /* "Reduce motion" in the user's system settings: everything goes straight to its end state. */

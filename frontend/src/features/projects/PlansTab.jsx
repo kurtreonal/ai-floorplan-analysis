@@ -4,6 +4,7 @@ import { Alert } from '../../components/ui/alert.jsx'
 import { Button } from '../../components/ui/button.jsx'
 import { Empty, EmptyDescription, EmptyTitle } from '../../components/ui/empty.jsx'
 import { Icon } from '../../components/ui/icon.jsx'
+import { Loading } from '../../components/ui/loading.jsx'
 import { Skeleton } from '../../components/ui/skeleton.jsx'
 import { orderFloors, orderNamed } from '../../utils/listOrder.js'
 import { CreateProjectFloorForm } from './CreateProjectFloorForm.jsx'
@@ -28,7 +29,7 @@ function PlanTrash({ projectId, floors, canEdit, onRestore, change }) {
   const plans = found?.plans?.filter(plan => plan.id !== change?.restored)
   return <details className="group" onToggle={event => { if (event.target === event.currentTarget) setOpen(event.currentTarget.open) }}>
     <summary id="plan-trash" className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 font-semibold focus-visible:outline-3 focus-visible:outline-ring">Trash<Icon name="down" className="transition-transform duration-200 group-open:rotate-180"/></summary>
-    {!found ? <p role="status" className="m-0 text-muted-foreground">Loading…</p> : found.error ? <p role="alert" className="m-0 text-destructive">{found.error}</p> : !plans.length ? <p className="m-0 text-muted-foreground">The trash is empty.</p>
+    {!found ? <Loading label="Loading the trash…" rows={2} className="pt-2"/> : found.error ? <p role="alert" className="m-0 text-destructive">{found.error}</p> : !plans.length ? <p className="m-0 text-muted-foreground">The trash is empty.</p>
       : <ul className="m-0 list-none p-0">{plans.map(plan => <li key={plan.id} className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-border py-2.5"><span className="min-w-0 flex-[1_1_240px] wrap-anywhere"><span className="font-semibold">{plan.original_filename}</span><span className="block text-[15px] text-muted-foreground">{floors.find(floor => floor.id === plan.project_floor_id)?.name}</span></span>{canEdit && <Button id={`plan-restore-${plan.id}`} variant="outline" onClick={() => onRestore(plan)}>Put it back</Button>}</li>)}</ul>}
   </details>
 }
@@ -56,7 +57,7 @@ export function PlansTab({ project, planData, role, initialTool, onOpened, onCha
   function close() { setTool(null); setAdding(false) }
   const form = { projectId: project.id, floors: ordered, floorId, onFloorChange: setChosen, allowedLayouts: project.allowed_layout_types, onClose: close }
 
-  if (state === 'loading') return <div role="status" className="flex flex-col gap-4"><span className="sr-only">Loading the floor plans…</span><Skeleton className="h-7 w-48"/><Skeleton className="h-14"/><Skeleton className="h-14"/></div>
+  if (state === 'loading') return <Loading label="Loading the floor plans…"><Skeleton className="h-7 w-48"/><Skeleton className="h-14"/><Skeleton className="h-14"/></Loading>
   if (state === 'error') return <div className="flex flex-col items-start gap-3"><p role="alert" className="m-0">{error}</p><Button variant="outline" onClick={retry}>Try again</Button></div>
   return <div className="flex flex-col gap-7">
     {notice && <Alert variant="warning">{notice}</Alert>}

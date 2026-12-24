@@ -18,6 +18,7 @@ import { getProjectHref } from '../../routes/projectRoutes.js'
 import { DetectionInspector } from './DetectionInspector.jsx'
 import { DetectionReviewCanvas } from './DetectionReviewCanvas.jsx'
 import { manualSelectionKey, STATUS_PRESENTATION } from './detectionCanvasGeometry.js'
+import { PageLoading } from '../../components/ui/loading.jsx'
 import './detectionReview.css'
 
 function decodeImage(url) {
@@ -289,7 +290,7 @@ export function DetectionReviewPage({ projectId, floorPlanId, processingJobId })
         <div><span className="mono">DETECTION REVIEW · JOB #{processingJobId}</span><h1>Review AI detection results</h1></div>
         {results && <p>{results.walls.length} walls · {results.symbols.length} AI symbols · {results.manual_symbols.length} manual symbols</p>}
       </header>
-      {state.status === 'loading' && <div className="detection-state" role="status">Loading the normalized blueprint and detection results…</div>}
+      {state.status === 'loading' && <PageLoading label="Loading the plan and the found devices…"/>}
       {state.status === 'error' && (
         <div className="detection-state detection-error" role="alert">
           <p>{state.error}</p><button className="btn btn-dark" type="button" onClick={retry}>Retry</button>

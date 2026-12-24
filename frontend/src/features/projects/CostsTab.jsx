@@ -8,6 +8,7 @@ import { FormDialog } from '../../components/ui/form-dialog.jsx'
 import { FormField } from '../../components/ui/form-field.jsx'
 import { Icon } from '../../components/ui/icon.jsx'
 import { Input } from '../../components/ui/input.jsx'
+import { Loading } from '../../components/ui/loading.jsx'
 import { NativeSelect } from '../../components/ui/native-select.jsx'
 import { Textarea } from '../../components/ui/textarea.jsx'
 import { useSend } from '../../lib/useSend.js'
@@ -117,7 +118,7 @@ function MaterialList({ project, client, approved, admin, missing, onChanged }) 
   const { busy, error, run } = useSend()
   const estimate = approved?.estimate, count = estimate?.items?.length
   const send = async () => { if (await run(async () => { await workflowRequest(`/projects/${project.id}/approved-bom`, { method: 'POST' }); await onChanged() })) setAsking(false) }
-  if (approved === undefined) return <p role="status" className="mt-3 mb-0 text-muted-foreground">Loading the material list…</p>
+  if (approved === undefined) return <Loading label="Loading the material list…" className="mt-5"/>
   if (!approved) return <Unread what="The material list" onRetry={onChanged}/>
   return <>
     <p className="mt-3 mb-0">{estimate ? <>{count} {count === 1 ? 'item' : 'items'}{estimate.incomplete ? ', some without a price or a length' : ', all with a price'}. {approved.decision?.decision === 'approved' ? `This is the list ${client} approved.` : `${client} can see this list.`}</> : `It follows from the plans. ${client} sees it once VED approves a plan.`}</p>
@@ -147,7 +148,7 @@ export function CostsTab({ project, stage, costs, role, onChanged }) {
     {!admin && materials}
     <section aria-labelledby="bid-title"><PartHeading id="bid-title" title="Final bid"/>
       {admin ? <FinalBid key={costs.bids?.current_finalization_id ?? 'none'} projectId={project.id} client={client} costs={costs} rates={summary} ready={stage === 'client_approved'} onChanged={onChanged}/>
-        : summary === undefined ? <p role="status" className="mt-3 mb-0 text-muted-foreground">Loading the final bid…</p>
+        : summary === undefined ? <Loading label="Loading the final bid…" plain className="mt-5"/>
         : summary?.grand_total ? <div className="mt-3"><Amounts rows={bidRows(summary, false)} total={money(summary.grand_total, summary.currency)}/></div>
           : <p className="mt-3 mb-0">Not made yet. After {client} approves the plan, VED adds labor, extra charges and markup. You then see the amounts here.</p>}
     </section>

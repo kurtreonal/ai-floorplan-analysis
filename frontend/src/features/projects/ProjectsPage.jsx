@@ -5,6 +5,7 @@ import { Empty, EmptyDescription, EmptyTitle } from '../../components/ui/empty.j
 import { FormField } from '../../components/ui/form-field.jsx'
 import { Icon } from '../../components/ui/icon.jsx'
 import { Input } from '../../components/ui/input.jsx'
+import { Loading } from '../../components/ui/loading.jsx'
 import { PageHeading } from '../../components/ui/page-heading.jsx'
 import { Skeleton } from '../../components/ui/skeleton.jsx'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs.jsx'
@@ -19,8 +20,8 @@ const text = value => String(value || '').toLowerCase()
 /** An old link to the projects of one client opens the list with that client's name in the search. */
 const clientName = (filter, rows) => filter?.startsWith('name:') ? filter.slice(5) : filter ? rows.find(row => `id:${row.project.client_id}` === filter)?.client || '' : ''
 
-function Loading() {
-  return <div role="status" className="flex flex-col gap-6"><span className="sr-only">Loading projects…</span><Skeleton className="h-9"/><Skeleton className="h-11 w-95 max-w-full"/>{[1, 2, 3, 4, 5].map(line => <Skeleton key={line} className="h-10"/>)}</div>
+function ListLoading() {
+  return <Loading label="Loading projects…" className="gap-6"><Skeleton className="h-9"/><Skeleton className="h-11 w-95 max-w-full"/>{[1, 2, 3, 4, 5].map(line => <Skeleton key={line} className="h-10"/>)}</Loading>
 }
 
 /** Every project of an Admin or a Designer, by who has to act. */
@@ -37,10 +38,10 @@ export function ProjectsPage({ role, clientFilter = null }) {
   const found = (rows || []).filter(row => inTab(tab, row) && [row.name, row.client, row.designer, row.project.location].some(value => text(value).includes(words)))
   const showAll = () => { setTab('all'); setTyped(''); search.current?.focus() }
 
-  return <div className="max-w-[1080px]">
+  return <div>
     <PageHeading title="Projects" intro={admin ? undefined : 'The projects VED assigned to you.'}>{admin && <Button asChild><a href="#/app/projects/new"><Icon name="plus"/>New project</a></Button>}</PageHeading>
     {note && <Alert variant="success" className="mb-5">{note}</Alert>}
-    {state === 'loading' ? <Loading/> : state === 'error' ? <LoadProblem onRetry={retry}/>
+    {state === 'loading' ? <ListLoading/> : state === 'error' ? <LoadProblem onRetry={retry}/>
       : !rows.length ? <Empty><EmptyTitle>No projects yet</EmptyTitle><EmptyDescription className="mb-0">{admin ? 'They appear here when a client sends a request, or when you create one.' : 'They appear here when VED gives you one.'}</EmptyDescription></Empty>
         : <Tabs value={tab} onValueChange={setTab}>
           <TabsList aria-label="Filter the projects">{ROW_TABS[admin ? 'ADMIN' : 'DESIGNER'].map(([id, label]) => <TabsTrigger key={id} value={id} className="inline-flex items-center gap-2 whitespace-nowrap">{label}<span className="font-normal text-muted-foreground">{rows.filter(row => inTab(id, row)).length}</span></TabsTrigger>)}</TabsList>

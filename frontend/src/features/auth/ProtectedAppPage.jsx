@@ -26,6 +26,7 @@ import { MessagesPage } from '../messages/MessagesPage.jsx'
 import { AdminSettings } from '../admin/AdminSettings.jsx'
 import { AdminWorkspace } from '../admin/AdminWorkspace.jsx'
 import { Alert } from '../../components/ui/alert.jsx'
+import { PageLoading } from '../../components/ui/loading.jsx'
 
 const Viewer3DPage = lazy(() => import('../viewer-3d/Viewer3DPage.jsx'))
 
@@ -43,7 +44,7 @@ export function ProtectedAppPage({ route, session }) {
   if (session.status === 'loading' || session.status === 'unauthenticated') {
     return (
       <main className="grid min-h-svh place-items-center bg-background text-muted-foreground">
-        <p className="m-0" role="status">Opening VED…</p>
+        <PageLoading label="Opening VED…"/>
       </main>
     )
   }
@@ -118,7 +119,7 @@ export function ProtectedAppPage({ route, session }) {
             projectId={projectRoute.projectId}
             title="3D viewer unavailable"
           >
-            <Suspense fallback={<div className="viewer-3d-route-state" role="status">Loading the 3D viewer…</div>}>
+            <Suspense fallback={<PageLoading label="Loading the 3D viewer…"/>}>
               <Viewer3DPage
                 projectId={projectRoute.projectId}
                 projectFloorId={projectRoute.projectFloorId}

@@ -24,8 +24,9 @@ function Choice({ label, options, value, onChange }) {
 /** Your account: the same page for every role. How the app looks is saved in this browser. */
 export function AccountPage({ user }) {
   const { preferences, updatePreferences, storageError } = useUserPreferences()
-  return <section aria-label="Your account" className="max-w-[1080px]">
+  return <section aria-label="Your account">
     <PageHeading title="Your account"/>
+    <div className="wide:grid wide:grid-cols-2 wide:items-start wide:gap-x-16"><div>
     <PageSection title="Your details">
       <dl className="m-0 grid grid-cols-[minmax(90px,150px)_minmax(0,1fr)] gap-x-5 gap-y-2.5">
         <dt className="text-muted-foreground">Name</dt><dd className="m-0 wrap-anywhere">{user.display_name || 'Not recorded'}</dd>
@@ -35,6 +36,7 @@ export function AccountPage({ user }) {
         : <><a href="#/app/messages?new" className="font-semibold text-foreground underline underline-offset-3">Ask VED</a> to change it.</>}</p>
     </PageSection>
     <PageSection title="Signing in"><AccountSignInSettings/></PageSection>
+    </div><div>
     <PageSection title="Appearance">
       <Choice label="Theme" options={[['light', 'Light'], ['dark', 'Dark'], ['system', 'Same as this device']]} value={preferences.theme} onChange={theme => updatePreferences({ theme })}/>
       <Choice label="Lengths on plans" options={[['metric', 'Meters'], ['imperial', 'Feet']]} value={preferences.units} onChange={units => updatePreferences({ units })}/>
@@ -47,5 +49,6 @@ export function AccountPage({ user }) {
         <div className="flex flex-wrap gap-x-6.5">{LAYERS.map(([key, text]) => <label key={key} className={option}><Checkbox checked={preferences[key]} onChange={event => updatePreferences({ [key]: event.target.checked })}/>{text}</label>)}</div>
       </fieldset>
     </PageSection>}
+    </div></div>
   </section>
 }

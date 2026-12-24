@@ -5,6 +5,7 @@ import { ConfirmDialog } from '../../components/ui/confirm-dialog.jsx'
 import { FormDialog } from '../../components/ui/form-dialog.jsx'
 import { ChoiceGroup, FormField } from '../../components/ui/form-field.jsx'
 import { Input } from '../../components/ui/input.jsx'
+import { Loading } from '../../components/ui/loading.jsx'
 import { NativeSelect } from '../../components/ui/native-select.jsx'
 import { Textarea } from '../../components/ui/textarea.jsx'
 import { leaveNote } from '../../lib/leftNote.js'
@@ -91,7 +92,7 @@ export function AssignmentDialog({ project, what, returnTo, onChanged, onClose }
   const loadError = designers.error || clients.error
   return <FormDialog title={changing ? project.designer_name ? 'Change the designer' : 'Choose a designer' : 'Change the client'} submit={changing ? 'Save the designer' : 'Save the client'} busy={busy} blocked={same || !designers.people || !clients.people} error={error || loadError} returnTo={returnTo} onSubmit={save} onClose={onClose}
     description={changing ? 'The new designer sees the project at once. The one you replace can no longer open it.' : 'The new client sees the project at once. The one you replace can no longer open it.'}>
-    {(!designers.people || !clients.people) && !loadError && <p role="status" className="m-0 text-muted-foreground">Loading the people…</p>}
+    {(!designers.people || !clients.people) && !loadError && <Loading label="Loading the people…" plain rows={2}/>}
     {(changing || !designer) && designers.people && <ChoiceGroup legend="Designer" options={designers.people.map(person => [String(person.id), person.id === project.preferred_designer_id ? `${person.label} (asked for)` : person.label])} value={designer} onChange={setDesigner} disabled={busy}/>}
     {(!changing || !project.client_id) && clients.people && <FormField label="Client">{props => <NativeSelect value={client} disabled={busy} onChange={event => setClient(event.target.value)} {...props}><option value="">Choose a client</option>{clients.people.map(person => <option key={person.id} value={person.id}>{person.label}</option>)}</NativeSelect>}</FormField>}
   </FormDialog>

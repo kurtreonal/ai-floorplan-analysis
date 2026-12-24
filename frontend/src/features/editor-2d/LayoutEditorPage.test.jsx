@@ -125,7 +125,7 @@ describe('layout editor page', () => {
   })
   it('loads canonical geometry and the one safely aligned blueprint with metadata and summary', async () => {
     const view = render(<LayoutEditorPage projectId={15} projectFloorId={2} session={{ user: { role: 'DESIGNER' } }} />)
-    expect(screen.getByRole('status').textContent).toMatch(/Loading/)
+    expect(screen.getByRole('status').textContent).toMatch(/Opening the layout/)
     expect(await screen.findByRole('heading', { name: 'Lower Ground Floor 2D layout' })).toBeTruthy()
     expect(fetchCurrentLayout).toHaveBeenCalledWith(15, 2, expect.objectContaining({ signal: expect.any(AbortSignal) }))
     expect(fetchReviewImage).toHaveBeenCalledWith(81, 103, expect.objectContaining({ signal: expect.any(AbortSignal) }))

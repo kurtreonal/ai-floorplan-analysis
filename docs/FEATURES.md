@@ -241,7 +241,11 @@ All outputs are planning and estimation results, not approved electrical designs
   combines every floor's saved plan. The older snapshot tools appear only for projects
   that already have snapshots or a saved canonical layout and route (audit A-02).
 - Catalog: add materials (code, name, category, unit, price, currency, and purchase
-  length for rolls), device assemblies, wire/conduit pairings and shared defaults.
+  length for rolls), device assemblies, wire and conduit pairs and shared defaults.
+- Wire and conduit: a searchable table with the standard conduit of each wire, the conduit
+  under the floor and how many other conduits Designers may pick. Add and Edit open a panel at
+  the side. "Add suggested pairs" adds a planning guess for each wire that has none; the Admin
+  checks each one.
 
 ## Client
 
@@ -288,8 +292,9 @@ All outputs are planning and estimation results, not approved electrical designs
   shows who each other open project waits for. Updates from VED open beside its title. Projects
   lists every assigned project, with tabs and a search.
 - The Plans tab lists the plans by floor, with one status each and everything else under the
-  plan's More button: rename, what the plan shows, find the devices again, the found devices,
-  the original file, file details, trash. A reading can be stopped and tried again.
+  plan's More button: rename, what the plan shows, the found devices, the original file, file
+  details, trash. "Re-analyze" reads a finished plan again, after a question. A reading can be
+  stopped and tried again.
 - Floors: “Add a floor” is on the Plans tab. Each upload chooses one or more layout types
   (Lighting, Power, Data); the type filters the device palette and products but
   never deletes detections.

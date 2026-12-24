@@ -1,11 +1,12 @@
 import {Button} from '../../components/ui/button.jsx'
+import { Loading } from '../../components/ui/loading.jsx'
 
 const papers={A0:[841,1189],A1:[594,841],A2:[420,594],A3:[297,420],A4:[210,297],A5:[148,210]}
 const basisLabels={source_sheet:'Source sheet',known_reference:'Known reference',estimated:'Estimated',needs_reference:'Needs reference'}
 
 export function SheetControls({model,context={},canSave,onImproveAccuracy,needsArea=false,draft,advancedOpen=false}) {
   const values=model?.values,metric=model?.record?.effective_measurement || context
-  if(!values)return <p role="status">{model?.error || 'Loading plan measurements…'}{model?.error && <Button onClick={model.reload}>Retry</Button>}</p>
+  if(!values)return model?.error ? <p role="status">{model.error}<Button onClick={model.reload}>Retry</Button></p> : <Loading label="Loading plan measurements…" plain/>
   const automatic=values.height_mode==='automatic' && values.service_height_above_floor_meters==null && values.fixture_center_height_meters==null && values.fixture_connection_height_meters==null
   const customItems=(draft?.symbols || []).filter(s=>s.disposition!=='rejected' && s.mounting_height_meters!=null).length
     +(draft?.wirings || []).filter(w=>w.disposition!=='rejected' && (w.elevation_meters!=null || w.height_above_floor_meters!=null)).length
@@ -38,7 +39,7 @@ export function SheetControls({model,context={},canSave,onImproveAccuracy,needsA
 
 function AdvancedMeasurementControls({model,context={},canSave}) {
   const v=model?.values
-  if(!v)return <p role="status">{model?.error || 'Loading plan measurements…'}{model?.error && <Button onClick={model.reload}>Retry</Button>}</p>
+  if(!v)return model?.error ? <p role="status">{model.error}<Button onClick={model.reload}>Retry</Button></p> : <Loading label="Loading plan measurements…" plain/>
   const method=v.measurement_method || 'auto',paper=['full_sheet','estimated'].includes(method)
   const custom=v.source_paper_size==='CUSTOM',busy=model.status==='saving'
   const metric=model.record?.effective_measurement || context
@@ -113,7 +114,7 @@ function PaperPreview({values:v,binding}) {
 
 export function DisplayPaperControls({model,canSave}) {
   const v=model?.values
-  if(!v)return <p>Loading display settings…</p>
+  if(!v)return <Loading label="Loading display settings…" plain/>
   const dirty=['display_paper_size','display_orientation','display_width_mm','display_height_mm'].some(k=>v[k]!==model.record?.settings[k])
   return <fieldset className="studio-sheet-fields" disabled={!canSave || model.status==='saving'}><legend>Display / print paper</legend>
     <small>Changes the page frame only—not measured lengths or prices.</small>
