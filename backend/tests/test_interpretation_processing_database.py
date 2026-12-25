@@ -372,6 +372,23 @@ class InterpretationExpiredLeaseDatabaseTests(fixture.DemoProcessingWorkerTests)
         return service.process_interpretation_job(session, **kwargs)
 
 
+class InterpretationOpeningFailureDatabaseTests(fixture.DemoProcessingWorkerTests):
+    def process(self, session, **kwargs):
+        from unittest.mock import patch
+        from app.ai.floor_plan_interpretation.candidate import FloorPlanInterpretationCandidate
+        from app.services import interpretation_processing_service as service
+
+        # Doors and windows are extras: whatever goes wrong there, the scan still finishes.
+        with patch.object(service, "with_openings", side_effect=IndexError("synthetic failure")) as openings, \
+             self.assertLogs(service.logger, "WARNING") as logs:
+            run = service.process_interpretation_job(session, **kwargs)
+        openings.assert_called_once()
+        self.assertIn("Doors and windows were skipped for one page: IndexError", logs.output[0])
+        candidate = FloorPlanInterpretationCandidate.model_validate_json(run.candidate_json)
+        self.assertEqual(candidate.payload.openings.items, ())
+        return run
+
+
 class InterpretationMemoryFailureDatabaseTests(fixture.DemoProcessingWorkerTests):
     expected_attempts = 2
 

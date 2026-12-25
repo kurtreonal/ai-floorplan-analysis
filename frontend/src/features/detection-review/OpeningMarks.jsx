@@ -3,9 +3,10 @@ import { Circle, Group, Line } from 'react-konva'
 import { doorSwing, openingCenter, openingWall, openingWidth, placeOpening, pullOpening } from '../../geometry/openings.js'
 import { CanvasLabel } from './CanvasLabel.jsx'
 import { formatWallMeasure } from './wallMeasurements.js'
+import { isSuggestion } from './openingSuggestions.js'
 import { isSelected } from './workspaceSelection.js'
 
-const INK = '#0f172a', CHOSEN = '#2563eb', PAPER = '#ffffff'
+const INK = '#0f172a', SUGGESTED = '#c2410c', CHOSEN = '#2563eb', PAPER = '#ffffff'
 const flat = points => points.flatMap(point => [point.x, point.y])
 
 /** One door or window as plans draw it: a gap in the wall, then the leaf with its swing or the glass. */
@@ -39,7 +40,7 @@ export function OpeningMarks({ openings, walls, thicknessOf, scale, pixelsPerMet
     const move = point => { const place = placeOpening(point, openingWidth(original), { walls, openings, exceptId: opening.id, reach: 40 / scale }) || placeOpening(point, openingWidth(original), { walls, openings, exceptId: opening.id, wallId: wall?.id }); return place?.points && { ...opening, points: place.points } }
     return <Group key={opening.id}>
       <Group name={`opening-${opening.id}`} listening={ready} onClick={pick} onTap={pick} {...drag(opening, move)} onDragStart={pick}>
-        <OpeningMark opening={opening} thickness={wall ? thicknessOf(wall) : 0} scale={scale} color={chosen ? CHOSEN : INK}/>
+        <OpeningMark opening={opening} thickness={wall ? thicknessOf(wall) : 0} scale={scale} color={chosen ? CHOSEN : isSuggestion(opening) ? SUGGESTED : INK}/>
       </Group>
       {chosen && single && <CanvasLabel x={middle.x} y={middle.y} up={30} centered scale={scale} text={formatWallMeasure(openingWidth(opening), pixelsPerMeter, unit)}/>}
       {chosen && single && onUpdate && wall && opening.points.slice(0, 2).map((end, index) => <Circle key={index} name={`opening-end-${index}`} x={end.x} y={end.y} home={end} radius={6 / scale} fill={CHOSEN} stroke={PAPER} strokeWidth={2 / scale} hitStrokeWidth={14 / scale}

@@ -347,8 +347,9 @@ All outputs are planning and estimation results, not approved electrical designs
   or alias. Each click on the plan places one, until Escape.
 - Doors and windows: "Add a door or window" puts one on the wall under the pointer and shows its width
   before the click. It can be moved along the wall, made wider, turned or given its own heights. The
-  usual sizes are estimates from the shared defaults. They are building parts: no symbol class, no
-  price. In 3D the wall is cut open for them (`docs/DOORS_AND_WINDOWS_PLAN.md`).
+  usual sizes are estimates from the shared defaults. The scan also suggests doors and windows, in
+  orange, and each counts only after a Designer confirms it. They are building parts: no symbol class,
+  no price. In 3D the wall is cut open for them (`docs/DOORS_AND_WINDOWS_PLAN.md`).
 - Editing works in 2D and in 3D on the same draft, with undo and redo, and by keyboard.
 - Legend artwork: exact uploaded or source crops first, equivalent labels as
   fallback, a neutral marker when none exists; display images have transparent

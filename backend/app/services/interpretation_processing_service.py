@@ -101,6 +101,7 @@ from app.ai.floor_plan_interpretation.pdf_wall_evidence import with_pdf_wall_evi
 from app.ai.floor_plan_interpretation.pdf_wall_recognition import with_pdf_wall_recognition, VERSION as PDF_WALL_RECOGNITION_VERSION
 from app.ai.floor_plan_interpretation.pdf_observed_wiring import with_pdf_observed_wiring, VERSION as PDF_WIRING_RECOGNITION_VERSION
 from app.ai.floor_plan_interpretation.scoped_analysis import merge_view_payloads,failed_geometry_payload,failed_wiring_payload
+from app.ai.floor_plan_interpretation.openings import with_openings, VERSION as OPENING_VERSION
 from app.services.wiring_recovery_service import recover_worker_wiring
 
 
@@ -644,6 +645,11 @@ def process_interpretation_job(
             source_sha256=artifact.record.sha256,settings=settings,
             heartbeat=lambda:_heartbeat(session,attempt_id=claim.attempt_id,
                 worker_identity=worker_identity,stage='symbol_evidence'))
+        # Last, so walls, devices and wires can never depend on it.
+        _heartbeat(session,attempt_id=claim.attempt_id,worker_identity=worker_identity,stage='symbol_evidence')
+        # They are extra suggestions, so no error in finding them may cost the scan.
+        try:payload=with_openings(payload,rgb)
+        except Exception as error:logger.warning('Doors and windows were skipped for one page: %s',type(error).__name__)
         candidate = build_candidate_envelope(
             payload,
             CandidateHostProvenance(
@@ -677,6 +683,7 @@ def process_interpretation_job(
                     InferenceParameter(name="geometry-evidence-version", value=CV_EVIDENCE_VERSION),
                     InferenceParameter(name="chromatic-wall-evidence-version", value=CHROMATIC_CONFIGURATION['version']),
                     InferenceParameter(name="wiring-evidence-version", value=WIRING_EVIDENCE_VERSION),
+                    InferenceParameter(name="opening-evidence-version", value=OPENING_VERSION),
                 ) + (
                     (
                         InferenceParameter(name="checkpoint-sha256", value=trained_checkpoint),

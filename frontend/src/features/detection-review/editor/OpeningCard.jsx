@@ -3,12 +3,26 @@ import { FormField } from '../../../components/ui/form-field.jsx'
 import { NativeSelect } from '../../../components/ui/native-select.jsx'
 import { openingCenter, openingHeights, openingStart, openingWall, openingWidth, placeOpening, turnDoor, USUAL_SIZES } from '../../../geometry/openings.js'
 import { formatWallMeasure } from '../wallMeasurements.js'
-import { CardTitle, Note, NumberField, Pair, SmallButton } from './CardParts.jsx'
+import { isSuggestion } from '../openingSuggestions.js'
+import { CardTitle, Note, NumberField, Pair, Question, SmallButton } from './CardParts.jsx'
 
 const round = value => Math.round(value * 1000) / 1000
 
 /** A door or window: what it is, how wide and high, where on its wall, and which way it opens. */
-export function OpeningCard({ editor }) {
+export function OpeningCard({ editor }) { return isSuggestion(editor.selectedEntity) ? <SuggestedOpening editor={editor}/> : <PlacedOpening editor={editor}/> }
+
+/** One the scan found: a person says what it is before it counts. */
+function SuggestedOpening({ editor }) {
+  const { canEdit, state, preferences, selectedEntity: opening, acceptSuggestions, removeOpening } = editor, name = opening.kind === 'door' ? 'Door' : 'Window'
+  const answer = (kind, label) => <SmallButton key={kind} variant={opening.unsure || kind === opening.kind ? 'default' : 'outline'} onClick={() => acceptSuggestions([opening.id], kind)}>{label}</SmallButton>
+  const door = answer('door', 'Door'), window = answer('window', 'Window')
+  return <>
+    <CardTitle note={`${formatWallMeasure(openingWidth(opening), state.record.routing_context?.pixels_per_meter, preferences.units === 'imperial' ? 'ft' : 'm')} wide`}>{opening.unsure ? 'Door or window' : name}</CardTitle>
+    <Question title={opening.unsure ? 'Door or window?' : `Is this a ${name.toLowerCase()}?`} actions={canEdit && <>{opening.kind === 'door' ? [door, window] : [window, door]}<SmallButton variant="ghost" onClick={() => removeOpening(opening.id)}>Neither</SmallButton></>}>The scan found it on the drawing. It counts after you confirm it.</Question>
+  </>
+}
+
+function PlacedOpening({ editor }) {
   const { canEdit, draft, state, preferences, selectedEntity: opening, updateOpening, removeOpening, setSaveState } = editor, id = useId()
   const context = state.record.routing_context, scale = context?.pixels_per_meter, scaled = scale > 0, sizes = context?.opening_defaults || USUAL_SIZES
   const door = opening.kind === 'door', name = door ? 'Door' : 'Window', wall = openingWall(opening, draft.walls), width = openingWidth(opening), { sill, top } = openingHeights(opening, sizes)

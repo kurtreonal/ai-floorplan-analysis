@@ -4,6 +4,7 @@ import { LayoutApiError } from '../../../api/layouts.js'
 import { connectTouchingWireEndpoints } from '../deviceConnections.js'
 import { autoLinkSymbols, describeReviewSymbol } from '../devicePresentation.js'
 import { initialWiringDraft } from '../observedWiringDraft.js'
+import { suggestedOpenings } from '../openingSuggestions.js'
 
 export function decodeImage(url) {
   return new Promise((resolve, reject) => {
@@ -26,7 +27,7 @@ export function initialDraft(record, legends = []) {
   // Resolve plan defaults in scene/takeoff adapters, not as item overrides.
   // Otherwise switching setup leaves synthetic old heights frozen in the draft.
   draft.openings=structuredClone(record.review?.openings??record.draft_review?.openings??[])
-  draft.source_openings=(record.candidate.payload.openings?.items??[]).map(o=>({id:o.id,points:[o.start,o.end]}))
+  if(!record.review?.approved_for_layout)draft.openings.push(...suggestedOpenings(record.candidate.payload.openings?.items??[],draft.openings))
   if (record.review?.approved_for_layout) return draft
   return connectTouchingWireEndpoints(draft,Object.fromEntries(draft.symbols.map(s =>
     [s.id,describeReviewSymbol(s,record,legends)])))

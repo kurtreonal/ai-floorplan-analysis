@@ -8,7 +8,7 @@ geometry, so 2D and 3D show the same ones.
 |---|---|---|
 | O1 | Add and change them by hand on the 2D plan | Done (26 December 2026) |
 | O2 | Show them in the 3D view, with the wall cut open | Done (26 December 2026) |
-| O3 | Find them on a scanned drawing | Next, and only if it passes its gate |
+| O3 | Suggest them on a scanned drawing | Done (26 December 2026), passed its gate |
 
 ## O1. By hand on the 2D plan
 
@@ -54,10 +54,38 @@ geometry, so 2D and 3D show the same ones.
 
 ## O3. On a scanned drawing
 
-- Rules, no AI training: gaps in a wall, the arc of a door, and the short cross lines of a window in a
-  double-line wall.
-- It runs after the wall steps, because two of them stop when openings already exist
-  (`chromatic_walls.py`, `pdf_wall_recognition.py`).
-- An unsure one asks "Door or window?". Everything stays a suggestion until a Designer confirms it.
-- **Gate:** at least 8 in 10 suggestions are right on hand-marked local drawings, which stay out of Git.
-  Otherwise it stays off. A trained detector would be a separate decision for the owner.
+- Rules, no AI training (`openings.py`). A **door** is a quarter circle with its open leaf, solid or
+  dashed, that hangs on a wall with a way through and turns through empty space. A **window** is a hollow
+  piece of a filled wall with both faces drawn on as thin lines. A plain gap suggests nothing.
+- When a hollow piece of wall has only part of a door swing, the app asks "Door or window?".
+- It runs last, after walls, devices and wires, and only adds suggestions. If it fails, the scan goes on
+  without them. Nothing inside a detected device is suggested.
+- The editor shows suggestions in orange. The card asks what it is: Door, Window or Neither. The list has
+  "Accept all", which leaves out the unsure ones. A suggestion is not saved, does not cut the wall in 3D,
+  does not protect its wall and does not hold up finishing a review.
+- A scanned wall often stops at a door. Accepting the door carries the wall over the gap, so that the
+  door stands in a wall. It counts as the Designer's change, and undo takes both back.
+- A plan scanned before this needs a new analysis to get suggestions.
+
+### Measured
+
+The drawings are private and stay out of Git. The gate was: at least 8 in 10 suggestions right.
+
+| Run | Right |
+|---|---|
+| First rules, on older drawings they were not made with | 0 of 20: **failed**, so the rules were made stricter |
+| Stricter rules, frozen, on 9 drawings never looked at before | 19 of 23 (83%). One plan is in there twice; counted once it is 16 of 20 (80%): **passed** |
+| Final rules, on all 22 drawings, by now all seen | 43 of 43 on a real door or window; one of them asks "Door or window?" |
+
+The second row is the fair number to expect on a new drawing. The last one only shows that the later
+corrections work.
+
+### What it does not find
+
+- Doors on worn or photographed paper, and doors drawn without a swing. Many electrical plans draw no doors.
+- Windows in walls drawn as two thin lines, because nothing sets them apart from the wall.
+- Anything on a drawing with more than 90 wall lines. Those are mostly desks or ceiling grids read as
+  walls, but a very large building gets no suggestions either.
+- It adds about 2 to 60 seconds to a scan, depending on the size of the drawing and the number of walls.
+
+A trained detector could find more. That is a separate decision for the owner.

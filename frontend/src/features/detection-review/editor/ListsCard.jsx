@@ -13,6 +13,7 @@ import { formatWallMeasure } from '../wallMeasurements.js'
 import { applyWireEdits } from '../wireJunctions.js'
 import { wirePlanMeasure } from '../wireLength.js'
 import { isSelected } from '../workspaceSelection.js'
+import { isSuggestion } from '../openingSuggestions.js'
 import { Note, SmallButton } from './CardParts.jsx'
 import { LISTS } from './editorWords.js'
 import { KindPicture } from './KindPicture.jsx'
@@ -39,7 +40,7 @@ function listRows({ kind, draft, presentations, scores, toCheck, scale, unit }) 
   }
   if (kind === 'opening') {
     const names = { door: 0, window: 0 }
-    return (draft.openings || []).filter(live).map(item => ({ id: item.id, title: `${item.kind === 'door' ? 'Door' : 'Window'} ${++names[item.kind]}`, note: formatWallMeasure(openingWidth(item), scale, unit) }))
+    return (draft.openings || []).filter(live).map(item => ({ id: item.id, title: item.unsure ? 'Door or window' : `${item.kind === 'door' ? 'Door' : 'Window'} ${++names[item.kind]}`, waits: isSuggestion(item), note: isSuggestion(item) ? 'Suggested' : formatWallMeasure(openingWidth(item), scale, unit) }))
   }
   if (kind === 'wall') return draft.walls.filter(live).map((wall, index) => ({ id: wall.id, title: `Wall ${index + 1}`, note: formatWallMeasure(wallLength(wall), scale, unit) }))
   return draft.rooms.filter(live).map(room => ({ id: room.id, title: room.name || 'Room without a name', note: scale > 0 ? roomMeasurementLabels(roomMeasurements(room.boundary, scale), unit).area : '' }))
@@ -52,12 +53,13 @@ const Small = props => <SmallButton variant="ghost" className="min-h-9 px-2 unde
 
 /** Everything on the plan by name. A click shows it on the drawing and opens its card. */
 export function ItemsList({ editor, kind, onKind, find, onFind }) {
-  const { canEdit, draft, state, presentations, scores, toCheck, preferences, selected, setSelected, locateItem, addEntity, editWireNetwork } = editor
+  const { canEdit, draft, state, presentations, scores, toCheck, preferences, selected, setSelected, locateItem, addEntity, editWireNetwork, acceptSuggestions } = editor
   const id = useId(), scale = state.record.routing_context?.pixels_per_meter, unit = preferences.units === 'imperial' ? 'ft' : 'm'
   const rows = useMemo(() => listRows({ kind, draft, presentations, scores, toCheck, scale, unit }), [kind, draft, presentations, scores, toCheck, scale, unit])
   const words = plain(find).split(/\s+/).filter(Boolean), matches = rows.filter(row => words.every(word => plain([row.title, row.place, row.group, row.more, row.note].join(' ')).includes(word)))
   const groups = kind === 'symbol' ? GROUPS.map(name => ({ name, rows: matches.filter(row => row.group === name).sort((one, other) => compareLabels(one.title, other.title)) })).filter(group => group.rows.length) : [{ rows: matches }]
   const problems = kind === 'wiring' ? wiringProblems({ draft, presentations }) : [], twice = kind === 'wiring' ? duplicateSourceTraces(draft.wirings) : []
+  const found = kind === 'opening' ? (draft.openings || []).filter(isSuggestion) : [], sure = found.filter(item => !item.unsure)
   const lost = kind === 'wiring' ? draft.wirings.filter(wire => wire.origin === 'generated' && wire.disposition === 'rejected' && isHomerun(draft.symbols.find(symbol => symbol.id === wire.source_device_id), presentations)) : []
   const symbols = new Map(draft.symbols.map(symbol => [symbol.id, symbol])), homeruns = (problems.find(({ key }) => key === 'suggested')?.items || []).map(({ id: wire }) => draft.wirings.find(row => row.id === wire))
     .filter(wire => wire.origin === 'generated' && isHomerun(symbols.get(wire.source_device_id), presentations) && wire.installation_method && wire.installation_method !== 'unknown')
@@ -70,6 +72,7 @@ export function ItemsList({ editor, kind, onKind, find, onFind }) {
     {kind === 'symbol' && toCheck.length > 0 && <ProblemRow actions={<Small onClick={() => locateItem({ kind: 'symbol', id: toCheck[0].id })}>Show</Small>}><b>{toCheck.length}</b> {toCheck.length === 1 ? 'device' : 'devices'} to check</ProblemRow>}
     {problems.filter(({ key, items }) => !(canEdit && key === 'suggested' && items.length === homeruns.length)).map(({ key, one, many, items }) => <ProblemRow key={key} actions={<Small aria-label={`Show the ${items.length === 1 ? one : many}`} onClick={() => locateItem(items[0])}>Show</Small>}><b>{items.length}</b> {items.length === 1 ? one : many}</ProblemRow>)}
     {homeruns.length > 0 && canEdit && <ProblemRow actions={<><Small aria-label="Show the first homerun route" onClick={() => locateItem({ kind: 'wiring', id: homeruns[0].id })}>Show</Small><Small onClick={() => editWireNetwork(current => acceptRoutes(current, homeruns.map(wire => wire.id), presentations))}>Accept {homeruns.length === 1 ? 'it' : 'all'}</Small></>}><b>{homeruns.length}</b> {homeruns.length === 1 ? 'homerun' : 'homeruns'} to accept</ProblemRow>}
+    {found.length > 0 && <ProblemRow actions={<><Small aria-label="Show the first suggested door or window" onClick={() => locateItem({ kind: 'opening', id: found[0].id })}>Show</Small>{canEdit && sure.length > 0 && <Small aria-label={`Accept ${count(sure.length, 'suggested door or window', 'suggested doors and windows')}`} onClick={() => acceptSuggestions(sure.map(item => item.id))}>Accept {sure.length === found.length ? found.length === 1 ? 'it' : 'all' : sure.length}</Small>}</>}><b>{found.length}</b> suggested</ProblemRow>}
     {twice.length > 0 && <ProblemRow actions={<><Small aria-label="Show a wire that is on the plan twice" onClick={() => locateItem({ kind: 'wiring', id: twice[0].id })}>Show</Small>{canEdit && <Small onClick={() => mark(twice, 'rejected')}>Remove</Small>}</>}><b>{twice.length}</b> {twice.length === 1 ? 'wire is' : 'wires are'} on the plan twice</ProblemRow>}
     {lost.length > 0 && canEdit && <ProblemRow actions={<Small onClick={() => mark(lost, 'unresolved')}>Bring back</Small>}>You removed {count(lost.length, 'wire', 'wires')} to the panel</ProblemRow>}
     {groups.map(group => <section key={group.name || kind} aria-label={group.name || LISTS.find(([value]) => value === kind)[1]}>

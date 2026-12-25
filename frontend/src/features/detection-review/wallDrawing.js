@@ -6,6 +6,8 @@ import { moveConnectedDevice } from './deviceConnections.js'
 
 const EPS = 1e-6
 const active = w => w.disposition !== 'rejected'
+// A suggestion nobody answered must not stand in the way of correcting its wall.
+const placed = o => active(o) && o.disposition !== 'unresolved'
 const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y)
 const point = (a,b,t) => ({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t})
 const projection = (p,w) => ((p.x-w.start.x)*(w.end.x-w.start.x)+(p.y-w.start.y)*(w.end.y-w.start.y))/distance(w.start,w.end)**2
@@ -36,7 +38,7 @@ function allocator(walls) {
 // Draft opening records have coordinates, not wall IDs. Protect opening spans
 // before a split; preserve these records verbatim. No inferred opening deletion.
 function protectOpening(draft,wall,at) {
-  return [...(draft.openings||[]),...(draft.source_openings||[])].some(o=>active(o)&&o.points?.length>=2&&o.points.every(p=>onWall(p,wall))&&
+  return (draft.openings||[]).some(o=>placed(o)&&o.points?.length>=2&&o.points.every(p=>onWall(p,wall))&&
     at>Math.min(...o.points.map(p=>projection(p,wall)))+EPS&&at<Math.max(...o.points.map(p=>projection(p,wall)))-EPS)
 }
 
@@ -67,8 +69,6 @@ export function addConnectedWall(draft,wall) {
 export function moveConnectedWall(draft,wall,options={}) {
   let next={...draft,walls:moveJoinedWall(draft.walls,wall,options)}
   const changed=draft.walls.filter(w=>active(w)&&next.walls.some(n=>n.id===w.id&&(distance(n.start,w.start)>EPS||distance(n.end,w.end)>EPS)))
-  if(changed.some(w=>(draft.source_openings||[]).some(o=>o.points.every(p=>onWall(p,w))&&
-    !(draft.openings||[]).some(review=>review.id===o.id))))throw new Error('Review the detected opening before moving its supporting wall.')
   if(changed.some(w=>distance(next.walls.find(n=>n.id===w.id).start,next.walls.find(n=>n.id===w.id).end)<EPS))throw new Error('Wall edit would collapse a connected segment.')
   for(const old of changed) {
     const updated=next.walls.find(w=>w.id===old.id)
@@ -82,6 +82,7 @@ export function moveConnectedWall(draft,wall,options={}) {
   }
   // Opening points move only with their uniquely identified supporting wall.
   next.openings=(draft.openings||[]).map(o=>{
+    if(o.disposition==='unresolved')return o
     const supports=changed.filter(w=>o.points?.every(p=>onWall(p,w)))
     if(supports.length!==1)return o
     const old=supports[0],updated=next.walls.find(w=>w.id===old.id)
@@ -112,7 +113,7 @@ export function moveConnectedWall(draft,wall,options={}) {
 
 export function deleteConnectedWall(draft,id,{detachMounted=false}={}) {
   const wall=draft.walls.find(w=>w.id===id)
-  if([...(draft.openings||[]),...(draft.source_openings||[])].some(o=>active(o)&&o.points?.every(p=>onWall(p,wall))))
+  if((draft.openings||[]).some(o=>placed(o)&&o.points?.every(p=>onWall(p,wall))))
     throw new Error('This wall has a door or window. Remove that first.')
   if(!detachMounted&&(draft.symbols||[]).some(s=>active(s)&&s.mounting_wall_id===id))
     throw new Error('Detach or reassign mounted devices before deleting their wall.')

@@ -18,6 +18,7 @@ import { predominantWireMethod } from '../wireAssignments.js'
 import { connectTouchingWireEndpoints, detachDevice, moveConnectedDevice, moveConnectedWirePoint } from '../deviceConnections.js'
 import { clampDevicePoint, describeReviewSymbol, updateRelatedSymbols, reviewGeometryPayload } from '../devicePresentation.js'
 import { addConnectedWall, moveConnectedWall, deleteConnectedWall } from '../wallDrawing.js'
+import { acceptOpenings, answeredOpenings } from '../openingSuggestions.js'
 import { pastedDevice, useDeviceClipboard } from '../useDeviceClipboard.js'
 import {saveMaterialSelection} from '../../../api/materialSelection.js'
 import { updateWireNetwork } from '../wireJunctions.js'
@@ -457,6 +458,14 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
     pushDraft({ ...draft, openings: draft.openings.map(item => item.id === opening.id ? { ...opening, disposition } : item) }, { autoConnect: false })
   }
 
+  /** Takes over doors and windows the scan suggested. `kind` answers "Door or window?". */
+  function acceptSuggestions(ids, kind = null) {
+    if (!canEdit || saveState.status === 'saving') return
+    const { draft: next, lost } = acceptOpenings(draft, ids, kind)
+    if (next !== draft) pushDraft(next, { autoConnect: false })
+    if (lost.length) setSaveState({ status: 'error', message: lost.length === 1 ? 'One of them has no wall. Draw its wall first, or remove it.' : `${lost.length} of them have no wall. Draw the walls first, or remove them.` })
+  }
+
   function removeOpening(id) {
     pushDraft({ ...draft, openings: draft.openings.map(item => item.id === id ? { ...item, disposition: 'rejected' } : item) }, { autoConnect: false })
   }
@@ -549,7 +558,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
         ...Object.fromEntries(['openings', 'panels', 'scale_evidence', 'observed_wiring', 'checklist']
           .filter((key) => state.record.review?.[key] != null).map((key) => [key, state.record.review[key]])),
         ...reviewGeometryPayload(draft),
-        openings:draft.openings??[],
+        openings:answeredOpenings(draft.openings),
         ...wiringSavePayload(draft.wirings),
       })
       setState((current) => ({ ...current, record }))
@@ -577,6 +586,6 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
     focusWireHeight, focusDeviceHeight, focusWiring, repairEndpoint, repairPlacement, presentations, bomPreview, unsaved, selectItem, locateItem,
     pushDraft, handleUndo, handleRedo, handleAddWall, handleUpdateWall, handleDeleteWall, excludeStaleRooms, updateSelected, updateDeviceType, updateRoom,
     updateSymbol, removeSymbol, moveWirePoint, handleAddWire, editWireNetwork, addEntity, saveReview, lists, setLists, submission, scores, toCheck,
-    addRoom, openingKind, setOpeningKind, addOpening, updateOpening, removeOpening, setScaleRevision, productPreview,
+    addRoom, openingKind, setOpeningKind, addOpening, updateOpening, removeOpening, acceptSuggestions, setScaleRevision, productPreview,
   }
 }

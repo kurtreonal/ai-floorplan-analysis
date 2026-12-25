@@ -89,3 +89,15 @@ it('accepts every suggested homerun route at once', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Accept it' }))
   expect(editor.editWireNetwork.mock.calls[0][0](plan).wirings[0]).toMatchObject({ disposition: 'accepted', device_attachments: [{ symbol_id: 'mark' }, { symbol_id: 'p1' }] })
 })
+it('shows what the scan suggests, and takes over all but the unsure ones', () => {
+  const at = x => [{ x, y: 0 }, { x: x + 90, y: 0 }]
+  const openings = [{ id: 'opening-0001', disposition: 'unresolved', kind: 'door', points: at(0) }, { id: 'opening-0002', disposition: 'unresolved', kind: 'door', unsure: true, points: at(100) }, { id: 'manual-opening-0001', disposition: 'added', kind: 'window', points: at(200) }]
+  const editor = list('opening', { draft: { ...draft, openings }, acceptSuggestions: vi.fn() })
+  expect(row('opening-0001').textContent).toBe('Door 1Suggested')
+  expect(row('opening-0002').textContent).toBe('Door or windowSuggested')
+  expect(row('manual-opening-0001').textContent).toMatch(/^Window 1/)
+  fireEvent.click(screen.getByRole('button', { name: 'Accept 1 suggested door or window' }))
+  expect(editor.acceptSuggestions).toHaveBeenCalledWith(['opening-0001'])
+  fireEvent.click(screen.getByRole('button', { name: 'Show the first suggested door or window' }))
+  expect(editor.locateItem).toHaveBeenCalledWith({ kind: 'opening', id: 'opening-0001' })
+})

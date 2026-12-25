@@ -66,7 +66,7 @@ export function buildDraftRoomScene(draft, width, height, relativeHeight = 0.8, 
     : [] // Room boundaries are not detected architectural walls.
   const topology = sceneWallTopology(wallBoxes)
   // Doors and windows: the sizes nobody measured come from this version of the plan, or from today's shared defaults.
-  const walls = withOpenings(topology.walls, (draft.openings || []).filter(item => item.disposition !== 'rejected')
+  const walls = withOpenings(topology.walls, (draft.openings || []).filter(item => !['rejected', 'unresolved'].includes(item.disposition)) // A suggestion cuts no wall.
     .map(item => ({ ...item, wallId: openingWall(item, acceptedWalls)?.id, points: item.points.slice(0, 2).map(({ x, y }) => ({ x: x * scale, y: y * scale })) })), unitsPerMeter, draft.opening_defaults || preview.openingDefaults || undefined)
   const symbols = (draft.symbols || []).filter((symbol) => symbol.disposition !== 'rejected' && symbol.center
     && [symbol.center.x, symbol.center.y].every(Number.isFinite)

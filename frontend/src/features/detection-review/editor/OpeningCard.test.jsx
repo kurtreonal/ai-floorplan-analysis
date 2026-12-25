@@ -57,3 +57,16 @@ it('tells when its wall is gone', () => {
   card(door, { draft: { walls: [{ ...wall, disposition: 'rejected' }], openings: [door] } })
   expect(screen.getByText(/not on a wall any more/)).toBeTruthy()
 })
+it('asks what a suggestion is before it counts', () => {
+  const found = { id: 'opening-0001', disposition: 'unresolved', kind: 'door', points: door.points }
+  const { acceptSuggestions, removeOpening } = card(found, { acceptSuggestions: vi.fn() })
+  expect(screen.getByText('Is this a door?')).toBeTruthy()
+  expect(screen.queryByLabelText('Width, m')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Door' })); fireEvent.click(screen.getByRole('button', { name: 'Window' })); fireEvent.click(screen.getByRole('button', { name: 'Neither' }))
+  expect(acceptSuggestions.mock.calls).toEqual([[['opening-0001'], 'door'], [['opening-0001'], 'window']])
+  expect(removeOpening).toHaveBeenCalledWith('opening-0001')
+  cleanup(); card({ ...found, unsure: true }, { acceptSuggestions: vi.fn() })
+  expect(screen.getByText('Door or window?')).toBeTruthy()
+  cleanup(); card(found, { canEdit: false })
+  expect(screen.queryByRole('button')).toBeNull()
+})
