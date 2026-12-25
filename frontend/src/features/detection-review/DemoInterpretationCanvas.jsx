@@ -14,6 +14,7 @@ import {wirePlanMeasure} from './wireLength.js'
 import { CanvasMeasurements } from './CanvasMeasurements.jsx'
 import {roomMeasurements,roomMeasurementLabels} from './roomMeasurements.js'
 import { RulerOverlay, RulerControls } from './InteractiveRuler.jsx'
+import { rulerPoint } from './rulerPoint.js'
 import {sheetGeometry} from './sheetGeometry.js'
 import { wiringAppearance, WIRING_COLORS } from './wiringAppearance.js'
 import { snapWiringPoint } from './wireDrawing.js'
@@ -367,13 +368,23 @@ export function DemoInterpretationCanvas({
     return mousePos
   }, [snap, isShiftHeld, drawingStart, mousePos])
 
+  /** Where an end of the ruler goes: on a wall corner, a wall or the middle of a device nearby. Shift keeps it straight. */
+  const measureAt = (point, from = regionAnchor) => rulerPoint(point, { from, straight: isShiftHeld,
+    walls: preferences.snapping ? draft?.walls : [], devices: preferences.snapping ? draft?.symbols : [], reach: 10 / stageTransform.scale })
+
   // Mouse move on stage
   function handleMouseMove(event) {
     const stage = event?.target?.getStage?.() ?? stageRef.current
     const pointer=stage?.getPointerPosition()
     if(pointer&&drawingGesture.current?.down&&Math.hypot(pointer.x-drawingGesture.current.start.x,pointer.y-drawingGesture.current.start.y)>3) drawingGesture.current.moved=true
     const point = getSourcePoint(stage)
-    if (point) { setMousePos(point); setMark(false); if (tool === 'ruler' && regionAnchor) setRulerState({ ...ruler, points: [regionAnchor, point] }) }
+    if (point) { setMousePos(point); setMark(false) }
+    if (point && tool === 'ruler') {
+      // Holding the button down from one point to the other measures too.
+      const held = drawingGesture.current, start = !regionAnchor && held?.down && held.moved && held.measure ? measureAt(held.measure) : null
+      if (start) setRegionStart({ point: start, tool, session: editingSession })
+      if (start || regionAnchor) setRulerState({ ...ruler, points: [start || regionAnchor, measureAt(point, start || regionAnchor)] })
+    }
     onPointerChange?.(pointer && point && pointer.x>=0 && pointer.y>=0
       && point.x>0 && point.y>0 && point.x<width && point.y<height ? point : null)
     if (['place-device', 'move', 'opening'].includes(tool)) setPlacementPointer(point)
@@ -407,7 +418,7 @@ export function DemoInterpretationCanvas({
       return
     }
     if (['room', 'region', 'ruler'].includes(tool)) {
-      const near = tool === 'room' && preferences.snapping ? findSnapPoint(clicked, draft.walls, { threshold: 10 / stageTransform.scale }) : clicked, corner = { x: near.x, y: near.y }
+      const near = tool === 'room' && preferences.snapping ? findSnapPoint(clicked, draft.walls, { threshold: 10 / stageTransform.scale }) : tool === 'ruler' ? measureAt(clicked) : clicked, corner = { x: near.x, y: near.y }
       if (tool === 'ruler') setRulerState({ ...ruler, points: [regionAnchor || corner, corner] })
       if (!regionAnchor) { setRegionStart({ point: corner, tool, session: editingSession }); return }
       if (tool === 'room') { if (Math.min(Math.abs(corner.x - regionAnchor.x), Math.abs(corner.y - regionAnchor.y)) < 5 / stageTransform.scale) return; onAddRoom?.(regionAnchor, corner) }
@@ -467,7 +478,7 @@ export function DemoInterpretationCanvas({
       const next = { x: Math.max(0, Math.min(width, from.x + arrow[0] * step)), y: Math.max(0, Math.min(height, from.y + arrow[1] * step)) }
       setMousePos(next); setMark(true)
       if (['place-device', 'move', 'opening'].includes(tool)) setPlacementPointer(next)
-      if (tool === 'ruler' && regionAnchor) setRulerState({ ...ruler, points: [regionAnchor, next] })
+      if (tool === 'ruler' && regionAnchor) setRulerState({ ...ruler, points: [regionAnchor, measureAt(next)] })
     } else if (arrow) setUserTransform({ ...stageTransform, x: stageTransform.x - arrow[0] * 60, y: stageTransform.y - arrow[1] * 60 })
     else if (event.key === '+' || event.key === '=') handleZoomStep(1.2)
     else if (event.key === '-') handleZoomStep(0.833)
@@ -537,7 +548,7 @@ export function DemoInterpretationCanvas({
           onWheel={handleWheel}
           onMouseMove={handleMouseMove}
           onMouseLeave={()=>onPointerChange?.(null)}
-          onMouseDown={event=>{const p=event.target.getStage().getPointerPosition();drawingGesture.current=p?{start:p,down:true,moved:false}:null}}
+          onMouseDown={event=>{const p=event.target.getStage().getPointerPosition();drawingGesture.current=p?{start:p,down:true,moved:false,measure:tool==='ruler'&&!isSpaceHeld&&!event.evt?.button?getSourcePoint(event.target.getStage()):null}:null}}
           onMouseUp={()=>{if(drawingGesture.current)drawingGesture.current.down=false}}
           onTouchMove={handleMouseMove}
           onClick={handleStageClick}
@@ -1015,7 +1026,7 @@ export function DemoInterpretationCanvas({
           {tool==='ruler' && <Layer>
             <Rect x={0} y={0} width={width} height={height} fill="rgba(0,0,0,0.001)"/>
             {(rulerState?.image===image || savedRuler) && <RulerOverlay points={ruler.points} pixelsPerMeter={scaleMeters} scale={stageTransform.scale} width={width} height={height}
-              disabled={rulerStatus?.status==='saving'} onChange={points=>setRulerState({...ruler,points})}/>}
+              disabled={rulerStatus?.status==='saving'} measuring={Boolean(regionAnchor)} place={measureAt} onChange={points=>setRulerState({...ruler,points})}/>}
           </Layer>}
         </Stage>
         {tool==='ruler' && <RulerControls points={ruler.points} measured={rulerState?.image === image || Boolean(savedRuler)} lengthMeters={ruler.lengthMeters} context={sheetContext}
