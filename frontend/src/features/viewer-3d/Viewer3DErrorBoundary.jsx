@@ -1,8 +1,7 @@
 import { Component, Fragment } from 'react'
 
+import { Button } from '../../components/ui/button.jsx'
 import { getProjectHref } from '../../routes/projectRoutes.js'
-import './viewer3d.css'
-
 
 export class Viewer3DErrorBoundary extends Component {
   constructor(props) {
@@ -22,12 +21,12 @@ export class Viewer3DErrorBoundary extends Component {
   render() {
     if (this.state.failed) {
       return (
-        <section className="viewer-3d-error" aria-labelledby="viewer-3d-error-title">
-          <h1 id="viewer-3d-error-title">{this.props.title || '3D view unavailable'}</h1>
-          <p role="alert">The 3D view could not start safely. The rest of the application is still available.</p>
-          <div className="viewer-3d-error-actions">
-            <button className="btn btn-dark" type="button" onClick={this.retry}>Try viewer again</button>
-            <a href={getProjectHref(this.props.projectId)}>Back to project</a>
+        <section className="mx-auto flex min-h-80 max-w-xl flex-col items-center justify-center gap-3 p-6 text-center" aria-labelledby="viewer-3d-error-title">
+          <h2 id="viewer-3d-error-title" className="m-0 text-xl">{this.props.title || 'The 3D view is not available'}</h2>
+          <p role="alert" className="m-0">The 3D view could not start. The rest of the app still works.</p>
+          <div className="mt-1 flex flex-wrap items-center justify-center gap-3">
+            <Button type="button" variant="secondary" onClick={this.retry}>Try again</Button>
+            <Button asChild variant="link"><a href={getProjectHref(this.props.projectId)}>Back to the project</a></Button>
           </div>
         </section>
       )

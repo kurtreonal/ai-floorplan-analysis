@@ -26,6 +26,15 @@ def geometry_document(saved):
     return result
 
 
+def drawing(review, run):
+    """One saved revision for a read-only plan view: its page size and geometry, nothing else.
+
+    Never includes candidate diagnostics, storage paths or a newer revision."""
+    from app.services.demo_interpretation_service import _candidate, _review_document
+    plane = _candidate(run).payload.source_plane
+    return dict(width=plane.width_pixels, height=plane.height_pixels, draft=geometry_document(_review_document(review)))
+
+
 def approved_drafts(db, project_id, *, documents=False):
     rows = db.execute(select(Review, Run, FloorPlan, ProjectFloor)
         .join(Run, Review.interpretation_run_id == Run.id)
@@ -48,12 +57,7 @@ def approved_drafts(db, project_id, *, documents=False):
         item = dict(id=f'review-{review.id}', floor_id=floor.id, floor_name=floor.name,
             version=review.revision_number, approved_at=action.created_at, kind='approved_draft')
         if documents:
-            from app.services.demo_interpretation_service import _candidate, _review_document
-            candidate, saved = _candidate(run), _review_document(review)
-            # Never send candidate diagnostics, storage paths or an unapproved
-            # newer revision. Pricing remains a separate captured publication.
-            item.update(width=candidate.payload.source_plane.width_pixels,
-                height=candidate.payload.source_plane.height_pixels,
-                draft=geometry_document(saved))
+            # Pricing remains a separate captured publication.
+            item.update(drawing(review, run))
         result.append(item)
     return result

@@ -52,15 +52,22 @@ def find(session, project_id, version_id):
         ProjectPriceVersion.id == version_id))
 
 
-def latest_automatic(session,project_id,*,for_floor=False,floor_id=None):
-    query=(select(ProjectPriceVersion).options(defer(ProjectPriceVersion.source_bytes))
+def _automatic(project_id):
+    return (select(ProjectPriceVersion).options(defer(ProjectPriceVersion.source_bytes))
         .where(ProjectPriceVersion.project_id==project_id, active_import(),
             ProjectPriceVersion.document['matching_method'].as_string()=='automatic_client_specification')
-        .order_by(ProjectPriceVersion.version_number.desc()).limit(1))
-    if for_floor:
-        scope=ProjectPriceVersion.document['application']
-        query=query.where((scope['scope'].as_string()=='project') | (scope['floor_id'].as_integer()==floor_id))
-    return session.scalar(query)
+        .order_by(ProjectPriceVersion.version_number.desc()))
+
+
+def latest_automatic(session,project_id):
+    return session.scalar(_automatic(project_id).limit(1))
+
+
+def automatic_for_floor(session,project_id,floor_id):
+    """The client lists that cover this floor, newest first."""
+    scope=ProjectPriceVersion.document['application']
+    return list(session.scalars(_automatic(project_id).where(
+        (scope['scope'].as_string()=='project') | (scope['floor_id'].as_integer()==floor_id))))
 
 
 def retry(session, project_id, request_id):

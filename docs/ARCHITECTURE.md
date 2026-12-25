@@ -29,8 +29,10 @@ modules, never in a route function.
 - Navigation is a small hash router (`src/routes/`). API calls are Fetch-based modules in
   `src/api/`; components never call `fetch` themselves.
 - 2D uses Konva / React-Konva. 3D uses Three.js / React Three Fiber and is lazy-loaded.
-- Shared UI primitives are in `components/ui` (Radix Slot/Dialog, CVA,
-  clsx/tailwind-merge, Lucide icons).
+- Shared UI parts are in `components/ui`: shadcn/ui adapted to JSX, on Radix, CVA and
+  clsx/tailwind-merge. Theme colors for light and dark are in `src/index.css`. Icons come
+  from `components/ui/icon.jsx` (Material Symbols). `components/workspace.css` styles only the
+  older pages: found devices, saved 2D layout, saved 3D view and saved estimates.
 
 | Part | How it works |
 |---|---|
@@ -38,7 +40,7 @@ modules, never in a route function.
 | Device names | `devicePresentation` resolves names from the approved legend or the immutable candidate. It never approves a class. Unknown symbols are not drawn as invented equipment. |
 | Draft 3D | `draftRoomScene` maps draft X/Y to Three.js X/Z. `devicePlacement` gives ceiling/wall mounting and visual sizes. Neither changes the plan coordinates or sets an approved scale. |
 | Saved 2D/3D | `LayoutEditorPage` and `Viewer3DPage` read the same current-layout endpoint. `canonicalScene.js` builds floors, rooms, verified walls and symbol markers from it. |
-| Symbol labelling | `AdminSymbolLabelling.jsx`, `LabellingCanvas.jsx` (source-image pixels) and `labellingGeometry.js` (pure box, history and shortcut rules). Saved labels are backend revisions, not Konva state. |
+| Symbol labelling | `AdminSymbolLabelling.jsx` (the sets), `LabellingSetPage.jsx`, `LabellingSheet.jsx`, `LabellingCanvas.jsx` (source-image pixels) and `labellingGeometry.js` (pure box, history and shortcut rules). Saved labels are backend revisions, not Konva state. |
 
 Konva pan/zoom and Three.js view state are presentation only. The frontend holds no
 official prices, approvals or competing geometry.
@@ -153,6 +155,8 @@ older jobs. `python -m app.workers.demo_worker` is the matching rollback command
 - An OIDC identity is matched by provider and subject only, never by email. An unknown
   Google identity gets no session; it becomes a pending sign-up request that only an Admin
   can activate as a `CLIENT` account or reject.
+- A registration form is kept in `account_registrations` (password hash only) until its email
+  is confirmed and an Admin reviews it in the same list. Activation always creates a `CLIENT`.
 - The session cookie (`ved_session`) is signed, HttpOnly, `SameSite=Lax`, and secure
   outside development. It holds the local user id, sign-in time and account revision, plus
   short-lived OAuth or email-code state. Provider tokens are never stored.
@@ -180,13 +184,13 @@ until a client request is assigned). Roles and ownership always come from the da
 
 ## 7. Database
 
-The models in `backend/app/models/` are the full list: 66 tables on 23 December 2026.
+The models in `backend/app/models/` are the full list: 67 tables on 24 December 2026.
 `python -m app.core.schema` creates missing tables and prints the list. It never alters or
 drops anything, and there are no migrations.
 
 | Area | Tables |
 |---|---|
-| Accounts | `roles`, `users`, `account_access`, `local_credentials`, `linked_identities`, `account_emails`, `email_challenges`, `account_signup_requests`, `trusted_devices` (unused) |
+| Accounts | `roles`, `users`, `account_access`, `local_credentials`, `linked_identities`, `account_emails`, `email_challenges`, `account_signup_requests`, `account_registrations`, `trusted_devices` (unused) |
 | Projects and workflow | `projects`, `project_floors`, `project_assignments`, `project_workflow_events`, `site_visits`, `client_availability_slots`, `client_decisions`, `process_terms`, `project_messages`, `project_message_reads`, `application_defaults`, `admin_activity`, `contact_messages` |
 | Plans and files | `floor_plans`, `floor_plan_sources`, `floor_plan_pages`, `floor_plan_lifecycle_events`, `processing_artifacts`, `floor_elevation_settings`, `page_scale_settings`, `plan_measurement_settings` |
 | Processing and review | `processing_jobs`, `processing_job_attempts`, `processing_job_cancellations`, `processing_drawing_selections`, `interpretation_page_outcomes`, `floor_plan_interpretation_runs`, `floor_plan_interpretation_reviews`, `interpretation_releases` (unused) |
@@ -201,16 +205,17 @@ seeds `ADMIN` and `DESIGNER`; `scripts/provision_client_workflow.py` adds `CLIEN
 
 ## 8. API
 
-181 operations on 23 December 2026. The live list is at `/docs` while the API runs.
+187 operations on 25 December 2026. The live list is at `/docs` while the API runs.
 
 | Prefix | Covers |
 |---|---|
-| `/api/auth` | Password and Google sign-in, session, email codes, sign-in methods |
+| `/api/auth` | Password and Google sign-in, registration, session, email codes, sign-in methods |
 | `/api/projects` | Projects, floors, uploads, scale and height settings, layouts, routes, BOM, estimates, client pricing, workflow, site visits, Client availability, quotations, bids, Client decisions, project messages |
 | `/api/floor-plans`, `/api/processing-jobs` | Processing jobs, interpretation runs and reviews, stored detections, review images |
 | `/api/client` | Client portal, process and terms, project requests and files, published plans, BOMs and quotations |
 | `/api/admin` | Accounts, sign-up requests, draft approvals, legends, labelling, materials, pairings, defaults, process and terms, placement rules, activity, workspace reset |
-| `/api/contact`, `/api/notifications` | Contact inbox, notifications and unread project messages |
+| `/api/contact`, `/api/notifications` | Messages with VED's office, notifications and unread project messages |
+| `/api/conversations` | Project conversations and contact messages in one list |
 
 Responses use Pydantic schemas and never expose storage paths, provider subjects or stack
 traces. Most application errors have this shape:

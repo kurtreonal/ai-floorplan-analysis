@@ -1,14 +1,13 @@
-const reasons={ambiguous_contact:'Overlapping ports: no unique source attachment.',partial_source_evidence:'Nearby ink remains unresolved; it is not a usable wire connection.',
-  no_supported_path_after_search:'No supported observed path found. This does not establish that wiring is absent.',resource_limit:'Recovery reached its configured limit; source wiring remains unresolved.',
-  missing_symbol_bounds:'No usable symbol bounds; source port cannot be inspected.',outside_plan_scope:'Device lies outside a recognized plan view; no cross-view connection inferred.',recovery_method_failed:'A recovery method failed; missing wiring remains unresolved.'}
-export function WiringRecoveryStatus({report,presentations={}}) {
-  if(!report)return null
-  const unresolved=report.devices.filter(d=>d.state!=='observed_recovered')
-  return <details><summary>Source recovery · {report.devices.length-unresolved.length} connected · {unresolved.length+(report.unassessed_devices || 0)} unresolved</summary>
-    <p>Analysis-time source audit; later canvas edits may differ. Proposals are not human approval. Stop: {report.stop_reason.replaceAll('_',' ')}. Generated routes remain separate.</p>
-    {report.devices.length===0 && <p>No devices could be audited. This is not proof of absent devices or wiring.</p>}
-    {report.unassessed_devices>0 && <p>{report.unassessed_devices} devices exceeded the audit budget and remain unassessed.</p>}
-    <ul>{report.passes.map(p=><li key={p.method}>{p.method.replaceAll('_',' ')}: {p.windows} windows, {p.added_paths} added paths, {p.added_contacts} added contacts.{p.failed_windows>0 && <> {p.failed_windows} windows failed; prior source evidence was retained.</>}</li>)}</ul>
-    <ul>{unresolved.map(d=><li key={d.symbol_id}>{presentations[d.symbol_id]?.label || d.symbol_id}: {reasons[d.reason]}</li>)}</ul>
-  </details>
+const REASONS = { ambiguous_contact: 'two devices lie too close together', partial_source_evidence: 'its line is not clear', no_supported_path_after_search: 'no line to it was found', resource_limit: 'the search stopped before it',
+  missing_symbol_bounds: 'its symbol has no clear edge', outside_plan_scope: 'it lies outside the plan', recovery_method_failed: 'the search failed' }
+
+/** How many wires of the drawing the software could follow, and why not the others. */
+export function WiringRecoveryStatus({ report, titles = {} }) {
+  const skipped = report.unassessed_devices || 0, open = report.devices.filter(device => device.state !== 'observed_recovered'), all = report.devices.length + skipped
+  return <>
+    <p className="m-0">{all ? `It followed the wires of ${report.devices.length - open.length} of ${all} devices on the drawing. ` : 'It found no wires to follow on the drawing. '}A wire it missed can still be there.</p>
+    {open.length > 0 && <details className="mt-2"><summary className="min-h-9 cursor-pointer font-semibold focus-visible:outline-3 focus-visible:outline-ring">The devices it could not follow</summary>
+      <ul className="m-0 pl-5">{open.map(device => <li key={device.symbol_id}>{titles[device.symbol_id] || 'A device that is gone'}: {REASONS[device.reason] || 'not clear'}</li>)}</ul></details>}
+    {skipped > 0 && <p className="mt-2 mb-0">It stopped before the last {skipped}.</p>}
+  </>
 }

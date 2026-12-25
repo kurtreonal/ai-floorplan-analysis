@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.api.dependencies import require_roles
 from app.core.database import get_db
 from app.models import User
+from app.schemas.client_history import ClientHistoryEvent, ClientSiteVisit
 from app.schemas.client_workflow import ManagedAccountCreate, ManagedAccountUpdate, AccountDelete, ProjectAllocation
 from app.services.local_accounts import require_same_origin, create_client, create_account
 from app.services.project_service import get_accessible_project
@@ -14,7 +15,6 @@ from app.services import client_workflow_service as service
 from app.services.activity_log import record
 from app.services.activity_presentation import readable_summary
 from app.models.account_security import AdminActivity
-from app.models.client_workflow import AccountAccess
 from app.services.layout_materials import LayoutType
 
 router = APIRouter(prefix='/api', tags=['client workflow'])
@@ -85,6 +85,20 @@ def client_bid_summary(project_id:int,user:User=Depends(require_roles('CLIENT'))
     return summary(db,'CLIENT',own_project(db,user,project_id).id)
 
 
+@router.get('/client/projects/{project_id}/site-visits',response_model=list[ClientSiteVisit])
+def client_site_visits(project_id:int,user:User=Depends(require_roles('CLIENT')),db:Session=Depends(get_db)):
+    """Every visit to the Client's own project, newest first, without the internal notes."""
+    from app.services.client_history_service import site_visits
+    return site_visits(db,user,project_id)
+
+
+@router.get('/client/projects/{project_id}/timeline',response_model=list[ClientHistoryEvent])
+def client_history(project_id:int,user:User=Depends(require_roles('CLIENT')),db:Session=Depends(get_db)):
+    """What happened on the Client's own project, newest first: only what they were shown or did."""
+    from app.services.client_history_service import history
+    return history(db,user,project_id)
+
+
 @router.get('/client/projects/{project_id}/files')
 def submitted_files(project_id:int,user:User=Depends(require_roles('CLIENT')),db:Session=Depends(get_db)):
     return intake.submission_files(db,user,project_id)
@@ -143,8 +157,8 @@ async def endorse_all_layouts(project_id:int,request:Request,request_id:UUID=For
 
 @router.get('/admin/accounts')
 def accounts(user: User = Depends(require_roles('ADMIN')), db: Session = Depends(get_db)):
-    return [service.account_summary(db, x) for x in db.scalars(select(User).outerjoin(AccountAccess, AccountAccess.user_id == User.id)
-        .where((AccountAccess.disabled.is_(False)) | (AccountAccess.user_id.is_(None)))
+    # A blocked account stays listed as `disabled`, so the Admin can let the person in again. A removed one is gone.
+    return [service.account_summary(db, x) for x in db.scalars(select(User).where(User.oauth_provider != 'removed')
         .options(joinedload(User.role)).order_by(User.display_name.is_(None), User.display_name, User.id)).all()]
 
 

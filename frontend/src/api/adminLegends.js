@@ -14,8 +14,8 @@ async function request(method, body, id, {signal}={}) {
     ...(body ? { body: JSON.stringify(body) } : {}),
   })
   if (!response.ok) {
-    const messages = {401: 'Your session expired. Sign in again.', 403: 'Only an Admin can manage symbol legends.', 409: 'That legend already exists or the catalog changed. Search All statuses and edit the existing entry, or reload before adding it.', 422: 'Check the class number and name.'}
-    throw new Error(messages[response.status] || 'Legend service unavailable. Reload the catalog before retrying a save.')
+    const messages = {401: 'Your session expired. Sign in again.', 403: 'Only an Admin can manage symbol legends.', 409: 'There is a symbol with this name already. Choose “All symbols” to find it, then edit it.', 422: 'Check the name.'}
+    throw Object.assign(new Error(messages[response.status] || 'Legend service unavailable. Reload the catalog before retrying a save.'), { status: response.status })
   }
   const result = await response.json()
   if (method === 'GET' ? !Array.isArray(result) || !result.every(valid) : !valid(result)) throw new Error('The legend service returned an invalid result. Reload before retrying.')
@@ -54,7 +54,7 @@ export async function uploadLegendArtwork(id, file, ids=[id]) {
   const body = new FormData(); body.set('image', file)
   ids.forEach(value=>body.append('legend_ids',String(value)))
   const response = await fetch(`${API_BASE_URL}/api/admin/symbol-legends/${id}/artwork`, { method: 'POST', credentials: 'include', body })
-  if (!response.ok) throw new Error('Legend saved, but the image upload failed. Use PNG, JPEG or WebP up to 2 MB and retry from Edit.')
+  if (!response.ok) throw new Error('The name is saved, but the picture is not. Use a PNG, JPG or WebP file of up to 2 MB, then save again.')
   ids.forEach(value=>window.dispatchEvent(new CustomEvent('ved:legend-artwork-changed', { detail: value })))
   return response.json()
 }
@@ -69,7 +69,7 @@ export async function listLegendReferenceImages({signal}={}){
 
 export async function saveLegendReferenceImage(id,referenceId,ids=[id]){
   const response=await fetch(`${API_BASE_URL}/api/admin/symbol-legends/${id}/reference-artwork`,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({reference_id:referenceId,legend_ids:ids})})
-  if(!response.ok)throw new Error('Legend saved, but its PEC image was not applied. Reopen Edit and choose the symbol again.')
+  if(!response.ok)throw new Error('The name is saved, but the picture is not. Choose the symbol again, then save.')
   ids.forEach(value=>window.dispatchEvent(new CustomEvent('ved:legend-artwork-changed',{detail:value})))
   return response.json()
 }

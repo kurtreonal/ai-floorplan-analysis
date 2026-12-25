@@ -235,7 +235,7 @@ def test_old_equal_rate_estimate_captures_rate_and_alternatives_without_rewritin
 
 
 def test_latest_automatic_read_fallback_respects_floor_scope(context):
-    from app.repositories.project_pricing_repository import latest_automatic
+    from app.repositories.project_pricing_repository import latest_automatic,automatic_for_floor
     from app.models import ProjectFloor
     prepare(context)
     client,_,_,session,layout,*_=context
@@ -245,8 +245,122 @@ def test_latest_automatic_read_fallback_respects_floor_scope(context):
     session.add(second);session.commit()
     floor_import=upload(client,root,equal_conduit_file(),floor_id=second.id).json()['price_version_id']
     assert latest_automatic(session,layout.project_id).id==floor_import
-    assert latest_automatic(session,layout.project_id,for_floor=True,floor_id=second.id).id==floor_import
-    assert latest_automatic(session,layout.project_id,for_floor=True,floor_id=layout.project_floor_id).id==project_import
+    assert [v.id for v in automatic_for_floor(session,layout.project_id,second.id)]==[floor_import,project_import]
+    assert [v.id for v in automatic_for_floor(session,layout.project_id,layout.project_floor_id)]==[project_import]
+
+
+def add_outlet(session,layout,number):
+    """One more duplex outlet on the saved plan, as after an edit or a new analysis."""
+    geometry=deepcopy(layout.geometry_document)
+    geometry['symbols'].append(dict(geometry['symbols'][0],id=f'manual:{number}',source_record_id=number,position=dict(x=3,y=2)))
+    layout.geometry_document=geometry;session.commit()
+
+
+def outlets(client,root):
+    items=client.get(root+'/bom').json()['planning']['items']
+    return [r for r in items if r['kind']=='device' and 'outlet' in r['name'].lower()]
+
+
+def test_a_device_added_after_the_upload_gets_the_clients_price(context):
+    prepare(context)
+    client,_,_,session,layout,*_=context
+    root=f'/api/projects/{layout.project_id}'
+    assert upload(client,root).status_code==200
+    known=len(outlets(client,root))
+    add_outlet(session,layout,99)
+    rows=outlets(client,root)
+    assert sum(Decimal(r['quantity']) for r in rows)==known+1
+    assert all(Decimal(r['unit_price'])==90 and r['price_source']=='client_upload' for r in rows)
+    assert {r['client_product_name'] for r in rows}=={'ClientBrand duplex outlet 16 A'}
+    # Reading writes nothing, and uploading the list again changes nothing for them.
+    assert session.scalar(select(func.count()).select_from(ProjectPriceVersion))==1
+    assert session.scalar(select(func.count()).select_from(ItemPriceAssignment))==1
+    assert upload(client,root).status_code==200
+    assert [(r['item_key'],r['unit_price'],r['line_total']) for r in outlets(client,root)]==[(r['item_key'],r['unit_price'],r['line_total']) for r in rows]
+
+
+def test_a_later_device_uses_the_newest_list_that_has_it_and_never_a_guess(context):
+    prepare(context)
+    client,_,_,session,layout,*_=context
+    root=f'/api/projects/{layout.project_id}'
+    head=b'Description,Unit,Unit price,Currency\n'
+    price=lambda:{Decimal(r['unit_price']) for r in outlets(client,root)}
+    assert upload(client,root).status_code==200
+    assert upload(client,root,head+b'Other switch 1 gang,piece,70,PHP\n').status_code==200
+    add_outlet(session,layout,98)
+    assert price()=={Decimal(90)}  # The newest list has no outlet, so the one before it counts.
+    two=head+b'Brand A duplex outlet 16 A,piece,80,PHP\nBrand B duplex outlet 16 A,piece,85,PHP\n'
+    assert upload(client,root,two).status_code==200
+    add_outlet(session,layout,99)
+    assert price()=={Decimal(90)}  # Two different prices are no answer, for old and new devices alike.
+    assert upload(client,root,head+b'Brand C duplex outlet 16 A,piece,95,PHP\n').status_code==200
+    add_outlet(session,layout,100)
+    assert price()=={Decimal(95)}
+
+
+def test_a_later_device_goes_back_to_ved_prices_when_the_client_list_is_removed(context):
+    prepare(context)
+    client,_,_,session,layout,*_=context
+    root=f'/api/projects/{layout.project_id}'
+    from app.core.config import get_settings
+    own={Decimal(r['unit_price']) for r in outlets(client,root)}
+    assert upload(client,root).status_code==200
+    add_outlet(session,layout,99)
+    assert {Decimal(r['unit_price']) for r in outlets(client,root)}=={Decimal(90)}!=own
+    assert client.delete(root+'/client-pricing',headers={'Origin':'http://localhost:5173'}).status_code==200
+    assert {Decimal(r['unit_price']) for r in outlets(client,root)}==own
+
+
+def test_an_estimate_captures_the_clients_price_of_a_later_device(estimate_context):
+    ctx,payload,_=estimate_context
+    client,_,_,session,layout,*_=ctx
+    root=f'/api/projects/{layout.project_id}'
+    data=b'Description,Unit,Unit price,Currency\nClientBrand outlet,piece,5,PHP\nClientBrand wall light,piece,5,PHP\n'
+    assert upload(client,root,data).json()['applied']==2
+    # The list was applied before these devices were on the plan.
+    batch=session.scalar(select(ItemPriceAssignment))
+    batch.document=dict(batch.document,assignments={});session.commit()
+    made=client.post(root+'/estimates',json=payload)
+    assert made.status_code==201,made.text
+    priced=[r for r in made.json()['items'] if r['material_name'].startswith('ClientBrand')]
+    assert len(priced)==2 and all(Decimal(r['captured_unit_price'])==5 for r in priced)
+
+
+def test_every_price_stays_when_the_same_list_is_uploaded_again(context):
+    prepare(context)
+    client,_,_,_,layout,*_=context
+    root=f'/api/projects/{layout.project_id}'
+    def prices():
+        planning=client.get(root+'/bom').json()['planning']
+        assert planning['unpriced_items']==0 and not [r for r in planning['items'] if r.get('item_price_warning')]
+        assert {r['price_source'] for r in planning['items']}=={'client_upload'}
+        return [(r['item_key'],r['unit_price'],r['line_total']) for r in planning['items']],planning['priced_subtotals']
+    assert upload(client,root).json()['applied']==7
+    first=prices()
+    for _ in range(2):  # The conduit lost its price from the second upload on.
+        again=upload(client,root)
+        assert again.status_code==200 and again.json()['applied']==7
+        assert prices()==first
+
+
+@pytest.mark.parametrize('client_list',[False,True])
+def test_a_price_set_by_hand_stays_on_every_kind_of_item(context,client_list):
+    prepare(context)
+    client,_,_,_,layout,*_=context
+    root=f'/api/projects/{layout.project_id}'
+    if client_list:
+        assert upload(client,root).status_code==200
+    options=client.get(root+'/client-pricing/item-assignments').json()
+    rows=options['items']
+    assert {r.get('material_kind') or r['kind'] for r in rows}=={'device','wire','conduit'}
+    saved=client.post(root+'/client-pricing/item-assignments/prices',headers={'Origin':'http://localhost:5173'},json=dict(
+        request_id=str(uuid4()),expected_version=options['assignment_version'],
+        items=[dict(item_key=r['item_key'],unit_price='12.5',currency='PHP') for r in rows]))
+    assert saved.status_code in (200,201),saved.text
+    after=client.get(root+'/bom').json()['planning']['items']
+    assert len(after)==len(rows)
+    assert not [r['name'] for r in after if r.get('item_price_warning')]
+    assert all(r['price_source']=='manual_override' and Decimal(r['client_unit_price'])==Decimal('12.5') for r in after)
 
 
 def test_failure_rolls_back_both_quote_and_assignments(context,monkeypatch):

@@ -1,38 +1,38 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle2, AlertCircle, X } from 'lucide-react'
 import { API_BASE_URL } from '../api/auth.js'
-import './notifications.css'
 import { notify } from './notifications.js'
+import { Button } from './ui/button.jsx'
+import { Icon } from './ui/icon.jsx'
 
 function actionMessage(path, method) {
   if (/\/auth\/|\/notifications/.test(path)) return null
+  // The Admin's own pages say it themselves.
+  if (/^#\/app\/(admin\/|settings)/.test(window.location.hash)) return null
   if (/\/projects\/\d+\/(?:messages|availability(?:\/\d+)?)$/.test(path)) return null
-  if (/\/contact\/\d+\/read$/.test(path)) return null
-  if (/\/contact\/\d+\/reply$/.test(path)) return 'Reply sent. The user can read it in Contact Admin.'
-  if (/\/contact$/.test(path)) return 'Message sent in VED.'
-  if (/\/admin\/process-terms$/.test(path)) return 'Process and terms saved.'
-  if (/\/workspace-reset\/\d+\/cancel$/.test(path)) return 'Reset cancelled. Workspace data kept.'
-  if (/\/workspace-reset$/.test(path)) return 'Reset scheduled. You have five minutes to cancel.'
-  if (/\/client\/projects\/\d+\/floor-plans$/.test(path)) return 'Floor plan sent to Admin.'
-  if (/\/client\/projects$/.test(path) && method==='POST') return 'Project request sent to Admin.'
-  if (/\/floor-plans\/\d+\/name$/.test(path)) return 'Floor-plan name saved.'
+  // The Messages page shows its own notices.
+  if (/\/contact(?:\/\d+\/(?:read|reply))?$/.test(path)) return null
+  // The Client's pages show the result of a request, a file or a decision themselves.
+  if (/\/client\/projects(?:\/|$)|\/client-decisions$/.test(path)) return null
+  // The plan's own row says that the reading stops.
+  if (/\/cancel$/.test(path)) return null
+  if (/\/floor-plans\/\d+\/name$/.test(path)) return 'Plan name saved.'
   if (/\/floors\/\d+$/.test(path) && method==='PATCH') return 'Floor name saved.'
   if (/\/floors$/.test(path) && method==='POST') return 'Floor added.'
-  if (/\/item-assignments\/materials$/.test(path)) return 'Material choices saved. BOM updated.'
+  if (/\/item-assignments\/materials$/.test(path)) return 'Material choices saved.'
   if (/\/preview|\/bom\/|\/draft-preview|\/heartbeat|\/poll/.test(path)) return null
-  if (/\/assignment$/.test(path)) return 'Project assignment saved.'
-  if (/\/symbol-labelling\/pages\/\d+\/approval$/.test(path)) return 'Labels approved.'
-  if (/\/submission$/.test(path)) return 'Saved draft submitted to Admin.'
-  if (/\/draft-submissions\//.test(path)) return 'Draft review decision saved.'
-  if (/\/client-pricing$/.test(path) && method === 'DELETE') return 'Client pricing removed. Saved estimates are unchanged.'
-  if (/\/admin\/accounts/.test(path)) return method === 'DELETE' ? 'User access removed.' : method === 'POST' ? 'User account created.' : 'User changes saved.'
-  if (/\/process|\/interpretation.*jobs|\/drawing-selection/.test(path)) return 'Analysis request accepted.'
-  if (/\/symbol-legends/.test(path)) return 'Legend changes saved.'
-  if (/\/prices|\/pricing|\/materials|\/assemblies/.test(path)) return 'Material pricing updated.'
-  if (/\/application-defaults/.test(path)) return 'Shared defaults saved.'
+  if (/\/assignment$/.test(path)) return 'Client and designer saved.'
+  if (/\/submission$/.test(path)) return 'Plan sent for review.'
+  if (/\/client-pricing$/.test(path) && method === 'DELETE') return 'The client’s prices were removed.'
+  // The material list says how many items got a price.
+  if (/\/client-pricing\/automatic$/.test(path)) return null
+  if (/\/process|\/interpretation.*jobs|\/drawing-selection/.test(path)) return 'The software is reading the plan.'
+  if (/\/symbol-legends/.test(path)) return 'Symbol legend saved.'
+  if (/\/prices|\/pricing|\/materials|\/assemblies/.test(path)) return 'Prices saved.'
   if (/\/measurement|\/scale|\/elevation/.test(path)) return 'Plan settings saved.'
-  if (/\/reviews|\/review$/.test(path)) return 'Draft changes saved.'
-  if (/\/projects(?:\/\d+)?$/.test(path)) return method === 'DELETE' ? 'Project removed from active projects.' : method === 'POST' ? 'Project created.' : 'Project details saved.'
+  if (/\/reviews|\/review$/.test(path)) return 'Plan saved.'
+  // The project list itself says that a project was deleted.
+  if (/\/projects\/\d+$/.test(path) && method === 'DELETE') return null
+  if (/\/projects(?:\/\d+)?$/.test(path)) return method === 'POST' ? 'Project created.' : 'Project details saved.'
   return 'Changes saved.'
 }
 
@@ -61,12 +61,19 @@ export function MutationNotifications() {
         if (message) notify(response.ok ? message : 'Changes were not saved. See the page for details.', response.ok ? 'success' : 'error')
         return response
       } catch (error) {
-        if (message && error.name !== 'AbortError') notify('Connection interrupted. Your changes may need to be retried.', 'error')
+        if (message && error.name !== 'AbortError') notify('The connection was lost. Check your change and try again.', 'error')
         throw error
       }
     }
     window.fetch = observed
     return () => { window.removeEventListener('ved:notification', receive); timers.forEach(clearTimeout); if (window.fetch === observed) window.fetch = original }
   }, [])
-  return <div className="ved-notifications" aria-live="polite" aria-atomic="false">{items.map(item => <div className={`ved-notification ved-notification-${item.kind}`} key={item.id} role="status">{item.kind === 'error' ? <AlertCircle size={18}/> : <CheckCircle2 size={18}/>}<span>{item.message}</span><button type="button" aria-label="Dismiss notification" onClick={() => setItems(current => current.filter(x => x.id !== item.id))}><X size={16}/></button></div>)}</div>
+  return <div aria-live="polite" aria-atomic="false" className="pointer-events-none fixed right-6 bottom-6 z-300 grid w-[min(400px,100vw-32px)] gap-2.5 phone:right-4 phone:bottom-20">
+    {items.map(item => { const failed = item.kind === 'error'
+      return <div key={item.id} role={failed ? 'alert' : 'status'} className="pointer-events-auto flex items-center gap-3 rounded-xl border border-border bg-popover py-1.5 pr-1.5 pl-4 text-base text-popover-foreground shadow-lg animate-in fade-in-0 slide-in-from-bottom-2 duration-200 ease-settle motion-reduce:animate-none">
+        <Icon name={failed ? 'alert' : 'check'} className={failed ? 'text-destructive' : 'text-success'}/>
+        <span className="min-w-0 flex-1 py-1.5">{item.message}</span>
+        <Button variant="ghost" size="icon" aria-label="Close this message" onClick={() => setItems(current => current.filter(x => x.id !== item.id))}><Icon name="close"/></Button>
+      </div>})}
+  </div>
 }

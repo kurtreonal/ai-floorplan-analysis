@@ -1,21 +1,13 @@
-import { useEffect, useRef } from 'react'
-import { CloudOff, RefreshCw } from 'lucide-react'
-import vedLogo from '../../assets/ved-logo.png'
-import './authRecovery.css'
+import { Button } from '../../components/ui/button.jsx'
+import { AuthMessage } from './AuthFields.jsx'
+import { AuthHeading, AuthLayout } from './AuthLayout.jsx'
 
-export function AuthRecoveryScreen({ onRetry, busy=false, signIn=false, unavailable=false }) {
-  const heading=useRef(null)
-  useEffect(()=>{heading.current?.focus()},[])
-  return <main className="auth-shell auth-recovery-shell">
-    <a className="auth-brand" href="#/" aria-label="Return to VED home"><img src={vedLogo} alt="VED Electrical Services" /></a>
-    <section className="auth-card auth-recovery-card" role="alert" aria-labelledby="auth-recovery-title">
-      <span className="auth-recovery-icon"><CloudOff size={28} aria-hidden="true" /></span>
-      <h1 id="auth-recovery-title" ref={heading} tabIndex={-1}>{unavailable ? 'Temporarily unavailable' : signIn ? 'Sign-in didn’t finish' : 'Let’s reconnect'}</h1>
-      <p className="auth-intro">{unavailable ? 'VED isn’t ready just yet. Please try again in a moment.' : 'We couldn’t reconnect to your account. Please try again.'}</p>
-      <button type="button" className="btn btn-accent auth-primary" onClick={onRetry} disabled={busy}>
-        <RefreshCw size={16} aria-hidden="true" />{busy ? 'Connecting…' : 'Try again'}
-      </button>
-      <a className="auth-home-link" href="#/">Return to home</a>
-    </section>
-  </main>
+/** Shown in place of the app when VED cannot be reached. */
+export function AuthRecoveryScreen({ onRetry }) {
+  return <AuthLayout>
+    <AuthHeading focus>VED did not open</AuthHeading>
+    <AuthMessage message={{ title: 'VED cannot be reached right now.', text: 'Try again in a few minutes. Your saved work is safe.' }}/>
+    <Button className="min-h-12.5 w-full text-[17px]" onClick={onRetry}>Try again</Button>
+    <a href="#/" className="self-start py-1.5 font-semibold underline underline-offset-3">Back to the home page</a>
+  </AuthLayout>
 }

@@ -21,4 +21,4 @@ SOFTWARE. */
 // 2D-only VED override: dark navy walls; reference interaction accents remain.
 // 3D wall materials keep their original light gray independently of this token.
 export const WALL_APPEARANCE=Object.freeze({normal:'#0f172a',active:'#008cba',edge:'#020617',delete:'#ff0000',
-  corner:'#0f172a',width:5,activeWidth:7,edgeWidth:1,cornerRadius:7,fontSize:12,fontFamily:'Arial'})
+  corner:'#0f172a',width:5,activeWidth:7,edgeWidth:1,cornerRadius:7})

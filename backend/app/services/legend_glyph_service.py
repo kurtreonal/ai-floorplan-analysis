@@ -46,7 +46,7 @@ def publication_artwork(database_session, publication):
 
     ids, classes = set(), set()
     for layout in publication['layouts']:
-        if layout.get('kind') == 'approved_draft':
+        if 'draft' in layout:
             for symbol in layout['draft']['symbols']:
                 if symbol.get('disposition') == 'rejected':
                     continue

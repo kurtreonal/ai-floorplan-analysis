@@ -1,6 +1,6 @@
 """Assignments and immutable, Admin-approved client publications."""
 from fastapi import HTTPException
-from sqlalchemy import select, delete
+from sqlalchemy import delete, select, update
 
 from app.models import User, Project, LayoutVersion
 from app.models.estimate import Estimate, EstimateItem
@@ -48,6 +48,10 @@ def update_account(db, user_id, data, admin, *, deleting=False):
         if not role:
             raise HTTPException(422, 'Choose an available role.')
         credential = db.get(LocalCredential, user_id)
+        from app.services.local_accounts import require_free_address
+        require_free_address(db, data.email if (data.email or '').strip().lower() != (user.email or '').strip().lower() else None,
+                             data.username if '@' in (data.username or '') and not (credential and credential.username == data.username) else None,
+                             exclude_user_id=user_id)
         if data.username:
             from app.services.local_accounts import username_taken
             if username_taken(db,data.username,exclude_user_id=user_id):
@@ -64,6 +68,13 @@ def update_account(db, user_id, data, admin, *, deleting=False):
             credential.password_hash = hash_password(data.password)
             credential.failed_attempts = 0
             credential.locked_until = None
+            from app.services.local_accounts import record_password_change
+            record_password_change(db, admin, user_id)
+        if (data.email or '').strip().lower() != (user.email or '').strip().lower():
+            # The old address must stop signing in here, and be free for its real owner.
+            from app.models.account_security import AccountEmail
+            db.execute(update(AccountEmail).where(AccountEmail.user_id == user_id, AccountEmail.email != (data.email or '').strip().lower())
+                       .values(verified=False, primary=False))
         user.display_name, user.email, user.role_id = data.display_name, data.email, role.id
         user.profile_details = {key:getattr(data,key) for key in ('first_name','middle_name','last_name','phone_number','location')}
         user.role = role
@@ -171,7 +182,7 @@ def client_projects(db, client):
             if plan_can_decide(db,captured):plans_to_decide.add(project.id)
     from app.services import project_workflow_service as workflow
     stages=workflow.current_stages(db,[x.id for x in projects])
-    returned=workflow.return_notes(db,[x.id for x in projects])
+    returned=workflow.return_details(db,[x.id for x in projects])
     from app.services.site_visit_service import next_visits
     upcoming=next_visits(db,[x.id for x in projects])
     from app.services.quotation_service import latest_published
@@ -182,7 +193,7 @@ def client_projects(db, client):
              'intake_status':details(db,db.get(ProjectAssignment,x.id),'intake_details').get('status','assigned'),
              'workflow_stage':stages[x.id],'workflow_stage_label':workflow.LABELS[stages[x.id]],
              'allowed_layout_types':allowed_layout_types(selection(x,details(db,db.get(ProjectAssignment,x.id),'intake_details'))[1]),
-             'return_note':returned.get(x.id),'next_site_visit':upcoming.get(x.id),'latest_quotation':quoted.get(x.id),
+             **returned[x.id],'next_site_visit':upcoming.get(x.id),'latest_quotation':quoted.get(x.id),
              'plan_can_decide':x.id in approved_projects and x.id in plans_to_decide,
              'approved': x.id in approved_projects, **designer_choice(db, x)}
             for x in projects]

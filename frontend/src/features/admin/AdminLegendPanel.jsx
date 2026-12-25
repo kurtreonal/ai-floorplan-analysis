@@ -1,114 +1,84 @@
-import {AdminLegendPreview} from './AdminLegendPreview.jsx'
-import { useEffect,useRef, useState } from 'react'
-import { importTrainedLegends, importApprovedPdfLegends, listAdminLegends, saveAdminLegend, uploadLegendArtwork, listLegendReferenceImages, saveLegendReferenceImage, setLegendAvailability } from '../../api/adminLegends.js'
-import { groupLegendChoices, legendSearchText, legendDescription,legendSourceSuffix,legendDisplayName } from '../../api/legendChoices.js'
-import {LegendArtworkPicker} from './LegendArtworkPicker.jsx'
+import { useState } from 'react'
+import { importApprovedPdfLegends, importTrainedLegends, listAdminLegends, listLegendReferenceImages, setLegendAvailability } from '../../api/adminLegends.js'
+import { groupLegendChoices, legendDescription, legendSearchText } from '../../api/legendChoices.js'
+import { Alert } from '../../components/ui/alert.jsx'
+import { Badge } from '../../components/ui/badge.jsx'
 import { Button } from '../../components/ui/button.jsx'
-import './adminCatalog.css'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../../components/ui/dropdown-menu.jsx'
+import { Empty, EmptyDescription, EmptyTitle } from '../../components/ui/empty.jsx'
+import { FormField } from '../../components/ui/form-field.jsx'
+import { Icon } from '../../components/ui/icon.jsx'
+import { ListSearch, ShowMore } from '../../components/ui/list-search.jsx'
+import { Loading } from '../../components/ui/loading.jsx'
+import { NativeSelect } from '../../components/ui/native-select.jsx'
+import { HeadingActions } from '../../components/ui/page-heading.jsx'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableName, TableRow } from '../../components/ui/table.jsx'
+import { matches } from '../../lib/matches.js'
+import { useLoaded } from '../../lib/useLoaded.js'
+import { useSend } from '../../lib/useSend.js'
+import { useLegendArtwork } from '../detection-review/legendArtwork.js'
+import { count } from './catalogWords.js'
+import { LegendPanel } from './LegendPanel.jsx'
 
+const PAGE = 40
+// Without the PEC pictures the page still works: a picture can be uploaded.
+const load = async signal => { const [legends, references] = await Promise.all([listAdminLegends({ signal }), listLegendReferenceImages({ signal }).catch(() => [])]); return { legends, references } }
+const SHOW = [['active', 'In use'], ['inactive', 'Turned off'], ['all', 'All symbols']]
+
+function Picture({ id }) {
+  const { image, status } = useLegendArtwork(id)
+  // Symbols are drawn in black, so they stand on white in both themes.
+  return image ? <span className="flex size-12 items-center justify-center rounded-md border border-border bg-white p-1.5"><img src={image.src} alt="" className="max-h-full max-w-full"/></span>
+    : <span className="text-[15px] text-muted-foreground">{status === 'loading' ? 'Loading…' : 'No picture'}</span>
+}
+
+/** The symbols a Designer can place on a plan. */
 export function AdminLegendPanel() {
-  const [records, setRecords] = useState([])
-  const [ready, setReady] = useState(false)
-  const [busy, setBusy] = useState(true)
-  const [message, setMessage] = useState('')
-  const [error, setError] = useState('')
-  const [name, setName] = useState('')
-  const [classId, setClassId] = useState('')
-  const [query,setQuery]=useState('')
-  const [status,setStatus]=useState('active')
-  const [editing,setEditing]=useState(null)
-  const [showForm,setShowForm]=useState(false)
-  const [artwork,setArtwork]=useState({kind:'auto',referenceId:'',file:null})
-  const [references,setReferences]=useState([]),[referenceError,setReferenceError]=useState('')
-  const [previewRevision,setPreviewRevision]=useState(0)
-  const locked = useRef(false)
-  useEffect(()=>{const controller=new AbortController();listAdminLegends({signal:controller.signal}).then(rows=>{setRecords(rows);setReady(true)}).catch(failure=>{if(!controller.signal.aborted)setError(failure.message)}).finally(()=>{if(!controller.signal.aborted)setBusy(false)});return()=>controller.abort()},[])
+  const { data, state, retry, reload } = useLoaded(load)
+  const [typed, setTyped] = useState(''), [show, setShow] = useState('active'), [limit, setLimit] = useState(PAGE)
+  const [act, setAct] = useState(null), [note, setNote] = useState(null) // act: { legend }, without one it adds a symbol
+  const { busy, error, setError, run } = useSend()
 
-  useEffect(()=>{const controller=new AbortController();listLegendReferenceImages({signal:controller.signal}).then(setReferences).catch(error=>{if(!controller.signal.aborted)setReferenceError(error.message)});return()=>controller.abort()},[])
+  if (state === 'loading') return <Loading label="Loading the symbols…" rows={6}/>
+  if (state === 'error') return <Empty role="alert"><EmptyTitle>The symbols did not load</EmptyTitle><EmptyDescription>VED could not get the symbol legends.</EmptyDescription><Button variant="outline" onClick={retry}>Try again</Button></Empty>
 
-  async function load() {
-    if (locked.current) return
-    locked.current = true; setBusy(true); setError('')
-    try { setRecords(await listAdminLegends()); setReady(true);setPreviewRevision(value=>value+1) }
-    catch { setReady(false); setError('Could not load the Admin catalog. Check your session and reload.') }
-    finally { locked.current = false; setBusy(false) }
-  }
+  const groups = groupLegendChoices(data.legends, { combineInactive: true })
+  const kind = groups.filter(group => show === 'all' || group.is_active === (show === 'active'))
+  const found = kind.filter(group => matches({ label: legendSearchText(group.displayName) }, legendSearchText(typed)))
+  const all = () => { setTyped(''); setShow('all'); setLimit(PAGE) }
+  const open = legend => { setNote(null); setError(''); setAct({ legend }) }
+  const turn = group => run(async () => {
+    setNote(null)
+    await setLegendAvailability(group.aliases.map(row => row.id), !group.is_active)
+    await reload()
+    setNote({ id: group.id, text: group.is_active ? `${group.displayName} is turned off. Designers no longer see it.` : `${group.displayName} is in use again.` })
+    setTimeout(() => { if (!document.getElementById(`legend-${group.id}`)) document.getElementById('legend-search')?.focus() }) // Its line can leave the list.
+  })
+  const bring = (add, from) => run(async () => { setNote(null); await add(); await reload(); setNote({ text: `The symbols ${from} are in the list. Symbols you already had did not change.` }) })
+  async function saved(legend) { await reload(); setAct(null); setNote({ id: legend.id, text: `Saved ${legendDescription(legend.name)}.` }) }
 
-  async function save(record) {
-    if (locked.current || !ready) return
-    locked.current = true; setBusy(true); setError(''); setMessage('')
-    try {
-      if(record){
-        setRecords(await setLegendAvailability((record.aliases || [record]).map(row=>row.id),!record.is_active))
-        setMessage(`${record.displayName || legendDescription(record.name)} ${record.is_active?'hidden from':'available in'} the designer library.`)
-        return
-      }
-      const suffix=editing?legendSourceSuffix(editing.name):''
-      const body={class_id:Number(classId),name:name.trim()+(suffix?' '+suffix:''),is_active:editing?.is_active ?? true}
-      if(classId.trim()==='')throw new Error('Reload the catalog before adding a legend.')
-      if(artwork.kind==='pec'&&!artwork.referenceId)throw new Error('Choose a PEC device symbol.')
-      if(artwork.kind==='upload'&&!artwork.file)throw new Error('Choose an image file to upload.')
-      const saved=await saveAdminLegend(body,editing?.id)
-      setRecords(current=>[...current.filter(row=>row.id!==saved.id),saved].sort((a,b)=>a.class_id-b.class_id))
-      const key=value=>legendDisplayName(value).normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase()
-      const aliases=(editing?.aliases || [saved]).filter(row=>row.id===saved.id || key(row.name)===key(saved.name))
-      if(artwork.kind!=='auto'){
-        setEditing({...saved,aliases});setClassId(String(saved.class_id))
-        if(artwork.kind==='pec')await saveLegendReferenceImage(saved.id,artwork.referenceId,aliases.map(row=>row.id))
-        else await uploadLegendArtwork(saved.id,artwork.file,aliases.map(row=>row.id))
-        setPreviewRevision(value=>value+1)
-      }
-      setName('');setClassId('');setEditing(null);setShowForm(false);setArtwork({kind:'auto',referenceId:'',file:null})
-      setMessage(`${legendDescription(saved.name)} saved.`)
-    } catch (failure) { setError(failure.message || 'Save failed. Reload before retrying.') }
-    finally { locked.current = false; setBusy(false) }
-  }
-
-  async function importTrainingCatalog(pdf = false) {
-    if (locked.current || !ready) return
-    locked.current = true; setBusy(true); setError(''); setMessage('')
-    try {
-      await (pdf ? importApprovedPdfLegends() : importTrainedLegends())
-      setRecords(await listAdminLegends());setPreviewRevision(value=>value+1)
-      setMessage(`${pdf?'Drawing':'Trained'} library combined. Existing entries and images kept; missing PEC symbols added where matched.`)
-    } catch (failure) { setError(failure.message || 'Import failed. Reload before retrying.') }
-    finally { locked.current = false; setBusy(false) }
-  }
-
-  const grouped=groupLegendChoices(records,{combineInactive:true}).map((record,index)=>({...record,number:index+1}))
-  const visible=grouped.filter(record=>(status==='all' || record.is_active===(status==='active'))
-    && legendSearchText(record.displayName).includes(legendSearchText(query)))
-  function edit(record=null){setArtwork({kind:'auto',referenceId:'',file:null});setEditing(record);setName(record ? legendDescription(record.name):'');setClassId(String(record?.class_id ?? Math.max(-1,...records.map(r=>r.class_id))+1));setShowForm(true)}
-  return <section className="studio-panel admin-catalog" aria-label="Admin symbol legends" id="admin-legends">
-    <div className="studio-panel-heading"><h2>Device legends</h2>
-    <Button disabled={busy || !ready} onClick={()=>edit()}>Add legend</Button></div>
-    <p>One entry per device meaning. Edit its symbol image or add a manual legend.</p><small>{grouped.length} device and wiring entries in the combined library.</small>
-    <>
-      <div className="admin-catalog-toolbar"><input type="search" aria-label="Search device legends" placeholder="Search devices…" value={query} onChange={event=>setQuery(event.target.value)}/>
-        <select aria-label="Legend status" value={status} onChange={event=>setStatus(event.target.value)}><option value="active">Active</option><option value="inactive">Inactive</option><option value="all">All</option></select>
-
-        <Button variant="ghost" disabled={busy} onClick={load}>Reload</Button></div>
-      {showForm && <form className="project-floor-create-form" onSubmit={event => {event.preventDefault(); save()}}>
-        <label>Legend name<input required maxLength={255} value={name} disabled={busy || !ready} onChange={event => setName(event.target.value)} /></label>
-        <LegendArtworkPicker value={artwork} onChange={setArtwork} references={references} referenceError={referenceError} editing={Boolean(editing)} disabled={busy}/>
-        {editing?.aliases?.length>1 && <small>This image will be used for all {editing.aliases.length} matching copies of this legend.</small>}
-        <Button disabled={busy || !ready} type="submit">{editing ? 'Save device':'Add active legend'}</Button>
-        <Button variant="ghost" type="button" onClick={()=>{setArtwork({kind:'auto',referenceId:'',file:null});setShowForm(false)}}>Cancel</Button>
-      </form>}
-      {error && <p role="alert">{error}</p>}
-      {message && <p role="status">{message}</p>}
-      <div className="studio-table-scroll"><table className="studio-estimate-table"><thead><tr><th>No.</th><th>Device</th><th>Status</th><th>Actions</th></tr></thead><tbody>
-      {visible.map(record=><tr key={record.id}><td>{record.number}</td><td title={record.displayName}><div className="admin-legend-identity"><AdminLegendPreview key={`${record.id}:${previewRevision}`} id={record.id} aliases={record.aliases} revision={previewRevision}/><span>{record.displayName}</span></div></td><td>{record.is_active ? 'Active':'Inactive'}</td><td>
-        <Button variant="ghost" disabled={busy || !ready} onClick={()=>edit(record)}>Edit</Button>
-        <Button variant="ghost" disabled={busy || !ready} onClick={()=>save(record)}>{record.is_active?'Deactivate':'Activate'}</Button>
-      </td></tr>)}
-      </tbody></table></div>
-      {busy && !ready && <p role="status">Loading device legends…</p>}{ready && !visible.length && <p>No legends match these filters.</p>}
-      <section className="admin-catalog-tools" aria-label="Combine legend sources"><h3>Add source libraries</h3><p>These combine with the current library. Duplicate names are shown once; their source links are retained.</p>
-        <Button variant="outline" disabled={busy || !ready || showForm} onClick={() => importTrainingCatalog()}>Import trained legends</Button>
-        <Button variant="outline" disabled={busy || !ready || showForm} onClick={() => importTrainingCatalog(true)}>Import approved drawing legends</Button>
-        <small>Saved drawings are unchanged. Importing does not retrain the detector.</small>
-      </section>
-    </>
-  </section>
+  return <div className="animate-in duration-200 fade-in-0">
+    <HeadingActions><Button id="legend-add" onClick={() => open()}><Icon name="plus"/>Add a symbol</Button></HeadingActions>
+    <p className="mt-0 mb-5 max-w-[68ch] leading-normal">These are the symbols designers can place on a plan. The ones you turn off are hidden from them.</p>
+    <div className="flex flex-col gap-3 not-empty:mb-5">{note && <Alert variant="success">{note.text}</Alert>}{error && <Alert variant="destructive">{error}</Alert>}</div>
+    <ListSearch id="legend-search" placeholder="Name of the device" value={typed} onChange={text => { setTyped(text); setLimit(PAGE) }} count={found.length === kind.length ? count(kind.length, 'symbol', 'symbols') : `${found.length} of ${count(kind.length, 'symbol', 'symbols')}`}
+      end={<DropdownMenu><DropdownMenuTrigger asChild><Button variant="outline" disabled={busy}>{busy ? 'Working…' : 'Import'}<Icon name="down"/></Button></DropdownMenuTrigger><DropdownMenuContent align="end">
+        <DropdownMenuItem onSelect={() => bring(importTrainedLegends, 'from the trained software')}>From the trained software</DropdownMenuItem><DropdownMenuItem onSelect={() => bring(importApprovedPdfLegends, 'from the approved drawings')}>From approved drawings</DropdownMenuItem>
+      </DropdownMenuContent></DropdownMenu>}>
+      <FormField label="Show" className="w-50 max-w-full">{props => <NativeSelect value={show} onChange={event => { setShow(event.target.value); setLimit(PAGE) }} {...props}>{SHOW.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</NativeSelect>}</FormField>
+    </ListSearch>
+    {!groups.length ? <Empty><EmptyTitle>No symbols yet</EmptyTitle><EmptyDescription className="mb-0">Import them, or add the first one.</EmptyDescription></Empty>
+      : !found.length ? <Empty><EmptyTitle>No symbol matches</EmptyTitle><EmptyDescription>Try another word.</EmptyDescription><Button variant="outline" onClick={all}>Show all symbols</Button></Empty> : <div className="@container"><Table className="table-fixed">
+        <caption className="sr-only">Symbols and whether designers can use them</caption>
+        <TableHeader><TableRow><TableHead className="w-[14%] @max-[640px]:w-18">Symbol</TableHead><TableHead>Device</TableHead><TableHead className="w-[18%] @max-[640px]:hidden">Status</TableHead><TableHead className="w-48 @max-[640px]:w-22"><span className="sr-only">Actions</span></TableHead></TableRow></TableHeader>
+        <TableBody>{found.slice(0, limit).map(group => <TableRow key={group.id} className={note?.id === group.id ? 'animate-lit' : undefined}>
+          <TableCell><Picture id={group.id}/></TableCell>
+          <TableName>{group.displayName}{!group.is_active && <span className="hidden text-[15px] font-normal text-muted-foreground @max-[640px]:block">Turned off</span>}</TableName>
+          <TableCell className="@max-[640px]:hidden"><Badge variant={group.is_active ? 'success' : 'default'}>{group.is_active ? 'In use' : 'Turned off'}</Badge></TableCell>
+          <TableCell className="text-right"><span className="inline-flex flex-wrap justify-end gap-1"><Button id={`legend-${group.id}`} variant="ghost" className="px-2 underline underline-offset-3" aria-label={`Edit ${group.displayName}`} disabled={busy} onClick={() => open(group)}>Edit</Button><Button variant="ghost" className="px-2 underline underline-offset-3" aria-label={`Turn ${group.is_active ? 'off' : 'on'} ${group.displayName}`} disabled={busy} onClick={() => turn(group)}>Turn {group.is_active ? 'off' : 'on'}</Button></span></TableCell>
+        </TableRow>)}</TableBody>
+      </Table></div>}
+    <ShowMore left={found.length - limit} step={PAGE} onMore={() => setLimit(limit + PAGE)}/>
+    {act && <LegendPanel legend={act.legend} classId={Math.max(-1, ...data.legends.map(row => row.class_id)) + 1} references={data.references} returnTo={[act.legend ? `legend-${act.legend.id}` : 'legend-add', 'legend-search']} onSaved={saved} onClose={() => setAct(null)}/>}
+  </div>
 }

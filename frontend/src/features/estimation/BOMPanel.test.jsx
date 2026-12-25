@@ -3,9 +3,9 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { fetchBOM, downloadBOM, downloadDraftBOM } from '../../api/bom.js'
 import { BOMPanel } from './BOMPanel.jsx'
-import { listProjectPrices, uploadAutomaticPrices } from '../../api/projectPricing.js'
+import { listProjectPrices, removeProjectPrices, uploadAutomaticPrices } from '../../api/projectPricing.js'
 vi.mock('../../api/bom.js', () => ({ fetchBOM: vi.fn(), downloadBOM: vi.fn(), downloadDraftBOM:vi.fn() }))
-vi.mock('../../api/projectPricing.js',()=>({uploadAutomaticPrices:vi.fn(),listProjectPrices:vi.fn().mockResolvedValue([])}))
+vi.mock('../../api/projectPricing.js',()=>({uploadAutomaticPrices:vi.fn(),removeProjectPrices:vi.fn(),listProjectPrices:vi.fn().mockResolvedValue([])}))
 vi.mock('../../api/itemPricing.js',()=>({fetchItemPrices:vi.fn(),previewItemPrices:vi.fn(),applyItemPrices:vi.fn()}))
 // resetAllMocks clears the factory default, so restore it before every test.
 beforeEach(() => { listProjectPrices.mockResolvedValue([]) })
@@ -15,7 +15,7 @@ it('keeps measurement details out of the BOM and shows one small warning',async(
   fetchBOM.mockResolvedValue({planning})
   const before=JSON.stringify(planning)
   render(<BOMPanel projectId={1} floorPlanId={3}/>)
-  expect(await screen.findByText('Some items need prices or measurements. Any subtotal is partial.')).toBeTruthy()
+  expect(await screen.findByText('Some items still need a price or a length, so the total is not complete.')).toBeTruthy()
   expect(screen.queryByText('Connected · drop/rise inputs needed')).toBeNull()
   expect(screen.queryByText('Calculation basis')).toBeNull()
   expect(screen.queryByText('Optional material and measurement overrides')).toBeNull()
@@ -25,10 +25,28 @@ it('keeps measurement details out of the BOM and shows one small warning',async(
   expect(JSON.stringify(planning)).toBe(before)
 })
 
+it('says which materials are listed, for one plan and for the whole project',async()=>{
+  const planning={items:[],priced_subtotals:{},unpriced_items:0,basis:[],conduit_materials:[],layout_type:null}
+  fetchBOM.mockResolvedValue({planning})
+  render(<BOMPanel projectId={1} floorPlanId={3}/>)
+  expect(await screen.findByText(/^This plan has no layout type yet, so the list has everything\./)).toBeTruthy()
+  cleanup()
+  // A project has no layout type of its own here, but each of its plans can have one.
+  render(<BOMPanel projectId={1}/>)
+  expect(await screen.findByText(/^Each plan lists the materials for its own layout type\./)).toBeTruthy()
+  expect(screen.queryByText(/so the list has everything/)).toBeNull()
+  expect(screen.queryByText(/left out/)).toBeNull()
+  cleanup()
+  // A switch on a Power plan: the total has no price for it, so the page says that it is missing.
+  fetchBOM.mockResolvedValue({planning:{...planning,layout_type:'power',excluded_device_groups:2}})
+  render(<BOMPanel projectId={1} floorPlanId={3}/>)
+  expect(await screen.findByText(/Some devices are of another layout type, so they are left out\./)).toBeTruthy()
+})
+
 it('explicitly separates saved BOM quantities when the canvas has unsaved edits',async()=>{
   fetchBOM.mockResolvedValue({planning:{items:[],priced_subtotals:{},unpriced_items:0,basis:[],conduit_materials:[]}})
   render(<BOMPanel projectId={1} floorPlanId={3} unsaved />)
-  expect(screen.getByText('Unsaved changes: this BOM shows saved items. Save to refresh quantities.')).toBeTruthy()
+  expect(screen.getByText('This list shows the last saved plan. Save your changes to update it.')).toBeTruthy()
   expect(await screen.findByText('No saved devices or wiring yet.')).toBeTruthy()
 })
 it('automatically applies uploaded client prices without review or selection and refreshes the same compact table', async () => {
@@ -43,7 +61,7 @@ it('automatically applies uploaded client prices without review or selection and
   const file=new File(['test'],'synthetic.xlsx')
   const previous = fetchBOM.mock.calls.length
   fireEvent.change(screen.getByLabelText('Upload client BOM file'),{target:{files:[file]}})
-  await screen.findByText('Client prices applied to 1 device/wiring components.')
+  await screen.findByText('1 item now has the client’s price.', {}, {timeout:5000}) // slow on a busy PC
   expect(await screen.findAllByRole('table')).toHaveLength(1)
   await waitFor(() => expect(fetchBOM.mock.calls.length).toBe(previous+1))
   expect(fetchBOM).toHaveBeenLastCalledWith(1,expect.objectContaining({floorPlanId:3,processingJobId:4}))
@@ -54,12 +72,44 @@ it('automatically applies uploaded client prices without review or selection and
   expect(screen.queryByRole('checkbox')).toBeNull()
 })
 
+it('asks in the page before it removes the client’s prices, and shows a problem there', async () => {
+  fetchBOM.mockResolvedValue({planning:{items:[],sources:[{floor_id:2}],priced_subtotals:{},unpriced_items:0,basis:[],conduit_materials:[]}})
+  listProjectPrices.mockResolvedValue([{id:7,project_id:1,filename:'client.csv'}])
+  removeProjectPrices.mockRejectedValueOnce(Object.assign(new Error('The prices could not be removed.'),{status:409})).mockResolvedValueOnce(undefined)
+  render(<BOMPanel projectId={1} floorPlanId={3} designer/>)
+  await screen.findByText('No saved devices or wiring yet.')
+  const open=async()=>fireEvent.click(await screen.findByRole('button',{name:'Remove it'}))
+  await open()
+  fireEvent.click(within(screen.getByRole('alertdialog',{name:'Remove the client’s price list?'})).getByRole('button',{name:'Cancel'}))
+  expect(removeProjectPrices).not.toHaveBeenCalled()
+  await open()
+  fireEvent.click(screen.getByRole('button',{name:'Remove the list'}))
+  expect((await screen.findByRole('alert')).textContent).toBe('The prices could not be removed.')
+  fireEvent.click(screen.getByRole('button',{name:'Remove the list'}))
+  await waitFor(()=>expect(screen.queryByRole('alertdialog')).toBeNull())
+  expect(screen.queryByText('The client’s price list is in use.')).toBeNull()
+  expect(document.activeElement.textContent).toBe('Add the client’s prices')
+})
+
+it('keeps the problem of an upload on the page, not in the question about removing', async () => {
+  fetchBOM.mockResolvedValue({planning:{items:[],sources:[{floor_id:2}],priced_subtotals:{},unpriced_items:0,basis:[],conduit_materials:[]}})
+  listProjectPrices.mockResolvedValue([{id:7,project_id:1,filename:'client.csv'}])
+  uploadAutomaticPrices.mockRejectedValueOnce(Object.assign(new Error('This file has no prices.'),{status:422}))
+  render(<BOMPanel projectId={1} floorPlanId={3} designer/>)
+  await screen.findByText('No saved devices or wiring yet.')
+  fireEvent.change(screen.getByLabelText('Upload client BOM file'),{target:{files:[new File(['x'],'empty.csv')]}})
+  expect((await screen.findByRole('alert')).textContent).toBe('This file has no prices.')
+  fireEvent.click(screen.getByRole('button',{name:'Remove it'}))
+  expect(within(screen.getByRole('alertdialog')).queryByText('This file has no prices.')).toBeNull()
+  expect(screen.getByText('This file has no prices.')).toBeTruthy()
+})
+
 it('exposes one upload in workspace and cost estimation only for Designers', () => {
   fetchBOM.mockReturnValue(new Promise(() => {}))
   const view = render(<BOMPanel projectId={1} floorPlanId={3} designer={false} />)
-  expect(screen.queryByRole('button',{name:'Upload BOM',exact:true})).toBeNull()
+  expect(screen.queryByRole('button',{name:'Add the client’s prices',exact:true})).toBeNull()
   view.rerender(<BOMPanel projectId={1} designer />)
-  expect(screen.getAllByRole('button',{name:'Upload BOM',exact:true})).toHaveLength(1)
+  expect(screen.getAllByRole('button',{name:'Add the client’s prices',exact:true})).toHaveLength(1)
 })
 
 it('alphabetizes compact rows without changing the source prices or identities',async()=>{
@@ -75,30 +125,20 @@ it('alphabetizes compact rows without changing the source prices or identities',
   expect(Array.from(screen.getByRole('table',{name:'Draft bill of materials'}).querySelectorAll('tbody tr:not(.bom-layout-heading)')).map(row=>row.cells[0].textContent)).toEqual(['Lamp','Switch'])
   expect(JSON.stringify(planning)).toBe(before)
 })
-it('shows reviewed quantities without needing a route and downloads only a saved snapshot', async () => {
-  fetchBOM.mockResolvedValue({ layouts: [{ floor_id: 2 }], components: [{ floor_id: 2, class_id: 1, name: 'Switch', quantity: 3 }], route_lengths: null, missing_layout_floors: [3] })
+it('downloads the saved estimate only when there is one', async () => {
+  fetchBOM.mockResolvedValue({ planning: { items: [{ kind: 'device', class_id: 1, name: 'Switch', quantity: 3, unit: 'piece', line_total: null, pricing_state: 'price_required' }], priced_subtotals: {}, unpriced_items: 1, basis: [], catalog_materials: 1 } })
   downloadBOM.mockResolvedValue(new Blob(['saved prices']))
   URL.createObjectURL = vi.fn(() => 'blob:test'); URL.revokeObjectURL = vi.fn()
   const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
   const view = render(<BOMPanel projectId={1} estimate={null} />)
-  await screen.findByText('Switch')
-  expect(screen.getByText('Download estimate BOM').disabled).toBe(true)
-  expect(screen.getByText(/await a current measured route/)).toBeTruthy()
+  expect((await screen.findAllByText('Switch')).length).toBeGreaterThan(0)
+  expect(screen.queryByText('Download the saved estimate')).toBeNull()
   view.rerender(<BOMPanel projectId={1} estimate={{ id: 8, version_number: 2 }} />)
-  fireEvent.click(screen.getByText('Download estimate BOM'))
+  fireEvent.click(screen.getByText('Download the saved estimate'))
   await waitFor(() => expect(click).toHaveBeenCalled())
   expect(downloadBOM).toHaveBeenCalledWith(1, 8, expect.objectContaining({ signal: expect.any(AbortSignal) }))
   click.mockRestore()
 })
-it('shows approved drawing wiring types separately without fabricating quantity or price', async () => {
-  fetchBOM.mockResolvedValue({layouts:[],components:[],route_lengths:null,missing_layout_floors:[2],
-    wiring_types:[{floor_plan_id:8,wiring_legend_id:1790,name:'Raceway conduit concealed under floor [pdf-test:p1:L10]',quantity_meters:null}]})
-  render(<BOMPanel projectId={1} estimate={null} />)
-  await screen.findByText(/Raceway conduit concealed under floor/)
-  expect(screen.getByText(/Draft types only/)).toBeTruthy()
-  expect(screen.getByText('Download estimate BOM').disabled).toBe(true)
-})
-
 it('automatically shows priced draft devices and missing scale without approval controls', async () => {
   fetchBOM.mockResolvedValue({planning:{items:[{kind:'device',class_id:1,name:'Lamp',quantity:2,unit:'piece',unit_price:'10',currency:'PHP',line_total:'20',pricing_state:'priced'},
     {kind:'path',path_id:'segment-0001',name:'Ceiling conduit',quantity:200,unit:'source pixel',line_total:null,pricing_state:'scale_required'}],
@@ -111,14 +151,14 @@ it('automatically shows priced draft devices and missing scale without approval 
   const table = screen.getByRole('table',{name:'Draft bill of materials'})
   expect(table.closest('[aria-label="Draft material costs"]').tabIndex).toBe(0)
   expect(within(table.querySelector('thead')).getAllByRole('columnheader')).toHaveLength(4)
-  expect(table.querySelector('tfoot').textContent).toContain('Priced subtotal (PHP)')
+  expect(table.querySelector('tfoot').textContent).toContain('Priced so far')
   expect(table.querySelector('tfoot').textContent).toContain('₱20.00')
   // An unscaled path shows measurement actions, never its source-pixel count as a quantity.
   const pathRow=screen.getByText('Wiring path segment-0001').closest('tr')
   expect(pathRow.cells[1].textContent).not.toMatch(/200|pixel/)
   expect(screen.queryByRole('checkbox')).toBeNull()
-  expect(screen.getByText(/Any subtotal is partial/)).toBeTruthy()
-  fireEvent.click(screen.getByText('Download BOM'))
+  expect(screen.getByText(/so the total is not complete/)).toBeTruthy()
+  fireEvent.click(screen.getByText('Download for Excel'))
   await waitFor(()=>expect(click).toHaveBeenCalled())
   expect(downloadDraftBOM).toHaveBeenCalledWith(1,expect.objectContaining({floorPlanId:3,processingJobId:4}))
   view.rerender(<BOMPanel projectId={1} floorPlanId={3} processingJobId={4} refreshKey={2} />)

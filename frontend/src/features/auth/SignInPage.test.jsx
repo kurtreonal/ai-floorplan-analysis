@@ -1,151 +1,224 @@
 /* @vitest-environment jsdom */
 
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { useState } from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { beginOAuthSignIn } from '../../api/auth.js'
 import { workflowRequest } from '../../api/clientWorkflow.js'
-import { SignInPage } from './SignInPage.jsx'
+import { AuthPages } from './AuthPages.jsx'
+import { useHashRoute } from '../../routes/useHashRoute.js'
 
 vi.mock('../../api/auth.js', () => ({ beginOAuthSignIn: vi.fn() }))
 vi.mock('../../api/clientWorkflow.js', () => ({ workflowRequest: vi.fn() }))
 
-afterEach(() => {
-  cleanup()
-  vi.clearAllMocks()
-})
+const NAME = 'Email or username'
+const retry = vi.fn()
+let hashWhenSignedIn
 
-function session(status = 'unauthenticated', extra = {}) {
-  return {
-    status,
-    user: status === 'authenticated' ? { display_name: 'VED Designer' } : null,
-    signOut: vi.fn(),
-    retry: vi.fn(),
-    isSigningOut: false,
-    error: null,
-    ...extra,
-  }
+// The real route and a session that behaves like useAuthSession.
+function Pages({ status = 'unauthenticated', error = null }) {
+  const [session, setSession] = useState({ status, error })
+  const signedIn = (user) => { hashWhenSignedIn = window.location.hash; setSession({ status: 'authenticated', user }) }
+  return <AuthPages route={useHashRoute()} session={{ ...session, retry, signedIn }}/>
 }
+function open(hash = '#/signin', props) { window.location.hash = hash; render(<Pages {...props}/>) }
+function type(label, value) { fireEvent.change(screen.getByLabelText(label), { target: { value } }) }
+function press(name) { fireEvent.click(screen.getByRole('button', { name })) }
+function refuse(status, message) { workflowRequest.mockRejectedValueOnce(Object.assign(new Error(message), { status })) }
 
-describe('explicit sign-in and account switching', () => {
-  it('does not start OAuth until Sign in with Google is clicked', () => {
-    render(<SignInPage session={session()} />)
-    expect(beginOAuthSignIn).not.toHaveBeenCalled()
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in with Google' }))
-    expect(beginOAuthSignIn).toHaveBeenCalledTimes(1)
-    expect(screen.getByRole('button', { name: 'Connecting…' }).disabled).toBe(true)
+beforeEach(() => { workflowRequest.mockReset() })
+afterEach(() => { cleanup(); vi.clearAllMocks(); window.location.hash = '' })
+
+describe('sign in', () => {
+  it('asks for the name and the password together', () => {
+    open()
+    expect(screen.getByLabelText(NAME)).toBeTruthy()
+    expect(screen.getByLabelText('Password').type).toBe('password')
+    expect(screen.queryByRole('button', { name: 'Next' })).toBeNull()
   })
 
-  it('does not start sign-in while restoring an existing session', () => {
-    render(<SignInPage session={session('loading')} />)
-    expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull()
-    expect(beginOAuthSignIn).not.toHaveBeenCalled()
-  })
-
-  it('lets an authenticated user switch without automatically starting OAuth', () => {
-    const current = session('authenticated')
-    render(<SignInPage session={current} />)
-    expect(screen.getByRole('link', { name: 'Open workspace' }).getAttribute('href')).toBe('#/app')
-    fireEvent.click(screen.getByRole('button', { name: 'Switch account' }))
-    expect(current.signOut).toHaveBeenCalledTimes(1)
-    expect(beginOAuthSignIn).not.toHaveBeenCalled()
-  })
-
-  it('disables switching while sign-out is in progress', () => {
-    const current = session('authenticated', { isSigningOut: true })
-    render(<SignInPage session={current} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Signing out…' }))
-    expect(current.signOut).not.toHaveBeenCalled()
-  })
-
-  it('shows a failed sign-out and keeps the current account switchable', () => {
-    render(<SignInPage session={session('authenticated', {
-      error: 'We couldn’t sign you out. Please try again.',
-    })} />)
-    expect(screen.getByRole('alert').textContent).toMatch(/sign you out/)
-    expect(screen.getByRole('button', { name: 'Switch account' }).disabled).toBe(false)
-  })
-
-  it('keeps the explicit retry action on session failure', () => {
-    const current = session('error')
-    render(<SignInPage session={current} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
-    expect(current.retry).toHaveBeenCalledTimes(1)
-    expect(beginOAuthSignIn).not.toHaveBeenCalled()
-  })
-})
-
-describe('Google-style password sign-in', () => {
-  it('asks for the email or username first, then the password, with forgot password on that step', () => {
-    render(<SignInPage session={session()} />)
-    expect(screen.queryByLabelText('Password')).toBeNull()
-    fireEvent.change(screen.getByLabelText('Email or username'), { target: { value: 'admin@example.test' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-    expect(screen.getByText('admin@example.test')).toBeTruthy()
-    expect(screen.getByLabelText('Password')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Forgot password?' }))
-    expect(screen.getByLabelText('Email or username').value).toBe('admin@example.test')
-    expect(screen.getByRole('button', { name: 'Send code' })).toBeTruthy()
-  })
-
-  it('goes back to change the email or username', () => {
-    render(<SignInPage session={session()} />)
-    fireEvent.change(screen.getByLabelText('Email or username'), { target: { value: 'designer' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Change' }))
-    expect(screen.getByLabelText('Email or username').value).toBe('designer')
-  })
-})
-
-describe('password sign-in opens the workspace at once (A-11)', () => {
-  afterEach(() => { window.location.hash = '' })
-
-  it('hands the signed-in user to the session before leaving sign-in, without a refetch', async () => {
+  it('hands the signed-in user to the session before leaving, without a refetch (A-11)', async () => {
     const user = { id: 7, display_name: 'Synthetic Designer', role: 'DESIGNER' }
     workflowRequest.mockResolvedValueOnce(user)
-    window.location.hash = '#/signin'
-    const hashWhenSignedIn = []
-    const current = session('unauthenticated', { signedIn: vi.fn(() => hashWhenSignedIn.push(window.location.hash)) })
-    render(<SignInPage session={current} />)
-    fireEvent.change(screen.getByLabelText('Email or username'), { target: { value: 'synthetic-designer' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'test-only-value' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    open()
+    type(NAME, ' synthetic-designer '); type('Password', 'test-only-value'); press('Sign in')
     await waitFor(() => expect(window.location.hash).toBe('#/app'))
     expect(workflowRequest).toHaveBeenCalledWith('/auth/password-login', { method: 'POST', body: { username: 'synthetic-designer', password: 'test-only-value' } })
-    expect(current.signedIn).toHaveBeenCalledWith(user)
-    expect(hashWhenSignedIn).toEqual(['#/signin'])  // the session is authenticated before #/app mounts
-    expect(current.retry).not.toHaveBeenCalled()
+    expect(hashWhenSignedIn).toBe('#/signin')
+    expect(retry).not.toHaveBeenCalled()
   })
 
-  it('stays on the password step with the error when the password is wrong', async () => {
-    workflowRequest.mockRejectedValueOnce(new Error('The username or password is incorrect.'))
-    window.location.hash = '#/signin'
-    const current = session('unauthenticated', { signedIn: vi.fn() })
-    render(<SignInPage session={current} />)
-    fireEvent.change(screen.getByLabelText('Email or username'), { target: { value: 'synthetic-designer' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
-    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'wrong-value' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
-    expect(await screen.findByText('The username or password is incorrect.')).toBeTruthy()
-    expect(current.signedIn).not.toHaveBeenCalled()
+  it.each([[401, 'Email, username or password is incorrect.'], [422, 'username: String should match pattern']])('says the same for a wrong name and a wrong password (%s), and keeps the name', async (status, message) => {
+    refuse(status, message)
+    open()
+    type(NAME, 'liza@example.test'); type('Password', 'wrong-value'); press('Sign in')
+    expect((await screen.findByRole('alert')).textContent).toBe('Email, username or password is incorrect.Check them and try again, or reset your password.')
+    expect(screen.getByLabelText(NAME).value).toBe('liza@example.test')
+    expect(screen.getByLabelText('Password').getAttribute('aria-invalid')).toBe('true')
+    expect(document.activeElement).toBe(screen.getByLabelText('Password'))
     expect(window.location.hash).toBe('#/signin')
+  })
+
+  it('points to the empty field and sends nothing', () => {
+    open()
+    press('Sign in')
+    expect(screen.getByRole('alert').textContent).toBe('Enter your email or username, and your password.')
+    expect(document.activeElement).toBe(screen.getByLabelText(NAME))
+    type(NAME, 'liza'); press('Sign in')
+    expect(document.activeElement).toBe(screen.getByLabelText('Password'))
+    expect(screen.getByLabelText(NAME).getAttribute('aria-invalid')).toBeNull()
+    expect(workflowRequest).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    [429, 'Too many attempts. Try again in 15 minutes.', /Too many attempts. Try again in 15 minutes/],
+    [500, 'private SQL text', /VED cannot sign you in right now/],
+    [undefined, 'Failed to fetch', /VED cannot sign you in right now/],
+  ])('explains a refused request (%s) without private details', async (status, message, shown) => {
+    refuse(status, message)
+    open()
+    type(NAME, 'liza'); type('Password', 'test-only-value'); press('Sign in')
+    expect((await screen.findByRole('alert')).textContent).toMatch(shown)
+    expect(document.body.textContent).not.toMatch(/private SQL|Failed to fetch/)
+    expect(screen.getByLabelText(NAME).value).toBe('liza')
+  })
+
+  it('shows and hides the password', () => {
+    open()
+    press('Show password')
+    expect(screen.getByLabelText('Password').type).toBe('text')
+    press('Hide password')
+    expect(screen.getByLabelText('Password').type).toBe('password')
   })
 })
 
-describe('Google sign-up requests (T2.1)', () => {
-  afterEach(() => { window.location.hash = '' })
+describe('sessions', () => {
+  it('sends someone who is already signed in straight to the app', async () => {
+    open('#/signin', { status: 'authenticated' })
+    await waitFor(() => expect(window.location.hash).toBe('#/app'))
+    expect(screen.queryByRole('button')).toBeNull()
+  })
 
-  it('tells an unknown Google user that Admin will review the request', () => {
-    window.location.hash = '#/signin?auth_error=account-pending'
-    render(<SignInPage session={session()} />)
-    expect(screen.getByRole('status').textContent).toMatch(/VED Admin will review your request/)
+  it('does not offer sign-in while it checks for a session', () => {
+    open('#/signin', { status: 'loading' })
+    expect(screen.getByRole('status').textContent).toMatch(/Checking/)
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+
+  it('rechecks the session without starting Google when VED could not be reached', () => {
+    open('#/signin', { status: 'error', error: '{"detail":"private SQL"}' })
+    expect(document.body.textContent).not.toContain('private SQL')
+    press('Try again')
+    expect(retry).toHaveBeenCalledOnce()
+    expect(beginOAuthSignIn).not.toHaveBeenCalled()
+  })
+
+  it('says why sign-in opened when someone followed a link into the app', () => {
+    open('#/signin?reason=authentication-required')
+    expect(screen.getByRole('status').textContent).toMatch(/Sign in to continue/)
+  })
+})
+
+describe('Google', () => {
+  it('starts only when it is chosen', () => {
+    open()
+    expect(beginOAuthSignIn).not.toHaveBeenCalled()
+    press('Continue with Google')
+    expect(beginOAuthSignIn).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('button', { name: 'Opening Google…' }).disabled).toBe(true)
+  })
+
+  it('tells a new Google user that VED has to open the account (T2.1)', () => {
+    open('#/signin?auth_error=account-pending')
+    expect(screen.getByRole('status').textContent).toMatch(/VED has not opened your account yet.*We will email you/)
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
-  it('keeps a rejected or unknown account blocked with a plain message', () => {
-    window.location.hash = '#/signin?auth_error=account-not-provisioned'
-    render(<SignInPage session={session()} />)
+  it('keeps a rejected Google account out with a plain message', () => {
+    open('#/signin?auth_error=account-not-provisioned')
     expect(screen.getByRole('alert').textContent).toMatch(/cannot sign in to VED/)
+  })
+
+  it('never repeats what the address says about a failure', () => {
+    open('#/signin?auth_error=service-unavailable&error=private-technical-details')
+    expect(screen.getByRole('alert').textContent).toContain('Google sign-in did not finish')
+    expect(document.body.textContent).not.toContain('private-technical-details')
+    expect(beginOAuthSignIn).not.toHaveBeenCalled()
+  })
+})
+
+describe('forgot password', () => {
+  const CHALLENGE = 'a'.repeat(32), NEW = 'test-only-new-value'
+  async function reachCode() {
+    workflowRequest.mockResolvedValueOnce({ challenge_id: CHALLENGE })
+    open('#/forgot')
+    type(NAME, 'liza@example.test'); press('Send the code')
+    await screen.findByRole('heading', { name: 'Choose a new password' })
+  }
+
+  it('takes the typed name along from sign-in', async () => {
+    open()
+    type(NAME, 'liza@example.test')
+    window.location.hash = '#/forgot'
+    await screen.findByRole('heading', { name: 'Reset your password' })
+    expect(screen.getByLabelText(NAME).value).toBe('liza@example.test')
+  })
+
+  it('sends a code, then saves the new password with it', async () => {
+    await reachCode()
+    expect(workflowRequest).toHaveBeenLastCalledWith('/auth/recover', { method: 'POST', body: { identifier: 'liza@example.test' } })
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Choose a new password' }))
+    expect(document.body.textContent).toMatch(/If the account exists/)
+    workflowRequest.mockResolvedValue({})
+    type('Code', '12345'); type('New password', NEW); press('Save the new password')
+    await screen.findByRole('heading', { name: 'Your password was changed' })
+    expect(workflowRequest.mock.calls.slice(1)).toEqual([
+      ['/auth/verify-code', { method: 'POST', body: { challenge_id: CHALLENGE, code: '12345' } }],
+      ['/auth/reset-password', { method: 'POST', body: { password: NEW, confirm_password: NEW } }],
+    ])
+    expect(screen.getByRole('link', { name: 'Sign in' }).getAttribute('href')).toBe('#/signin')
+  })
+
+  it('checks the code and the password before sending them', async () => {
+    await reachCode()
+    type('Code', '12'); type('New password', 'short'); press('Save the new password')
+    expect(screen.getByText('Enter the 5 numbers from the email.')).toBeTruthy()
+    expect(screen.getByText('This is too short.')).toBeTruthy()
+    expect(document.activeElement).toBe(screen.getByLabelText('Code'))
+    expect(workflowRequest).toHaveBeenCalledTimes(1)
+  })
+
+  it('tells a wrong code from one that no longer works', async () => {
+    await reachCode()
+    type('Code', '12345'); type('New password', NEW)
+    refuse(400, 'The code is incorrect. Check all five digits.')
+    press('Save the new password')
+    expect(await screen.findByText('The code is incorrect. Check all five digits.')).toBeTruthy()
+    refuse(400, 'This code is invalid or expired. Request a new code.')
+    press('Save the new password')
+    expect(await screen.findByText('This code no longer works.')).toBeTruthy()
+  })
+
+  it('does not use the code twice when only the password step failed', async () => {
+    await reachCode()
+    type('Code', '12345'); type('New password', NEW)
+    workflowRequest.mockResolvedValueOnce({}); refuse(undefined, 'Failed to fetch')
+    press('Save the new password')
+    expect(await screen.findByText('VED cannot reset your password right now.')).toBeTruthy()
+    workflowRequest.mockResolvedValueOnce({})
+    press('Save the new password')
+    await screen.findByRole('heading', { name: 'Your password was changed' })
+    expect(workflowRequest.mock.calls.filter(([path]) => path === '/auth/verify-code')).toHaveLength(1)
+  })
+
+  it('sends another code, and says when it is too soon', async () => {
+    await reachCode()
+    refuse(429, 'Please wait at least 60 seconds between codes.')
+    press('Send a new code')
+    expect(await screen.findByText('Please wait at least 60 seconds between codes.')).toBeTruthy()
+    workflowRequest.mockResolvedValueOnce({ challenge_id: 'b'.repeat(32) })
+    press('Send a new code')
+    expect(await screen.findByRole('button', { name: 'New code sent' })).toBeTruthy()
   })
 })

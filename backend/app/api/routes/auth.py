@@ -24,7 +24,8 @@ from app.schemas.client_workflow import PasswordLogin, CredentialUpdate
 from app.models.client_workflow import LocalCredential, LinkedIdentity
 from sqlalchemy import select, delete
 from app.services.local_accounts import (require_same_origin, throttle, sign_in, credential_for,
-    hash_password, link_identity, session_revision, invalidate_sessions, account_enabled, lock_account)
+    hash_password, link_identity, session_revision, invalidate_sessions, account_enabled, lock_account,
+    password_changed_at, record_password_change)
 from app.services.authentication import (
     AuthenticationServiceError,
     AccountNotProvisioned,
@@ -59,7 +60,9 @@ def account_methods(request: Request, user: User = Depends(get_current_user), db
     from app.services.email_security import delivery_ready
     credential = credential_for(db, user.id)
     linked = db.scalar(select(LinkedIdentity.id).where(LinkedIdentity.user_id == user.id))
+    changed = password_changed_at(db, user.id) if credential else None
     return {'username': credential.username if credential else None, 'email': user.email,
+            'password_changed_at': changed.isoformat() if changed else None,
             'email_delivery': delivery_ready(request.app.state.settings),
             'google_linked': (user.role.name == 'ADMIN' and user.oauth_provider not in ('local', '')) or linked is not None}
 
@@ -79,6 +82,9 @@ def save_credentials(data: CredentialUpdate, request: Request, user: User = Depe
     if username_taken(db,data.username,exclude_user_id=user.id):
         raise HTTPException(409, 'This username is already in use.')
     credential = credential_for(db, user.id)
+    if '@' in data.username and data.username not in ((user.email or '').lower(), credential.username if credential else None):
+        # Someone else's address as a username would take over their sign-in with it.
+        raise HTTPException(422, 'A username can only be an email address when it is your own.')
     if credential is None:
         credential = LocalCredential(user_id=user.id, username=data.username, password_hash='')
         db.add(credential)
@@ -86,6 +92,7 @@ def save_credentials(data: CredentialUpdate, request: Request, user: User = Depe
     credential.password_hash = hash_password(data.password)
     credential.failed_attempts = 0
     credential.locked_until = None
+    record_password_change(db, user, user.id)
     access = invalidate_sessions(db, user.id)
     flush_credentials(db)
     db.commit()

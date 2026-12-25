@@ -92,7 +92,7 @@ __all__ = (
 from app.models.client_workflow import LocalCredential, LinkedIdentity, ProjectAssignment, ProjectPublication, DraftBomPublication
 from app.models.project_workflow import ProjectWorkflowEvent
 from app.models.placement_rule_set import PlacementRuleSet
-from app.models.account_signup import AccountSignupRequest
+from app.models.account_signup import AccountRegistration, AccountSignupRequest
 from app.models.site_visit import SiteVisit
 from app.models.project_quotation import ProjectQuotation
 from app.models.project_bid_finalization import ProjectBidFinalization

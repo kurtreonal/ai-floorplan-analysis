@@ -30,14 +30,18 @@ git checkout codex/vlm-localization-experiment
 Paths, sizes and hashes below are from the 29 November 2026 move. For another move, make a
 new database dump and archive first; do not reuse the old ones.
 
+`<private-root>` below stands for the folder that holds the private data. The five
+`*_DIR` keys in `.env` show where it is. Put your own folder in its place in the
+commands.
+
 A Git push does not move the database, secrets, uploaded drawings or trained
 weights. They are Git-ignored on purpose: they are private or too large. The
 table lists everything the running app needs.
 
 | Old-PC path | Needed for | Required? |
 |---|---|---|
-| `C:/VED-private/` (whole folder) | Uploaded originals and derived artifacts (`app-storage/`), private AI workspace (`ai-workspace/`), installers (`installers/`), the earlier migration report | **Yes.** `.env` points `UPLOAD_DIR`, `PROCESSED_DIR`, `DETECTION_DIR`, `PREVIEW_DIR` and `REPORT_DIR` to `C:/VED-private/app-storage/*`. |
-| `C:/VED-private/migration-20261129/ved_electrical-20261129.sql` | Full MySQL/MariaDB dump of `ved_electrical` (51 tables) | **Yes.** It holds all accounts, projects, layouts, catalogs and prices. |
+| `<private-root>/` (whole folder) | Uploaded originals and derived artifacts (`app-storage/`), private AI workspace (`ai-workspace/`), installers (`installers/`), the earlier migration report | **Yes.** `.env` points `UPLOAD_DIR`, `PROCESSED_DIR`, `DETECTION_DIR`, `PREVIEW_DIR` and `REPORT_DIR` to `<private-root>/app-storage/*`. |
+| `<private-root>/migration-20261129/ved_electrical-20261129.sql` | Full MySQL/MariaDB dump of `ved_electrical` (51 tables) | **Yes.** It holds all accounts, projects, layouts, catalogs and prices. |
 | `<repo>/.env` | Backend secrets: DB URL, Google OAuth client, session secret, SMTP, test DB URL | **Yes.** Copy it privately; never commit it. |
 | `<repo>/frontend/.env.local` | `VITE_AUTH_ENABLED=true`, `VITE_API_BASE_URL=http://localhost:8000` | **Yes**, for sign-in. Recreate it from `frontend/.env.example` if it is lost. |
 | `<repo>/storage/training/` | Trained symbol-detector weights for the active `power80` profile (`power-quality-20261007-tail-contrast-v12/weights/last.pt`), the `lamps80`/`original56` rollback weights, legend glyph crops, PEC artwork and reviewed-draft captures | **Yes.** Without it, symbol detection and legend artwork fail. |
@@ -53,7 +57,7 @@ the dump was
 (20,986,438 bytes).
 
 ```powershell
-Get-FileHash C:\VED-private\migration-20261129\ved_electrical-20261129.sql -Algorithm SHA256
+Get-FileHash <private-root>\migration-20261129\ved_electrical-20261129.sql -Algorithm SHA256
 ```
 
 ### Encrypted transfer archive (created 29 November 2026)
@@ -61,7 +65,7 @@ Get-FileHash C:\VED-private\migration-20261129\ved_electrical-20261129.sql -Algo
 `scripts/create_private_transfer.py` packs all the private items above into one
 streaming **AES-256-GCM** archive:
 
-- `C:/VED-private/`, which includes the DB dump
+- `<private-root>/`, which includes the DB dump
 - `.env` and `frontend/.env.local`
 - the whole repo `storage/` folder, except `test-temp`
 - `models/vlm/` and `outputs/`
@@ -69,11 +73,11 @@ streaming **AES-256-GCM** archive:
 The archive stores a SHA-256 checksum for every file. It uses a random 256-bit
 **key file instead of a password**.
 
-| Item | Old-PC location |
+| Item | File on the old PC |
 |---|---|
-| Archive | `C:/Users/kupal/Downloads/VED-Device-Transfer-20261129/VED-private-transfer-20261129.tar.vedx` |
-| Summary (sizes, archive SHA-256) | `.../VED-Device-Transfer-20261129/TRANSFER_VERIFICATION.json` |
-| Key (secret) | `C:/Users/kupal/Downloads/VED-Transfer-Key-20261129/VED-private-transfer-20261129.key` |
+| Archive | `<archive-folder>/VED-private-transfer-20261129.tar.vedx` |
+| Summary (sizes, archive SHA-256) | `<archive-folder>/TRANSFER_VERIFICATION.json` |
+| Key (secret) | `<key-folder>/VED-private-transfer-20261129.key` |
 
 Measured result: 220,599 files and 19,975,506,296 plaintext bytes. That is
 1.86 GB from `VED-private`, 16.18 GB from `storage`, 1.89 GB from
@@ -96,7 +100,7 @@ backend\.venv\Scripts\python.exe scripts\restore_private_transfer.py <archive> <
 ```
 
 ```powershell
-backend\.venv\Scripts\python.exe scripts\restore_private_transfer.py <archive> <keyfile> --private-root C:/VED-private --repo-root .
+backend\.venv\Scripts\python.exe scripts\restore_private_transfer.py <archive> <keyfile> --private-root <private-root> --repo-root .
 ```
 
 The first command decrypts in memory and checks every hash without writing
@@ -114,8 +118,8 @@ nothing on the old PC until the new PC passes §4.
 | Tool | Version | Source |
 |---|---|---|
 | Git | any recent | git-scm.com |
-| Python | **3.13.7** (64-bit, per-user) | `C:/VED-private/installers/python-3.13.7-amd64.exe` |
-| Node.js / npm | **22.19.0** / 10.9.3 | `C:/VED-private/installers/node-v22.19.0-win-x64.zip`, extracted to `%LOCALAPPDATA%\Programs\node-v22.19.0-win-x64` and added to PATH |
+| Python | **3.13.7** (64-bit, per-user) | `<private-root>/installers/python-3.13.7-amd64.exe` |
+| Node.js / npm | **22.19.0** / 10.9.3 | `<private-root>/installers/node-v22.19.0-win-x64.zip`, extracted to `%LOCALAPPDATA%\Programs\node-v22.19.0-win-x64` and added to PATH |
 | MySQL | XAMPP's MariaDB 10.4.32 or 10.11.16, on `127.0.0.1:3306` | apachefriends.org. You only need the MySQL module; Apache/PHP are optional. |
 
 In PowerShell, call `npm.cmd`, not `npm`, because the `npm.ps1` shim can be
@@ -123,9 +127,9 @@ blocked by the execution policy.
 
 ### 3.2 Restore private files
 
-Run `scripts/restore_private_transfer.py` as shown in §2. It puts
-`VED-private` at **`C:/VED-private/`**, which keeps the `.env` paths valid,
-and it puts `.env`, `frontend/.env.local`, `storage/`, `models/vlm/` and
+Run `scripts/restore_private_transfer.py` as shown in §2. It puts the
+private data in `<private-root>`; with the same folder as on the old PC the
+`.env` paths stay valid. It also puts `.env`, `frontend/.env.local`, `storage/`, `models/vlm/` and
 `outputs/` back into the clone. If you choose a different private root,
 update the five `*_DIR` keys in `.env`.
 
@@ -147,7 +151,7 @@ an empty root password; set one if the machine is shared.
 ```
 
 ```powershell
-cmd /c "C:\xampp\mysql\bin\mysql.exe -u root --default-character-set=utf8mb4 ved_electrical < C:\VED-private\migration-20261129\ved_electrical-20261129.sql"
+cmd /c "C:\xampp\mysql\bin\mysql.exe -u root --default-character-set=utf8mb4 ved_electrical < <private-root>\migration-20261129\ved_electrical-20261129.sql"
 ```
 
 The dump has no `CREATE DATABASE`/`USE` statement, so it only goes into the
@@ -278,7 +282,7 @@ no provider change, as long as the ports stay the same.
 | DB restore | Compare row counts on old and new PC for `users`, `projects`, `floor_plans`, `layout_versions`, `materials`, `estimates` | Identical. |
 | Originals | Open an existing project, then its floor plan review image | The image loads (this proves `app-storage` was mapped). |
 | Detection | Upload a small test plan and click Analyze | The job completes. A failure here usually means `storage/training/` is missing. |
-| Sign-in | Username/password, then Google | Both reach the dashboard with the right role. |
+| Sign-in | Username/password, then Google | Both reach the home page of the right role. |
 | Device encryption | Elevated: `manage-bde -status C:` | Protection On. The September migration flagged this as FAIL; check it again. |
 
 ---
@@ -306,8 +310,11 @@ floor-plan upload rules with an extra-charges notice, request validation and ret
 site visits with an optional publication gate, versioned quotations, a final bid
 with labor and markup (T3.4), Client decisions (T4.1–T4.2), the Client's agreement to the
 process and terms (T2.2), project messages (T5.1) and the Client's free times for site
-visits (T5.2, 23 December 2026). The schema has 66 tables; run `python -m app.core.schema` after pulling a change that adds one. Test baselines
-are in `CLAUDE.md` (backend 2012, frontend 1016, both 0 failed).
+visits (T5.2, 23 December 2026). The schema has 67 tables; run `python -m app.core.schema` after pulling a change that adds one. Test baselines
+are in `CLAUDE.md` (backend 2060, frontend 1514, both 0 failed).
+
+The redesign of every screen started on 24 December 2026. Its tickets and status are in
+`docs/UI_REDESIGN_PLAN.md`. All of them are done (25 December 2026).
 
 What the app does is described by area in `docs/FEATURES.md`. Open bugs, issues
 and the cleanup checklist are in `docs/AUDIT.md`. Thesis deliverables (DFD, ERD,
@@ -321,7 +328,7 @@ Git history.
 - **Symbol detection on complex scans (10–11 December 2026):** the plan, the SD0
   baseline and the approved project-separated test split are in
   `docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`.
-  - Admin → **Symbol labelling** (see `backend/README.md`, "Symbol labelling") is where
+  - Settings → **Symbol labelling** (see `backend/README.md`, "Symbol labelling") is where
     VED labels the 8 SD0 test pages. They are registered as set "SD0 test v2".
   - The 25 training pages are registered as set "SD3 training v1" (15 December 2026)
     with detector suggestions to accept or dismiss (`scripts/suggest_labelling_labels.py`).

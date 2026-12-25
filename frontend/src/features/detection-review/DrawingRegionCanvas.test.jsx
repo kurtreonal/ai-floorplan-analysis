@@ -93,7 +93,7 @@ describe('drawing selection in a panned and zoomed canvas', () => {
   it('cancels anchor with Escape, isolates new tool sessions, and exposes the immutable overlay', () => {
     const onAnalysisRegionChange = vi.fn()
     const props = { width: 400, height: 300, draft: { walls: [], rooms: [], symbols: [] }, tool: 'region', onAnalysisRegionChange }
-    const { container, rerender } = render(<DemoInterpretationCanvas {...props} regionSession={0} />)
+    const { container, rerender } = render(<DemoInterpretationCanvas {...props} editingSession={0} />)
     let pointer = { x: 10, y: 20 }
     const transform = { copy: () => transform, invert: () => transform, point: (point) => point }
     const stage = { getPointerPosition: () => pointer, getAbsoluteTransform: () => transform }
@@ -102,7 +102,7 @@ describe('drawing selection in a panned and zoomed canvas', () => {
     fireEvent.keyDown(window, { key: 'Escape' })
     pointer = { x: 50, y: 60 }; click()
     expect(onAnalysisRegionChange).not.toHaveBeenCalled()
-    rerender(<DemoInterpretationCanvas {...props} regionSession={1} />)
+    rerender(<DemoInterpretationCanvas {...props} editingSession={1} />)
     pointer = { x: 100, y: 110 }; click()
     expect(onAnalysisRegionChange).not.toHaveBeenCalled()
     pointer = { x: 150, y: 160 }; click()

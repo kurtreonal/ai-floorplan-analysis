@@ -421,7 +421,7 @@ in the private folder
       processed storage, and runs as a dry run unless `--commit` is given.
     - **Label.** Designers and Admins draw boxes, pick the exact catalog legend entry (or
       mark a symbol out-of-catalog), mark skip areas, and save append-only
-      revisions. "Mark complete" flags a page as ready for approval.
+      revisions. "Send for approval" flags a page as ready.
     - **Approve.** An Admin or the assigned VED AI Dataset Approver can approve,
       only the latest complete revision, and never a revision they authored.
     - **Download.** "Download approved labels" exports approved pages only.
@@ -867,7 +867,10 @@ cloud.
 | Sub-1B VLMs | Fit; *estimate* | Sizes listed on model cards |
 | Detector and VLM together | Not concurrent | One resident model at a time (AGENTS.md §39) |
 
-### Licensing decision you need to make
+### Licensing decision
+
+Decided on 24 December 2026: this project is AGPL-3.0 (`LICENSE`), the same as Ultralytics.
+To use the app with closed source later, VED needs the Enterprise License or another detector.
 
 Ultralytics code and trained models are AGPL-3.0 unless an Enterprise
 License is bought, and that applies to internal use too [16]. This already
@@ -902,7 +905,7 @@ is a licensing note, not legal advice.
 | Agree a per-page time budget on the RTX 3050 | You and VED |
 | Who labels the test set; reviewer time available | VED |
 | Whether CCTV, security, data and grounding symbols become approved catalog entries | VED legend administrator |
-| Licence: Ultralytics AGPL / Enterprise vs Apache-2.0 detector | You and VED |
+| Licence: AGPL-3.0 since 24 December 2026; Enterprise or an Apache-2.0 detector only if VED closes the source | You and VED |
 | Too few independent projects for tight intervals | Report wide CIs; do not overclaim |
 
 ---

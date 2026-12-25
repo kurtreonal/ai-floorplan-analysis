@@ -17,10 +17,10 @@ const record = { candidate: { payload: { warnings: [{ code: 'separate_source_vie
 it('offers distinct alphabetized partial scopes without writing or approving the draft', () => {
   const onRegionChange = vi.fn(), before = structuredClone(record)
   render(<SourceViewsPanel record={record} onRegionChange={onRegionChange} />)
-  expect(screen.getAllByRole('button').map(b => b.textContent)).toEqual(['Use GROUND FLOOR', 'Use MEZZANINE'])
-  fireEvent.click(screen.getByRole('button', { name: 'Use MEZZANINE' }))
+  expect(screen.getAllByRole('button').map(b => b.textContent)).toEqual(['GROUND FLOOR', 'MEZZANINE'])
+  fireEvent.click(screen.getByRole('button', { name: 'MEZZANINE' }))
   expect(onRegionChange).toHaveBeenCalledWith({ x: 350, y: 50, width: 200, height: 200 })
-  expect(screen.getByText(/Keep notes, legends and NTS diagrams outside/)).toBeTruthy()
+  expect(screen.getByText(/leave out the notes, the legend and drawings without a scale/)).toBeTruthy()
   expect(record).toEqual(before)
 })
 

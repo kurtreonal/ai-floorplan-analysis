@@ -2,12 +2,12 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { Ray, Vector3 } from 'three'
 import { DeviceMesh } from './DeviceMesh.jsx'
-const state=vi.hoisted(()=>({refs:[],cleanup:[],invalidate:vi.fn()}))
+const state=vi.hoisted(()=>({refs:[],cleanup:[],invalidate:vi.fn(),gl:{domElement:{style:{}}}}))
 vi.mock('react',async load=>({...await load(),useMemo:fn=>fn(),useState:value=>[value,vi.fn()],useRef:value=>{
   const ref={current:value};state.refs.push(ref);return ref
 },useEffect:fn=>state.cleanup.push(fn())}))
-vi.mock('@react-three/fiber',()=>({useThree:()=>({invalidate:state.invalidate})}))
-beforeEach(()=>{state.refs=[];state.cleanup=[];state.invalidate.mockReset()})
+vi.mock('@react-three/fiber',()=>({useThree:()=>({invalidate:state.invalidate,gl:state.gl})}))
+beforeEach(()=>{state.refs=[];state.cleanup=[];state.invalidate.mockReset();state.gl.domElement.style={}})
 afterEach(()=>{for(const cleanup of state.cleanup)cleanup?.()})
 const scene={width:10,depth:10,elevation:0,ceilingElevation:3,walls:[]}
 const symbol={id:'s1',position:[2,0,3],classification:{name:'Unknown'}}
@@ -20,7 +20,7 @@ function mesh(props={}) {
   return tree.props
 }
 
-it('does not select or move on pointerdown in normal Select; the click reaches the intent gate',()=>{
+it('only selects a device, on the click, where devices cannot be moved',()=>{
   const select=vi.fn(),move=vi.fn(),dragging=vi.fn(),props=mesh({onSelect:select,onDraggingChange:dragging})
   const click=event()
   props.onPointerDown(click);props.onPointerMove(event(4,5,30));props.onPointerUp(event(4,5,30))
@@ -28,15 +28,22 @@ it('does not select or move on pointerdown in normal Select; the click reaches t
   props.onClick(click);expect(select).toHaveBeenCalledExactlyOnceWith('s1',click)
 })
 
-it('moves only a selected object in explicit Move and commits on release without moving the camera model',()=>{
-  const move=vi.fn(),dragging=vi.fn(),props=mesh({selected:true,onMove:move,onDraggingChange:dragging})
-  props.onPointerDown(event());props.onPointerMove(event(4,5,30));props.onPointerUp(event(4,5,30))
-  expect(dragging.mock.calls.map(c=>c[0])).toEqual([true,false])
-  expect(move).toHaveBeenCalledExactlyOnceWith('s1',{x:4,y:5})
-  expect(symbol.position).toEqual([2,0,3])
+it('moves any device that is dragged, selected or not, and keeps it when the button is let go',()=>{
+  for(const selected of [true,false]) {
+    const move=vi.fn(),dragging=vi.fn();state.refs=[]
+    const props=mesh({selected,onSelect:vi.fn(),onMove:move,onDraggingChange:dragging})
+    props.onPointerOver(event());expect(state.gl.domElement.style.cursor).toBe('grab')
+    props.onPointerDown(event());props.onPointerMove(event(4,5,30))
+    expect(state.gl.domElement.style.cursor).toBe('grabbing')
+    props.onPointerUp(event(4,5,30))
+    expect(dragging.mock.calls.map(c=>c[0])).toEqual([true,false])
+    expect(move).toHaveBeenCalledExactlyOnceWith('s1',{x:4,y:5})
+    expect(symbol.position).toEqual([2,0,3])
+    props.onPointerOut();expect(state.gl.domElement.style.cursor).toBe('')
+  }
 })
 
-it.each(['Escape','blur','cancel'])('cancels explicit movement on %s without committing geometry',kind=>{
+it.each(['Escape','blur','cancel'])('puts the device back on %s',kind=>{
   const move=vi.fn(),props=mesh({selected:true,onMove:move,onDraggingChange:vi.fn()})
   props.onPointerDown(event());props.onPointerMove(event(4,5,30))
   if(kind==='Escape')window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))
@@ -46,8 +53,18 @@ it.each(['Escape','blur','cancel'])('cancels explicit movement on %s without com
   expect(move).not.toHaveBeenCalled()
 })
 
-it('does not move an unselected device in Move mode or commit a jitter-sized gesture',()=>{
-  const move=vi.fn(),props=mesh({selected:false,onMove:move})
-  props.onPointerDown(event());props.onPointerMove(event(4,5,30));props.onPointerUp(event(4,5,30))
+it('leaves a device alone after a small shake, a Shift-drag or a drag with another button',()=>{
+  const move=vi.fn(),props=mesh({onMove:move})
+  props.onPointerDown(event());props.onPointerMove(event(4,5,12));props.onPointerUp(event(4,5,12))
+  props.onPointerDown({...event(),shiftKey:true});props.onPointerMove(event(4,5,30));props.onPointerUp(event(4,5,30))
+  props.onPointerDown({...event(),button:2});props.onPointerMove(event(4,5,30));props.onPointerUp(event(4,5,30))
   expect(move).not.toHaveBeenCalled()
+})
+
+it('marks a device that is too small to see, and says which one waits for an answer',()=>{
+  const signOf=props=>{state.refs=[];return DeviceMesh({symbol,scene,...props}).props.children[1]}
+  expect(signOf({})).toBeNull()
+  expect(signOf({sign:'plain'}).props).toMatchObject({state:'plain'})
+  expect(signOf({sign:'plain',selected:true}).props).toMatchObject({state:'selected'})
+  expect(signOf({sign:'ask',selected:true}).props).toMatchObject({state:'ask'})
 })

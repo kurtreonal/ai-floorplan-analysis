@@ -37,7 +37,8 @@ it('disables entry and removal during requests', () => {
 it('enforces the backend list limit without adding another row', () => {
   const changed = vi.fn()
   render(<RoutingObstacles rows={obstacleRows(Array.from({ length: 128 }, () => obstacle), 2)} onChange={changed} />)
-  const add = screen.getByRole('button', { name: 'Add circuit obstacle' })
+  // By text: naming 129 buttons by role is slow enough to time out on a busy PC.
+  const add = screen.getByText('Add circuit obstacle')
   expect(add.disabled).toBe(true)
   fireEvent.click(add)
   expect(changed).not.toHaveBeenCalled()

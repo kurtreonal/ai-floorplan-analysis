@@ -1,35 +1,40 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 
 import { WorkspaceSidebar } from '../../components/WorkspaceSidebar.jsx'
 import { getProtectedRouteRedirect } from '../../routes/authRoutes.js'
 import { parseProjectRoute } from '../../routes/projectRoutes.js'
-import { ProjectDashboardPage } from '../projects/ProjectDashboardPage.jsx'
+import { AdminHome, DesignerHome } from '../projects/HomePage.jsx'
+import { NewProjectPage } from '../projects/NewProjectPage.jsx'
+import { ProjectsPage } from '../projects/ProjectsPage.jsx'
 import { ProjectDetailPage } from '../projects/ProjectDetailPage.jsx'
 import { DetectionReviewPage } from '../detection-review/DetectionReviewPage.jsx'
 import { DemoInterpretationPage } from '../detection-review/DemoInterpretationPage.jsx'
 import { LayoutEditorPage } from '../editor-2d/LayoutEditorPage.jsx'
 import { EstimatePage } from '../estimation/EstimatePage.jsx'
 import { Viewer3DErrorBoundary } from '../viewer-3d/Viewer3DErrorBoundary.jsx'
-import '../projects/projects.css'
 import '../../components/workspace.css'
 import { UserPreferencesProvider } from '../settings/UserPreferences.jsx'
-import { UserSettingsPage } from '../settings/UserSettingsPage.jsx'
+import { AccountPage } from '../settings/AccountPage.jsx'
 import { AdminSymbolLabelling } from '../admin/AdminSymbolLabelling.jsx'
 import { AuthRecoveryScreen } from './AuthRecoveryScreen.jsx'
 import { ClientPortal } from '../projects/ClientPortal.jsx'
-import '../projects/clientWorkflow.css'
 import { MutationNotifications } from '../../components/MutationNotifications.jsx'
-import { NotificationCenter } from '../../components/NotificationCenter.jsx'
 import { ProjectMessagesProvider } from '../messages/ProjectMessagesProvider.jsx'
-import { ContactCenter } from '../contact/ContactCenter.jsx'
+import { MessagesPage } from '../messages/MessagesPage.jsx'
+import { AdminSettings } from '../admin/AdminSettings.jsx'
 import { AdminWorkspace } from '../admin/AdminWorkspace.jsx'
+import { Alert } from '../../components/ui/alert.jsx'
+import { PageLoading } from '../../components/ui/loading.jsx'
+import { cn } from '../../lib/utils.js'
 
 const Viewer3DPage = lazy(() => import('../viewer-3d/Viewer3DPage.jsx'))
 
 export function ProtectedAppPage({ route, session }) {
   const [navigationBlocked, setNavigationBlocked] = useState(false)
+  const wasSignedIn = useRef(false), content = useRef(null)
   useEffect(() => {
-    const redirect = getProtectedRouteRedirect(session.status)
+    if (session.status === 'authenticated') wasSignedIn.current = true
+    const redirect = getProtectedRouteRedirect(session.status, wasSignedIn.current)
     if (redirect) {
       window.location.replace(redirect)
     }
@@ -37,48 +42,49 @@ export function ProtectedAppPage({ route, session }) {
 
   if (session.status === 'loading' || session.status === 'unauthenticated') {
     return (
-      <main className="auth-shell">
-        <div className="auth-message auth-route-status" role="status">
-          <span className="auth-spinner" aria-hidden="true" />
-          Verifying application access…
-        </div>
+      <main className="grid min-h-svh place-items-center bg-background text-muted-foreground">
+        <PageLoading label="Opening VED…"/>
       </main>
     )
   }
 
   if (session.status === 'error') {
-    return <AuthRecoveryScreen onRetry={session.retry} unavailable />
+    return <AuthRecoveryScreen onRetry={session.retry}/>
   }
 
   const projectRoute = parseProjectRoute(route)
+  const { user } = session, { view } = projectRoute
+  const admin = user.role === 'ADMIN'
+  // The settings hold what is shared by everyone, so only an Admin has them.
+  const settings = admin && (view === 'settings' ? projectRoute.settingsSection : view === 'administration' && ['labelling', 'activity'].includes(projectRoute.adminSection) && projectRoute.adminSection)
+  const editor = view === 'demo-interpretation'
+  const shared = view === 'account' || (view === 'settings' && !admin) ? <AccountPage user={user}/>
+    : view === 'messages' ? <MessagesPage user={user} conversation={projectRoute.conversation} compose={projectRoute.compose}/>
+      : settings ? <AdminSettings section={settings} userId={user.id}/>
+        : user.role === 'CLIENT' ? <ClientPortal user={user} route={projectRoute}/> : null
 
   return (
-    <UserPreferencesProvider key={session.user.id ?? session.user.email ?? 'session'} userId={session.user.id ?? session.user.email ?? 'session'} loadSharedDefaults={session.user.role !== 'CLIENT'}>
+    <UserPreferencesProvider key={user.id ?? user.email ?? 'session'} userId={user.id ?? user.email ?? 'session'} loadSharedDefaults={user.role !== 'CLIENT'}>
     <MutationNotifications/>
     <ProjectMessagesProvider>
-    <div className={`project-app studio-shell${projectRoute.view === 'demo-interpretation' ? ' studio-canvas-first' : ''}`}>
+    {/* The menu and the page side by side. The plan editor has the whole window and stays light. */}
+    <div data-theme={editor ? 'light' : undefined} className={cn('grid min-h-screen bg-background text-foreground phone:block', editor ? 'grid-cols-[minmax(0,1fr)]' : 'grid-cols-[248px_minmax(0,1fr)]')}>
+      {/* A plain link would change the address, which is where the open page is kept. */}
+      <a href="#content" className="fixed top-3 left-3 z-70 -translate-y-20 rounded-md bg-secondary px-4 py-3 font-semibold text-secondary-foreground focus:translate-y-0" onClick={event => { event.preventDefault(); content.current?.focus() }}>Skip to content</a>
       <WorkspaceSidebar projectRoute={projectRoute} session={session} navigationBlocked={navigationBlocked} />
-      <div className="studio-content">
-      <header className="studio-topbar"><div className="studio-topbar-start">{projectRoute.view!=='demo-interpretation' && <NotificationCenter role={session.user.role}/>}<span className="mono">VED / {projectRoute.projectId ? `PROJECT ${projectRoute.projectId}` : projectRoute.view === 'administration' ? 'ADMINISTRATION' : !projectRoute.section && projectRoute.view === 'dashboard' ? 'DASHBOARD' : 'WORKSPACE'}</span></div><ContactCenter isAdmin={session.user.role==='ADMIN'}/></header>
-
-      {session.error && (
-        <div className="auth-message auth-message-error project-shell-error" role="alert">
-          {session.error}
-        </div>
-      )}
-
-      <main className="project-app-main">
-        {projectRoute.view === 'settings' && <UserSettingsPage key={projectRoute.settingsSection} initialSection={projectRoute.settingsSection} isAdmin={session.user.role==='ADMIN'}/>}
-        {session.user.role === 'CLIENT' && projectRoute.view !== 'settings' ? <ClientPortal/> : <>
-        {projectRoute.view === 'dashboard' && <ProjectDashboardPage key={`${projectRoute.section || 'dashboard'}:${projectRoute.clientFilter || ''}`} session={session} initialSection={projectRoute.section} clientFilter={projectRoute.clientFilter} />}
-        {projectRoute.view === 'administration' && (session.user.role === 'ADMIN' ? <AdminWorkspace key={projectRoute.adminSection} initialView={projectRoute.adminSection}/>
-          : session.user.role === 'DESIGNER' && projectRoute.adminSection === 'labelling' ? <AdminSymbolLabelling/>
-            : <p role="alert">Only Admin can open administration.</p>)}
-        {projectRoute.view === 'project' && (
-          <ProjectDetailPage projectId={projectRoute.projectId} session={session} />
+      <main ref={content} id="content" tabIndex={-1} className={cn('min-w-0 outline-none', !editor && 'mx-auto w-full max-w-[1900px] px-11 pt-8.5 pb-14 max-[1350px]:px-7 max-[1350px]:pt-7 max-[1350px]:pb-12.5 phone:px-5 phone:pt-5 phone:pb-10')}>
+        {session.error && <Alert variant="destructive" className="mb-5">{session.error}</Alert>}
+        {shared || <>
+        {view === 'dashboard' && (projectRoute.section ? <ProjectsPage key={projectRoute.clientFilter || ''} role={user.role} clientFilter={projectRoute.clientFilter}/> : admin ? <AdminHome/> : <DesignerHome/>)}
+        {view === 'new-project' && (admin ? <NewProjectPage/> : <p role="alert">Only an admin can open this page.</p>)}
+        {view === 'administration' && (admin ? <AdminWorkspace key={projectRoute.adminSection} view={projectRoute.adminSection} people={projectRoute.people} reviews={projectRoute.reviews} review={projectRoute.review}/>
+          : projectRoute.adminSection === 'labelling' ? <AdminSymbolLabelling page userId={user.id}/>
+            : <p role="alert">Only an admin can open this page.</p>)}
+        {view === 'project' && (
+          <ProjectDetailPage key={projectRoute.projectId} projectId={projectRoute.projectId} tab={projectRoute.tab} session={session} />
         )}
-        {projectRoute.view === 'estimates' && <EstimatePage key={projectRoute.projectId} projectId={projectRoute.projectId} session={session} />}
-        {projectRoute.view === 'detection-review' && (
+        {view === 'estimates' && <EstimatePage key={projectRoute.projectId} projectId={projectRoute.projectId} session={session} />}
+        {view === 'detection-review' && (
           <DetectionReviewPage
             key={`${projectRoute.projectId}-${projectRoute.floorPlanId}-${projectRoute.processingJobId}`}
             projectId={projectRoute.projectId}
@@ -86,7 +92,7 @@ export function ProtectedAppPage({ route, session }) {
             processingJobId={projectRoute.processingJobId}
           />
         )}
-        {projectRoute.view === 'demo-interpretation' && (
+        {view === 'demo-interpretation' && (
           <DemoInterpretationPage
             key={`${projectRoute.projectId}-${projectRoute.projectFloorId}-${projectRoute.floorPlanId}-${projectRoute.processingJobId}`}
             projectId={projectRoute.projectId}
@@ -99,7 +105,7 @@ export function ProtectedAppPage({ route, session }) {
             session={session}
           />
         )}
-        {projectRoute.view === 'layout' && (
+        {view === 'layout' && (
           <LayoutEditorPage
             key={`${projectRoute.projectId}-${projectRoute.projectFloorId}`}
             projectId={projectRoute.projectId}
@@ -108,13 +114,13 @@ export function ProtectedAppPage({ route, session }) {
             onDirtyChange={setNavigationBlocked}
           />
         )}
-        {projectRoute.view === 'viewer-3d' && (
+        {view === 'viewer-3d' && (
           <Viewer3DErrorBoundary
             key={`${projectRoute.projectId}-${projectRoute.projectFloorId}`}
             projectId={projectRoute.projectId}
             title="3D viewer unavailable"
           >
-            <Suspense fallback={<div className="viewer-3d-route-state" role="status">Loading the 3D viewer…</div>}>
+            <Suspense fallback={<PageLoading label="Loading the 3D viewer…"/>}>
               <Viewer3DPage
                 projectId={projectRoute.projectId}
                 projectFloorId={projectRoute.projectFloorId}
@@ -122,12 +128,11 @@ export function ProtectedAppPage({ route, session }) {
             </Suspense>
           </Viewer3DErrorBoundary>
         )}
-        {projectRoute.view === 'invalid' && (
+        {view === 'invalid' && (
           <ProjectDetailPage projectId={null} session={session} />
         )}
         </>}
       </main>
-      </div>
     </div>
     </ProjectMessagesProvider>
     </UserPreferencesProvider>

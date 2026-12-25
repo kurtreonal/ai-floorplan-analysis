@@ -80,6 +80,10 @@ def test_quotations_are_versioned_early_and_shown_to_the_client_once_published(f
     assert [q['version'] for q in ok(client.get(mine))] == [2, 1]
     [row] = [p for p in ok(client.get('/api/client/projects')) if p['id'] == project_id]
     assert (row['latest_quotation']['version'], row['latest_quotation']['amount']) == (2, '118000.00')
+    # The Client's history lists published versions only, with the amounts they were shown.
+    sent = [event for event in ok(client.get(f'/api/client/projects/{project_id}/timeline')) if event['kind'] == 'quotation_sent']
+    assert sorted((event['version'], event['amount'], event['currency'], event['final_bid']) for event in sent) == [
+        (1, '125000.50', 'PHP', False), (2, '118000.00', 'PHP', False)]
 
     # An expired version can't be published.
     third = ok(admin.post(staff, json=_quote()), 201)

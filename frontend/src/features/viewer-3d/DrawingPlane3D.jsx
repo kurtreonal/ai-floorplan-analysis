@@ -1,9 +1,19 @@
-import { useEffect, useMemo } from 'react'
-import { useThree } from '@react-three/fiber'
+import { useEffect, useMemo, useRef } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
 import { DoubleSide, Vector3 } from 'three'
 import { sourcePointOnPlane } from './workPlaneDrawing.js'
 import { deviceConnector, devicePlacement } from './devicePlacement.js'
+import { wireHandleRadius } from './wireHandleProjection.js'
 import { WiringTargetMarker3D } from './WiringTargetMarker3D.jsx'
+
+/** A corner of the line being drawn, the same size on the screen from any distance. */
+function Corner({position,color}) {
+  const ref=useRef(null),{camera,size}=useThree()
+  useFrame(()=>{ref.current?.scale.setScalar(wireHandleRadius(ref.current.position.toArray(),camera,size.height,5))})
+  return <mesh ref={ref} position={position} scale={wireHandleRadius(position,camera,size.height,5)} renderOrder={22} raycast={()=>null}>
+    <sphereGeometry args={[1,12,8]}/><meshBasicMaterial color={color} depthTest={false}/>
+  </mesh>
+}
 
 export function DrawingPlane3D({scene,drawing,tool}) {
   const {camera,pointer,size,get,setEvents}=useThree()
@@ -45,6 +55,7 @@ export function DrawingPlane3D({scene,drawing,tool}) {
       <bufferGeometry><bufferAttribute attach="attributes-position" args={[positions,3]} /></bufferGeometry>
       <lineBasicMaterial color={tool==='wire'?'#ff7a45':'#172331'} depthTest={false} />
     </line>}
+    {points.map((p,index)=><Corner key={index} position={[p.x*scene.sourceScale,drawing.config.sceneElevation,p.y*scene.sourceScale]} color={tool==='wire'?'#ff7a45':'#172331'}/>)}
     {drawing.hover?.snapped&&<WiringTargetMarker3D position={[drawing.hover.point.x*scene.sourceScale,drawing.config.sceneElevation,drawing.hover.point.y*scene.sourceScale]} />}
   </group>
 }

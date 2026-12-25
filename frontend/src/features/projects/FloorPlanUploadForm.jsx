@@ -1,33 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import {LayoutTypeChoices} from './LayoutTypeChoices.jsx'
-import {layoutValues} from './projectIntake.js'
-
 import { FloorPlanApiError, uploadFloorPlan } from '../../api/floorPlans.js'
 import { ProcessingJobApiError, startFloorPlanProcessing } from '../../api/processingJobs.js'
-
-
-export const FLOOR_PLAN_ACCEPT = '.jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf'
-
-const MIME_BY_EXTENSION = {
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.png': 'image/png',
-  '.pdf': 'application/pdf',
-}
-
-function validateSelectedFile(file) {
-  const dotIndex = file.name.lastIndexOf('.')
-  const extension = dotIndex >= 0 ? file.name.slice(dotIndex).toLowerCase() : ''
-  const expectedMime = MIME_BY_EXTENSION[extension]
-
-  if (!expectedMime) {
-    return 'Choose a JPEG, PNG, or PDF floor plan.'
-  }
-  if (!file.type || file.type.toLowerCase() !== expectedMime) {
-    return 'The selected file type does not match its filename extension.'
-  }
-  return null
-}
+import { Button } from '../../components/ui/button.jsx'
+import { FieldError } from '../../components/ui/field.jsx'
+import { FormField } from '../../components/ui/form-field.jsx'
+import { Input } from '../../components/ui/input.jsx'
+import { NativeSelect } from '../../components/ui/native-select.jsx'
+import { FLOOR_PLAN_ACCEPT, fileProblem } from './floorPlanFile.js'
+import { LayoutTypeChoices } from './LayoutTypeChoices.jsx'
 
 function getUploadError(error) {
   if (error instanceof FloorPlanApiError) {
@@ -36,31 +16,31 @@ function getUploadError(error) {
       return null
     }
     if (error.status === 413) {
-      return 'The selected file exceeds the configured upload-size limit.'
+      return 'The file is too large.'
     }
     if (error.status === 415 || error.status === 422) return error.message
     if (error.status === 403) return 'You are not authorized to upload floor plans.'
-    if (error.status === 404) return 'The selected project or floor is no longer available.'
+    if (error.status === 404) return 'This project or floor is no longer available.'
     if (error.status === 503 || error.status === 0) {
-      return 'The floor-plan upload service is temporarily unavailable.'
+      return 'Plans can’t be uploaded right now. Try again in a moment.'
     }
   }
-  return 'The floor-plan upload could not be completed. Please try again.'
+  return 'The plan could not be uploaded. Try again.'
 }
 
 export function FloorPlanUploadForm({
   projectId,
-  projectFloorId,
-  initialLayoutType='',
+  floors,
+  floorId,
+  onFloorChange,
   allowedLayouts,
   onUploaded,
-  onUploadingChange = () => {},
   onUnavailable = () => {},
+  onClose,
 }) {
   const [file, setFile] = useState(null)
-  const [layoutType,setLayoutType]=useState(()=>layoutValues(initialLayoutType))
+  const [layoutType, setLayoutType]=useState([])
   const [error, setError] = useState(null)
-  const [analysisNotice, setAnalysisNotice] = useState(null)
   const [isUploading, setIsUploading] = useState(false)
   const uploadLocked = useRef(false)
   const fileInput = useRef(null)
@@ -76,7 +56,7 @@ export function FloorPlanUploadForm({
       return
     }
 
-    const validationError = validateSelectedFile(selectedFile)
+    const validationError = fileProblem(selectedFile)
     if (validationError) {
       setFile(null)
       setError(validationError)
@@ -89,51 +69,40 @@ export function FloorPlanUploadForm({
   async function handleSubmit(event) {
     event.preventDefault()
     if (uploadLocked.current) return
-    if (!projectFloorId) {
-      setError('Select a project floor before uploading.')
-      return
-    }
     if (!file) {
-      setError('Choose a JPEG, PNG, or PDF floor plan.')
+      setError('Choose a PDF, JPG or PNG file.')
       return
     }
-    if (!layoutType.length) {setError('Select at least one layout type for this file.');return}
-
-    const validationError = validateSelectedFile(file)
-    if (validationError) {
-      setError(validationError)
+    if (!layoutType.length) {
+      setError('Choose what the plan shows.')
       return
     }
 
     uploadLocked.current = true
     setIsUploading(true)
-    onUploadingChange(true)
     setError(null)
-    setAnalysisNotice(null)
     const controller = new AbortController()
     activeController.current = controller
 
     try {
       const uploadedFloorPlan = await uploadFloorPlan(
         projectId,
-        { projectFloorId, file,layoutType },
+        { projectFloorId: floorId, file, layoutType },
         { signal: controller.signal },
       )
       // Preserve a successfully stored original even when analysis cannot queue.
       // Never retry the upload to recover a failed processing request.
-      let initialJob = null
+      let initialJob = null, notStarted = false
       try {
         initialJob = await startFloorPlanProcessing(uploadedFloorPlan.id, { signal: controller.signal })
       } catch (processingError) {
         if (processingError instanceof ProcessingJobApiError && processingError.existingJobId) {
           initialJob = { job_id: processingError.existingJobId, status: 'queued' }
         } else if (processingError.name !== 'AbortError') {
-          setAnalysisNotice('Original uploaded. Automatic analysis could not start; use Analyze on the saved floor plan. Do not upload it again.')
+          notStarted = true
         }
       }
-      onUploaded({ ...uploadedFloorPlan, initial_job: initialJob })
-      setFile(null)
-      if (fileInput.current) fileInput.current.value = ''
+      onUploaded({ ...uploadedFloorPlan, initial_job: initialJob }, notStarted)
     } catch (requestError) {
       if (requestError.name !== 'AbortError') {
         setError(getUploadError(requestError))
@@ -144,42 +113,16 @@ export function FloorPlanUploadForm({
     } finally {
       uploadLocked.current = false
       setIsUploading(false)
-      onUploadingChange(false)
       activeController.current = null
     }
   }
 
-  return (
-    <form className="floor-plan-upload-form" onSubmit={handleSubmit}>
-      <LayoutTypeChoices value={layoutType} onChange={setLayoutType} disabled={isUploading} allowed={allowedLayouts}/>
-      <label htmlFor="floor-plan-file">
-        Floor-plan file
-        <input
-          ref={fileInput}
-          id="floor-plan-file"
-          type="file"
-          accept={FLOOR_PLAN_ACCEPT}
-          disabled={isUploading}
-          onChange={handleFileChange}
-        />
-      </label>
-      <p className="floor-plan-form-help">JPEG, PNG or PDF. Analysis starts automatically after upload; recovery and unresolved connections are included.</p>
-      {file && (
-        <p className="floor-plan-selected-file">
-          Selected: <strong>{file.name}</strong> ({file.size.toLocaleString()} bytes)
-        </p>
-      )}
-      {isUploading && (
-        <div className="floor-plan-uploading" role="status" aria-live="polite">
-          <span className="auth-spinner" aria-hidden="true" />
-          Uploading floor plan…
-        </div>
-      )}
-      {error && <div className="project-alert project-alert-error" role="alert">{error}</div>}
-      {analysisNotice && <div className="project-alert" role="alert">{analysisNotice}</div>}
-      <button className="btn btn-accent" type="submit" disabled={isUploading}>
-        {isUploading ? 'Uploading…' : 'Upload floor plan'}
-      </button>
-    </form>
-  )
+  return <form className="flex flex-col gap-4.5" onSubmit={handleSubmit}>
+    <FormField label="Floor">{props => <NativeSelect value={floorId} disabled={isUploading} onChange={event => onFloorChange(event.target.value)} {...props}>{floors.map(floor => <option key={floor.id} value={floor.id}>{floor.name}</option>)}</NativeSelect>}</FormField>
+    <FormField label="File" hint="PDF, JPG or PNG. VED keeps the original unchanged.">{props => <Input ref={fileInput} type="file" accept={FLOOR_PLAN_ACCEPT} disabled={isUploading} onChange={handleFileChange} className="py-1.75 file:mr-3 file:min-h-7 file:cursor-pointer file:rounded-sm file:border-0 file:bg-accent file:px-3 file:font-semibold file:text-foreground" {...props}/>}</FormField>
+    <LayoutTypeChoices value={layoutType} onChange={setLayoutType} disabled={isUploading} allowed={allowedLayouts}/>
+    <p className="m-0 text-[15px] text-muted-foreground">The software starts to find the devices as soon as the plan is uploaded.</p>
+    <FieldError>{error}</FieldError>
+    <div className="flex flex-wrap gap-2.5"><Button type="submit" variant="secondary" disabled={isUploading}>{isUploading ? 'Uploading…' : 'Upload this plan'}</Button><Button variant="outline" disabled={isUploading} onClick={onClose}>Cancel</Button></div>
+  </form>
 }

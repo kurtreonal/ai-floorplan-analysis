@@ -18,6 +18,8 @@ import { getProjectHref } from '../../routes/projectRoutes.js'
 import { DetectionInspector } from './DetectionInspector.jsx'
 import { DetectionReviewCanvas } from './DetectionReviewCanvas.jsx'
 import { manualSelectionKey, STATUS_PRESENTATION } from './detectionCanvasGeometry.js'
+import { PageLoading } from '../../components/ui/loading.jsx'
+import { OlderPageNotice } from '../projects/OlderPageNotice.jsx'
 import './detectionReview.css'
 
 function decodeImage(url) {
@@ -78,7 +80,7 @@ export function DetectionReviewPage({ projectId, floorPlanId, processingJobId })
           URL.revokeObjectURL(objectUrl)
           objectUrl = null
         }
-        setState({ status: 'error', results: null, image: null, legends: null, error: safeMessage(error) })
+        setState({ status: error?.status === 404 ? 'elsewhere' : 'error', results: null, image: null, legends: null, error: safeMessage(error) })
       }
     }
     load()
@@ -282,6 +284,11 @@ export function DetectionReviewPage({ projectId, floorPlanId, processingJobId })
     }
   }
 
+  // Today's readings keep their devices in the plan editor; this page has them only for older ones.
+  if (state.status === 'elsewhere' || (state.status === 'ready' && !results.walls.length && !results.symbols.length && !results.manual_symbols.length)) {
+    return <OlderPageNotice projectId={projectId} title="The devices are in the plan editor">This page is from an older way of reading plans and has nothing for this one. Open the plan and choose Lists: every device is there, and you can correct it.</OlderPageNotice>
+  }
+
   return (
     <div className="detection-review-page">
       <a className="detection-back-link" href={getProjectHref(projectId)}>← Back to project</a>
@@ -289,7 +296,7 @@ export function DetectionReviewPage({ projectId, floorPlanId, processingJobId })
         <div><span className="mono">DETECTION REVIEW · JOB #{processingJobId}</span><h1>Review AI detection results</h1></div>
         {results && <p>{results.walls.length} walls · {results.symbols.length} AI symbols · {results.manual_symbols.length} manual symbols</p>}
       </header>
-      {state.status === 'loading' && <div className="detection-state" role="status">Loading the normalized blueprint and detection results…</div>}
+      {state.status === 'loading' && <PageLoading label="Loading the plan and the found devices…"/>}
       {state.status === 'error' && (
         <div className="detection-state detection-error" role="alert">
           <p>{state.error}</p><button className="btn btn-dark" type="button" onClick={retry}>Retry</button>

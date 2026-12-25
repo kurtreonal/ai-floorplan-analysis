@@ -36,6 +36,11 @@ export function allowedLayoutsForScopes(scopes=[]){
   return LAYOUT_TYPES.map(([id])=>id).filter(id=>allowed.has(id))
 }
 
+// "₱85,000" is a fine answer for 85000.
+export const plainAmount = value => String(value).replace(/[₱,\s]/g, '')
+export const isAmount = value => /^\d{1,12}(\.\d{1,2})?$/.test(plainAmount(value))
+export const isPhone = value => /^[+0-9() .-]{7,64}$/.test(value.trim()) && value.replace(/\D/g, '').length >= 7
+
 // Local calendar date as YYYY-MM-DD (toISOString would use UTC).
 export function localToday(now = new Date()) {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`

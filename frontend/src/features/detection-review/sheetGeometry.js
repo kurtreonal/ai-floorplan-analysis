@@ -12,7 +12,7 @@ export function sheetGeometry(width,height,context={},settings={}) {
   // Fill the selected sheet by uniform containment. Image coordinates remain source pixels.
   const unitsPerMm=Math.max(width/paperWidth,height/paperHeight)
   const sheetWidth=Math.max(width,paperWidth*unitsPerMm),sheetHeight=Math.max(height,paperHeight*unitsPerMm)
-  const label=size==='ORIGINAL' ? physical ? `Original page · ${Number(nativeWidth.toFixed(1))} × ${Number(nativeHeight.toFixed(1))} mm`:'Original image'
+  const label=size==='ORIGINAL' ? physical ? `Original page · ${Number(nativeWidth.toFixed(1))} × ${Number(nativeHeight.toFixed(1))} mm`:'Original drawing'
     : `${size==='CUSTOM' ? 'Custom':size} · ${Number(paperWidth.toFixed(1))} × ${Number(paperHeight.toFixed(1))} mm`
   return {x:(width-sheetWidth)/2,y:(height-sheetHeight)/2,width:sheetWidth,height:sheetHeight,label}
 }

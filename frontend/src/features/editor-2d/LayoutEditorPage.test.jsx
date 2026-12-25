@@ -125,7 +125,7 @@ describe('layout editor page', () => {
   })
   it('loads canonical geometry and the one safely aligned blueprint with metadata and summary', async () => {
     const view = render(<LayoutEditorPage projectId={15} projectFloorId={2} session={{ user: { role: 'DESIGNER' } }} />)
-    expect(screen.getByRole('status').textContent).toMatch(/Loading/)
+    expect(screen.getByRole('status').textContent).toMatch(/Opening the layout/)
     expect(await screen.findByRole('heading', { name: 'Lower Ground Floor 2D layout' })).toBeTruthy()
     expect(fetchCurrentLayout).toHaveBeenCalledWith(15, 2, expect.objectContaining({ signal: expect.any(AbortSignal) }))
     expect(fetchReviewImage).toHaveBeenCalledWith(81, 103, expect.objectContaining({ signal: expect.any(AbortSignal) }))
@@ -194,12 +194,13 @@ describe('layout editor page', () => {
   it('handles 401, 404, temporary retry, Admin note, and request abort', async () => {
     fetchCurrentLayout.mockRejectedValueOnce(new LayoutApiError('safe', 404, 'LAYOUT_NOT_FOUND'))
     const missing = render(<LayoutEditorPage projectId={15} projectFloorId={2} session={{ user: { role: 'DESIGNER' } }} />)
-    expect((await screen.findByRole('alert')).textContent).toMatch(/No current layout/)
+    expect(await screen.findByRole('heading', { name: 'This floor has no saved 2D layout' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Open the plans' }).getAttribute('href')).toBe('#/app/projects/15/plans')
     missing.unmount()
 
     fetchCurrentLayout.mockRejectedValueOnce(new LayoutApiError('safe', 503, 'LAYOUT_RETRIEVAL_FAILED')).mockResolvedValueOnce(layout())
     render(<LayoutEditorPage projectId={15} projectFloorId={2} session={{ user: { role: 'ADMIN' } }} />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Retry' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }))
     expect(await screen.findByText('Admin read-only view')).toBeTruthy()
     cleanup()
 

@@ -18,13 +18,13 @@ it('labels lines with rates only when the summary carries them', () => {
 it('marks the preview as not binding and names unset rates', () => {
   const preview = bidLines({ kind: 'preview', binding: false, labor_rate_per_square_meter: '450.50', extra_charge_percent: '5.00', markup_percent: null })
   expect(preview.binding).toBe(false)
-  expect(preview.note).toBe('Labor and markup preview, not binding: labor 450.50 per m², extra charges 5.00% of materials, markup not set. Labor is added when the Admin finalizes the bid with the floor area.')
+  expect(preview.note).toBe('Not final yet: labor 450.50 per m², extra charges 5.00% of materials, markup not set. Labor is added with the floor area, when the Admin finalizes the bid.')
 })
 
 it('says when the last final bid no longer matches the approved BOM', () => {
   const rates = { kind: 'preview', binding: false, labor_rate_per_square_meter: '450.50', extra_charge_percent: '5.00', markup_percent: '12.50' }
-  expect(bidLines({ ...rates, outdated: true }).note).toMatch(/^The last final bid used an earlier approved BOM, so it no longer applies\. Labor and markup preview, not binding/)
-  expect(bidLines(rates).note).toMatch(/^Labor and markup preview/)
+  expect(bidLines({ ...rates, outdated: true }).note).toMatch(/^The last final bid used an earlier approved list, so it no longer applies\. Not final yet:/)
+  expect(bidLines(rates).note).toMatch(/^Not final yet:/)
 })
 
 it('carries the bid into the PDF report data', () => {

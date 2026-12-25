@@ -124,8 +124,8 @@ frontend/src/
 ├── api/                # Fetch-based API modules
 ├── assets/
 ├── components/         # shared UI; ui/ holds the primitives
-├── features/           # admin, auth, contact, detection-review, editor-2d,
-│                       #   estimation, projects, routing, settings, viewer-3d
+├── features/           # admin, auth, detection-review, editor-2d, estimation,
+│                       #   landing, messages, projects, routing, settings, viewer-3d
 ├── geometry/           # canonical geometry helpers
 ├── lib/
 ├── routes/             # hash router and route parsing
@@ -475,6 +475,10 @@ the existing signed server session.
   pending sign-up request (matched by provider + subject only, never email) and gets no
   session. Only an Admin can activate it, which creates a managed CLIENT account linked to
   that identity, or reject it, which keeps it blocked.
+- Someone can also register with a form. A code proves the email address, then the
+  registration waits in the same Admin list. Registering never creates a user, and an
+  activated registration is always a CLIENT. Keep only the password hash, erase the form once
+  it is reviewed, and never reveal that an email address already has an account.
 - Unmanaged legacy Designer/Client records need Admin setup. Existing explicitly
   assigned Admin identities keep bootstrap access.
 - Removing a user's access revokes their sessions and both sign-in methods while
@@ -711,6 +715,8 @@ Before adding a dependency:
 4. Keep frontend dependencies in `frontend/package.json`.
 5. Keep Python dependencies in the backend dependency file the project uses.
 6. Document new required environment/system dependencies.
+7. List every new package, icon, font, picture, 3D asset, adapted code or outside
+   source in `THIRD_PARTY_NOTICES`, in the same change.
 
 Never replace Konva or Three.js with another 2D/3D engine without explicit
 instruction.

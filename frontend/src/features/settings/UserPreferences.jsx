@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { PageLoading } from '../../components/ui/loading.jsx'
 import { normalizePreferences, preferenceKey, readPreferences } from './userPreferences.js'
 import { PreferencesContext } from './useUserPreferences.js'
 import { applicationDefaults } from '../../api/applicationDefaults.js'
@@ -37,7 +38,12 @@ export function UserPreferencesProvider({ userId, children, loadSharedDefaults =
     } catch { setStorageError('Preferences apply for this session but could not be saved in this browser.') }
   }
   const theme = preferences.theme === 'system' ? (systemDark ? 'dark' : 'light') : preferences.theme
+  // Menus and dialogs open at the end of the page, outside the element below.
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    return () => { delete document.documentElement.dataset.theme }
+  }, [theme])
   return <PreferencesContext.Provider value={{ preferences, updatePreferences, storageError, resolvedTheme: theme }}>
-    <div className="studio-preferences-root" data-theme={theme}>{defaultsReady ? children:<p role="status">Opening workspace…</p>}</div>
+    <div className="min-h-dvh bg-background text-foreground" data-theme={theme}>{defaultsReady ? children:<PageLoading label="Opening VED…" className="min-h-svh"/>}</div>
   </PreferencesContext.Provider>
 }

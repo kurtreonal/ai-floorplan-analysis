@@ -103,7 +103,7 @@ describe('DemoInterpretationCanvas', () => {
     const preview = container.querySelector('[data-name="device-placement-preview"]')
     expect(preview.konvaProps.x).toBe(40)
     expect(preview.konvaProps.y).toBe(60)
-    fireEvent.click(screen.getByRole('button',{name:'Zoom In'}))
+    fireEvent.click(screen.getByRole('button',{name:'Zoom in'}))
     expect(place).not.toHaveBeenCalled()
     pointer = {x:50,y:20}
     act(()=>stage.konvaProps.onClick(event))
@@ -309,15 +309,9 @@ describe('DemoInterpretationCanvas', () => {
       />,
     )
 
-    expect(screen.getByRole('button', { name: 'Zoom In' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Zoom Out' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Fit sheet to screen' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Fit drawing to screen' })).toBeTruthy()
-    // Editing notes are collapsed behind the help toggle.
-    expect(screen.queryByText(/Walls use screen-space strokes/)).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Editor help' }))
-    expect(screen.getByText(/Walls use screen-space strokes/)).toBeTruthy()
-    expect(screen.getByText(/Alt-drag moves a wall independently/)).toBeTruthy()
+    for (const name of ['Zoom in', 'Zoom out', 'Fit the drawing']) expect(screen.getByRole('button', { name })).toBeTruthy()
+    // How to edit is in the plan's menu, not over the drawing.
+    expect(screen.queryByText(/screen-space strokes/)).toBeNull()
   })
 
   it('uses thin editing centerlines independent of source thickness, with optional footprints',()=>{
@@ -326,7 +320,8 @@ describe('DemoInterpretationCanvas', () => {
     const {container,rerender}=render(<DemoInterpretationCanvas width={400} height={300} draft={draft}
       layers={{walls:true}} tool="move" selected={{kind:'wall',id:'wall-0001'}} />)
     const line=container.querySelector('[name="wall-centerline-wall-0001"]')
-    expect(line.konvaProps.strokeWidth).toBeLessThan(5)
+    // Selected: 7 screen pixels wide, never the 80 pixels of the wall itself.
+    expect(line.konvaProps.strokeWidth).toBe(7)
     expect(line.konvaProps.hitStrokeWidth).toBeGreaterThan(line.konvaProps.strokeWidth)
     expect(container.querySelector('[data-konva="Line"][closed]')).toBeNull()
     expect(container.querySelectorAll('[data-konva="Circle"]').length).toBeGreaterThanOrEqual(2)
@@ -370,7 +365,8 @@ describe('DemoInterpretationCanvas', () => {
     expect(draft).toEqual(before)
   })
 
-  it('shows the Esc pill when in draw mode', () => {
+  it('says what to do next while drawing walls, and stops on request', () => {
+    const change = vi.fn()
     render(
       <DemoInterpretationCanvas
         width={400}
@@ -380,10 +376,13 @@ describe('DemoInterpretationCanvas', () => {
         onSelect={vi.fn()}
         layers={{ source: true, walls: true, rooms: false, symbols: false }}
         tool="draw"
+        onToolChange={change}
       />,
     )
 
-    expect(screen.getByText('Press the "Esc" key to stop drawing walls')).toBeTruthy()
+    expect(screen.getByText('Click where the wall starts.')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Stop' }))
+    expect(change).toHaveBeenCalledExactlyOnceWith('select')
   })
 
   it('handles Delete key to trigger onDeleteWall for selected wall', () => {

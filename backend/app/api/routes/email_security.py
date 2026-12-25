@@ -3,7 +3,6 @@
 Every code goes to the account email (see ``email_security.account_address``).
 Sign-in itself is username/email + password, or Google; it never asks for a code.
 """
-import secrets
 import time
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -14,8 +13,8 @@ from app.core.database import get_db
 from app.models import User
 from app.models.account_security import AccountEmail
 from app.services import email_security as service
-from app.services.local_accounts import (require_same_origin, throttle, lock_account, session_revision,
-    invalidate_sessions, account_enabled, credential_for, user_for_identifier)
+from app.services.local_accounts import (require_same_origin, throttle, space_out, forget_code, lock_account, session_revision,
+    invalidate_sessions, account_enabled, credential_for, user_for_identifier, require_free_address)
 
 router = APIRouter(prefix='/api/auth', tags=['email security'])
 
@@ -77,17 +76,22 @@ def recover(data: Recover, request: Request, db: Session = Depends(get_db)):
     The reply is the same whether or not an account matched, so it does not reveal accounts.
     """
     require_same_origin(request)
-    throttle(request, 'recover:' + data.identifier.strip().lower())
+    identifier = data.identifier.strip().lower()
+    throttle(request, 'recover:' + identifier)
     if not service.delivery_ready(request.app.state.settings):
         raise HTTPException(503, 'Email is not set up on this server. Ask Admin to reset your password.')
+    space_out(identifier)
     user_id = user_for_identifier(db, data.identifier)
     user = db.get(User, user_id) if user_id else None
     email = service.account_address(db, user) if user and account_enabled(db, user.id) and credential_for(db, user.id) else None
-    if email:
-        result = service.issue(db, request, email, 'reset_password')
-    else:
-        result = {'challenge_id': secrets.token_hex(16), 'expires_in': 300, 'resend_after': 60}
-        request.session['email_challenge_id'] = result['challenge_id']
+    try:
+        result = service.issue(db, request, email, 'reset_password') if email else service.pretend(request)
+    except HTTPException as error:
+        if error.status_code != 429:
+            forget_code(identifier)
+            raise
+        # This account just got a code under its other name. Saying so would show that it exists.
+        result = service.pretend(request)
     return {key: value for key, value in result.items() if key != 'destination'}
 
 
@@ -99,6 +103,8 @@ def verify(data: VerifyCode, request: Request, db: Session = Depends(get_db)):
         user = get_current_user(request, db)
         if user.id != challenge.user_id:
             raise HTTPException(403, 'Start the email change again from your account.')
+        proven = db.get(AccountEmail, challenge.email_id)
+        require_free_address(db, proven.email if proven else None, exclude_user_id=user.id)
         for email in service.addresses(db, user.id):
             if email.id == challenge.email_id:
                 email.verified, email.primary = True, True

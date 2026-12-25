@@ -71,19 +71,22 @@ The core data contract is **canonical geometry**: verified walls, rooms, symbols
 
 ## 4. Frontend map
 
-Entry: `src/main.jsx` → `App.jsx`. `useHashRoute()` reads `window.location.hash`. When `VITE_AUTH_ENABLED=true`, `#/signin` shows `SignInPage` and `#/app...` shows `ProtectedAppPage`; anything else shows the landing page. `src/routes/projectRoutes.js` maps workspace routes to views:
+Entry: `src/main.jsx` → `App.jsx`. `useHashRoute()` reads `window.location.hash`. When `VITE_AUTH_ENABLED=true`, `#/signin`, `#/forgot` and `#/register` show `AuthPages`, and `#/app...` shows `ProtectedAppPage`; anything else shows `LandingPage` (`src/features/landing/`). `src/routes/projectRoutes.js` maps workspace routes to views:
 
 | Hash route | View |
 |---|---|
-| `#/app`, `#/app/projects`, `#/app/clients`, `#/app/clients/{client}/projects` | dashboard |
-| `#/app/settings` | user settings (account, sign-in methods, preferences; Admin also users, defaults, workspace data) |
-| `#/app/admin[/users\|reviews\|activity\|labelling\|prices\|assemblies\|pairs\|legends]` | administration (Admin; Designers open Symbol labelling only) |
+| `#/app` | home: what needs the Admin or the Designer (Clients: their projects) |
+| `#/app/projects`, `#/app/clients`, `#/app/clients/{client}/projects` | project list; the client links preset its search |
+| `#/app/projects/new` | new project (Admin) |
+| `#/app/settings` | Your account (every role) |
+| `#/app/settings?section=rates\|defaults\|process-terms\|workspace-data` | Settings (Admin) |
+| `#/app/admin[/users\|reviews\|activity\|labelling\|prices\|assemblies\|pairs\|legends]` | People, Reviews, the Settings parts Activity log and Symbol labelling, and Prices and materials (Admin; Designers open Symbol labelling only). `users?show=clients\|designers\|new` opens a tab of People |
 | `#/app/projects/{id}` | project detail (floors, uploads, processing jobs) |
 | `#/app/projects/{id}/estimates` | estimates / BOM |
-| `#/app/projects/{id}/floor-plans/{plan}/detections/{job}` | detection review |
-| `#/app/projects/{id}/floors/{floor}/floor-plans/{plan}/interpretation/{run}` | interpretation workspace (canvas-first designer studio) |
-| `#/app/projects/{id}/floors/{floor}/layout` | 2D layout editor |
-| `#/app/projects/{id}/floors/{floor}/viewer-3d` | synchronized 3D viewer |
+| `#/app/projects/{id}/floor-plans/{plan}/detections/{job}` | older page: devices found by the first detector. A notice when it has none |
+| `#/app/projects/{id}/floors/{floor}/floor-plans/{plan}/interpretation/{run}` | plan editor, 2D and 3D. `?measure=devices`, `?measure=wiring` and the other `EDITOR_ACTIONS` open a list or a setting |
+| `#/app/projects/{id}/floors/{floor}/layout` | older page: saved 2D layout. A notice when the floor has none |
+| `#/app/projects/{id}/floors/{floor}/viewer-3d` | older page: 3D view of the saved layout. A notice when the floor has none |
 
 API access lives in `src/api/*.js`. All of them call `${VITE_API_BASE_URL}/api/...` with `credentials: 'include'`. Each folder in `src/features/` is one area of the app.
 
@@ -114,9 +117,9 @@ npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort     # open http://l
 |---|---|---|
 | Env templates | `backend\.venv\Scripts\python.exe scripts\validate_env.py` | PASS |
 | Compile | `backend\.venv\Scripts\python.exe -m compileall -q backend/app backend/tests scripts` | PASS |
-| Backend tests | `backend\.venv\Scripts\python.exe scripts\run_isolated_backend_tests.py` (isolated `ved_electrical_verify` only) | 2012 passed / 4 skipped (one known flaky pricing test, `docs/AUDIT.md` §4) |
+| Backend tests | `backend\.venv\Scripts\python.exe scripts\run_isolated_backend_tests.py` (isolated `ved_electrical_verify` only) | 2060 passed / 4 skipped |
 | Frontend lint / build | `npm.cmd run lint`, `npm.cmd run build` | PASS (known large-chunk warnings) |
-| Frontend tests | `npm.cmd test` | 1016 passed / 0 failed |
+| Frontend tests | `npm.cmd test` | 1514 passed / 0 failed |
 
 Node 22.19.0 (documented) and Node 24.22.3 give identical lint, build and test results.
 

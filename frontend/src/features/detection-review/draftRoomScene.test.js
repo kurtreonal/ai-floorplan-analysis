@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildDraftRoomScene } from './draftRoomScene.js'
+import { buildDraftRoomScene, roomShows } from './draftRoomScene.js'
 const room = { id: 'r1', disposition: 'accepted', boundary: [{ x: 20, y: 10 }, { x: 80, y: 10 }, { x: 80, y: 50 }, { x: 20, y: 50 }] }
 describe('relative draft room preview', () => {
   it('uses the same room coordinates without approving or mutating them', () => {
@@ -53,4 +53,10 @@ describe('relative draft room preview', () => {
     draft.symbols[0].center.x = 100
     expect(buildDraftRoomScene(draft, 400, 300).symbols[0].position[0]).toBe(2.5)
   })
+})
+
+it('knows which rooms the 3D view can show, so “Look inside” never opens an empty picture', () => {
+  const room = (...points) => ({ boundary: points.map(([x, y]) => ({ x, y })) }), shows = item => roomShows(item, 100, 100)
+  expect(shows(room([0, 0], [50, 0], [50, 50]))).toBe(true)
+  expect([room([0, 0], [50, 0]), room([0, 0], [150, 0], [50, 50]), room([0, 0], [50, 50], [50, 0], [0, 50]), room([0, 0], [NaN, 0], [50, 50])].map(shows)).toEqual([false, false, false, false])
 })

@@ -31,9 +31,9 @@ describe('3D viewer error isolation', () => {
     expect(screen.getByText('Protected application shell')).toBeTruthy()
     expect(screen.getByRole('heading', { name: '3D canvas unavailable' })).toBeTruthy()
     expect(screen.getByRole('alert').textContent).not.toContain('private renderer detail')
-    expect(screen.getByRole('link', { name: 'Back to project' }).getAttribute('href')).toBe('#/app/projects/15')
+    expect(screen.getByRole('link', { name: 'Back to the project' }).getAttribute('href')).toBe('#/app/projects/15')
     shouldBreak = false
-    fireEvent.click(screen.getByRole('button', { name: 'Try viewer again' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(screen.getByText('Viewer restored')).toBeTruthy()
     console.error.mockRestore()
   })

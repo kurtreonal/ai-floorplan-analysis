@@ -430,6 +430,13 @@ def saved_circuit_takeoff(session, user, project_id, rows, materials, *, scope_f
     return True
 
 
+def plan_order(rows):
+    """Each row's plan once: the saved route (no plan) first, then plans in row order.
+
+    A plain set would order the bill by plan id, so the same bill could list its rows differently."""
+    return sorted(dict.fromkeys(row.get('floor_plan_id') for row in rows), key=lambda plan_id: plan_id is not None)
+
+
 def planning_bom(session, user, project_id, *, components, layouts, floor_plan_id=None, processing_job_id=None,
                  conduit_material_id=None, wire_material_id=None, paper_size=None,
                  custom_width_mm=None, custom_height_mm=None, wire_meters_per_unit=None, wire_price_per_meter=None,
@@ -600,7 +607,7 @@ def planning_bom(session, user, project_id, *, components, layouts, floor_plan_i
         missing_inputs.append('Wire purchasing quantities require saved circuit specifications for a current measured project route; missing or stale specifications are not assumed.')
     from app.services.wiring_bom_components import paired_wiring_components
     rows = paired_wiring_components(rows, materials)
-    scopes={plan_id:context_for(plan_id) for plan_id in {r.get('floor_plan_id') for r in rows}}
+    scopes={plan_id:context_for(plan_id) for plan_id in plan_order(rows)}
     planning_counts={plan_id:(choice.get('automaticDefaults') or {}).get('conductor_count',defaults['planning_conductor_count']) for plan_id,choice in scopes.items()}
     excluded_devices=sum(r['kind']=='device' and not device_allowed(r['name'],scopes[r.get('floor_plan_id')].get('layoutType')) for r in rows)
     rows=[r for r in rows if (device_allowed(r['name'],scopes[r.get('floor_plan_id')].get('layoutType')) if r['kind']=='device' else

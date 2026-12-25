@@ -1,17 +1,15 @@
+import { useState } from 'react'
 import { Circle, Group, Line, Text } from 'react-konva'
-import { Ruler, X } from 'lucide-react'
-import { Button } from '../../components/ui/button.jsx'
+import { FormField } from '../../components/ui/form-field.jsx'
+import { Input } from '../../components/ui/input.jsx'
+import { Note, SmallButton } from './editor/CardParts.jsx'
+import { Flyout, LinkButton } from './editor/pills.jsx'
 
 const number = value => new Intl.NumberFormat(undefined, {maximumFractionDigits:2}).format(value)
 
-export function RulerOverlay({points, lengthMeters, pixelsPerMeter, scale, width, height, onChange, disabled}) {
+/** The measured line on the plan. Drag it, or one of its ends. */
+export function RulerOverlay({points, pixelsPerMeter, scale, width, height, onChange, disabled}) {
   const [a,b] = points
-  const length = Math.hypot(b.x-a.x,b.y-a.y) || 1
-  const u = {x:(b.x-a.x)/length,y:(b.y-a.y)/length}
-  const n = {x:-u.y,y:u.x}
-  const offset = 24/scale
-  const at = (t,d=0) => ({x:a.x+(b.x-a.x)*t+n.x*d,y:a.y+(b.y-a.y)*t+n.y*d})
-  const corners = [at(0),at(1),at(1,offset),at(0,offset)].flatMap(p=>[p.x,p.y])
   return <Group draggable={!disabled} onClick={event=>{event.cancelBubble=true}} onTap={event=>{event.cancelBubble=true}}
     onDragEnd={event=>{
       if(event.target!==event.currentTarget)return
@@ -20,14 +18,10 @@ export function RulerOverlay({points, lengthMeters, pixelsPerMeter, scale, width
       event.target.position({x:0,y:0})
       onChange(points.map(p=>({x:p.x+dx,y:p.y+dy})))
     }}>
-    <Line points={corners} closed fill="rgba(255,122,69,0.18)" stroke="#ff7a45" strokeWidth={1.5/scale}/>
-    {Array.from({length:31},(_,i)=>{
-      const start=at(i/30), end=at(i/30,(i%5===0 ? 12:6)/scale)
-      return <Line key={i} points={[start.x,start.y,end.x,end.y]} stroke="#9b3c1b" strokeWidth={1/scale} listening={false}/>
-    })}
-    <Text {...at(.5,29/scale)} text={`${number(pixelsPerMeter>0 ? length/pixelsPerMeter:Number(lengthMeters)||0)} m`} fontSize={12/scale}
-      fill="#9b3c1b" offsetX={54/scale} listening={false}/>
-    {points.map((p,index)=><Circle key={index} {...p} radius={8/scale} fill="#fff" stroke="#ff7a45" strokeWidth={2/scale}
+    <Line points={[a.x,a.y,b.x,b.y]} stroke="#c94e28" strokeWidth={3/scale} hitStrokeWidth={20/scale} lineCap="round"/>
+    <Text x={(a.x+b.x)/2-60/scale} y={(a.y+b.y)/2-24/scale} width={120/scale} align="center" text={pixelsPerMeter>0 ? `${number(Math.hypot(b.x-a.x,b.y-a.y)/pixelsPerMeter)} m`:''} fontSize={15/scale}
+      fontStyle="bold" fontFamily="IBM Plex Sans, sans-serif" fill="#a83b1e" stroke="#ffffff" strokeWidth={5/scale} fillAfterStrokeEnabled listening={false}/>
+    {points.map((p,index)=><Circle key={index} {...p} radius={8/scale} fill="#fff" stroke="#c94e28" strokeWidth={2.5/scale}
       draggable={!disabled} onDragStart={event=>{event.cancelBubble=true}}
       onDragMove={event=>{
         event.cancelBubble=true
@@ -38,23 +32,20 @@ export function RulerOverlay({points, lengthMeters, pixelsPerMeter, scale, width
   </Group>
 }
 
-export function RulerControls({points, lengthMeters, onLengthChange, context={}, onApply, onClose, status, canSave}) {
-  const pixelLength=Math.hypot(points[1].x-points[0].x,points[1].y-points[0].y)
-  const valid=Number(lengthMeters)>0 && Number(lengthMeters)<=100000 && pixelLength>0
-  const busy=status?.status==='saving'
-  return <form className="studio-ruler-controls" aria-label="Image ruler" onSubmit={event=>{
+/** The distance someone measured. A distance that is printed on the drawing can set the scale of the plan. */
+export function RulerControls({ points, measured = true, lengthMeters, onLengthChange, context = {}, onApply, onClose, status, canSave }) {
+  const pixels = Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y), scaled = context.pixels_per_meter > 0, busy = status?.status === 'saving'
+  const [setting, setSetting] = useState(false), valid = Number(lengthMeters) > 0 && Number(lengthMeters) <= 100000 && pixels > 0
+  return <Flyout title="Distance" onClose={onClose}><form aria-label="Distance" className="flex flex-col gap-3 px-2.5 pb-2.5" onSubmit={event => {
     event.preventDefault()
-    if(valid && !busy && canSave)onApply({start:points[0],end:points[1],length_meters:Number(lengthMeters)})
+    if (valid && !busy && canSave) onApply({ start: points[0], end: points[1], length_meters: Number(lengthMeters) })
   }}>
-    <header><strong><Ruler size={16} aria-hidden="true"/>Image ruler</strong><Button variant="ghost" size="icon" aria-label="Close ruler" onClick={onClose}><X size={16}/></Button></header>
-    <p>Drag the ruler to move it. Drag either end to resize or rotate.</p>
-    {context.pixels_per_meter>0 && <strong>Measured span: {number(pixelLength/context.pixels_per_meter)} mtrs</strong>}
-    <label>Known real-world length (mtrs)<input autoFocus type="number" min="0.001" max="100000" step="any" required value={lengthMeters}
-      disabled={busy} onChange={event=>onLengthChange(event.target.value)}/></label>
-    <small>Place both ends on a labelled dimension, enter its actual length, then set the image scale once.</small>
-    {context.source_width_mm>0 && <small>Original page: {number(context.source_width_mm/10)} × {number(context.source_height_mm/10)} cm. Source scale 1:{number(context.scale_denominator || 100)}.</small>}
-    {context.multiple_scale_views && <small>Select one scaled plan view before calibrating. This sheet contains separate views.</small>}
-    <Button type="submit" disabled={!valid || busy || !canSave}>{busy ? 'Applying…':'Set image scale'}</Button>
-    {status?.message && <small role={status.status==='error' ? 'alert':'status'}>{status.message}</small>}
-  </form>
+    <p role="status" className="m-0 text-[22px] leading-tight font-semibold tabular-nums">{!measured || !pixels ? 'Not measured yet' : scaled ? `${number(pixels / context.pixels_per_meter)} m` : `${number(pixels)} pixels`}</p>
+    {!scaled && <Note>Set the scale to see meters.</Note>}
+    {context.multiple_scale_views ? <Note>This page holds more than one plan. Choose the plan to measure first.</Note> : measured && canSave && (setting ? <>
+      <FormField id="ruler-length" label="Its real length, m" hint="Use a distance that is printed on the drawing.">{field => <Input {...field} autoFocus type="number" inputMode="decimal" min="0.001" max="100000" step="any" required value={lengthMeters} disabled={busy} onChange={event => onLengthChange(event.target.value)}/>}</FormField>
+      <SmallButton type="submit" variant="secondary" className="self-start" disabled={!valid || busy}>{busy ? 'Saving…' : 'Set the scale'}</SmallButton>
+    </> : <LinkButton className="-ml-1.5 self-start" onClick={() => setSetting(true)}>Use it to set the scale</LinkButton>)}
+    {status?.message && <Note role={status.status === 'error' ? 'alert' : 'status'}>{status.message}</Note>}
+  </form></Flyout>
 }

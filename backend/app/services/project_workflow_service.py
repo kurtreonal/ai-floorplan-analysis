@@ -145,7 +145,18 @@ def summary(db, project_id, *, can_move=False):
             'allowed_next': [{'stage': s, 'label': LABELS[s]} for s in TRANSITIONS[stage]] if can_move else []}
 
 
-def return_notes(db, project_ids):
-    """{project_id: note} for projects currently returned to the Client (T3.1)."""
-    return {pid: event.note for pid, event in _latest_events(db, list(project_ids)).items()
-            if event.stage == 'returned_to_client'}
+def return_details(db, project_ids):
+    """{project_id: fields} for every given project: the Admin's note, name and time while the
+    request is returned to the Client (T3.1), and None in each field otherwise."""
+    events = {pid: event for pid, event in _latest_events(db, list(project_ids)).items()
+              if event.stage == 'returned_to_client'}
+    names = dict(db.execute(select(User.id, User.display_name).where(
+        User.id.in_({event.actor_user_id for event in events.values()}))).all()) if events else {}
+    result = {}
+    for pid in project_ids:
+        event = events.get(pid)
+        # Never an email address: the Client reads this.
+        result[pid] = {'return_note': event.note if event else None,
+                       'returned_by_name': (names.get(event.actor_user_id) or 'VED Admin') if event else None,
+                       'returned_at': event.created_at.isoformat() if event and event.created_at else None}
+    return result

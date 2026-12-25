@@ -55,8 +55,9 @@ it('automates drawing scope without exposing region reprocessing or gap-repair c
   expect(screen.queryByRole('button', { name: 'Connect walls' })).toBeNull()
   expect(screen.queryByRole('button', { name: 'Select drawing region' })).toBeNull()
   expect(screen.queryByLabelText('Drawing region width')).toBeNull()
-  // Wiring drawing lives in the rail's Wiring flyout.
-  fireEvent.click(screen.getByRole('button', { name: 'Wiring' }))
-  expect(screen.getByRole('button', { name: 'Draw wiring' })).toBeTruthy()
+  // One click on the tool starts a wire; the card beside it only asks where the wire runs.
+  fireEvent.click(screen.getByRole('button', { name: 'Draw a wire' }))
+  expect(canvas.props.tool).toBe('wire')
+  expect(screen.getByLabelText('Runs along')).toBeTruthy()
   expect(startDrawingRegionProcessing).not.toHaveBeenCalled()
 })

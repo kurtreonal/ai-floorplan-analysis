@@ -1,75 +1,78 @@
-import { useEffect, useState } from 'react'
-import { applicationDefaults } from '../../api/applicationDefaults.js'
-import { adminMaterialCatalog } from '../../api/materialPrices.js'
+import { useRef, useState } from 'react'
+import { Alert } from '../../components/ui/alert.jsx'
 import { Button } from '../../components/ui/button.jsx'
-import { SearchableSelect } from './SearchableSelect.jsx'
+import { Combobox } from '../../components/ui/combobox.jsx'
+import { Empty, EmptyDescription, EmptyTitle } from '../../components/ui/empty.jsx'
+import { FieldError } from '../../components/ui/field.jsx'
+import { Checkbox } from '../../components/ui/checkbox.jsx'
+import { ChoiceGroup, FormField } from '../../components/ui/form-field.jsx'
+import { Input } from '../../components/ui/input.jsx'
+import { Loading } from '../../components/ui/loading.jsx'
+import { NativeSelect } from '../../components/ui/native-select.jsx'
+import { useSend } from '../../lib/useSend.js'
 import { materialOptions } from './materialOptions.js'
+import { defaultsInWords, FIRST_VIEW, HEIGHTS, numberError, SCALE, WIRES, wiresFor } from './planDefaults.js'
+import { SettingsHeading } from './SettingsHeading.jsx'
+import { useSharedSettings } from './useSharedSettings.js'
 
-// Admin-only bid rates (T1.4). Labor = rate x floor area; extra charges = % of materials;
-// markup applies to materials + labor. The backend stores and computes; nothing is hard-coded.
-const BID_RATES = [
-  ['labor_rate_per_square_meter', 'Labor rate (PHP per m² of floor area)', '0.01', 'Admin enters the floor area when finalizing a bid.'],
-  ['extra_charge_percent', 'Extra charges (% of materials)', '0.01', 'Added to the material estimate on the final bid.'],
-  ['markup_percent', 'Markup (% of materials + labor)', '0.01', 'Applied after extra charges and labor.'],
+const GRID = 'grid grid-cols-2 items-start gap-x-5 gap-y-4.5 phone:grid-cols-1'
+const NumberField = ({ field, form, put, tried, className }) => <FormField label={field.label} hint={field.hint} className={className} error={tried ? numberError(form[field.key], field) : ''}>
+  {props => <Input inputMode={field.whole ? 'numeric' : 'decimal'} autoComplete="off" value={form[field.key]} onChange={event => put({ [field.key]: event.target.value })} {...props}/>}</FormField>
+const Tick = ({ checked, onChange, hint, children }) => <label className="flex min-h-11 w-fit cursor-pointer items-start gap-3 py-1"><Checkbox checked={checked} onChange={event => onChange(event.target.checked)}/><span>{children}{hint && <span className="block text-[15px] text-muted-foreground">{hint}</span>}</span></label>
+const numbers = fields => [settings => Object.fromEntries(fields.map(({ key }) => [key, String(settings[key] ?? '')])), form => Object.fromEntries(fields.map(({ key }) => [key, Number(form[key])])), form => fields.some(field => numberError(form[field.key], field))]
+const picked = keys => settings => Object.fromEntries(keys.map(key => [key, settings[key]]))
+const [heightsOf, heightsBody, heightsWrong] = numbers(HEIGHTS), [scaleOf, scaleBody, scaleWrong] = numbers([SCALE])
+
+/** Each group is one sentence until someone changes it: { id, title, start: settings => form, body: form => fields, wrong, Fields }. */
+const GROUPS = [
+  { id: 'heights', title: 'Heights and wires', start: heightsOf, body: heightsBody, wrong: heightsWrong, Fields: props => <div className={GRID}>{HEIGHTS.map(field => <NumberField key={field.key} field={field} {...props}/>)}</div> },
+  { id: 'wires', title: 'Standard wires', start: picked(WIRES.map(([key]) => key)), body: form => form, Fields: ({ form, put, materials }) => <div className="flex max-w-155 flex-col gap-4.5">{WIRES.map(([key, label]) => {
+    const options = materialOptions(wiresFor(key, materials)), kept = form[key] != null && !options.some(option => option.id === form[key])
+    return <div key={key} className="flex items-end gap-2.5"><FormField label={label} className="min-w-0 flex-1">{props => <Combobox options={kept ? [{ id: form[key], label: materials?.find(item => item.id === form[key])?.name || 'The product you have now' }, ...options] : options} value={form[key]} onChange={id => put({ [key]: id })} placeholder="No standard" {...props}/>}</FormField>
+      {form[key] != null && <Button variant="ghost" className="px-2 underline underline-offset-3" aria-label={`Use no standard for ${label.toLowerCase()}`} onClick={() => put({ [key]: null })}>Clear</Button>}</div>
+  })}</div> },
+  { id: 'paper', title: 'Paper and scale', start: settings => ({ ...picked(['paper_size', 'display_units'])(settings), ...scaleOf(settings) }), body: form => ({ paper_size: form.paper_size, display_units: form.display_units, ...scaleBody(form) }), wrong: scaleWrong, Fields: ({ form, put, tried }) => <div className={GRID}>
+    <FormField label="Paper size">{props => <NativeSelect value={form.paper_size} onChange={event => put({ paper_size: event.target.value })} {...props}>{['A1', 'A2', 'A3', 'A4', 'A5'].map(size => <option key={size}>{size}</option>)}</NativeSelect>}</FormField>
+    <NumberField field={SCALE} form={form} put={put} tried={tried}/>
+    <ChoiceGroup legend="Show lengths in" inline options={[['metric', 'Meters'], ['imperial', 'Feet']]} value={form.display_units} onChange={display_units => put({ display_units })}/>
+  </div> },
+  { id: 'view', title: 'What designers see first', start: picked(FIRST_VIEW.map(([key]) => key)), body: form => form, Fields: ({ form, put }) => <div><p className="mt-0 mb-2 text-muted-foreground">What a designer chose for themself comes first.</p>{FIRST_VIEW.map(([key, label, hint]) => <Tick key={key} checked={Boolean(form[key])} onChange={on => put({ [key]: on })} hint={hint}>{label}</Tick>)}</div> },
+  { id: 'visit', title: 'Site visit', start: settings => ({ require_site_visit_before_publication: Boolean(settings.require_site_visit_before_publication) }), body: form => form, Fields: ({ form, put }) => <Tick checked={form.require_site_visit_before_publication} onChange={on => put({ require_site_visit_before_publication: on })} hint="This counts for every project, also the ones you have now.">A site visit must be completed first</Tick> },
 ]
 
-export function AdminDefaults() {
-  const [record,setRecord] = useState(null), [materials,setMaterials] = useState([])
-  const [error,setError] = useState(''), [message,setMessage] = useState(''), [busy,setBusy] = useState(false)
-  useEffect(() => {
-    const request = new AbortController()
-    Promise.all([applicationDefaults(null,request.signal),adminMaterialCatalog({signal:request.signal})])
-      .then(([settings,catalog]) => { setRecord(settings); setMaterials(catalog) })
-      .catch(failure => { if (!request.signal.aborted) setError(failure.message) })
-    return () => request.abort()
-  }, [])
+function Group({ group: { title, start, body, wrong, Fields }, words, data, open, lit, onOpen, onClose, onSave }) {
+  const [form, setForm] = useState(() => start(data.settings)), [tried, setTried] = useState(false)
+  const button = useRef(null)
+  const { busy, error, setError, run } = useSend()
+  const close = () => { onClose(); setTimeout(() => button.current?.focus()) }
   async function save(event) {
-    event.preventDefault(); if (!record?.writable || busy) return
-    const data = new FormData(event.currentTarget); setBusy(true); setError(''); setMessage('')
-    try {
-      setRecord(await applicationDefaults({ expected_revision:record.revision, paper_size:data.get('paper_size'),
-        scale_denominator:Number(data.get('scale_denominator')), ceiling_height_meters:Number(data.get('ceiling_height_meters')),
-        outlet_center_height_meters:Number(data.get('outlet_center_height_meters')), switch_center_height_meters:Number(data.get('switch_center_height_meters')),
-        planning_conductor_count:Number(data.get('planning_conductor_count')), display_units:data.get('display_units'),
-        ...Object.fromEntries(['lighting','power','data'].map(key=>[key+'_wire_material_id',data.get(key+'_wire_material_id') ? Number(data.get(key+'_wire_material_id')) : null])),
-        ...Object.fromEntries(['editor_snapping','show_blueprint','show_walls','show_symbols','show_wiring','require_site_visit_before_publication'].map(key=>[key,data.has(key)])),
-        // Bid rates: an empty field means "not set" (no assumed rate).
-        ...Object.fromEntries(BID_RATES.map(([key])=>[key,data.get(key)?.trim() || null])) }))
-      setMessage('New-plan defaults saved. Existing plan settings are preserved.')
-    } catch (failure) { setError(failure.message) } finally { setBusy(false) }
+    event.preventDefault(); setTried(true)
+    if (busy) return
+    if (wrong?.(form)) { const element = event.currentTarget; setTimeout(() => element.querySelector('[aria-invalid="true"]')?.focus()); return }
+    if (await run(() => onSave(body(form)))) close()
   }
-  return <section aria-labelledby="admin-defaults-title"><h2 id="admin-defaults-title">New-plan defaults</h2>
-    <p>Set the starting values for future floor plans. A Designer can still edit individual plans. Saved measurements and overrides keep priority.</p>
-    {!record && !error && <p role="status">Loading shared defaults…</p>}
-    {record && <form key={record.revision} className="admin-config-form" onSubmit={save}>
-      <fieldset disabled={busy || !record.writable} className="admin-config-group"><legend>1. Height and wiring assumptions</legend><p>Used when the drawing or saved plan does not provide a value. These remain planning assumptions.</p>
-        <div className="admin-config-grid">
-          <label>Ceiling / wall height (mtrs)<input name="ceiling_height_meters" type="number" min="0.01" max="100" step="0.01" required defaultValue={record.settings.ceiling_height_meters}/><small>Starting height for automatic walls and ceiling routes.</small></label>
-          <label>Individual wires in a power / lighting route<input name="planning_conductor_count" type="number" min="1" max="1000" step="1" required defaultValue={record.settings.planning_conductor_count ?? 3}/><small>Used only when no saved wire count exists. Do not enter a data cable's internal cores.</small></label>
-          <label>Outlet center above floor (mtrs)<input name="outlet_center_height_meters" type="number" min="0" max="100" step="any" required defaultValue={record.settings.outlet_center_height_meters}/><small>Measure to the center of the outlet from the finished floor.</small></label>
-          <label>Switch center above floor (mtrs)<input name="switch_center_height_meters" type="number" min="0" max="100" step="any" required defaultValue={record.settings.switch_center_height_meters}/><small>Measure to the center of the switch from the finished floor.</small></label>
-        </div>
-      </fieldset>
-      <fieldset disabled={busy || !record.writable} className="admin-config-group"><legend>2. Default wire / cable products</legend><p>Search by product, brand or item code. Select one starting product for each layout type.</p><div className="admin-config-grid">
-        {[['lighting','Lighting'],['power','Power'],['data','Data']].map(([key,label]) => <SearchableSelect key={key} label={label+' wire / cable'} name={key+'_wire_material_id'} defaultValue={record.settings[key+'_wire_material_id'] || ''} placeholder="No default product" options={materialOptions(materials.filter(item=>item.is_active && ['meter','length','roll'].includes(item.unit) && /wire|cable/i.test(item.name) && !/patchcord|patch cord|connector|lug|tray/i.test(item.name) && (/cat[5678]|utp|fiber|fibre|coax|communications?|telephone|signal/i.test(item.name)===(key==='data'))))}/>) }
-      </div></fieldset>
-      <fieldset disabled={busy || !record.writable} className="admin-config-group"><legend>3. Drawing and print display</legend><p>Starting presentation choices. Confirm each plan's actual measurements in its workspace.</p><div className="admin-config-grid">
-        <label>Paper size<select name="paper_size" defaultValue={record.settings.paper_size}>{['A1','A2','A3','A4','A5'].map(value=><option key={value}>{value}</option>)}</select></label>
-        <label>Display / print scale — 1:N<input name="scale_denominator" type="number" min="1" max="100000" step="any" required defaultValue={record.settings.scale_denominator}/><small>Enter N. For a 1:100 display, enter 100.</small></label>
-        <label>Display units<select name="display_units" defaultValue={record.settings.display_units}><option value="metric">Metric (mtrs)</option><option value="imperial">Imperial (ft)</option></select></label>
-      </div></fieldset>
-      <fieldset disabled={busy || !record.writable} className="admin-config-group"><legend>4. Bid rates</legend><p>Used when an Admin finalizes a won bid. Leave a field empty until VED confirms the rate. Only Admins see these.</p><div className="admin-config-grid">
-        {BID_RATES.map(([key,label,step,help]) => <label key={key}>{label}<input name={key} type="number" min="0" max={key==='extra_charge_percent' ? 100 : key==='markup_percent' ? 1000 : undefined} step={step} defaultValue={record.settings[key] ?? ''} placeholder="Not set"/><small>{help}</small></label>)}
-      </div></fieldset>
-      <fieldset disabled={busy || !record.writable} className="admin-config-group"><legend>5. Initial workspace view</legend><p>Personal preferences take priority when a user opens the editor.</p><div className="admin-config-checks">
-        {[['editor_snapping','Drawing magnets','Snap nearby drawing points and devices.'],['show_blueprint','Show the original blueprint','Keep the reference drawing visible.'],['show_walls','Show walls','Display the architecture layer.'],['show_symbols','Show devices','Display placed and detected device symbols.'],['show_wiring','Show wiring','Display electrical paths.']].map(([key,label,help])=><label key={key}><input name={key} type="checkbox" defaultChecked={record.settings[key]}/><span><strong>{label}</strong><small>{help}</small></span></label>)}
-      </div></fieldset>
-      <fieldset disabled={busy || !record.writable} className="admin-config-group"><legend>6. Client publication</legend><p>Applies to every project when an Admin approves a proposal or publishes the approved BOM.</p><div className="admin-config-checks">
-        <label><input name="require_site_visit_before_publication" type="checkbox" defaultChecked={Boolean(record.settings.require_site_visit_before_publication)}/><span><strong>Require a completed site visit before publishing</strong><small>Approval and BOM publication wait until the project has a site visit marked completed.</small></span></label>
-      </div></fieldset>
-      <footer className="admin-config-footer"><Button type="submit" disabled={busy || !record.writable}>{busy ? 'Saving…' : 'Save new-plan defaults'}</Button>{message && <p role="status">{message}</p>}</footer>
+  return <li className="border-t border-border py-4.5 last:border-b">
+    <div className={lit ? 'animate-lit' : undefined}><div className="flex items-start justify-between gap-5"><h3 className="m-0 text-[19px] leading-tight font-semibold">{title}</h3>{!open && <Button ref={button} variant="ghost" className="-my-2 px-2 underline underline-offset-3" aria-label={`Change ${title.toLowerCase()}`} disabled={!data.writable} onClick={() => { setForm(start(data.settings)); setTried(false); setError(''); onOpen() }}>Change</Button>}</div>
+      {!open && <p className="mt-1 mb-0 leading-normal wrap-anywhere">{words}</p>}</div>
+    {open && <form noValidate className="mt-4 flex animate-in flex-col gap-5 duration-200 fade-in-0" ref={element => { if (element && !element.dataset.ready) { element.dataset.ready = 'yes'; element.querySelector('input,select')?.focus() } }} onSubmit={save}>
+      <Fields form={form} put={change => setForm(current => ({ ...current, ...change }))} tried={tried} materials={data.materials}/>
+      <FieldError>{error}</FieldError>
+      <div className="flex flex-wrap gap-2.5"><Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save'}</Button><Button variant="outline" disabled={busy} onClick={close}>Cancel</Button></div>
     </form>}
-    {record && !record.writable && <p role="note">Shared-default storage needs Admin setup before these values can be saved.</p>}
-    {error && <p role="alert">{error}</p>}
+  </li>
+}
+
+/** What a new floor plan starts with. Every group saves only its own values. */
+export function AdminDefaults() {
+  const { data, state, retry, save } = useSharedSettings()
+  const [open, setOpen] = useState(null), [lit, setLit] = useState(null)
+  const words = data && defaultsInWords(data.settings, data.materials)
+  return <section aria-labelledby="settings-title">
+    <SettingsHeading title="Shared defaults" intro="New floor plans start with these values. Plans you already have do not change."/>
+    {state === 'loading' ? <Loading label="Loading the shared defaults…" rows={5}/> : state === 'error' ? <Empty role="alert"><EmptyTitle>The shared defaults did not load</EmptyTitle><EmptyDescription>VED could not get them.</EmptyDescription><Button variant="outline" onClick={retry}>Try again</Button></Empty> : <>
+      {!data.writable && <Alert variant="warning" className="mb-5">These values can’t be changed now, because the database is not set up for them.</Alert>}
+      <p role="status" className="sr-only">{lit && `${GROUPS.find(group => group.id === lit).title}: saved.`}</p>
+      <ul className="m-0 list-none p-0">{GROUPS.map(group => <Group key={group.id} group={group} words={words[group.id]} data={data} open={open === group.id} lit={lit === group.id} onOpen={() => { setLit(null); setOpen(group.id) }} onClose={() => setOpen(null)} onSave={async fields => { await save(fields); setLit(group.id) }}/>)}</ul>
+    </>}
   </section>
 }

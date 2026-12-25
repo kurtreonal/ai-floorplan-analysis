@@ -165,7 +165,8 @@ describe('3D viewer page', () => {
   it('shows missing layout and does not render an empty success scene', async () => {
     fetchCurrentLayout.mockRejectedValue({ status: 404 })
     render(<Viewer3DPage projectId={15} projectFloorId={2} />)
-    expect((await screen.findByRole('alert')).textContent).toMatch(/No saved layout/)
+    expect(await screen.findByRole('heading', { name: 'This floor has no saved 3D view' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Open the plans' }).getAttribute('href')).toBe('#/app/projects/15/plans')
     expect(screen.queryByTestId('viewer-canvas')).toBeNull()
   })
   it('reloads changed saved positions and removes deleted records from the scene', async () => {
@@ -207,7 +208,7 @@ describe('3D viewer page', () => {
     const oldSignal = fetchCurrentLayout.mock.calls.at(-1)[2].signal
     fetchCurrentLayout.mockRejectedValueOnce({ status: 404 })
     rerender(<Viewer3DPage projectId={15} projectFloorId={3} />)
-    await screen.findByRole('alert')
+    await screen.findByRole('heading', { name: 'This floor has no saved 3D view' })
     expect(oldSignal.aborted).toBe(true)
     resolveOld({ version_number: 99, geometry: fixture })
     await waitFor(() => expect(screen.queryByText(/Saved version 99/)).toBeNull())

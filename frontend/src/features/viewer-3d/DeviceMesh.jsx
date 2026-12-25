@@ -6,17 +6,22 @@ import { startDeviceDrag, deviceDragPosition, mountDraggedDevice } from './devic
 import { devicePlacement } from './devicePlacement.js'
 import { StudioDeviceAsset } from './StudioDeviceAsset.jsx'
 import { studioAsset } from './studioAssets.js'
+import { DeviceSign } from './PlanMarks3D.jsx'
 import { SELECTION_CLICK_PIXELS } from './selectionGesture.js'
 
 function DeviceOutline({selected}) {
   const geometry=useMemo(()=>{const box=new BoxGeometry(1.08,1.08,1.08);const edges=new EdgesGeometry(box);box.dispose();return edges},[])
   useEffect(()=>()=>geometry.dispose(),[geometry])
-  return <lineSegments geometry={geometry} renderOrder={21}><lineBasicMaterial color={selected?'#ff6a3d':'#4f7c93'} depthTest={false} depthWrite={false}/></lineSegments>
+  return <lineSegments geometry={geometry} renderOrder={21}><lineBasicMaterial color={selected?'#2563eb':'#4f7c93'} depthTest={false} depthWrite={false}/></lineSegments>
 }
 
+const pointerShape = (gl, shape) => { gl.domElement.style.cursor = shape }
+
 // Physical-size preview defaults. Authoritative XY anchors remain in the shared draft.
-export function DeviceMesh({ symbol, scene, selected, onSelect, onMove, onDraggingChange,product }) {
-  const { invalidate } = useThree()
+/** A device can be dragged whenever `onMove` is given: across the plan at its own height or, with Alt,
+ *  up and down its wall. `sign` marks it while it is too small to see. */
+export function DeviceMesh({ symbol, scene, selected, onSelect, onMove, onDraggingChange,product,sign=null }) {
+  const { invalidate, gl } = useThree()
   const groupRef = useRef(null)
   const drag = useRef(null)
   const [hovered, setHovered] = useState(false)
@@ -40,28 +45,30 @@ export function DeviceMesh({ symbol, scene, selected, onSelect, onMove, onDraggi
     drag.current = null
     event.stopPropagation()
     if (event.target.hasPointerCapture?.(event.pointerId)) event.target.releasePointerCapture?.(event.pointerId)
-    onDraggingChange?.(false)
+    onDraggingChange?.(false); pointerShape(gl, commit ? 'grab' : '')
     const position = groupRef.current?.position
     if (commit && current.moved && position) onMove?.(symbol.id, {
       x: current.mount?.anchorX ?? position.x - placement.anchorOffset[0], y: current.mount?.anchorZ ?? position.z - placement.anchorOffset[1],
-      ...(placement.mount === 'wall' ? { mountingHeight: (position.y - scene.elevation) / (scene.unitsPerMeter ?? 1),
+      ...(placement.mount === 'wall' ? { mountingWallId: current.mount?.wallId || null } : {}),
+      ...(current.upright ? { mountingHeight: (position.y - scene.elevation) / (scene.unitsPerMeter ?? 1),
         mountingWallId: current.mount?.wallId || placement.mountedWallId } : {}),
     })
     groupRef.current?.position.set(...placement.position)
     invalidate()
   }
   return <group ref={groupRef} name={`${symbol.id}: ${name}`} position={placement.position} userData={{vedDeviceId:symbol.id}}
-    onPointerOver={(event) => { event.stopPropagation(); setHovered(true) }}
-    onPointerOut={() => setHovered(false)}
+    onPointerOver={(event) => { event.stopPropagation(); setHovered(true); pointerShape(gl, onMove ? 'grab' : onSelect ? 'pointer' : '') }}
+    onPointerOut={() => { setHovered(false); if (!drag.current) pointerShape(gl, '') }}
     onClick={(event) => { if (!onSelect) return; event.stopPropagation(); onSelect(symbol.id,event) }}
     onPointerDown={(event) => {
       if (event.button !== 0 || event.shiftKey || event.nativeEvent?.shiftKey) return
-      if (!onMove || !selected) return
+      if (!onMove) return
       event.stopPropagation()
-      const normal = placement.mount === 'wall' ? [Math.sin(placement.rotation), 0, Math.cos(placement.rotation)] : undefined
+      const upright = placement.mount === 'wall' && Boolean(event.altKey ?? event.nativeEvent?.altKey)
+      const normal = upright ? [Math.sin(placement.rotation), 0, Math.cos(placement.rotation)] : undefined
       const start = startDeviceDrag(event.ray, placement.position, normal)
       if (!start) return
-      drag.current = { ...start, pointerId: event.pointerId, moved: false, screen:{x:event.clientX,y:event.clientY},target:event.target }
+      drag.current = { ...start, upright, pointerId: event.pointerId, moved: false, screen:{x:event.clientX,y:event.clientY},target:event.target }
       event.target.setPointerCapture?.(event.pointerId)
       onDraggingChange?.(true)
     }}
@@ -76,6 +83,7 @@ export function DeviceMesh({ symbol, scene, selected, onSelect, onMove, onDraggi
       const { x, y, z } = mounted
       current.mount = mounted
       current.moved ||= Math.hypot(x - placement.position[0], y - placement.position[1], z - placement.position[2]) > 0.001
+      if (current.moved) pointerShape(gl, 'grabbing')
       groupRef.current?.position.set(x, y, z)
       invalidate()
     }} onPointerUp={(event) => finishDrag(event, true)} onPointerCancel={(event) => finishDrag(event, false)}
@@ -85,5 +93,6 @@ export function DeviceMesh({ symbol, scene, selected, onSelect, onMove, onDraggi
       <StudioDeviceAsset asset={studioAsset(symbol,product)} envelope={placement.size} family={family} label={name} selected={selected} />
       {(selected || hovered) && <DeviceOutline selected={selected}/>}
     </group>
+    {sign && <DeviceSign family={family} state={sign === 'ask' ? 'ask' : selected ? 'selected' : 'plain'} size={Math.max(...placement.size)}/>}
   </group>
 }

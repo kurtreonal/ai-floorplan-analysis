@@ -1,7 +1,8 @@
 """Review saved planning drafts without promoting unmeasured geometry to canonical."""
+import re
 from fastapi import HTTPException
-from sqlalchemy import select
-from app.models import FloorPlan, ProjectFloor, Project, FloorPlanInterpretationRun as Run, FloorPlanInterpretationReview as Review
+from sqlalchemy import func, select
+from app.models import FloorPlan, User, ProjectFloor, Project, FloorPlanInterpretationRun as Run, FloorPlanInterpretationReview as Review
 from app.models.account_security import AdminActivity
 from app.repositories.floor_plan_lifecycle_repository import lock_active_plan, active_floor_plan
 from app.repositories.floor_plan_interpretation_repository import find_latest_review, find_latest_for_floor_plan
@@ -9,11 +10,22 @@ from app.services.project_service import get_accessible_project, ProjectNotFound
 from app.services.activity_log import record
 
 ACTIONS = ('DRAFT_SUBMITTED', 'DRAFT_APPROVED', 'DRAFT_RETURNED')
+NOTE_ACTION = 'DRAFT_SUBMISSION_NOTE'
 
 
 def latest_action(db, review_id):
     return db.scalar(select(AdminActivity).where(AdminActivity.target_type == 'review',
         AdminActivity.target_id == review_id, AdminActivity.action.in_(ACTIONS))
+        .order_by(AdminActivity.id.desc()).limit(1))
+
+
+def submission_note(db, review_id):
+    """The Designer's note sent with this revision's latest submission, or None.
+    It is logged right after its submission, so an older submission's note never shows."""
+    submitted = select(func.max(AdminActivity.id)).where(AdminActivity.target_type == 'review',
+        AdminActivity.target_id == review_id, AdminActivity.action == 'DRAFT_SUBMITTED').scalar_subquery()
+    return db.scalar(select(AdminActivity.summary).where(AdminActivity.target_type == 'review',
+        AdminActivity.target_id == review_id, AdminActivity.action == NOTE_ACTION, AdminActivity.id > submitted)
         .order_by(AdminActivity.id.desc()).limit(1))
 
 
@@ -54,7 +66,17 @@ def status(db, user, project_id, plan_id):
     return {'status': action.action.removeprefix('DRAFT_').lower() if action else 'not_submitted',
         'revision_number': review.revision_number if review else None,
         'candidate_run_id': run.candidate_run_id if run else None,
-        'message': action.summary if action else None}
+        'message': action.summary if action else None,
+        'note': submission_note(db, review.id) if review else None,
+        **decided_by(db, action)}
+
+
+def decided_by(db, action):
+    """Which Admin approved or returned the plan, and when; empty while it waits for a decision."""
+    decided = action is not None and action.action != 'DRAFT_SUBMITTED'
+    admin = db.get(User, action.actor_id) if decided else None
+    return {'decided_by_name': (admin.display_name or 'VED Admin') if admin else None,
+        'decided_at': action.created_at if decided else None}
 
 
 def submit(db, user, project_id, plan_id, data):
@@ -66,6 +88,9 @@ def submit(db, user, project_id, plan_id, data):
     if not previous or previous.action == 'DRAFT_RETURNED' or (decision and decision.action=='DRAFT_RETURNED' and decision.id>previous.id):
         record(db, user, 'DRAFT_SUBMITTED', 'review', review.id,
             f'Submitted planning draft revision {review.revision_number} for Admin review.')
+        if data.note:
+            db.flush()  # the note's id must follow its submission's
+            record(db, user, NOTE_ACTION, 'review', review.id, data.note)
         from app.services import project_workflow_service as workflow
         workflow.record(db, project_id, 'for_review', user, 'Designer submitted a draft for Admin review.')
         db.commit()
@@ -85,6 +110,7 @@ def listing(db):
                 AdminActivity.target_id == Review.id, AdminActivity.action.in_(ACTIONS)).exists())
         .order_by(Review.id.desc()).limit(200)).all()
     result = [];decisions={}
+    names = dict(db.execute(select(User.id, User.display_name).where(User.id.in_({project.owner_id for *_, project in rows}))).all())
     for review, run, plan, floor, project in rows:
         action = latest_action(db, review.id)
         if not action or action.action=='DRAFT_RETURNED':
@@ -99,8 +125,9 @@ def listing(db):
             continue
         result.append(dict(review_id=review.id, revision_number=review.revision_number,
             status=action.action.removeprefix('DRAFT_').lower(), project_id=project.id,
-            project_name=project.name, floor_id=floor.id, floor_name=floor.name,
+            project_name=project.name, client_name=project.client_name, designer_name=names.get(project.owner_id), floor_id=floor.id, floor_name=floor.name,
             floor_plan_id=plan.id, floor_plan_name=shown_name(db, plan), processing_job_id=current_run.processing_job_id, message=action.summary,
+            note=submission_note(db, review.id),
             action_id=action.id,decided_at=action.created_at,latest_revision_number=current_review.revision_number))
     return result
 
@@ -156,11 +183,8 @@ def decide(db, user, review_id, data):
     return status(db, user, floor.project_id, plan.id)
 
 
-def bom_preview(db, user, review_id):
-    """The priced subtotal and gaps approval would publish for this revision (A-05).
-
-    Approval only warns about unpriced or unmeasured rows; it is not blocked (decision D2).
-    """
+def _sent(db, user, review_id):
+    """A revision that a Designer sent for review, with its run and floor. Anything else is not found."""
     review = db.get(Review, review_id)
     run = db.get(Run, review.interpretation_run_id) if review else None
     plan = db.get(FloorPlan, run.floor_plan_id) if run else None
@@ -168,6 +192,47 @@ def bom_preview(db, user, review_id):
     if not floor:
         raise HTTPException(404, 'Saved draft not found.')
     context(db, user, floor.project_id, plan.id)
+    return review, run, floor
+
+
+def detector_scores(warnings, symbols):
+    """The detector's own score of each device that is still on the plan. It is not a
+    probability (AGENTS.md section 11), and a device the Designer placed has none."""
+    shown = {symbol['id'] for symbol in symbols if symbol.get('disposition') != 'rejected'}
+    scores = {}
+    for warning in warnings:
+        score = re.search(r'; score (\d\.\d+) ', warning.message) if warning.code == 'experimental_detector_score' else None
+        for reference in warning.entity_refs if score else ():
+            identity = reference.removeprefix('symbol:')
+            if identity in shown:
+                scores[identity] = float(score[1])
+    return scores
+
+
+def plan_view(db, user, review_id):
+    """The drawing of exactly this revision, as the Client would see it, for the Admin's review."""
+    review, run, floor = _sent(db, user, review_id)
+    if latest_action(db, review_id) is None:
+        raise HTTPException(404, 'Saved draft not found.')
+    from app.services.approved_draft_presentation import drawing
+    from app.services.demo_interpretation_service import DemoInterpretationError, _candidate
+    from app.services.legend_glyph_service import publication_artwork
+    project = db.get(Project, floor.project_id)
+    try:
+        layout = dict(id=f'review-{review.id}', floor_id=floor.id, floor_name=floor.name,
+                      version=review.revision_number, kind='sent_draft', **drawing(review, run))
+        scores = detector_scores(_candidate(run).payload.warnings, layout['draft']['symbols'])
+    except DemoInterpretationError:
+        raise HTTPException(422, 'This saved plan cannot be shown. Open it in its workspace and save it again.') from None
+    return publication_artwork(db, dict(project=dict(id=project.id, name=project.name), layouts=[layout], scores=scores))
+
+
+def bom_preview(db, user, review_id):
+    """The materials, priced subtotal and gaps approval would publish for this revision (A-05).
+
+    Approval only warns about unpriced or unmeasured rows; it is not blocked (decision D2).
+    """
+    _, _, floor = _sent(db, user, review_id)
     from app.services.approved_bom_publication import plan_preview
     # Read-only: the request session closes without a commit.
     return plan_preview(db, user, floor.project_id, review_id)

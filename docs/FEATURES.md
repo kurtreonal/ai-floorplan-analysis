@@ -4,25 +4,77 @@ What the app does today, by area. This replaces the dated checkpoint notes of
 October–November 2026; their full text is in Git history (see the end of this file).
 All outputs are planning and estimation results, not approved electrical designs.
 
+## Home page
+
+- The public home page (U4) introduces the app to people without an account. It has a sample
+  house to try: see the devices found, answer the two the software is unsure about, draw the
+  wiring, and watch the plan rise into 3D. The count, the wiring length and the material list
+  follow each correction.
+- The 3D house is furnished and lit at night. Visitors can turn it, switch each light, and look
+  at an outlet, a switch, a light and the panel up close. The devices are the app's own 3D
+  models, without the maker's name. A picture of the house takes its place while it loads, and
+  stays in browsers that cannot show 3D.
+- A menu link covers the page with five dark bars and the name of the section, then uncovers it.
+  With "reduce motion" on, the page jumps there at once.
+- The house and its numbers are made up and labelled as a sample. It shows quantities and
+  lengths, never prices, and sends nothing to the server.
+- The rest explains the project steps, what the Client receives, what each role can do, and
+  that a Designer checks every suggestion and plans are not permit-ready. The contact form is
+  under "Messaging and notifications".
+- It works by keyboard and on a phone, and stays still for people who turned motion off.
+
+## Menus
+
+- Every page has one menu at the left; on a phone it folds behind "Menu" at the top.
+  - Admin: Home, Projects, Reviews, Messages, Prices and materials, People, Settings.
+  - Designer: My work, Projects, Messages, Symbol labelling.
+  - Client: My projects, Messages.
+- A number beside a menu item counts what is waiting: unread messages, plans to review,
+  people waiting for an account. It is read again every minute and after each change.
+- The button with the person's name opens Your account, the dark theme and Sign out. It is
+  the same for every role.
+- Settings (Admin only) holds what everyone shares: bid rates, shared defaults, process and
+  terms, symbol labelling, the activity log and workspace data.
+- Old addresses still open the right page: `#/app/settings` opens Your account, and
+  `#/app/settings?section=users` opens People.
+- The parts of People and Settings have their own addresses, so refresh and Back keep the open one.
+- The plan editor fills the window, so its menu opens from the button at the top left.
+
 ## Accounts and sign-in
 
 - Admin creates Designer and Client accounts with a username and password
-  (Settings → Users). Names are first/middle/last; phone (7+ digits) and location are
+  (People). Names are first/middle/last; phone (7+ digits) and location are
   required. Google never merges users by email; existing users link Google after signing
-  in (User settings → Sign-in methods).
-- Google sign-up (T2.1): someone VED does not know who signs in with Google sees "VED Admin
-  will review your request" and gets no session. The request appears under Settings →
-  Users → Sign-up requests; Activate creates a Client account linked to that Google
-  account (they can set a password later with "Forgot password"), Reject keeps it blocked.
+  in (Your account → Signing in).
+- Google sign-up (T2.1): someone VED does not know who signs in with Google sees "VED has
+  not opened your account yet" and gets no session. The request appears under
+  People → New accounts; Activate creates a Client account linked to that Google
+  account and emails them (they can set a password later with "Forgot password"), Reject
+  keeps it blocked.
   Repeat sign-ins update the same request.
-- Sign-in works like Google's: enter an email or username, then the password, or use
-  "Sign in with Google". There is no extra code step on a new device.
+- Register (U3, `#/register`): name, email, phone, city and password, or "Continue with
+  Google". A 5-digit code confirms the email, then the person waits for an Admin in the same
+  list. Activate opens a Client account with the password they chose and emails them;
+  Reject erases the form and keeps that email address out. Registering can never give the
+  Admin or Designer role. If the email already has an account, the page looks the same and its
+  owner gets an email about it. Signing in too early says "VED has not opened your account
+  yet", and only when the password is right. Forms nobody confirms are erased after a day.
+- Sign-in is one step (U2): email or username with the password, or "Continue with Google".
+  A wrong name and a wrong password get the same message, so it never tells whether an account
+  exists. Someone already signed in goes straight to the app. There is no extra code step on
+  a new device.
+- One email address belongs to one account. Creating, editing or activating an account with an
+  address that another account uses is refused, and a username may only be an email address
+  when it is the person's own. When an Admin changes an email, the old address stops working.
 - Passwords need at least 8 characters.
 - Every code goes to the account email (the profile email, shown masked):
-  - **Forgot password** on the sign-in page: code → new password.
-  - **Change password** in User settings: code → new password. The old password is not
+  - **Forgot password** (`#/forgot`): the code and the new password on one page.
+  - **Change password** in Your account: code → new password. The old password is not
     needed, so an Admin who forgot it can still change it.
   - **Change email**: a code to the new address confirms it.
+- Every new password is logged with who set it and when, never the password itself
+  (PASSWORD_CHANGED, or PASSWORD_SET_BY_ADMIN). `/api/auth/methods` returns the date as
+  `password_changed_at`; it is null for a password last changed before 24 December 2026.
 - Connecting or disconnecting Google needs no password. Codes use the SMTP settings in
   `.env`; without them the screens say email is not set up. If the mail server rejects
   the sender sign-in (for Gmail, a revoked App Password), every code email fails for
@@ -34,49 +86,63 @@ All outputs are planning and estimation results, not approved electrical designs
 
 ## Admin
 
-- Lands on the dashboard at `#/app`: active projects, pending Client requests,
-  submitted proposals, unread messages, project stages, recent projects, team
-  assignment counts and shortcuts to prices, assemblies, wire/conduit pairings,
-  legends and shared defaults. Missing counts show a dash.
-- Creates projects (Client, location, budget, service category and scope, floor-plan availability:
+- Home (`#/app`) says how many things need the Admin and starts with the most urgent one:
+  requests to check, plans to review, rejected plans, final bids, designers to assign, messages
+  and new accounts. Below it is what waits for a Designer or a Client. Before the first project it
+  lists what VED still needs: material prices, the process and terms, and a Designer. If something
+  can't be read, the page says which part instead of leaving it out.
+- Projects (`#/app/projects`) lists every project with its Client, Designer, step and who it waits
+  for, with tabs by who has to act and a search on project, Client, Designer or location. Old
+  links to one Client's projects open it with that Client's name in the search.
+- Creates projects on their own page, `#/app/projects/new` (Client, location, budget, service category and scope, floor-plan availability:
   available now / later / unavailable), associates a Client and assigns a Designer.
   A Client's preferred Designer only pre-fills the choice. The project history records
   whether the Admin confirmed the request or assigned someone else.
+- The project page (Admin and Designer) shows the five steps of a project (Request, Design,
+  Approval, Final bid, Work), one card that says what to do next or whom VED waits for, and five
+  tabs: Overview, Plans, Costs, Visits, History. Each tab has its own address
+  (`#/app/projects/{id}/costs`), so Back and refresh keep it open. Editing the details, moving
+  the project by hand and deleting it are under More.
 - Every project has a workflow stage: Submitted, Validated, Returned to client,
   Site visit scheduled, For quotation, For design, For review, For client approval,
   Client approved, Client rejected, Bid finalized, In progress, Completed. Client
   requests, assignments, draft submit/return/approve, publication and Client decisions
-  record stages automatically. On the project page an Admin can move a project to any stage the
-  workflow allows (other moves are refused), and everyone sees the history in time order.
-  Older projects with no recorded stage get one worked out from their current state.
-- While a request is Submitted, Validated or Returned, the project page shows its
-  required fields: project name, location, contact number, service category and scope,
+  record stages automatically. Under More an Admin can move a project to any stage the
+  workflow allows, with a note (other moves are refused). The History tab lists everything,
+  newest first. Older projects with no recorded stage get one worked out from their current state.
+- While a request is Submitted, Validated or Returned, the Overview tab shows the
+  request and names what is missing. The required fields are project name, location,
+  contact number, service category and scope,
   allocated budget, floor-plan availability, and the floor-plan files when the Client
   marked them available now. The Admin can Validate only when all are complete, or Return
-  the request with a note; the Client sees that note on their project list. Both record
+  the request with a note; the Client sees the note, who sent it back and when. Both record
   a workflow event and an activity entry (REQUEST_VALIDATED, REQUEST_RETURNED).
-- A returned request shows "Edit request" to its Client, who can change the project
-  details, scope, budget and floor-plan availability, then send it again. That moves it
+- A returned request shows "Change these details" to its Client, who can change the project
+  details, scope, budget and floor-plan availability, then "Send again". That moves it
   back to Submitted (CLIENT_REQUEST_RESUBMITTED) and closes editing until the Admin
   returns it again. Only that Client can edit it; Admins and Designers get 403.
-- Site visits: on the project page the Admin or the assigned Designer schedules a visit
+- A Designer can send a note (up to 500 characters) with a plan. The Admin's review list and
+  the plan's submission status return it as `note`. It belongs to that submission only: a plan
+  sent again without a note shows none. Once decided, the status also returns which Admin
+  approved or returned the plan, and when.
+- Site visits: on the Visits tab the Admin or the assigned Designer schedules a visit
   (start and end, optional notes). It must start in the future and end after it starts.
   A scheduled visit is marked completed once it has started, or cancelled. Scheduling
   records the "Site visit scheduled" stage where the workflow allows it, and every change
-  adds an activity entry. The Client sees the next scheduled visit on their project list.
+  adds an activity entry. The Client sees every visit on the project's Visits tab, and the next one on My projects.
   Times are local wall-clock times. The `site_visits` table is new: run
   `python -m app.core.schema` on an existing database; until then the panel stays empty
   and scheduling answers 503.
 - The Client's free times limit site visits: while the Client has upcoming ones, the visit form
   offers only those and the server refuses anything else. If the Client gave none, any future
   time can be booked and the page says so. "Client's free times" lists them, read-only.
-- Site-visit publication gate: Admin settings → "6. Client publication" has "Require a
-  completed site visit before publishing", on by default. While it is on, approving a
+- Site-visit publication gate: Settings → Shared defaults → Site visit has "A site visit must be
+  completed first", on by default. While it is on, approving a
   Designer proposal and publishing the approved BOM both answer 409 until the project has
   a site visit marked completed. An Admin can turn it off. Returning a proposal is never
   blocked. On an existing database, run `python -m app.core.schema` first so visits can be
   recorded; without the `site_visits` table every approval waits.
-- Quotations: on the project page the Admin writes a quotation when the Client first
+- Quotations: on the Costs tab the Admin writes a quotation when the Client first
   visits or talks with VED, before a Designer is assigned or an estimate exists: the quoted
   scope, an amount, a currency and an optional validity date. Every save is a new version;
   older versions never change. Publishing a version shows it to the Client (moving the
@@ -86,10 +152,10 @@ All outputs are planning and estimation results, not approved electrical designs
   published versions. Quotations written by hand aren't held back by the site-visit gate. The
   `project_quotations` table is new: run `python -m app.core.schema` on an existing
   database.
-- Final bid (Admin only): on the project page the Admin enters the floor area and
+- Final bid (Admin only): on the Costs tab the Admin enters the floor area and
   finalizes the bid from the approved BOM. The server adds the extra charges (a percentage
   of materials), labor (rate per m² × floor area) and then markup on that subtotal, using
-  the rates in Admin settings at that moment. Those rates and every amount are kept with
+  the rates in Settings at that moment. Those rates and every amount are kept with
   the finalization, so later rate changes never alter it. Finalizing is refused while the
   approved BOM has unpriced or unmeasured rows, uses more than one currency, or a rate is
   not set. Each finalization saves its grand total as a new, unpublished quotation version,
@@ -106,8 +172,8 @@ All outputs are planning and estimation results, not approved electrical designs
   a reason. A decision is final for that version (a second one answers 409) and is kept as
   proof of agreement. Only the version the Client sees now can be decided on: a replaced
   plan or BOM, an older or expired quotation, and a final bid made from an earlier BOM are
-  refused. "Client decisions" on the project page shows the Admin and the assigned Designer
-  what was decided, by whom, when and why. The `client_decisions` table is new: run
+  refused. The History tab shows the Admin and the assigned Designer what was decided,
+  by whom, when and why. The `client_decisions` table is new: run
   `python -m app.core.schema` on an existing database.
   - Approving the plan moves the project from "For client approval" to "Client approved";
     rejecting it moves it to "Client rejected". If a price refresh then changes the BOM,
@@ -134,26 +200,31 @@ All outputs are planning and estimation results, not approved electrical designs
 - The service scope decides which plan layout types can be chosen: Electrical allows
   lighting and power, Data and CCTV allow data. Upload, Client upload, blank plans and
   layout changes refuse other types; older projects with no scope are not restricted.
-- A Client can send one file covering one or more layout types, or choose "All layouts"
-  to send separate lighting, power and data files for one floor. The three are saved
-  together or not at all: if any file fails, no floor, plan or stored file is left. "All"
+- A Client can send one file covering one or more layout types, or tick "Lighting, power and
+  data are in separate files" to send the three for one floor. The three are saved
+  together or not at all: if any file fails, no floor, plan or stored file is left. This
   is offered only when the project's scope allows all three layouts.
-- Above the files, the Client sees what they can add: file types, the allowed layout
-  types, the "All layouts" rule, that plans are optional for maintenance or repair, and
-  the extra-charge percentage the Admin set (`GET /api/client/upload-rules`). Labor rate
-  and markup are never sent to Clients.
+- Before a new request, the Client reads which files VED takes and the extra-charge percentage
+  the Admin set (`GET /api/client/upload-rules`). Labor rate and markup are never sent to
+  Clients.
 - A plan without a custom name is shown as "<floor> – <layout> layout" (for example
   "Ground Floor – Lighting + Power layout"), so renaming the floor renames it. A name a
   Designer gives the plan always wins.
-- Admin settings → Shared defaults → Bid rates: labor rate per m² of floor area, extra
+- Settings → Bid rates: labor rate per m² of floor area, extra
   charges (% of materials) and markup (% of materials + labor). They start empty (no
   assumed rates) and only Admins can see or change them. Used by bid finalization (T3.4).
-- Admin settings → Process and terms: the text a Client must agree to before sending a
+  An example with made-up amounts shows what the three rates do.
+- Settings → Shared defaults: heights, standard wires, paper and scale, what Designers see first,
+  and the site-visit rule. Each group is one sentence until it is changed, and saves only its
+  own values. New plans start with them; plans that exist do not change.
+- If someone else saved a setting, a price or a text first, the page keeps what was typed and
+  loads the newer version to compare. Nothing is replaced without a second save.
+- Settings → Process and terms: the text a Client must agree to before sending a
   project request. Each save is a new version, and earlier versions stay readable as proof
   of what was agreed. Until the first save, the page warns that Clients agree to nothing and
   offers a draft of the app's steps for VED to review. It has no legal terms. The
   `process_terms` table is new: run `python -m app.core.schema` on an existing database.
-- "Client decisions" on the project page also shows the Client's agreement to the process
+- The History tab also shows the Client's agreement to the process
   and terms: the version, who agreed, when, and the exact text.
 - Placement rules for AI device placement are stored as versions; saving creates a new
   active version and keeps earlier ones unchanged (`/api/admin/placement-rules`, Admin
@@ -162,22 +233,47 @@ All outputs are planning and estimation results, not approved electrical designs
 - The preferred start date must be today or later, for Admin and for Client requests.
   An older date already saved on a project still loads, and it can be kept when
   other details are edited.
-- Proposal review lists Awaiting review and Approved. Approve, return and unapprove
-  each need a comment. Unapprove returns the plan and withdraws the Client
-  publication; returns supersede earlier submissions.
+- Reviews has two lists: the plans that wait for the Admin, and the approved ones. Each plan has
+  its own page with the sent version in 2D and 3D, its devices, the devices the software was
+  unsure about, the materials with their cost, and the decision.
+- Approving, returning and taking back an approved plan each need a comment. Taking a plan back
+  returns it to the Designer and withdraws it from the Client; returns supersede earlier
+  submissions.
 - Approving a proposal publishes that plan and its BOM (captured quantities and prices)
-  to the Client; this BOM is the Client's cost. "Publish approved project BOM" on the
-  project page republishes it with current prices. Saved estimate snapshots are no longer
+  to the Client; this BOM is the Client's cost. "Send today's prices" on the
+  Costs tab republishes it with current prices. Saved estimate snapshots are no longer
   published to Clients (panel audit A-01, decision D1, 18 December 2026).
-- The approve dialog first shows the plan's priced subtotal and warns how many items
-  have no price or are not fully measured. A gap warns; it does not block approval
+- The review page shows the plan's priced subtotal and warns how many items have no price or
+  are not fully measured; the last question before sending repeats it. A gap warns; it does not block approval
   (panel audit A-05, decision D2, 19 December 2026).
-- "Overall cost estimation" on the project page opens the overall project estimate:
+- "Open the material list" on the Costs tab opens the overall project estimate:
   the approved BOM the Client currently sees (read-only), then the working BOM that
   combines every floor's saved plan. The older snapshot tools appear only for projects
   that already have snapshots or a saved canonical layout and route (audit A-02).
-- Catalog: add materials (code, name, category, unit, price, currency, and purchase
-  length for rolls), device assemblies, wire/conduit pairings and shared defaults.
+- Prices and materials has four parts: Prices, Assemblies, Wire and conduit, and Symbol legends. Each is
+  a table with search; Add and Edit open a panel at the side.
+- Prices: add a material (code, name, category, unit, price, currency, and purchase length for
+  rolls), change a price, or import an Excel file. A note counts the materials without a price and
+  shows only those. The import lists every price of the file first, and saves the ticked ones.
+- Assemblies: a whole device made of priced parts. The page lists the devices on the symbol list
+  that still have no complete cost, and opens the assembly that is missing.
+- Symbol legends: the symbols Designers can place. An Admin adds, renames, imports or turns off a symbol
+  and chooses its picture. Turning a symbol off hides it from Designers and deletes nothing.
+- Wire and conduit: a searchable table with the standard conduit of each wire, the conduit
+  under the floor and how many other conduits Designers may pick. Add and Edit open a panel at
+  the side. "Add suggested pairs" adds a planning guess for each wire that has none; the Admin
+  checks each one.
+- People lists Clients, Designers and new accounts. A person's panel shows how to reach them and
+  their projects. From there the Admin writes a message, edits the account or removes access.
+  Removing keeps projects, files and history. A blocked account stays in the list, marked
+  "Blocked", and its panel has a button that lets the person sign in again.
+- Symbol labelling (Admin: in Settings; Designer: in the menu): sets of sheets. In a set, someone
+  draws a box around each symbol, names it and sends the sheet for approval; another person approves
+  it. Training sets show the software's suggestions to accept or remove. Sheets of the final test
+  never do. Everything works with the mouse, and most of it with one key ("?" lists them).
+- Activity log: the newest 200 changes, with search and a link to the project.
+- Workspace data: a reset takes the projects out of the lists and closes the other accounts. It
+  shows the numbers first, needs a typed sentence, waits five minutes and can be cancelled.
 
 ## Client
 
@@ -187,27 +283,36 @@ All outputs are planning and estimation results, not approved electrical designs
   a request without agreement to the current version. If the text changes meanwhile, the
   Client reads the new one and nothing typed is lost. A returned request needs a new
   agreement only when the text changed.
-- Sends project requests and floor-plan files (or none, if the plan is not yet
-  available), optionally requesting one of VED's active Designers (the accounts the
-  Admin has created; removed or disabled accounts are not offered). A request belongs
-  to the reviewing Admin until it is assigned. The project list shows the requested
-  Designer until then, and afterwards the assigned one, noting a change.
-- Follows each request's workflow stage. A returned request shows the Admin's note and
-  "Edit request"; the Client can change it and send it again.
-- "Free times" on each project lets the Client add and remove the times they are free for a site
-  visit (at least 30 minutes, up to 30 upcoming ones). A time with a booked visit stays until
-  VED cancels the visit. The `client_availability_slots` table is new: run
+- Sends project requests and floor-plan files (or none, if the plan is not yet available),
+  optionally asking for one of VED's active Designers (the accounts the Admin has created;
+  removed or disabled accounts are not offered). If there is no plan, the form asks for the size
+  of the place and sends it as the first message. A request belongs to the reviewing Admin until
+  it is assigned.
+- If a file fails after the request itself arrived, the page keeps the form and "Send the rest"
+  sends only what is missing.
+- My projects puts what waits for the Client first: a returned request, a quotation, a plan or a
+  final bid. One card says what to do and opens the project. Each other project shows its step of
+  five, who has it now and the Designer (the requested one until VED assigns one).
+- Every project has its own address, so refresh, Back and a saved link open the same page. A page
+  of someone else's project says that it can't be opened.
+- The project page shows the five steps and what happens next. When something waits for an answer,
+  it stands above the tabs in this order: the plan in 2D and 3D, its materials and cost, then the
+  decision. The tabs are Plan, Messages, Visits, Quotations and History; Plan and Quotations
+  appear once there is something in them.
+- Decisions: Approve asks once more and says that the answer can't be changed. Reject needs a
+  reason. A version that can't be decided on says why. If VED changed something meanwhile, the
+  page explains it and loads the current version. A quotation can be answered before there is a
+  plan.
+- A returned request shows VED's note, who sent it back and when. The Client changes the details,
+  adds a floor plan if needed, and sends it again.
+- Visits: every visit to the project (booked, done and cancelled), without VED's internal notes,
+  and the Client's free times (at least 30 minutes, up to 30 upcoming ones). A time with a booked
+  visit stays until VED cancels the visit. The `client_availability_slots` table is new: run
   `python -m app.core.schema` on an existing database.
-- The project list shows the next scheduled site visit, the latest published quotation and
-  what still waits for the Client's decision. A project can be opened as soon as VED has
-  published a quotation, even before there is a plan.
-- "Plans and prices from VED" on the project shows two cards: "Plan and costs" (the approved
-  floor plans, the material total and the comparison with the budget) and the newest
-  quotation or final bid. Each has its own Approve and Reject with one confirm step, which
-  says the decision can't be changed; rejecting needs a reason. A version that can't be
-  decided on says why. If VED changed something meanwhile, the page explains it and reloads
-  the current version. Earlier quotations are listed below, with the agreed price marked.
-- Sees only associated projects and Admin-approved plans: a read-only 3D view, the
+- History lists what happened, newest first: requests sent and returned, terms agreed, completed
+  visits, plans and quotations published, the Client's decisions, and work started or completed.
+  It shows only what the Client saw or did; a plan sent back to the Designer is not in it.
+- Sees only associated projects and Admin-approved plans: a read-only drawing and 3D view, the
   captured BOM and its PDF downloads. Never Designer drafts.
 - Once the Admin publishes a finalized bid's quotation, the approved BOM and the cost
   estimate PDF also show the extra charges, labor and markup as amounts and the final
@@ -215,28 +320,44 @@ All outputs are planning and estimation results, not approved electrical designs
 
 ## Designer workspace
 
-- Navigation: Clients → projects → floor plans → workspace. Projects show "New" or a
-  day count for 30 days.
-- Floors: Add floors is always visible. Each upload chooses one or more layout types
+- My work (`#/app`) starts with the most urgent task, such as correcting a returned plan, and
+  shows who each other open project waits for. Updates from VED open beside its title. Projects
+  lists every assigned project, with tabs and a search.
+- The Plans tab lists the plans by floor, with one status each and everything else under the
+  plan's More button: rename, what the plan shows, the list of devices, the original file, file
+  details, trash. "Re-analyze" reads a finished plan again, after a question. A reading can be
+  stopped and tried again.
+- Floors: “Add a floor” is on the Plans tab. Each upload chooses one or more layout types
   (Lighting, Power, Data); the type filters the device palette and products but
-  never deletes detections. Plans are renamed under Options → File details.
+  never deletes detections.
 - Projects without a plan: with Admin endorsement and "Unavailable", the Designer
   creates a blank drawing from width, length and layout types
   (`POST /api/projects/{project_id}/manual-floor-plans`). No AI detection runs.
-- Editing in 2D and 3D on one shared draft: walls, rooms, devices and wiring.
-  Shift+click multi-select with batch edits for symbols, heights, wall sizes and
-  wiring fields; a selected wire shows its drawing length.
-- Floating device library: approved legend artwork, search by name/code/alias,
-  click a card then click the plan to place copies until Escape.
+- The plan editor shows the drawing with nothing open on it. The drawing tools are a small bar on
+  the left; less-used things (messages, scale, paper, products, saving a picture, shortcuts) are in
+  the menu of the plan's name. The editor stays light in the dark theme.
+- The line at the top says what is left to do: how many devices to check, with "Next" to go
+  through them, and the Admin's note on a returned plan. After sending it says who the plan waits
+  for or who approved it. "Send for review" sends the saved version, with an optional note.
+- The Wires list names what is still missing, such as a device that no wire reaches.
+- Selecting a device, wire, wall or room opens a card with what can be changed; exact positions are
+  under "More". Shift+click selects several, to change them together. "Lists" shows all devices,
+  wires, walls and rooms with a search, and the material list with its total so far.
+- Adding a device: the types of the approved legend, or a search through the others by name, code
+  or alias. Each click on the plan places one, until Escape.
+- Editing works in 2D and in 3D on the same draft, with undo and redo, and by keyboard.
 - Legend artwork: exact uploaded or source crops first, equivalent labels as
   fallback, a neutral marker when none exists; display images have transparent
   paper and trimmed margins. PEC reference images are available in Add/Edit legend.
 - Wiring: continuous drawing with joins and endpoint magnets; joined segments share
   circuit and height settings; grouped height editing; A* homerun and panel-route
   proposals stay unresolved until a Designer accepts them.
-- 3D Studio: one navigation scheme (left-drag orbit, right-drag look, middle-drag
-  pan, wheel zoom, WASD/arrow and Q/E movement), Design/Showcase modes, device
-  focus and image export. Models are representative, not manufacturer replicas.
+- 3D view: the camera glides from the plan into 3D. Drag turns, right-drag or Shift+drag moves
+  sideways, scrolling zooms, and the arrow keys turn. Devices can be dragged, and walls, wires and
+  devices can be added. A selected device shows its route to the panel in blue. Walls are low, or
+  at full height; "Look inside" goes into one room; lights and the roof can be switched on. The view
+  can be saved as a picture, which says that it is not an approved plan. The device models are
+  representative, not manufacturer replicas.
 
 ## Detection and processing
 
@@ -253,6 +374,9 @@ All outputs are planning and estimation results, not approved electrical designs
 
 ## Pricing and the BOM
 
+- The editor and the estimate page show the same material list: one line for each item, its conduit
+  and wire below it, and the total so far. What has no price or was not measured says so, with a
+  link to set the scale, the heights or the wire.
 - Prices come from the catalog, project price versions, client price uploads or
   committed item prices. Device brand/model choices use one Brand and model
   selector; exact SKUs carry their own price, and unpriced reference products stay
@@ -268,7 +392,9 @@ All outputs are planning and estimation results, not approved electrical designs
   2. The conductor default also fills client-priced single-conductor wire, flagged
      as assumed and estimated.
   3. A route added after a client upload inherits the client's equal-rate conduit
-     price.
+     price. Since 26 December 2026 devices do too: a device added later, or found by a
+     new analysis, gets the price from the newest client list that covers its floor and
+     has one clear price for the item. A list with two different prices for it is skipped.
 - Exports: supplier-style CSV and XLSX. Draft exports carry a `DRAFT BOM` status line
   and their assumptions; estimate exports carry the estimate ID, version and a
   captured-prices statement. A project-wide export also lists the finalized bid (or the
@@ -276,23 +402,31 @@ All outputs are planning and estimation results, not approved electrical designs
 
 ## Messaging and notifications
 
-- One Inbox/Sent layout for all roles. Admin can compose to any active user; Clients
-  and Designers write to the Admin inbox. Replies append to the conversation.
-- The public landing page has a contact form for visitors (no account; Admin replies
-  by email link). Limit: five messages per hour per user or address.
+- Messages (`#/app/messages`) lists every conversation of a person in one place, newest first:
+  about a project, or with VED's office. "All", "Projects" and "VED office" narrow the list. The
+  open conversation is in the address, so Back and refresh keep it. Reading one clears its count.
+- "New message" lets an Admin write to any active user. Clients and Designers get "Ask VED",
+  which goes to every Admin. Replies are added to the same conversation.
+- The public home page has a contact form for visitors. They have no account, so an Admin
+  answers them by email from the same list. Limit: five messages per hour per user or address.
 - Project messages: each project has one conversation between its Client, VED Admin and the
   assigned Designer. Nobody else can read or post; a Designer who is reassigned loses access
   at once, and the new one sees the earlier messages. A Client can write as soon as the
   request is sent. Messages are plain text (up to 2,000 characters) and can't be edited or
   deleted. The `project_messages` and `project_message_reads` tables are new: run
   `python -m app.core.schema` on an existing database.
-  - Every role has a bell with the number of unread project messages. A Designer finds them
-    in the bell's Messages tab. Opening one shows the conversation without leaving the page.
-  - The conversation also opens from "Project messages" on the project page, or "Messages"
-    in the Client's project list. New messages appear within a minute.
-  - This is separate from the Inbox above, which stays for messages to VED Admin.
-- Designers get comment and system notifications (catalog/default changes) from
-  existing Admin activity records.
+  - "Messages" on the staff's project page opens the project's conversation on the Messages
+    page. A Client reads and writes on the project's own Messages tab, or on the Messages page. New messages appear within a minute.
+  - The plan editor keeps its bell, which opens the conversation without leaving the drawing.
+- `/api/conversations` lists both kinds of conversation together, newest first, 30 at a time,
+  with the unread count and who wrote last. Each person sees only what they could already open.
+  Reading and replying stay with the two APIs above.
+- Designers see what VED changed (projects, prices, shared defaults) and what it said about their
+  plans, from the existing Admin activity records: under Updates on their home page and in the plan
+  editor's bell. Opening an update marks it as read.
+
+The note with a plan shows on the Admin's home page. The plan editor shows who approved or returned
+a plan, and what they wrote.
 
 ## Where the older notes went
 

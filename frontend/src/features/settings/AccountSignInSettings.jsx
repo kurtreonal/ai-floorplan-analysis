@@ -1,85 +1,131 @@
 import { useEffect, useState } from 'react'
-import { KeyRound, Link2, Mail } from 'lucide-react'
-import { workflowRequest } from '../../api/clientWorkflow.js'
 import { beginOAuthSignIn } from '../../api/auth.js'
+import { workflowRequest } from '../../api/clientWorkflow.js'
+import { Alert } from '../../components/ui/alert.jsx'
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle } from '../../components/ui/alert-dialog.jsx'
 import { Button } from '../../components/ui/button.jsx'
-import { AccountDialog } from './AccountDialog.jsx'
-import { PasswordFields } from './PasswordFields.jsx'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '../../components/ui/dialog.jsx'
+import { Loading } from '../../components/ui/loading.jsx'
+import { CodeField, PasswordField, TextField } from '../auth/AuthFields.jsx'
+import { messageDay } from '../messages/messageDate.js'
 
-const CODE_INPUT = { name: 'code', inputMode: 'numeric', autoComplete: 'one-time-code', pattern: '[0-9]{5}', minLength: 5, maxLength: 5, required: true, autoFocus: true }
+const CODE_ERROR = 'Enter the 5 numbers from the email.'
 
-// Sign-in settings. Changing the password or email needs a code sent by email, never the old password.
+function changedOn(value) {
+  if (!value) return ''
+  const day = messageDay(value)
+  return ` Last changed ${day === 'Today' ? 'today' : `on ${day}`}.`
+}
+
+/** The email, password and Google of the signed-in person. A new email or password needs a code
+ *  sent by email, never the old password. */
 export function AccountSignInSettings() {
   const [methods, setMethods] = useState(null)
   const [editing, setEditing] = useState(null) // password | email | google
   const [challenge, setChallenge] = useState(null)
-  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('')
-  useEffect(() => { const c = new AbortController(); workflowRequest('/auth/methods', { signal: c.signal }).then(setMethods).catch(e => { if (e.name !== 'AbortError') setError(e.message) }); return () => c.abort() }, [])
+  const [errors, setErrors] = useState({}), [failure, setFailure] = useState(''), [notice, setNotice] = useState('')
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    const controller = new AbortController()
+    workflowRequest('/auth/methods', { signal: controller.signal }).then(setMethods).catch(problem => { if (problem.name !== 'AbortError') setFailure(problem.message) })
+    return () => controller.abort()
+  }, [])
 
   async function run(action) {
-    setBusy(true); setError('')
-    try { await action() } catch (e) { setError(e.message) } finally { setBusy(false) }
+    setBusy(true); setErrors({}); setFailure('')
+    try { await action() } catch (problem) { setFailure(problem.message) } finally { setBusy(false) }
   }
-  function open(value) { setError(''); setNotice(''); setChallenge(null); setEditing(value) }
-  function close() { setEditing(null); setChallenge(null); setError('') }
+  function open(value) { setErrors({}); setFailure(''); setNotice(''); setChallenge(null); setEditing(value) }
+  function close() { if (!busy) { setEditing(null); setChallenge(null); setErrors({}); setFailure('') } }
+  function finish(message, change) { setMethods(current => ({ ...current, ...change })); setEditing(null); setChallenge(null); setNotice(message) }
+  // Shows what is wrong beside each field and goes to the first one.
+  function refuse(form, wrong) {
+    const [first] = Object.keys(wrong)
+    if (first) { setErrors(wrong); form.elements[first].focus() }
+    return Boolean(first)
+  }
   const sendPasswordCode = () => run(async () => setChallenge(await workflowRequest('/auth/password-code', { method: 'POST' })))
 
-  function submit(event) {
+  function changeEmail(event) {
     event.preventDefault()
-    const values = Object.fromEntries(new FormData(event.currentTarget))
+    const form = event.currentTarget
+    if (!challenge) {
+      const email = form.elements.email.value.trim()
+      if (refuse(form, /^\S+@\S+\.\S+$/.test(email) ? {} : { email: 'Enter an email address, for example name@example.com.' })) return
+      run(async () => setChallenge({ ...await workflowRequest('/auth/emails', { method: 'POST', body: { email } }), email }))
+      return
+    }
+    const code = form.elements.code.value.trim()
+    if (refuse(form, /^\d{5}$/.test(code) ? {} : { code: CODE_ERROR })) return
     run(async () => {
-      if (editing === 'password') {
-        await workflowRequest('/auth/credentials', { method: 'PUT', body: { username: values.username, password: values.password, confirm_password: values.confirm_password, challenge_id: challenge.challenge_id, code: values.code } })
-        setMethods(current => ({ ...current, username: values.username })); close(); setNotice('Password changed. Your other sessions were signed out.')
-      } else if (editing === 'email' && !challenge) {
-        setChallenge(await workflowRequest('/auth/emails', { method: 'POST', body: { email: values.email } }))
-      } else if (editing === 'email') {
-        const result = await workflowRequest('/auth/verify-code', { method: 'POST', body: { challenge_id: challenge.challenge_id, code: values.code } })
-        setMethods(current => ({ ...current, email: result.email })); close(); setNotice('Email changed. Codes now go to the new address.')
-      } else if (methods.google_linked) {
-        await workflowRequest('/auth/link-google', { method: 'DELETE' })
-        setMethods(current => ({ ...current, google_linked: false })); close(); setNotice('Google disconnected. Sign in with your password.')
-      } else {
-        await workflowRequest('/auth/link-google', { method: 'POST' }); beginOAuthSignIn()
-      }
+      const result = await workflowRequest('/auth/verify-code', { method: 'POST', body: { challenge_id: challenge.challenge_id, code } })
+      finish('Your email is changed. Codes now go to the new address.', { email: result.email })
     })
   }
-
-  const noEmail = methods && !methods.email
-  const titles = { password: methods?.username ? 'Change password' : 'Set password', email: 'Change email', google: methods?.google_linked ? 'Google sign-in' : 'Connect Google' }
-  const descriptions = {
-    password: challenge ? `Enter the code sent to ${challenge.destination}, then choose a new password (at least 8 characters).` : noEmail ? 'Your account has no email address, so a code cannot be sent. Ask Admin to add one.' : `We will email a 5-digit code to ${methods?.email}. You do not need your current password.`,
-    email: challenge ? `Enter the code sent to ${challenge.destination}.` : 'We will email a code to the new address to confirm it.',
-    google: methods?.google_linked ? 'You can disconnect Google. Your VED account and projects stay.' : 'Choose your Google account in the Google window.',
+  function changePassword(event) {
+    event.preventDefault()
+    const form = event.currentTarget
+    const code = form.elements.code.value.trim(), username = form.elements.username.value.trim(), password = form.elements.password.value
+    if (refuse(form, {
+      ...(!/^\d{5}$/.test(code) && { code: CODE_ERROR }),
+      ...(!/^[A-Za-z0-9._@+-]{3,80}$/.test(username) && { username: 'Use at least 3 letters, numbers or . _ - without spaces.' }),
+      ...(password.length < 8 && { password: password ? 'This is too short.' : 'Choose a password.' }),
+    })) return
+    run(async () => {
+      await workflowRequest('/auth/credentials', { method: 'PUT', body: { username, password, confirm_password: password, challenge_id: challenge.challenge_id, code } })
+      finish('Your password is changed. Your other devices are signed out.', { username, password_changed_at: new Date().toISOString() })
+    })
   }
-  const submitLabel = editing === 'password' ? 'Change password' : editing === 'email' ? (challenge ? 'Verify email' : 'Send code') : methods?.google_linked ? 'Disconnect Google' : 'Continue to Google'
+  const connectGoogle = () => { setNotice(''); run(async () => { await workflowRequest('/auth/link-google', { method: 'POST' }); beginOAuthSignIn() }) }
+  const disconnectGoogle = () => run(async () => {
+    await workflowRequest('/auth/link-google', { method: 'DELETE' })
+    finish('Google is disconnected. Sign in with your password.', { google_linked: false })
+  })
 
-  return <section className="account-methods" aria-labelledby="signin-methods-title"><h2 id="signin-methods-title">Sign-in methods</h2>
-    <p>Sign in with your email or username and password, or with Google.</p>
-    {!methods && !error && <p role="status">Loading sign-in methods…</p>}
-    {methods && <div className="account-method-list">
-      <div className="account-method-row"><Mail size={22} aria-hidden="true"/><div><strong>Email</strong><p>{methods.email || 'No email address'}</p><small className="account-secondary">Password codes are sent here.</small></div><Button variant="outline" onClick={() => open('email')}>Change email</Button></div>
-      <div className="account-method-row"><KeyRound size={22} aria-hidden="true"/><div><strong>Password</strong><p>{methods.username ? `Username · ${methods.username}` : 'Not set'}</p></div><Button variant="outline" onClick={() => open('password')}>{titles.password}</Button></div>
-      <div className="account-method-row"><Link2 size={22} aria-hidden="true"/><div><strong>Google</strong><p>{methods.google_linked ? 'Connected' : 'Not connected'}</p></div><Button variant="outline" onClick={() => open('google')}>{methods.google_linked ? 'Manage Google' : 'Connect Google'}</Button></div>
-      {!methods.email_delivery && <p className="account-warning">Email is not set up on this server, so codes cannot be sent. Ask Admin.</p>}
-    </div>}
-    {notice && <p className="account-notice" role="status">{notice}</p>}{error && !editing && <p role="alert">{error}</p>}
-    {editing && <AccountDialog busy={busy} onClose={close} title={titles[editing]} description={descriptions[editing]}>
-      {editing === 'password' && !challenge
-        ? <div className="account-form">{error && <p role="alert">{error}</p>}<footer className="account-actions"><Button variant="outline" type="button" onClick={close} disabled={busy}>Cancel</Button><Button type="button" onClick={sendPasswordCode} disabled={busy || noEmail || !methods.email_delivery}>{busy ? 'Sending…' : 'Send code'}</Button></footer></div>
-        : <form className="account-form" onSubmit={submit}>
-          {editing === 'password' && <>
-            <label>5-digit code<input {...CODE_INPUT}/></label>
-            <label>Username<input name="username" defaultValue={methods.username || ''} required minLength={3} maxLength={80} pattern="[A-Za-z0-9._@+\-]+" autoComplete="username"/></label>
-            <PasswordFields passwordLabel="New password" confirmLabel="Confirm new password" disabled={busy}/>
-            <button className="signin-switch" type="button" disabled={busy} onClick={sendPasswordCode}>Send another code</button>
-          </>}
-          {editing === 'email' && (challenge ? <label>5-digit code<input {...CODE_INPUT}/></label>
-            : <label>New email address<input name="email" type="email" required maxLength={254} defaultValue={methods.email || ''} autoComplete="email"/></label>)}
-          {editing === 'google' && methods.google_linked && <p className="account-warning">{methods.username ? 'Disconnecting signs out your other sessions. Your password still works.' : 'Set a password first so you do not lose access.'}</p>}
-          {error && <p role="alert">{error}</p>}
-          <footer className="account-actions"><Button variant="outline" type="button" onClick={close} disabled={busy}>Cancel</Button><Button type="submit" disabled={busy || (editing === 'email' && !challenge && !methods.email_delivery) || (editing === 'google' && methods.google_linked && !methods.username)}>{busy ? 'Please wait…' : submitLabel}</Button></footer>
-        </form>}
-    </AccountDialog>}
-  </section>
+  if (!methods) return failure ? <Alert variant="destructive">{failure}</Alert> : <Loading label="Loading how you sign in"/>
+  const rows = [
+    ['Email', methods.email || 'No email address', <Button key="email" variant="outline" aria-label="Change your email" disabled={!methods.email_delivery} onClick={() => open('email')}>Change</Button>],
+    ['Password', methods.username ? `Works with your email or your username, ${methods.username}.${changedOn(methods.password_changed_at)}` : 'Not set', <Button key="password" variant="outline" aria-label={methods.username ? 'Change your password' : 'Set a password'} disabled={!methods.email_delivery} onClick={() => open('password')}>{methods.username ? 'Change' : 'Set'}</Button>],
+    ['Google', methods.google_linked ? 'Connected' : 'Not connected', methods.google_linked ? <Button key="google" variant="outline" aria-label="Disconnect Google" onClick={() => open('google')}>Disconnect</Button> : <Button key="google" variant="outline" disabled={busy} onClick={connectGoogle}>Connect Google</Button>],
+  ]
+  const problem = failure && <Alert variant="destructive" className="mt-4">{failure}</Alert>
+  const cancel = <Button variant="outline" disabled={busy} onClick={close}>Cancel</Button>
+  return <>
+    {notice && <Alert variant="success">{notice}</Alert>}
+    {!editing && failure && <Alert variant="destructive">{failure}</Alert>}
+    {!methods.email_delivery && <Alert variant="warning">VED cannot send email right now, so your email and password cannot be changed here.</Alert>}
+    <ul className="m-0 list-none p-0">{rows.map(([name, text, action]) => <li key={name} className="flex flex-wrap items-center gap-x-5 gap-y-2.5 border-b border-border py-3.5 first:pt-0">
+      <div className="min-w-0 flex-[1_1_220px]"><p className="m-0 font-semibold">{name}</p><p className="m-0 leading-normal wrap-anywhere text-muted-foreground">{text}</p></div>{action}
+    </li>)}</ul>
+
+    <Dialog open={editing === 'email'} onOpenChange={value => { if (!value) close() }}><DialogContent>
+      <DialogTitle>Change your email</DialogTitle>
+      <DialogDescription>{challenge ? `The code went to ${challenge.email}. It works for 5 minutes.` : 'VED sends a code to the new address.'}</DialogDescription>
+      {problem}
+      <form noValidate onSubmit={changeEmail} className="mt-4">
+        {challenge ? <CodeField key="code" autoFocus error={errors.code}/> : <TextField key="email" label="New email" name="email" type="email" autoComplete="email" maxLength={254} error={errors.email}/>}
+        <DialogFooter><Button type="submit" disabled={busy}>{busy ? 'Please wait…' : challenge ? 'Confirm the email' : 'Send the code'}</Button>{cancel}</DialogFooter>
+      </form>
+    </DialogContent></Dialog>
+
+    <Dialog open={editing === 'password'} onOpenChange={value => { if (!value) close() }}><DialogContent>
+      <DialogTitle>{methods.username ? 'Change your password' : 'Set a password'}</DialogTitle>
+      <DialogDescription>{challenge ? `The code went to ${methods.email}. It works for 5 minutes.` : methods.email ? `VED sends a code to ${methods.email} first, to check that it is you.` : 'Your account has no email address to send a code to. Add your email first.'}</DialogDescription>
+      {problem}
+      {challenge ? <form noValidate onSubmit={changePassword} className="mt-4 flex flex-col gap-4.5">
+        <CodeField autoFocus error={errors.code}/>
+        <TextField label="Username" name="username" hint="You can also sign in with this name." autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={80} defaultValue={methods.username || ''} error={errors.username}/>
+        <PasswordField label="New password" hint="At least 8 characters." autoComplete="new-password" error={errors.password}/>
+        <p className="m-0 text-muted-foreground">Your other devices are signed out.</p>
+        <DialogFooter className="mt-1"><Button type="submit" disabled={busy}>{busy ? 'Please wait…' : 'Save the new password'}</Button>{cancel}<Button variant="ghost" className="underline underline-offset-3" disabled={busy} onClick={sendPasswordCode}>Send a new code</Button></DialogFooter>
+      </form> : <DialogFooter><Button disabled={busy || !methods.email} onClick={sendPasswordCode}>{busy ? 'Please wait…' : 'Send the code'}</Button>{cancel}</DialogFooter>}
+    </DialogContent></Dialog>
+
+    <AlertDialog open={editing === 'google'} onOpenChange={value => { if (!value) close() }}><AlertDialogContent>
+      <AlertDialogTitle>Disconnect Google?</AlertDialogTitle>
+      <AlertDialogDescription>{methods.username ? 'Your other devices are signed out. Your password still works.' : 'Set a password first, so you can still sign in.'}</AlertDialogDescription>
+      {problem}
+      <AlertDialogFooter><AlertDialogCancel disabled={busy}>Keep Google</AlertDialogCancel><Button variant="destructive" disabled={busy || !methods.username} onClick={disconnectGoogle}>{busy ? 'Please wait…' : 'Disconnect'}</Button></AlertDialogFooter>
+    </AlertDialogContent></AlertDialog>
+  </>
 }

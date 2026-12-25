@@ -20,9 +20,9 @@ export function studioBounds(scene) {
   for (const wire of scene?.draftWires || []) for (const p of wire.points || []) add(p)
   for (const segment of scene?.routeSegments || []) { add(segment.start); add(segment.end) }
   if (!points.length) return {target:scene?.target || [0,0,0], extent:scene?.extent || 10,
-    width:scene?.width || 10, depth:scene?.depth || 10, floor:scene?.elevation || 0}
+    width:scene?.width || 10, height:1, depth:scene?.depth || 10, floor:scene?.elevation || 0}
   const min=[0,1,2].map(i=>Math.min(...points.map(p=>p[i])))
   const max=[0,1,2].map(i=>Math.max(...points.map(p=>p[i])))
   return {target:min.map((v,i)=>(v+max[i])/2), extent:Math.max(...max.map((v,i)=>v-min[i]),1),
-    width:Math.max(max[0]-min[0],1),depth:Math.max(max[2]-min[2],1),floor:scene?.elevation || 0}
+    width:Math.max(max[0]-min[0],1),height:max[1]-min[1],depth:Math.max(max[2]-min[2],1),floor:scene?.elevation || 0}
 }

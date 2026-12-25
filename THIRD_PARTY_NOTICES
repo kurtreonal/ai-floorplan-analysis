@@ -1,3 +1,15 @@
+VED Electrical Services - Third-party notices
+
+This file lists the work of others that this project uses or refers to: code,
+packages, models, icons, fonts, 3D assets, product references and research.
+Versions are the ones installed on 24 December 2026. Packages keep their full
+license text inside the installed package. Product and company names belong to
+their owners; naming them here does not mean they endorse this project.
+
+==============================================================================
+1. Adapted source code
+==============================================================================
+
 Blueprint3D Modern — wall editor interaction/style adaptation
 Source: https://github.com/charmlinn/blueprint3d-modern
 Commit: f56f0b2a4a6e177181aefbf535d2945b937b5c02
@@ -28,3 +40,360 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+==============================================================================
+2. Frontend packages (frontend/package.json)
+==============================================================================
+
+Used by the app:
+
+@radix-ui/react-alert-dialog   1.2.6    MIT         https://radix-ui.com/primitives
+@radix-ui/react-dialog         1.3.6    MIT         https://radix-ui.com/primitives
+@radix-ui/react-dropdown-menu  2.3.1    MIT         https://radix-ui.com/primitives
+@radix-ui/react-slot           1.5.4    MIT         https://radix-ui.com/primitives
+@radix-ui/react-tabs           1.2.6    MIT         https://radix-ui.com/primitives
+@react-pdf/renderer            4.9.0    MIT         https://github.com/diegomura/react-pdf
+@react-three/fiber             9.7.0    MIT         https://github.com/pmndrs/react-three-fiber
+class-variance-authority       0.7.1    Apache-2.0  https://github.com/joe-bell/cva
+clsx                           2.1.1    MIT         https://github.com/lukeed/clsx
+konva                          10.3.2   MIT         https://konvajs.org/
+react                          19.2.8   MIT         https://react.dev/
+react-dom                      19.2.8   MIT         https://react.dev/
+react-konva                    19.2.5   MIT         https://github.com/konvajs/react-konva
+tailwind-merge                 3.7.0    MIT         https://github.com/dcastil/tailwind-merge
+three                          0.185.1  MIT         https://threejs.org/
+
+Used to build and test it:
+
+@eslint/js                   10.0.1   MIT  https://eslint.org
+@tailwindcss/vite            4.3.3    MIT  https://tailwindcss.com
+@testing-library/react       16.3.2   MIT  https://github.com/testing-library/react-testing-library
+@types/react                 19.2.18  MIT  https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react
+@types/react-dom             19.2.4   MIT  https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react-dom
+@vitejs/plugin-react         6.0.5    MIT  https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react
+eslint                       10.8.1   MIT  https://eslint.org
+eslint-plugin-react-hooks    7.1.1    MIT  https://react.dev/
+eslint-plugin-react-refresh  0.5.4    MIT  https://github.com/ArnaudBarre/eslint-plugin-react-refresh
+globals                      17.11.0  MIT  https://github.com/sindresorhus/globals
+jsdom                        29.1.1   MIT  https://github.com/jsdom/jsdom
+tailwindcss                  4.3.3    MIT  https://tailwindcss.com
+tw-animate-css               1.5.0    MIT  https://github.com/Wombosvideo/tw-animate-css
+vite                         8.2.1    MIT  https://vite.dev
+vitest                       4.1.11   MIT  https://vitest.dev
+
+shadcn/ui, https://ui.shadcn.com: the parts in frontend/src/components/ui/ (all but
+icon.jsx and iconPaths.js) are adapted from it. Its license:
+
+MIT License
+
+Copyright (c) 2023 shadcn
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+==============================================================================
+3. Backend packages (backend/requirements.txt)
+==============================================================================
+
+fastapi                      0.141.1    MIT                                                 https://github.com/fastapi/fastapi
+uvicorn                      0.52.4     BSD-3-Clause                                        https://uvicorn.dev/
+pydantic                     2.13.4     MIT                                                 https://github.com/pydantic/pydantic
+pydantic-settings            2.15.0     MIT                                                 https://github.com/pydantic/pydantic-settings
+SQLAlchemy                   2.0.52     MIT                                                 https://www.sqlalchemy.org
+PyMySQL                      1.2.0      MIT                                                 https://github.com/PyMySQL/PyMySQL
+Authlib                      1.7.2      BSD-3-Clause                                        https://github.com/authlib/authlib
+httpx                        0.28.1     BSD-3-Clause                                        https://github.com/encode/httpx
+itsdangerous                 2.2.0      BSD-3-Clause                                        https://github.com/pallets/itsdangerous/
+Pillow                       12.3.0     MIT-CMU                                             https://python-pillow.github.io
+pypdf                        6.16.2     BSD-3-Clause                                        https://github.com/py-pdf/pypdf
+pypdfium2                    5.13.0     BSD-3-Clause, Apache-2.0                            https://github.com/pypdfium2-team/pypdfium2
+opencv-python-headless       4.14.0.94  Apache-2.0 (OpenCV); MIT (packaging)                https://github.com/opencv/opencv-python
+ultralytics-opencv-headless  8.4.131    AGPL-3.0                                            https://github.com/ultralytics/ultralytics
+numpy                        2.5.2      BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0  https://numpy.org
+python-multipart             0.0.32     Apache-2.0                                          https://github.com/Kludex/python-multipart
+
+Installed with them, or used only for tests:
+
+torch        2.15.0+cu132  BSD-3-Clause and others  https://pytorch.org
+torchvision  0.29.2+cu132  BSD-3-Clause             https://github.com/pytorch/vision
+pytest       9.2.0         MIT                      https://pytest.org
+
+Used only by the separate, unused language model experiment
+(backend/requirements-vlm-training.txt), never by the app:
+
+torch         2.6.0   BSD-3-Clause  https://pytorch.org
+transformers  4.57.6  Apache-2.0    https://github.com/huggingface/transformers
+peft          0.18.1  Apache-2.0    https://github.com/huggingface/peft
+accelerate    1.12.0  Apache-2.0    https://github.com/huggingface/accelerate
+Pillow        11.3.0  MIT-CMU       https://python-pillow.github.io
+psutil        7.2.2   BSD-3-Clause  https://github.com/giampaolo/psutil
+
+==============================================================================
+4. Symbol detector
+==============================================================================
+
+The detector is trained with Ultralytics YOLO, licensed under AGPL-3.0 or a paid
+Enterprise license: https://www.ultralytics.com/license
+Review that license before commercial use. The trained weights are private and
+are not in this repository.
+
+==============================================================================
+5. Icons
+==============================================================================
+
+Google Material Symbols, Outlined, weight 400, from the package
+@material-symbols/svg-400 0.51.0: https://github.com/marella/material-symbols
+Original: https://github.com/google/material-design-icons
+License: Apache-2.0. Full text: frontend/public/studio-devices/draco/DRACO-LICENSE.txt
+Only the drawings below are copied, unchanged, into
+frontend/src/components/ui/iconPaths.js:
+
+add, architecture, arrow_back, arrow_selector_tool, cable, calendar_today,
+chat, check, chevron_left, close, dark_mode, deployed_code, download, edit,
+folder, fullscreen, fullscreen_exit, group, home, keyboard_arrow_down, layers,
+lightbulb, list, logout, mail, menu, more_horiz, notifications,
+notifications_off, person, redo, remove, rotate_left, rotate_right, save, sell,
+settings, space_dashboard, straighten, task, undo, upload, warning
+
+The "G" on the "Continue with Google" button is Google's logo, used as its sign-in
+branding rules allow: https://developers.google.com/identity/branding-guidelines
+It is a trademark of Google LLC and is not covered by this project's license.
+
+Electrical symbols on plans come from the approved VED legend, not from an icon
+set.
+
+==============================================================================
+6. Fonts
+==============================================================================
+
+Space Grotesk, IBM Plex Sans and IBM Plex Mono, SIL Open Font License 1.1,
+loaded from Google Fonts: https://fonts.google.com
+
+==============================================================================
+7. 3D assets and decoders
+==============================================================================
+
+- Ceiling light housing: Kenney, Furniture Pack 1.0, CC0 1.0, changed by VED.
+  https://kenney.nl/assets/furniture-kit, https://opengameart.org/content/furniture-kit
+  Details: frontend/public/studio-devices/premade-v1/CREDITS.md
+- Draco decoder: Google, Apache-2.0, https://github.com/google/draco
+  License: frontend/public/studio-devices/draco/DRACO-LICENSE.txt
+- three.js files shipped with the decoder: MIT
+  License: frontend/public/studio-devices/draco/THREE-LICENSE.txt
+
+The other device models were made for VED. They were drawn from the product pages
+in section 9. Manufacturer photographs are not redistributed.
+
+The home page's house is drawn by this project's own code. Its pictures in
+frontend/src/assets/ (house-night.webp and devices/) are taken from that house and
+from the device models above, with the makers' names left out. The motion of its
+menu links follows the owner's own portfolio site,
+https://portfolio-react-tw.vercel.app/, written anew for this project.
+
+==============================================================================
+8. Platform software
+==============================================================================
+
+Not included in this repository, but needed to run it: Python, Node.js, MariaDB or
+MySQL (XAMPP on Windows), and the text recognition built into Windows
+(Windows.Media.Ocr).
+
+Tools and services around the project:
+
+- actions/checkout, MIT, https://github.com/actions/checkout
+- gitleaks-action, its own license, https://github.com/gitleaks/gitleaks-action
+- Vercel, hosts the demo, https://vercel.com
+- Shields.io, README badges, CC0-1.0, https://shields.io
+- Graphify, code map used during development, https://github.com/Graphify-Labs/graphify
+
+==============================================================================
+9. Product and catalog references
+==============================================================================
+
+87 pages used for device models, product options and quoted catalog prices.
+
+- https://www.abb.com/global/en/areas/electrification/low-voltage/circuit-breakers/air-circuit-breakers
+- https://apps.itron.com/ItronGlossary/ItronGlossary.pdf
+- https://apsindustrial.com.au/wp-content/uploads/2022/03/Belden-APAC-Enterprise-Cabling-Solution-Master-Catalog_High-Res_version_ENG_Mar-2022-small.pdf
+- https://assets.legrand.com/pim/DOCUMENT/ex223001_0671.pdf
+- https://bermorzone.com.ph/shop/cctv-securities/cctv-camera/hikvision-ds-2ce16d0t-irpf-2mp-1080p-full-hd-turbo-hdtvi-outdoor-ir-bullet-cctv-analog-camera/
+- https://buildwelldepot.com/products/panasonic-switch-w-plate-wide-series?variant=42213249810627
+- https://buildwelldepot.com/products/panasonic-switch-w-plate-wide-series?variant=42213249843395
+- https://buildwelldepot.com/products/panasonic-switch-w-plate-wide-series?variant=42213249876163
+- https://buildwelldepot.com/products/panasonic-weg-5001
+- https://www.cctvpinoy.com/product/2mp-ir-dome-ip-camera/
+- https://cdn.commerce.boschsecurity.com/public/documents/B915_Data_sheet_enUS_15485450635.pdf
+- https://cdn.commerce.boschsecurity.com/public/documents/BlueLine_Gen_2_Data_sheet_enUS_2603228171.pdf
+- https://cdn.commerce.boschsecurity.com/public/documents/Bosch_Intrusion_Dete_Quick_Selection_Guide_enUS_18014401109203851.pdf
+- https://cdn.commerce.boschsecurity.com/public/documents/ISC_PMC_SF2S_Data_sheet_enUS_9007200668052235.pdf
+- https://www.clipsal.com/products/power-points-switches/standard-series/single-switch-socket-outlet-250v-10a-skirt-mount-inline-termina-16f?itemno=16F-WE
+- https://www.clipsal.com/products/power-points-switches/weathershield/socket-twin-10a-250vac-ip54-wsc227-2?itemno=WSC227%2F2-RG
+- https://www.dahuasecurity.com/products/alarms/wired-alarm/detectors/ard1233
+- https://www.dahuasecurity.com/products/Alarms/Wireless-Alarm/Accessories/ARK30T-W2
+- https://www.eaton.com/content/dam/eaton/products/low-voltage-power-distribution-controls-systems/swiching-devices/resources/eaton-power-defense-enclosed-circuit-breakers-catalogues-ca012004en-ca.pdf
+- https://ecm.mea.panasonic.com/product-category/wiring-devices/american-standard/full-color-wide-series/
+- https://electxelectrical.myshopify.com/collections/panasonic-electrical-products-philippines?page=7
+- https://electxelectrical.myshopify.com/collections/panel-board-distribution-panel-circuit-breakers
+- https://electxelectrical.myshopify.com/collections/smoke-detector-conventional-or-addressable
+- https://electxelectrical.myshopify.com/products/1-gang-3-way-switch-with-plate-cover-16a-250v-metallic-gray-panasonic-weg6801mh-1-weg5002hk-5
+- https://electxelectrical.myshopify.com/products/cat6-data-outlet-cat-6-data-outlet-lan-outlet-cat-6-cat6-data-modular-jack-weg24886-panasonic
+- https://electxelectrical.myshopify.com/products/floor-outlet-2-gang-lan-royu-gold-silver?country=PH&currency=PHP&variant=41494208643147
+- https://electxelectrical.myshopify.com/products/horing-lih-smoke-alarm-24v-dc-photoelectric-smoke-detector-ah-8321
+- https://electxelectrical.myshopify.com/products/panasonic-1-gang-universal-outlet-quick-connect
+- https://electxelectrical.myshopify.com/products/panasonic-duplex-outlet-16a-250v
+- https://www.electxelectricalsupply.com/products/telephone-modular-jack-with-plate
+- https://www.fireflyelectric.com/wp-content/uploads/2025/09/Price-List-Royu-Electrical.pdf
+- https://fumaco.com/collections/electrical-boxes
+- https://fumaco.com/products/fumaco-6x6-pull-box-gauge-18
+- https://fumaco.com/products/fumaco-fum-1191212-rtd-l-troffer?variant=46745074893033
+- https://hager.com/uk/products/h/wmps3pif-3-pole-isolator-switch-with-fan-symbol
+- https://www.hikvision.com/content/dam/hikvision/products/S000000001/S000000601/S000000933/S000000935/OFR001821/M000007548/Data_Sheet/_DS-PKA-WLM-Wireless-Keypad__V1.0_RTF-SPEC-HQ_en-US_2020630.pdf
+- https://www.hochikiamerica.com/conventional-system-datasheets
+- https://www.hochikiasiapacific.com/storage/product_resources/soc-24v-1563256571.pdf
+- https://www.horinglih.com/backend/?id=10001000&p_action_name=get-file
+- https://www.horinglih.com/backend/?id=10001018&p_action_name=get-file
+- https://www.horinglih.com/backend/?id=10006203&p_action_name=get-file
+- https://www.horinglih.com/backend/?id=10008131&p_action_name=get-file
+- https://jgsuperstore.com/products/tp-link-vigi-c240-4mp-full-color-dome-network-cctv-camera-2k-qhd-2-8mm-ceiling-wall-mounting-with-built-in-microphone-human-vehicle-smart-detection-ik10-vandal-proof-ip67-waterproof-12v-dc-poe-microsd-memory-remote-monitoring?variant=53217982644533
+- https://jgsuperstore.com/products/tp-link-vigi-c240-4mp-full-color-dome-network-cctv-camera-2k-qhd-2-8mm-ceiling-wall-mounting-with-built-in-microphone-human-vehicle-smart-detection-ik10-vandal-proof-ip67-waterproof-12v-dc-poe-microsd-memory-remote-monitoring?variant=53217982677301
+- https://kaizenphilippines.com/products/panasonic-outlet-switches-weatherproof-cover-weg8981p-weg8881-for-wide-and-slim-art?variant=43256154652803
+- https://www.landisgyr.com/webfoo/wp-content/uploads/product-files/D000028191_E450_f_en.pdf
+- https://www.ledvance.com/en-asia/professional-lighting/products/luminaires/professional-luminaires/downlights/downlight-luminaires-with-aluminum-housing/downlight-luminaires-with-aluminum-housing-c8461?productId=123702
+- https://legacy.doe.gov.ph/sites/default/files/pdf/ertls/certified_lfl_december2013.pdf
+- https://www.legrand.com.sg/en/catalog/wiring-devices-connected-home-and-building-control/wiring-devices-ranges/synergy-british-standard/switch?current_tab=tab-A
+- https://www.lighting.philips.co.in/consumer/p/functional-downlight/8718696760987
+- https://www.lsin.panasonic.com/smart-homes-and-buildings/residential/roma-urban-smart-switches
+- https://material.dahuasecurity.com/uploads/soft/20231129/IPC-HDBW1230E-S-S4.pdf
+- https://materialfile.dahuasecurity.com/uploads/soft/20250514/Dahua-AirShield-Wireless-Alarm-Brochure_2025_ENG.pdf
+- https://meijielectric.ph/product/ground-fault-circuit-interrupter-gf-260/
+- https://omnionline.shop/collections/designer-series
+- https://omnionline.shop/products/3-way-switch-in-ivory-16a-dws-223
+- https://omnionline.shop/products/b-wsg-002
+- https://omnionline.shop/products/b-wwb-201
+- https://omnionline.shop/products/b-wwt-302
+- https://omniphilippines.com.ph/
+- https://www.omniphilippines.com.ph/product/sp3-wg2/
+- https://www.omniphilippines.com.ph/product/wfm-003/
+- https://www.omniphilippines.com.ph/product/wwt-302/
+- https://www.orbitelectric.com/884-50.html
+- https://www.orbitelectric.com/flbpu-ll-ss.html
+- https://panasonic.net/electricworks/lighting/common/img/catalog/Professional_LED_Lighting_Catalogue_2025.pdf
+- https://panasonic.net/pglssid/catalog/pdf/WD_Catalog_Products_2022.pdf
+- https://panasonic.net/pglssid/products/products01/fullcolorseries/details.html
+- https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/literature-and-specs/datasheets/hon-ba-269r270r269sndatasheet.pdf?download=false
+- https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/literature-and-specs/engineering-specifications/2W-B_EngSpec.pdf?download=false
+- https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/I56-1800-08R_A.pdf
+- https://productinfo.se.com/masterpact-mtz/
+- https://resources-boschsecurity-cdn-avhrfearhpgyhucd.a02.azurefd.net/public/documents/B9512G_B8512G_Installation_Manual_enUS_18617552651.pdf
+- https://www.se.com/us/en/product/P1200R/circuit-breaker-enclosure-powerpact-p-600a-to-1200a-2-and-3-pole-nema-3r-steel/
+- https://securitylab.hikvision.com/au-en/products/HiLook/hilook-alarm-products/ax-hybrid-pro-device-compatibility-list/
+- https://shop.goldpeaktools.com.ph/products/royu-rdor2-doorbell-big-wide
+- https://shop.goldpeaktools.com.ph/products/royu-redsw103-surfacer-mounted-doorbell-push-button-switch
+- https://shop.goldpeaktools.com.ph/products/royu-wd933-duplex-gfci-outlet-set-20a-wide
+- https://shopee.ph/MC-31-Surface-Mount-Wired-NC-Door-Contact-Sensor-Alarm-Magnetic-Reed-Switch-White-10pcs-i.438379041.19188374387
+- https://www.signify.com/api/assets/v1/file/Signify/content/LP_CF_RC470BI_EU.en_AA.PROF.CF/Localized_commercial_leaflet_PowerBalance_recessed_HC_en_AA.pdf
+- https://starmarkph.com/firefly/
+- https://static.tp-link.com/upload/document-and-bulletins/2025/202507/20250725/Datasheet-VIGI%20C240%282.8%204mm%291.0.pdf
+- https://vmidirectph.com/products/daytech-va06-wireless-vibration-detector-glass-break-alarm
+- https://watermeter.goalteam.net/product/24v-manual-pull-station-conventional/
+- https://watermeter.goalteam.net/product/goalstar-fire-alarm-bell/
+- https://watermeter.goalteam.net/product/siren-with-strobe-light-red/
+- https://wiredsystems.com/products/hikvision-wireless-keypad-ds-pka-wlm-868
+
+==============================================================================
+10. Research and technical references
+==============================================================================
+
+58 sources cited in docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md.
+
+- https://api.crossref.org/works/10.1007%2F978-3-662-72243-5_23
+- https://ar5iv.labs.arxiv.org/html/2004.13546
+- https://ar5iv.labs.arxiv.org/html/2109.03849
+- https://arxiv.org/abs/1604.03540
+- https://arxiv.org/abs/1711.08189
+- https://arxiv.org/abs/1912.10664v1
+- https://arxiv.org/abs/2006.00684
+- https://arxiv.org/abs/2012.07177
+- https://arxiv.org/abs/2108.11539
+- https://arxiv.org/abs/2109.03794v1
+- https://arxiv.org/abs/2110.13389
+- https://arxiv.org/abs/2202.06934
+- https://arxiv.org/abs/2310.14221
+- https://arxiv.org/abs/2405.02917v1
+- https://arxiv.org/abs/2503.07465
+- https://arxiv.org/abs/2601.04819v1
+- https://arxiv.org/abs/2604.16513
+- https://arxiv.org/abs/2611.29309
+- https://arxiv.org/html/2202.06934v5
+- https://arxiv.org/html/2401.10556v1
+- https://arxiv.org/html/2508.10449v1
+- https://arxiv.org/html/2603.10978
+- https://arxiv.org/html/2604.14684v1
+- https://arxiv.org/pdf/2105.05521.pdf
+- https://arxiv.org/pdf/2302.02887
+- https://arxiv.org/pdf/2401.11831
+- https://arxiv.org/pdf/2411.00485
+- https://arxiv.org/pdf/2411.13929
+- https://arxiv.org/pdf/2609.18453
+- https://devblogs.microsoft.com/ise/engineering-document-pid-digitization/
+- https://doaj.org/article/ae043d01cb374191a37fb5b2a0a12b46
+- https://docs.ultralytics.com/guides/high-resolution-tiling/
+- https://docs.ultralytics.com/guides/sahi-tiled-inference/
+- https://docs.ultralytics.com/tasks/obb/
+- https://docs.ultralytics.com/yolov5/tutorials/tips_for_best_training_results/
+- https://export.arxiv.org/pdf/2503.04452
+- https://floorplancad.github.io/
+- https://github.com/HAIx-Lab/Skeyspot
+- https://github.com/lyuwenyu/RT-DETR
+- https://github.com/obss/sahi
+- https://github.com/Peterande/D-FINE
+- https://github.com/tanguymagne/UVDoc
+- https://github.com/ultralytics/ultralytics/tree/main/ultralytics/cfg/models/v8
+- https://huggingface.co/datasets/jackluoluo/ArchCAD
+- https://huggingface.co/dekthedev/Qwen2.5-VL-3B-Instruct-GGUF
+- https://huggingface.co/Dhptl/Qwen2.5-VL-3B-Instruct-GGUF
+- https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct
+- https://ideas.repec.org/a/bla/jorssb/v69y2007i3p369-390.html
+- https://link.springer.com/article/10.1007/s10032-024-00492-9
+- https://odr.chalmers.se/bitstreams/dc5af79f-7597-44db-b022-0c75d48f9210/download
+- https://pmc.ncbi.nlm.nih.gov/articles/PMC10499856
+- https://projecteuclid.org/euclid.ss/1009213286
+- https://raw.githubusercontent.com/cocodataset/cocoapi/master/PythonAPI/pycocotools/cocoeval.py
+- https://research.chalmers.se/en/publication/549362
+- https://scikit-learn.org/stable/modules/cross_validation.html
+- https://sol.sbc.org.br/index.php/eramiars/article/download/39477/39249
+- https://www.ultralytics.com/license
+- https://zenodo.org/record/2613548
+
+UML notes cited in docs/use-case/README.md:
+
+- https://issues.omg.org/issues/UML25-418
+- https://issues.omg.org/issues/UML25-421
+
+Books and papers cited in the thesis text are listed in the thesis, not here.
+
+==============================================================================
+11. Pictures in the repository that the app does not use
+==============================================================================
+
+- frontend/src/assets/react.svg, vite.svg, hero.png and frontend/public/icons.svg:
+  from the Vite starter project, MIT, https://vite.dev
+- frontend/src/assets/mapreference.jpg: sample floor plan used as a design
+  reference. Its source was not recorded.
+- Slides under docs/presentations/ved-thesis-20261104/: credited in
+  context/CANVA-ASSET-CREDITS.md there.

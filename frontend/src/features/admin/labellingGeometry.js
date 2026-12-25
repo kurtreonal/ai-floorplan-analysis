@@ -1,4 +1,4 @@
-// Pure helpers for the Admin symbol-labelling canvas. Boxes are stored in
+// Pure helpers for the symbol-labelling sheet. Boxes are stored in
 // source-image pixels (never stage pixels) so saved labels match the page.
 
 export const MINIMUM_BOX = 2
@@ -58,7 +58,7 @@ export function itemProblem(item) {
   if (item.kind === 'ignore') return null
   const hasLegend = Number.isSafeInteger(item.catalog_legend_id)
   const hasText = typeof item.out_of_catalog_text === 'string' && item.out_of_catalog_text.trim().length > 0
-  if (hasLegend === hasText) return 'Choose a catalog legend entry or enter out-of-catalog legend text.'
+  if (hasLegend === hasText) return 'Choose a name, or type the words on the legend.'
   return null
 }
 
@@ -110,11 +110,10 @@ export function duplicateItem(item, width, height, id = newItemId()) {
   return { ...item, id, ...clampBox({ ...item, x: item.x + offset, y: item.y + offset }, width, height) }
 }
 
-export function nextSelection(items, selectedId, step) {
-  if (!items.length) return null
+// The box before or after the selected one. Null at the end, so that Tab can leave the sheet.
+export function stepSelection(items, selectedId, step) {
   const index = items.findIndex((item) => item.id === selectedId)
-  if (index < 0) return items[step > 0 ? 0 : items.length - 1].id
-  return items[(index + step + items.length) % items.length].id
+  return (index < 0 ? items.at(step > 0 ? 0 : -1) : items[index + step])?.id ?? null
 }
 
 export function pushRecent(list, legendId, limit = 9) {
@@ -123,31 +122,30 @@ export function pushRecent(list, legendId, limit = 9) {
 }
 
 export const SHORTCUTS = [
-  ['V', 'Select / move tool'],
-  ['B', 'Draw symbol tool'],
-  ['I', 'Skip-area tool'],
-  ['C', 'Turn continuous drawing on or off'],
-  ['1 – 9', 'Use a recent label (also relabels the selected box)'],
-  ['L', 'Jump to the active-label search'],
-  ['Ctrl+Z', 'Undo'],
-  ['Ctrl+Shift+Z / Ctrl+Y', 'Redo'],
-  ['Delete / Backspace', 'Delete the selected box'],
-  ['Ctrl+D', 'Duplicate the selected box'],
-  ['Arrow keys', 'Nudge the selected box 1 px (Shift: 10 px)'],
-  ['Tab / Shift+Tab', 'Select the next / previous box'],
-  ['Esc', 'Cancel the box being drawn, or deselect'],
-  ['+ / −', 'Zoom in / out'],
-  ['0', 'Fit the whole page'],
-  ['Space + drag', 'Pan while a drawing tool is active'],
-  ['Mouse wheel', 'Zoom at the pointer'],
-  ['N / Shift+N', 'Next / previous detector suggestion (training sets)'],
-  ['A', 'Accept the selected suggestion as a label'],
-  ['X', 'Dismiss the selected suggestion'],
-  ['Shift+A', 'Accept every shown suggestion scoring 0.90 or more'],
-  ['S', 'Show or hide detector suggestions'],
-  ['Ctrl+S', 'Save draft'],
-  ['Ctrl+Enter', 'Save and mark complete'],
-  ['?', 'Show or hide this list'],
+  ['V', 'Select'],
+  ['B', 'Draw a box'],
+  ['I', 'Skip an area'],
+  ['C', 'Keep drawing after a box, or stop after each one'],
+  ['L', 'Go to the name'],
+  ['1 to 9', 'Use a name again, also for the selected box'],
+  ['Tab', 'Next box, when the sheet is selected. Shift + Tab goes back'],
+  ['Arrows', 'Move the box by 1 pixel. With Shift, by 10'],
+  ['Delete', 'Remove the box'],
+  ['Ctrl + D', 'Copy the box'],
+  ['Ctrl + Z', 'Undo'],
+  ['Ctrl + Y', 'Redo. Ctrl + Shift + Z works too'],
+  ['Esc', 'Stop drawing, or select nothing'],
+  ['N', 'Next suggestion. Shift + N goes back'],
+  ['A', 'Accept the suggestion'],
+  ['X', 'Remove the suggestion'],
+  ['Shift + A', 'Accept every suggestion with a score of 0.90 or more'],
+  ['S', 'Show or hide the suggestions'],
+  ['+ and −', 'Zoom in and out. The mouse wheel works too'],
+  ['0', 'Show the whole sheet'],
+  ['Space', 'Hold it and drag to move the sheet'],
+  ['Ctrl + S', 'Save'],
+  ['Ctrl + Enter', 'Send for approval'],
+  ['?', 'Show this list'],
 ]
 
 export function summarize(items) {

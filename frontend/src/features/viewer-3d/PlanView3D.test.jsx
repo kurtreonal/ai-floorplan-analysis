@@ -1,0 +1,57 @@
+/* @vitest-environment jsdom */
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { PlanView3D } from './PlanView3D.jsx'
+import { savePicture } from './savePicture.js'
+
+const seen = vi.hoisted(() => ({ props: null, view: null }))
+vi.mock('./savePicture.js', () => ({ savePicture: vi.fn() }))
+vi.mock('./StudioCanvas.jsx', () => ({ StudioCanvas: props => { seen.props = props; return <section data-viewer-3d tabIndex={0} aria-label={props.label}/> } }))
+beforeEach(() => { seen.view = Object.fromEntries(['overview', 'turn', 'zoom', 'top'].map(name => [name, vi.fn()])) })
+afterEach(() => { cleanup(); vi.clearAllMocks() })
+
+const scene = { unitsPerMeter: 2, symbols: [], walls: [], rooms: [] }, press = name => fireEvent.click(screen.getByRole('button', { name }))
+function open(props) {
+  render(<PlanView3D scene={scene} presentations={{}} name="Lakeside cottage" {...props}/>)
+  act(() => { seen.props.controlsRef.current = seen.view; seen.props.onControlsReady() })
+}
+
+it('looks like the editor, and nothing in it can be picked or changed', () => {
+  open()
+  expect(seen.props).toMatchObject({ signs: true, wallTop: 2.5 })
+  expect(Object.keys(seen.props).filter(name => /^on(Select|Move|Update|Add)/.test(name))).toEqual([])
+  expect(seen.view.overview).toHaveBeenCalledOnce()
+})
+it('turns, zooms and shows the whole walls', () => {
+  open()
+  press('Turn left'); press('Zoom in')
+  expect(seen.view.turn).toHaveBeenCalledWith(-Math.PI / 4)
+  expect(seen.view.zoom).toHaveBeenCalledWith(1.3)
+  press('Full height walls')
+  expect(seen.props.wallTop).toBeNull()
+  expect(screen.getByRole('button', { name: 'Full height walls' }).getAttribute('aria-pressed')).toBe('true')
+})
+it('goes to the top view and back', () => {
+  open()
+  press('Top view')
+  expect(seen.view.top).toHaveBeenCalledOnce()
+  press('Top view')
+  expect(seen.view.overview).toHaveBeenCalledTimes(2)
+  press('Top view'); press('Reset view')
+  expect(screen.getByRole('button', { name: 'Top view' }).getAttribute('aria-pressed')).toBe('false')
+})
+it('turns with the arrow keys, but leaves keys with Ctrl to the browser', () => {
+  open()
+  const plan = screen.getByRole('region', { name: 'The plan in 3D' })
+  fireEvent.keyDown(plan, { key: 'ArrowRight' }); fireEvent.keyDown(plan, { key: '-', ctrlKey: true }); fireEvent.keyDown(plan, { key: 'a' })
+  expect(seen.view.turn).toHaveBeenCalledExactlyOnceWith(Math.PI / 12)
+  expect(seen.view.zoom).not.toHaveBeenCalled()
+})
+it('says when sizes are estimates, on the page and on the saved picture', async () => {
+  open({ estimated: true })
+  expect(screen.getByText(/The sizes in this view are estimates/)).toBeTruthy()
+  press('Save as a picture')
+  expect(savePicture.mock.calls[0][1]).toBe('Lakeside cottage. Planning picture with estimated sizes. Not an approved electrical plan.')
+  savePicture.mockRejectedValueOnce(new Error('no canvas')); press('Save as a picture')
+  await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('The picture could not be saved. Try again.'))
+})
