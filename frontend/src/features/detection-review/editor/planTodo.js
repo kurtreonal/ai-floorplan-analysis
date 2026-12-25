@@ -1,6 +1,6 @@
 // What is still open on a plan, for the line at the top of the editor and its lists. Nothing here changes the plan.
 import { roomAt, UNSURE_BELOW } from '../deviceScores.js'
-import { isHomerun, suggestedEnds } from '../homerunRoutes.js'
+import { isHomerun, marksWithoutPanel, marksWithoutRoute, suggestedEnds } from '../homerunRoutes.js'
 import { wiringCheck } from '../wiringCheck.js'
 
 /** Still on the plan: not removed, and not hidden because something else took its place. */
@@ -19,14 +19,17 @@ export const deviceNote = (symbol, scores = {}) => ({ added: 'Placed', accepted:
 
 /** What is open in the wiring, for the top of the list. */
 export function wiringProblems({ draft, presentations }) {
-  const wires = draft.wirings.filter(live)
-  if (!wires.length) return []
+  const wires = draft.wirings.filter(live), pick = kind => ({ id }) => ({ kind, id }), aimless = marksWithoutPanel(draft, presentations)
+  const panel = aimless.length ? [{ key: 'panel', one: 'homerun without a panel', many: 'homeruns without a panel', items: aimless.map(pick('symbol')) }] : []
+  if (!wires.length) return panel
   const wired = new Set(wires.flatMap(wire => (wire.device_attachments || []).map(contact => contact.symbol_id)))
-  const rows = wiringCheck(draft.wirings, [], draft.symbols, presentations), pick = kind => ({ id }) => ({ kind, id })
+  const rows = wiringCheck(draft.wirings, [], draft.symbols, presentations)
   const loose = rows.filter(row => row.broken || row.open.length)
   const suggested = rows.filter(row => !loose.includes(row) && (row.proposal || row.wire.assignment_state === 'unresolved'))
   return [
-    { key: 'unwired', one: 'device without a wire', many: 'devices without a wire', items: draft.symbols.filter(symbol => live(symbol) && !wired.has(symbol.id) && !['annotation', 'panel'].includes(presentations[symbol.id]?.family)).map(pick('symbol')) },
+    ...panel,
+    { key: 'way', one: 'homerun without a route', many: 'homeruns without a route', items: marksWithoutRoute(draft, presentations).filter(mark => !aimless.includes(mark)).map(pick('symbol')) },
+    { key: 'unwired', one: 'device without a wire', many: 'devices without a wire', items: draft.symbols.filter(symbol => live(symbol) && !wired.has(symbol.id) && !aimless.includes(symbol) && !['annotation', 'panel'].includes(presentations[symbol.id]?.family)).map(pick('symbol')) },
     { key: 'loose', one: 'wire with a loose end', many: 'wires with a loose end', items: loose.map(row => pick('wiring')(row.wire)) },
     { key: 'suggested', one: 'suggested wire to accept', many: 'suggested wires to accept', items: suggested.map(row => pick('wiring')(row.wire)) },
   ].filter(problem => problem.items.length)

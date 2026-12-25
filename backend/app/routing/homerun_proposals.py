@@ -45,7 +45,12 @@ def propose(candidate, review, existing, *, budget_seconds=1):
         if monotonic()>deadline or len(result)-len(existing)>=8: break
         region=next((r.bounds for r in payload.regions if r.kind=='plan_region' and r.bounds.x<=point['x']<=r.bounds.x+r.bounds.width and r.bounds.y<=point['y']<=r.bounds.y+r.bounds.height),None)
         choices=[p for p in panels if region and region.x<=p[2]['x']<=region.x+region.width and region.y<=p[2]['y']<=region.y+region.height]
-        if len(choices)!=1:
+        # With several panels, only a designer's choice decides. Nearness never does.
+        chosen=[p for p in choices if p[0]==saved.get(identity,{}).get('homerun_panel_id')]
+        choices=chosen or choices
+        if len(choices)>1:
+            notes.append(f'{identity}: several power panels are on this plan. Choose the one this homerun goes to.');continue
+        if not choices:
             notes.append(f'{identity}: select a plan containing one compatible power panel before proposing its homerun.');continue
         panel_id,_,goal=choices[0]
         # Prefer the existing explicit homerun contact, not its glyph centre.

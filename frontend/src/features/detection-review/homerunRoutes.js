@@ -3,8 +3,30 @@
 import { updateWireNetwork } from './wireJunctions.js'
 
 export const isHomerun = (symbol, presentations = {}) => Boolean(symbol) && /home.?run/i.test(symbol.class_name || presentations[symbol.id]?.name || '')
+/** Marks and panels of power circuits. The same words decide on the server (homerun_proposals.py). */
+const nameOf = (symbol, presentations) => symbol.class_name || presentations[symbol.id]?.name || ''
 const live = item => item && item.disposition !== 'rejected' && !item.suppression_reason
 const near = (one, other) => Math.hypot(one.x - other.x, one.y - other.y) <= .5
+
+export const powerPanels = (symbols, presentations = {}) => symbols.filter(symbol => live(symbol) && /\bpanel\s*board\b/i.test(nameOf(symbol, presentations))
+  && !/home.?run|fire|alarm|security|data|cctv/i.test(nameOf(symbol, presentations)))
+
+/** Homerun marks of power circuits that no suggested route leaves and no wire reaches. */
+export function marksWithoutRoute({ symbols, wirings }, presentations = {}) {
+  const reached = new Set(wirings.filter(live).flatMap(wire => [...(wire.origin === 'generated' ? [wire.source_device_id] : []), ...(wire.device_attachments || []).map(contact => contact.symbol_id)]))
+  return symbols.filter(symbol => live(symbol) && isHomerun(symbol, presentations) && !/cctv|security|datacom|telephone|monitor/i.test(nameOf(symbol, presentations)) && !reached.has(symbol.id))
+}
+
+/** Those on a plan with several panels that still have no chosen panel. The software does not guess. */
+export function marksWithoutPanel({ symbols, wirings }, presentations = {}) {
+  const panels = new Set(powerPanels(symbols, presentations).map(panel => panel.id))
+  return panels.size < 2 ? [] : marksWithoutRoute({ symbols, wirings }, presentations).filter(symbol => !panels.has(symbol.homerun_panel_id))
+}
+
+export function choosePanel(draft, ids, panelId) {
+  const chosen = new Set(ids)
+  return { ...draft, symbols: draft.symbols.map(symbol => chosen.has(symbol.id) ? { ...symbol, homerun_panel_id: panelId || null } : symbol) }
+}
 
 /** The free ends of a suggested homerun route that lie on the mark or the panel they are meant for. */
 export function suggestedEnds(wire, symbols, presentations) {

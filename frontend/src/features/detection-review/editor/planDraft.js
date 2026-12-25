@@ -46,7 +46,7 @@ function rawInitialDraft(record, legends = []) {
         custom_unit_price: symbol.custom_unit_price ?? null,
         mounting_height_meters: symbol.mounting_height_meters ?? null,
         mounting_wall_id: symbol.mounting_wall_id ?? null,
-        ...Object.fromEntries(['mounting_reference','mounting_height_source','terminal_offset_meters'].filter(k=>symbol[k]!=null).map(k=>[k,symbol[k]])),
+        ...Object.fromEntries(['mounting_reference','mounting_height_source','terminal_offset_meters','homerun_panel_id'].filter(k=>symbol[k]!=null).map(k=>[k,symbol[k]])),
         ...(symbol.gang_count_confirmed ? {gang_count_confirmed:true} : {}),
       })),record,legends),
     }

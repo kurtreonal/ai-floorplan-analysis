@@ -71,12 +71,14 @@ class DemoSymbolReview(DemoSchema):
     mounting_height_source: Literal['ved_default','ved_automatic','drawing','designer'] | None = None
     terminal_offset_meters: Annotated[StrictInt | StrictFloat, Field(ge=-10, le=10, allow_inf_nan=False)] | None = None
     gang_count_confirmed: StrictBool = False
+    # Homerun marks only: the panelboard symbol a designer chose when the drawing has several.
+    homerun_panel_id: EntityId | None = None
 
     @model_serializer(mode='wrap')
     def omit_unset_gang_confirmation(self, handler):
         value=handler(self)
         if not self.gang_count_confirmed:value.pop('gang_count_confirmed',None)
-        for key in ('mounting_reference','mounting_height_source','terminal_offset_meters'):
+        for key in ('mounting_reference','mounting_height_source','terminal_offset_meters','homerun_panel_id'):
             if getattr(self,key) is None:value.pop(key,None)
         return value
 

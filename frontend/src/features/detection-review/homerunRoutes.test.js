@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { moveConnectedDevice } from './deviceConnections.js'
 import { routeToPanel, wiringProblems } from './editor/planTodo.js'
-import { acceptRoutes, suggestedEnds } from './homerunRoutes.js'
+import { acceptRoutes, choosePanel, marksWithoutPanel, powerPanels, suggestedEnds } from './homerunRoutes.js'
 import { initialWiringDraft } from './observedWiringDraft.js'
 import { wiringCheck } from './wiringCheck.js'
 import { wiringComponents } from './connectedWiring.js'
@@ -61,5 +61,26 @@ describe('a homerun route that the software suggested', () => {
     expect(load(own)).toEqual(fresh.points)
     expect(load({ ...own, disposition: 'corrected' })).toEqual(own.points)
     expect(load({ ...own, auto_connect_disabled_endpoints: [2] })).toEqual(own.points)
+  })
+})
+
+describe('a plan with several panels', () => {
+  const second = { id: 'panel-2', center: { x: 300, y: 40 }, disposition: 'added' }
+  const names = { ...presentations, 'panel-2': { name: 'Panelboard', family: 'panel', mapped: true }, alarm: { name: 'Fire alarm panelboard', family: 'panel' } }
+  const two = { ...plan(), symbols: [...symbols, second, { ...second, id: 'alarm' }], wirings: [arrow] }
+
+  it('asks which panel a homerun goes to until one is chosen or a route exists', () => {
+    expect(powerPanels(two.symbols, names).map(panel => panel.id)).toEqual(['panel', 'panel-2'])
+    expect(marksWithoutPanel(two, names).map(mark => mark.id)).toEqual(['mark'])
+    expect(wiringProblems({ draft: two, presentations: names })[0]).toMatchObject({ key: 'panel', items: [{ kind: 'symbol', id: 'mark' }] })
+    expect(marksWithoutPanel({ ...two, wirings: [arrow, run] }, names)).toEqual([])
+    expect(marksWithoutPanel({ ...two, symbols }, names)).toEqual([])
+    const chosen = choosePanel(two, ['mark'], 'panel-2')
+    expect(marksWithoutPanel(chosen, names)).toEqual([])
+    // Chosen, but no route yet (or walls close it off): it stays in the list until a route or a drawn wire is there.
+    expect(wiringProblems({ draft: chosen, presentations: names })[0]).toMatchObject({ key: 'way', items: [{ id: 'mark' }] })
+    expect(wiringProblems({ draft: { ...chosen, wirings: [{ ...arrow, device_attachments: [...arrow.device_attachments, { symbol_id: 'mark', point_index: 1 }] }] }, presentations: names }).map(problem => problem.key)).not.toContain('way')
+    expect(marksWithoutPanel({ ...chosen, symbols: chosen.symbols.map(symbol => symbol.id === 'panel-2' ? { ...symbol, disposition: 'rejected' } : symbol) }, names)).toEqual([])
+    expect(chosen.symbols.find(symbol => symbol.id === 'outlet')).not.toHaveProperty('homerun_panel_id')
   })
 })

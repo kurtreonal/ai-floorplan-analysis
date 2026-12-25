@@ -352,7 +352,11 @@ All outputs are planning and estimation results, not approved electrical designs
 - Wiring: continuous drawing with joins and endpoint magnets; joined segments share
   circuit and height settings; grouped height editing; A* homerun and panel-route
   proposals stay unresolved until a Designer accepts them.
-- Homeruns: with one panel on the drawing, each homerun mark gets a suggested route to it. The mark's
+- Homeruns: with one panel on the drawing, each homerun mark gets a suggested route to it. With several
+  panels the software does not guess: the mark's card asks "Which panel does this go to?", for that mark
+  or for all marks without a panel, and the route is suggested when the plan is saved. The circuit number
+  and panel letters inside a mark are not read automatically. A mark that walls close off stays in the
+  wiring list as "without a route", because a suggested route never goes through a wall. The mark's
   card shows the panel and the route length, marked "suggested". Accept one there, or all of them in
   the wiring list. Only accepted routes count in the material list; each one ends at the panel as its
   own circuit, with its own rise to the panel's height.
