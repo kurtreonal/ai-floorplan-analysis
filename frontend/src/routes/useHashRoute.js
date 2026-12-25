@@ -8,7 +8,7 @@ function readHashRoute() {
     const section = new URLSearchParams(hash.includes('?') ? hash.slice(hash.indexOf('?') + 1) : '').get('section')
     if (['account','preferences','users','rates','defaults','process-terms','workspace-data'].includes(section)) route += `?section=${section}`
   }
-  if (['/app/messages', '/app/admin/users'].includes(route) && hash.includes('?')) route += hash.slice(hash.indexOf('?'))
+  if (['/app/messages', '/app/admin/users', '/app/admin/reviews'].includes(route) && hash.includes('?')) route += hash.slice(hash.indexOf('?'))
   if (/\/interpretation\/[1-9]\d*$/.test(route)) {
     const action=new URLSearchParams(hash.includes('?')?hash.slice(hash.indexOf('?')+1):'').get('measure')
     if(['view','scale','wiring','heights','wire-height','device-height','material-wire','material-wire-length','material-conduit-length','material-conductor-count','product','product-conductors','product-wire-length','product-conduit-length','product-wire','product-conduit'].includes(action)){

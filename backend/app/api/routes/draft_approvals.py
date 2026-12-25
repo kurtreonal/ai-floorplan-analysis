@@ -52,6 +52,11 @@ def listing(user=Depends(require_roles('ADMIN')), db: Session = Depends(get_db))
     return service.listing(db)
 
 
+@router.get('/admin/draft-submissions/{review_id}/plan')
+def plan_view(review_id: int, user=Depends(require_roles('ADMIN')), db: Session = Depends(get_db)):
+    return service.plan_view(db, user, review_id)
+
+
 @router.get('/admin/draft-submissions/{review_id}/bom')
 def bom_preview(review_id: int, user=Depends(require_roles('ADMIN')), db: Session = Depends(get_db)):
     return service.bom_preview(db, user, review_id)

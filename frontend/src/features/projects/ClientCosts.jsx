@@ -33,15 +33,21 @@ function materialRow(item, index, currency) {
     notes: [about && about[0].toUpperCase() + about.slice(1), [item.brand, item.item_number].filter(Boolean).join(', '), shared ? 'Included in shared purchase' : item.quantity == null ? `Not measured, ${price}` : `${amount(item.quantity)} ${displayUnit(item.unit)}, ${price}`] }
 }
 
+/** The list itself: the Client and the Admin who approves the plan read the same one. `foot`: more lines under the total. */
+export function MaterialTable({ estimate, label = 'Materials and cost', foot = [] }) {
+  const totals = Object.entries(estimate.totals || (estimate.currency && estimate.total != null ? { [estimate.currency]: estimate.total } : {}))
+  const name = estimate.incomplete ? 'Priced so far' : 'Total materials'
+  return <CostTable label={label} heads={['Material', 'Amount']} rows={estimate.items.map((item, index) => materialRow(item, index, estimate.currency))} foot={[
+    ...(totals.length ? totals.map(([currency, total]) => ({ name: totals.length > 1 ? `${name}, ${currency}` : name, value: money(total, currency), total: true })) : [{ name, value: 'Not priced yet', total: true }]),
+    ...foot]}/>
+}
+
 /** Every material of the approved plan, as VED captured it that day. */
 export function MaterialCosts({ publication, project }) {
-  const { estimate, decision } = publication
-  const totals = Object.entries(estimate.totals || (estimate.currency && estimate.total != null ? { [estimate.currency]: estimate.total } : {}))
-  const budget = estimate.budget_comparison, name = estimate.incomplete ? 'Priced so far' : 'Total materials'
+  const { estimate, decision } = publication, budget = estimate.budget_comparison
   return <section aria-labelledby="cost-title" className="min-w-0">
     <div className="flex min-h-11 items-center"><h2 id="cost-title" className={H2}>Materials and cost</h2></div>
-    <CostTable label="Materials and cost" heads={['Material', 'Amount']} rows={estimate.items.map((item, index) => materialRow(item, index, estimate.currency))} foot={[
-      ...(totals.length ? totals.map(([currency, total]) => ({ name: totals.length > 1 ? `${name}, ${currency}` : name, value: money(total, currency), total: true })) : [{ name, value: 'Not priced yet', total: true }]),
+    <MaterialTable estimate={estimate} foot={[
       budget?.allocated_budget != null && { name: 'Your budget', value: money(budget.allocated_budget, budget.currency || 'PHP') },
       // While prices are missing, only "over" is certain.
       budget?.remaining != null && (!estimate.incomplete || Number(budget.remaining) < 0) && { name: budgetWords(budget.remaining), value: money(Math.abs(Number(budget.remaining)), budget.currency || 'PHP'), strong: true },

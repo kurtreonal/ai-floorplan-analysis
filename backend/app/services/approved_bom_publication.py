@@ -105,7 +105,7 @@ def plan_preview(db,admin,project_id,review_id):
     """What approving this revision would add to the Client's BOM. Writes nothing."""
     rows=json.loads(json.dumps(capture_plan(db,admin,project_id,review_id)['source_items'],default=str))
     estimate=summary(rows)
-    return dict(total=estimate['total'],currency=estimate['currency'],totals=estimate['totals'],
+    return dict(items=estimate['items'],total=estimate['total'],currency=estimate['currency'],totals=estimate['totals'],
                 incomplete=estimate['incomplete'],estimated=estimate['estimated'],item_count=len(estimate['items']),**gaps(rows))
 
 

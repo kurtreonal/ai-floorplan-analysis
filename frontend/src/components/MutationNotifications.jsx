@@ -6,8 +6,8 @@ import { notify } from './notifications.js'
 
 function actionMessage(path, method) {
   if (/\/auth\/|\/notifications/.test(path)) return null
-  // The Admin's own pages, except Reviews, say it themselves.
-  if (/^#\/app\/(admin\/(?!reviews)|settings)/.test(window.location.hash)) return null
+  // The Admin's own pages say it themselves.
+  if (/^#\/app\/(admin\/|settings)/.test(window.location.hash)) return null
   if (/\/projects\/\d+\/(?:messages|availability(?:\/\d+)?)$/.test(path)) return null
   // The Messages page shows its own notices.
   if (/\/contact(?:\/\d+\/(?:read|reply))?$/.test(path)) return null
@@ -20,7 +20,6 @@ function actionMessage(path, method) {
   if (/\/preview|\/bom\/|\/draft-preview|\/heartbeat|\/poll/.test(path)) return null
   if (/\/assignment$/.test(path)) return 'Project assignment saved.'
   if (/\/submission$/.test(path)) return 'Saved draft submitted to Admin.'
-  if (/\/draft-submissions\//.test(path)) return 'Draft review decision saved.'
   if (/\/client-pricing$/.test(path) && method === 'DELETE') return 'Client pricing removed. Saved estimates are unchanged.'
   if (/\/process|\/interpretation.*jobs|\/drawing-selection/.test(path)) return 'Analysis request accepted.'
   if (/\/symbol-legends/.test(path)) return 'Legend changes saved.'

@@ -50,10 +50,11 @@ describe('the tasks of an Admin', () => {
   })
 
   it('says who sent a plan, when, and their note', () => {
-    const sent = [{ revision_number: 2, decided_at: new Date().toISOString(), note: 'Kitchen is new.' }]
+    const sent = [{ review_id: 31, revision_number: 2, decided_at: new Date().toISOString(), note: 'Kitchen is new.' }]
     const [task] = projectTasks([projectRow(project(1, 'for_review'), 'ADMIN', { sent })])
-    expect(task).toMatchObject({ text: 'Dan sent version 2 today: “Kitchen is new.”', label: 'Review the plan', href: '#/app/admin/reviews', projectHref: '#/app/projects/1' })
-    expect(projectTasks([projectRow(project(1, 'for_review'), 'ADMIN', { sent: [...sent, ...sent] })])[0].text).toBe('Dan sent 2 plans.')
+    expect(task).toMatchObject({ text: 'Dan sent version 2 today: “Kitchen is new.”', label: 'Review the plan', href: '#/app/admin/reviews?plan=31', projectHref: '#/app/projects/1' })
+    // Two plans of one project: the list, so that none is missed.
+    expect(projectTasks([projectRow(project(1, 'for_review'), 'ADMIN', { sent: [...sent, ...sent] })])[0]).toMatchObject({ text: 'Dan sent 2 plans.', href: '#/app/admin/reviews' })
   })
 
   it('describes a request, also when it has no details yet', () => {

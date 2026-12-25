@@ -24,8 +24,8 @@ it.each([['/api/client/projects'], ['/api/client/projects/5/request', 'PUT'], ['
   expect(screen.getAllByRole('status')).toHaveLength(1)
 })
 
-// U9: the Admin's own pages say it themselves too. Reviews still has no message of its own.
-it.each([['#/app/admin/prices', true], ['#/app/admin/users?show=new', true], ['#/app/settings?section=rates', true], ['#/app/admin/reviews', false], ['#/app/projects/5/costs', false]])('on %s it is quiet: %s', async (hash, quiet) => {
+// U9: the Admin's own pages say it themselves too.
+it.each([['#/app/admin/prices', true], ['#/app/admin/users?show=new', true], ['#/app/settings?section=rates', true], ['#/app/admin/reviews', true], ['#/app/admin/reviews?plan=31', true], ['#/app/projects/5/costs', false]])('on %s it is quiet: %s', async (hash, quiet) => {
   window.location.hash = hash
   render(<MutationNotifications/>)
   await send('/api/admin/materials/4/prices')

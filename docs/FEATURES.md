@@ -230,15 +230,18 @@ All outputs are planning and estimation results, not approved electrical designs
 - The preferred start date must be today or later, for Admin and for Client requests.
   An older date already saved on a project still loads, and it can be kept when
   other details are edited.
-- Proposal review lists Awaiting review and Approved. Approve, return and unapprove
-  each need a comment. Unapprove returns the plan and withdraws the Client
-  publication; returns supersede earlier submissions.
+- Reviews has two lists: the plans that wait for the Admin, and the approved ones. Each plan has
+  its own page with the sent version in 2D and 3D, its devices, the devices the software was
+  unsure about, the materials with their cost, and the decision.
+- Approving, returning and taking back an approved plan each need a comment. Taking a plan back
+  returns it to the Designer and withdraws it from the Client; returns supersede earlier
+  submissions.
 - Approving a proposal publishes that plan and its BOM (captured quantities and prices)
   to the Client; this BOM is the Client's cost. "Send today's prices" on the
   Costs tab republishes it with current prices. Saved estimate snapshots are no longer
   published to Clients (panel audit A-01, decision D1, 18 December 2026).
-- The approve dialog first shows the plan's priced subtotal and warns how many items
-  have no price or are not fully measured. A gap warns; it does not block approval
+- The review page shows the plan's priced subtotal and warns how many items have no price or
+  are not fully measured; the last question before sending repeats it. A gap warns; it does not block approval
   (panel audit A-05, decision D2, 19 December 2026).
 - "Open the material list" on the Costs tab opens the overall project estimate:
   the approved BOM the Client currently sees (read-only), then the working BOM that

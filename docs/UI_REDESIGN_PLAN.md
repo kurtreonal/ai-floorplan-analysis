@@ -48,6 +48,7 @@ canvas that the owner has. Nothing here changes prices, routing, permissions or 
 | U7 | Home for Admin and Designer | U5 | Done, 24 December 2026 |
 | U8 | Client pages, including phone | U5 | Done 24 December 2026 (see below) |
 | U9 | Prices and materials, People, Settings | U5 | Done 24 December 2026 (see below) |
+| Reviews | The Admin's Reviews: a list, and one page for each plan with its drawing, devices, cost and the decision. Adds one read-only address to the server | U9 | Done 25 December 2026 |
 | U10 | Plan editor and 3D view | U5 | Not started |
 | U11 | Remove the old icon package and unused CSS; walk every role once more | all | Not started |
 
@@ -209,9 +210,33 @@ New shared parts: `table.jsx`, `list-search.jsx` and `file-pick.jsx` in `compone
 `lib/saveFile.js` and `lib/showCurrent.js` (brings the open tab of a sideways row into view).
 
 Found on the way:
-- **Reviews has no ticket.** The Admin's Reviews page has an approved design, but no ticket in this
-  plan names it. It still has its old look. The owner decides where it goes.
+- The Reviews page had an approved design but no ticket. The owner put it before U10; see below.
 - For U10: `features/detection-review/devicePicker.css` is not used by any file.
+
+### Reviews: differences from the design
+
+- The page shows exactly the version that was sent, also when the Designer has saved a newer one
+  since. "Open the full plan" opens the newest one, and the page says so when they differ. This
+  needed one new address on the server, `GET /api/admin/draft-submissions/{id}/plan` (Admin only,
+  changes nothing), and the material list in the answer of `.../bom`.
+- "The software was unsure" lists the devices with a detector score under 0.70 (`UNSURE_BELOW` in
+  `reviews.js`), lowest first. It is only a choice of what to point out: the detector already drops
+  everything under 0.50, and no device is hidden or changed. The page shows the score, never a
+  percentage. A plan without such devices has no such part.
+- The total wiring length is left out. The lengths of wire and conduit are in the material list.
+- When a site visit is needed and none is completed, "Approve" can't be pressed and the page says
+  why. The server makes the same check. Returning a plan is always possible.
+- A returned plan leaves the list, so its page can only be read until the Admin goes away from it.
+
+The pages are `ReviewsPage.jsx`, `ReviewPlanPage.jsx` and `ReviewDecision.jsx` in `features/admin/`,
+with their words and sums in `reviews.js`. The drawing and the cost table are the ones the Client
+gets (`ClientPlan.jsx` and `MaterialTable` in `ClientCosts.jsx`), so the Admin reads what the Client
+will read. Each plan has an address (`#/app/admin/reviews?plan=…`), and "Review the plan" on the
+Admin's home opens it.
+
+Found on the way: a plan counts only the devices of its own layout type. A switch drawn on a Power
+plan is on the drawing but not in the material list, and no screen says so
+(`excluded_device_groups` in `draft_bom_service.py` has the number).
 
 ### Until a screen has its own ticket
 
@@ -223,7 +248,7 @@ Each ticket deletes the old CSS of the screens it rebuilds.
 
 | Data | Where | Shown by |
 |---|---|---|
-| Note sent with a plan; who approved or returned it, and when | `.../floor-plans/{id}/submission`, `/api/admin/draft-submissions` | U7 (the note on the Admin's home), U10 |
+| Note sent with a plan; who approved or returned it, and when | `.../floor-plans/{id}/submission`, `/api/admin/draft-submissions` | U7 (the note on the Admin's home), Reviews, U10 |
 | A Client's visits and project timeline | `/api/client/projects/{id}/site-visits`, `/timeline` | U8 (the Visits and History tabs) |
 | Who returned a request, and when | `/api/client/projects`, `/request` | U8 (My projects and the returned request) |
 | All conversations in one list | `/api/conversations` | U5 |

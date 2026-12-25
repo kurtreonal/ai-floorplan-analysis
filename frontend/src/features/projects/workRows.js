@@ -2,7 +2,7 @@
 // pages and the project lists share it (U7). The rules themselves are in projectSteps.js.
 import { workflowRequest } from '../../api/clientWorkflow.js'
 import { listProjects } from '../../api/projects.js'
-import { getAdminHref, getProjectHref } from '../../routes/projectRoutes.js'
+import { getProjectHref, getReviewHref, getReviewsHref } from '../../routes/projectRoutes.js'
 import { compareLabels } from '../../utils/listOrder.js'
 import { isRequest, onDay, projectView, quoted, stageOf, STEPS } from './projectSteps.js'
 import { includesText, workText } from './projectWords.js'
@@ -82,7 +82,7 @@ function taskText({ key, project, next, sent }) {
 /** Your step in one project as a task: { id, title, name, text, label, href, projectHref }. */
 export function projectTask(row) {
   const [label, tab] = OPENS[row.key] || [], projectHref = getProjectHref(row.id)
-  const action = row.key === 'review' ? { label: 'Review the plan', href: getAdminHref('reviews') } : label ? { label, href: getProjectHref(row.id, tab) } : row.next.action
+  const action = row.key === 'review' ? { label: 'Review the plan', href: row.sent.length === 1 ? getReviewHref(row.sent[0].review_id) : getReviewsHref() } : label ? { label, href: getProjectHref(row.id, tab) } : row.next.action
   return { id: `project-${row.id}`, title: YOURS[row.key][1], name: row.name, text: taskText(row), label: action.label, href: action.href, projectHref }
 }
 

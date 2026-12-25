@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { getProtectedRouteRedirect } from './authRoutes.js'
 import {
   getDemoInterpretationHref, getDetectionReviewHref, getLayoutHref, getProjectHref,
-  getMessagesHref, getPeopleHref, getViewer3dHref, getEstimateHref, parseProjectRoute,
+  getMessagesHref, getPeopleHref, getReviewHref, getReviewsHref, getViewer3dHref, getEstimateHref, parseProjectRoute,
 } from './projectRoutes.js'
 
 
@@ -39,6 +39,14 @@ describe('project hash routes', () => {
     for (const tab of ['clients', 'designers', 'new']) expect(parseProjectRoute(getPeopleHref(tab).slice(1))).toEqual({ ...people, people: tab })
     expect(getPeopleHref()).toBe('#/app/admin/users')
     expect(parseProjectRoute('/app/admin/users?show=other')).toEqual(people)
+  })
+
+  it('keeps the open part of Reviews, and one plan, in the address', () => {
+    const reviews = { view: 'administration', projectId: null, adminSection: 'reviews' }
+    expect(parseProjectRoute(getReviewsHref().slice(1))).toEqual(reviews)
+    expect(parseProjectRoute(getReviewsHref('approved').slice(1))).toEqual({ ...reviews, reviews: 'approved' })
+    expect(parseProjectRoute(getReviewHref(31).slice(1))).toEqual({ ...reviews, review: 31 })
+    for (const query of ['show=waiting', 'show=other', 'plan=0', 'plan=-1', 'plan=3x', 'plan=']) expect(parseProjectRoute(`/app/admin/reviews?${query}`)).toEqual(reviews)
   })
 
   it('keeps the open conversation in the address', () => {

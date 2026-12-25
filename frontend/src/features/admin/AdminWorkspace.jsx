@@ -3,11 +3,12 @@ import { HeadingPlace, PageHeading } from '../../components/ui/page-heading.jsx'
 import { TabsNav } from '../../components/ui/tabs.jsx'
 import { getAdminHref } from '../../routes/projectRoutes.js'
 import { AdminAssemblies } from './AdminAssemblies.jsx'
-import { AdminDraftReviews } from './AdminDraftReviews.jsx'
 import { AdminLegendPanel } from './AdminLegendPanel.jsx'
 import { AdminMaterialCatalog } from './AdminMaterialCatalog.jsx'
 import { AdminWiringPairs } from './AdminWiringPairs.jsx'
 import { PeoplePage } from './PeoplePage.jsx'
+import { ReviewPlanPage } from './ReviewPlanPage.jsx'
+import { ReviewsPage } from './ReviewsPage.jsx'
 
 const CATALOG = [['prices', 'Prices', AdminMaterialCatalog], ['assemblies', 'Assemblies', AdminAssemblies], ['pairs', 'Wire and conduit', AdminWiringPairs], ['legends', 'Symbol legends', AdminLegendPanel]]
 const TABS = CATALOG.map(([id, label]) => ({ id, label, href: getAdminHref(id) }))
@@ -24,8 +25,8 @@ function Catalog({ view }) {
 }
 
 /** The Admin's People, Reviews, and Prices and materials pages. */
-export function AdminWorkspace({ view = 'users', people }) {
+export function AdminWorkspace({ view = 'users', people, reviews, review }) {
   if (view === 'users') return <PeoplePage tab={people}/>
-  if (view === 'reviews') return <section aria-label="Reviews" className="admin-section-content"><PageHeading title="Reviews" intro="Plans that designers sent for approval."/><AdminDraftReviews/></section>
+  if (view === 'reviews') return review ? <ReviewPlanPage key={review} reviewId={review}/> : <ReviewsPage tab={reviews}/>
   return <Catalog view={view}/>
 }

@@ -76,7 +76,7 @@ export function ProtectedAppPage({ route, session }) {
         {shared || <>
         {view === 'dashboard' && (projectRoute.section ? <ProjectsPage key={projectRoute.clientFilter || ''} role={user.role} clientFilter={projectRoute.clientFilter}/> : admin ? <AdminHome/> : <DesignerHome/>)}
         {view === 'new-project' && (admin ? <NewProjectPage/> : <p role="alert">Only an admin can open this page.</p>)}
-        {view === 'administration' && (admin ? <AdminWorkspace key={projectRoute.adminSection} view={projectRoute.adminSection} people={projectRoute.people}/>
+        {view === 'administration' && (admin ? <AdminWorkspace key={projectRoute.adminSection} view={projectRoute.adminSection} people={projectRoute.people} reviews={projectRoute.reviews} review={projectRoute.review}/>
           : projectRoute.adminSection === 'labelling' ? <AdminSymbolLabelling page userId={user.id}/>
             : <p role="alert">Only an admin can open this page.</p>)}
         {view === 'project' && (

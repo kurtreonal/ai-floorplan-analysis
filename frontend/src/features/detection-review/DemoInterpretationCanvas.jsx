@@ -6,6 +6,7 @@ import { Circle, Group, Image as KonvaImage, Layer, Line, Rect, Stage, Text } fr
 
 import { drawingBounds, fitCanvas, focusCanvasItem } from './detectionCanvasGeometry.js'
 import { LegendDeviceGlyph } from './LegendDeviceGlyph.jsx'
+import { DeviceFlag } from './DeviceFlag.jsx'
 import {isSelected,selectionItems} from './workspaceSelection.js'
 import {wirePlanMeasure} from './wireLength.js'
 import { CanvasMeasurements } from './CanvasMeasurements.jsx'
@@ -83,6 +84,7 @@ export function DemoInterpretationCanvas({
   checkWiring = false,
   sourceSegments = [],
   readOnlyPresentation = false,
+  flags = null,
 }) {
   const containerRef = useRef(null)
   const { preferences } = useUserPreferences()
@@ -838,6 +840,7 @@ export function DemoInterpretationCanvas({
                 <LegendDeviceGlyph legendId={presentations[symbol.id]?.legendId} family={presentations[symbol.id]?.family || 'unknown'}
                   artworkSrc={presentations[symbol.id]?.artworkSrc} mark={presentations[symbol.id]?.mark} sourceImage={image} sourceBounds={presentations[symbol.id]?.detectionBounds}
                   label={presentations[symbol.id]?.label} color={isSelected(selected,'symbol',symbol.id) ? '#2563eb' : '#af5837'} scale={stageTransform.scale} />
+                {flags?.[symbol.id] && <DeviceFlag number={flags[symbol.id]} scale={stageTransform.scale}/>}
                 {(layers.names !== false || selected?.id === symbol.id) && <Text x={18 / stageTransform.scale} y={-6 / stageTransform.scale}
                   text={presentations[symbol.id]?.label || 'Unclassified device · proposal'} fontSize={11 / stageTransform.scale}
                   fontFamily="IBM Plex Sans, sans-serif" fill="#0f2030" shadowColor="#fdfcf8" shadowBlur={3} listening={false} />}

@@ -225,8 +225,14 @@ def test_client_admin_designer_role_flow_over_http(flow):
     saved = [row['summary'] for row in ok(admin.get('/api/admin/activity')) if row['action'] == 'DRAFT_SAVED']
     assert saved and all(plan_label in text and f'plan {plan_id}' not in text for text in saved)
     review_id = pending[0]['review_id']
+    assert (pending[0]['client_name'], pending[0]['designer_name']) == ('Flow Client', 'Flow Designer')
     assert designer.get(f'/api/admin/draft-submissions/{review_id}/bom').status_code == 403
     preview = ok(admin.get(f'/api/admin/draft-submissions/{review_id}/bom'))
+    # The Reviews page draws exactly the sent revision, with no internal evidence.
+    assert designer.get(f'/api/admin/draft-submissions/{review_id}/plan').status_code == 403
+    sent_plan = ok(admin.get(f'/api/admin/draft-submissions/{review_id}/plan'))
+    assert set(sent_plan) == {'project', 'layouts', 'scores', 'legend_artwork'} and sent_plan['scores'] == {}
+    assert sent_plan['project'] == {'id': project_id, 'name': request['name']}
     assert designer.post(f'/api/admin/draft-submissions/{review_id}', json={'approve': True, 'note': 'Fine.'}).status_code == 403
     assert admin.post(f'/api/admin/draft-submissions/{review_id}', json={'approve': True, 'note': '   '}).status_code == 422
     # T3.2b: the site-visit gate is on by default, so nothing reaches the Client before a
@@ -283,6 +289,7 @@ def test_client_admin_designer_role_flow_over_http(flow):
     assert [event['at'] for event in history if event['kind'] == 'visit_completed'] == [stored.scheduled_start.isoformat()]
     assert 'Move the panel.' not in str(history) and 'by the door' not in str(history)
     assert view['estimate'] == estimate
+    assert preview['items'] == estimate['items']  # what the Admin read before approving
     assert comparison['allocated_budget'] == '150000.00' and comparison['estimated_total'] == estimate['total']
     # Two hand-placed outlets at the Designer's price; the drawn wire is measured but not
     # yet priced, so the total is a priced subtotal flagged incomplete (decision D2).
@@ -297,6 +304,8 @@ def test_client_admin_designer_role_flow_over_http(flow):
     assert all(re.fullmatch(r'\d+\.\d{2}', row['quantity']) for row in wiring)
     [layout] = view['layouts']
     assert layout['kind'] == 'approved_draft' and layout['floor_id'] == floor_id
+    [reviewed] = sent_plan['layouts']
+    assert reviewed['kind'] == 'sent_draft' and all(reviewed[key] == layout[key] for key in ('id', 'floor_name', 'version', 'width', 'height', 'draft'))
     assert [s['id'] for s in layout['draft']['symbols']] == ['manual-symbol-0001', 'manual-symbol-0002']
     assert [w['id'] for w in layout['draft']['observed_wiring']] == ['manual-wiring-0001']
 

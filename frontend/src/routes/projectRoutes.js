@@ -21,7 +21,12 @@ export function parseProjectRoute(route) {
     return { view: 'messages', projectId: null, conversation: kind ? { kind, id: Number(id) } : null, compose: query.has('new') }
   }
   const adminSection = route.match(/^\/app\/admin(?:\/(users|reviews|activity|labelling|prices|assemblies|pairs|legends))?$/)
-  if (adminSection) return { view: 'administration', projectId: null, adminSection: adminSection[1] || 'users', ...PEOPLE_TABS.includes(query.get('show')) && { people: query.get('show') } }
+  if (adminSection) {
+    const section = adminSection[1] || 'users', show = query.get('show'), place = { view: 'administration', projectId: null, adminSection: section }
+    if (section !== 'reviews') return { ...place, ...PEOPLE_TABS.includes(show) && { people: show } }
+    const review = /^[1-9]\d{0,14}$/.test(query.get('plan') || '') ? Number(query.get('plan')) : null
+    return { ...place, ...review ? { review } : show === 'approved' && { reviews: show } }
+  }
   const clientProjects = route.match(/^\/app\/clients\/([^/]+)\/projects$/)
   if (clientProjects) {
     try { return { view: 'dashboard', projectId: null, section: 'projects', clientFilter: decodeURIComponent(clientProjects[1]) } }
@@ -124,6 +129,16 @@ export function getAdminHref(section = 'users') {
 /** The People page, open at 'clients', 'designers' or 'new' accounts. */
 export function getPeopleHref(tab) {
   return `${getAdminHref('users')}${PEOPLE_TABS.includes(tab) ? `?show=${tab}` : ''}`
+}
+
+/** The Reviews page, open at the plans that wait or at the 'approved' ones. */
+export function getReviewsHref(tab) {
+  return `${getAdminHref('reviews')}${tab === 'approved' ? '?show=approved' : ''}`
+}
+
+/** The page of one plan that a designer sent. */
+export function getReviewHref(reviewId) {
+  return `${getAdminHref('reviews')}?plan=${reviewId}`
 }
 
 export function getMessagesHref(conversation) {
