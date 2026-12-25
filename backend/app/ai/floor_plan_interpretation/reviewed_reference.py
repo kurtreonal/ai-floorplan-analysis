@@ -1,5 +1,6 @@
 """Source-bound manual replacement drafts, never detector or training truth."""
 from copy import deepcopy
+import math
 
 
 def _manual_replacement(document, key, prefix, extra=()):
@@ -50,6 +51,41 @@ def inherit_manual_reference(candidate, previous_candidate, previous_document):
     return result
 
 
+def _on_wall(points, wall, slack=.01):
+    """Both ends of a door or window lie on the middle line of the wall."""
+    a, b = wall['start'], wall['end']
+    dx, dy = b['x'] - a['x'], b['y'] - a['y']
+    length = math.hypot(dx, dy)
+    return length > 0 and all(
+        -slack <= ((p['x'] - a['x']) * dx + (p['y'] - a['y']) * dy) / length <= length + slack
+        and abs((p['x'] - a['x']) * dy - (p['y'] - a['y']) * dx) / length <= slack for p in points[:2])
+
+
+def _inherit_openings(candidate, previous_candidate, saved_openings):
+    """Doors and windows someone added or answered. Unanswered suggestions come fresh from the new scan."""
+    def place(item): return item.opening_type, item.start.x, item.start.y, item.end.x, item.end.y
+    previous = {item.id: item for item in getattr(previous_candidate.payload.openings, 'items', ())} if saved_openings else {}
+    current = {place(item): item.id for item in candidate.payload.openings.items} if previous else {}
+    counter = max([int(item['id'][-4:]) for item in saved_openings if item['id'].startswith('manual-opening-')] or [0])
+    result = []
+    for saved in saved_openings:
+        if saved['disposition'] == 'unresolved':
+            continue
+        row = deepcopy(saved)
+        if not row['id'].startswith('manual-'):
+            old = previous.get(row['id'])
+            same = old and current.get(place(old))
+            if not same:
+                if row['disposition'] == 'rejected':
+                    continue
+                counter += 1
+                if counter > 9999: raise ValueError('Draft identity limit exceeded')
+                same = f'manual-opening-{counter:04d}'
+            row['id'] = same
+        result.append(row)
+    return result
+
+
 def inherit_review_draft(candidate, previous_candidate, previous_document):
     """Rebase source-bound corrections by exact evidence, never nearest device.
 
@@ -70,6 +106,10 @@ def inherit_review_draft(candidate, previous_candidate, previous_document):
         or a.get('provenance') != 'source_supported_proposal'}
     mounted_walls = {s['mounting_wall_id'] for s in previous_document.get('symbols', [])
         if s.get('mounting_wall_id') and s['disposition'] != 'rejected'}
+    # A wall that carries a door or window stays with it, like a wall with devices.
+    openings = [o for o in previous_document.get('openings', []) if o['disposition'] in ('accepted', 'corrected', 'added')]
+    mounted_walls |= {w['id'] for w in previous_document.get('walls', []) if w['disposition'] != 'rejected'
+        and any(_on_wall(o['points'], w) for o in openings)}
     for wire in previous_document.get('generated_wiring', []):
         if wire.get('disposition') in ('corrected', 'added'):
             attached_symbols.add(wire['source_device_id'])
@@ -174,6 +214,8 @@ def inherit_review_draft(candidate, previous_candidate, previous_document):
             if 'device_attachments' in wire:
                 wire['device_attachments'] = [{**attachment, 'symbol_id': identities[attachment['symbol_id']]}
                     for attachment in wire['device_attachments'] if attachment['symbol_id'] in identities]
+    if previous_document.get('openings'):
+        result['openings'] = _inherit_openings(candidate, previous_candidate, previous_document['openings'])
     for symbol in result.get('symbols', []):
         if symbol.get('mounting_wall_id'):
             symbol['mounting_wall_id'] = identities.get(symbol['mounting_wall_id'])

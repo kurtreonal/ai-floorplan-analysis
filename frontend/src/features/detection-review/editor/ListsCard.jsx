@@ -2,6 +2,7 @@ import { useId, useMemo } from 'react'
 import { Badge } from '../../../components/ui/badge.jsx'
 import { Input } from '../../../components/ui/input.jsx'
 import { NativeSelect } from '../../../components/ui/native-select.jsx'
+import { openingWidth } from '../../../geometry/openings.js'
 import { compareLabels } from '../../../utils/listOrder.js'
 import { count } from '../../admin/catalogWords.js'
 import { acceptRoutes, isHomerun } from '../homerunRoutes.js'
@@ -36,6 +37,10 @@ function listRows({ kind, draft, presentations, scores, toCheck, scale, unit }) 
       return { id: wire.id, title: `Wire ${index + 1}`, place: betweenDevices(ends) || (wire.circuit_id && `Circuit ${wire.circuit_id}`), more: wire.circuit_id, waits: waiting[wire.id] === 'Loose end', note: waiting[wire.id] || (scale > 0 && wirePlanMeasure(wire, scale)?.label) || '' }
     })
   }
+  if (kind === 'opening') {
+    const names = { door: 0, window: 0 }
+    return (draft.openings || []).filter(live).map(item => ({ id: item.id, title: `${item.kind === 'door' ? 'Door' : 'Window'} ${++names[item.kind]}`, note: formatWallMeasure(openingWidth(item), scale, unit) }))
+  }
   if (kind === 'wall') return draft.walls.filter(live).map((wall, index) => ({ id: wall.id, title: `Wall ${index + 1}`, note: formatWallMeasure(wallLength(wall), scale, unit) }))
   return draft.rooms.filter(live).map(room => ({ id: room.id, title: room.name || 'Room without a name', note: scale > 0 ? roomMeasurementLabels(roomMeasurements(room.boundary, scale), unit).area : '' }))
 }
@@ -59,7 +64,7 @@ export function ItemsList({ editor, kind, onKind, find, onFind }) {
   const mark = (wires, disposition) => { const ids = new Set(wires.map(wire => wire.id)); editWireNetwork(current => applyWireEdits(current, current.wirings.map(wire => ids.has(wire.id) ? { ...wire, disposition } : wire))) }
   return <>
     <div className="flex flex-col gap-2">
-      <label className="sr-only" htmlFor={`${id}-kind`}>What to list</label><NativeSelect id={`${id}-kind`} value={kind} onChange={event => { onKind(event.target.value); onFind('') }}>{LISTS.map(([value, label]) => <option key={value} value={value}>{label}, {draft[`${value}s`].filter(live).length}</option>)}</NativeSelect>
+      <label className="sr-only" htmlFor={`${id}-kind`}>What to list</label><NativeSelect id={`${id}-kind`} value={kind} onChange={event => { onKind(event.target.value); onFind('') }}>{LISTS.map(([value, label]) => <option key={value} value={value}>{label}, {(draft[`${value}s`] || []).filter(live).length}</option>)}</NativeSelect>
       <label className="sr-only" htmlFor={`${id}-find`}>Find in this list</label><Input id={`${id}-find`} type="search" autoComplete="off" placeholder="Find by name or room" value={find} onChange={event => onFind(event.target.value)}/>
     </div>
     {kind === 'symbol' && toCheck.length > 0 && <ProblemRow actions={<Small onClick={() => locateItem({ kind: 'symbol', id: toCheck[0].id })}>Show</Small>}><b>{toCheck.length}</b> {toCheck.length === 1 ? 'device' : 'devices'} to check</ProblemRow>}
@@ -77,7 +82,7 @@ export function ItemsList({ editor, kind, onKind, find, onFind }) {
         </button>
       </li>)}</ul>
     </section>)}
-    {!matches.length && <Note>{words.length ? `Nothing matches “${find.trim()}”.` : { symbol: 'No devices on this plan yet. Choose “Add a device” on the left.', wiring: 'No wires on this plan yet. Choose “Draw a wire” on the left.', wall: 'No walls on this plan yet. Choose “Draw a wall” on the left.', room: 'No rooms on this plan yet. Choose “Draw a room” on the left.' }[kind]}</Note>}
-    {canEdit && kind !== 'symbol' && <SmallButton className="self-start" onClick={() => addEntity(kind)}>Add a {kind === 'wiring' ? 'wire' : kind} in the middle</SmallButton>}
+    {!matches.length && <Note>{words.length ? `Nothing matches “${find.trim()}”.` : { symbol: 'No devices on this plan yet. Choose “Add a device” on the left.', wiring: 'No wires on this plan yet. Choose “Draw a wire” on the left.', wall: 'No walls on this plan yet. Choose “Draw a wall” on the left.', opening: 'No doors or windows on this plan yet. Choose “Add a door or window” on the left.', room: 'No rooms on this plan yet. Choose “Draw a room” on the left.' }[kind]}</Note>}
+    {canEdit && !['symbol', 'opening'].includes(kind) && <SmallButton className="self-start" onClick={() => addEntity(kind)}>Add a {kind === 'wiring' ? 'wire' : kind} in the middle</SmallButton>}
   </>
 }

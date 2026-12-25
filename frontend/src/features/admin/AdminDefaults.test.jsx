@@ -13,7 +13,7 @@ afterEach(() => { cleanup(); vi.resetAllMocks() })
 const RECORD = {
   revision: 4, writable: true,
   settings: { paper_size: 'A1', scale_denominator: 100, ceiling_height_meters: 3, outlet_center_height_meters: 0.3,
-    switch_center_height_meters: 1.2, display_units: 'metric', planning_conductor_count: 3, editor_snapping: true,
+    switch_center_height_meters: 1.2, door_width_meters: 0.9, door_height_meters: 2.1, window_width_meters: 1.2, window_sill_height_meters: 0.9, window_top_height_meters: 2.1, display_units: 'metric', planning_conductor_count: 3, editor_snapping: true,
     show_blueprint: true, show_walls: true, show_symbols: true, show_wiring: true, require_site_visit_before_publication: true,
     labor_rate_per_square_meter: '450.50', extra_charge_percent: null, markup_percent: null },
 }
@@ -76,6 +76,20 @@ describe('shared defaults', () => {
     fireEvent.click(button('Save'))
     await waitFor(() => expect(sent()).toEqual([{ expected_revision: 4, ceiling_height_meters: 3, planning_conductor_count: 3, outlet_center_height_meters: 0.4, switch_center_height_meters: 1.2 }]))
     await waitFor(() => expect(document.activeElement).toBe(button('Change heights and wires')))
+  })
+
+  it('keeps the usual sizes of doors and windows, with the top of a window above its bottom', async () => {
+    applicationDefaults.mockResolvedValue(RECORD)
+    render(<AdminDefaults/>)
+    expect(await screen.findByText(/^Doors 0\.9 \S+ wide and 2\.1 \S+ high, windows 1\.2/)).toBeTruthy()
+    fireEvent.click(button('Change doors and windows'))
+    fireEvent.change(screen.getByLabelText(/^Top of a window/), { target: { value: '0.8' } })
+    fireEvent.click(button('Save'))
+    expect(await screen.findByText('The top must be above the bottom.')).toBeTruthy()
+    expect(sent()).toEqual([])
+    fireEvent.change(screen.getByLabelText(/^Top of a window/), { target: { value: '2' } })
+    fireEvent.click(button('Save'))
+    await waitFor(() => expect(sent()).toEqual([{ expected_revision: 4, door_width_meters: 0.9, door_height_meters: 2.1, window_width_meters: 1.2, window_sill_height_meters: 0.9, window_top_height_meters: 2 }]))
   })
 
   it('shows the saved site-visit rule and sends it when changed (T3.2b)', async () => {

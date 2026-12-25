@@ -6,6 +6,8 @@ export const WIRES = [['lighting_wire_material_id', 'Lighting'], ['power_wire_ma
 const number = (key, label, min, max, hint, whole = false) => ({ key, label, min, max, hint, whole })
 export const HEIGHTS = [number('ceiling_height_meters', 'Ceiling height, in meters', 0.01, 100, 'Walls and wires in the ceiling start with it.'), number('planning_conductor_count', 'Wires in a power or light route', 1, 1000, 'When the plan does not say how many. The wires inside a data cable do not count.', true),
   number('outlet_center_height_meters', 'Outlet height, in meters', 0, 100, 'From the finished floor to its center.'), number('switch_center_height_meters', 'Switch height, in meters', 0, 100, 'From the finished floor to its center.')]
+export const OPENINGS = [number('door_width_meters', 'Door width, in meters', 0.1, 20), number('door_height_meters', 'Door height, in meters', 0.1, 100),
+  number('window_width_meters', 'Window width, in meters', 0.1, 20), number('window_sill_height_meters', 'Bottom of a window, in meters', 0, 100, 'From the finished floor.'), number('window_top_height_meters', 'Top of a window, in meters', 0.1, 100, 'From the finished floor.')]
 export const SCALE = number('scale_denominator', 'Scale, 1 to…', 1, 100000, 'For 1:100, enter 100.')
 
 /** The wires and cables that fit a layout: data cables for data, the others for lighting and power. */
@@ -17,6 +19,9 @@ export function numberError(typed, { min, max, whole }) {
   return typed.trim() && value >= min && value <= max && (!whole || Number.isInteger(value)) ? '' : `Enter a ${whole ? 'whole ' : ''}number from ${min} to ${max.toLocaleString('en-PH')}.`
 }
 
+/** A window whose top is not above its bottom. */
+export const upsideDown = form => Number(form.window_top_height_meters) <= Number(form.window_sill_height_meters)
+
 /** One sentence for each group. `materials` is null when the catalog did not load. */
 export function defaultsInWords(settings, materials) {
   const wire = key => settings[key] == null ? 'no standard' : materials ? materials.find(item => item.id === settings[key])?.name || 'a product that left the catalog' : 'a product'
@@ -24,6 +29,7 @@ export function defaultsInWords(settings, materials) {
   const seen = FIRST_VIEW.filter(([key]) => settings[key]).map(([, label], index) => index ? label.toLowerCase() : label)
   return {
     heights: `Ceiling ${height('ceiling_height_meters')}, outlets ${height('outlet_center_height_meters')}, switches ${height('switch_center_height_meters')}. ${settings.planning_conductor_count} wires in a power or light route.`,
+    openings: `Doors ${height('door_width_meters')} wide and ${height('door_height_meters')} high, windows ${height('window_width_meters')} wide, from ${height('window_sill_height_meters')} to ${height('window_top_height_meters')} above the floor.`,
     wires: WIRES.map(([key, label]) => `${label}: ${wire(key)}.`).join(' '),
     paper: `${settings.paper_size} at 1:${settings.scale_denominator}, shown in ${settings.display_units === 'imperial' ? 'feet' : 'meters'}.`,
     view: seen.length ? `${seen.join(', ')}.` : 'Nothing is switched on.',

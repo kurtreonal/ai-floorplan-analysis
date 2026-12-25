@@ -14,12 +14,13 @@ import { ItemsList } from './ListsCard.jsx'
 import { MaterialsList } from './MaterialsList.jsx'
 import { live, namedDevices } from './planTodo.js'
 import { floating, LinkButton } from './pills.jsx'
+import { OpeningCard } from './OpeningCard.jsx'
 import { RoomCard } from './RoomCard.jsx'
 import { SeveralCard } from './SeveralCard.jsx'
 import { WallCard } from './WallCard.jsx'
 import { WireCard } from './WireCard.jsx'
 
-const CARDS = { symbol: ['Device', DeviceCard], wiring: ['Wire', WireCard], wall: ['Wall', WallCard], room: ['Room', RoomCard] }
+const CARDS = { symbol: ['Device', DeviceCard], wiring: ['Wire', WireCard], wall: ['Wall', WallCard], opening: ['Door or window', OpeningCard], room: ['Room', RoomCard] }
 
 /** The brand and product of what is chosen. */
 function ProductCard({ editor, projectId, floorPlanId }) {

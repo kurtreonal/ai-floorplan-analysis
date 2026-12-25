@@ -689,6 +689,49 @@ class DemoInterpretationApiTests(unittest.TestCase):
         self.assertEqual(reloaded.status_code, 200)
         self.assertEqual(reloaded.json()["geometry"], geometry)
 
+    def test_doors_and_windows_are_saved_on_their_wall_with_their_heights(self):
+        self._login()
+        path = f"/api/floor-plans/{self.ids['floor_plan']}/interpretation"
+        usual = self.client.get(path).json()["routing_context"]["opening_defaults"]
+        payload = self._review_payload()
+        start, end = payload["walls"][0]["start"], payload["walls"][0]["end"]
+        def at(part, off=0):
+            return {"x": start["x"] + (end["x"] - start["x"]) * part + off, "y": start["y"] + (end["y"] - start["y"]) * part + off}
+        payload["openings"] = [
+            {"id": "manual-opening-0001", "disposition": "added", "kind": "door", "points": [at(.1), at(.3)], "swing": "end_right"},
+            {"id": "manual-opening-0002", "disposition": "added", "kind": "window", "points": [at(.5), at(.7)], "sill_height_meters": 1.4},
+            {"id": "manual-opening-0003", "disposition": "added", "kind": "window", "points": [at(.5, 40), at(.7, 40)]},
+            {"id": "manual-opening-0004", "disposition": "rejected", "kind": "door", "points": [at(.8), at(.9)]},
+        ]
+        for wrong in ({"swing": "end_right", "kind": "window"}, {"sill_height_meters": 2, "top_height_meters": 1}):
+            bad = {**payload, "openings": [{**payload["openings"][1], **wrong}]}
+            self.assertEqual(self.client.post(f"{path}/reviews", json=bad).status_code, 422)
+        for bad in ([payload["openings"][0]] * 2, [{**payload["openings"][0], "points": [{"x": 0, "y": 0}, {"x": 99999, "y": 0}]}],
+                    [{**payload["openings"][0], "id": "opening-0099"}]):
+            self.assertEqual(self.client.post(f"{path}/reviews", json={**payload, "openings": bad}).status_code, 422)
+        saved = self.client.post(f"{path}/reviews", json=payload)
+        self.assertEqual(saved.status_code, 201, saved.text)
+        # Only what the designer set is kept in the review, so older reviews read the same.
+        self.assertEqual(saved.json()["review"]["openings"], payload["openings"])
+        layout = self.client.post(
+            f"/api/projects/{self.ids['project']}/floors/{self.ids['floor']}/floor-plans/{self.ids['floor_plan']}/interpretation/layout",
+            json={"candidate_run_id": self.candidate.provenance.candidate_run_id, "review_revision_number": 1,
+                  "expected_layout_version_number": None, "idempotency_key": str(uuid4())})
+        self.assertEqual(layout.status_code, 201, layout.text)
+        door, window, loose = layout.json()["extension"]["openings"]
+        wall = layout.json()["geometry"]["walls"][0]["id"]
+        self.assertEqual([door["associated_wall_id"], window["associated_wall_id"], loose["associated_wall_id"]], [wall, wall, None])
+        self.assertEqual((door["sill_height_meters"], door["top_height_meters"], door["swing"]), (0, usual["door_height_meters"], "end_right"))
+        self.assertEqual((window["sill_height_meters"], window["top_height_meters"]), (1.4, usual["window_top_height_meters"]))
+        self.assertNotIn("swing", window)
+        # A client gets the same doors and windows with the sizes of that version; older versions stay as they were.
+        from app.services.approved_draft_presentation import geometry_document
+        with Session(self.engine) as session:
+            document = json.loads(session.scalar(select(FloorPlanInterpretationReview.review_json)))
+        shown = geometry_document(document)
+        self.assertEqual((shown["openings"], shown["opening_defaults"]), (payload["openings"], usual))
+        self.assertNotIn("openings", geometry_document({**document, "openings": []}))
+
     def test_device_move_remove_reload_preserves_revision_and_canonical_exclusion(self):
         self._login()
         path = f"/api/floor-plans/{self.ids['floor_plan']}/interpretation"

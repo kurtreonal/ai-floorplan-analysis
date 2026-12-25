@@ -1,7 +1,7 @@
 import { onDay } from '../../projects/projectSteps.js'
 
 /** The lists of the editor: what the server calls each kind, and its name on screen. */
-export const LISTS = [['symbol', 'Devices'], ['wiring', 'Wires'], ['wall', 'Walls'], ['room', 'Rooms']]
+export const LISTS = [['symbol', 'Devices'], ['wiring', 'Wires'], ['wall', 'Walls'], ['opening', 'Doors and windows'], ['room', 'Rooms']]
 /** Where a wire can run, as the server knows it and as the editor says it. */
 export const PLACES = [['concealed_in_ceiling', 'The ceiling'], ['concealed_under_floor', 'Under the floor']]
 

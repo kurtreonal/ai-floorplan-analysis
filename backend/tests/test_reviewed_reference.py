@@ -100,3 +100,30 @@ def test_reanalysis_preserves_explicit_shared_junctions_without_crossing_approva
     assert len(set(wire_networks(wires).values()))==1
     assert 'approved_for_layout' not in carried and 'dataset_approval' not in carried
     assert document==before
+
+
+def test_reanalysis_keeps_doors_and_windows_with_their_wall():
+    import json
+    from pathlib import Path
+    from app.ai.floor_plan_interpretation.candidate import FloorPlanInterpretationPayload
+    from app.ai.floor_plan_interpretation.reviewed_reference import inherit_review_draft
+    raw=json.loads((Path(__file__).resolve().parents[2]/'fixtures/floor_plan_interpretation_candidate_v1.json').read_text())
+    def scan(payload): return NS(provenance=NS(source_sha256='same'),payload=FloorPlanInterpretationPayload.model_validate(payload))
+    old=scan(raw); found=raw['openings']['items'][0]; wall=raw['walls']['items'][0]
+    ends=[wall['start'],wall['end']]
+    row=dict(kind='door',points=ends,swing='end_left')
+    document=dict(symbols=[],rooms=[],observed_wiring=[],
+        walls=[dict(id=wall['id'],disposition='accepted',start=wall['start'],end=wall['end'])],openings=[
+        dict(id='manual-opening-0004',disposition='added',**row),
+        dict(id=found['id'],disposition='corrected',**row)])
+    same=inherit_review_draft(old,old,document)
+    assert same['openings']==document['openings']
+    assert next(w for w in same['walls'] if w['id']==wall['id'])['disposition']=='accepted'
+    # The next scan does not find that door: the answer of the designer stays, as one drawn by hand.
+    new=json.loads(json.dumps(raw)); new['openings']={**raw['openings'],'state':'empty','items':[]}
+    carried=inherit_review_draft(scan(new),old,document)['openings']
+    assert [o['id'] for o in carried]==['manual-opening-0004','manual-opening-0005']
+    # A suggestion without an answer comes from the new scan, not from the old draft.
+    document['openings'][1]['disposition']='unresolved'
+    assert len(inherit_review_draft(old,old,document)['openings'])==1
+    assert 'openings' not in inherit_review_draft(old,old,{**document,'openings':[]})

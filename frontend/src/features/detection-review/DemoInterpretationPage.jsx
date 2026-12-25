@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { NotificationCenter } from '../../components/NotificationCenter.jsx'
 import { Button } from '../../components/ui/button.jsx'
 import { Loading, PageLoading } from '../../components/ui/loading.jsx'
+import { usualWidth, USUAL_SIZES } from '../../geometry/openings.js'
 import { getProjectHref } from '../../routes/projectRoutes.js'
 import { BOMPanel } from '../estimation/BOMPanel.jsx'
 import { useProjectMessages } from '../messages/projectMessagesContext.js'
@@ -12,7 +13,7 @@ import { DemoInterpretationCanvas } from './DemoInterpretationCanvas.jsx'
 import { describeReviewSymbol } from './devicePresentation.js'
 import { EditorDialogs } from './editor/EditorDialogs.jsx'
 import { EditorSide } from './editor/EditorSide.jsx'
-import { DeviceFlyout, EditorToolBar, LayersFlyout, WireFlyout } from './editor/EditorToolBar.jsx'
+import { DeviceFlyout, EditorToolBar, LayersFlyout, OpeningFlyout, WireFlyout } from './editor/EditorToolBar.jsx'
 import { EditorTopBar } from './editor/EditorTopBar.jsx'
 import { placeable, quickChoices } from './editor/deviceChoices.js'
 import { adminOf, whatNow } from './editor/editorWords.js'
@@ -23,7 +24,7 @@ import { ScalePanel } from './ScalePanel.jsx'
 import { LAMPS_OFF } from '../viewer-3d/lamps.js'
 
 const DraftRoomPreview = lazy(() => import('./DraftRoomPreview.jsx').then(module => ({ default: module.DraftRoomPreview })))
-const FLYOUTS = { 'place-device': 'devices', wire: 'wire' }
+const FLYOUTS = { opening: 'opening', 'place-device': 'devices', wire: 'wire' }
 
 /** What just happened, for a few seconds. A problem stays until something else happens. */
 function useNotice(saveState) {
@@ -38,7 +39,7 @@ function useNotice(saveState) {
 
 function PlanEditor({ editor, projectId, projectFloorId, floorPlanId, session }) {
   const { canEdit, state, draft, presentations, submission, selected, selectedEntity, toCheck, unsaved, saveState, view, setView, tool, setTool, layers, scalePanel, setScalePanel } = editor
-  const { record, project, plan } = state, { source_plane: plane, observed_routes: observed } = record.candidate.payload, context = record.routing_context, designer = session?.user?.role === 'DESIGNER'
+  const { record, project, plan } = state, { source_plane: plane, observed_routes: observed } = record.candidate.payload, context = record.routing_context, designer = session?.user?.role === 'DESIGNER', sizes = context?.opening_defaults || USUAL_SIZES
   const [flyout, setFlyout] = useState(null), [dialog, setDialog] = useState(null), [bill, setBill] = useState(false), [picked, setPicked] = useState([]), [opened3d, setOpened3d] = useState(view === '3d')
   const [solid, setSolid] = useState({ fullWalls: false, clearWalls: false, night: false, lights: LAMPS_OFF, roof: false }), [inside, setInside] = useState(null)
   const viewer = useRef(null), prices = useRef(null), messages = useProjectMessages(), notice = useNotice(saveState)
@@ -96,6 +97,7 @@ function PlanEditor({ editor, projectId, projectFloorId, floorPlanId, session })
         layers={layers} tool={tool} editingSession={editor.editingSession} notice={notice} warning={warning} asks={asks} route={route} onToolChange={setTool} presentations={presentations} blueprintOpacity={editor.blueprintOpacity}
         analysisRegion={editor.analysisRegion} onAnalysisRegionChange={region => { editor.setAnalysisRegion(region); if (region && tool === 'region') { setTool('select'); setScalePanel('view') } }}
         onAddWall={canEdit ? editor.handleAddWall : undefined} onUpdateWall={canEdit ? editor.handleUpdateWall : undefined} onDeleteWall={canEdit ? editor.handleDeleteWall : undefined} onAddRoom={canEdit ? editor.addRoom : undefined} onUpdateRoom={canEdit ? editor.updateRoom : undefined}
+        newOpening={{ kind: editor.openingKind, width: usualWidth(editor.openingKind, sizes) }} onAddOpening={canEdit ? editor.addOpening : undefined} onUpdateOpening={canEdit ? editor.updateOpening : undefined} onDeleteOpening={canEdit ? editor.removeOpening : undefined}
         onUpdateSymbol={canEdit ? editor.updateSymbol : undefined} onDeleteSymbol={canEdit ? editor.removeSymbol : undefined} onMoveWirePoint={canEdit ? editor.moveWirePoint : undefined} onAddWire={canEdit ? editor.handleAddWire : undefined}
         scaleMeters={context?.pixels_per_meter ?? null} sheetModel={editor.sheetModel} sheetContext={context} onOpenScale={editor.openScale} scalePanelOpen={Boolean(scalePanel)} checkWiring={editor.lists === 'wiring'} sourceSegments={observed?.segments || []}
         savedRuler={context?.measured_ruler} rulerStatus={editor.rulerStatus} onApplyRuler={editor.applyRuler} canSaveRuler={designer && !busy} wallUnit={editor.preferences.units === 'imperial' ? 'ft' : 'm'}
@@ -116,6 +118,7 @@ function PlanEditor({ editor, projectId, projectFloorId, floorPlanId, session })
       <EditorToolBar view={view} tool={tool} onTool={choose} layersOpen={flyout === 'layers'} onLayers={() => setFlyout(flyout === 'layers' ? null : 'layers')} canEdit={canEdit} disabled={busy || editor.drawingPending}/>
       {flyout === 'layers' ? <LayersFlyout view={view} layers={layers} onLayers={editor.setLayers} solid={solid} onSolid={setSolid} strength={editor.blueprintOpacity} onStrength={editor.setBlueprintOpacity} onClose={() => setFlyout(null)}/>
         : flyout === 'devices' && tool === 'place-device' ? <DeviceFlyout kinds={kinds} value={editor.placementLegendId} onChoose={placeKind} onFind={() => setDialog('find')} onClose={() => setFlyout(null)}/>
+          : flyout === 'opening' && tool === 'opening' ? <OpeningFlyout kind={editor.openingKind} sizes={sizes} onKind={editor.setOpeningKind} onClose={() => setFlyout(null)}/>
           : flyout === 'wire' && tool === 'wire' && <WireFlyout place={editor.drawingWireMethod} onPlace={editor.setDrawingWireMethod} onClose={() => setFlyout(null)}/>}
       <EditorSide editor={editor} projectId={projectId} floorPlanId={floorPlanId} moving={tool === 'move'} onMove={() => setTool(tool === 'move' ? 'select' : 'move')} onLookInside={room => { setInside({ id: room.id }); changeView('3d') }}
         onPrices={() => setBill(true)} onDownload={() => prices.current?.download()} onUpload={() => { setBill(true); prices.current?.upload() }} onLayoutTypes={() => setDialog('layout')}/>

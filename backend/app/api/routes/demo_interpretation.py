@@ -45,6 +45,8 @@ MESSAGES = {
     'DUPLICATE_WALL_IDENTITY': 'Two walls in this draft share an id. Reload the plan and save again.',
     'DUPLICATE_ROOM_IDENTITY': 'Two rooms in this draft share an id. Reload the plan and save again.',
     'DUPLICATE_SYMBOL_IDENTITY': 'Two devices in this draft share an id. Reload the plan and save again.',
+    'DUPLICATE_OPENING_IDENTITY': 'Two doors or windows in this draft share an id. Reload the plan and save again.',
+    'OPENING_HEIGHTS_INVALID': 'The top of a door or window is not above its bottom. Correct its heights and save again.',
     'REVIEW_INCOMPLETE': 'Some detected items have no decision yet. Accept, correct or reject every detected wall, room, device and wire before completing the review.',
     'REVIEW_HAS_UNRESOLVED_TARGETS': 'Some items are still marked unresolved. Accept, correct or reject them before completing the review.',
     'CHECKLIST_PENDING': 'Finish the review checklist before completing the review.',
@@ -99,6 +101,8 @@ def _error(error: DemoInterpretationError) -> HTTPException:
         "DUPLICATE_WALL_IDENTITY",
         "DUPLICATE_ROOM_IDENTITY",
         "DUPLICATE_SYMBOL_IDENTITY",
+        "DUPLICATE_OPENING_IDENTITY",
+        "OPENING_HEIGHTS_INVALID",
         "SYMBOL_MAPPING_REQUIRED",
         "PROVISIONAL_SWITCH_COUNT_REQUIRES_CORRECTION",
         "APPROVED_GEOMETRY_EMPTY",
@@ -131,6 +135,7 @@ def _review(record: DemoInterpretationRecord) -> DemoReviewResponse | None:
     candidate_run_id = document.pop("candidate_run_id", None)
     if candidate_run_id != record.run.candidate_run_id:
         raise DemoInterpretationError("REVIEW_INTEGRITY_FAILED")
+    document.pop("opening_defaults", None)  # The editor uses today's sizes, in routing_context.
     return DemoReviewResponse(
         id=record.review.id,
         candidate_run_id=record.run.candidate_run_id,

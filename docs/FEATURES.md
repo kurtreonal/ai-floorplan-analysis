@@ -214,8 +214,8 @@ All outputs are planning and estimation results, not approved electrical designs
   charges (% of materials) and markup (% of materials + labor). They start empty (no
   assumed rates) and only Admins can see or change them. Used by bid finalization (T3.4).
   An example with made-up amounts shows what the three rates do.
-- Settings → Shared defaults: heights, standard wires, paper and scale, what Designers see first,
-  and the site-visit rule. Each group is one sentence until it is changed, and saves only its
+- Settings → Shared defaults: heights, usual door and window sizes, standard wires, paper and
+  scale, what Designers see first, and the site-visit rule. Each group is one sentence until it is changed, and saves only its
   own values. New plans start with them; plans that exist do not change.
 - If someone else saved a setting, a price or a text first, the page keeps what was typed and
   loads the newer version to compare. Nothing is replaced without a second save.
@@ -345,6 +345,10 @@ All outputs are planning and estimation results, not approved electrical designs
   wires, walls and rooms with a search, and the material list with its total so far.
 - Adding a device: the types of the approved legend, or a search through the others by name, code
   or alias. Each click on the plan places one, until Escape.
+- Doors and windows: "Add a door or window" puts one on the wall under the pointer and shows its width
+  before the click. It can be moved along the wall, made wider, turned or given its own heights. The
+  usual sizes are estimates from the shared defaults. They are building parts: no symbol class, no
+  price. In 3D the wall is cut open for them (`docs/DOORS_AND_WINDOWS_PLAN.md`).
 - Editing works in 2D and in 3D on the same draft, with undo and redo, and by keyboard.
 - Legend artwork: exact uploaded or source crops first, equivalent labels as
   fallback, a neutral marker when none exists; display images have transparent

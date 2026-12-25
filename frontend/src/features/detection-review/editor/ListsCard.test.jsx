@@ -45,7 +45,7 @@ it('says so when nothing matches, and starts a new list without the old search',
 })
 it('counts only what is still on the plan', () => {
   list()
-  expect([...screen.getByLabelText('What to list').options].map(option => option.textContent)).toEqual(['Devices, 4', 'Wires, 2', 'Walls, 1', 'Rooms, 2'])
+  expect([...screen.getByLabelText('What to list').options].map(option => option.textContent)).toEqual(['Devices, 4', 'Wires, 2', 'Walls, 1', 'Doors and windows, 0', 'Rooms, 2'])
 })
 it('shows the first device that needs an answer', () => {
   const editor = list()

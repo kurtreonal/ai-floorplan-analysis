@@ -23,6 +23,9 @@ class DemoSchema(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
 
+OpeningSwing = Literal['start_left', 'start_right', 'end_left', 'end_right']
+
+
 class DemoPoint(DemoSchema):
     x: Finite
     y: Finite
@@ -88,6 +91,26 @@ class DemoOpeningReview(DemoSchema):
     disposition: ReviewDisposition
     kind: Literal["door", "window"]
     points: Annotated[list[DemoPoint], Field(min_length=2, max_length=256)]
+    # Unset means the shared default applies. Swing names the end with the hinges and the
+    # side the door opens to, looking from the first point to the second.
+    sill_height_meters: Annotated[StrictInt | StrictFloat, Field(ge=0, le=100, allow_inf_nan=False)] | None = None
+    top_height_meters: Annotated[StrictInt | StrictFloat, Field(gt=0, le=100, allow_inf_nan=False)] | None = None
+    swing: OpeningSwing | None = None
+
+    @model_validator(mode='after')
+    def possible_opening(self):
+        if None not in (self.sill_height_meters, self.top_height_meters) and self.top_height_meters <= self.sill_height_meters:
+            raise ValueError('The top of an opening must be above its bottom.')
+        if self.swing is not None and self.kind != 'door':
+            raise ValueError('Only a door has a swing.')
+        return self
+
+    @model_serializer(mode='wrap')
+    def omit_unset_details(self, handler):
+        value = handler(self)
+        for key in ('sill_height_meters', 'top_height_meters', 'swing'):
+            if getattr(self, key) is None: value.pop(key, None)
+        return value
 
 
 class DemoPanelReview(DemoSchema):
@@ -353,6 +376,7 @@ class DemoRoutingContext(DemoSchema):
     ceiling_height_meters:float|None=None
     applied_defaults_revision:int|None=None
     mounting_defaults: dict[str,float] = Field(default_factory=lambda:dict(VED_CENTER_HEIGHTS))
+    opening_defaults: dict[str,float] | None = None
     pixels_per_meter: Annotated[StrictInt | StrictFloat, Field(gt=0, le=1_000_000, allow_inf_nan=False)] | None = None
     floor_elevation_meters: Annotated[float, Field(ge=-10000, le=10000, allow_inf_nan=False)] | None = None
 

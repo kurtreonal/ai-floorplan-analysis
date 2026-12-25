@@ -43,7 +43,7 @@ function protectOpening(draft,wall,at) {
 function splitAt(draft,wallId,p,nextId) {
   const wall=draft.walls.find(w=>w.id===wallId),t=projection(p,wall)
   if(t<=EPS||t>=1-EPS)return draft
-  if(protectOpening(draft,wall,t))throw new Error('Cannot split through a saved door/window opening. Choose its boundary instead.')
+  if(protectOpening(draft,wall,t))throw new Error('A door or window is in the way. Draw the wall beside it, or move it first.')
   const id=nextId(),end=wall.end
   return {...draft,walls:draft.walls.flatMap(w=>w.id===wallId ? [{...w,end:p},{...w,id,start:p,end,disposition:'added'}] : [w]),
     symbols:(draft.symbols||[]).map(s=>s.mounting_wall_id===wallId&&projection(s.center,wall)>t ? {...s,mounting_wall_id:id} : s)}
@@ -90,7 +90,7 @@ export function moveConnectedWall(draft,wall,options={}) {
     const angle=Math.atan2(updated.end.y-updated.start.y,updated.end.x-updated.start.x)-Math.atan2(old.end.y-old.start.y,old.end.x-old.start.x)
     const points=o.points.map(p=>({x:target.x+(p.x-center.x)*Math.cos(angle)-(p.y-center.y)*Math.sin(angle),
       y:target.y+(p.x-center.x)*Math.sin(angle)+(p.y-center.y)*Math.cos(angle)}))
-    if(!points.every(p=>onWall(p,updated)))throw new Error('Wall edit would move its opening outside the wall span.')
+    if(!points.every(p=>onWall(p,updated)))throw new Error('A door or window would not fit on this wall any more. Move or remove it first.')
     return {...o,points}
   })
   for(const symbol of draft.symbols||[]) {
@@ -112,9 +112,10 @@ export function moveConnectedWall(draft,wall,options={}) {
 
 export function deleteConnectedWall(draft,id,{detachMounted=false}={}) {
   const wall=draft.walls.find(w=>w.id===id)
-  if((!detachMounted&&(draft.symbols||[]).some(s=>active(s)&&s.mounting_wall_id===id))||
-    [...(draft.openings||[]),...(draft.source_openings||[])].some(o=>active(o)&&o.points?.every(p=>onWall(p,wall))))
-    throw new Error('Detach or reassign mounted devices/openings before deleting their wall.')
+  if([...(draft.openings||[]),...(draft.source_openings||[])].some(o=>active(o)&&o.points?.every(p=>onWall(p,wall))))
+    throw new Error('This wall has a door or window. Remove that first.')
+  if(!detachMounted&&(draft.symbols||[]).some(s=>active(s)&&s.mounting_wall_id===id))
+    throw new Error('Detach or reassign mounted devices before deleting their wall.')
   return {...draft,walls:draft.walls.map(w=>w.id===id?{...w,disposition:'rejected'}:w),
     symbols:(draft.symbols||[]).map(s=>active(s)&&s.mounting_wall_id===id ? {...s,mounting_wall_id:null,
       disposition:s.disposition==='added'?'added':'corrected'} : s)}

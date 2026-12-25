@@ -10,6 +10,7 @@ import { LAMPS_OFF, LAMPS_ON } from '../../viewer-3d/lamps.js'
 const TOOLS = [
   { id: 'select', label: 'Select', icon: 'select' },
   { id: 'draw', label: 'Draw a wall', icon: 'edit' },
+  { id: 'opening', label: 'Add a door or window', icon: 'door', flat: true },
   { id: 'place-device', label: 'Add a device', icon: 'device' },
   { id: 'wire', label: 'Draw a wire', icon: 'cable' },
   { id: 'room', label: 'Draw a room', icon: 'room', flat: true },
@@ -48,6 +49,15 @@ export function DeviceFlyout({ kinds, value, onChoose, onFind, onClose }) {
   </Flyout>
 }
 
+/** Which of the two the next click on a wall adds, and how wide it will be. */
+export function OpeningFlyout({ kind, sizes, onKind, onClose }) {
+  return <Flyout title="Door or window" onClose={onClose}>
+    {[['door', 'Door', sizes.door_width_meters], ['window', 'Window', sizes.window_width_meters]].map(([id, label, width]) => <button key={id} type="button" className={row} aria-pressed={kind === id} onClick={() => onKind(id)}>
+      <Icon name={id}/>{label}<span className="ml-auto text-[15px] font-normal text-muted-foreground">{width} m wide</span></button>)}
+    <p className="m-0 px-2.5 py-1.5 text-[15px] text-muted-foreground">These are the usual sizes. Change one after you add it.</p>
+  </Flyout>
+}
+
 export function PlaceOptions({ unknown = 'Not chosen yet' }) {
   return <><option value="unknown">{unknown}</option>{PLACES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</>
 }
@@ -58,7 +68,7 @@ export function WireFlyout({ place, onPlace, onClose }) {
   </Flyout>
 }
 
-const LAYERS = [['source', 'Original drawing'], ['walls', 'Walls'], ['rooms', 'Room names and sizes', null, 'Room names'], ['symbols', 'Devices'], ['names', 'Device names', '2d'], ['wirings', 'Wiring'], ['dimensions', 'Measurements', '2d']]
+const LAYERS = [['source', 'Original drawing'], ['walls', 'Walls'], ['openings', 'Doors and windows'], ['rooms', 'Room names and sizes', null, 'Room names'], ['symbols', 'Devices'], ['names', 'Device names', '2d'], ['wirings', 'Wiring'], ['dimensions', 'Measurements', '2d']]
 const SOLID = [['fullWalls', 'Full height walls'], ['clearWalls', 'See through the walls'], ['roof', 'Roof']]
 const check = 'flex min-h-10.5 cursor-pointer items-center gap-3 rounded-md px-2.5 hover:bg-accent'
 const box = 'm-0 size-5 shrink-0 accent-foreground focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring'

@@ -105,11 +105,12 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
   const [view, setView] = useState('2d')
   const { preferences } = useUserPreferences()
   const submission = usePlanSubmission(projectId, floorPlanId)
-  const [layers, setLayers] = useState(() => ({ walls: preferences.walls, rooms: true, symbols: preferences.symbols, names: false, dimensions: true, wirings: preferences.wiring, source: preferences.blueprint }))
+  const [layers, setLayers] = useState(() => ({ walls: preferences.walls, openings: true, rooms: true, symbols: preferences.symbols, names: false, dimensions: true, wirings: preferences.wiring, source: preferences.blueprint }))
   // A started wall, room or distance ends when another tool is taken.
   const [tool, setToolName] = useState('select'), [editingSession, setEditingSession] = useState(0)
   const setTool = useCallback(next => { setToolName(next); setEditingSession(value => value + 1) }, [])
   const [placementLegendId, setPlacementLegendId] = useState('')
+  const [openingKind, setOpeningKind] = useState('door')
   const [chosenWireMethod, setDrawingWireMethod] = useState(null)
   const drawingWireMethod = chosenWireMethod ?? predominantWireMethod(draft?.wirings)
   const [drawingPending,setDrawingPending] = useState(false)
@@ -304,7 +305,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
   })
 
   const selectedEntity = useMemo(() => (
-    selected && draft ? draft[`${selected.kind}s`].find((item) => item.id === selected.id && item.disposition !== 'rejected') : null
+    selected && draft ? draft[`${selected.kind}s`]?.find((item) => item.id === selected.id && item.disposition !== 'rejected') : null
   ), [draft, selected])
   const focusWireHeight=measurementFocus.kind==='wire-height' && selectedEntity?.id===measurementFocus.target
   const focusDeviceHeight=measurementFocus.kind==='device-height' && selectedEntity?.id===measurementFocus.target
@@ -443,6 +444,23 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
     pushDraft({ ...draft, rooms: nextRooms })
   }
 
+  /** A door or window on a wall. Its card opens, so its size can be corrected. */
+  function addOpening(opening) {
+    if (!canEdit || saveState.status === 'saving') return
+    const id = nextManualId(history.flatMap(entry => entry.openings || []), 'manual-opening')
+    pushDraft({ ...draft, openings: [...(draft.openings || []), { id, disposition: 'added', ...opening }] }, { autoConnect: false })
+    setSelected({ kind: 'opening', id }); setLayers(current => ({ ...current, openings: true }))
+  }
+
+  function updateOpening(opening) {
+    const disposition = opening.disposition === 'added' ? 'added' : 'corrected'
+    pushDraft({ ...draft, openings: draft.openings.map(item => item.id === opening.id ? { ...opening, disposition } : item) }, { autoConnect: false })
+  }
+
+  function removeOpening(id) {
+    pushDraft({ ...draft, openings: draft.openings.map(item => item.id === id ? { ...item, disposition: 'rejected' } : item) }, { autoConnect: false })
+  }
+
   function updateSymbol(symbol, snap = null) {
     if (saveState.status === 'saving') return false
     const plane = state.record.candidate.payload.source_plane
@@ -559,6 +577,6 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
     focusWireHeight, focusDeviceHeight, focusWiring, repairEndpoint, repairPlacement, presentations, bomPreview, unsaved, selectItem, locateItem,
     pushDraft, handleUndo, handleRedo, handleAddWall, handleUpdateWall, handleDeleteWall, excludeStaleRooms, updateSelected, updateDeviceType, updateRoom,
     updateSymbol, removeSymbol, moveWirePoint, handleAddWire, editWireNetwork, addEntity, saveReview, lists, setLists, submission, scores, toCheck,
-    addRoom, setScaleRevision, productPreview,
+    addRoom, openingKind, setOpeningKind, addOpening, updateOpening, removeOpening, setScaleRevision, productPreview,
   }
 }
