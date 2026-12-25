@@ -15,15 +15,15 @@ import { PDFExportButton } from './PDFExportButton.jsx'
 // The Client's cost is the BOM an Admin captures when approving a Designer
 // proposal (panel audit D1). Staff see the same captured copy here.
 function ApprovedBOMSection({ projectId, approved }) {
-  if (approved.state === 'loading') return <Loading label="Loading the Client's approved BOM…" rows={2}/>
+  if (approved.state === 'loading') return <Loading label="Loading what the Client sees…" rows={2}/>
   if (approved.state === 'unavailable') return null  // project missing or not accessible; the page already says so
   if (approved.state === 'error') return <p role="alert">{approved.error}</p>
-  if (!approved.value?.estimate) return <section className="workflow-panel" aria-labelledby="approved-bom-title">
-    <h2 id="approved-bom-title">Client cost</h2>
-    <p>Not published yet. An Admin publishes the approved BOM after approving a Designer proposal. Until then, the bill of materials below is the working total.</p>
+  if (!approved.value?.estimate) return <section className="rounded-lg bg-muted px-5 py-4" aria-labelledby="approved-bom-title">
+    <h2 id="approved-bom-title" className="m-0 text-lg font-semibold">What the Client sees</h2>
+    <p className="mt-1 mb-0">Nothing yet. After an Admin approves a plan, the Client gets its material list. Until then, the list below is the working total.</p>
   </section>
   return <>
-    <p className="studio-panel-note">Client cost, published {new Date(approved.value.published_at).toLocaleString()}. Later changes to the plans don't change it until an Admin approves and publishes again.</p>
+    <p className="m-0 text-muted-foreground">What the Client sees since {new Date(approved.value.published_at).toLocaleString()}. Later changes to the plans don’t change it until an Admin approves again.</p>
     <ApprovedClientBOM estimate={approved.value.estimate} projectId={projectId} decision={approved.value.decision} bidUrl={`/projects/${projectId}/bid-summary`} />
   </>
 }
@@ -134,7 +134,7 @@ function EstimateWorkspace({ projectId, session }) {
       if (controller.signal.aborted) return
       if (error.status === 401) { window.location.replace('#/signin?reason=session-expired'); return }
       if (error.status === 404) { setApproved({ state: 'unavailable' }); return }
-      setApproved({ state: 'error', error: 'The approved BOM could not be loaded. The bill of materials below is unaffected.' })
+      setApproved({ state: 'error', error: 'What the Client sees could not be loaded. The material list below is not affected.' })
     })
     return () => controller.abort()
   }, [projectId, attempt])
@@ -178,8 +178,8 @@ function EstimateWorkspace({ projectId, session }) {
   }
 
   return <article className="studio-estimate-page" aria-labelledby="estimate-title">
-    <a className="project-back-link" href={getProjectHref(projectId)}>← Back to project</a>
-    <header className="studio-page-heading"><div><span className="project-kicker mono">ALL FLOORS AND PLANS</span><h1 id="estimate-title">Overall project estimate</h1><p>Every floor and plan combined, from saved plans and database prices. The Client sees only the BOM an Admin approves.</p></div><Button variant="outline" disabled={saveState !== 'idle'} onClick={reloadInputs}>Reload inputs</Button></header>
+    <header><a className="font-medium text-foreground underline underline-offset-3" href={getProjectHref(projectId)}>Back to the project</a>
+      <div className="mt-2 flex flex-wrap items-end justify-between gap-x-6 gap-y-3"><div><h1 id="estimate-title" className="m-0 text-[32px] leading-tight font-semibold tracking-[-.02em]">Materials and cost</h1><p className="mt-1.5 mb-0 text-muted-foreground">All floors and plans together. The Client sees only the list that an Admin approves.</p></div><Button variant="outline" disabled={saveState !== 'idle'} onClick={reloadInputs}>Reload</Button></div></header>
     <ApprovedBOMSection projectId={projectId} approved={approved} />
     <BOMPanel projectId={projectId} estimate={selected} refreshKey={attempt} designer={designer} onPriceVersionsChange={updatePriceVersions} onPricesApplied={applyClientPricing}/>
     {historyError && !legacy && <p role="alert">{historyError}</p>}

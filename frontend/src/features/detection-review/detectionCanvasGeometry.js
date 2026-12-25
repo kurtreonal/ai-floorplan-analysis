@@ -17,7 +17,9 @@ export function drawingBounds(draft, width, height) {
   return count ? {x:left,y:top,width:Math.max(1,right-left),height:Math.max(1,bottom-top)} : {x:0,y:0,width,height}
 }
 
-export function focusCanvasItem(draft, selection, viewport, minimumSpan = 64) {
+/** Brings an item into the free part of the view. The view stays where it is when the item already
+ *  shows at full size. Otherwise it moves there, at full size or at the closer look of the person. */
+export function focusCanvasItem(draft, selection, viewport, current) {
   const item = draft?.[`${selection?.kind}s`]?.find(value => value.id === selection.id && value.disposition !== 'rejected')
   if (!item) return null
   const points = (selection.kind === 'symbol' ? [item.center]
@@ -26,7 +28,9 @@ export function focusCanvasItem(draft, selection, viewport, minimumSpan = 64) {
   if (!points?.length || !(viewport.width > 0 && viewport.height > 0)) return null
   const xs = points.map(point => point.x), ys = points.map(point => point.y)
   const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys)
-  const scale = Math.min(8, viewport.width / Math.max(minimumSpan, (right - left) * 1.25), viewport.height / Math.max(minimumSpan, (bottom - top) * 1.25))
+  const scale = Math.min(current.scale >= .9 ? current.scale : 1, viewport.width / ((right - left) * 1.25 || 1), viewport.height / ((bottom - top) * 1.25 || 1))
+  const shows = (from, to, start, size, offset) => from * scale + offset >= start && to * scale + offset <= start + size
+  if (scale === current.scale && shows(left, right, viewport.x, viewport.width, current.x) && shows(top, bottom, viewport.y, viewport.height, current.y)) return current
   return { scale, x: viewport.x + viewport.width / 2 - (left + right) / 2 * scale,
     y: viewport.y + viewport.height / 2 - (top + bottom) / 2 * scale }
 }

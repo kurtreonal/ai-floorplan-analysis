@@ -1,0 +1,54 @@
+import { useId, useRef, useState } from 'react'
+import { groupLegendChoices } from '../../../api/legendChoices.js'
+import { isWiringLegend } from '../../../api/symbolLegends.js'
+import { Checkbox } from '../../../components/ui/checkbox.jsx'
+import { FormField } from '../../../components/ui/form-field.jsx'
+import { NativeSelect } from '../../../components/ui/native-select.jsx'
+import { detachDevice } from '../deviceConnections.js'
+import { relatedSymbolIds } from '../devicePresentation.js'
+import { roomAt } from '../deviceScores.js'
+import { CardMore, CardTitle, Facts, Note, NumberField, Pair, PointFields, Question, SmallButton } from './CardParts.jsx'
+import { deviceNote, routeToPanel } from './planTodo.js'
+
+const REFERENCES = [['device_center', 'The middle of the device'], ['box_bottom', 'The bottom of the box'], ['connection_terminal', 'The point where the wire joins'], ['legacy_unspecified', 'Not recorded']]
+
+export function DeviceCard({ editor, moving, onMove }) {
+  const { canEdit, draft, state, scores, presentations, toCheck, selectedEntity: device, focusDeviceHeight, updateSymbol, updateDeviceType, removeSymbol, pushDraft, openProduct, selected } = editor
+  const id = useId(), type = useRef(null), about = presentations[device.id]
+  const asked = toCheck.some(symbol => symbol.id === device.id), others = relatedSymbolIds(draft.symbols, device.id, state.record).length - 1
+  // An answer about one doubtful device is not an answer about the others like it.
+  const [all, setAll] = useState(!asked), change = patch => updateDeviceType(patch, !all)
+  const provisional = about.gangProposal?.basis === 'user_requested_default', walls = draft.walls.filter(wall => wall.disposition !== 'rejected')
+  const wired = draft.wirings.some(wire => wire.disposition !== 'rejected' && wire.device_attachments?.some(contact => contact.symbol_id === device.id))
+  const scale = state.record.routing_context?.pixels_per_meter, route = about.family !== 'panel' && routeToPanel({ draft, presentations, id: device.id })
+  const place = roomAt(device.center, draft.rooms), note = [place && `In ${place}`, deviceNote(device, scores)].filter(Boolean).join('. ')
+  return <>
+    <CardTitle note={note}>{about.name}</CardTitle>
+    {asked && (about.mapped ? <Question title={`Is “${about.name}” right?`} actions={canEdit && <><SmallButton variant="secondary" onClick={() => updateSymbol({ ...device, disposition: 'accepted' })}>Yes, keep it</SmallButton><SmallButton onClick={() => type.current?.querySelector('select')?.focus()}>No, change it</SmallButton><SmallButton onClick={() => removeSymbol(device.id)}>Not a device</SmallButton></>}>The software was not sure (score {scores[device.id].toFixed(2)}). Compare it with the drawing.</Question>
+      : <Question title="What is this?">The software found a mark here but no type that fits. Choose its type, or remove it.</Question>)}
+    {!asked && !wired && about.family !== 'annotation' && about.family !== 'panel' && draft.wirings.length > 0 && <Question title="No wire reaches this device yet">Draw a wire to it, or drag the end of a wire onto it.</Question>}
+    {provisional && !device.gang_count_confirmed && <Question title="Is this a one-gang switch?" actions={canEdit && <SmallButton variant="secondary" disabled={!device.symbol_legend_id} onClick={() => updateDeviceType({ symbol_legend_id: device.symbol_legend_id, gang_count_confirmed: true })}>Yes, it is</SmallButton>}>The drawing does not say how many switches share the box. Choose another type if it is not one.</Question>}
+    <fieldset disabled={!canEdit} className="m-0 flex min-w-0 flex-col gap-3.5 border-0 p-0">
+      <div ref={type}><FormField id={`${id}-type`} label="Type">{field => <NativeSelect {...field} value={device.symbol_legend_id || ''} onChange={event => change({ symbol_legend_id: event.target.value ? Number(event.target.value) : null, custom_unit_price: null, ...(provisional ? { gang_count_confirmed: Boolean(event.target.value) } : {}) })}>
+        <option value="">Not chosen</option>
+        {groupLegendChoices(state.legends, { selectedId: device.symbol_legend_id }).filter(legend => !isWiringLegend(legend) || legend.id === device.symbol_legend_id).map(legend => <option key={legend.id} value={legend.id}>{legend.displayName}</option>)}
+      </NativeSelect>}</FormField></div>
+      {others > 0 && <label className="-mt-1.5 flex cursor-pointer items-center gap-2.5 text-[15px]"><Checkbox checked={all} onChange={event => setAll(event.target.checked)}/>Also change the {others === 1 ? 'other one' : `${others} others`} like it</label>}
+      <Pair>
+        <NumberField id={`${id}-height`} data-device-height autoFocus={focusDeviceHeight} label="Height, m" max={100} step="0.01" value={device.mounting_height_meters} onChange={value => updateSymbol({ ...device, mounting_height_meters: value, mounting_reference: device.mounting_reference || (device.mounting_height_meters == null ? 'device_center' : 'legacy_unspecified'), mounting_height_source: 'designer' })}/>
+        {about?.family !== 'panel' && <div className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">To the panel</span><p className="m-0 flex min-h-11 items-center">{!route ? 'No route' : scale > 0 ? `${(route.length / scale).toFixed(1)} m on the plan` : 'Shown in blue'}</p></div>}
+      </Pair>
+      {canEdit && <div className="flex flex-wrap gap-2"><SmallButton aria-pressed={moving} variant={moving ? 'secondary' : 'outline'} onClick={onMove}>{moving ? 'Stop moving' : 'Move'}</SmallButton><SmallButton onClick={() => openProduct(selected)}>Brand and product</SmallButton><SmallButton variant="destructive" onClick={() => removeSymbol(device.id)}>Remove</SmallButton></div>}
+      <CardMore open={focusDeviceHeight}>
+        <Facts items={[['Found by', device.disposition === 'added' || !(device.id in scores) && !about.trainingLegend ? 'Placed by hand' : `The software${device.id in scores ? `, score ${scores[device.id].toFixed(2)}` : ''}`], ['On the drawing', about.trainingLegend && `${about.trainingLegend.name}, entry ${about.trainingLegend.legend_entry}`]]}/>
+        <FormField id={`${id}-reference`} label="Measure the height to">{field => <NativeSelect {...field} value={device.mounting_reference || 'legacy_unspecified'} onChange={event => updateSymbol({ ...device, mounting_reference: event.target.value, mounting_height_source: 'designer' })}>{REFERENCES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</NativeSelect>}</FormField>
+        <NumberField id={`${id}-joint`} label="Wire joint, m above or below" hint="Leave it empty if the wire joins at the height above." min={-10} max={10} step="0.001" value={device.terminal_offset_meters} onChange={value => updateSymbol({ ...device, terminal_offset_meters: value })}/>
+        <FormField id={`${id}-wall`} label="On the wall">{field => <NativeSelect {...field} value={device.mounting_wall_id ?? ''} onChange={event => updateSymbol({ ...device, mounting_wall_id: event.target.value || null })}><option value="">The nearest one</option>{walls.map((wall, index) => <option key={wall.id} value={wall.id}>Wall {index + 1}</option>)}</NativeSelect>}</FormField>
+        <NumberField id={`${id}-price`} label="Your own price for one, PHP" hint="It also counts for the others like it. VED’s price list does not change." max={1e9} step="0.01" value={device.custom_unit_price} onChange={value => change({ custom_unit_price: value })}/>
+        <PointFields id={`${id}-place`} label="Place on the drawing" value={device.center} onChange={center => updateSymbol({ ...device, center })}/>
+        {wired && <SmallButton onClick={() => pushDraft(detachDevice(draft, device.id))}>Take it off the wire</SmallButton>}
+      </CardMore>
+    </fieldset>
+    {!canEdit && <Note>Only the plan’s designer can change it.</Note>}
+  </>
+}

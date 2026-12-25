@@ -6,12 +6,12 @@ import { cn } from '../../lib/utils.js'
 import { Icon } from './icon.jsx'
 import { Input } from './input.jsx'
 
-/** `options`: [{ id, label, description, group }], each group together. `value` is the id of the choice, or ''. */
-export function Combobox({ id, options, value, onChange, placeholder = 'Type to search', className, ...props }) {
+/** `options`: [{ id, label, description, group }], each group together. `value` is the id of the choice, or ''. `match` replaces the usual search. */
+export function Combobox({ id, options, value, onChange, placeholder = 'Type to search', match = matches, className, ...props }) {
   const listId = useId(), list = useRef(null), field = useRef(null)
   const [open, setOpen] = useState(false), [typed, setTyped] = useState(null), [at, setAt] = useState(0)
   const chosen = options.find(option => String(option.id) === String(value))
-  const found = typed ? options.filter(option => matches(option, typed)) : options
+  const found = typed ? options.filter(option => match(option, typed)) : options
   const active = open ? found[Math.min(at, found.length - 1)] : null
   const optionId = option => `${listId}-${option.id}`
 

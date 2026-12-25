@@ -1,30 +1,17 @@
 import {ProjectBudgetSummary} from '../projects/ProjectBudgetSummary.jsx'
 import {layoutValues} from '../projects/projectIntake.js'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { fetchBOM, downloadBOM, downloadDraftBOM } from '../../api/bom.js'
 import { Button } from '../../components/ui/button.jsx'
 import { orderList } from '../../utils/listOrder.js'
 import { useBOMPricing } from './useBOMPricing.js'
 import { BOMPricingControls } from './BOMPricingControls.jsx'
-import { BOMTable } from './BOMTable.jsx'
+import { CompactBOMTable } from './CompactBOMTable.jsx'
+import { Loading } from '../../components/ui/loading.jsx'
 import {LAYOUT_TYPES} from '../projects/projectIntake.js'
 import { PDFExportButton } from './PDFExportButton.jsx'
 
-const pricingLabels = {
-  compatible_conduit_required:'Admin must configure a compatible wire / conduit pair',
-  item_price_review_required:'Client specification changed; upload an updated BOM',
-  electrical_assignment_required:'Electrical assignment required',
-  measurement_incomplete:'Complete route measurements required',
-  conductor_count_required:'Set conductor count for this single-core wire',
-  scale_required: 'Set plan scale once', classification_required: 'Unclassified',
-  material_not_found: 'Upload client BOM pricing', ambiguous_material: 'Product specification is ambiguous',
-  purchase_unit_required: 'Purchase-unit conversion needed', missing_price: 'Price missing', priced: 'Priced',
-  missing_project_material_price: 'Not priced in client import',
-  project_material_identity_changed: 'Material changed; review client mapping',
-  network_material_review_required: 'Review overlapping path materials',
-}
-
-export function BOMPanel({ projectId, floorPlanId, processingJobId, estimate, refreshKey = 0, draftPreview = null, designer = false, unsaved = false, onPriceVersionsChange, onPricesApplied, onUseRuler, onEditScale,onBOMChange,onEditWorkspaceMaterials }) {
+export function BOMPanel({ projectId, floorPlanId, processingJobId, estimate, refreshKey = 0, draftPreview = null, designer = false, unsaved = false, onPriceVersionsChange, onPricesApplied, onUseRuler, onEditScale,onBOMChange,onEditWorkspaceMaterials,onEditProduct,actions }) {
   const [loadedBOM, setBOM] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -84,24 +71,28 @@ export function BOMPanel({ projectId, floorPlanId, processingJobId, estimate, re
     } catch (failure) { if (!controller.signal.aborted) setError(failure.message) }
     finally { if (!controller.signal.aborted) setBusy(false) }
   }
-  return <section className="studio-panel studio-bom-panel" aria-labelledby="bom-title"><div className="studio-panel-heading"><h2 id="bom-title">Bill of materials</h2>
-    <div>{onEditScale && <Button variant="outline" onClick={()=>onEditScale('scale')}>Plan measurements</Button>}{designer && <><input ref={pricingFile} className="sr-only" aria-label="Upload client BOM file" type="file" accept=".xlsx,.csv" disabled={pricing.locked} onChange={event=>{pricing.uploaded(event.target.files?.[0]);event.target.value=''}}/>
-      <Button variant="outline" disabled={pricing.locked} onClick={()=>pricingFile.current?.click()}>Upload BOM</Button>
-      </>}
-    {designer && <Button variant="outline" disabled={!planningOptions} onClick={()=>openMaterialEditor('wire-product')}>Material settings in workspace</Button>}
-    <Button variant="ghost" disabled={busy} onClick={()=>setPricingRevision(n=>n+1)}>Refresh BOM</Button>
-    <Button variant="outline" disabled={!bom?.planning || busy} onClick={() => exportSnapshot(true)}>Download BOM</Button>
-    <PDFExportButton projectId={projectId} planning={bom?.planning} disabled={busy} subject={floorPlanId ? `Bill of materials - Plan ${floorPlanId}` : 'Project bill of materials'}/>
-    {!floorPlanId && <Button variant="outline" disabled={!estimate || busy} onClick={() => exportSnapshot()}>{busy ? 'Downloading…' : 'Download estimate BOM'}</Button>}</div></div>
-    {planningOptions && <div className="bom-layout-choice"><strong>{layoutValues(planningOptions.layout_type).map(type=>LAYOUT_TYPES.find(([key])=>key===type)?.[1]).filter(Boolean).join(' / ') || 'Layout type not set'}</strong><small>Material choices follow the layout selected before analysis. Change it on the project’s Plans tab, under More, “What the plan shows”.</small></div>}
-    {unsaved && <p role="status">{draftPreview ? 'Live draft quantities; saved estimate snapshots are unchanged.' : 'Unsaved changes: this BOM shows saved items. Save to refresh quantities.'}</p>}
+  // The plan editor has its own buttons for these two.
+  useImperativeHandle(actions, () => ({ download: () => exportSnapshot(true), upload: () => pricingFile.current?.click() }))
+  const kinds=layoutValues(planningOptions?.layout_type).map(type=>LAYOUT_TYPES.find(([key])=>key===type)?.[1]).filter(Boolean).join(' and ')
+  return <section className="min-w-0" aria-labelledby="bom-title">
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3"><h2 id="bom-title" className="m-0 text-[22px] leading-tight font-semibold tracking-[-.01em]">Material list</h2>
+      <div className="flex flex-wrap gap-2.5">{designer && <><input ref={pricingFile} className="sr-only" tabIndex={-1} aria-label="Upload client BOM file" type="file" accept=".xlsx,.csv" disabled={pricing.locked} onChange={event=>{pricing.uploaded(event.target.files?.[0]);event.target.value=''}}/>
+        <Button variant="outline" disabled={pricing.locked} onClick={()=>pricingFile.current?.click()}>Add the client’s prices</Button>
+        <Button variant="outline" disabled={!planningOptions} onClick={()=>openMaterialEditor('wire-product')}>Material choices</Button></>}
+      {onEditScale && <Button variant="outline" onClick={()=>onEditScale('scale')}>Check the scale</Button>}
+      <Button variant="outline" disabled={!bom?.planning || busy} onClick={() => exportSnapshot(true)}>Download for Excel</Button>
+      <PDFExportButton projectId={projectId} planning={bom?.planning} disabled={busy} label="Download as PDF" subject={floorPlanId ? `Bill of materials - Plan ${floorPlanId}` : 'Project bill of materials'}/>
+      {!floorPlanId && estimate && <Button variant="outline" disabled={busy} onClick={() => exportSnapshot()}>{busy ? 'Downloading…' : 'Download the saved estimate'}</Button>}
+      <Button variant="ghost" disabled={busy} onClick={()=>setPricingRevision(n=>n+1)}>Refresh</Button></div></div>
+    {planningOptions && <p className="mt-2 mb-0 text-[15px] leading-normal text-muted-foreground">{kinds ? `${kinds}. The list has the materials for this. ` : 'This has no layout type yet, so the list has everything. '}Change it on the project’s Plans tab, under More, “What the plan shows”.</p>}
+    {unsaved && <p role="status" className="mt-2 mb-0 text-[15px]">{draftPreview ? 'This counts the plan as it is on your screen now.' : 'This list shows the last saved plan. Save your changes to update it.'}</p>}
     {designer && <BOMPricingControls model={pricing}/>}
-    {bom?.planning && <>
-      {bom.planning.items.length || pricing.active ? <BOMTable planning={bom.planning} pricing={pricing} pricingLabels={pricingLabels} onUseRuler={onUseRuler} onEditScale={onEditScale} onEditMaterials={designer ? openMaterialEditor:undefined} planScope={floorPlanId}/> : <p>No saved devices or wiring yet.</p>}
+    {bom?.planning && <div className="mt-4">
+      {bom.planning.items.length ? <CompactBOMTable planning={bom.planning} onUseRuler={onUseRuler} onEditScale={onEditScale} onEditMaterials={designer ? openMaterialEditor:undefined} onEditProduct={designer ? onEditProduct:undefined} planScope={floorPlanId}/> : <p>No saved devices or wiring yet.</p>}
       {bom.planning.cost_summary?.estimated
-        ? <small className="bom-compact-warning" role="note">Estimated from planning assumptions. Missing spans, heights or prices may make this total partial.</small>
-        : (bom.planning.unpriced_items>0 || bom.planning.missing_inputs?.length>0) && <small className="bom-compact-warning" role="note">Some items need prices or measurements. Any subtotal is partial.</small>}
-    </>}
+        ? <p className="mt-2 mb-0 text-[15px] text-muted-foreground" role="note">Some sizes are estimates, so the total can still change.</p>
+        : (bom.planning.unpriced_items>0 || bom.planning.missing_inputs?.length>0) && <p className="mt-2 mb-0 text-[15px] text-muted-foreground" role="note">Some items still need a price or a length, so the total is not complete.</p>}
+    </div>}
     {bom && !bom.planning && <>
       <p>{bom.layouts.length} reviewed floor snapshots. Raw detections are excluded from quantities.</p>
       {bom.components.length > 0 ? <div className="studio-table-scroll"><table className="studio-estimate-table"><thead><tr><th>Floor</th><th>Reviewed device</th><th>Quantity</th></tr></thead>
@@ -117,8 +108,8 @@ export function BOMPanel({ projectId, floorPlanId, processingJobId, estimate, re
       {bom.missing_layout_floors.length > 0 && <p role="note">Floors without reviewed layouts: {bom.missing_layout_floors.join(', ')}.</p>}
     </>}
     <ProjectBudgetSummary comparison={bom?.planning?.budget_comparison}/>
-    {error && <p role="alert">{error}</p>}
-    {draftPreview && !bom && !error && <p role="status">Updating takeoff from the canvas…</p>}
-    {estimate && <p>Download uses estimate version {estimate.version_number}, including its captured prices and additional materials—not today’s price list.</p>}
+    {error && <p role="alert" className="mt-4 mb-0 text-destructive">{error}</p>}
+    {!bom && !error && <Loading label={draftPreview ? 'Counting the plan…' : 'Loading the material list…'} className="mt-4"/>}
+    {estimate && <p className="mt-2 mb-0 text-[15px] text-muted-foreground">The saved estimate is version {estimate.version_number}. It keeps the prices of the day it was made.</p>}
   </section>
 }

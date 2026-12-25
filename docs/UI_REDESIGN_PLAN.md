@@ -49,7 +49,7 @@ canvas that the owner has. Nothing here changes prices, routing, permissions or 
 | U8 | Client pages, including phone | U5 | Done 24 December 2026 (see below) |
 | U9 | Prices and materials, People, Settings | U5 | Done 24 December 2026 (see below) |
 | Reviews | The Admin's Reviews: a list, and one page for each plan with its drawing, devices, cost and the decision. Adds one read-only address to the server | U9 | Done 25 December 2026 |
-| U10 | Plan editor and 3D view | U5 | Not started |
+| U10 | Plan editor and 3D view, the read-only 3D view of the Client and the Admin, and the material list | U5 | Done 25 December 2026 (see below) |
 | U11 | Remove the old icon package and unused CSS; walk every role once more | all | Not started |
 
 U3 is the only ticket that changes the server. T6.1 (placement rules screen) comes after U5,
@@ -105,7 +105,7 @@ New shared parts: `FormField` and `ChoiceGroup`, `FormDialog` and `ConfirmDialog
 - The Designer's second tab is "Waiting for others", not "With VED": those projects also wait for
   the Client, or for the software to read a plan.
 - The Designer's home has an Updates button beside the title. The panel it opens is the one from
-  the plan editor and still has its old look; U10 rebuilds it.
+  the plan editor; U10 gave it its new look.
 - A message from a Designer in a project says "Read the message from…" to an Admin, because the
   Designer usually writes to the Client.
 - "Publish the final bid" on the home page only opens the Costs tab. Nothing is published there.
@@ -123,7 +123,8 @@ Client account is deleted in People.
 New shared parts: `lib/useLoaded.js` (loads a page, and again when someone returns to it after a
 minute) and `lib/leftNote.js` (one line that the next page shows once).
 
-Found on the way, for U10: the "?" of the help button in the plan editor is dark on dark.
+Found on the way: the "?" of the help button in the plan editor was dark on dark. U10 moved the
+help into the plan's menu.
 
 ### After the owner tried U7
 
@@ -175,8 +176,9 @@ stage and `can_decide`, which the server returns. The pages are `ClientHome.jsx`
 While a form is being sent, its button takes `aria-disabled` instead of `disabled`, so the
 keyboard keeps its place. The form itself ignores a second press.
 
-Found on the way, for U10: the 3D view takes a plan without a scale to be 40 m long and draws
-devices at their true size on it, so on a small plan they are hard to see.
+Found on the way: the 3D view takes a plan without a scale to be 40 m long and draws devices at
+their true size on it, so on a small plan they are hard to see. Since U10 a device far from the
+camera shows as a sign that keeps its size.
 
 ### U9: differences from the design
 
@@ -211,7 +213,6 @@ New shared parts: `table.jsx`, `list-search.jsx` and `file-pick.jsx` in `compone
 
 Found on the way:
 - The Reviews page had an approved design but no ticket. The owner put it before U10; see below.
-- For U10: `features/detection-review/devicePicker.css` is not used by any file.
 
 ### Reviews: differences from the design
 
@@ -237,6 +238,63 @@ Admin's home opens it.
 Found on the way: a plan counts only the devices of its own layout type. A switch drawn on a Power
 plan is on the drawing but not in the material list, and no screen says so
 (`excluded_device_groups` in `draft_bom_service.py` has the number).
+
+### U10: differences from the design
+
+**Around the drawing**
+
+- The bell stays beside the plan's name. The panel it opens, which is also the Updates panel of the
+  Designer's home, has the new look: Changes, Comments and Messages, and a dot at what is new.
+- "Rename this plan" and "What the plan shows" are two items in the plan's menu, and "Main menu" is
+  there as well.
+- The right card also opens for scale and heights, paper, products and material choices, instead of
+  a dialog. "Find another device" and "Draw a wire" work the same way.
+- While the scale or the heights are only an estimate, a button beside the view buttons says so:
+  "Set the scale", "Check the scale" or "Check the heights".
+- "Send for review" with devices that still need an answer asks first, and offers "Send anyway".
+- There is no CSV of the material list in the editor, only Excel and PDF.
+- The full price table opens over the drawing, with "Back to the plan".
+- On a phone the drawing tools sit at the bottom, a card covers less than half of the screen, and
+  the plan's name keeps a row of its own.
+
+**Devices, walls and wires**
+
+- "Also change the N others like it" is a check mark in the device's card. It is on by default, and
+  off while the software is asking about one device. "Not a device" is one of the answers.
+- Scores are shown as "Score 0.58", never as a percentage. The length of a route is a length "on
+  the plan", and is left out when the plan has no scale.
+- The check of the wiring is part of the Wires list. A line in the material list names the device
+  types that the plan's layout type leaves out.
+- By keyboard: choose a tool, go to the plan with Tab, then the arrow keys move the mark and Enter
+  places it. "Add a … in the middle" does the same for one item. The frame around the plan shows
+  only for people who use Tab.
+- "Show" zooms to 100 % at most, so that the room stays in view. A device that already shows does
+  not make the plan jump.
+
+**3D**
+
+- From afar a device is a sign; close to it the app's own 3D model shows.
+- There are two more layers, "Roof" and "See through the walls". "See the whole plan" leaves a room.
+- Alt and drag moves a device on a wall up or down. Walls and wires drawn in 3D get the same usual
+  sizes as in 2D; exact values are set in the item's card.
+- The Client's plan and the Admin's review use the same 3D view without the tools
+  (`PlanView3D.jsx`). On a phone its buttons are under the plan.
+
+**Material list.** The design had no screen for the price table or the estimate page. Both now use
+one table (`CompactBOMTable.jsx`) with one line for each item, its conduit and wire below it, and a
+link to whatever is still missing. On a phone the numbers of an item stand under its name.
+
+Found on the way: "Retry" on the older pages was white on cream, because an old color name had
+changed its meaning. It is readable again.
+
+The editor is `DemoInterpretationPage.jsx` with its parts in `features/detection-review/editor/`:
+`usePlanEditor.js` holds the draft and every change to it, and the cards, lists, bars and dialogs
+only show it. The 3D view of the editor is `DraftRoomPreview.jsx`, on the shared parts in
+`features/viewer-3d/`. The server did not change.
+
+Still in the old look, for U11: the older pages that open from a plan's More button or an old link
+(found devices, 2D layout, saved 3D view), and the saved estimate of older projects on the estimate
+page.
 
 ### Until a screen has its own ticket
 

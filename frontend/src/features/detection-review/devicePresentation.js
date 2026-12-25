@@ -98,8 +98,9 @@ export function relatedSymbolIds(symbols, selectedId, record) {
   return symbols.filter(symbol => symbol.disposition !== 'rejected' && identity(symbol) === key).map(symbol => symbol.id)
 }
 
-export function updateRelatedSymbols(symbols, selectedId, record, patch) {
-  const ids = new Set(relatedSymbolIds(symbols,selectedId,record))
+// `only` leaves the others like it alone.
+export function updateRelatedSymbols(symbols, selectedId, record, patch, only = false) {
+  const ids = new Set(only ? [selectedId] : relatedSymbolIds(symbols,selectedId,record))
   // Never copy positions, deletion state or detector evidence across devices.
   const changes = Object.fromEntries(['symbol_legend_id','custom_unit_price','gang_count_confirmed'].filter(key => Object.hasOwn(patch,key)).map(key => [key,patch[key]]))
   return symbols.map(symbol => ids.has(symbol.id) ? {...symbol,...changes,

@@ -76,13 +76,13 @@ export function WorkspaceSidebar({ projectRoute, session, navigationBlocked = fa
   const notice = showBlockedNotice && navigationBlocked && <p role="alert" className="m-0 rounded-md bg-warning-soft px-3 py-2.5 text-[15px] leading-normal text-foreground">Save or cancel your position changes before leaving this editor.</p>
   const menu = { role, route: projectRoute, counts, onNavigate: handleNavigate }
 
-  // The plan editor fills the window, so its menu opens from a button.
-  if (projectRoute.view === 'demo-interpretation') return <div className="studio-editor-menu"><Sheet open={open} onOpenChange={setOpen}>
-    <SheetTrigger asChild><Button variant="outline" size="icon" aria-label="Open the menu"><Icon name="menu"/></Button></SheetTrigger>
-    <SheetContent><SheetTitle className="sr-only">Menu</SheetTitle><SheetDescription className="sr-only">Go to another part of VED.</SheetDescription>
+  // The plan editor fills the window. Its menu opens from the plan's own menu, or with Tab from the top of the page.
+  if (projectRoute.view === 'demo-interpretation') return <Sheet open={open} onOpenChange={setOpen}>
+    <SheetTrigger asChild><Button data-main-menu variant="outline" className="fixed top-3.5 left-3.5 z-30 not-focus-visible:sr-only"><Icon name="menu"/>Main menu</Button></SheetTrigger>
+    <SheetContent onOpenAutoFocus={event => { event.preventDefault(); event.currentTarget.focus() }}><SheetTitle className="sr-only">Menu</SheetTitle><SheetDescription className="sr-only">Go to another part of VED.</SheetDescription>
       <Brand onNavigate={handleNavigate}/><MenuItems {...menu}/>{notice}<Profile session={session} onNavigate={handleNavigate} className="mt-auto"/>
     </SheetContent>
-  </Sheet></div>
+  </Sheet>
 
   return <aside className={cn('sticky top-0 flex h-dvh flex-col gap-5.5 overflow-y-auto border-r border-border bg-muted px-3.5 pt-5 pb-3.5 text-foreground phone:static phone:h-auto phone:flex-row phone:flex-wrap phone:items-center phone:justify-between phone:gap-x-2.5 phone:gap-y-2 phone:border-r-0 phone:border-b phone:px-5 phone:py-2.5')}>
     <Brand onNavigate={handleNavigate}/>

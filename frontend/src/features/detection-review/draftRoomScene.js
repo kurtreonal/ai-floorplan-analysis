@@ -3,6 +3,10 @@
 import { draftWiringScene } from './draftWiringScene.js'
 import {sceneWallTopology} from '../../geometry/wallTopology.js'
 import {withMountingDefaults} from './deviceMounting.js'
+import { roomMeasurements } from './roomMeasurements.js'
+/** A room whose outline crosses itself or leaves the page has no floor to show. */
+export const roomShows = (room, width, height) => room.boundary.length >= 3 && room.boundary.length <= 512 && room.boundary.every(({ x, y }) => Number.isFinite(x) && Number.isFinite(y) && x >= 0 && y >= 0 && x <= width && y <= height) && isSimpleBoundary(room.boundary)
+
 function isSimpleBoundary(points) {
   const cross = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
   let area = 0
@@ -36,7 +40,8 @@ export function buildDraftRoomScene(draft, width, height, relativeHeight = 0.8, 
       throw new Error('A room boundary is outside the image. Correct its points in 2D first.')
     }
     if (!isSimpleBoundary(room.boundary)) throw new Error('A room boundary crosses itself or has no area. Correct its corners in 2D first.')
-    return { id: room.id, boundary: room.boundary.map(({ x, y }) => ({ x: x * scale, y: y * scale })) }
+    const middle = roomMeasurements(room.boundary).center
+    return { id: room.id, name: room.name || null, middle: middle ? { x: middle.x * scale, y: middle.y * scale } : null, boundary: room.boundary.map(({ x, y }) => ({ x: x * scale, y: y * scale })) }
   })
   const acceptedWalls = (draft.walls || []).filter((wall) => wall.disposition !== 'rejected')
   const wallBoxes = acceptedWalls.length > 0

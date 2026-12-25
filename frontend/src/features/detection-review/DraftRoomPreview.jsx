@@ -1,136 +1,154 @@
-import {selectionItems} from './workspaceSelection.js'
-import { useMemo, useRef,useEffect,useCallback } from 'react'
-import { Viewer3DCanvas } from '../viewer-3d/Viewer3DCanvas.jsx'
-import { Viewer3DErrorBoundary } from '../viewer-3d/Viewer3DErrorBoundary.jsx'
-import { buildDraftRoomScene } from './draftRoomScene.js'
-import { Button } from '../../components/ui/button.jsx'
-import { Settings2 } from 'lucide-react'
-import './planInformation.css'
-import { clampDevicePoint } from './devicePresentation.js'
-import { findWireEndpointSnap, findWireEndpointTargets } from './wirePathSnap.js'
+import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { useUserPreferences } from '../settings/useUserPreferences.js'
+import { devicePlacement } from '../viewer-3d/devicePlacement.js'
+import { savePicture } from '../viewer-3d/savePicture.js'
+import { studioProductRows } from '../viewer-3d/studioAssets.js'
+import { studioBounds } from '../viewer-3d/studioBounds.js'
+import { StudioCanvas } from '../viewer-3d/StudioCanvas.jsx'
 import { useSpatialDrawing } from '../viewer-3d/useSpatialDrawing.js'
-import {devicePlacement} from '../viewer-3d/devicePlacement.js'
-import {studioBounds} from '../viewer-3d/studioBounds.js'
+import { Viewer3DErrorBoundary } from '../viewer-3d/Viewer3DErrorBoundary.jsx'
+import { deviceWallSnap } from './deviceWallSnap.js'
+import { clampDevicePoint } from './devicePresentation.js'
+import { buildDraftRoomScene, roomShows } from './draftRoomScene.js'
+import { BottomBar, HintButton } from './editor/BottomBar.jsx'
+import { live } from './editor/planTodo.js'
+import { scaleTask } from './editor/editorWords.js'
+import { Pill, PillButton } from './editor/pills.jsx'
+import { findWireEndpointSnap, findWireEndpointTargets } from './wirePathSnap.js'
+import { WiringTargetChooser } from './WiringTargetChooser.jsx'
+import { selectionItems } from './workspaceSelection.js'
+import { LOW, TURN, turnWithKeys } from '../viewer-3d/viewKeys.js'
+import { ringClass } from './keyboardRing.js'
 
-function itemFocus(scene, target, product = false) {
-  if (!scene || !target) return null
-  const unit = scene.unitsPerMeter ?? 1
-  if (target.kind !== 'symbol') {
-    const collection = { wiring: 'draftWires', wall: 'walls', room: 'rooms' }[target.kind]
-    const item = scene[collection]?.find(value => value.id === target.id)
-    if (!item) return null
-    if (product && target.kind === 'wiring') return { point: item.points[0], distance: 3 * unit }
-    const framed = target.kind === 'wiring' ? { ...item, points: [...item.points, ...item.segments.flatMap(segment => [segment.start, segment.end])] } : item
-    const bounds = studioBounds({ [collection]: [framed] })
-    return { point: bounds.target, distance: Math.max(unit, bounds.extent) * 1.4 }
+const INTO_ROOM = [.18, 1, .7]
+
+/** The middle of one thing on the plan and how far the camera stands to see it with what is around it. */
+function placeOf(scene, item) {
+  if (!scene || !item) return null
+  const unit = scene.unitsPerMeter
+  if (item.kind === 'symbol') {
+    const symbol = scene.symbols.find(value => value.id === item.id)
+    return symbol ? { point: devicePlacement(symbol, scene, symbol.presentation?.family || 'unknown').position, distance: 8 * unit } : null
   }
-  const symbol = scene.symbols.find(value => value.id === target.id)
-  if (!symbol) return null
-  const family = symbol.presentation?.family || 'unknown'
-  const placement = devicePlacement(symbol, scene, family)
-  const normal = [Math.sin(placement.rotation), Math.cos(placement.rotation)]
-  return { point: placement.position, distance: (['linear-light', 'troffer'].includes(family) ? 2 : family === 'panel' ? 1.4 : product ? .75 : .85) * unit,
-    approach: placement.mount === 'wall' ? [normal[0] * 1.1 + normal[1] * .18, .18, normal[1] * 1.1 - normal[0] * .18] : placement.mount === 'ceiling' ? [.8, -.7, .8] : [1, .8, 1] }
+  const list = { wiring: 'draftWires', wall: 'walls', room: 'rooms' }[item.kind], found = scene[list]?.find(value => value.id === item.id)
+  if (!found) return null
+  const bounds = studioBounds({ elevation: scene.elevation, [list]: [item.kind === 'wiring' ? { ...found, points: [...found.points, ...found.segments.flatMap(({ start, end }) => [start, end])] } : found] })
+  return { point: bounds.target, distance: Math.max(2 * unit, bounds.extent) * 1.6 }
 }
 
-export function DraftRoomPreview({ draft, layers, width, height, projectId, presentations, selected, focusRequest = null, onSelect, onUpdateSymbol, onMoveWirePoint, navigationMode, routingContext, visibleRoomId = null,bom,productOverrides,onShowcaseChange,onEditProduct,productEditorOpen,onInspectItem,productEditTarget,
-  onAddWire,onAddWall,onDrawingPendingChange,onToolChange,onOpenMeasurements,editingSession=0,setupRevision=0,drawingWireMethod='unknown',drawingDisabled=false }) {
-  const { preferences } = useUserPreferences()
-  const controlsRef = useRef(null)
-  const viewportRef = useRef(null)
-  const wallHeight=routingContext?.ceiling_height_meters ?? 3
-  const longSideMeters=40 // Legacy preview framing only; never a scale input.
-  const confirmedScale=routingContext?.pixels_per_meter
-  const measuredLength=Number.isFinite(confirmedScale)&&confirmedScale>0 ? Math.max(width,height)/confirmedScale : null
-  const result = useMemo(() => {
+function leftOut({ devices, wires, rooms }) {
+  const parts = [[devices, 'device', 'devices'], [wires, 'wire', 'wires'], [rooms, 'room', 'rooms']].filter(([count]) => count).map(([count, one, many]) => `${count} ${count === 1 ? one : many}`)
+  if (!parts.length) return null
+  const one = devices + wires + rooms === 1
+  return { text: `${parts.join(' and ')} cannot be shown in 3D. Correct ${one ? 'it' : 'them'} in 2D first.` }
+}
+
+/** The plan in 3D: the same draft, cards and tools as on the flat plan. `controls` gets `leave()`, which
+ *  takes the camera up to the flat plan and resolves when it is there, and `picture()`, which saves what shows. */
+export function DraftRoomPreview({ controls, active, draft, layers, solid, width, height, projectId, bom, productOverrides, notice, warning, asks, route, inside, onLeaveRoom, routingContext, presentations,
+  selected, focusRequest = null, onSelect, onUpdateSymbol, onMoveWirePoint, onAddWire, onAddWall, placement, onPlaceDevice, navigationMode = 'select', onToolChange, editingSession = 0, onDrawingPendingChange,
+  drawingWireMethod = 'unknown', drawingDisabled = false, onOpenScale, scalePanelOpen }) {
+  const { preferences: { snapping } } = useUserPreferences()
+  const view = useRef(null), renderer = useRef(null), [ready, setReady] = useState(false), [angle, setAngle] = useState('side'), [touched, setTouched] = useState(false), [problem, setProblem] = useState(null)
+  const scale = routingContext?.pixels_per_meter, measured = Number.isFinite(scale) && scale > 0, wallHeight = routingContext?.ceiling_height_meters ?? 3
+  const { scene, error, lost } = useMemo(() => {
     try {
-      const scene = buildDraftRoomScene({...draft, rooms:draft.rooms.filter(room => layers.rooms && room.id === visibleRoomId)}, width, height, wallHeight * 10 / (measuredLength??longSideMeters), presentations,
-        { longSideMeters, pixelsPerMeter:confirmedScale, floorElevationMeters:routingContext?.floor_elevation_meters,
-          serviceHeightAboveFloor:routingContext?.service_height_above_floor_meters,mountingDefaults:routingContext?.mounting_defaults,
-          automaticHeights:routingContext?.height_mode==='automatic',
-          planningMountingHeights:routingContext?.mounting_defaults })
-      return { scene: { ...scene, walls: layers?.walls === false ? [] : scene.walls,
-        roofRooms: scene.rooms, rooms: layers?.rooms === false ? [] : scene.rooms, symbols: layers?.symbols === false ? [] : scene.symbols,
-        draftWires: layers?.wirings === false ? [] : scene.draftWires } }
-    }
-    catch (error) { return { error: error.message } }
-  }, [draft, layers, width, height, wallHeight, longSideMeters, presentations, routingContext,measuredLength,confirmedScale,visibleRoomId])
-  const drawing=useSpatialDrawing({tool:navigationMode,scene:result.scene,draft,context:routingContext,presentations,
-    method:drawingWireMethod,editingSession,onAddWire,onAddWall,onPendingChange:onDrawingPendingChange,onToolChange,
-    snapping:preferences.snapping,disabled:drawingDisabled,setupRevision})
-  const unmeasuredDevices = new Set(result.scene?.draftWires.flatMap(w => w.unmeasuredDeviceIds) || [])
-  const focusedProduct=useRef({key:null,point:null,last:null})
-  const focusedListItem=useRef({request:null,point:null,last:null})
-  const productPoint=useMemo(()=>itemFocus(result.scene,productEditTarget,true),[result.scene,productEditTarget])
-  const listPoint=useMemo(()=>itemFocus(result.scene,focusRequest),[result.scene,focusRequest])
-  const focusProduct=useCallback(ready=>{
-    if(ready===false){focusedProduct.current.last=null;focusedListItem.current.last=null;return}
-    const current=focusedProduct.current,controls=controlsRef.current
-    if(current.key && current.point?.point && controls?.focus && current.last!==current.key){controls.focus(current.point.point,current.point.distance,current.point.approach);current.last=current.key}
-    const list=focusedListItem.current
-    if(!current.key && list.request && list.point?.point && controls?.focus && list.last!==list.request){
-      const viewport=viewportRef.current?.querySelector('.viewer-3d-canvas')?.getBoundingClientRect()
-      const framing=list.request.kind!=='symbol' && viewport?.width>0 ? Math.max(1,viewport.height/viewport.width):1
-      controls.focus(list.point.point,list.point.distance*framing,list.point.approach);list.last=list.request
-    }
-  },[])
-  useEffect(()=>{
-    focusedProduct.current.key=productEditTarget?.id || null
-    focusedProduct.current.point=productPoint
-    if(!productEditTarget)focusedProduct.current.last=null
-    focusProduct()
-  },[productEditTarget,productPoint,focusProduct])
-  useEffect(()=>{
-    focusedListItem.current.request=focusRequest
-    focusedListItem.current.point=listPoint
-    focusProduct()
-  },[focusRequest,listPoint,focusProduct])
-  return <section ref={viewportRef} aria-label="Unfinished room preview">
-    <div className="studio-preview-overlay">
-    <details className="studio-preview-dimensions"><summary><Settings2 size={16} aria-hidden="true" />3D settings</summary>
-      <p>Preview dimensions are illustrative unless a confirmed scale and saved elevations are available. They do not approve or calibrate this plan.</p>
-      {unmeasuredDevices.size>0 && <p role="note">Unresolved vertical connections remain excluded. Resolve them in Plan measurements or the item inspector.</p>}
-      <p>Ceiling height: {wallHeight} mtrs {routingContext?.height_mode==='automatic' ? '· planning default':'· custom / illustrative'}</p>
-      <Button variant="outline" onClick={onOpenMeasurements}>Plan measurements</Button>
-      {measuredLength!=null&&<p>{routingContext?.estimated ? 'Estimated measurement basis is active.' : routingContext?.measurement_state==='known_reference' ? 'Known-reference scale is active.':'Source-sheet scale is active.'} Per-wall dimensions override illustrative defaults.</p>}
-      <p>Dimensions and route heights come from Plan measurements. Roof cover and equipment sizes remain illustrative.</p>
-    </details>
-    {(routingContext?.estimated || routingContext?.height_basis==='assumed' || measuredLength==null) && <small className="measurement-basis" role="status">{measuredLength==null ? 'Illustrative preview':'Estimated · planning assumptions'}</small>}
-    </div>
-    {result.error ? <p role="alert">{result.error}</p> : !drawing.active && !drawing.keepCanvas && result.scene.rooms.length === 0 && result.scene.walls.length === 0 && result.scene.symbols.length === 0 && result.scene.draftWires.length === 0 ? <p>No geometry yet. Return to 2D to add walls, devices or wiring.</p> :
-      <Viewer3DErrorBoundary projectId={projectId} title="Draft 3D preview unavailable">
-        <Viewer3DCanvas scene={result.scene} controlsRef={controlsRef} projectLabel={`VED project ${projectId}`}
-          bom={bom} productOverrides={productOverrides} selectedItems={selectionItems(selected)}
-          onControlsReady={focusProduct}
-          onEditProduct={onEditProduct} productEditorOpen={productEditorOpen} onInspectItem={onInspectItem}
-          onShowcaseChange={onShowcaseChange}
-          estimated={Boolean(routingContext?.estimated || routingContext?.height_basis==='assumed' || measuredLength==null)}
-          drawing={drawing} floorElevation={routingContext?.floor_elevation_meters}
-          selectedWireId={selected?.kind === 'wiring' ? selected.id : null}
-          selectedWallId={selected?.kind === 'wall' ? selected.id : null}
-          onSelectWire={(id,event) => onSelect?.({ kind: 'wiring', id },event)}
-          presentations={presentations}
-          onFindWireDeviceSnap={(id,index,point,distanceToSymbol,threshold,distanceToPath,allTargets=false) =>
-            preferences.snapping ? (allTargets ? findWireEndpointTargets : findWireEndpointSnap)(point,id,index,draft,presentations,threshold,distanceToSymbol,distanceToPath) : allTargets ? [] : null}
-          onMoveWirePoint={navigationMode === 'pan' || !onMoveWirePoint ? undefined : (id,index,point,snap) => {
-            const sourcePoint = { x: point.x / result.scene.sourceScale, y: point.y / result.scene.sourceScale }
-            if (snap) onMoveWirePoint(id,index,snap.point,snap)
-            else onMoveWirePoint(id,index,sourcePoint)
-          }}
-          selectedSymbolId={selected?.kind === 'symbol' ? selected.id : null} navigationMode={navigationMode}
-          onSelectSymbol={(id,event) => onSelect?.({ kind: 'symbol', id },event)}
-          onSelectWall={(id,event)=>onSelect?.({kind:'wall',id},event)}
-          onMoveSymbol={navigationMode === 'pan' || !onUpdateSymbol ? undefined : (id, point) => {
-            const symbol = draft.symbols.find((item) => item.id === id)
-            const center = clampDevicePoint({ x: point.x / result.scene.sourceScale, y: point.y / result.scene.sourceScale }, width, height)
-            if (symbol && center) onUpdateSymbol?.({ ...symbol, center,
-              ...(Number.isFinite(point.mountingHeight) ? { mounting_height_meters: point.mountingHeight,
-                mounting_reference: 'device_center', mounting_height_source: 'designer',
-                mounting_wall_id: point.mountingWallId || null } : {}) })
-          }} />
-      </Viewer3DErrorBoundary>}
-    {result.scene?.invalidSymbolCount > 0 && <p role="alert">{result.scene.invalidSymbolCount} invalid device positions omitted. Correct them in the inspector.</p>}
-    {result.scene?.invalidWiringCount > 0 && <p role="alert">{result.scene.invalidWiringCount} invalid wiring traces omitted. Correct their points in the inspector.</p>}
-  </section>
+      const rooms = draft.rooms.filter(live), shown = rooms.filter(room => roomShows(room, width, height))
+      // Without a scale the long side counts as 40 m. That is only for how the picture looks, never a measurement.
+      const built = buildDraftRoomScene({ ...draft, rooms: shown }, width, height, wallHeight * 10 / (measured ? Math.max(width, height) / scale : 40), presentations, { longSideMeters: 40, pixelsPerMeter: scale,
+        floorElevationMeters: routingContext?.floor_elevation_meters, serviceHeightAboveFloor: routingContext?.service_height_above_floor_meters, automaticHeights: routingContext?.height_mode === 'automatic',
+        mountingDefaults: routingContext?.mounting_defaults, planningMountingHeights: routingContext?.mounting_defaults })
+      return { lost: { devices: built.invalidSymbolCount, wires: built.invalidWiringCount, rooms: rooms.length - shown.length },
+        scene: { ...built, roofRooms: built.rooms, rooms: layers.rooms === false ? built.rooms.map(room => ({ ...room, name: null })) : built.rooms, walls: layers.walls === false ? [] : built.walls,
+          symbols: layers.symbols === false ? [] : built.symbols, draftWires: layers.wirings === false ? [] : built.draftWires } }
+    } catch (failure) { return { error: failure } }
+  }, [draft, layers, width, height, wallHeight, presentations, routingContext, measured, scale])
+  const products = useMemo(() => {
+    const rows = studioProductRows(bom)
+    for (const [id, product] of Object.entries(productOverrides || {})) rows[id] = { ...rows[id], ...product }
+    return rows
+  }, [bom, productOverrides])
+  const drawing = useSpatialDrawing({ tool: navigationMode, scene, draft, context: routingContext, presentations, method: drawingWireMethod, editingSession, onAddWire, onAddWall, onPendingChange: onDrawingPendingChange, onToolChange, snapping, disabled: drawingDisabled })
+
+  const latest = useRef(scene), asked = useRef(focusRequest)
+  useEffect(() => { latest.current = scene }, [scene])
+  const handleReady = useCallback(state => setReady(state !== false), [])
+  // Coming from the flat plan, the camera is above it and goes down to its usual place.
+  useEffect(() => { if (active && ready) view.current?.overview(.9) }, [active, ready])
+  useEffect(() => {
+    if (active && !ready || asked.current === focusRequest) return
+    asked.current = focusRequest
+    const place = active && placeOf(latest.current, focusRequest)
+    if (place) view.current?.near(place.point, place.distance)
+  }, [active, ready, focusRequest])
+  const room = inside && draft.rooms.find(item => item.id === inside.id && live(item))
+  useEffect(() => {
+    const plan = latest.current, target = active && ready && inside && plan?.rooms.find(item => item.id === inside.id)
+    if (target) view.current?.look(studioBounds({ elevation: plan.elevation, rooms: [target] }), INTO_ROOM, .8)
+  }, [active, ready, inside])
+  const wholePlan = () => { setAngle('side'); onLeaveRoom?.(); view.current?.overview() }
+
+  const task = onOpenScale ? scaleTask(routingContext) : null, estimated = Boolean(routingContext?.estimated || routingContext?.height_basis === 'assumed' || !measured)
+  useImperativeHandle(controls, () => ({
+    // A page in the background draws nothing, so do not wait for the camera longer than its way takes.
+    leave: () => Promise.race([Promise.resolve(view.current?.top(.45)), new Promise(done => setTimeout(done, 700))]),
+    async picture() {
+      try { await savePicture(renderer.current, `Planning picture${estimated ? ' with estimated sizes' : ''}. Not an approved electrical plan.`, `VED-plan-${projectId}.png`); setProblem(null) }
+      catch { setProblem({ wrong: true, text: 'The picture could not be saved. Try again.' }) }
+    },
+  }), [estimated, projectId])
+
+  const chosen = selected?.kind === 'symbol' ? draft.symbols.find(symbol => symbol.id === selected.id) : null, step = navigationMode === 'move' && !chosen ? 'select' : navigationMode
+  function moveDevice(point) {
+    const wall = snapping ? deviceWallSnap(point, chosen, draft, presentations[chosen.id], .6 * scene.unitsPerMeter / scene.sourceScale) : null
+    onUpdateSymbol({ ...chosen, center: wall?.point || point, ...(wall ? { mounting_wall_id: wall.wallId } : {}) })
+    onToolChange?.('select')
+  }
+  const placing = !active ? null : step === 'place-device' && placement && onPlaceDevice ? { family: placement.family, onPlace: onPlaceDevice }
+    : step === 'move' && onUpdateSymbol ? { family: presentations[chosen.id]?.family, onPlace: moveDevice } : null
+  const stop = () => { drawing.clear(); onToolChange?.('select') }, begun = drawing.vertices.length > 0
+  const empty = scene && !scene.symbols.length && !scene.walls.length && !scene.draftWires.length && !scene.rooms.length
+  const caution = warning || lost && leftOut(lost) || (empty ? { text: 'There is nothing on this plan yet. Draw a wall or add a device.' } : null)
+  const words = drawing.active && drawing.reason ? drawing.reason : { 'place-device': placement ? `Click the floor to place: ${placement.name}.` : 'Choose a device first.', move: 'Click the new place for the device.',
+    draw: begun ? 'Click where the wall ends.' : 'Click where the wall starts.', wire: drawing.vertices.length > 1 ? 'Click the next corner, or Done at the end.' : begun ? 'Click each corner, then the end.' : 'Click where the wire starts.' }[step]
+  const hint = words ? { text: words, actions: <>
+    {drawing.active && drawing.reason && !measured && task && <HintButton main onClick={() => onOpenScale(task.action)}>{task.label}</HintButton>}
+    {step === 'wire' && drawing.vertices.length > 1 && <HintButton main onClick={drawing.finish}>Done</HintButton>}
+    <HintButton onClick={stop}>Stop</HintButton></> }
+    : room ? { text: room.name ? `You are looking into ${room.name}.` : 'You are looking into one room.', actions: <HintButton onClick={wholePlan}>See the whole plan</HintButton> }
+      : !touched && !selected && !notice && !caution ? { text: 'Drag to turn the plan. Scroll or pinch to come closer.' } : null
+
+  if (error) return <div className="grid h-full place-content-center gap-3 p-6 text-center"><p role="alert" className="m-0 max-w-100">This plan cannot be shown in 3D yet. Check its walls and rooms in 2D first.</p></div>
+  return <div className="absolute inset-0" onPointerDown={() => setTouched(true)} onWheel={() => setTouched(true)}
+    onKeyDownCapture={event => { if (turnWithKeys(event, view.current)) setTouched(true) }}>
+    <Viewer3DErrorBoundary projectId={projectId} title="The 3D view is not available">
+      <StudioCanvas fromTop lookAround={false} label="The plan in 3D" className={`absolute inset-0 touch-none ${ringClass}`}
+        controlsRef={view} onControlsReady={handleReady} onAngle={setAngle} onCreated={state => { renderer.current = state }}
+        scene={scene} products={products} visibility={{ architecture: true, devices: true, wiring: true, roof: solid.roof }} wallMode={solid.clearWalls ? 'xray' : 'full'} wallTop={solid.fullWalls ? null : LOW * scene.unitsPerMeter}
+        signs lights={solid.lights} asks={asks} route={route} presentations={presentations} navigationMode={active ? step : 'select'} drawing={active ? drawing : null} placing={placing}
+        selectedItems={selectionItems(selected)} selectedSymbolId={selected?.kind === 'symbol' ? selected.id : null} selectedWireId={selected?.kind === 'wiring' ? selected.id : null} selectedWallId={selected?.kind === 'wall' ? selected.id : null}
+        onSelectSymbol={(id, event) => onSelect({ kind: 'symbol', id }, event)} onSelectWire={(id, event) => onSelect({ kind: 'wiring', id }, event)} onSelectWall={(id, event) => onSelect({ kind: 'wall', id }, event)}
+        onSelectRoom={(id, event) => onSelect({ kind: 'room', id }, event)} onSelectNothing={() => onSelect(null)}
+        onMoveSymbol={onUpdateSymbol && ((id, point) => {
+          const symbol = draft.symbols.find(item => item.id === id), center = clampDevicePoint({ x: point.x / scene.sourceScale, y: point.y / scene.sourceScale }, width, height)
+          if (!symbol || !center) return
+          onUpdateSymbol({ ...symbol, center, ...('mountingWallId' in point ? { mounting_wall_id: point.mountingWallId || null } : {}),
+            ...(Number.isFinite(point.mountingHeight) ? { mounting_height_meters: point.mountingHeight, mounting_reference: 'device_center', mounting_height_source: 'designer' } : {}) })
+          onSelect({ kind: 'symbol', id })
+        })}
+        onMoveWirePoint={onMoveWirePoint && ((id, index, point, snap) => {
+          if (snap) onMoveWirePoint(id, index, snap.point, snap)
+          else onMoveWirePoint(id, index, { x: point.x / scene.sourceScale, y: point.y / scene.sourceScale })
+        })}
+        onFindWireDeviceSnap={(id, index, point, distanceToSymbol, threshold, distanceToPath, allTargets = false) =>
+          snapping ? (allTargets ? findWireEndpointTargets : findWireEndpointSnap)(point, id, index, draft, presentations, threshold, distanceToSymbol, distanceToPath) : allTargets ? [] : null}/>
+    </Viewer3DErrorBoundary>
+    {drawing.choices && <WiringTargetChooser choices={drawing.choices} presentations={presentations} onPreview={drawing.preview} onChoose={drawing.choose} onCancel={drawing.cancelChoice}/>}
+    <BottomBar notice={problem || (drawing.error ? { wrong: true, text: drawing.error } : notice)} hint={hint} warning={caution}>
+      <Pill label="Zoom"><PillButton icon="minus" label="Zoom out" onClick={() => view.current?.zoom(1 / 1.3)}/><PillButton icon="plus" label="Zoom in" onClick={() => view.current?.zoom(1.3)}/><PillButton label="Reset view" onClick={wholePlan}>Reset view</PillButton></Pill>
+      <Pill label="Side of the plan" className="@max-[480px]/ed:order-1"><PillButton icon="rotate-left" label="Turn left" onClick={() => view.current?.turn(-TURN)}/><PillButton icon="rotate-right" label="Turn right" onClick={() => view.current?.turn(TURN)}/>
+        <PillButton label="Perspective" aria-pressed={angle === 'side'} onClick={wholePlan}>Perspective</PillButton><PillButton label="Top view" aria-pressed={angle === 'top'} onClick={() => { setAngle('top'); view.current?.top() }}>Top view</PillButton></Pill>
+      {task && <Pill label="Scale"><PillButton label={task.label} data-scale-button aria-haspopup="dialog" aria-expanded={scalePanelOpen} onClick={() => onOpenScale(task.action)}>{task.label}</PillButton></Pill>}
+    </BottomBar>
+  </div>
 }

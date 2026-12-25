@@ -1,11 +1,13 @@
-import {useRef,useState} from 'react'
-import {saveMaterialSelection} from '../../api/materialSelection.js'
-import {Button} from '../../components/ui/button.jsx'
+import { useId, useRef, useState } from 'react'
+import { saveMaterialSelection } from '../../api/materialSelection.js'
+import { Combobox } from '../../components/ui/combobox.jsx'
+import { FormField } from '../../components/ui/form-field.jsx'
+import { byBrand, priceOf } from '../estimation/materialWords.js'
+import { CardMore, Note, SmallButton } from './editor/CardParts.jsx'
 
-const money=product=>product?.unit_price==null?'Admin price required':new Intl.NumberFormat(undefined,{style:'currency',currency:product.currency || 'PHP'}).format(Number(product.unit_price))
-
+/** The brand and product of one device or of several alike. A choice is saved at once. */
 export function DeviceBrandEditor({projectId,floorPlanId,candidateRunId,item,planning,onSaved,onClose,targetItems}) {
-  const rows=planning.items || []
+  const field=useId(), rows=planning.items || []
   const targets=targetItems?.length ? targetItems : [item]
   const classFor=target=>target.class_id ?? rows.find(row=>row.kind==='device' && row.symbol_ids?.includes(target.id))?.class_id
   const group=planning.device_groups?.find(row=>row.class_id===classFor(item))
@@ -21,9 +23,8 @@ export function DeviceBrandEditor({projectId,floorPlanId,candidateRunId,item,pla
   const version=useRef(planning.material_selection_revision || 0)
   const itemMaterials=useRef({...planning.material_selection?.itemMaterials})
   const [hasOverride,setHasOverride]=useState(()=>targets.some(target=>planning.material_selection?.itemMaterials?.[`device:${target.id}`]?.candidate_run_id===candidateRunId))
-  const product=products.find(row=>String(row.id)===selected)
+  const product=products.find(row=>String(row.id)===selected), saving=status.kind==='saving'
   const quoteBasis=product?.scope?.split(' Reference quote: ')[1]
-  const brands=[...new Set(products.map(row=>row.brand || 'Unbranded'))].sort((a,b)=>a.localeCompare(b))
 
   async function persist(materialId,{reset=false,retryRequest=false}={}) {
     if(busy.current)return
@@ -39,33 +40,38 @@ export function DeviceBrandEditor({projectId,floorPlanId,candidateRunId,item,pla
     const request=retryRequest && retry.current ? retry.current : {requestId:crypto.randomUUID(),expectedVersion:version.current,settings:{itemMaterials:choices},materialId,reset}
     retry.current=request;busy.current=true
     if(!reset)setSelected(String(materialId))
-    setStatus({kind:'saving',message:'Saving brand and updating the device…'})
+    setStatus({kind:'saving',message:'Saving…'})
     try {
       const result=await saveMaterialSelection(projectId,{floorPlanId,...request})
       version.current=result.version_number;itemMaterials.current=request.settings.itemMaterials
       setHasOverride(targets.some(target=>request.settings.itemMaterials[`device:${target.id}`]?.candidate_run_id===candidateRunId))
       retry.current=null
-      setStatus({kind:'saved',message:'Brand saved. The 3D model and BOM are updating.'})
+      setStatus({kind:'saved',message:'Saved. The 3D view and the materials follow.'})
       onSaved?.({kind:'device',product:reset?null:chosen,ids:targets.map(target=>target.id),version:result.version_number})
     }catch(error){setSelected(previous);setStatus({kind:'error',message:error.message})}
     finally{busy.current=false}
   }
-  return <section className="workspace-product-form" aria-busy={status.kind==='saving'}>
-    <p>{targets.length>1?`${targets.length} selected devices. Only products compatible with every selected device are shown.`:'Changes save automatically for this device.'}</p>
-    <label className="studio-field">Brand and model<select aria-label="Device brand and model" disabled={status.kind==='saving'} value={selected} onChange={event=>persist(event.target.value)}>
-      <option value="" disabled>{ids.size>1?'Mixed products — choose one for all':'Choose a compatible brand / model'}</option>
-      {brands.map(brand=><optgroup key={brand} label={brand}>{products.filter(row=>(row.brand || 'Unbranded')===brand).map(row=><option key={row.id} value={row.id}>{row.name} · {money(row)}</option>)}</optgroup>)}
-    </select><small>Selecting a product changes its saved brand, 3D appearance and catalog price automatically.</small></label>
-    {!products.length && <p role="status">These devices have no compatible product in common. Select devices of the same type.</p>}
-    {product && <><p className="workspace-product-name">{product.brand} · {product.name}</p><p className="workspace-product-price">{product.scope_complete===false?'Listed components: ':''}{money(product)} / pcs</p>{product.specifications && <small>{product.specifications}</small>}
-      {quoteBasis && <p className="workspace-product-quote">Price reference: {quoteBasis}</p>}
-      {/family|configuration|to be specified/i.test(`${product.name} ${product.specifications || ''}`) && <p>This entry identifies a product family. Its 3D preview is representative until Admin specifies an exact model.</p>}
-      {product.scope_complete===false && <p>This is a partial assembly. Its price covers only the listed components; omitted installation parts still need a quote.</p>}
-      {product.scope && <details><summary>Included parts and quote basis</summary><p>{product.scope}</p></details>}
-      {product.unit_price==null && <p role="status">This model can be selected, but its cost stays unpriced until Admin records a quote for its exact components.</p>}
-      {product.source_references?.length>0 && <details><summary>Product references</summary>{product.source_references.filter(url=>url.startsWith('https://')).map(url=><p key={url}><a href={url} target="_blank" rel="noreferrer">Manufacturer / supplier reference</a></p>)}</details>}
+  return <section className="flex flex-col gap-3.5" aria-busy={saving}>
+    <Note>{targets.length>1 ? `This counts for all ${targets.length} devices. VED saves it at once.` : 'VED saves your choice at once.'}</Note>
+    <FormField id={field} label="Brand and product" hint={ids.size>1 ? 'These devices have different products now. Choose one for all of them.' : undefined}>{props=><Combobox {...props} data-device-product disabled={saving || !products.length} options={byBrand(products)} value={selected} placeholder="Choose a brand or product" onChange={id=>persist(id)}/>}</FormField>
+    {!products.length && <Note role="status">{targets.length>1 ? 'No product fits all of these devices. Choose devices of the same type.' : 'The catalog has no product for this device yet. An Admin can add one.'}</Note>}
+    {product && <>
+      <p className="m-0 text-[15px]">{product.brand && <b className="font-semibold">{product.brand} </b>}{product.name}<span className="block text-muted-foreground">{product.scope_complete===false && 'Listed parts only: '}{priceOf(product)}</span></p>
+      {product.specifications && <Note>{product.specifications}</Note>}
+      {quoteBasis && <Note>The price comes from: {quoteBasis}</Note>}
+      {/family|configuration|to be specified/i.test(`${product.name} ${product.specifications || ''}`) && <Note>This is a product family, not one exact model. The 3D view shows a typical one.</Note>}
+      {product.scope_complete===false && <Note>The price covers only the listed parts. The other parts still need a price.</Note>}
+      {product.unit_price==null && <Note role="status">It has no price yet, so its cost is missing until an Admin adds one.</Note>}
+      <div className="empty:hidden">
+        {product.scope && <CardMore title="What the price covers"><Note>{product.scope}</Note></CardMore>}
+        {product.source_references?.length>0 && <CardMore title="Where it comes from"><ul className="m-0 flex list-none flex-col gap-1.5 p-0 text-[15px]">{product.source_references.filter(url=>url.startsWith('https://')).map(url=><li key={url}><a className="underline underline-offset-3" href={url} target="_blank" rel="noreferrer">{new URL(url).hostname.replace(/^www\./,'')}</a></li>)}</ul></CardMore>}
+      </div>
     </>}
-    {status.message && <p role={status.kind==='error'?'alert':'status'}>{status.message}</p>}
-    <footer className="account-actions"><Button type="button" variant="outline" disabled={status.kind==='saving'} onClick={onClose}>Done</Button>{hasOverride && <Button type="button" variant="outline" disabled={status.kind==='saving'} onClick={()=>persist(null,{reset:true})}>Use plan default</Button>}{status.kind==='error' && <Button type="button" variant="outline" onClick={()=>persist(retry.current?.materialId,{reset:retry.current?.reset,retryRequest:true})}>Retry save</Button>}</footer>
+    {status.message && <p role={status.kind==='error'?'alert':'status'} className={status.kind==='error'?'m-0 text-[15px] text-destructive':'m-0 text-[15px]'}>{status.message}</p>}
+    <div className="flex flex-wrap gap-2">
+      {status.kind==='error' && <SmallButton variant="secondary" onClick={()=>persist(retry.current?.materialId,{reset:retry.current?.reset,retryRequest:true})}>Try again</SmallButton>}
+      <SmallButton disabled={saving} onClick={onClose}>Done</SmallButton>
+      {hasOverride && <SmallButton disabled={saving} onClick={()=>persist(null,{reset:true})}>Use the plan’s choice</SmallButton>}
+    </div>
   </section>
 }

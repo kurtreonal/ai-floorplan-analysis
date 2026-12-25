@@ -112,7 +112,7 @@ it('unfolds on a phone and closes after choosing', () => {
 
 it('opens the menu over the plan editor and gives the focus back', async () => {
   render(menu('DESIGNER', '/app/projects/15/floors/9/floor-plans/81/interpretation/103'))
-  const trigger = screen.getByRole('button', { name: 'Open the menu' })
+  const trigger = screen.getByRole('button', { name: 'Main menu' })
   fireEvent.click(trigger)
   const dialog = await screen.findByRole('dialog', { name: 'Menu' })
   await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true))

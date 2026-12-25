@@ -12,7 +12,7 @@ vi.mock('../../api/applicationDefaults.js', () => ({ applicationDefaults: vi.fn(
 vi.mock('../../api/clientWorkflow.js', () => ({ workflowRequest: vi.fn() }))
 vi.mock('../../api/projects.js', async original => ({ ...await original(), fetchProject: vi.fn() }))
 vi.mock('../../components/useMenuCounts.js', () => ({ refreshMenuCounts: vi.fn() }))
-vi.mock('../viewer-3d/Viewer3DCanvas.jsx', () => ({ Viewer3DCanvas: () => null }))
+vi.mock('../viewer-3d/PlanView3D.jsx', () => ({ PlanView3D: () => null }))
 vi.mock('../detection-review/DemoInterpretationCanvas.jsx', () => ({ DemoInterpretationCanvas: props => { drawn.props = props; return null } }))
 
 const ROW = { review_id: 31, revision_number: 2, latest_revision_number: 2, status: 'submitted', project_id: 5, project_name: 'Synthetic house', client_name: 'Carla Cruz', designer_name: 'Dan Reyes',

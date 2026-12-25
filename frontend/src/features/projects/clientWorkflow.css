@@ -2,7 +2,5 @@
 .studio-preferences-root .workflow-panel{background:var(--surface-card);color:var(--text-primary);border-color:var(--border)}
 .studio-preferences-root .workflow-panel p,.workflow-panel small{color:var(--text-secondary)}
 .workflow-panel details>summary{cursor:pointer;padding:12px 0;font-weight:600}
-.client-pricing-source{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px}
-.designer-instructions p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .project-budget-summary{display:flex;flex-wrap:wrap;gap:14px 28px;padding:16px 0}.project-budget-summary>div{display:grid;gap:5px}.project-budget-summary small{font-size:12px}.project-budget-summary strong{font-size:18px}.project-budget-summary>small{flex-basis:100%}
 .client-muted { color:var(--text-secondary,var(--ink-soft)); }

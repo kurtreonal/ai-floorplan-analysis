@@ -177,11 +177,11 @@ body {
 }
 
 .btn-dark {
-  background: var(--navy-deep);
-  color: var(--white);
+  background: var(--ved-ink);
+  color: var(--ved-on-ink);
 }
 
-.btn-dark:hover { background: var(--ink); }
+.btn-dark:hover { background: var(--ved-ink-hover); }
 
 .btn-outline-dark {
   background: transparent;

@@ -4,8 +4,8 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { useSpatialDrawing } from './useSpatialDrawing.js'
 
 afterEach(cleanup)
-const options=()=>({tool:'wire',scene:{sourceScale:.1,unitsPerMeter:1,width:20,depth:20},
-  context:{pixels_per_meter:10,floor_elevation_meters:12},draft:{symbols:[],walls:[],wirings:[]},
+const options=()=>({tool:'wire',scene:{sourceScale:.1,unitsPerMeter:1,width:20,depth:20,ceilingElevation:3},
+  context:{pixels_per_meter:10},draft:{symbols:[],walls:[],wirings:[]},
   method:'concealed_in_ceiling',editingSession:1,onAddWire:vi.fn(),onAddWall:vi.fn(),onPendingChange:vi.fn(),onToolChange:vi.fn(),snapping:false})
 
 it('is inert with no drawing tool selected',()=>{
@@ -15,25 +15,24 @@ it('is inert with no drawing tool selected',()=>{
   expect(h.result.current.hover).toBeNull()
 })
 
-it('commits one multi-point path at the explicit datum elevation and freezes settings during a stroke',()=>{
-  const props=options(), h=renderHook(p=>useSpatialDrawing(p),{initialProps:props})
-  expect(h.result.current.enabled).toBe(false)
-  act(()=>h.result.current.setOption('elevation','14.8'))
-  expect(h.result.current.enabled).toBe(true)
+it('says why drawing is not possible yet',()=>{
+  const h=renderHook(()=>useSpatialDrawing({...options(),context:{pixels_per_meter:null}}))
+  expect(h.result.current).toMatchObject({active:true,enabled:false,reason:expect.stringMatching(/Set the scale/)})
+})
+
+it('adds one wire with all its corners and stays ready for the next one',()=>{
+  const props=options(),h=renderHook(p=>useSpatialDrawing(p),{initialProps:props})
   for(const point of [{x:20,y:30},{x:80,y:30},{x:80,y:90}])act(()=>h.result.current.pointer(point,{},true))
   expect(props.onAddWire).not.toHaveBeenCalled()
-  act(()=>h.result.current.setOption('elevation','20'))
-  expect(h.result.current.settings.elevation).toBe('14.8')
+  expect(props.onPendingChange).toHaveBeenLastCalledWith(true)
   act(()=>fireEvent.keyDown(window,{key:'Enter'}))
-  expect(props.onAddWire).toHaveBeenCalledExactlyOnceWith([{x:20,y:30},{x:80,y:30},{x:80,y:90}],expect.any(Array),{elevation_meters:14.8,circuit_id:null})
+  expect(props.onAddWire).toHaveBeenCalledExactlyOnceWith([{x:20,y:30},{x:80,y:30},{x:80,y:90}],expect.any(Array))
   expect(props.onPendingChange).toHaveBeenLastCalledWith(false)
-  expect(props.onToolChange).toHaveBeenCalledWith('select')
-  h.rerender({...props,tool:'select',editingSession:2,draft:{symbols:[],walls:[],wirings:[]}})
-  expect(h.result.current.keepCanvas).toBe(true) // Last-shape undo must not remount/reset the camera.
+  expect(props.onToolChange).not.toHaveBeenCalled()
+  expect(h.result.current.vertices).toEqual([])
 })
 it('cancels an active wire, backspaces and invalidates undo sessions without saving',()=>{
   const props=options(),h=renderHook(p=>useSpatialDrawing(p),{initialProps:props})
-  act(()=>h.result.current.setOption('elevation','14.8'))
   for(const point of [{x:20,y:30},{x:80,y:30}])act(()=>h.result.current.pointer(point,{},true))
   act(()=>fireEvent.keyDown(window,{key:'Backspace'}))
   expect(h.result.current.vertices).toHaveLength(1)
@@ -42,23 +41,22 @@ it('cancels an active wire, backspaces and invalidates undo sessions without sav
   act(()=>h.result.current.pointer({x:100,y:100},{},true))
   act(()=>fireEvent.keyDown(window,{key:'Escape'}))
   expect(h.result.current.vertices).toEqual([])
+  expect(props.onToolChange).toHaveBeenLastCalledWith('select')
   expect(props.onAddWire).not.toHaveBeenCalled()
 })
 it('retains a failed finish for correction instead of dropping the stroke',()=>{
   const props=options();props.onAddWire.mockReturnValue(false)
   const h=renderHook(p=>useSpatialDrawing(p),{initialProps:props})
-  act(()=>h.result.current.setOption('elevation','14.8'))
   for(const point of [{x:20,y:30},{x:80,y:30}])act(()=>h.result.current.pointer(point,{},true))
   act(()=>h.result.current.finish())
   expect(h.result.current.vertices).toHaveLength(2)
   expect(props.onToolChange).not.toHaveBeenCalled()
 })
-it('continues configured walls through the shared command and preserves each successful segment on finish',()=>{
+it('draws walls one after the other with the usual thickness and keeps each of them',()=>{
   const props={...options(),tool:'draw'},h=renderHook(p=>useSpatialDrawing(p),{initialProps:props})
-  act(()=>{h.result.current.setOption('thickness','.2');h.result.current.setOption('height','3');h.result.current.setOption('length','5')})
   for(const point of [{x:20,y:30},{x:50,y:70},{x:80,y:70}])act(()=>h.result.current.pointer(point,{},true))
   expect(props.onAddWall).toHaveBeenCalledTimes(2)
-  expect(props.onAddWall.mock.calls[0][0]).toMatchObject({start:{x:20,y:30},end:{x:50,y:70},height_meters:3,thickness_meters:.2,estimated_thickness_pixels:2})
+  expect(props.onAddWall.mock.calls[0][0]).toEqual({start:{x:20,y:30},end:{x:50,y:70},thickness_meters:.1,estimated_thickness_pixels:1})
   act(()=>h.result.current.finish())
   expect(props.onAddWall).toHaveBeenCalledTimes(2)
   expect(props.onPendingChange).toHaveBeenLastCalledWith(false)
@@ -66,7 +64,6 @@ it('continues configured walls through the shared command and preserves each suc
 it('offers an overlap chooser, rejects stale choices and starts clean after a tool/session change',()=>{
   const props=options();props.snapping=true;props.draft.symbols=['symbol-0001','symbol-0002'].map(id=>({id,center:{x:50,y:50}}))
   const h=renderHook(p=>useSpatialDrawing(p),{initialProps:props})
-  act(()=>h.result.current.setOption('elevation','14.8'))
   act(()=>h.result.current.pointer({x:50,y:50},{},true))
   expect(h.result.current.choices).toHaveLength(2)
   expect(h.result.current.vertices).toHaveLength(0)

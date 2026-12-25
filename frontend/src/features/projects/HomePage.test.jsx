@@ -114,6 +114,6 @@ describe('the Designer’s home', () => {
     render(<DesignerHome/>)
     expect(await screen.findByText('They appear here when VED gives you one.')).toBeTruthy()
     fireEvent.click(await screen.findByRole('button', { name: 'Updates, 1 waiting' }))
-    expect(within(await screen.findByRole('dialog', { name: 'Updates' })).getAllByRole('tab').map(tab => tab.textContent.trim())).toEqual(['System1', 'Comments'])
+    expect(within(await screen.findByRole('dialog', { name: 'Updates' })).getAllByRole('tab').map(tab => tab.textContent.trim())).toEqual(['Changes, 1 waiting1', 'Comments'])
   })
 })

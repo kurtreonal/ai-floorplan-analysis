@@ -8,7 +8,7 @@ it('uses studio wall materials independently of dark navy 2D walls without chang
   const wall={id:'wall-0001',position:[2,1.5,0],rotation:[0,0,0],size:[4,3,.15]}
   const before=structuredClone(wall)
   const scene={width:10,depth:8,elevation:0,rooms:[],walls:[wall],symbols:[],routeSegments:[]}
-  const fallback=CanonicalScene({scene}).props.children[3][0]
+  const fallback=CanonicalScene({scene}).props.children[4][0]
   expect(fallback.props.children[1].props.selected).toBe(false)
   expect(fallback.props.children[1].props.wall).toBe(wall)
   expect(fallback.props.position).toEqual(wall.position)

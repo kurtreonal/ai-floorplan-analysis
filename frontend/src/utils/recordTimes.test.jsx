@@ -29,7 +29,7 @@ it('shows a notification time unchanged', async () => {
   workflowRequest.mockResolvedValue({ items: [{ id: 1, kind: 'system', unread: true, created_at: STORED, title: 'Project details updated', body: 'Test' }], instructions: [], unread: { system: 1, comments: 0 }, latest: { system: 1, comments: 0 } })
   render(<NotificationCenter/>)
   fireEvent.click(await screen.findByRole('button', { name: 'Notifications, 1 unread' }))
-  expect(await screen.findByText(LOCAL.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))).toBeTruthy()
+  expect((await screen.findByText(messageTime(STORED))).textContent).toContain(LOCAL.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }))
 })
 
 it('shows the time of a change in the activity log unchanged', async () => {

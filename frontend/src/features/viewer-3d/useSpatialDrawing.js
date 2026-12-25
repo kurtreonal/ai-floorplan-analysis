@@ -1,31 +1,28 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { appendDrawingVertex } from '../detection-review/connectedWiring.js'
-import { drawingWorkPlane, drawingTargetVertex, spatialDrawingTarget, usesRelativeHeight } from './workPlaneDrawing.js'
+import { drawingWorkPlane, drawingTargetVertex, spatialDrawingTarget } from './workPlaneDrawing.js'
 
-export function useSpatialDrawing({tool,scene,draft,context,presentations,method,editingSession,onAddWire,onAddWall,onPendingChange,onToolChange,snapping,disabled,setupRevision=0}) {
-  const [storedSettings,setSettings]=useState({revision:setupRevision,values:{elevation:'',circuit:'',thickness:'',height:'',length:'',axis:'none'}})
-  // A setup reset must not reuse a stale absolute-datum number as an AFF height.
-  const settings=storedSettings.revision===setupRevision ? storedSettings.values : {...storedSettings.values,elevation:''}
+/** Draws walls and wires in the 3D view, with the same result as on the flat plan. `reason` says why that is
+ *  not possible yet. A stroke belongs to its `editingSession`, so an undo never leaves half of one behind. */
+export function useSpatialDrawing({tool,scene,draft,context,presentations,method,editingSession,onAddWire,onAddWall,onPendingChange,onToolChange,snapping,disabled}) {
   const [session,setSession]=useState(null)
-  const [hasDrawn,setHasDrawn]=useState(false)
   const [hover,setHover]=useState(null)
   const [pending,setPending]=useState(null)
   const [error,setError]=useState(null)
   const active=['wire','draw'].includes(tool)
   const vertices=useMemo(()=>session&&session.tool===tool&&session.id===editingSession ? session.vertices : [],[session,tool,editingSession])
   let config=null,reason=null
-  if(active)try{config=drawingWorkPlane(tool,settings,context,scene,method)}catch(e){reason=e.message}
+  if(active)try{config=drawingWorkPlane(tool,context,scene,method)}catch(e){reason=e.message}
   const enabled=active&&config!==null&&!disabled
   const activePending=pending&&pending.draft===draft&&pending.tool===tool&&pending.id===editingSession?pending:null
   const clear=useCallback(()=>{setSession(null);setPending(null);setHover(null);setError(null);onPendingChange?.(false)},[onPendingChange])
   const cancel=useCallback(()=>{clear();onToolChange?.('select')},[clear,onToolChange])
+  // The tool stays chosen, so the next wall or wire can start at once.
   const finish=useCallback(()=>{
     if(!enabled)return
-    if(tool==='wire'&&vertices.length>=2) {
-      if(onAddWire?.(vertices.map(v=>v.point),vertices,config?.wireAttributes || {elevation_meters:config?.elevation,circuit_id:config?.circuitId})===false)return
-    }
-    cancel()
-  },[enabled,tool,vertices,onAddWire,config,cancel])
+    if(tool==='wire'&&vertices.length>=2&&onAddWire?.(vertices.map(v=>v.point),vertices)===false)return
+    clear()
+  },[enabled,tool,vertices,onAddWire,clear])
   useEffect(()=>{
     if(!active)return
     const key=event=>{
@@ -43,13 +40,12 @@ export function useSpatialDrawing({tool,scene,draft,context,presentations,method
   function addVertex(target) {
     if(!enabled)return
     const point=target.point
-    if(![point.x,point.y].every(Number.isFinite)||point.x<0||point.y<0||point.x*scene.sourceScale>scene.width||point.y*scene.sourceScale>scene.depth){setError('The drawing point is outside the source page.');return}
-    setHasDrawn(true)
+    if(![point.x,point.y].every(Number.isFinite)||point.x<0||point.y<0||point.x*scene.sourceScale>scene.width||point.y*scene.sourceScale>scene.depth){setError('Click a place on the plan.');return}
     if(tool==='draw'&&vertices.length) {
       const start=vertices.at(-1).point
       if(Math.hypot(start.x-point.x,start.y-point.y)<1e-6)return
-      if(onAddWall?.({start,end:point,thickness_meters:config.thickness,height_meters:config.height,
-        estimated_thickness_pixels:config.thickness*config.ppm})===false)return
+      // The usual 10 cm of a new wall. Its card has the exact thickness, height and length.
+      if(onAddWall?.({start,end:point,thickness_meters:.1,estimated_thickness_pixels:.1*config.ppm})===false)return
       setSession({id:editingSession,tool,vertices:[{point}]})
     } else {
       const next=appendDrawingVertex(vertices,point,target.snap)
@@ -59,17 +55,16 @@ export function useSpatialDrawing({tool,scene,draft,context,presentations,method
   }
   function pointer(raw,options,commit=false) {
     if(!enabled || activePending)return
-    const target=spatialDrawingTarget(raw,{tool,vertices,draft,presentations,config,method,snapping,...options})
+    const target=spatialDrawingTarget(raw,{tool,vertices,draft,presentations,snapping,...options})
     setHover({...target,tool,id:editingSession})
     if(commit) {
       if(target.choices?.length>1){setPending({choices:target.choices,draft,tool,id:editingSession});return}
       addVertex(target)
     }
   }
-  return {active,enabled,config,settings,relativeHeight:usesRelativeHeight(context),defaultRoutingHeight:method==='concealed_in_ceiling'?context?.service_height_above_floor_meters:null,keepCanvas:hasDrawn,reason:disabled?'Wait for the current save to finish.':reason,error,vertices,
+  return {active,enabled,config,vertices,reason,error,
     hover:hover&&hover.tool===tool&&hover.id===editingSession?hover:null,
     choices:activePending?.choices,
-    setOption:(key,value)=>{if(!vertices.length){setSettings(previous=>({revision:setupRevision,values:{...previous.values,...(previous.revision!==setupRevision ? {elevation:''}:{}),[key]:value}}));setPending(null);setHover(null);setError(null)}},
     pointer,finish,cancel,clear,
     choose:target=>{if(activePending)addVertex(drawingTargetVertex(target))},
     preview:target=>setHover({...drawingTargetVertex(target),tool,id:editingSession}),cancelChoice:()=>{setPending(null);setHover(null)}}

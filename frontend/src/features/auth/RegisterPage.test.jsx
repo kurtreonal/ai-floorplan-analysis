@@ -40,7 +40,7 @@ describe('register (U3)', () => {
     await openCodeStep()
     expect(workflowRequest).toHaveBeenLastCalledWith('/auth/register', { method: 'POST', body: SENT })
     expect(screen.getByText('liza@example.test')).toBeTruthy()
-    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }))
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 })))
 
     workflowRequest.mockResolvedValueOnce({ status: 'pending' })
     type('Code', '12345'); press('Confirm email')

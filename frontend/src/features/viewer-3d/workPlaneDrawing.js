@@ -1,30 +1,17 @@
 import { findWireEndpointTargets } from '../detection-review/wirePathSnap.js'
-import { compatibleWires, activeWire } from '../detection-review/connectedWiring.js'
+import { draftWiringScene } from '../detection-review/draftWiringScene.js'
 import { findSnapPoint } from '../detection-review/wallEditorUtils.js'
+import { withWiringMethod } from '../detection-review/wireDrawing.js'
 
-const number = value => value === '' || value == null ? NaN : Number(value)
-export const usesRelativeHeight=context=>context?.height_mode==='automatic' || Number.isFinite(context?.service_height_above_floor_meters)
-
-export function drawingWorkPlane(tool, settings, context, scene, method='concealed_in_ceiling') {
-  const ppm=context?.pixels_per_meter, floor=context?.floor_elevation_meters
-  const relative=tool==='wire' && usesRelativeHeight(context)
-  if (!Number.isFinite(ppm) || ppm<=0 || !relative && !Number.isFinite(floor)) throw new Error('Review the plan scale and floor elevation before drawing in 3D.')
-  if (!scene || !Number.isFinite(scene.unitsPerMeter) || scene.unitsPerMeter<=0
-    || Math.abs(scene.sourceScale*ppm-scene.unitsPerMeter)>1e-8) throw new Error('The 3D view does not match the calibrated source plane.')
-  const inheritHeight=relative && (settings.elevation==='' || settings.elevation==null) && method==='concealed_in_ceiling'
-  const elevation=tool==='draw' ? floor : inheritHeight ? context.service_height_above_floor_meters : number(settings.elevation)
-  if (!Number.isFinite(elevation) || elevation < -1000 || elevation > 10000) throw new Error(relative ? 'Enter a route height above finished floor; under-floor depth is not assumed.':'Enter a service elevation in mtrs from the project datum.')
-  const circuitId=settings.circuit?.trim() || null
-  if(circuitId&&circuitId.length>80)throw new Error('Circuit identifiers must be at most 80 characters.')
-  const config={elevation,sceneElevation:(relative ? elevation:elevation-floor)*scene.unitsPerMeter,ppm,axis:settings.axis || 'none',circuitId,
-    ...(relative ? {relativeHeight:true,wireAttributes:{elevation_meters:null,circuit_id:circuitId,...(!inheritHeight ? {height_above_floor_meters:elevation}:{})}}:{})}
-  if (tool==='draw') {
-    const thickness=number(settings.thickness), height=number(settings.height), length=settings.length==='' ? null : number(settings.length)
-    if (![thickness,height].every(n=>Number.isFinite(n)&&n>0&&n<=1000) || thickness*ppm>1000) throw new Error('Enter wall thickness and height within the source geometry limits.')
-    if (length!==null && (!Number.isFinite(length)||length<=0)) throw new Error('Enter a positive wall length or leave it blank.')
-    Object.assign(config,{thickness,height,length})
-  }
-  return config
+/** The level that a new wall or wire is drawn on: the one it will lie on afterwards. It only turns a click in
+ *  the 3D view into a place on the plan. No height is saved with the new item, just as on the flat plan. */
+export function drawingWorkPlane(tool, context, scene, method = 'unknown') {
+  const ppm = context?.pixels_per_meter
+  if (!Number.isFinite(ppm) || ppm <= 0) throw new Error('Set the scale of the drawing first. Then you can draw in 3D.')
+  if (!scene || !Number.isFinite(scene.unitsPerMeter) || scene.unitsPerMeter <= 0
+    || Math.abs(scene.sourceScale * ppm - scene.unitsPerMeter) > 1e-8) throw new Error('The 3D view does not match the scale of the drawing. Go to 2D and come back.')
+  const probe = { ...withWiringMethod({ id: 'new' }, method), points: [{ x: 0, y: 0 }, { x: 1, y: 1 }] }
+  return { ppm, sceneElevation: tool === 'draw' ? 0 : draftWiringScene([probe], { symbols: [], ...scene })[0].points[0][1] }
 }
 
 // Intersect a real camera ray with the selected horizontal plane, not the
@@ -40,31 +27,24 @@ export function sourcePointOnPlane(ray, elevation, scene) {
   return {x:x/scene.sourceScale,y:z/scene.sourceScale}
 }
 
-export function spatialDrawingTarget(raw,{tool,vertices,draft,presentations,config,method,snapping=true,shift=false,screenScale=1,deviceDistance,pathDistance}) {
+export function spatialDrawingTarget(raw,{tool,vertices,draft,presentations,snapping=true,shift=false,screenScale=1,deviceDistance,pathDistance}) {
   const anchor=vertices.at(-1)?.point
-  const axis=anchor&&shift&&config.axis==='none' ? Math.abs(raw.x-anchor.x)>=Math.abs(raw.y-anchor.y)?'x':'y' : config.axis
-  let point=anchor ? axis==='x' ? {x:raw.x,y:anchor.y} : axis==='y' ? {x:anchor.x,y:raw.y} : raw : raw
+  // Shift keeps the line straight along the page.
+  const axis=anchor&&shift ? Math.abs(raw.x-anchor.x)>=Math.abs(raw.y-anchor.y)?'x':'y' : 'none'
+  let point=axis==='x' ? {x:raw.x,y:anchor.y} : axis==='y' ? {x:anchor.x,y:raw.y} : raw
   if (tool==='draw') {
     const snap=snapping ? findSnapPoint(point,draft.walls,{threshold:12/Math.max(screenScale,1e-8)}) : {...point,snapped:false}
-    if (anchor && config.length!==null) {
-      const direction={x:snap.x-anchor.x,y:snap.y-anchor.y}, distance=Math.hypot(direction.x,direction.y)
-      if (!distance) return {point:anchor}
-      point={x:anchor.x+direction.x/distance*config.length*config.ppm,y:anchor.y+direction.y/distance*config.length*config.ppm}
-      // A nearby corner never overrides an explicitly entered physical length.
-      return {point}
-    }
     point={x:snap.x,y:snap.y}
-    if(anchor && ((axis==='x'&&point.y!==anchor.y)||(axis==='y'&&point.x!==anchor.x)))return {point:axis==='x'?{x:raw.x,y:anchor.y}:{x:anchor.x,y:raw.y}}
+    if((axis==='x'&&point.y!==anchor.y)||(axis==='y'&&point.x!==anchor.x))return {point:axis==='x'?{x:raw.x,y:anchor.y}:{x:anchor.x,y:raw.y}}
     return {point,snapped:snap.snapped}
   }
   if (!snapping) return {point}
-  const attributes={...(config.wireAttributes || {circuit_id:config.circuitId??null,elevation_meters:config.elevation}),installation_method:method}
-  const probe={...attributes,id:'drawing-probe',points:[point,anchor || {x:-1,y:-1}]}
+  // Where the new wire runs does not matter here: it takes over what the wire it joins already says.
+  const probe={id:'drawing-probe',points:[point,anchor || {x:-1,y:-1}]}
   const choices=findWireEndpointTargets(point,probe.id,0,{...draft,wirings:[...draft.wirings,probe]},presentations,12,
     deviceDistance || (s=>Math.hypot(s.center.x-point.x,s.center.y-point.y)*screenScale),
     pathDistance || (p=>Math.hypot(p.x-point.x,p.y-point.y)*screenScale))
     .filter(c=> !(anchor&&((axis==='x'&&c.point.y!==anchor.y)||(axis==='y'&&c.point.x!==anchor.x))))
-    .filter(c=> c.kind!=='device' || !draft.wirings.filter(activeWire).some(w=>w.device_attachments?.some(a=>a.symbol_id===c.symbolId&&a.terminal_id===c.terminalId)&&!compatibleWires(w,probe)))
   if (choices.length!==1) return {point,choices}
   return {...drawingTargetVertex(choices[0]),choices}
 }

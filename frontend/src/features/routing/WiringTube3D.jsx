@@ -6,7 +6,7 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js'
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
 import { wiringRenderPath } from './wiringPresentation.js'
 
-export function WiringTube3D({ run, radius, color, onClick, xray = false,opacity=1,proposal=false }) {
+export function WiringTube3D({ run, radius, color, onClick, xray = false,opacity=1,proposal=false,lineWidth=1.7 }) {
   const { size } = useThree()
   const pickable=Boolean(onClick)
   const path = useMemo(() => wiringRenderPath(run.points,radius,run.anchors),[run,radius])
@@ -25,14 +25,14 @@ export function WiringTube3D({ run, radius, color, onClick, xray = false,opacity
     if (!xray && !proposal) return null
     if (!path) return null
     const geometry = new LineGeometry().setPositions(path.points.flatMap(point=>point.toArray()))
-    const material = new LineMaterial({color,linewidth:1.7,depthTest:!xray,depthWrite:false,transparent:true,
+    const material = new LineMaterial({color,linewidth:lineWidth,depthTest:!xray,depthWrite:false,transparent:true,
       opacity:opacity*(proposal ? .65 : 1),dashed:proposal,dashSize:radius*14,gapSize:radius*9})
     const line = new Line2(geometry,material)
     line.computeLineDistances()
-    line.renderOrder = 12
+    line.renderOrder = lineWidth > 3 ? 13 : 12
     line.raycast = () => null
     return line
-  },[xray,path,color,opacity,proposal,radius])
+  },[xray,path,color,opacity,proposal,radius,lineWidth])
   useEffect(()=>{
     inspectionLine?.material.resolution.set(size.width,size.height)
   },[inspectionLine,size.width,size.height])

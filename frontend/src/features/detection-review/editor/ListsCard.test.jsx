@@ -1,0 +1,82 @@
+/* @vitest-environment jsdom */
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { useState } from 'react'
+import { afterEach, expect, it, vi } from 'vitest'
+import { ItemsList } from './ListsCard.jsx'
+vi.mock('./KindPicture.jsx', () => ({ KindPicture: () => null }))
+afterEach(cleanup)
+
+const kinds = { outlet: { name: 'Duplex outlet', family: 'outlet', mapped: true, legendId: 1 }, light: { name: 'Downlight', family: 'round-light', mapped: true, legendId: 2 }, panel: { name: 'Panel board', family: 'panel', mapped: true, legendId: 3 } }
+const device = (id, x, y, disposition = 'accepted') => ({ id, center: { x, y }, disposition })
+const draft = { symbols: [device('o1', 10, 10), device('o2', 10, 10, 'unresolved'), device('gone', 10, 10, 'rejected'), device('l1', 500, 500), device('p1', 60, 60)],
+  wirings: [{ id: 'w1', points: [{ x: 10, y: 10 }, { x: 60, y: 60 }], disposition: 'accepted', circuit_id: 'C-7', device_attachments: [{ symbol_id: 'o1', point_index: 0 }, { symbol_id: 'p1', point_index: 1 }] }, { id: 'w2', points: [{ x: 10, y: 10 }, { x: 90, y: 90 }], disposition: 'accepted', device_attachments: [{ symbol_id: 'o2', point_index: 0 }] }, { id: 'old', points: [{ x: 0, y: 0 }, { x: 1, y: 1 }], disposition: 'rejected' }],
+  walls: [{ id: 'wall-1', start: { x: 0, y: 0 }, end: { x: 300, y: 0 }, disposition: 'accepted' }], rooms: [{ id: 'r1', name: 'Kitchen', disposition: 'accepted', boundary: [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }, { x: 0, y: 100 }] }, { id: 'r2', name: null, disposition: 'accepted', boundary: [{ x: 200, y: 0 }, { x: 300, y: 0 }, { x: 300, y: 100 }] }] }
+function list(kind = 'symbol', more) {
+  const editor = { canEdit: true, draft, state: { record: { routing_context: { pixels_per_meter: 100 } } }, presentations: { o1: kinds.outlet, o2: kinds.outlet, gone: kinds.outlet, l1: kinds.light, p1: kinds.panel }, scores: { o2: .58 }, toCheck: [draft.symbols[1]], preferences: {}, selected: null,
+    setSelected: vi.fn(), locateItem: vi.fn(), addEntity: vi.fn(), editWireNetwork: vi.fn(), ...more }
+  function List() { const [shown, setShown] = useState(kind), [find, setFind] = useState(''); return <ItemsList editor={editor} kind={shown} onKind={setShown} find={find} onFind={setFind}/> }
+  render(<List/>)
+  return editor
+}
+const row = id => document.querySelector(`[data-item="${id}"]`), rows = () => [...document.querySelectorAll('[data-item]')].map(item => item.dataset.item)
+
+it('lists devices by kind and tells apart two that lie on the same spot', () => {
+  const editor = list()
+  expect(rows()).toEqual(['o1', 'o2', 'l1', 'p1'])
+  expect(within(screen.getByRole('region', { name: 'Outlets' })).getAllByRole('button').length).toBeGreaterThan(1)
+  expect(row('o1').textContent).toMatch(/Duplex outlet 1Kitchen/)
+  expect(row('o2').textContent).toMatch(/Duplex outlet 2Kitchen/)
+  fireEvent.click(row('o2'))
+  expect(editor.locateItem.mock.calls[0][0]).toEqual({ kind: 'symbol', id: 'o2' })
+})
+it.each(['outlet', ' ＯＵＴＬＥＴ  kitchen ', 'KITCHEN outlets'])('finds devices by name, kind and room: “%s”', words => {
+  list()
+  fireEvent.change(screen.getByLabelText('Find in this list'), { target: { value: words } })
+  expect(rows()).toEqual(['o1', 'o2'])
+})
+it('says so when nothing matches, and starts a new list without the old search', () => {
+  list()
+  fireEvent.change(screen.getByLabelText('Find in this list'), { target: { value: 'chandelier' } })
+  expect(screen.getByText('Nothing matches “chandelier”.')).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('What to list'), { target: { value: 'room' } })
+  expect(screen.getByLabelText('Find in this list').value).toBe('')
+  expect(rows()).toEqual(['r1', 'r2'])
+  expect(row('r2').textContent).toMatch(/Room without a name/)
+})
+it('counts only what is still on the plan', () => {
+  list()
+  expect([...screen.getByLabelText('What to list').options].map(option => option.textContent)).toEqual(['Devices, 4', 'Wires, 2', 'Walls, 1', 'Rooms, 2'])
+})
+it('shows the first device that needs an answer', () => {
+  const editor = list()
+  fireEvent.click(within(screen.getByText(/to check/).parentElement.parentElement).getByRole('button', { name: 'Show' }))
+  expect(editor.locateItem).toHaveBeenCalledWith({ kind: 'symbol', id: 'o2' })
+})
+it('says where each wire runs and what is open in the wiring', () => {
+  const editor = list('wiring')
+  expect(row('w1').textContent).toMatch(/Wire 1Duplex outlet 1 to Panel board 1, Kitchen/)
+  expect(row('w2').textContent).toMatch(/Loose end/)
+  fireEvent.click(screen.getByRole('button', { name: 'Show the device without a wire' }))
+  expect(editor.locateItem).toHaveBeenLastCalledWith({ kind: 'symbol', id: 'l1' })
+  fireEvent.click(screen.getByRole('button', { name: 'Show the wire with a loose end' }))
+  expect(editor.locateItem).toHaveBeenLastCalledWith({ kind: 'wiring', id: 'w2' })
+  fireEvent.change(screen.getByLabelText('Find in this list'), { target: { value: 'c-7' } })
+  expect(rows()).toEqual(['w1'])
+})
+it('brings back the wires to the panel that were removed, all at once', () => {
+  const lost = { ...draft.wirings[2], origin: 'generated', source_device_id: 'mark' }, plan = { ...draft, wirings: [draft.wirings[0], lost], symbols: [...draft.symbols, { ...device('mark', 1, 1, 'rejected'), class_name: 'Circuit home-run notation' }] }
+  const editor = list('wiring', { draft: plan })
+  expect(screen.getByText('You removed 1 wire to the panel')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Bring back' }))
+  expect(editor.editWireNetwork.mock.calls[0][0](plan).wirings.map(wire => wire.disposition)).toEqual(['accepted', 'unresolved'])
+})
+it('gives a way to add a wire, wall or room without the mouse', () => {
+  const editor = list('wall')
+  fireEvent.click(screen.getByRole('button', { name: 'Add a wall in the middle' }))
+  expect(editor.addEntity).toHaveBeenCalledWith('wall')
+})
+it('lets someone who only looks find things, but not add or change them', () => {
+  list('wiring', { canEdit: false })
+  expect(rows()).toEqual(['w1', 'w2'])
+  expect(screen.queryByRole('button', { name: /^(Add|Remove|Bring)/ })).toBeNull()
+})

@@ -63,7 +63,7 @@ describe('3D camera controls', () => {
   })
   it('moves only the focused viewport, ignores input/disabled controls and cleans up its keyboard listener', () => {
     const viewport = document.createElement('section'), input = document.createElement('input')
-    viewport.setAttribute('aria-label','3D viewer'); viewport.tabIndex = 0
+    viewport.setAttribute('data-viewer-3d',''); viewport.tabIndex = 0
     viewport.append(mocks.domElement,input); document.body.append(viewport)
     vi.spyOn(mocks.camera.position,'add')
     const view = render(<ViewerCameraControls extent={20} />)
@@ -117,7 +117,7 @@ describe('3D camera controls', () => {
 
   it('holds keys across frames, ignores OS repeats, sprints, releases and stops on window blur', () => {
     const viewport = document.createElement('section')
-    viewport.setAttribute('aria-label','3D viewer'); viewport.tabIndex=0
+    viewport.setAttribute('data-viewer-3d',''); viewport.tabIndex=0
     viewport.append(mocks.domElement); document.body.append(viewport)
     const ref = {current:null}
     const view = render(<ViewerCameraControls ref={ref} extent={20} />)
@@ -195,11 +195,18 @@ describe('3D camera controls', () => {
     rerender(<ViewerCameraControls ref={ref} target={[2, 1, 3]} extent={10} />)
     expect(controls.enabled).toBe(true)
     expect(controls.mouseButtons.LEFT).toBe(MOUSE.ROTATE)
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(1000)
     ref.current.top()
-    mocks.frame({},.4)
+    mocks.frame({},0)
+    expect(mocks.camera.position.toArray()).toEqual([2,8,10])
+    clock.mockReturnValue(1400)
+    mocks.frame({},0) // One slow frame: the glide ends on time all the same.
     expect(mocks.camera.position.toArray()).toEqual([2,17,3.001])
     ref.current.front()
-    mocks.frame({},.4)
+    mocks.frame({},0)
+    clock.mockReturnValue(1800)
+    mocks.frame({},0)
     expect(mocks.camera.position.toArray()).toEqual([2,1,19])
+    clock.mockRestore()
   })
 })

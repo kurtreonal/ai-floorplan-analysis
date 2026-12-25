@@ -1,12 +1,9 @@
 // The words and numbers of the Reviews pages. The server decides what may be approved.
 import { workflowRequest } from '../../api/clientWorkflow.js'
 import { refreshMenuCounts } from '../../components/useMenuCounts.js'
+import { roomAt, UNSURE_BELOW } from '../detection-review/deviceScores.js'
 import { money, onDay, projectView, quoted } from '../projects/projectSteps.js'
 import { count } from './catalogWords.js'
-
-/** Below this score the page says that the software was unsure. It only picks what is pointed out:
- *  every device stays on the plan, and the detector itself drops scores below 0.50. */
-export const UNSURE_BELOW = 0.7
 
 export const planVersion = row => `${row.floor_plan_name || `Plan ${row.floor_plan_id}`}, version ${row.revision_number}`
 export const clientOf = row => row.client_name || 'the client'
@@ -26,15 +23,6 @@ export async function sendDecision(row, approve, note) {
   const saved = await workflowRequest(`/admin/draft-submissions/${row.review_id}`, { method: 'POST', body: { approve, note: message, ...row.action_id && { expected_action_id: row.action_id } } })
   refreshMenuCounts()
   return { ...row, status: approve ? 'approved' : 'returned', message, action_id: null, decided_at: saved?.decided_at || new Date().toISOString() }
-}
-
-/** The name of the room around a point, or null. */
-function roomAt({ x, y }, rooms) {
-  const inside = ({ boundary }) => boundary.reduce((within, point, index) => {
-    const before = boundary.at(index - 1)
-    return (point.y > y) !== (before.y > y) && x < (before.x - point.x) * (y - point.y) / (before.y - point.y) + point.x ? !within : within
-  }, false)
-  return rooms.find(room => room.disposition !== 'rejected' && room.name && inside(room))?.name || null
 }
 
 const CHECKED = { accepted: 'confirmed it', corrected: 'changed it' }

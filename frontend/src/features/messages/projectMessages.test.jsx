@@ -55,7 +55,7 @@ it('adds a Messages tab to the Designer bell and opens it when only messages are
   server.unread = unreadOf(1, message(5, 'Hello'))
   show('DESIGNER')
   fireEvent.click(await screen.findByRole('button', { name: 'Notifications, 1 unread' }))
-  expect(screen.getAllByRole('tab').map(tab => tab.textContent.trim())).toEqual(['System', 'Comments', 'Messages1'])
+  expect(screen.getAllByRole('tab').map(tab => tab.textContent.trim())).toEqual(['Changes', 'Comments', 'Messages, 1 waiting1'])
   expect(screen.getByRole('tab', { name: /Messages/ }).getAttribute('aria-selected')).toBe('true')
   expect(screen.getByRole('button', { name: /Test Client.*Test House/ })).toBeTruthy()
 })

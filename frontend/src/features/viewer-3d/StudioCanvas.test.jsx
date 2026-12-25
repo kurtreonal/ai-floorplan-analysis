@@ -1,0 +1,110 @@
+/* @vitest-environment jsdom */
+
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { Canvas } from '@react-three/fiber'
+import { CanonicalScene } from './CanonicalScene.jsx'
+import { DraftWiring3D } from './DraftWiring3D.jsx'
+import { DrawingPlane3D } from './DrawingPlane3D.jsx'
+import { PlacePlane3D } from './PlacePlane3D.jsx'
+import { StudioCanvas } from './StudioCanvas.jsx'
+import { ViewerCameraControls } from './ViewerCameraControls.jsx'
+
+vi.mock('@react-three/fiber', () => ({
+  Canvas: vi.fn(({ fallback, frameloop }) => <div data-testid="r3f-canvas" data-frameloop={frameloop}>{fallback}</div>),
+}))
+vi.mock('./ViewerCameraControls.jsx', () => ({ ViewerCameraControls: () => null }))
+
+afterEach(() => { cleanup(); vi.clearAllMocks() })
+const scene = { previewOnly: true, sourceScale: .1, target: [0, 0, 0], extent: 10, elevation: 0, walls: [], symbols: [], draftWires: [] }
+const canvas = () => Canvas.mock.calls.at(-1)[0]
+const part = type => canvas().children.find(child => child?.type === type)?.props
+const press = (from, to = from) => {
+  const viewport = screen.getByRole('region', { name: '3D viewer' })
+  fireEvent.pointerDown(viewport, { button: 0, clientX: from, clientY: 10 })
+  fireEvent.pointerUp(viewport, { button: 0, clientX: to, clientY: 10 })
+}
+
+describe('the 3D view', () => {
+  it('draws only when something changes, and says what it shows where 3D is not possible', () => {
+    render(<StudioCanvas controlsRef={{ current: null }} onControlsReady={vi.fn()}/>)
+    expect(screen.getByTestId('r3f-canvas').dataset.frameloop).toBe('demand')
+    expect(screen.getByRole('status').textContent).toMatch(/plan in 3D, with its walls, devices and wires/)
+    expect(canvas().camera).toEqual({ position: [10, 8.5, 10], fov: 42, near: .01, far: 300 })
+  })
+  it('selects on a click, never at the end of a turn or after a cancelled press', () => {
+    const select = vi.fn(), nothing = vi.fn()
+    render(<StudioCanvas scene={scene} onSelectSymbol={select} onSelectWall={select} onSelectRoom={select} onSelectNothing={nothing}/>)
+    press(10)
+    part(CanonicalScene).onSelectSymbol('s1', { delta: 0, button: 0 })
+    expect(select).toHaveBeenCalledExactlyOnceWith('s1', { delta: 0, button: 0 })
+    part(CanonicalScene).onSelectWall('w1', { delta: 0, button: 0 })
+    part(CanonicalScene).onSelectRoom('r1', { delta: 0, button: 0 })
+    canvas().onPointerMissed({ button: 0 })
+    expect(select).toHaveBeenCalledTimes(3)
+    expect(nothing).toHaveBeenCalledOnce()
+    press(10, 40)
+    part(CanonicalScene).onSelectSymbol('s2', { delta: 30, button: 0 })
+    canvas().onPointerMissed({ button: 0 })
+    const viewport = screen.getByRole('region', { name: '3D viewer' })
+    fireEvent.pointerDown(viewport, { button: 0 })
+    fireEvent.pointerCancel(viewport)
+    part(CanonicalScene).onSelectSymbol('s2', { delta: 0 })
+    expect(select).toHaveBeenCalledTimes(3)
+    expect(nothing).toHaveBeenCalledOnce()
+  })
+  it('lets a device or a wire end be dragged while one thing at most is selected, and holds the camera still', () => {
+    const move = vi.fn(), view = render(<StudioCanvas scene={scene} onMoveSymbol={move} onMoveWirePoint={move}/>)
+    expect(part(CanonicalScene).onMoveSymbol).toBe(move)
+    expect(part(DraftWiring3D).onMoveWirePoint).toBe(move)
+    expect(part(ViewerCameraControls).enabled).toBe(true)
+    act(() => part(CanonicalScene).onDraggingChange(true))
+    expect(part(ViewerCameraControls).enabled).toBe(false)
+    act(() => part(CanonicalScene).onDraggingChange(false))
+    view.rerender(<StudioCanvas scene={scene} onMoveSymbol={move} onMoveWirePoint={move} selectedItems={[{ kind: 'symbol', id: 'a' }, { kind: 'symbol', id: 'b' }]}/>)
+    expect(part(CanonicalScene).onMoveSymbol).toBeUndefined()
+    expect(part(DraftWiring3D).onMoveWirePoint).toBeUndefined()
+  })
+  it('keeps the left button for drawing and placing while one of them is on', () => {
+    const drawing = { active: true, enabled: true, vertices: [], config: { sceneElevation: 2.8 } }, move = vi.fn(), place = vi.fn()
+    const view = render(<StudioCanvas scene={scene} drawing={drawing} navigationMode="wire" onSelectSymbol={vi.fn()} onMoveSymbol={move}/>)
+    expect(part(DrawingPlane3D)).toMatchObject({ drawing, tool: 'wire' })
+    expect(part(ViewerCameraControls)).toMatchObject({ enabled: true, leftOrbit: false })
+    expect(part(CanonicalScene).onSelectSymbol).toBeUndefined()
+    expect(part(CanonicalScene).onMoveSymbol).toBeUndefined()
+    view.rerender(<StudioCanvas scene={scene} placing={{ family: 'outlet', onPlace: place }} onMoveSymbol={move}/>)
+    expect(part(PlacePlane3D)).toMatchObject({ family: 'outlet', onPlace: place })
+    expect(part(ViewerCameraControls).leftOrbit).toBe(false)
+    expect(part(CanonicalScene).onMoveSymbol).toBeUndefined()
+    view.rerender(<StudioCanvas scene={scene} onMoveSymbol={move}/>)
+    expect(part(ViewerCameraControls).leftOrbit).toBe(true)
+  })
+  it('starts above the plan for the glide, and keeps the camera where it is while the plan changes', () => {
+    const room = size => ({ ...scene, rooms: [{ id: 'r1', boundary: [{ x: 0, y: 0 }, { x: size, y: 0 }, { x: size, y: size }] }] })
+    const view = render(<StudioCanvas fromTop scene={room(8)}/>)
+    expect(canvas().camera.position[0]).toBe(4)
+    expect(canvas().camera.position[1]).toBeGreaterThan(10)
+    const before = part(ViewerCameraControls)
+    view.rerender(<StudioCanvas fromTop scene={room(20)}/>)
+    expect(part(ViewerCameraControls).target).toBe(before.target)
+    expect(part(ViewerCameraControls).extent).toBe(before.extent)
+    expect(part(ViewerCameraControls).box.target).toEqual([10, 0, 10])
+  })
+  it('asks which one is meant when a wire end is dropped on several things', () => {
+    const move = vi.fn(), props = { selectedWireId: 'wire1', onMoveWirePoint: move }
+    const view = render(<StudioCanvas scene={scene} {...props}/>)
+    const choices = ['device-a', 'device-b'].map(symbolId => ({ kind: 'device', symbolId, terminalId: 'design-anchor', point: { x: 10, y: 20 }, displayPosition: [1, .5, 2] }))
+    const ask = () => act(() => part(DraftWiring3D).onChooseWireTarget('wire1', 0, choices))
+    ask()
+    expect(move).not.toHaveBeenCalled()
+    fireEvent.click(screen.getAllByRole('button', { name: /device-b/ })[0])
+    expect(move).toHaveBeenCalledExactlyOnceWith('wire1', 0, { x: 1, y: 2 }, { kind: 'device', symbolId: 'device-b', terminalId: 'design-anchor', point: { x: 10, y: 20 } })
+    ask()
+    fireEvent.keyDown(screen.getAllByRole('button', { name: /device-a/ })[0], { key: 'Escape' })
+    expect(screen.queryByRole('group', { name: 'Choose connection target' })).toBeNull()
+    ask()
+    view.rerender(<StudioCanvas scene={{ ...scene }} {...props}/>)
+    expect(screen.queryByRole('group', { name: 'Choose connection target' })).toBeNull()
+  })
+})

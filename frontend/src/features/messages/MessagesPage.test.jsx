@@ -68,7 +68,7 @@ it('says so when nothing can be loaded, and tries again', async () => {
 
 it('opens a project conversation with a link to the project, for a Client too', async () => {
   const view = render(<MessagesPage user={ADMIN} conversation={{ kind: 'project', id: 7 }}/>)
-  expect((await screen.findByRole('heading', { name: 'Test House' })).ownerDocument.activeElement.textContent).toBe('Test House')
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Test House' })))
   expect(screen.getByText('Project with Test Client (client) and Test Designer (designer)')).toBeTruthy()
   expect(screen.getByRole('link', { name: 'Open the project' }).getAttribute('href')).toBe('#/app/projects/7')
   view.unmount()

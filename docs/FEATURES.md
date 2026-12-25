@@ -330,20 +330,31 @@ All outputs are planning and estimation results, not approved electrical designs
 - Projects without a plan: with Admin endorsement and "Unavailable", the Designer
   creates a blank drawing from width, length and layout types
   (`POST /api/projects/{project_id}/manual-floor-plans`). No AI detection runs.
-- Editing in 2D and 3D on one shared draft: walls, rooms, devices and wiring.
-  Shift+click multi-select with batch edits for symbols, heights, wall sizes and
-  wiring fields; a selected wire shows its drawing length.
-- Floating device library: approved legend artwork, search by name/code/alias,
-  click a card then click the plan to place copies until Escape.
+- The plan editor shows the drawing with nothing open on it. The drawing tools are a small bar on
+  the left; less-used things (messages, scale, paper, products, saving a picture, shortcuts) are in
+  the menu of the plan's name. The editor stays light in the dark theme.
+- The line at the top says what is left to do: how many devices to check, with "Next" to go
+  through them, and the Admin's note on a returned plan. After sending it says who the plan waits
+  for or who approved it. "Send for review" sends the saved version, with an optional note.
+- The Wires list names what is still missing, such as a device that no wire reaches.
+- Selecting a device, wire, wall or room opens a card with what can be changed; exact positions are
+  under "More". Shift+click selects several, to change them together. "Lists" shows all devices,
+  wires, walls and rooms with a search, and the material list with its total so far.
+- Adding a device: the types of the approved legend, or a search through the others by name, code
+  or alias. Each click on the plan places one, until Escape.
+- Editing works in 2D and in 3D on the same draft, with undo and redo, and by keyboard.
 - Legend artwork: exact uploaded or source crops first, equivalent labels as
   fallback, a neutral marker when none exists; display images have transparent
   paper and trimmed margins. PEC reference images are available in Add/Edit legend.
 - Wiring: continuous drawing with joins and endpoint magnets; joined segments share
   circuit and height settings; grouped height editing; A* homerun and panel-route
   proposals stay unresolved until a Designer accepts them.
-- 3D Studio: one navigation scheme (left-drag orbit, right-drag look, middle-drag
-  pan, wheel zoom, WASD/arrow and Q/E movement), Design/Showcase modes, device
-  focus and image export. Models are representative, not manufacturer replicas.
+- 3D view: the camera glides from the plan into 3D. Drag turns, right-drag or Shift+drag moves
+  sideways, scrolling zooms, and the arrow keys turn. Devices can be dragged, and walls, wires and
+  devices can be added. A selected device shows its route to the panel in blue. Walls are low, or
+  at full height; "Look inside" goes into one room; lights and the roof can be switched on. The view
+  can be saved as a picture, which says that it is not an approved plan. The device models are
+  representative, not manufacturer replicas.
 
 ## Detection and processing
 
@@ -360,6 +371,9 @@ All outputs are planning and estimation results, not approved electrical designs
 
 ## Pricing and the BOM
 
+- The editor and the estimate page show the same material list: one line for each item, its conduit
+  and wire below it, and the total so far. What has no price or was not measured says so, with a
+  link to set the scale, the heights or the wire.
 - Prices come from the catalog, project price versions, client price uploads or
   committed item prices. Device brand/model choices use one Brand and model
   selector; exact SKUs carry their own price, and unpriced reference products stay
@@ -402,11 +416,12 @@ All outputs are planning and estimation results, not approved electrical designs
 - `/api/conversations` lists both kinds of conversation together, newest first, 30 at a time,
   with the unread count and who wrote last. Each person sees only what they could already open.
   Reading and replying stay with the two APIs above.
-- Designers get comment and system notifications (catalog/default changes) from
-  existing Admin activity records, under Updates on their home page and in the plan editor's bell.
+- Designers see what VED changed (projects, prices, shared defaults) and what it said about their
+  plans, from the existing Admin activity records: under Updates on their home page and in the plan
+  editor's bell. Opening an update marks it as read.
 
-The note with a plan shows on the Admin's home page. Who approved or returned a plan, and when,
-is ready on the server; the rebuilt plan editor will show it.
+The note with a plan shows on the Admin's home page. The plan editor shows who approved or returned
+a plan, and what they wrote.
 
 ## Where the older notes went
 

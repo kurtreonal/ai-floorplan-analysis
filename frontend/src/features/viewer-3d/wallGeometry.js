@@ -1,5 +1,15 @@
 import {BufferGeometry,Float32BufferAttribute,ShapeUtils,Vector2} from 'three'
 
+/** The same wall, drawn only up to `top`. For looking into the rooms; the plan keeps its real height. */
+export function lowWall(wall,top) {
+  const foot=wall.footprints ? wall.elevation : wall.position[1]-wall.size[1]/2
+  const full=wall.footprints ? wall.height : wall.size[1],height=Math.min(full,top-foot)
+  if(height<=0)return null
+  if(height===full)return wall
+  if(wall.footprints)return {...wall,height}
+  return {...wall,size:[wall.size[0],height,wall.size[2]],position:[wall.position[0],foot+height/2,wall.position[2]]}
+}
+
 // Partitioned top/bottom surfaces plus UNION exterior sides only. No hidden
 // shared end-cap faces are emitted, and every mesh retains its wall identity.
 export function joinedWallGeometry(wall) {

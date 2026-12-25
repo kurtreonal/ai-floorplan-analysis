@@ -11,5 +11,5 @@ export function wirePlanMeasure(wire,pixelsPerMeter) {
     remaining-=spans[i]
   }
   const scaled=Number.isFinite(pixelsPerMeter) && pixelsPerMeter>0
-  return {point,length:scaled?pixels/pixelsPerMeter:pixels,label:scaled?`${(pixels/pixelsPerMeter).toLocaleString(undefined,{maximumFractionDigits:3})} mtrs`:`${pixels.toLocaleString(undefined,{maximumFractionDigits:1})} px · scale needed`}
+  return {point,length:scaled?pixels/pixelsPerMeter:pixels,label:scaled?`${(pixels/pixelsPerMeter).toLocaleString(undefined,{maximumFractionDigits:3})} m`:`${pixels.toLocaleString(undefined,{maximumFractionDigits:1})} px · scale needed`}
 }
