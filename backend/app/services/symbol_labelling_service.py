@@ -10,7 +10,7 @@ import hashlib
 import json
 import re
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import datetime
 from pathlib import Path
 
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
@@ -270,7 +270,7 @@ def approve_revision(session: Session, *, current_user: User, page_id: int, revi
             raise SymbolLabellingServiceError("LABELLING_APPROVAL_SELF_AUTHORED")
         page.approved_revision_id = revision.id
         page.approved_by_user_id = current_user.id
-        page.approved_at = datetime.now(UTC).replace(tzinfo=None, microsecond=0)
+        page.approved_at = datetime.now().replace(microsecond=0)  # local time, like every date the app shows
         activity_log.record(session, current_user, "SYMBOL_LABELS_APPROVED", "labelling_page", page.id,
                             f"Approved revision {revision.revision_number} ({revision.annotation_count} labels)")
         session.commit()

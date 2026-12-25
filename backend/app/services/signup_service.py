@@ -10,7 +10,7 @@ identities are matched by provider + subject only, never by email.
 import logging
 import re
 import secrets
-from datetime import datetime, timezone
+from datetime import datetime
 
 from fastapi import HTTPException
 from sqlalchemy import delete, select
@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 
 
 def _now():
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now()  # local time without a zone, like every other date the app shows
 
 
 def record(db, identity):
@@ -91,6 +91,10 @@ def activate(db, admin, request_id, settings=None):
                                                       LinkedIdentity.subject == request.subject))
     if taken or find_user_by_external_identity(db, provider=request.provider, subject=request.subject):
         raise HTTPException(409, 'This Google account already belongs to a VED account.')
+    if form is None and has_account(db, request.email):
+        # Two accounts with one address could no longer sign in, or reset a password, with it.
+        raise HTTPException(409, 'A VED account already uses this email address. Its owner can sign in with a password and '
+                                 'connect Google in Settings. You can reject this request.')
     role = find_role_by_name(db, name='CLIENT')
     if role is None:
         raise HTTPException(503, 'Account roles have not been provisioned.')

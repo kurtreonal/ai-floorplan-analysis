@@ -93,6 +93,13 @@ def username_taken(db,username,exclude_user_id=None):
     return db.scalar(query.limit(1)) is not None
 
 
+def require_free_address(db, *addresses, exclude_user_id=None):
+    """One email address belongs to one account. Two accounts with it could no longer sign in with it."""
+    from app.services.registration_service import has_account
+    if any(has_account(db, address, exclude_user_id) for address in addresses):
+        raise HTTPException(409, 'Another VED account already uses this email address.')
+
+
 def flush_credentials(db):
     try:db.flush()
     except IntegrityError:
@@ -191,6 +198,7 @@ def create_account(db, data):
     require_fields(db,(User,'profile_details'))
     if username_taken(db,data.username):
         raise HTTPException(409, 'This username is already in use.')
+    require_free_address(db, data.username if '@' in data.username else None, data.email)
     role = find_role_by_name(db, name=data.role)
     if role is None:
         raise HTTPException(503, 'Account roles have not been provisioned.')

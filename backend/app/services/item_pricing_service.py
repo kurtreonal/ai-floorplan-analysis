@@ -62,6 +62,11 @@ def assignment_quote(session, project_id, assignment, material, cache=None):
 
 def apply_prices(session, project_id, result, materials):
     """Same read model in workspace/project BOM. Stale identities never inherit."""
+    from app.services.automatic_client_pricing import target_fingerprint
+    for row in result['items']:
+        # Later steps rename and complete rows. A saved price is matched by what the item was before
+        # them, so saving a price from the finished list and reading it back always agree.
+        row['price_identity']=target_fingerprint(dict(row,item_kind='device' if row['kind']=='device' else row.get('material_kind','path')))
     batch = repository.current(session, project_id)
     assignments = batch.document['assignments'] if batch else {}
     previous_import=prices.latest_automatic(session,project_id)
@@ -91,7 +96,7 @@ def apply_prices(session, project_id, result, materials):
             legacy = assignment is not None
         material = catalog.get(assignment.get('product_id') or row.get('material_id')) if assignment else None
         if not assignment:
-            from app.services.automatic_client_pricing import inherited_rate,assignment_for,apply_row,target_fingerprint
+            from app.services.automatic_client_pricing import inherited_rate,assignment_for,apply_row
             floor_id=row.get('floor_id')
             if floor_id not in floor_lists:
                 floor_lists[floor_id]=prices.automatic_for_floor(session,project_id,floor_id)

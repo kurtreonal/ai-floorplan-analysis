@@ -326,6 +326,43 @@ def test_an_estimate_captures_the_clients_price_of_a_later_device(estimate_conte
     assert len(priced)==2 and all(Decimal(r['captured_unit_price'])==5 for r in priced)
 
 
+def test_every_price_stays_when_the_same_list_is_uploaded_again(context):
+    prepare(context)
+    client,_,_,_,layout,*_=context
+    root=f'/api/projects/{layout.project_id}'
+    def prices():
+        planning=client.get(root+'/bom').json()['planning']
+        assert planning['unpriced_items']==0 and not [r for r in planning['items'] if r.get('item_price_warning')]
+        assert {r['price_source'] for r in planning['items']}=={'client_upload'}
+        return [(r['item_key'],r['unit_price'],r['line_total']) for r in planning['items']],planning['priced_subtotals']
+    assert upload(client,root).json()['applied']==7
+    first=prices()
+    for _ in range(2):  # The conduit lost its price from the second upload on.
+        again=upload(client,root)
+        assert again.status_code==200 and again.json()['applied']==7
+        assert prices()==first
+
+
+@pytest.mark.parametrize('client_list',[False,True])
+def test_a_price_set_by_hand_stays_on_every_kind_of_item(context,client_list):
+    prepare(context)
+    client,_,_,_,layout,*_=context
+    root=f'/api/projects/{layout.project_id}'
+    if client_list:
+        assert upload(client,root).status_code==200
+    options=client.get(root+'/client-pricing/item-assignments').json()
+    rows=options['items']
+    assert {r.get('material_kind') or r['kind'] for r in rows}=={'device','wire','conduit'}
+    saved=client.post(root+'/client-pricing/item-assignments/prices',headers={'Origin':'http://localhost:5173'},json=dict(
+        request_id=str(uuid4()),expected_version=options['assignment_version'],
+        items=[dict(item_key=r['item_key'],unit_price='12.5',currency='PHP') for r in rows]))
+    assert saved.status_code in (200,201),saved.text
+    after=client.get(root+'/bom').json()['planning']['items']
+    assert len(after)==len(rows)
+    assert not [r['name'] for r in after if r.get('item_price_warning')]
+    assert all(r['price_source']=='manual_override' and Decimal(r['client_unit_price'])==Decimal('12.5') for r in after)
+
+
 def test_failure_rolls_back_both_quote_and_assignments(context,monkeypatch):
     from sqlalchemy.exc import OperationalError
     from app.services import automatic_client_pricing as service

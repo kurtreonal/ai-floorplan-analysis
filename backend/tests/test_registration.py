@@ -3,7 +3,7 @@
 Everything runs over HTTP in one rolled-back transaction on ``ved_electrical_verify``. People
 are made up, passwords are random per run and no email leaves the machine.
 """
-from datetime import timedelta
+from datetime import datetime, timedelta
 from secrets import token_urlsafe
 from uuid import uuid4
 
@@ -16,7 +16,7 @@ from app.core.config import Settings, get_settings
 from app.core.database import get_db, get_engine
 from app.main import create_app
 from app.models import Role, User
-from app.models.account_security import AccountEmail, AdminActivity
+from app.models.account_security import AccountEmail, AdminActivity, EmailChallenge
 from app.models.account_signup import AccountRegistration, AccountSignupRequest
 from app.models.client_workflow import LocalCredential
 from app.services import local_accounts
@@ -306,3 +306,82 @@ def test_forgot_password_answers_the_same_for_known_and_unknown_names(site):
         challenge = browser.post('/api/auth/recover', json={'identifier': uuid4().hex}).json()['challenge_id']
         return [browser.post('/api/auth/verify-code', json={'challenge_id': challenge, 'code': '12345'}).json()['detail'] for _ in range(6)]
     assert guess(unknown) == ['The code is incorrect. Check all five digits.'] * 5 + ['This code is invalid or expired. Request a new code.']
+
+
+def person(email, username=None):
+    password = token_urlsafe(12)
+    return dict(username=username or f'user-{uuid4().hex[:10]}', password=password, confirm_password=password, first_name='Test',
+                last_name='Person', email=email, phone_number='0917 555 0100', location='Imus, Cavite', role='CLIENT')
+
+
+def test_an_email_address_belongs_to_one_account(site):
+    admin, first, other = site.admin(), person(site.email), person(f'other-{uuid4().hex[:8]}@example.test')
+    assert admin.post('/api/admin/accounts', json=first).status_code == 201
+    # The same address again, in other letters, as an email or as a username.
+    for again in (person(site.email.upper()), person(None, username=site.email)):
+        reply = admin.post('/api/admin/accounts', json=again)
+        assert (reply.status_code, reply.json()['detail']) == (409, 'Another VED account already uses this email address.')
+    made = admin.post('/api/admin/accounts', json=other)
+    assert made.status_code == 201
+    row = next(item for item in admin.get('/api/admin/accounts').json() if item['id'] == made.json()['id'])
+    edit = {key: value for key, value in other.items() if key not in ('password', 'confirm_password')} | {
+        'disabled': False, 'expected_revision': row['revision']}
+    url = f"/api/admin/accounts/{row['id']}"
+    assert admin.put(url, json=edit | {'email': site.email}).status_code == 409
+    assert admin.put(url, json=edit | {'username': site.email}).status_code == 409
+    assert admin.put(url, json=edit | {'location': 'Bacoor, Cavite'}).status_code == 200  # its own address is no clash
+    assert site.sign_in(site.email, first['password']).status_code == 200
+
+
+def test_an_old_address_stops_working_once_an_admin_changes_it(site):
+    site.confirmed()
+    admin = site.admin()
+    user_id = admin.post(f"/api/admin/signup-requests/{site.request(admin)['id']}/activate").json()['user_id']
+    row = next(item for item in admin.get('/api/admin/accounts').json() if item['id'] == user_id)
+    new = f'new-{uuid4().hex[:8]}@example.test'
+    edit = {key: value for key, value in person(new, row['username']).items() if key not in ('password', 'confirm_password')} | {
+        'disabled': False, 'expected_revision': row['revision']}
+    assert admin.put(f'/api/admin/accounts/{user_id}', json=edit).status_code == 200
+    assert site.sign_in(new, PASSWORD).status_code == 200
+    assert site.sign_in(site.email, PASSWORD).status_code == 401
+    # The address is free again for the person it belongs to.
+    assert admin.post('/api/admin/accounts', json=person(site.email)).status_code == 201
+
+
+def test_a_google_request_with_a_known_email_opens_no_second_account(site):
+    admin, first = site.admin(), person(site.email)
+    assert admin.post('/api/admin/accounts', json=first).status_code == 201
+    site.db.add(AccountSignupRequest(provider='google', subject=uuid4().hex, email=site.email, name='Liza Ramos',
+                                     status='pending', last_seen_at=datetime.now()))
+    site.db.flush()
+    request, before = site.request(admin), site.users()
+    reply = admin.post(f"/api/admin/signup-requests/{request['id']}/activate")
+    assert reply.status_code == 409 and 'connect Google in Settings' in reply.json()['detail']
+    assert site.users() == before and site.request(admin)['status'] == 'pending'
+    assert site.sign_in(site.email, first['password']).status_code == 200
+
+
+def test_nobody_can_take_over_the_address_of_someone_else(site):
+    admin, first, other = site.admin(), person(site.email), person(f'other-{uuid4().hex[:8]}@example.test')
+    for details in (first, other):
+        assert admin.post('/api/admin/accounts', json=details).status_code == 201
+    browser = site.browser()
+    assert browser.post('/api/auth/password-login', json={key: other[key] for key in ('username', 'password')}).status_code == 200
+    challenge = browser.post('/api/auth/password-code').json()['challenge_id']
+    change = dict(password=OTHER, confirm_password=OTHER, challenge_id=challenge, code=site.code())
+    reply = browser.put('/api/auth/credentials', json=change | {'username': site.email})
+    assert reply.status_code == 422 and 'your own' in reply.json()['detail']
+    for row in site.db.scalars(select(EmailChallenge)):
+        row.created_at -= timedelta(seconds=61)
+    site.db.flush()
+    challenge = browser.post('/api/auth/emails', json={'email': site.email}).json()['challenge_id']
+    reply = browser.post('/api/auth/verify-code', json={'challenge_id': challenge, 'code': site.code()})
+    assert reply.status_code == 409
+    assert site.sign_in(site.email, first['password']).status_code == 200
+
+
+def test_the_list_shows_when_someone_registered_in_local_time(site):
+    site.confirmed()
+    request = site.request(site.admin())
+    for key in ('created_at', 'last_seen_at'):
+        assert abs(datetime.now() - datetime.fromisoformat(request[key])) < timedelta(minutes=5)

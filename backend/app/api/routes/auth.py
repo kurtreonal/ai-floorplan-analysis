@@ -82,6 +82,9 @@ def save_credentials(data: CredentialUpdate, request: Request, user: User = Depe
     if username_taken(db,data.username,exclude_user_id=user.id):
         raise HTTPException(409, 'This username is already in use.')
     credential = credential_for(db, user.id)
+    if '@' in data.username and data.username not in ((user.email or '').lower(), credential.username if credential else None):
+        # Someone else's address as a username would take over their sign-in with it.
+        raise HTTPException(422, 'A username can only be an email address when it is your own.')
     if credential is None:
         credential = LocalCredential(user_id=user.id, username=data.username, password_hash='')
         db.add(credential)

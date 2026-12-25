@@ -63,6 +63,9 @@ All outputs are planning and estimation results, not approved electrical designs
   A wrong name and a wrong password get the same message, so it never tells whether an account
   exists. Someone already signed in goes straight to the app. There is no extra code step on
   a new device.
+- One email address belongs to one account. Creating, editing or activating an account with an
+  address that another account uses is refused, and a username may only be an email address
+  when it is the person's own. When an Admin changes an email, the old address stops working.
 - Passwords need at least 8 characters.
 - Every code goes to the account email (the profile email, shown masked):
   - **Forgot password** (`#/forgot`): the code and the new password on one page.

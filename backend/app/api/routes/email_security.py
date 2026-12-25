@@ -14,7 +14,7 @@ from app.models import User
 from app.models.account_security import AccountEmail
 from app.services import email_security as service
 from app.services.local_accounts import (require_same_origin, throttle, space_out, forget_code, lock_account, session_revision,
-    invalidate_sessions, account_enabled, credential_for, user_for_identifier)
+    invalidate_sessions, account_enabled, credential_for, user_for_identifier, require_free_address)
 
 router = APIRouter(prefix='/api/auth', tags=['email security'])
 
@@ -103,6 +103,8 @@ def verify(data: VerifyCode, request: Request, db: Session = Depends(get_db)):
         user = get_current_user(request, db)
         if user.id != challenge.user_id:
             raise HTTPException(403, 'Start the email change again from your account.')
+        proven = db.get(AccountEmail, challenge.email_id)
+        require_free_address(db, proven.email if proven else None, exclude_user_id=user.id)
         for email in service.addresses(db, user.id):
             if email.id == challenge.email_id:
                 email.verified, email.primary = True, True

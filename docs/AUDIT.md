@@ -8,29 +8,22 @@ simplification work. Finished items are removed; their full notes are in Git his
 
 | Item | Where |
 |---|---|
-| B10 Uploading a client's price list again drops conduit prices | §3 |
 | Older pages without data | §5 |
 | Very large files and "Demo" names | §5 |
 | Package barrel imports | §5 |
 
-## 2. Test status (25 December 2026)
+## 2. Test status (26 December 2026)
 
 | Suite | Result |
 |---|---|
-| Frontend (`npm.cmd test`) | **1511 passed, 0 failed**; all 176 test files load |
+| Frontend (`npm.cmd test`) | **1514 passed, 0 failed**; all 176 test files load |
 | Frontend lint and build | PASS |
-| Backend (isolated DB) | **2047 passed**, 4 skipped, 0 failed |
+| Backend (isolated DB) | **2060 passed**, 4 skipped, 0 failed |
 | `compileall` (app, tests, scripts) | PASS |
 
 ## 3. Bugs
 
-Open. It is older than the redesign and waits for the owner's word:
-
-| Bug | Seen in the backend tests, 26 December 2026 |
-|---|---|
-| B10 Uploading a client's price list again drops conduit prices | The second upload leaves conduits without a price ("Client product no longer matches this item specification"); a third brings them back. Once a conduit has a client price its row name loses "material unassigned", and the next upload saves the changed name. Devices and wires are not affected |
-
-Fixed. B1–B9, each with a regression test where code changed:
+None open. Fixed: B1–B13, each with a regression test where code changed:
 
 | Bug | Fixed |
 |---|---|
@@ -43,6 +36,10 @@ Fixed. B1–B9, each with a regression test where code changed:
 | B7 Final bid reached the wrong readers | 22 December 2026 (`PANEL_REVISIONS_PLAN.md`, T3.4) |
 | B8 Devices added after a client's price list got VED's price | 26 December 2026. They get the price they would have had at the upload, in the bill and in estimates |
 | B9 A blocked person left the People list and could not be let in again | 26 December 2026 |
+| B10 Uploading a client's price list again dropped conduit prices | 26 December 2026. The saved price is matched by what the item was before pricing. A list that was uploaded twice before this fix needs one more upload |
+| B11 Two accounts could share one email address, and a username could be someone else's address | 26 December 2026. Either one stopped the owner of the address from signing in with it. One address now belongs to one account |
+| B12 An old email address kept working after an Admin changed it | 26 December 2026 |
+| B13 Registrations and approved label sheets showed the day before in the early morning | 26 December 2026. They were saved in UTC and shown as local time. Rows saved earlier keep their time |
 
 ## 4. Backend test backlog
 

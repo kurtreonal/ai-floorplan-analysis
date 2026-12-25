@@ -107,7 +107,8 @@ def compatible(row, quote):
 
 
 def target_fingerprint(row):
-    return pricing._hash([row['item_kind'],row.get('class_id'),row['name'],
+    # The bill keeps the identity each row had before it was priced (item_pricing_service.apply_prices).
+    return row.get('price_identity') or pricing._hash([row['item_kind'],row.get('class_id'),row['name'],
         None if row.get('default_brand_used') else row.get('material_id'),
         None if row.get('default_brand_used') else row.get('material_name'),row.get('material_kind')])
 

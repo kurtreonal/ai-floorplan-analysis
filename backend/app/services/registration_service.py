@@ -8,7 +8,7 @@ into an account, which is always a CLIENT.
 The replies never tell whether an email address already has an account. Its owner is told
 by email instead.
 """
-from datetime import timedelta
+from datetime import datetime, timedelta
 import hmac
 import secrets
 
@@ -27,12 +27,13 @@ SESSION_KEY = 'registration_id'
 CODE_MINUTES = 5
 
 
-def has_account(db, email):
-    """Whether any account uses this address, as its email, a proven email or its username."""
-    return any(db.scalar(query.limit(1)) is not None for query in (
-        select(User.id).where(func.lower(User.email) == email),
-        select(AccountEmail.id).where(AccountEmail.email == email, AccountEmail.verified.is_(True)),
-        select(LocalCredential.user_id).where(func.lower(LocalCredential.username) == email)))
+def has_account(db, email, exclude_user_id=None):
+    """Whether any (other) account uses this address, as its email, a proven email or its username."""
+    email = (email or '').strip().lower()
+    return bool(email) and any(db.scalar(query.limit(1)) is not None for query in (
+        select(User.id).where(func.lower(User.email) == email, User.id != (exclude_user_id or 0)),
+        select(AccountEmail.id).where(AccountEmail.email == email, AccountEmail.verified.is_(True), AccountEmail.user_id != (exclude_user_id or 0)),
+        select(LocalCredential.user_id).where(func.lower(LocalCredential.username) == email, LocalCredential.user_id != (exclude_user_id or 0))))
 
 
 def _check_pace(db, email, now):
@@ -98,7 +99,7 @@ def confirm(db, request, challenge_id, code):
     db.execute(delete(AccountRegistration).where(AccountRegistration.email == registration.email, AccountRegistration.id != registration.id))
     registration.confirmed_at = now
     db.add(AccountSignupRequest(provider=FORM, subject=registration.id, email=registration.email,
-                                name=full_name(registration.details), status='pending', created_at=now, last_seen_at=now))
+                                name=full_name(registration.details), status='pending', created_at=datetime.now(), last_seen_at=datetime.now()))
     db.commit()
     request.session.pop(SESSION_KEY, None)
     return {'status': 'pending'}
