@@ -448,7 +448,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
     const plane = state.record.candidate.payload.source_plane
     const center = clampDevicePoint(symbol.center, plane.width_pixels, plane.height_pixels)
     if (!center) return false
-    const next = moveConnectedDevice(draft, {...symbol, center}, snap)
+    const next = moveConnectedDevice(draft, {...symbol, center}, snap, presentations)
     if (next === draft) return false
     pushDraft(next)
     return true

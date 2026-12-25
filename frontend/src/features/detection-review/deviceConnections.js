@@ -3,6 +3,7 @@
 import { moveDraftWirePoint } from './draftWiringScene.js'
 import { joinWireJunction, moveJunctionVertex, inheritWireAssignments } from './wireJunctions.js'
 import { mergedWireAssignments, wireAssignmentSignature } from './wireAssignments.js'
+import { suggestedEnds } from './homerunRoutes.js'
 
 // A homerun is a routing anchor, not a mounted electrical product. Designers
 // can explicitly snap a wire to it without enabling magnets on other notes.
@@ -180,7 +181,7 @@ export function findDeviceWireSnap(point, symbolId, wires, threshold) {
   return candidates[0]
 }
 
-export function moveConnectedDevice(draft, symbol, snap = null) {
+export function moveConnectedDevice(draft, symbol, snap = null, presentations = {}) {
   const current = draft.symbols.find(s => s.id === symbol.id)
   if (!current) return draft
   if (snap && (draft.wirings || []).some(w => w.disposition !== 'rejected' && w.id !== snap.wireId &&
@@ -206,16 +207,19 @@ export function moveConnectedDevice(draft, symbol, snap = null) {
     let attachments = wire.device_attachments || []
     if (snap?.wireId === wire.id) attachments = [...attachments.filter(a => a.point_index !== snap.pointIndex),
       {symbol_id: symbol.id, point_index: snap.pointIndex}]
-    const indices = new Set(attachments.filter(a => a.symbol_id === symbol.id).map(a => a.point_index))
+    const indices = new Set(attachments.filter(a => a.symbol_id === symbol.id).map(a => a.point_index)), connected = indices.size
+    for (const end of suggestedEnds(wire, draft.symbols, presentations)) if (end.symbol.id === symbol.id) indices.add(end.index)
     wire.vertex_ids?.forEach((id,i)=>{if(movedVertices.has(id))indices.add(i)})
     for (const join of wire.junction_attachments || []) if (movedJunctions.has(join.junction_id)) indices.add(join.point_index)
     if (attachments.some(a => indices.has(a.point_index) && a.symbol_id !== symbol.id)) return wire
     if (!indices.size) return wire
+    // A suggestion keeps following its panel, and stays a suggestion.
+    const suggested = !connected && !snap && !movedVertices.size && !movedJunctions.size
     const identities=new Set([...indices].map(i=>wire.vertex_ids?.[i]).filter(Boolean))
     wire.vertex_ids?.forEach((id,i)=>{if(identities.has(id))indices.add(i)})
     return {...wire, device_attachments: attachments,
       points: wire.points.map((p,i) => indices.has(i) ? {...center} : p),
-      disposition: wire.disposition === 'added' ? 'added' : 'corrected'}
+      disposition: suggested ? wire.disposition : wire.disposition === 'added' ? 'added' : 'corrected'}
   })
   if (wirings.some((w, index) => w !== draft.wirings[index] && w.disposition !== 'rejected' && w.points.some((p,i) =>
     i > 0 && p.x === w.points[i-1].x && p.y === w.points[i-1].y))) return draft

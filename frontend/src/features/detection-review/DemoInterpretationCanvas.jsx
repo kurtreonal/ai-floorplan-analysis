@@ -812,7 +812,7 @@ export function DemoInterpretationCanvas({
                 dash={wiringAppearance(wire).dash?.map(value => value / stageTransform.scale)} />
               </Group>
             ))}
-            {checkWiring && wiringCheck(draft.wirings || [],sourceSegments,draft.symbols).flatMap(({wire,open})=>open.map(i=><Circle key={`${wire.id}:${i}:open`} x={wire.points[i].x} y={wire.points[i].y} radius={6/stageTransform.scale} stroke="#c94c25" strokeWidth={2/stageTransform.scale} listening={false}/>))}
+            {checkWiring && wiringCheck(draft.wirings || [],sourceSegments,draft.symbols,presentations).flatMap(({wire,open})=>open.map(i=><Circle key={`${wire.id}:${i}:open`} x={wire.points[i].x} y={wire.points[i].y} radius={6/stageTransform.scale} stroke="#c94c25" strokeWidth={2/stageTransform.scale} listening={false}/>))}
             {layers.wirings && [...new Map((draft.wirings || []).filter(w=>w.disposition!=='rejected' && !w.suppression_reason)
               .flatMap(w=>(w.junction_attachments || []).map(a=>[a.junction_id,w.points[a.point_index]]))).entries()].map(([id,point])=>
               <Circle key={id} name={`wire-junction-${id}`} x={point.x} y={point.y} radius={3.5/stageTransform.scale}

@@ -352,6 +352,10 @@ All outputs are planning and estimation results, not approved electrical designs
 - Wiring: continuous drawing with joins and endpoint magnets; joined segments share
   circuit and height settings; grouped height editing; A* homerun and panel-route
   proposals stay unresolved until a Designer accepts them.
+- Homeruns: with one panel on the drawing, each homerun mark gets a suggested route to it. The mark's
+  card shows the panel and the route length, marked "suggested". Accept one there, or all of them in
+  the wiring list. Only accepted routes count in the material list; each one ends at the panel as its
+  own circuit, with its own rise to the panel's height.
 - 3D view: the camera glides from the plan into 3D. Drag turns, right-drag or Shift+drag moves
   sideways, scrolling zooms, and the arrow keys turn. Devices can be dragged, and walls, wires and
   devices can be added. A selected device shows its route to the panel in blue. Walls are low, or

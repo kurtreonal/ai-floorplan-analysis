@@ -28,8 +28,13 @@ def propose(candidate, review, existing, *, budget_seconds=1):
     bands=[((w['start']['x'],w['start']['y']),(w['end']['x'],w['end']['y']),max(2,float(w.get('estimated_thickness_pixels') or 6)/2)) for w in walls]
     result,notes = list(existing),[]
     def pristine(wire):
-        return (wire.get('algorithm')=='astar' and wire.get('disposition')=='unresolved'
-            and not wire.get('device_attachments') and not wire.get('junction_attachments') and not wire.get('suppression_reason'))
+        # The start on the homerun mark is this module's own, not a designer's
+        # connection. A saved but untouched proposal can still be refreshed.
+        own=all(a.get('point_index')==0 and a.get('symbol_id')==wire.get('source_device_id')
+            and a.get('terminal_id')=='design-anchor' for a in wire.get('device_attachments') or [])
+        return (wire.get('algorithm')=='astar' and wire.get('disposition')=='unresolved' and own
+            and not wire.get('auto_connect_disabled_endpoints')
+            and not wire.get('junction_attachments') and not wire.get('suppression_reason'))
     protected={w.get('source_device_id') for w in existing if not pristine(w)}
     replaceable={w.get('source_device_id'):i for i,w in enumerate(existing)
         if pristine(w) and w.get('source_device_id') not in protected}

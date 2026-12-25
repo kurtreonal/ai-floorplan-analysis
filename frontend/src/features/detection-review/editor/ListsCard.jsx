@@ -4,6 +4,7 @@ import { Input } from '../../../components/ui/input.jsx'
 import { NativeSelect } from '../../../components/ui/native-select.jsx'
 import { compareLabels } from '../../../utils/listOrder.js'
 import { count } from '../../admin/catalogWords.js'
+import { acceptRoutes, isHomerun } from '../homerunRoutes.js'
 import { roomMeasurementLabels, roomMeasurements } from '../roomMeasurements.js'
 import { duplicateSourceTraces } from '../traceRepairs.js'
 import { wallLength } from '../wallDrawing.js'
@@ -28,8 +29,10 @@ function listRows({ kind, draft, presentations, scores, toCheck, scale, unit }) 
   }
   if (kind === 'wiring') {
     const names = namedDevices({ draft, presentations }), waiting = Object.fromEntries(wiringProblems({ draft, presentations }).flatMap(({ key, items }) => key === 'unwired' ? [] : items.map(({ id }) => [id, key === 'loose' ? 'Loose end' : 'Suggested'])))
+    const marks = new Set(draft.symbols.filter(symbol => isHomerun(symbol, presentations)).map(symbol => symbol.id))
     return draft.wirings.filter(live).map((wire, index) => {
-      const ends = [0, wire.points.length - 1].map(point => names[wire.device_attachments?.find(contact => contact.point_index === point)?.symbol_id]).filter(Boolean)
+      const homerun = wire.origin === 'generated' && wire.target_kind === 'device' && marks.has(wire.source_device_id)
+      const ends = (homerun ? [wire.source_device_id, wire.target_id] : [0, wire.points.length - 1].map(point => wire.device_attachments?.find(contact => contact.point_index === point)?.symbol_id)).map(symbol => names[symbol]).filter(Boolean)
       return { id: wire.id, title: `Wire ${index + 1}`, place: betweenDevices(ends) || (wire.circuit_id && `Circuit ${wire.circuit_id}`), more: wire.circuit_id, waits: waiting[wire.id] === 'Loose end', note: waiting[wire.id] || (scale > 0 && wirePlanMeasure(wire, scale)?.label) || '' }
     })
   }
@@ -38,7 +41,7 @@ function listRows({ kind, draft, presentations, scores, toCheck, scale, unit }) 
 }
 
 function ProblemRow({ children, actions }) {
-  return <div className="flex min-h-11 items-center justify-between gap-2 rounded-lg bg-[#fff6f1] py-1 pr-1 pl-3"><span>{children}</span><span className="flex shrink-0 gap-1">{actions}</span></div>
+  return <div className="flex min-h-11 shrink-0 items-center justify-between gap-2 rounded-lg bg-[#fff6f1] py-1 pr-1 pl-3"><span>{children}</span><span className="flex shrink-0 gap-1">{actions}</span></div>
 }
 const Small = props => <SmallButton variant="ghost" className="min-h-9 px-2 underline underline-offset-3" {...props}/>
 
@@ -50,7 +53,9 @@ export function ItemsList({ editor, kind, onKind, find, onFind }) {
   const words = plain(find).split(/\s+/).filter(Boolean), matches = rows.filter(row => words.every(word => plain([row.title, row.place, row.group, row.more, row.note].join(' ')).includes(word)))
   const groups = kind === 'symbol' ? GROUPS.map(name => ({ name, rows: matches.filter(row => row.group === name).sort((one, other) => compareLabels(one.title, other.title)) })).filter(group => group.rows.length) : [{ rows: matches }]
   const problems = kind === 'wiring' ? wiringProblems({ draft, presentations }) : [], twice = kind === 'wiring' ? duplicateSourceTraces(draft.wirings) : []
-  const lost = kind === 'wiring' ? draft.wirings.filter(wire => wire.origin === 'generated' && wire.disposition === 'rejected' && /home.?run/i.test(draft.symbols.find(symbol => symbol.id === wire.source_device_id)?.class_name || '')) : []
+  const lost = kind === 'wiring' ? draft.wirings.filter(wire => wire.origin === 'generated' && wire.disposition === 'rejected' && isHomerun(draft.symbols.find(symbol => symbol.id === wire.source_device_id), presentations)) : []
+  const symbols = new Map(draft.symbols.map(symbol => [symbol.id, symbol])), homeruns = (problems.find(({ key }) => key === 'suggested')?.items || []).map(({ id: wire }) => draft.wirings.find(row => row.id === wire))
+    .filter(wire => wire.origin === 'generated' && isHomerun(symbols.get(wire.source_device_id), presentations) && wire.installation_method && wire.installation_method !== 'unknown')
   const mark = (wires, disposition) => { const ids = new Set(wires.map(wire => wire.id)); editWireNetwork(current => applyWireEdits(current, current.wirings.map(wire => ids.has(wire.id) ? { ...wire, disposition } : wire))) }
   return <>
     <div className="flex flex-col gap-2">
@@ -58,7 +63,8 @@ export function ItemsList({ editor, kind, onKind, find, onFind }) {
       <label className="sr-only" htmlFor={`${id}-find`}>Find in this list</label><Input id={`${id}-find`} type="search" autoComplete="off" placeholder="Find by name or room" value={find} onChange={event => onFind(event.target.value)}/>
     </div>
     {kind === 'symbol' && toCheck.length > 0 && <ProblemRow actions={<Small onClick={() => locateItem({ kind: 'symbol', id: toCheck[0].id })}>Show</Small>}><b>{toCheck.length}</b> {toCheck.length === 1 ? 'device' : 'devices'} to check</ProblemRow>}
-    {problems.map(({ key, one, many, items }) => <ProblemRow key={key} actions={<Small aria-label={`Show the ${items.length === 1 ? one : many}`} onClick={() => locateItem(items[0])}>Show</Small>}><b>{items.length}</b> {items.length === 1 ? one : many}</ProblemRow>)}
+    {problems.filter(({ key, items }) => !(canEdit && key === 'suggested' && items.length === homeruns.length)).map(({ key, one, many, items }) => <ProblemRow key={key} actions={<Small aria-label={`Show the ${items.length === 1 ? one : many}`} onClick={() => locateItem(items[0])}>Show</Small>}><b>{items.length}</b> {items.length === 1 ? one : many}</ProblemRow>)}
+    {homeruns.length > 0 && canEdit && <ProblemRow actions={<><Small aria-label="Show the first homerun route" onClick={() => locateItem({ kind: 'wiring', id: homeruns[0].id })}>Show</Small><Small onClick={() => editWireNetwork(current => acceptRoutes(current, homeruns.map(wire => wire.id), presentations))}>Accept {homeruns.length === 1 ? 'it' : 'all'}</Small></>}><b>{homeruns.length}</b> {homeruns.length === 1 ? 'homerun' : 'homeruns'} to accept</ProblemRow>}
     {twice.length > 0 && <ProblemRow actions={<><Small aria-label="Show a wire that is on the plan twice" onClick={() => locateItem({ kind: 'wiring', id: twice[0].id })}>Show</Small>{canEdit && <Small onClick={() => mark(twice, 'rejected')}>Remove</Small>}</>}><b>{twice.length}</b> {twice.length === 1 ? 'wire is' : 'wires are'} on the plan twice</ProblemRow>}
     {lost.length > 0 && canEdit && <ProblemRow actions={<Small onClick={() => mark(lost, 'unresolved')}>Bring back</Small>}>You removed {count(lost.length, 'wire', 'wires')} to the panel</ProblemRow>}
     {groups.map(group => <section key={group.name || kind} aria-label={group.name || LISTS.find(([value]) => value === kind)[1]}>

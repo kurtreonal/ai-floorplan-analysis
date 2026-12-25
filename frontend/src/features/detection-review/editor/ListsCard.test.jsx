@@ -80,3 +80,12 @@ it('lets someone who only looks find things, but not add or change them', () => 
   expect(rows()).toEqual(['w1', 'w2'])
   expect(screen.queryByRole('button', { name: /^(Add|Remove|Bring)/ })).toBeNull()
 })
+
+it('accepts every suggested homerun route at once', () => {
+  const run = { id: 'run', origin: 'generated', algorithm: 'astar', disposition: 'unresolved', assignment_state: 'unresolved', installation_method: 'concealed_under_floor', source_device_id: 'mark', target_id: 'p1', target_kind: 'device', points: [{ x: 5, y: 60 }, { x: 60, y: 60 }] }
+  const plan = { ...draft, wirings: [run], symbols: [...draft.symbols, device('mark', 5, 60)] }, presentations = { o1: kinds.outlet, o2: kinds.outlet, gone: kinds.outlet, l1: kinds.light, p1: kinds.panel, mark: { name: 'Homerun', family: 'annotation', mapped: true } }
+  const editor = list('wiring', { draft: plan, presentations })
+  expect(row('run').textContent).toMatch(/Homerun 1.*Panel board 1/)
+  fireEvent.click(screen.getByRole('button', { name: 'Accept it' }))
+  expect(editor.editWireNetwork.mock.calls[0][0](plan).wirings[0]).toMatchObject({ disposition: 'accepted', device_attachments: [{ symbol_id: 'mark' }, { symbol_id: 'p1' }] })
+})
