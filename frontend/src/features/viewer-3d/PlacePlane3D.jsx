@@ -4,15 +4,17 @@ import { DoubleSide } from 'three'
 import { DeviceSign } from './PlanMarks3D.jsx'
 import { sourcePointOnPlane } from './workPlaneDrawing.js'
 
-/** Puts a new device where the floor is clicked. Its height follows from its type. */
-export function PlacePlane3D({ scene, family, onPlace }) {
+const belongsTo = (object, id) => { for (; object; object = object.parent) if (object.userData?.vedDeviceId === id) return true; return false }
+
+/** Puts a device where the floor is clicked. Its height follows from its type. The device `moves` can also be dragged there. */
+export function PlacePlane3D({ scene, family, moves = null, onPlace }) {
   const { get, setEvents } = useThree(), [point, setPoint] = useState(null)
   useEffect(() => {
     const previous = get().events.filter
     // While a device is being placed, a click on another device belongs to the floor behind it.
-    setEvents({ filter: hits => hits.filter(hit => hit.object.name === 'place-plane') })
+    setEvents({ filter: hits => [...(moves ? hits.filter(hit => belongsTo(hit.object, moves)) : []), ...hits.filter(hit => hit.object.name === 'place-plane')] })
     return () => setEvents({ filter: previous })
-  }, [get, setEvents])
+  }, [get, setEvents, moves])
   const at = event => sourcePointOnPlane(event.ray, scene.elevation, scene)
   return <group>
     <mesh name="place-plane" position={[scene.width / 2, scene.elevation, scene.depth / 2]} rotation={[-Math.PI / 2, 0, 0]}

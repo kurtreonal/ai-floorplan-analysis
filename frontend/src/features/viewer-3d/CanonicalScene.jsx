@@ -28,7 +28,7 @@ function RoomSurface({ room, elevation, roof = false, pale = false, selected = f
   </mesh>
 }
 
-export function CanonicalScene({ scene, showRoof = false, selectedItems=[], selectedSymbolId, selectedWallId, onSelectSymbol, onSelectWall, onMoveSymbol, onDraggingChange,
+export function CanonicalScene({ scene, showRoof = false, selectedItems=[], selectedSymbolId, selectedWallId, onSelectSymbol, onSelectWall, onMoveSymbol, movingId=null, onPressSymbol, onSymbolMenu, onDraggingChange,
   wallMode='full',wallTop=null,bounds,showArchitecture=true,showDevices=true,showWiring=true,products={},asks=null,signs=false,lights=false,onSelectRoom }) {
   const walls=useMemo(()=>wallTop==null ? scene.walls : scene.walls.map(wall=>lowWall(wall,wallTop)).filter(Boolean),[scene.walls,wallTop])
   const runs=useMemo(()=>{
@@ -68,7 +68,7 @@ export function CanonicalScene({ scene, showRoof = false, selectedItems=[], sele
     })}
     {showDevices && scene.symbols.map((symbol) => <DeviceMesh key={symbol.id} symbol={symbol} scene={scene}
       product={products[symbol.id]} sign={signs ? asks?.has(symbol.id) ? 'ask' : 'plain' : null}
-      selected={(selectedSymbolId === symbol.id || selectedItems.some(item=>item.kind==='symbol' && item.id===symbol.id))} onSelect={onSelectSymbol} onMove={onMoveSymbol} onDraggingChange={onDraggingChange} />)}
+      selected={(selectedSymbolId === symbol.id || selectedItems.some(item=>item.kind==='symbol' && item.id===symbol.id))} onSelect={onSelectSymbol} onMove={symbol.id===movingId ? onMoveSymbol : undefined} onPress={onPressSymbol} onMenu={onSymbolMenu} onDraggingChange={onDraggingChange} />)}
     {signs && showArchitecture && <RoomNames rooms={scene.rooms} elevation={scene.elevation} onSelect={onSelectRoom}/>}
   </group>
 }

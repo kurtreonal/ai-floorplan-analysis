@@ -25,7 +25,7 @@ export function PlanView3D({ scene, presentations, name, estimated = false, shap
   return <>
     <div ref={box} data-theme="light" className={cn('relative w-full overflow-hidden rounded-lg border border-border bg-[#e9edf2] text-foreground', large && 'flex flex-col rounded-none border-0')} onKeyDownCapture={event => turnWithKeys(event, view.current)}>
       <div style={large ? undefined : shape} className={cn('relative w-full', large ? 'min-h-0 flex-1' : 'max-h-[78dvh]')}>
-        <StudioCanvas fromTop lookAround={false} label="The plan in 3D" className={`absolute inset-0 touch-none ${ringClass}`} controlsRef={view} onControlsReady={handleReady} onCreated={state => { renderer.current = state }}
+        <StudioCanvas fromTop closeUp lookAround={false} label="The plan in 3D" className={`absolute inset-0 touch-none ${ringClass}`} controlsRef={view} onControlsReady={handleReady} onCreated={state => { renderer.current = state }}
           scene={scene} presentations={presentations} signs wallTop={fullWalls ? null : LOW * (scene.unitsPerMeter ?? 1)}/>
       </div>
       <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 flex flex-wrap gap-2 phone:static phone:px-2.5 phone:pt-2.5">
@@ -40,6 +40,6 @@ export function PlanView3D({ scene, presentations, name, estimated = false, shap
       </div>
     </div>
     {failed && <p role="alert" className="mt-2 mb-0 text-destructive">The picture could not be saved. Try again.</p>}
-    <p className="mt-2 mb-0 text-[15px] text-muted-foreground">Drag to turn it. Scroll, or pinch with two fingers, to come closer.{estimated && ' The sizes in this view are estimates.'}</p>
+    <p className="mt-2 mb-0 text-[15px] text-muted-foreground">Drag to turn it, or drag with the right button to move it sideways. Scroll, or pinch with two fingers, to come closer. Click a device to look at it, and click beside it to go back.{estimated && ' The sizes in this view are estimates.'}</p>
   </>
 }

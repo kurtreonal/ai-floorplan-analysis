@@ -18,9 +18,9 @@ function DeviceOutline({selected}) {
 const pointerShape = (gl, shape) => { gl.domElement.style.cursor = shape }
 
 // Physical-size preview defaults. Authoritative XY anchors remain in the shared draft.
-/** A device can be dragged whenever `onMove` is given: across the plan at its own height or, with Alt,
- *  up and down its wall. `sign` marks it while it is too small to see. */
-export function DeviceMesh({ symbol, scene, selected, onSelect, onMove, onDraggingChange,product,sign=null }) {
+/** A device can be dragged only while `onMove` is given: across the plan at its own height or, with Alt,
+ *  up and down its wall. `onPress` hears where a press starts, `onMenu` a right button that is let go. `sign` marks it while it is too small to see. */
+export function DeviceMesh({ symbol, scene, selected, onSelect, onMove, onDraggingChange,onPress,onMenu,product,sign=null }) {
   const { invalidate, gl } = useThree()
   const groupRef = useRef(null)
   const drag = useRef(null)
@@ -59,8 +59,9 @@ export function DeviceMesh({ symbol, scene, selected, onSelect, onMove, onDraggi
   return <group ref={groupRef} name={`${symbol.id}: ${name}`} position={placement.position} userData={{vedDeviceId:symbol.id}}
     onPointerOver={(event) => { event.stopPropagation(); setHovered(true); pointerShape(gl, onMove ? 'grab' : onSelect ? 'pointer' : '') }}
     onPointerOut={() => { setHovered(false); if (!drag.current) pointerShape(gl, '') }}
-    onClick={(event) => { if (!onSelect) return; event.stopPropagation(); onSelect(symbol.id,event) }}
+    onClick={(event) => { if (onMove) event.stopPropagation(); if (!onSelect) return; event.stopPropagation(); onSelect(symbol.id,event) }}
     onPointerDown={(event) => {
+      onPress?.(symbol.id,event)
       if (event.button !== 0 || event.shiftKey || event.nativeEvent?.shiftKey) return
       if (!onMove) return
       event.stopPropagation()
@@ -86,7 +87,7 @@ export function DeviceMesh({ symbol, scene, selected, onSelect, onMove, onDraggi
       if (current.moved) pointerShape(gl, 'grabbing')
       groupRef.current?.position.set(x, y, z)
       invalidate()
-    }} onPointerUp={(event) => finishDrag(event, true)} onPointerCancel={(event) => finishDrag(event, false)}
+    }} onPointerUp={(event) => { finishDrag(event, true); if (event.button === 2 && onMenu) { event.stopPropagation(); onMenu(symbol.id,event) } }} onPointerCancel={(event) => finishDrag(event, false)}
     onLostPointerCapture={(event) => finishDrag(event, false)}>
     <group scale={placement.size} rotation={[0, placement.rotation, 0]}>
       {onSelect && <mesh name="device-pick-target"><boxGeometry args={[1.4,1.4,1.8]}/><meshBasicMaterial visible={false}/></mesh>}

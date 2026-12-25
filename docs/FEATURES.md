@@ -356,12 +356,16 @@ All outputs are planning and estimation results, not approved electrical designs
   card shows the panel and the route length, marked "suggested". Accept one there, or all of them in
   the wiring list. Only accepted routes count in the material list; each one ends at the panel as its
   own circuit, with its own rise to the panel's height.
-- 3D view: the camera glides from the plan into 3D. Drag turns, right-drag or Shift+drag moves
-  sideways, scrolling zooms, and the arrow keys turn. Devices can be dragged, and walls, wires and
-  devices can be added. A selected device shows its route to the panel in blue. Walls are low, or
-  at full height; "Look inside" goes into one room; lights and the roof can be switched on. The view
-  can be saved as a picture, which says that it is not an approved plan. The device models are
-  representative, not manufacturer replicas.
+- 3D view: the camera glides from the plan into 3D. Drag with the left button turns, with the right
+  button (or Shift) slides, scrolling zooms to the pointer, and the arrow keys turn. On a touch
+  screen one finger turns, two slide and zoom. A click on a device flies to its front, lamps from
+  below; Escape or a click beside it flies back. A short right click or a long press opens a menu:
+  Look closer, Move, Whole plan. A device moves only after Move, so turning never shifts one.
+  Walls, wires and devices can be added. A selected device shows its route to the panel in blue.
+  Walls are low, or at full height; "Look inside" goes into one room; lights and the roof can be
+  switched on. The view can be saved as a picture, which says that it is not an approved plan. The
+  device models are representative, not manufacturer replicas. Clients and the Admin's review have
+  the same view and controls, without Move.
 
 ## Detection and processing
 

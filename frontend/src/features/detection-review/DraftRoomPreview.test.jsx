@@ -128,7 +128,7 @@ describe('changing the plan in 3D', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Stop' }))
     expect(tool).toHaveBeenLastCalledWith('select')
     rerender(<View draft={draft} presentations={names} navigationMode="move" selected={{ kind: 'symbol', id: 's' }} onUpdateSymbol={update} onToolChange={tool}/>)
-    expect(screen.getByText('Click the new place for the device.')).toBeTruthy()
+    expect(screen.getByText(/^Drag the device, or click its new place/)).toBeTruthy()
     act(() => capture.props.placing.onPlace({ x: 70, y: 80 }))
     expect(update).toHaveBeenCalledExactlyOnceWith({ ...draft.symbols[0], center: { x: 70, y: 80 } })
     expect(tool).toHaveBeenCalledTimes(2)
