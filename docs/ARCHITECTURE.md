@@ -253,8 +253,8 @@ standard array, so there is no single error envelope yet.
 - Detection accuracy on complex scans is limited until VED's full-page labels are approved
   (SD0 and SD3).
 - Layouts with extension data are read-only in the base 2D editor; edit them in the review
-  workspace. The saved 3D viewer uses their device mounting and wiring connections, but does
-  not draw openings or panels.
+  workspace. The saved 3D viewer uses their device mounting, wiring connections, doors
+  and windows, but does not draw panels.
 - There is no command that creates the first Admin on an empty database.
 - Vercel hosts the frontend only; there is no hosted FastAPI backend.
 - Other open issues are in [`AUDIT.md`](AUDIT.md).

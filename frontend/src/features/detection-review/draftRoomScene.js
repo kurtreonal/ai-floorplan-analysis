@@ -1,6 +1,8 @@
 // Advisory display adapter only. Both views use the same source-pixel room draft.
 // Its relative units and boundary extrusions must never enter canonical saves.
 import { draftWiringScene } from './draftWiringScene.js'
+import { openingWall } from '../../geometry/openings.js'
+import { withOpenings } from '../viewer-3d/wallCuts.js'
 import {sceneWallTopology} from '../../geometry/wallTopology.js'
 import {withMountingDefaults} from './deviceMounting.js'
 import { roomMeasurements } from './roomMeasurements.js'
@@ -62,7 +64,10 @@ export function buildDraftRoomScene(draft, width, height, relativeHeight = 0.8, 
       }]
     })
     : [] // Room boundaries are not detected architectural walls.
-  const topology=sceneWallTopology(wallBoxes),walls=topology.walls
+  const topology = sceneWallTopology(wallBoxes)
+  // Doors and windows: the sizes nobody measured come from this version of the plan, or from today's shared defaults.
+  const walls = withOpenings(topology.walls, (draft.openings || []).filter(item => item.disposition !== 'rejected')
+    .map(item => ({ ...item, wallId: openingWall(item, acceptedWalls)?.id, points: item.points.slice(0, 2).map(({ x, y }) => ({ x: x * scale, y: y * scale })) })), unitsPerMeter, draft.opening_defaults || preview.openingDefaults || undefined)
   const symbols = (draft.symbols || []).filter((symbol) => symbol.disposition !== 'rejected' && symbol.center
     && [symbol.center.x, symbol.center.y].every(Number.isFinite)
     && symbol.center.x >= 0 && symbol.center.y >= 0 && symbol.center.x <= width && symbol.center.y <= height)

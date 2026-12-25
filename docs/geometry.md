@@ -263,7 +263,7 @@ mounting heights. Top/perspective controls and explicit saved-layout reload
 are implemented. Rendering creates no separate persisted geometry.
 
 Extension data is accepted alongside the base response. The viewer uses its
-device mounting and wiring connections but does not draw openings or panels.
+device mounting, wiring connections, doors and windows, but does not draw panels.
 Extended snapshots remain read-only in the K1 editor to prevent a base-only save from dropping reviewed extension
 data. Their interpretation review workspace owns editing.
 

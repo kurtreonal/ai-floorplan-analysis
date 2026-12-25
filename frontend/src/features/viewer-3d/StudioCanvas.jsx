@@ -47,7 +47,7 @@ const several = event => Boolean(event?.shiftKey || event?.ctrlKey || event?.met
 export function StudioCanvas({ className, label = '3D viewer', children, controlsRef, onControlsReady, onAngle, onCreated, fromTop = false, lookAround = true, closeUp = false,
   scene, products = {}, visibility = EVERYTHING, wallMode = 'full', wallTop = null, grid = false, technical = true, signs = false, night = false, lights = null, onSwitchLight, asks = null, route = null,
   routeSegments = NOTHING, inspectUnderground = false, navigationMode = 'select', presentations = {}, drawing = null, placing = null,
-  selectedItems = NOTHING, selectedSymbolId = null, selectedWireId = null, selectedWallId = null, onSelectSymbol, onSelectWire, onSelectWall, onSelectRoom, onSelectNothing,
+  selectedItems = NOTHING, selectedSymbolId = null, selectedWireId = null, selectedWallId = null, onSelectSymbol, onSelectWire, onSelectWall, onSelectRoom, onSelectOpening, onSelectNothing,
   onMoveSymbol, onAskMove, onMoveWirePoint, onFindWireDeviceSnap }) {
   const bounds = useMemo(() => studioBounds(scene), [scene]), [first] = useState(bounds), steady = fromTop ? first : bounds
   const ownControls = useRef(null), controls = controlsRef || ownControls
@@ -122,7 +122,7 @@ export function StudioCanvas({ className, label = '3D viewer', children, control
       <Lamps3D lamps={lit} shape={shape} night={night} unit={unit} floor={bounds.floor}/>
       {scene && <CanonicalScene scene={scene} bounds={bounds} products={products} wallMode={wallMode} wallTop={wallTop} showRoof={visibility.roof} signs={signs} asks={asks} night={night} lights={lights}
         showArchitecture={visibility.architecture} showDevices={visibility.devices} showWiring={visibility.wiring} selectedItems={selectedItems} selectedWallId={selectedWallId} selectedSymbolId={selectedSymbolId}
-        onSelectSymbol={picking && (onSelectSymbol || looks) ? selectSymbol : undefined} onSelectWall={pick(onSelectWall)} onSelectRoom={pick(onSelectRoom)} onMoveSymbol={moves ? onMoveSymbol : undefined} movingId={moves}
+        onSelectSymbol={picking && (onSelectSymbol || looks) ? selectSymbol : undefined} onSelectWall={pick(onSelectWall)} onSelectRoom={pick(onSelectRoom)} onSelectOpening={pick(onSelectOpening)} onMoveSymbol={moves ? onMoveSymbol : undefined} movingId={moves}
         onPressSymbol={looks ? press : undefined} onSymbolMenu={looks ? (id, event) => { if (gesture.canAsk()) openMenu(id, event) } : undefined} onDraggingChange={handleDragging}/>}
       <RouteLines3D segments={visibility.wiring ? [...routeSegments, ...routeDeviceConnectors(scene, routeSegments)] : []} inspectUnderground={inspectUnderground}/>
       {scene?.previewOnly && visibility.wiring && <DraftWiring3D scene={scene} technical={technical} route={route} lineWidth={signs ? 2.3 : undefined} selectedWireIds={selectedItems.filter(item => item.kind === 'wiring').map(item => item.id)} selectedWireId={selectedWireId} onSelectWire={pick(onSelectWire)}

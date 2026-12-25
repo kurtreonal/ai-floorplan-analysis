@@ -33,6 +33,12 @@ function placeOf(scene, item) {
     const symbol = scene.symbols.find(value => value.id === item.id)
     return symbol ? { point: devicePlacement(symbol, scene, symbol.presentation?.family || 'unknown').position, distance: 8 * unit } : null
   }
+  if (item.kind === 'opening') {
+    const wall = scene.walls.find(value => value.openings?.some(opening => opening.id === item.id)), opening = wall?.openings.find(value => value.id === item.id)
+    if (!wall) return null
+    const at = (opening.from + opening.to) / 2 / Math.hypot(wall.end.x - wall.start.x, wall.end.y - wall.start.y)
+    return { point: [wall.start.x + (wall.end.x - wall.start.x) * at, wall.elevation + (opening.bottom + opening.top) / 2, wall.start.y + (wall.end.y - wall.start.y) * at], distance: 6 * unit }
+  }
   const list = { wiring: 'draftWires', wall: 'walls', room: 'rooms' }[item.kind], found = scene[list]?.find(value => value.id === item.id)
   if (!found) return null
   const bounds = studioBounds({ elevation: scene.elevation, [list]: [item.kind === 'wiring' ? { ...found, points: [...found.points, ...found.segments.flatMap(({ start, end }) => [start, end])] } : found] })
@@ -58,9 +64,9 @@ export function DraftRoomPreview({ controls, active, draft, layers, solid, onSol
     try {
       const rooms = draft.rooms.filter(live), shown = rooms.filter(room => roomShows(room, width, height))
       // Without a scale the long side counts as 40 m. That is only for how the picture looks, never a measurement.
-      const built = buildDraftRoomScene({ ...draft, rooms: shown }, width, height, wallHeight * 10 / (measured ? Math.max(width, height) / scale : 40), presentations, { longSideMeters: 40, pixelsPerMeter: scale,
+      const built = buildDraftRoomScene({ ...draft, rooms: shown, openings: layers.openings === false ? [] : draft.openings }, width, height, wallHeight * 10 / (measured ? Math.max(width, height) / scale : 40), presentations, { longSideMeters: 40, pixelsPerMeter: scale,
         floorElevationMeters: routingContext?.floor_elevation_meters, serviceHeightAboveFloor: routingContext?.service_height_above_floor_meters, automaticHeights: routingContext?.height_mode === 'automatic',
-        mountingDefaults: routingContext?.mounting_defaults, planningMountingHeights: routingContext?.mounting_defaults })
+        mountingDefaults: routingContext?.mounting_defaults, openingDefaults: routingContext?.opening_defaults, planningMountingHeights: routingContext?.mounting_defaults })
       return { lost: { devices: built.invalidSymbolCount, wires: built.invalidWiringCount, rooms: rooms.length - shown.length },
         scene: { ...built, roofRooms: built.rooms, rooms: layers.rooms === false ? built.rooms.map(room => ({ ...room, name: null })) : built.rooms, walls: layers.walls === false ? [] : built.walls,
           symbols: layers.symbols === false ? [] : built.symbols, draftWires: layers.wirings === false ? [] : built.draftWires } }
@@ -132,6 +138,7 @@ export function DraftRoomPreview({ controls, active, draft, layers, solid, onSol
         signs night={solid.night} lights={solid.lights} onSwitchLight={onSolid && (id => onSolid({ ...solid, lights: switchLamp(solid.lights, id) }))} asks={asks} route={route} presentations={presentations} navigationMode={active ? step : 'select'} drawing={active ? drawing : null} placing={placing}
         selectedItems={selectionItems(selected)} selectedSymbolId={selected?.kind === 'symbol' ? selected.id : null} selectedWireId={selected?.kind === 'wiring' ? selected.id : null} selectedWallId={selected?.kind === 'wall' ? selected.id : null}
         onSelectSymbol={(id, event) => onSelect({ kind: 'symbol', id }, event)} onSelectWire={(id, event) => onSelect({ kind: 'wiring', id }, event)} onSelectWall={(id, event) => onSelect({ kind: 'wall', id }, event)}
+        onSelectOpening={(id, event) => onSelect({ kind: 'opening', id }, event)}
         onSelectRoom={(id, event) => onSelect({ kind: 'room', id }, event)} onSelectNothing={() => onSelect(null)}
         onMoveSymbol={onUpdateSymbol && ((id, point) => {
           const symbol = draft.symbols.find(item => item.id === id), center = clampDevicePoint({ x: point.x / scene.sourceScale, y: point.y / scene.sourceScale }, width, height)

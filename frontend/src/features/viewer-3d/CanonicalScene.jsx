@@ -7,6 +7,7 @@ import { ROUTE_DISPLAY_RADIUS } from '../routing/routeMesh.js'
 import { wiringDesign } from '../routing/wiringDesign.js'
 import { displayWiringRuns, wiringRuns } from '../routing/wiringPresentation.js'
 import { WiringTube3D } from '../routing/WiringTube3D.jsx'
+import { OpeningModel3D } from './OpeningModel3D.jsx'
 import {JoinedWallMesh} from './JoinedWallMesh.jsx'
 import { RoomNames } from './PlanMarks3D.jsx'
 import { FloorShade3D } from './FloorShade3D.jsx'
@@ -32,7 +33,7 @@ function RoomSurface({ room, elevation, roof = false, pale = false, grain = null
 }
 
 export function CanonicalScene({ scene, showRoof = false, selectedItems=[], selectedSymbolId, selectedWallId, onSelectSymbol, onSelectWall, onMoveSymbol, movingId=null, onPressSymbol, onSymbolMenu, onDraggingChange,
-  wallMode='full',wallTop=null,bounds,showArchitecture=true,showDevices=true,showWiring=true,products={},asks=null,signs=false,night=false,lights=null,onSelectRoom }) {
+  wallMode='full',wallTop=null,bounds,showArchitecture=true,showDevices=true,showWiring=true,products={},asks=null,signs=false,night=false,lights=null,onSelectRoom,onSelectOpening }) {
   const walls=useMemo(()=>wallTop==null ? scene.walls : scene.walls.map(wall=>lowWall(wall,wallTop)).filter(Boolean),[scene.walls,wallTop])
   const unit=scene.unitsPerMeter ?? 1,grain=signs ? floorTexture(1.6*unit) : null
   const runs=useMemo(()=>{
@@ -60,6 +61,8 @@ export function CanonicalScene({ scene, showRoof = false, selectedItems=[], sele
       <boxGeometry args={wall.size} />
       <StudioWallMaterial mode={wallMode} pale={signs} bounds={bounds} selected={(wall.id === selectedWallId || selectedItems.some(item=>item.kind==='wall' && item.id===wall.id))} wall={wall} />
     </mesh>)}
+    {showArchitecture && walls.flatMap(wall => (wall.openings ?? []).map(opening => <OpeningModel3D key={opening.id} opening={opening} wall={wall} unit={unit} clear={wallMode==='xray'}
+      selected={selectedItems.some(item=>item.kind==='opening' && item.id===opening.id)} onClick={onSelectOpening ? event=>{event.stopPropagation();onSelectOpening(opening.id,event)} : undefined}/>))}
     {showWiring && runs.map((run) => {
       const segment=run.segment
       const color = wiringDesign(segment).color

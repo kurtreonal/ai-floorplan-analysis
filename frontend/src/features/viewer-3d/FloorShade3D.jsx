@@ -1,10 +1,11 @@
 import { useEffect, useMemo } from 'react'
+import { wallFeet } from './wallCuts.js'
 import { ON_FLOOR, shadeTexture } from './look3d.js'
 
 const nothing = () => null
 /** The foot of a wall, as outlines on the floor. */
 function feet(wall) {
-  if (wall.footprints) return wall.footprints.map(outline => outline.map(({ x, y }) => [x, y]))
+  if (wall.footprints) return wallFeet(wall).map(outline => outline.map(({ x, y }) => [x, y]))
   const [x, , y] = wall.position, [long, , wide] = wall.size, turn = wall.rotation?.[1] || 0
   return [[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const dx = a * long / 2, dy = b * wide / 2; return [x + dx * Math.cos(turn) + dy * Math.sin(turn), y - dx * Math.sin(turn) + dy * Math.cos(turn)] })]
 }

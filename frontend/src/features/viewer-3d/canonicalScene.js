@@ -3,6 +3,7 @@ import { normalizeCanonicalExtension } from '../../geometry/canonicalExtension.j
 import { devicePlacement,deviceConnector } from './devicePlacement.js'
 import { deviceFamily } from '../detection-review/devicePresentation.js'
 import { connectionLead } from './connectionGeometry.js'
+import { withOpenings } from './wallCuts.js'
 import {sceneWallTopology} from '../../geometry/wallTopology.js'
 
 export function canonicalPointToWorld(point, elevation) {
@@ -57,7 +58,8 @@ export function buildCanonicalScene(document, extension = null) {
     width, depth, elevation,
     target: [width / 2, elevation, depth / 2],
     extent: Math.max(width, depth, ...walls.map((wall) => wall.size[1]), 1),
-    walls:sceneWallTopology(walls).walls,
+    walls: withOpenings(sceneWallTopology(walls).walls, (normalizedExtension?.openings ?? []).filter(item => item.associated_wall_id !== null)
+      .map(item => ({ ...item, kind: item.opening_type, wallId: item.associated_wall_id, points: [item.start, item.end] })), 1),
     routeSegments, omittedRouteSegmentCount,
     omittedWallCount: geometry.walls.length - walls.length,
     rooms: geometry.rooms.map((room) => ({ id: room.id, boundary: room.boundary })),

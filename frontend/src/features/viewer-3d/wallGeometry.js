@@ -1,3 +1,4 @@
+import {wallPieces} from './wallCuts.js'
 import {BufferGeometry,Float32BufferAttribute,ShapeUtils,Vector2} from 'three'
 
 /** The same wall, drawn only up to `top`. For looking into the rooms; the plan keeps its real height. */
@@ -15,15 +16,18 @@ export function lowWall(wall,top) {
 export function joinedWallGeometry(wall) {
   const positions=[]
   const push=(p,y)=>positions.push(p.x,y,p.y)
-  for(const poly of wall.footprints) {
-    for(const [a,b,c] of ShapeUtils.triangulateShape(poly.map(p=>new Vector2(p.x,p.y)),[])) {
-      push(poly[a],0);push(poly[b],0);push(poly[c],0)
-      push(poly[c],wall.height);push(poly[b],wall.height);push(poly[a],wall.height)
-    }
+  const upright=([a,b],[low,high])=>{
+    push(a,low);push(b,high);push(b,low)
+    push(a,low);push(a,high);push(b,high)
   }
-  for(const [a,b] of wall.boundary) {
-    push(a,0);push(b,wall.height);push(b,0)
-    push(a,0);push(a,wall.height);push(b,wall.height)
+  // Doors and windows split a wall into upright pieces, each solid only below and above its opening.
+  for(const {outlines,solid,sides,boundary} of wallPieces(wall)) {
+    for(const poly of outlines)for(const [a,b,c] of ShapeUtils.triangulateShape(poly.map(p=>new Vector2(p.x,p.y)),[]))for(const [low,high] of solid) {
+      push(poly[a],low);push(poly[b],low);push(poly[c],low)
+      push(poly[c],high);push(poly[b],high);push(poly[a],high)
+    }
+    for(const edge of boundary)for(const range of solid)upright(edge,range)
+    for(const {edge,ranges} of sides)for(const range of ranges)upright(edge,range)
   }
   const geometry=new BufferGeometry()
   geometry.setAttribute('position',new Float32BufferAttribute(positions,3))
