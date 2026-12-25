@@ -10,6 +10,7 @@ import { focusBack } from '../../../lib/focusBack.js'
 import { useSend } from '../../../lib/useSend.js'
 import { count } from '../../admin/catalogWords.js'
 import { DetailsList } from '../../projects/DetailsList.jsx'
+import { LAYOUT_NAMES } from '../../projects/projectIntake.js'
 import { isBlankPlan } from '../../projects/planDetails.js'
 import { listed, money, onDay } from '../../projects/projectSteps.js'
 import { WiringRecoveryStatus } from '../WiringRecoveryStatus.jsx'
@@ -70,25 +71,27 @@ function SendDialog({ editor, admin, version, onSend, returnTo, onClose }) {
   </FormDialog>
 }
 
-function FindDialog({ editor, choices, onChoose, returnTo, onClose }) {
+/** Every type VED has. The ones this plan leaves out come last and say what the plan has to show first. */
+function FindDialog({ editor, choices, others, onChoose, returnTo, onClose }) {
   const id = useId(), [find, setFind] = useState(''), words = legendSearchText(find).split(' ').filter(Boolean)
   const used = new Set(editor.draft.symbols.filter(live).map(symbol => editor.presentations[symbol.id]?.legendId)), here = item => item.aliases.some(alias => used.has(alias.id))
-  const found = choices.filter(item => words.every(word => legendSearchText(`${item.displayName} ${item.name}`).includes(word))).sort((one, other) => here(other) - here(one))
+  const matching = items => items.filter(item => words.every(word => legendSearchText(`${item.displayName} ${item.name}`).includes(word))).sort((one, other) => here(other) - here(one))
+  const found = [...matching(choices), ...matching(others)]
   return <Dialog open onOpenChange={open => { if (!open) onClose() }}><DialogContent onCloseAutoFocus={focusBack(returnTo)}>
     <DialogTitle>Find a device</DialogTitle><DialogDescription>Choose a type, then click the plan to place it.</DialogDescription>
     <FormField id={`${id}-name`} label="Name" className="mt-3">{field => <Input {...field} type="search" autoComplete="off" value={find} onChange={event => setFind(event.target.value)}/>}</FormField>
-    <ul className="mx-0 mt-2 mb-0 max-h-[46vh] list-none overflow-auto p-0">{found.map(item => <li key={item.id}><button type="button" onClick={() => { onChoose(String(item.id)); onClose() }} className="flex min-h-12 w-full cursor-pointer items-center gap-2.5 rounded-md border-0 bg-transparent px-1.5 py-1 text-left text-base text-foreground transition-colors duration-150 hover:bg-accent focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring"><KindPicture legendId={item.id}/><span>{item.displayName}{here(item) && <span className="block text-[15px] text-muted-foreground">On this plan</span>}</span></button></li>)}</ul>
-    {!found.length && <p role="status" className="m-0 text-muted-foreground">{choices.length ? `No device matches “${find.trim()}”.` : 'VED has no device types yet. The Admin adds them under Prices and materials.'}</p>}
+    <ul className="mx-0 mt-2 mb-0 max-h-[46vh] list-none overflow-auto p-0">{found.map(item => <li key={item.id}><button type="button" onClick={() => { onClose(); onChoose(item) }} className="flex min-h-12 w-full cursor-pointer items-center gap-2.5 rounded-md border-0 bg-transparent px-1.5 py-1 text-left text-base text-foreground transition-colors duration-150 hover:bg-accent focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring"><KindPicture legendId={item.id}/><span>{item.displayName}{(item.layout || here(item)) && <span className="block text-[15px] text-muted-foreground">{item.layout ? `${here(item) ? 'On this plan but not counted: it needs' : 'Needs'} ${LAYOUT_NAMES[item.layout]}` : 'On this plan'}</span>}</span></button></li>)}</ul>
+    {!found.length && <p role="status" className="m-0 text-muted-foreground">{choices.length + others.length ? `No device matches “${find.trim()}”.` : 'VED has no device types yet. The Admin adds them under Prices and materials.'}</p>}
     <DialogFooter><Button variant="outline" onClick={onClose}>Close</Button></DialogFooter>
   </DialogContent></Dialog>
 }
 
 /** Every dialog of the editor. `open` names the one on screen. */
-export function EditorDialogs({ open, setOpen, editor, choices, version, onSend, onChoose, onShowOpen, returnTo }) {
+export function EditorDialogs({ open, setOpen, editor, choices, others, version, onSend, onChoose, onShowOpen, returnTo }) {
   const { state, submission: { submission } } = editor, admin = adminOf(submission), dialog = { returnTo, onClose: () => setOpen(null) }
   if (HELP[open]) return <InfoDialog title={HELP[open][0]} {...dialog}><DetailsList items={HELP[open][1]}/></InfoDialog>
   if (open === 'about') return <AboutDialog editor={editor} {...dialog}/>
-  if (open === 'find') return <FindDialog editor={editor} choices={choices} onChoose={onChoose} {...dialog} returnTo="find-device"/>
+  if (open === 'find') return <FindDialog editor={editor} choices={choices} others={others} onChoose={onChoose} {...dialog} returnTo="find-device"/>
   if (open === 'missing') return <MissingDialog editor={editor} admin={admin} onShow={() => { setOpen(null); onShowOpen() }} onAnyway={() => setOpen('send')} {...dialog} returnTo="plan-send"/>
   if (open === 'send') return <SendDialog editor={editor} admin={admin} version={version} onSend={onSend} {...dialog} returnTo="plan-send"/>
   if (open === 'instructions') return <InfoDialog title={`Instructions from ${admin}`} {...dialog}><p className="m-0 whitespace-pre-wrap">{state.project?.designer_instructions || 'There are no instructions for this project yet.'}</p></InfoDialog>

@@ -7,7 +7,7 @@ import { usualWidth, USUAL_SIZES } from '../../geometry/openings.js'
 import { getProjectHref } from '../../routes/projectRoutes.js'
 import { BOMPanel } from '../estimation/BOMPanel.jsx'
 import { useProjectMessages } from '../messages/projectMessagesContext.js'
-import { PlanLayoutDialog, RenameDialog } from '../projects/PlanDialogs.jsx'
+import { AddLayoutDialog, PlanLayoutDialog, RenameDialog } from '../projects/PlanDialogs.jsx'
 import { planName } from '../projects/planDetails.js'
 import { DemoInterpretationCanvas } from './DemoInterpretationCanvas.jsx'
 import { describeReviewSymbol } from './devicePresentation.js'
@@ -15,7 +15,7 @@ import { EditorDialogs } from './editor/EditorDialogs.jsx'
 import { EditorSide } from './editor/EditorSide.jsx'
 import { DeviceFlyout, EditorToolBar, LayersFlyout, OpeningFlyout, WireFlyout } from './editor/EditorToolBar.jsx'
 import { EditorTopBar } from './editor/EditorTopBar.jsx'
-import { placeable, quickChoices } from './editor/deviceChoices.js'
+import { leftOut, placeable, quickChoices } from './editor/deviceChoices.js'
 import { adminOf, whatNow } from './editor/editorWords.js'
 import { nextManualId } from './editor/planDraft.js'
 import { routeToPanel } from './editor/planTodo.js'
@@ -40,7 +40,7 @@ function useNotice(saveState) {
 function PlanEditor({ editor, projectId, projectFloorId, floorPlanId, session }) {
   const { canEdit, state, draft, presentations, submission, selected, selectedEntity, toCheck, unsaved, saveState, view, setView, tool, setTool, layers, scalePanel, setScalePanel } = editor
   const { record, project, plan } = state, { source_plane: plane, observed_routes: observed } = record.candidate.payload, context = record.routing_context, designer = session?.user?.role === 'DESIGNER', sizes = context?.opening_defaults || USUAL_SIZES
-  const [flyout, setFlyout] = useState(null), [dialog, setDialog] = useState(null), [bill, setBill] = useState(false), [picked, setPicked] = useState([]), [opened3d, setOpened3d] = useState(view === '3d')
+  const [flyout, setFlyout] = useState(null), [dialog, setDialog] = useState(null), [bill, setBill] = useState(false), [picked, setPicked] = useState([]), [joining, setJoining] = useState(null), [opened3d, setOpened3d] = useState(view === '3d')
   const [solid, setSolid] = useState({ fullWalls: false, clearWalls: false, night: false, lights: LAMPS_OFF, roof: false }), [inside, setInside] = useState(null)
   const viewer = useRef(null), prices = useRef(null), messages = useProjectMessages(), notice = useNotice(saveState)
   if (view === '3d' && !opened3d) setOpened3d(true)
@@ -53,18 +53,23 @@ function PlanEditor({ editor, projectId, projectFloorId, floorPlanId, session })
   const showOpen = () => editor.locateItem({ kind: 'symbol', id: toCheck[(at + 1) % toCheck.length].id })
   const warning = editor.staleRoomsWarning && canEdit ? { text: 'You moved a wall, so the rooms the software found may not fit any more.', action: { label: 'Remove those rooms', onClick: editor.excludeStaleRooms } } : null
 
-  const kinds = quickChoices({ choices, draft, picked })
+  const others = project && plan ? leftOut(state.legends, editor.otherLegendLayouts) : [], kinds = quickChoices({ choices, others, draft, picked }), ready = kinds.find(item => !item.layout)
   function choose(next) {
     // The first device is ready to place at once, so one click on the plan is enough.
-    if (next === 'place-device' && !editor.placementLegendId && kinds.length) editor.setPlacementLegendId(String(kinds[0].id))
+    if (next === 'place-device' && !editor.placementLegendId && ready) editor.setPlacementLegendId(String(ready.id))
     setTool(next); setFlyout(FLYOUTS[next] || null)
   }
   function placeKind(id) { editor.setPlacementLegendId(id); if (!FLYOUTS[tool]) choose('place-device') }
-  const placement = editor.placementLegendId ? describeReviewSymbol({ id: 'placement', symbol_legend_id: Number(editor.placementLegendId), center: { x: 0, y: 0 } }, record, state.legends) : null
+  // A type the plan leaves out asks first: adding its layout type also changes what the material list counts.
+  function chooseKind(item) { if (item.layout) setJoining(item); else placeKind(String(item.id)) }
+  function lookedUp(id) { setPicked(current => [...current.filter(item => item !== id), id]) }
+  // The types arrive with the material list, which can be later than the click on the tool.
+  const placing = editor.placementLegendId || (tool === 'place-device' && ready ? String(ready.id) : '')
+  const placement = placing ? describeReviewSymbol({ id: 'placement', symbol_legend_id: Number(placing), center: { x: 0, y: 0 } }, record, state.legends) : null
   function placeDevice(center) {
-    if (!canEdit || busy || !editor.placementLegendId) return
+    if (!canEdit || busy || !placing) return
     const id = nextManualId(draft.symbols, 'manual-symbol')
-    editor.pushDraft({ ...draft, symbols: [...draft.symbols, { id, center, disposition: 'added', symbol_legend_id: Number(editor.placementLegendId) }] })
+    editor.pushDraft({ ...draft, symbols: [...draft.symbols, { id, center, disposition: 'added', symbol_legend_id: Number(placing) }] })
     editor.setSelected({ kind: 'symbol', id })
   }
   // The card of what someone picks takes the place of the scale settings.
@@ -117,7 +122,7 @@ function PlanEditor({ editor, projectId, projectFloorId, floorPlanId, session })
         canEdit={canEdit} saved={Boolean(record.review) && !unsaved} saving={busy} onSave={editor.saveReview} canSend={canEdit && (unsaved || !answered)} onSend={() => setDialog(toCheck.length ? 'missing' : 'send')}/>
       <EditorToolBar view={view} tool={tool} onTool={choose} layersOpen={flyout === 'layers'} onLayers={() => setFlyout(flyout === 'layers' ? null : 'layers')} canEdit={canEdit} disabled={busy || editor.drawingPending}/>
       {flyout === 'layers' ? <LayersFlyout view={view} layers={layers} onLayers={editor.setLayers} solid={solid} onSolid={setSolid} strength={editor.blueprintOpacity} onStrength={editor.setBlueprintOpacity} onClose={() => setFlyout(null)}/>
-        : flyout === 'devices' && tool === 'place-device' ? <DeviceFlyout kinds={kinds} value={editor.placementLegendId} onChoose={placeKind} onFind={() => setDialog('find')} onClose={() => setFlyout(null)}/>
+        : flyout === 'devices' && tool === 'place-device' ? <DeviceFlyout kinds={kinds} value={placing} onChoose={chooseKind} onFind={() => setDialog('find')} onClose={() => setFlyout(null)}/>
           : flyout === 'opening' && tool === 'opening' ? <OpeningFlyout kind={editor.openingKind} sizes={sizes} onKind={editor.setOpeningKind} onClose={() => setFlyout(null)}/>
           : flyout === 'wire' && tool === 'wire' && <WireFlyout place={editor.drawingWireMethod} onPlace={editor.setDrawingWireMethod} onClose={() => setFlyout(null)}/>}
       <EditorSide editor={editor} projectId={projectId} floorPlanId={floorPlanId} moving={tool === 'move'} onMove={() => setTool(tool === 'move' ? 'select' : 'move')} onLookInside={room => { setInside({ id: room.id }); changeView('3d') }}
@@ -133,7 +138,8 @@ function PlanEditor({ editor, projectId, projectFloorId, floorPlanId, session })
         onUseRuler={() => { setBill(false); editor.openRuler() }} onEditScale={(...scale) => { setBill(false); editor.openScale(...scale) }} refreshKey={`${review}:${editor.scaleRevision}`}/>
     </section>
 
-    <EditorDialogs open={dialog} setOpen={setDialog} editor={editor} choices={choices} version={saveFirst ? review + 1 : review} onSend={send} onShowOpen={showOpen} returnTo="plan-menu" onChoose={id => { setPicked(current => [...current.filter(item => item !== id), id]); placeKind(id) }}/>
+    <EditorDialogs open={dialog} setOpen={setDialog} editor={editor} choices={choices} others={others} version={saveFirst ? review + 1 : review} onSend={send} onShowOpen={showOpen} returnTo="plan-menu" onChoose={item => { lookedUp(String(item.id)); chooseKind(item) }}/>
+    {joining && <AddLayoutDialog project={project} plan={plan} layout={joining.layout} device={joining.displayName} returnTo="find-device" onSaved={() => { reload(); lookedUp(String(joining.id)); placeKind(String(joining.id)) }} onClose={() => setJoining(null)}/>}
     {dialog === 'rename' && plan && <RenameDialog projectId={projectId} plan={plan} returnTo="plan-menu" onSaved={reload} onClose={() => setDialog(null)}/>}
     {dialog === 'layout' && plan && project && <PlanLayoutDialog project={project} plan={plan} canEdit={canEdit} returnTo="plan-menu" onSaved={reload} onClose={() => setDialog(null)}/>}
   </div>

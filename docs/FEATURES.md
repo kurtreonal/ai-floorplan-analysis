@@ -328,8 +328,9 @@ All outputs are planning and estimation results, not approved electrical designs
   details, trash. "Re-analyze" reads a finished plan again, after a question. A reading can be
   stopped and tried again.
 - Floors: “Add a floor” is on the Plans tab. Each upload chooses one or more layout types
-  (Lighting, Power, Data); the type filters the device palette and products but
-  never deletes detections.
+  (Lighting, Power, Data); the type decides which devices and products are counted but
+  never deletes detections. "Add a device" shows every type: one the plan leaves out says what
+  it needs ("Needs Power"), and choosing it asks to add that layout type to the plan first.
 - Projects without a plan: with Admin endorsement and "Unavailable", the Designer
   creates a blank drawing from width, length and layout types
   (`POST /api/projects/{project_id}/manual-floor-plans`). No AI detection runs.

@@ -47,6 +47,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
     if(Array.isArray(ids))setLegendAvailability(current=>current?.scope===legendScope && current.ids===ids?current:{scope:legendScope,ids})
   },[legendScope])
   const availableLegendIds=studioBOM?.planning?.allowed_symbol_legend_ids || (legendAvailability?.scope===legendScope?legendAvailability.ids:[])
+  const otherLegendLayouts=studioBOM?.planning?.other_symbol_legend_layouts
   const [selected, setSelected] = useState(measurementTarget && ['wire-height','device-height','wiring'].includes(measurementAction) ? {kind:measurementAction==='device-height'?'symbol':'wiring',id:measurementTarget}:null)
   const [viewportFocus, setViewportFocus] = useState(null)
   const routeProduct=measurementAction?.startsWith('product')?measurementTarget:null
@@ -576,7 +577,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
   }
 
   return {
-    canEdit, measurementTargets, state, draft, legendScope, studioBOM, updateStudioBOM, availableLegendIds, selected, setSelected,
+    canEdit, measurementTargets, state, draft, legendScope, studioBOM, updateStudioBOM, availableLegendIds, otherLegendLayouts, selected, setSelected,
     viewportFocus, setViewportFocus, productSelection, productField, materialField, productItem, productKind, effectiveSelection, batchItems, multiple, productTargets,
     handleProductSaved, closeProduct, closeMaterialDefaults, openProduct, openBatchProduct, openMaterialDefaults, savePlanMaterials, saveState,
     setSaveState, rulerStatus, scaleRevision, measurements, view, setView, preferences, layers, setLayers, tool, setTool, placementLegendId,

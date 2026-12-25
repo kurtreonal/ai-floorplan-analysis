@@ -764,11 +764,14 @@ def planning_bom(session, user, project_id, *, components, layouts, floor_plan_i
     label_assigned_paths(result['items'])
     from app.services.project_budget import comparison
     budget=comparison(session,project_id,result['priced_subtotals'],incomplete=bool(result['unpriced_items'] or any(r.get('missing_vertical_inputs') or r.get('trace_incomplete') for r in result['items']))) if floor_plan_id is None else None
+    active_legends=session.scalars(select(SymbolLegend).where(SymbolLegend.is_active.is_(True))).all()
     return dict(result,project_id=project_id,budget_comparison=budget, sources=sources, calculated_at=now.isoformat(), project_pricing=project_pricing,
                 material_selection=resolve_choices(choice_document,floor_plan_id),material_selection_revision=saved_choices.version_number if saved_choices else 0,
                 layout_type=effective_choice.get('layoutType'),excluded_device_groups=excluded_devices,
                 default_conductor_count=(effective_choice.get('automaticDefaults') or {}).get('conductor_count',defaults['planning_conductor_count']),
-                allowed_symbol_legend_ids=[legend.id for legend in session.scalars(select(SymbolLegend).where(SymbolLegend.is_active.is_(True))) if device_allowed(legend.name,effective_choice.get('layoutType'))],
+                allowed_symbol_legend_ids=[legend.id for legend in active_legends if device_allowed(legend.name,effective_choice.get('layoutType'))],
+                # What the plan would have to show as well before the other devices can be counted.
+                other_symbol_legend_layouts={legend.id:device_layout(legend.name) for legend in active_legends if not device_allowed(legend.name,effective_choice.get('layoutType'))},
                 conduit_materials=choices, selected_conduit_material_id=conduit_material_id, requested_paper_size=paper_size,
                 device_groups=device_groups,selected_device_materials=selected_devices,
                 wire_materials=[dict({k: m[k] for k in ('id','code','name','unit','unit_price','currency')},brand=product_brand(m),meters_per_unit=wire_unit_length(m)) for m in wire_choices(approved_materials) if wire_allowed(m,effective_choice.get('layoutType'))],

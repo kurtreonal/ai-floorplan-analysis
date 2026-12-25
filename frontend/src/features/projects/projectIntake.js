@@ -3,6 +3,7 @@
 export const SERVICE_CATEGORIES = [['new_construction', 'New construction'], ['renovation', 'Renovation'], ['maintenance_repair', 'Maintenance / repair']]
 export const SERVICE_SCOPES = [['electrical', 'Electrical'], ['data', 'Data'], ['cctv', 'CCTV']]
 export const BLUEPRINT_AVAILABILITY = [['available_now', 'Available now'], ['later', 'Will be provided later'], ['unavailable', 'Unavailable — create from scratch']]
+export const LAYOUT_NAMES={lighting:'Lighting',power:'Power',data:'Data'}
 export const LAYOUT_TYPES=[['lighting','Lighting layout'],['power','Power layout'],['data','Data layout']]
 
 export function intakeValues(project = {}) {

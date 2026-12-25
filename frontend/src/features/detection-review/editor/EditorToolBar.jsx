@@ -4,6 +4,7 @@ import { cn } from '../../../lib/utils.js'
 import { KindPicture } from './KindPicture.jsx'
 import { WIRING_COLORS } from '../wiringAppearance.js'
 import { PLACES } from './editorWords.js'
+import { LAYOUT_NAMES } from '../../projects/projectIntake.js'
 import { floating, Flyout } from './pills.jsx'
 import { LAMPS_OFF, LAMPS_ON } from '../../viewer-3d/lamps.js'
 
@@ -37,13 +38,14 @@ export function EditorToolBar({ view, tool, onTool, layersOpen, onLayers, canEdi
 const row = 'flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg border-0 bg-transparent px-2.5 py-1 text-left font-medium text-foreground transition-colors duration-150 hover:bg-accent focus-visible:outline-3 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:bg-[#f3efe4] aria-pressed:text-[#a63c1a]'
 
 function KindRow({ item, chosen, onChoose }) {
-  return <button type="button" className={row} aria-pressed={chosen} onClick={() => onChoose(String(item.id))}>
-    <KindPicture legendId={item.id}/>{item.displayName}
+  return <button type="button" className={row} aria-pressed={chosen} onClick={() => onChoose(item)}>
+    <KindPicture legendId={item.id}/><span className="min-w-0"><span className="line-clamp-2" title={item.displayName}>{item.displayName}</span>
+      {item.layout && <span className="block text-[15px] font-normal text-muted-foreground">Needs {LAYOUT_NAMES[item.layout]}</span>}</span>
   </button>
 }
-/** The types of device used most, one click away; the rest is behind the last row. */
+/** The types of device used most, one click away; the rest is behind the last row. A type with a `layout` needs the plan to show that too. */
 export function DeviceFlyout({ kinds, value, onChoose, onFind, onClose }) {
-  return <Flyout title="Devices" onClose={onClose}>
+  return <Flyout title="Devices" onClose={onClose} className="w-72">
     {kinds.map(item => <KindRow key={item.id} item={item} chosen={String(item.id) === String(value)} onChoose={onChoose}/>)}
     <button type="button" id="find-device" className={cn(row, kinds.length && 'mt-1 rounded-t-none border-t border-border')} onClick={onFind}>Find another device</button>
   </Flyout>
