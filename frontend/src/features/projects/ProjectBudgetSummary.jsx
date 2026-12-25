@@ -1,6 +1,16 @@
-const money=value=>new Intl.NumberFormat(undefined,{style:'currency',currency:'PHP'}).format(Number(value))
+import { money } from './projectSteps.js'
 
-export function ProjectBudgetSummary({comparison}){
-  if(!comparison)return null
-  return <section className="project-budget-summary" aria-label="Budget comparison"><div><small>Allocated budget</small><strong>{money(comparison.allocated_budget)}</strong></div><div><small>{comparison.incomplete?'Priced subtotal':'Estimated cost'}</small><strong>{comparison.estimated_total==null?(comparison.status==='currency_mismatch'?'Estimate uses another currency':'Awaiting estimate'):money(comparison.estimated_total)}</strong></div>{comparison.estimated_total!=null && <div><small>{comparison.status==='over_budget'?'Over budget by':comparison.incomplete?'Remaining against priced subtotal':'Remaining budget'}</small><strong>{money(comparison.status==='over_budget'?comparison.over_budget:comparison.remaining)}</strong></div>}{comparison.incomplete && <small>Comparison covers priced items so far.</small>}</section>
+/** The project's budget next to the cost of the plan. */
+export function ProjectBudgetSummary({ comparison }) {
+  if (!comparison) return null
+  const cost = comparison.estimated_total, over = comparison.status === 'over_budget', partly = comparison.incomplete
+  const facts = [
+    ['Budget', money(comparison.allocated_budget)],
+    [partly ? 'Cost so far' : 'Cost of the plan', cost == null ? comparison.status === 'currency_mismatch' ? 'In another currency' : 'Not known yet' : money(cost)],
+    cost != null && [over ? 'Over the budget by' : partly ? 'Left so far' : 'Left', money(over ? comparison.over_budget : comparison.remaining)],
+  ].filter(Boolean)
+  return <section className="py-4" aria-label="Budget comparison">
+    <dl className="m-0 flex flex-wrap gap-x-7 gap-y-3.5">{facts.map(([name, value]) => <div key={name} className="grid gap-1"><dt className="text-[15px] text-muted-foreground">{name}</dt><dd className="m-0 text-lg font-semibold">{value}</dd></div>)}</dl>
+    {partly && <p className="mt-2 mb-0 text-[15px] text-muted-foreground">Only the items that have a price are counted.</p>}
+  </section>
 }

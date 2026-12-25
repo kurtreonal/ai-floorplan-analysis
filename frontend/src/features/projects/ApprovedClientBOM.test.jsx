@@ -17,7 +17,7 @@ it('shows captured metres to at most two decimals and counts as whole numbers', 
   render(<ApprovedClientBOM estimate={estimate} project={{ id: 1, name: 'Synthetic project' }} projectId={1} />)
   const rows = screen.getAllByRole('row').map(row => row.textContent)
   expect(rows.some(text => text.includes('Duplex outlet') && text.includes('2 pcs'))).toBe(true)
-  expect(rows.some(text => text.includes('product not chosen') && text.includes('9.6 mtrs') && !text.includes('9.6000'))).toBe(true)
+  expect(rows.some(text => text.includes('Product not chosen') && text.includes('9.6 mtrs') && !text.includes('9.6000'))).toBe(true)
 })
 
 // T3.4b: the finalized bid's amounts under the BOM, from the reader's bid summary.
@@ -30,7 +30,7 @@ it('shows the final bid lines from the bid summary, or nothing without one', asy
   expect(workflowRequest).toHaveBeenCalledWith('/client/projects/1/bid-summary', expect.objectContaining({ signal: expect.anything() }))
   const money = value => new Intl.NumberFormat(undefined, { style: 'currency', currency: 'PHP' }).format(value)
   expect(within(table).getAllByRole('row').map(row => row.textContent)).toEqual([
-    `Extra charges${money(30)}`, `Labor${money(36265.25)}`, `Markup${money(4611.91)}`, `Final bid total${money(41507.16)}`])
+    'Final bidAmount', `Extra charges${money(30)}`, `Labor${money(36265.25)}`, `Markup${money(4611.91)}`, `Final bid total${money(41507.16)}`])
   cleanup()
   workflowRequest.mockResolvedValueOnce(null)
   render(<ApprovedClientBOM estimate={estimate} project={{ id: 1 }} projectId={1} bidUrl="/client/projects/1/bid-summary" />)

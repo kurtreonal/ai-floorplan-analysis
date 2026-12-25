@@ -11,12 +11,10 @@
 .studio-navigation-help summary { cursor: pointer; padding: 7px 10px; border: 1px solid var(--paper-line, #bdc9c6); border-radius: 7px; background: var(--white, #fffdf5); }
 .studio-navigation-help p { position: absolute; bottom: 100%; margin: 0 0 8px; padding: 12px; width: min(320px, 55vw); border: 1px solid var(--paper-line, #bdc9c6); border-radius: 7px; background: var(--white, #fffdf5); line-height: 1.5; }
 .studio-navigation-help summary:focus-visible { outline: 2px solid var(--accent, #ff7a45); outline-offset: 3px; }
-.viewer-3d-webgl-fallback { display: grid; place-content: center; min-height: 320px; padding: 32px; border: 1px solid #cbd5df; border-radius: 12px; background: #fff; text-align: center; }
 .viewer-3d-help { display: flex; align-items: center; gap: 22px; padding: 14px 18px; border: 1px solid #d7e0e8; border-radius: 10px; background: #fff; }
 .viewer-3d-help h2 { margin: 0; font-size: 1rem; }
 .viewer-3d-help ul { display: flex; flex: 1; flex-wrap: wrap; gap: 8px 28px; margin: 0; padding-left: 20px; }
 .viewer-3d-retry { border: 0; background: transparent; color: #17324d; font: inherit; font-weight: 750; text-decoration: underline; cursor: pointer; }
-.project-floor-view-links { display: flex !important; flex-wrap: wrap; gap: 6px 18px !important; }
 @media (max-width: 760px) {
   .viewer-3d-header, .viewer-3d-help { align-items: stretch; flex-direction: column; }
   .viewer-3d-canvas { min-height: 360px; }

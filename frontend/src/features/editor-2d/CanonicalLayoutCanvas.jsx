@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Maximize, MousePointer2, Minus, Plus } from 'lucide-react'
+import { Icon } from '../../components/ui/icon.jsx'
 import { Button } from '../../components/ui/button.jsx'
 import { ViewportFullscreenButton } from '../../components/ViewportFrame.jsx'
 import { LegendDeviceGlyph } from '../detection-review/LegendDeviceGlyph.jsx'
@@ -105,12 +105,12 @@ export function CanonicalLayoutCanvas({
     <section className="layout-canvas-card" aria-label="Current canonical 2D layout canvas">
       <ViewportFullscreenButton />
       <div className="studio-canvas-toolbar" role="toolbar" aria-label="2D viewport tools">
-        <span className="studio-canvas-mode"><MousePointer2 size={14} aria-hidden="true" />Select &amp; move</span>
+        <span className="studio-canvas-mode"><Icon name="select"/>Select &amp; move</span>
         <span className="studio-toolbar-divider" />
-        <Button variant="ghost" size="icon" aria-label="Zoom out" disabled={viewport.zoom <= 1} onClick={() => zoomAt(1 / 1.25)}><Minus aria-hidden="true" /></Button>
+        <Button variant="ghost" size="icon" aria-label="Zoom out" disabled={viewport.zoom <= 1} onClick={() => zoomAt(1 / 1.25)}><Icon name="minus"/></Button>
         <output className="mono" aria-label="Viewport zoom">{Math.round(viewport.zoom * 100)}%</output>
-        <Button variant="ghost" size="icon" aria-label="Zoom in" disabled={viewport.zoom >= 6} onClick={() => zoomAt(1.25)}><Plus aria-hidden="true" /></Button>
-        <Button variant="ghost" size="sm" onClick={() => setViewport({ zoom: 1, x: 0, y: 0 })}><Maximize aria-hidden="true" />Fit plan</Button>
+        <Button variant="ghost" size="icon" aria-label="Zoom in" disabled={viewport.zoom >= 6} onClick={() => zoomAt(1.25)}><Icon name="plus"/></Button>
+        <Button variant="ghost" size="sm" onClick={() => setViewport({ zoom: 1, x: 0, y: 0 })}><Icon name="fullscreen"/>Fit plan</Button>
       </div>
       <div ref={containerRef} className="layout-canvas-wrap" data-testid="layout-canvas-container"
         onContextMenu={event => event.preventDefault()}

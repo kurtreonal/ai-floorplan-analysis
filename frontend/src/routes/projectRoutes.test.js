@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { getProtectedRouteRedirect } from './authRoutes.js'
 import {
-  getDemoInterpretationHref, getDetectionReviewHref, getLayoutHref, getProjectHref,
+  getDemoInterpretationHref, getLayoutHref, getProjectHref,
   getMessagesHref, getPeopleHref, getReviewHref, getReviewsHref, getViewer3dHref, getEstimateHref, parseProjectRoute,
 } from './projectRoutes.js'
 
@@ -58,13 +58,10 @@ describe('project hash routes', () => {
     expect(getMessagesHref()).toBe('#/app/messages')
   })
 
-  it('parses and builds an exact detection review route', () => {
+  it('still opens an old address of the found devices', () => {
     expect(parseProjectRoute('/app/projects/15/floor-plans/81/detections/103')).toEqual({
       view: 'detection-review', projectId: 15, floorPlanId: 81, processingJobId: 103,
     })
-    expect(getDetectionReviewHref(15, 81, 103)).toBe(
-      '#/app/projects/15/floor-plans/81/detections/103',
-    )
   })
 
   it('parses the project-bound estimate workspace and rejects unsafe addresses', () => {

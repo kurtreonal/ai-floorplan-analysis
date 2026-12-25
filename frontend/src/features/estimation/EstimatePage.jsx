@@ -1,7 +1,7 @@
 import { displayUnit } from '../../utils/displayUnits.js'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { orderNamed } from '../../utils/listOrder.js'
-import { Calculator, Layers3, Receipt, ShieldCheck } from 'lucide-react'
+import { Icon } from '../../components/ui/icon.jsx'
 import { createEstimate, EstimateApiError, fetchEstimateOptions, listEstimates } from '../../api/estimates.js'
 import { workflowRequest } from '../../api/clientWorkflow.js'
 import { getProjectHref } from '../../routes/projectRoutes.js'
@@ -22,10 +22,7 @@ function ApprovedBOMSection({ projectId, approved }) {
     <h2 id="approved-bom-title" className="m-0 text-lg font-semibold">What the Client sees</h2>
     <p className="mt-1 mb-0">Nothing yet. After an Admin approves a plan, the Client gets its material list. Until then, the list below is the working total.</p>
   </section>
-  return <>
-    <p className="m-0 text-muted-foreground">What the Client sees since {new Date(approved.value.published_at).toLocaleString()}. Later changes to the plans don’t change it until an Admin approves again.</p>
-    <ApprovedClientBOM estimate={approved.value.estimate} projectId={projectId} decision={approved.value.decision} bidUrl={`/projects/${projectId}/bid-summary`} />
-  </>
+  return <ApprovedClientBOM estimate={approved.value.estimate} projectId={projectId} publishedAt={approved.value.published_at} decision={approved.value.decision} bidUrl={`/projects/${projectId}/bid-summary`}/>
 }
 
 function money(value, currency) {
@@ -177,7 +174,7 @@ function EstimateWorkspace({ projectId, session }) {
     } finally { inFlight.current = false }
   }
 
-  return <article className="studio-estimate-page" aria-labelledby="estimate-title">
+  return <article className="grid gap-5.5" aria-labelledby="estimate-title">
     <header><a className="font-medium text-foreground underline underline-offset-3" href={getProjectHref(projectId)}>Back to the project</a>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-x-6 gap-y-3"><div><h1 id="estimate-title" className="m-0 text-[32px] leading-tight font-semibold tracking-[-.02em]">Materials and cost</h1><p className="mt-1.5 mb-0 text-muted-foreground">All floors and plans together. The Client sees only the list that an Admin approves.</p></div><Button variant="outline" disabled={saveState !== 'idle'} onClick={reloadInputs}>Reload</Button></div></header>
     <ApprovedBOMSection projectId={projectId} approved={approved} />
@@ -187,9 +184,9 @@ function EstimateWorkspace({ projectId, session }) {
     <h2 id="snapshot-title">Saved estimate snapshots</h2>
     <p className="studio-panel-note">For older projects with a saved canonical layout and route. Snapshots are not shown to the Client.</p>
     <div className="studio-metric-grid">
-      <section><Receipt aria-hidden="true" /><span>Selected snapshot</span><strong>{selected ? money(selected.total, selected.currency) : '—'}</strong><small>Backend captured total · {selected ? `version ${selected.version_number}` : 'no saved estimate'}</small></section>
-      <section><Layers3 aria-hidden="true" /><span>Saved estimates</span><strong>{historyState === 'ready' ? records.length : '—'}</strong><small>Historical unit prices remain fixed</small></section>
-      <section><ShieldCheck aria-hidden="true" /><span>Route readiness</span><strong>{options ? options.route_version_id && !options.stale ? 'Current' : 'Needs review' : 'Unavailable'}</strong><small>{options?.route_version_id ? `Route version ID ${options.route_version_id}` : 'Save a measured route first'}</small></section>
+      <section><Icon name="list"/><span>Selected snapshot</span><strong>{selected ? money(selected.total, selected.currency) : '—'}</strong><small>Backend captured total · {selected ? `version ${selected.version_number}` : 'no saved estimate'}</small></section>
+      <section><Icon name="layers"/><span>Saved estimates</span><strong>{historyState === 'ready' ? records.length : '—'}</strong><small>Historical unit prices remain fixed</small></section>
+      <section><Icon name="check"/><span>Route readiness</span><strong>{options ? options.route_version_id && !options.stale ? 'Current' : 'Needs review' : 'Unavailable'}</strong><small>{options?.route_version_id ? `Route version ID ${options.route_version_id}` : 'Save a measured route first'}</small></section>
     </div>
     <div className="studio-estimate-workbench">
       <section className="studio-panel" aria-labelledby="estimate-history-title"><div className="studio-panel-heading"><h2 id="estimate-history-title">Estimate breakdown</h2><PDFExportButton projectId={projectId} estimate={selected} subject="Project cost estimate" label="Export cost estimate PDF"/></div>
@@ -198,7 +195,7 @@ function EstimateWorkspace({ projectId, session }) {
         {selected && <p className="studio-panel-note">Captured price source: {selected.source?.project_pricing
           ? `Client version ${selected.source.project_pricing.version_number} · ${selected.source.project_pricing.filename}`
           : 'Shared Admin catalog'}{selected.source?.item_price_assignment_version ? ` + saved item choices (version ${selected.source.item_price_assignment_version})` : ''}</p>}
-        {historyState === 'ready' && !records.length && <div className="project-empty-state"><Calculator size={28} aria-hidden="true" /><h3>No saved estimates yet.</h3><p>Save reviewed geometry and a measured route, then map materials to create a price snapshot.</p></div>}
+        {historyState === 'ready' && !records.length && <div className="project-empty-state"><Icon name="list"/><h3>No saved estimates yet.</h3><p>Save reviewed geometry and a measured route, then map materials to create a price snapshot.</p></div>}
         {selected && <><label className="studio-field"><span>Estimate version</span><select value={selected.id} onChange={(event) => setSelectedId(Number(event.target.value))}>{records.map((record) => <option key={record.id} value={record.id}>Version {record.version_number} · {money(record.total, record.currency)}</option>)}</select></label><div className="studio-table-scroll"><table className="studio-estimate-table"><thead><tr><th>Material</th><th>Quantity</th><th>Unit price</th><th>Line total</th></tr></thead><tbody>{selected.items.map((item) => <tr key={item.line_number}><td><strong>{item.material_name}</strong><small>{item.material_code}</small></td><td>{item.quantity} {displayUnit(item.unit)}</td><td>{money(item.captured_unit_price, selected.currency)}</td><td>{money(item.line_total, selected.currency)}</td></tr>)}</tbody><tfoot><tr><th colSpan="3">Captured total</th><td>{money(selected.total, selected.currency)}</td></tr></tfoot></table></div><p className="studio-panel-note">Snapshot #{selected.id}. Later material-price updates do not alter these captured amounts. Planning estimate, not professional approval.</p></>}
       </section>
       <aside className="studio-panel" aria-labelledby="estimate-inputs-title"><div className="studio-panel-heading"><h2 id="estimate-inputs-title">Generate snapshot</h2><span className="mono">EXPLICIT MAPPINGS</span></div>

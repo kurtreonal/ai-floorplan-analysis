@@ -4,12 +4,11 @@
 
 /* The VED theme. Change a color here and it changes everywhere, in light and dark.
    Screens use the Tailwind names below (bg-background, text-muted-foreground…), never a color
-   code. The plan editors and drawings stay on light paper in the dark theme. */
+   code. data-theme="light" keeps a part of a page light, as the plan editor does. */
 :root,
-[data-theme="light"],
-:is(.studio-canvas-first, .studio-viewport-frame, .layout-editor-page, .viewer-3d-page) {
+[data-theme="light"] {
   --ved-background: #FFFFFF; --ved-popover: #FFFFFF; --ved-cream: #F7F5EE; --ved-cream-deep: #EDE8DA;
-  --ved-ink: #151515; --ved-ink-hover: #33312D; --ved-on-ink: #FFFFFF;
+  --ved-ink: #151515; --ved-ink-hover: #33312D; --ved-on-ink: #FFFFFF; --ved-ring: var(--ved-ink);
   --ved-muted: #5F5B52; --ved-muted-strong: #4C483F; --ved-line: #DDD7C8; --ved-edge: #8A8474;
   --ved-orange: #FA8E01; --ved-orange-hover: #E98200; --ved-orange-soft: #FFF0D9; --ved-brown: #8A4600;
   --ved-green: #1E6B3E; --ved-green-soft: #E6F2EA; --ved-red: #B3261E; --ved-red-soft: #FCEBE9;
@@ -17,7 +16,7 @@
 }
 [data-theme="dark"] {
   --ved-background: #171613; --ved-popover: #24221D; --ved-cream: #1F1D19; --ved-cream-deep: #2E2B25;
-  --ved-ink: #F3EFE6; --ved-ink-hover: #D9D3C4; --ved-on-ink: #151515;
+  --ved-ink: #F3EFE6; --ved-ink-hover: #D9D3C4; --ved-on-ink: #151515; --ved-ring: var(--ved-ink);
   --ved-muted: #B3AC9C; --ved-muted-strong: #C6BFAF; --ved-line: #3B372F; --ved-edge: #8F8979;
   --ved-orange: #FA8E01; --ved-orange-hover: #FFA32B; --ved-orange-soft: #3A2A12; --ved-brown: #FFC16B;
   --ved-green: #84D3A1; --ved-green-soft: #17301F; --ved-red: #FF9C93; --ved-red-soft: #3D1D1A;
@@ -56,7 +55,7 @@
   --color-secondary-foreground: var(--ved-on-ink);
   --color-border: var(--ved-line);
   --color-input: var(--ved-edge);
-  --color-ring: var(--ved-ink);
+  --color-ring: var(--ved-ring);
   --color-success: var(--ved-green);
   --color-success-soft: var(--ved-green-soft);
   --color-warning: var(--ved-brown);
@@ -104,24 +103,9 @@
 .text-wipe { mask: linear-gradient(#000 40%, transparent 60%) 0 0 / 100% 250% no-repeat; animation: text-wipe 1.1s cubic-bezier(.33, 1, .68, 1) both; }
 @keyframes text-wipe { from { mask-position: 0 100%; } to { mask-position: 0 0; } }
 
-/* Older screens only, until their own ticket (docs/UI_REDESIGN_PLAN.md). */
-
 :root {
-  --navy-deep: #151515;
-  --navy: #151515;
-  --navy-mid: #151515;
-  --line-cyan: #8fd4e4;
-  --line-cyan-dim: #4f7c93;
-  --paper: #f7f5ee;
-  --paper-line: #d8d2c2;
-  --ink: #0f2030;
-  --ink-soft: #41586b;
-  --accent: #FA8E01;
-  --accent-dim: #c94e28;
-  --white: #fdfcf8;
-  --radius: 2px;
-  color: var(--ink);
-  background: var(--paper);
+  color: var(--ved-ink);
+  background: var(--ved-background);
   font-family: 'IBM Plex Sans', sans-serif;
   line-height: 1.55;
   font-weight: 400;
@@ -131,6 +115,9 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* For a black area or a black button: the ring of what has the focus there is light. */
+@utility on-ink { --ved-ring: var(--ved-on-ink); }
+
 @layer base {
   *, ::before, ::after { @apply box-border; }
   html { @apply scroll-smooth; }
@@ -138,75 +125,19 @@
   img, svg { @apply block max-w-full; }
   h1, h2, h3, h4 { @apply m-0; }
   h1, h2, h3 { @apply font-heading tracking-[-0.01em]; }
+  /* Keyboard focus and tick boxes look the same everywhere. A part can set its own. */
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--ved-ring); outline-offset: 3px; }
+  button, input, select, textarea { accent-color: var(--ved-ink); }
 }
 
 body {
   @apply m-0 text-base;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--ved-background);
+  color: var(--ved-ink);
   font-family: 'IBM Plex Sans', sans-serif;
   line-height: 1.55;
 }
 
-.mono {
-  font-family: 'IBM Plex Mono', monospace;
-  letter-spacing: 0.04em;
-}
-
 #root {
   @apply min-h-screen;
-}
-
-/* Still used by the project screens. */
-.btn {
-  @apply inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[40px] border border-transparent px-[22px] py-[11px] text-[14.5px] font-semibold transition-[transform,background,border-color,color] duration-150;
-  font-family: 'IBM Plex Sans', sans-serif;
-}
-
-.btn:hover { transform: translateY(-1px); }
-
-.btn-ghost {
-  background: transparent;
-  color: var(--white);
-  border-color: rgba(255, 255, 255, 0.35);
-}
-
-.btn-ghost:hover {
-  border-color: var(--line-cyan);
-  color: var(--line-cyan);
-}
-
-.btn-dark {
-  background: var(--ved-ink);
-  color: var(--ved-on-ink);
-}
-
-.btn-dark:hover { background: var(--ved-ink-hover); }
-
-.btn-outline-dark {
-  background: transparent;
-  color: var(--ink);
-  border-color: var(--ink);
-}
-
-.btn-outline-dark:hover {
-  background: var(--ink);
-  color: var(--white);
-}
-
-.auth-message {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 18px;
-  padding: 13px 15px;
-  border: 1px solid var(--paper-line);
-  color: var(--ink-soft);
-  background: rgba(143, 212, 228, 0.09);
-}
-
-.auth-message-error {
-  border-color: rgba(201, 78, 40, 0.35);
-  color: #8d351c;
-  background: rgba(255, 106, 61, 0.08);
 }

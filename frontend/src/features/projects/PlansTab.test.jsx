@@ -110,6 +110,23 @@ describe('the floors and their plans', () => {
     await waitFor(() => expect(onChanged).toHaveBeenCalled())
     expect(workflowRequest).toHaveBeenCalledWith('/projects/7/floors/12', { method: 'PATCH', body: { name: 'Lobby', expected_name: 'Ground Floor' } })
   })
+
+  it.each([[null, 'Ground Floor – Power layout'], ['Outlets', 'Outlets']])('renames a plan with the stored name %s, not the name it shows', async (stored, shown) => {
+    listFloorPlans.mockResolvedValue([{ ...PLAN, display_name: stored, name: shown }])
+    const { onChanged } = show(), open = async () => {
+      fireEvent.keyDown(await screen.findByRole('button', { name: `More for ${shown}` }), { key: 'Enter' })
+      fireEvent.click(await screen.findByRole('menuitem', { name: 'Rename' }))
+      return screen.findByLabelText('Plan name')
+    }
+    expect((await open()).value).toBe(shown)
+    fireEvent.click(button('Save the name'))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(workflowRequest).not.toHaveBeenCalledWith('/projects/7/floor-plans/42/name', expect.anything())
+    fireEvent.change(await open(), { target: { value: 'Clinic outlets' } })
+    fireEvent.click(button('Save the name'))
+    await waitFor(() => expect(onChanged).toHaveBeenCalled())
+    expect(workflowRequest).toHaveBeenCalledWith('/projects/7/floor-plans/42/name', { method: 'PATCH', body: { name: 'Clinic outlets', expected_name: stored } })
+  })
 })
 
 describe('when the plans can’t be read', () => {

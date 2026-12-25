@@ -11,10 +11,11 @@ import { CircuitPlanningPanel } from '../routing/CircuitPlanningPanel.jsx'
 import { getLayoutHref, getProjectHref } from '../../routes/projectRoutes.js'
 import { Viewer3DCanvas } from './Viewer3DCanvas.jsx'
 import { Viewer3DErrorBoundary } from './Viewer3DErrorBoundary.jsx'
+import { OlderPageNotice } from '../projects/OlderPageNotice.jsx'
 import './viewer3d.css'
 import { Button } from '../../components/ui/button.jsx'
 import { PageLoading } from '../../components/ui/loading.jsx'
-import { Box, Layers3, RotateCcw, RefreshCw, Scan, Move3D } from 'lucide-react'
+import { Icon } from '../../components/ui/icon.jsx'
 import { ViewportFrame } from '../../components/ViewportFrame.jsx'
 import { WorkspacePanel } from '../../components/WorkspacePanel.jsx'
 
@@ -44,9 +45,7 @@ function SavedViewer({ projectId, projectFloorId }) {
       if (!controller.signal.aborted) setLayoutState({ status: 'ready', layout, scene: buildCanonicalScene(layout.geometry, layout.extension) })
     }).catch((error) => {
       if (controller.signal.aborted) return
-      setLayoutState({ status: 'error', message: error.status === 404
-        ? 'No saved layout is available. Review and save the floor plan first.'
-        : error.message === 'Approve wall height and thickness before opening metric 3D.'
+      setLayoutState({ status: error.status === 404 ? 'missing' : 'error', message: error.message === 'Approve wall height and thickness before opening metric 3D.'
           ? error.message : 'The saved layout could not be loaded. Check your session and access, then retry.' })
     })
     return () => controller.abort()
@@ -71,8 +70,12 @@ function SavedViewer({ projectId, projectFloorId }) {
     setCanvasAttempt((attempt) => attempt + 1)
   }
 
+  if (layoutState.status === 'missing') {
+    return <OlderPageNotice projectId={projectId} title="This floor has no saved 3D view">This page is for layouts that were saved in an older version. The plans of this floor open in the plan editor; choose View 3D there.</OlderPageNotice>
+  }
+
   return (
-    <article className="viewer-3d-page" aria-labelledby="viewer-3d-title">
+    <article className="viewer-3d-page" data-theme="light" aria-labelledby="viewer-3d-title">
       <a className="viewer-3d-back-link" href={getProjectHref(projectId)}>← Back to project</a>
       <header className="viewer-3d-header">
         <div>
@@ -82,14 +85,14 @@ function SavedViewer({ projectId, projectFloorId }) {
         </div>
       </header>
 
-      <div className="studio-mode-bar"><Button variant="ghost" size="sm" asChild><a href={getLayoutHref(projectId, projectFloorId)}><Layers3 aria-hidden="true" />Compare saved 2D layout</a></Button><span className="studio-mode-active"><Box size={16} aria-hidden="true" />3D viewer</span><span className="mono">SAVED GEOMETRY · NO SEPARATE 3D MODEL</span></div>
+      <div className="studio-mode-bar"><Button variant="ghost" size="sm" asChild><a href={getLayoutHref(projectId, projectFloorId)}><Icon name="layers"/>Compare saved 2D layout</a></Button><span className="studio-mode-active"><Icon name="cube"/>3D viewer</span><span className="mono">SAVED GEOMETRY · NO SEPARATE 3D MODEL</span></div>
 
       <p className="viewer-3d-scope-note" role="note">
         Devices use illustrative sizes. Configured circuit devices use entered planning elevations; others use visual mounting defaults. Neither is electrical approval. Reload after saving 2D changes.
       </p>
       <ViewportFrame title="3D viewer" status={layoutState.status === 'error' ? layoutState.message : 'Saved planning geometry'}>
       <div className="studio-viewer-workbench">
-      <WorkspacePanel title="3D view tools" className="studio-viewer-tools"><span className="project-kicker mono">CAMERA</span><Button variant="outline" disabled={!controlsReady} onClick={resetCamera}><RotateCcw aria-hidden="true" />Reset view</Button><Button variant="outline" disabled={!controlsReady} onClick={() => controlsRef.current?.top()}><Scan aria-hidden="true" />Top view</Button><Button variant="outline" disabled={!controlsReady} onClick={resetCamera}><Move3D aria-hidden="true" />Perspective view</Button><Button variant="outline" disabled={layoutState.status === 'loading'} onClick={reloadLayout}><RefreshCw aria-hidden="true" />Reload saved layout</Button></WorkspacePanel>
+      <WorkspacePanel title="3D view tools" className="studio-viewer-tools"><span className="project-kicker mono">CAMERA</span><Button variant="outline" disabled={!controlsReady} onClick={resetCamera}><Icon name="rotate-left"/>Reset view</Button><Button variant="outline" disabled={!controlsReady} onClick={() => controlsRef.current?.top()}><Icon name="plan"/>Top view</Button><Button variant="outline" disabled={!controlsReady} onClick={resetCamera}><Icon name="cube"/>Perspective view</Button><Button variant="outline" disabled={layoutState.status === 'loading'} onClick={reloadLayout}><Icon name="redo"/>Reload saved layout</Button></WorkspacePanel>
       <div className="studio-viewer-scene">
       <Button variant="outline" size="sm" aria-pressed={showRoof} onClick={() => setShowRoof((value) => !value)}>{showRoof ? 'Hide roof' : 'Show roof'}</Button>
       {displayRoutes.some((segment) => segment.kind.startsWith('underground')) && <label>

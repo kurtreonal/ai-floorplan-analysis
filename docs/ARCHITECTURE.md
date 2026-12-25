@@ -30,8 +30,9 @@ modules, never in a route function.
   `src/api/`; components never call `fetch` themselves.
 - 2D uses Konva / React-Konva. 3D uses Three.js / React Three Fiber and is lazy-loaded.
 - Shared UI parts are in `components/ui`: shadcn/ui adapted to JSX, on Radix, CVA and
-  clsx/tailwind-merge. Theme colors for light and dark are in `src/index.css`. New screens
-  draw icons with `components/ui/icon.jsx` (Material Symbols); older ones still use Lucide.
+  clsx/tailwind-merge. Theme colors for light and dark are in `src/index.css`. Icons come
+  from `components/ui/icon.jsx` (Material Symbols). `components/workspace.css` styles only the
+  older pages: found devices, saved 2D layout, saved 3D view and saved estimates.
 
 | Part | How it works |
 |---|---|

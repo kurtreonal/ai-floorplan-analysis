@@ -1,6 +1,0 @@
-.workflow-panel{padding:24px;background:var(--studio-panel,#fffdfa);border:1px solid var(--studio-border,#ddd4c4);border-radius:14px;margin:20px 0}.workflow-panel h2{font-size:20px;margin:0 0 8px}.workflow-panel p{color:#536775;font-size:14px;line-height:1.6}
-.studio-preferences-root .workflow-panel{background:var(--surface-card);color:var(--text-primary);border-color:var(--border)}
-.studio-preferences-root .workflow-panel p,.workflow-panel small{color:var(--text-secondary)}
-.workflow-panel details>summary{cursor:pointer;padding:12px 0;font-weight:600}
-.project-budget-summary{display:flex;flex-wrap:wrap;gap:14px 28px;padding:16px 0}.project-budget-summary>div{display:grid;gap:5px}.project-budget-summary small{font-size:12px}.project-budget-summary strong{font-size:18px}.project-budget-summary>small{flex-basis:100%}
-.client-muted { color:var(--text-secondary,var(--ink-soft)); }

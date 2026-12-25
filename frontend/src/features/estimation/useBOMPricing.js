@@ -43,17 +43,19 @@ export function useBOMPricing({projectId,floorId,disabled,onApplied,onVersionsCh
     }
   }
   const current=state.sourceKey===sourceKey ? state : {busy:false,error:'',uncertain:false,result:null}
+  /** Takes every uploaded price list of the client away. True when it worked. */
   async function remove() {
-    if (inFlight.current || disabled || !window.confirm('Remove all uploaded Client prices from this project? Manual price overrides and saved estimates will stay unchanged.')) return
+    if (inFlight.current || disabled) return false
     inFlight.current=true
     const request=new AbortController();controller.current=request
-    setState({sourceKey,busy:true,error:'',uncertain:false,result:null})
+    setState({sourceKey,busy:true,removing:true,error:'',uncertain:false,result:null})
     try {
       await removeProjectPrices(projectId,{signal:request.signal})
-      if(request.signal.aborted)return
+      if(request.signal.aborted)return false
       setImports([]);onVersionsChange?.([]);onApplied?.()
       setState({sourceKey,busy:false,error:'',uncertain:false,result:null})
-    } catch(error) {if(!request.signal.aborted)setState({sourceKey,busy:false,error:error.message,uncertain:false,result:null})}
+      return true
+    } catch(error) {if(!request.signal.aborted)setState({sourceKey,busy:false,removing:true,error:error.message,uncertain:false,result:null});return false}
     finally {if(controller.current===request)inFlight.current=false}
   }
   return {...current,imports:imports.filter(row=>row.project_id===projectId),remove,active:false,locked:current.busy || disabled || current.uncertain,

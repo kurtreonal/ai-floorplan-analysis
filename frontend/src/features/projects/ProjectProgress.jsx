@@ -18,7 +18,7 @@ export function ProjectProgress({ steps }) {
 /** What to do now (dark, it is your turn) or who VED is waiting for (cream). `children` is its one button. */
 export function NextStepCard({ next, children }) {
   const yours = next.kind === 'next'
-  return <section aria-label={yours ? 'Next step' : 'Status'} className={cn('flex flex-wrap items-center gap-x-7 gap-y-4 rounded-xl px-6.5 py-6 phone:p-5', yours ? 'bg-secondary text-secondary-foreground' : 'border border-border bg-muted')}>
+  return <section aria-label={yours ? 'Next step' : 'Status'} className={cn('flex flex-wrap items-center gap-x-7 gap-y-4 rounded-xl px-6.5 py-6 phone:p-5', yours ? 'on-ink bg-secondary text-secondary-foreground' : 'border border-border bg-muted')}>
     <div className="min-w-0 flex-[1_1_380px] phone:basis-full">
       <p className={cn('m-0', yours ? 'opacity-80' : 'text-muted-foreground')}>{next.lead}</p>
       <h2 className="mt-0.75 mb-0 text-[25px] leading-[1.2] font-semibold wrap-anywhere">{next.title}</h2>

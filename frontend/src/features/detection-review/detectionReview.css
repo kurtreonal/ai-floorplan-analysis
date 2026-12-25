@@ -40,7 +40,3 @@
 .detection-review-announcement.is-success { color: #23643e; }
 .detection-review-announcement.is-error { color: #8b2f2f; }
 @media (max-width: 700px) { .detection-review-header { align-items: start; flex-direction: column; } }
-.demo-review-tools { background: #fff; border: 1px solid #d5dde4; padding: 1rem; margin-bottom: 1rem; }
-.demo-review-tools label { display: grid; gap: .35rem; margin: .75rem 0; font-weight: 700; }
-.demo-review-tools select, .demo-review-tools input { padding: .55rem; max-width: 32rem; }
-.demo-review-tools[hidden] { display: none; }

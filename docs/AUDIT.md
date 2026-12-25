@@ -1,6 +1,6 @@
 # Audit: open issues and test status
 
-Updated 24 December 2026. This is the one list of known bugs, open issues and
+Updated 25 December 2026. This is the one list of known bugs, open issues and
 simplification work. Finished items are removed; their full notes are in Git history
 (`git log -p -- docs/AUDIT.md`).
 
@@ -8,6 +8,8 @@ simplification work. Finished items are removed; their full notes are in Git his
 
 | Item | Where |
 |---|---|
+| B8 and B9, found on the last walk of the redesign | §3 |
+| Older pages without data | §5 |
 | Very large files and "Demo" names | §5 |
 | Package barrel imports | §5 |
 
@@ -15,14 +17,22 @@ simplification work. Finished items are removed; their full notes are in Git his
 
 | Suite | Result |
 |---|---|
-| Frontend (`npm.cmd test`) | **1501 passed, 0 failed**; all 175 test files load |
+| Frontend (`npm.cmd test`) | **1511 passed, 0 failed**; all 176 test files load |
 | Frontend lint and build | PASS |
 | Backend (isolated DB) | **2047 passed**, 4 skipped, 0 failed |
 | `compileall` (app, tests, scripts) | PASS |
 
 ## 3. Bugs
 
-None open. B1–B7 are fixed, each with a regression test where code changed:
+Open. Both were there before the redesign and need a change on the server, so they wait for the
+owner's word:
+
+| Bug | Seen on the test copy, 25 December 2026 |
+|---|---|
+| B8 New devices miss the client's prices | A client's price list sets the price of the devices that are on the plans at that moment. A device added later gets VED's own price until the list is uploaded again, and no screen says so |
+| B9 A blocked person can't be let in again | People lists active accounts only. After "Block sign-in for this person" the person is gone from the list, so nobody can undo it in the app |
+
+Fixed. B1–B7, each with a regression test where code changed:
 
 | Bug | Fixed |
 |---|---|
@@ -50,12 +60,14 @@ Each as its own change:
 - [ ] **Very large files and "Demo" names.** Split by responsibility and rename
   `DemoInterpretation*` / `demo_interpretation_service`:
   `backend/app/ai/wall_detection/detector.py` (1,789 lines),
-  `frontend/src/features/detection-review/DemoInterpretationPage.jsx` (1,078),
-  `DemoInterpretationCanvas.jsx` (1,045),
+  `frontend/src/features/detection-review/DemoInterpretationCanvas.jsx` (1,016),
   `backend/app/services/demo_interpretation_service.py` (847),
   `backend/app/services/draft_bom_service.py` (773),
   `backend/app/services/interpretation_processing_service.py` (756).
   Rebuild the knowledge graph afterwards (`REPOSITORY_REFERENCE.md` §8).
+- [ ] **Older pages without data.** Found devices, saved 2D layout, saved 3D view, their
+  routing panels, saved estimates and `frontend/src/components/workspace.css`. Nothing in
+  today's app can fill them (panel audit A-02). Removing them waits for the owner's decision.
 - [ ] **Package barrel imports.** `backend/app/ai/floor_plan_interpretation/__init__.py`
   re-exports most of the package. Import modules directly where used, then let the barrel go.
 

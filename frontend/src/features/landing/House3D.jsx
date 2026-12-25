@@ -46,7 +46,7 @@ export function House3D({ label, devices, lit, onLight, start = 'done', angle = 
   }, [begun])
   const shown = able && ready
   const turn = (way) => setSpin((last) => ({ way, count: (last?.count ?? 0) + 1 }))
-  return <div className={cn('group/house relative overflow-hidden bg-secondary text-secondary-foreground', className)}>
+  return <div className={cn('group/house on-ink relative overflow-hidden bg-secondary text-secondary-foreground', className)}>
     {(start !== 'plan' || !able) && <HousePicture alt={label} className={cn('absolute inset-0 transition-opacity duration-700', shown && 'opacity-0')}/>}
     {able && begun && <div className={cn('absolute inset-0 cursor-grab transition-opacity duration-700 active:cursor-grabbing', !shown && 'opacity-0')}>
       <Guard onFail={() => setAble(false)}><Suspense fallback={null}>

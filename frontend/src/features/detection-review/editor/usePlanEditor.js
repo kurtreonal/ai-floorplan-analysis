@@ -119,9 +119,11 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
   const scalePanel=measurementPanel && typeof measurementPanel==='object' ? measurementPanel.action===measurementAction ? measurementPanel.panel:navigationPanel : measurementPanel ?? navigationPanel
   const setScalePanel=panel=>setMeasurementPanel({action:measurementAction,panel})
   const measurementFocus=measurementPanel?.focus || {kind:measurementAction,target:measurementTarget}
-  const [listState,setListState]=useState({action:measurementAction,open:measurementAction==='wiring' && !measurementTarget ? 'wiring' : null})
+  // Links to the wires or the devices of a plan open that list.
+  const linkedList=measurementTarget ? null : {wiring:'wiring',devices:'symbol'}[measurementAction] ?? null
+  const [listState,setListState]=useState({action:measurementAction,open:linkedList})
   // Which list is open: symbol, wiring, wall, room, materials or none. A link to the wiring opens it once.
-  const lists=listState.action!==measurementAction && measurementAction==='wiring' && !measurementTarget ? 'wiring' : listState.open
+  const lists=listState.action!==measurementAction && linkedList ? linkedList : listState.open
   const setLists=open=>setListState({action:measurementAction,open})
   const [blueprintOpacity, setBlueprintOpacity] = useState(1.0)
   const [history, setHistory] = useState([])

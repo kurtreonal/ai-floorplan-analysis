@@ -317,9 +317,9 @@ describe('what the row offers', () => {
     expect(startFloorPlanProcessing).toHaveBeenCalledTimes(1)
   })
 
-  it('links to the found devices and the original file', async () => {
+  it('links to the devices in the plan editor and to the original file', async () => {
     show({}, read); openMenu()
-    expect((await screen.findByRole('menuitem', { name: 'List of found devices' })).getAttribute('href')).toBe('#/app/projects/15/floor-plans/42/detections/31')
+    expect((await screen.findByRole('menuitem', { name: 'List of devices' })).getAttribute('href')).toMatch(/^#\/app\/projects\/15\/floors\/\d+\/floor-plans\/42\/interpretation\/31\?measure=devices$/)
     expect(screen.getByRole('menuitem', { name: 'Download the original' }).getAttribute('href')).toMatch(/\/projects\/15\/floor-plans\/42\/original$/)
   })
 

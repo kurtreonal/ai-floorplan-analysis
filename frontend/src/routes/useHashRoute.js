@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 
+import { EDITOR_ACTIONS } from './projectRoutes.js'
 
 function readHashRoute() {
   const hash=window.location.hash.slice(1)
@@ -11,7 +12,7 @@ function readHashRoute() {
   if (['/app/messages', '/app/admin/users', '/app/admin/reviews'].includes(route) && hash.includes('?')) route += hash.slice(hash.indexOf('?'))
   if (/\/interpretation\/[1-9]\d*$/.test(route)) {
     const action=new URLSearchParams(hash.includes('?')?hash.slice(hash.indexOf('?')+1):'').get('measure')
-    if(['view','scale','wiring','heights','wire-height','device-height','material-wire','material-wire-length','material-conduit-length','material-conductor-count','product','product-conductors','product-wire-length','product-conduit-length','product-wire','product-conduit'].includes(action)){
+    if(EDITOR_ACTIONS.includes(action)){
       route+='?measure='+action
       const target=new URLSearchParams(hash.slice(hash.indexOf('?')+1)).get('target')
       if(target && /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(target))route+='&target='+encodeURIComponent(target)

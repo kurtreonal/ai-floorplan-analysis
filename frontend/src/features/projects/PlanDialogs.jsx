@@ -15,15 +15,18 @@ import { LayoutTypeChoices } from './LayoutTypeChoices.jsx'
 import { fileSize, fileType, planName } from './planDetails.js'
 import { layoutValues } from './projectIntake.js'
 
-/** Gives a floor or a plan another name. */
+/** Gives a floor or a plan another name. A plan without a name of its own shows one made from its
+ *  floor and layout type. The server wants the stored name, to see that nobody changed it meanwhile. */
 export function RenameDialog({ projectId, floor, plan, returnTo, onSaved, onClose }) {
   const current = floor ? floor.name : plan.name || plan.display_name || ''
+  const stored = floor ? floor.name : plan.display_name || null
   const [name, setName] = useState(current)
   const { busy, error, setError, run } = useSend()
   async function save() {
     if (!name.trim()) { setError('Enter a name.'); return }
+    if (name.trim() === current) { onClose(); return }
     const path = floor ? `floors/${floor.id}` : `floor-plans/${plan.id}/name`
-    if (await run(() => workflowRequest(`/projects/${projectId}/${path}`, { method: 'PATCH', body: { name: name.trim(), expected_name: current || null } }))) { onSaved(); onClose() }
+    if (await run(() => workflowRequest(`/projects/${projectId}/${path}`, { method: 'PATCH', body: { name: name.trim(), expected_name: stored } }))) { onSaved(); onClose() }
   }
   return <FormDialog title={floor ? 'Rename this floor' : current ? 'Rename this plan' : 'Name this plan'} submit="Save the name" busy={busy} error={error} returnTo={returnTo} onSubmit={save} onClose={onClose}>
     <FormField label={floor ? 'Floor name' : 'Plan name'}>{props => <Input maxLength={100} value={name} disabled={busy} onChange={event => setName(event.target.value)} {...props}/>}</FormField>

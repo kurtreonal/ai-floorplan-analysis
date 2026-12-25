@@ -137,7 +137,7 @@ export function WhoDoesWhat() {
 }
 
 export function WhatToKnow() {
-  return <Section className="bg-secondary text-secondary-foreground"><Rise className={cn(HALVES, 'items-center gap-[clamp(28px,6vw,84px)]')}>
+  return <Section className="on-ink bg-secondary text-secondary-foreground"><Rise className={cn(HALVES, 'items-center gap-[clamp(28px,6vw,84px)]')}>
     <div className="text-[19px] text-accent">
       <Title className="text-secondary-foreground">A designer checks what the software finds</Title>
       <p className="mt-5 mb-0">The software reads your plan and suggests where the devices are. It also says how sure it is. The designer corrects the marks, and a VED admin reviews the plan before you see it.</p>

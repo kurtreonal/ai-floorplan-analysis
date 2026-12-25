@@ -2,11 +2,18 @@ const SETTINGS_SECTIONS = ['rates', 'defaults', 'process-terms', 'workspace-data
 const PEOPLE_TABS = ['clients', 'designers', 'new']
 // The tabs of a project's page. The plain address opens the first one, Overview.
 const PROJECT_TABS = ['plans', 'costs', 'visits', 'history', 'messages']
+/** What an address may ask the plan editor to open: …/interpretation/8?measure=devices. */
+export const EDITOR_ACTIONS = [
+  'view', 'devices', 'scale', 'wiring', 'heights', 'wire-height', 'device-height', 'material-wire',
+  'material-wire-length', 'material-conduit-length', 'material-conductor-count', 'product',
+  'product-conductors', 'product-wire-length', 'product-conduit-length', 'product-wire',
+  'product-conduit',
+]
 
 export function parseProjectRoute(route) {
   const query=new URLSearchParams(route.includes('?') ? route.slice(route.indexOf('?')+1):'')
   route=route.split('?')[0]
-  const measurementAction=['view','scale','wiring','heights','wire-height','device-height','material-wire','material-wire-length','material-conduit-length','material-conductor-count','product','product-conductors','product-wire-length','product-conduit-length','product-wire','product-conduit'].includes(query.get('measure')) ? query.get('measure'):null
+  const measurementAction=EDITOR_ACTIONS.includes(query.get('measure')) ? query.get('measure'):null
   const measurementTarget=/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(query.get('target') || '') ? query.get('target'):null
   const measurementTargets=(query.get('targets') || '').split(',').filter(id=>/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(id)).slice(0,2048)
   // Your account used to be the first tab of the settings, and connecting Google still returns there.
@@ -166,13 +173,6 @@ export function getViewer3dHref(projectId, projectFloorId) {
     (value) => Number.isSafeInteger(value) && value > 0,
   )) throw new Error('Invalid 3D viewer route identifiers.')
   return `#/app/projects/${projectId}/floors/${projectFloorId}/viewer-3d`
-}
-
-export function getDetectionReviewHref(projectId, floorPlanId, processingJobId) {
-  if (![projectId, floorPlanId, processingJobId].every(
-    (value) => Number.isSafeInteger(value) && value > 0,
-  )) throw new Error('Invalid detection review route identifiers.')
-  return `#/app/projects/${projectId}/floor-plans/${floorPlanId}/detections/${processingJobId}`
 }
 
 export function getDemoInterpretationHref(projectId, projectFloorId, floorPlanId, processingJobId) {

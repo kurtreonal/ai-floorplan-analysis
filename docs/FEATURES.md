@@ -321,7 +321,7 @@ All outputs are planning and estimation results, not approved electrical designs
   shows who each other open project waits for. Updates from VED open beside its title. Projects
   lists every assigned project, with tabs and a search.
 - The Plans tab lists the plans by floor, with one status each and everything else under the
-  plan's More button: rename, what the plan shows, the found devices, the original file, file
+  plan's More button: rename, what the plan shows, the list of devices, the original file, file
   details, trash. "Re-analyze" reads a finished plan again, after a question. A reading can be
   stopped and tried again.
 - Floors: “Add a floor” is on the Plans tab. Each upload chooses one or more layout types

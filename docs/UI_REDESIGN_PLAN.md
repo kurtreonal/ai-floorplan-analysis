@@ -50,7 +50,7 @@ canvas that the owner has. Nothing here changes prices, routing, permissions or 
 | U9 | Prices and materials, People, Settings | U5 | Done 24 December 2026 (see below) |
 | Reviews | The Admin's Reviews: a list, and one page for each plan with its drawing, devices, cost and the decision. Adds one read-only address to the server | U9 | Done 25 December 2026 |
 | U10 | Plan editor and 3D view, the read-only 3D view of the Client and the Admin, and the material list | U5 | Done 25 December 2026 (see below) |
-| U11 | Remove the old icon package and unused CSS; walk every role once more | all | Not started |
+| U11 | Remove the old icon package and unused CSS; walk every role once more | all | Done 25 December 2026 (see below) |
 
 U3 is the only ticket that changes the server. T6.1 (placement rules screen) comes after U5,
 because it adds an Admin screen.
@@ -292,15 +292,44 @@ The editor is `DemoInterpretationPage.jsx` with its parts in `features/detection
 only show it. The 3D view of the editor is `DraftRoomPreview.jsx`, on the shared parts in
 `features/viewer-3d/`. The server did not change.
 
-Still in the old look, for U11: the older pages that open from a plan's More button or an old link
-(found devices, 2D layout, saved 3D view), and the saved estimate of older projects on the estimate
-page.
+### U11: cleanup and the last walk
 
-### Until a screen has its own ticket
+- The old icon package is gone. Every icon is a Google Material Symbol from
+  `components/ui/iconPaths.js`.
+- The frame of every page (menu, margins, focus ring, tick boxes) is in `index.css` and
+  `ProtectedAppPage.jsx`. Moving it there made error texts red again: an old rule had painted
+  them black on beige.
+- "List of devices" in a plan's More menu opens the plan editor with that list
+  (`…/interpretation/{run}?measure=devices`). It used to open an older page, which is empty for
+  every plan that is read today.
+- The keyboard's focus ring is light on black areas and black buttons (`on-ink` in `index.css`).
+  It was black on black on the next-step card, the home page and the Client's 2D/3D switch.
+- The messages after saving, the PDF buttons, "What the Client sees" on Materials and cost and
+  the budget line have the new look and plain words. "Stop" no longer says that a reading was
+  accepted.
+- An old link to the found devices, the saved 2D layout or the saved 3D view says where these are
+  now, with a button to the project's plans. A project that still has data of that kind sees the
+  older page as before.
 
-The old CSS keeps working. Its color names (`--ink`, `--paper-line`, `--orange`…) point to the
-new theme, so screens that are not rebuilt yet already use the new colors in light and dark.
-Each ticket deletes the old CSS of the screens it rebuilds.
+What is left of the old look: those three pages, their routing panels and the saved estimates of
+older projects. Only they use `components/workspace.css`. Nothing in today's app can fill them
+(panel audit A-02), so the owner decides whether they go.
+
+Every page was compared with the version before the move, in light, dark and at phone width. Only
+the parts named above look different.
+
+Then each role's save buttons were pressed on a test copy with made-up data, because a page can
+look right and still not save. That found three faults, all fixed:
+
+- a plan without a name of its own could not be renamed (since U6);
+- "Remove" for the client's price list asked in the browser's own question box. It is now a
+  dialog of the app, which also shows a problem;
+- the sentence above the material list told the whole project that it "has no layout type yet".
+  It now says that each plan lists the materials for its own layout type, and when devices of
+  another type are left out.
+
+Not tried there: the codes by email and Google sign-in, which are off on the test copy, and
+"Reset the workspace".
 
 ## Server data that is ready but not shown yet
 

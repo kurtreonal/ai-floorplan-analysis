@@ -189,6 +189,17 @@ describe('opening a plan', () => {
 })
 
 describe('finding and showing things', () => {
+  it('opens on the list that a link asks for, and keeps it closed after that', async () => {
+    const view = await open({ measurementAction: 'devices' })
+    expect(value('What to list')).toBe('symbol')
+    expect(document.querySelector('[data-item="symbol-0001"]')).toBeTruthy()
+    fireEvent.click(document.querySelector('[data-editor-card] [aria-label^="Close"]'))
+    expect(screen.queryByLabelText('What to list')).toBeNull()
+    view.unmount()
+    await open({ measurementAction: 'wiring' })
+    expect(value('What to list')).toBe('wiring')
+  })
+
   it('lists devices, wires and walls and goes to the one that is chosen, in both views, without changing the plan', async () => {
     plan(payload => { payload.symbols.items.push({ id: 'symbol-0002', center: { x: 50, y: 50 }, observed_label: 'Duplex outlet' }); wires({ id: 'segment-0001', points: [{ x: 10, y: 200 }, { x: 100, y: 200 }] })(payload) })
     await open()

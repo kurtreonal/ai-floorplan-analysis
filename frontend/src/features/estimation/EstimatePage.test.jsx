@@ -77,11 +77,11 @@ it('gives a new project without a route or snapshots no snapshot dead end (audit
 it('shows the approved BOM the Client sees, with its captured total', async () => {
   workflowRequest.mockResolvedValue({ published_at: '2026-12-18T02:00:00Z', estimate: { kind: 'approved_bom', items: [{ category: 'Device', name: 'Duplex outlet', quantity: '4', unit: 'piece', unit_price: '150.00', currency: 'PHP', cost: '600.00' }], totals: { PHP: '600.00' }, currency: 'PHP', total: '600.00', incomplete: true, estimated: false } })
   render(<EstimatePage projectId={15} session={designer} />)
-  expect(await screen.findByRole('heading', { name: 'Approved project BOM' })).toBeTruthy()
+  expect(await screen.findByRole('heading', { name: 'What the Client sees' })).toBeTruthy()
   expect(workflowRequest).toHaveBeenCalledWith('/projects/15/approved-bom', expect.anything())
   expect(screen.getByText('Duplex outlet')).toBeTruthy()
-  expect(screen.getByText('Priced subtotal (PHP)')).toBeTruthy()
-  expect(screen.getByText(/What the Client sees since/)).toBeTruthy()
+  expect(screen.getByText('Priced so far')).toBeTruthy()
+  expect(screen.getByText(/^The list from the plan that was approved on /)).toBeTruthy()
 })
 
 it('keeps the rest of the page when the approved BOM cannot load', async () => {

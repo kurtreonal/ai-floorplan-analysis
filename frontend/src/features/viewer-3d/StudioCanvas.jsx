@@ -66,7 +66,7 @@ export function StudioCanvas({ className, label = '3D viewer', children, control
     <Canvas events={studioEvents} shadows onCreated={state => { state.gl.localClippingEnabled = true; onCreated?.(state) }}
       onPointerMissed={onSelectNothing && picking ? event => { if (gesture.canSelect(event)) onSelectNothing() } : undefined}
       camera={{ position: start, fov: 42, near: .01, far: bounds.extent * 30 }}
-      fallback={<div className="viewer-3d-webgl-fallback" role="status">The plan in 3D, with its walls, devices and wires. The 2D drawing shows the same plan.</div>}
+      fallback={<div className="grid min-h-80 place-content-center rounded-xl border border-border bg-background p-8 text-center" role="status">The plan in 3D, with its walls, devices and wires. The 2D drawing shows the same plan.</div>}
       frameloop="demand" dpr={[1, 1.5]}>
       <color attach="background" args={[signs ? '#e9ecf0' : '#e9edef']}/>
       <StudioQuality/>

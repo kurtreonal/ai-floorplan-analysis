@@ -9,7 +9,6 @@ import { Icon } from '../../components/ui/icon.jsx'
 import { Input } from '../../components/ui/input.jsx'
 import { sweepClass } from '../../components/ui/sweepClass.js'
 import { cn } from '../../lib/utils.js'
-import { getDetectionReviewHref } from '../../routes/projectRoutes.js'
 import { isBlankPlan, planHref, planName, planStatus } from './planDetails.js'
 import { usePlanReading } from './usePlanReading.js'
 
@@ -50,7 +49,7 @@ export function PlanRow({ project, plan, canEdit, onAct, onChanged }) {
         {canEdit && <DropdownMenuItem onSelect={() => onAct('rename')}><Icon name="edit"/>{plan.name || plan.display_name ? 'Rename' : 'Name this plan'}</DropdownMenuItem>}
         <DropdownMenuItem onSelect={() => onAct('layout')}><Icon name="layers"/>What the plan shows</DropdownMenuItem>
         {canRead && !active && !['starting', 'completed'].includes(state) && import.meta.env.DEV && <DropdownMenuItem onSelect={() => setAgain(true)}><Icon name="redo"/>Find the devices on one page</DropdownMenuItem>}
-        {state === 'completed' && !blank && <DropdownMenuItem asChild><a href={getDetectionReviewHref(project.id, plan.id, job.job_id)}><Icon name="list"/>List of found devices</a></DropdownMenuItem>}
+        {href && <DropdownMenuItem asChild><a href={`${href}?measure=devices`}><Icon name="list"/>List of devices</a></DropdownMenuItem>}
         <DropdownMenuItem asChild><a href={originalFloorPlanHref(project.id, plan.id)} target="_blank" rel="noopener noreferrer"><Icon name="save"/>{blank ? 'Download the blank sheet' : 'Download the original'}</a></DropdownMenuItem>
         <DropdownMenuItem onSelect={() => onAct('details')}><Icon name="tag"/>File details</DropdownMenuItem>
         {canEdit && <><DropdownMenuSeparator/><DropdownMenuItem variant="destructive" onSelect={() => onAct('trash')}><Icon name="close"/>Move to the trash</DropdownMenuItem></>}

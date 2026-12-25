@@ -57,7 +57,6 @@ Used by the app:
 class-variance-authority       0.7.1    Apache-2.0  https://github.com/joe-bell/cva
 clsx                           2.1.1    MIT         https://github.com/lukeed/clsx
 konva                          10.3.2   MIT         https://konvajs.org/
-lucide-react                   1.48.0   ISC         https://lucide.dev
 react                          19.2.8   MIT         https://react.dev/
 react-dom                      19.2.8   MIT         https://react.dev/
 react-konva                    19.2.5   MIT         https://github.com/konvajs/react-konva
@@ -165,18 +164,18 @@ Only the drawings below are copied, unchanged, into
 frontend/src/components/ui/iconPaths.js:
 
 add, architecture, arrow_back, arrow_selector_tool, cable, calendar_today,
-chat, check, chevron_left, close, dark_mode, deployed_code, edit, folder,
-group, home, keyboard_arrow_down, layers, lightbulb, list, logout, mail, menu,
-more_horiz, notifications, notifications_off, person, redo, remove,
-rotate_left, rotate_right, save, sell, settings, space_dashboard, straighten,
-task, undo, upload, visibility, visibility_off, warning
+chat, check, chevron_left, close, dark_mode, deployed_code, download, edit,
+folder, fullscreen, fullscreen_exit, group, home, keyboard_arrow_down, layers,
+lightbulb, list, logout, mail, menu, more_horiz, notifications,
+notifications_off, person, redo, remove, rotate_left, rotate_right, save, sell,
+settings, space_dashboard, straighten, task, undo, upload, warning
 
 The "G" on the "Continue with Google" button is Google's logo, used as its sign-in
 branding rules allow: https://developers.google.com/identity/branding-guidelines
 It is a trademark of Google LLC and is not covered by this project's license.
 
-Lucide icons come from the lucide-react package (section 2). Electrical symbols
-on plans come from the approved VED legend, not from an icon set.
+Electrical symbols on plans come from the approved VED legend, not from an icon
+set.
 
 ==============================================================================
 6. Fonts

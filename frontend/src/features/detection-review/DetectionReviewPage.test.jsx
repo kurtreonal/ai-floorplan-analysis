@@ -142,6 +142,20 @@ describe('detection review page', () => {
     expect((await screen.findByRole('alert')).textContent).toMatch(/result cap/)
   })
 
+  it('sends people to the plan editor when it has nothing for a plan', async () => {
+    const nothing = async () => {
+      render(<DetectionReviewPage projectId={1} floorPlanId={2} processingJobId={3} />)
+      expect(await screen.findByRole('heading', { name: 'The devices are in the plan editor' })).toBeTruthy()
+      expect(screen.getByRole('link', { name: 'Open the plans' }).getAttribute('href')).toBe('#/app/projects/1/plans')
+      expect(screen.queryByTestId('canvas')).toBeNull()
+      cleanup()
+    }
+    fetchDetectionResults.mockResolvedValueOnce({ ...results({ symbols: false }), walls: [] })
+    await nothing()
+    fetchReviewImage.mockRejectedValueOnce(new ReviewImageApiError('private', 404, 'SAFE'))
+    await nothing()
+  })
+
   it('shows the approved-catalog empty state without disabling review', async () => {
     fetchSymbolLegends.mockResolvedValueOnce([])
     render(<DetectionReviewPage projectId={1} floorPlanId={2} processingJobId={3} />)

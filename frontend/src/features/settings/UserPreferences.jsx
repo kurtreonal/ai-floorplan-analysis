@@ -44,6 +44,6 @@ export function UserPreferencesProvider({ userId, children, loadSharedDefaults =
     return () => { delete document.documentElement.dataset.theme }
   }, [theme])
   return <PreferencesContext.Provider value={{ preferences, updatePreferences, storageError, resolvedTheme: theme }}>
-    <div className="studio-preferences-root" data-theme={theme}>{defaultsReady ? children:<PageLoading label="Opening VED…" className="min-h-svh"/>}</div>
+    <div className="min-h-dvh bg-background text-foreground" data-theme={theme}>{defaultsReady ? children:<PageLoading label="Opening VED…" className="min-h-svh"/>}</div>
   </PreferencesContext.Provider>
 }

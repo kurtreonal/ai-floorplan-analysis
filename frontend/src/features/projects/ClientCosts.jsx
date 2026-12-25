@@ -15,7 +15,7 @@ const cost = (value, currency) => value == null ? 'Not priced' : money(value, cu
 const budgetWords = left => Number(left) < 0 ? 'Over your budget' : 'Under your budget'
 
 /** Two columns that fit a phone: a name with a small line under it, and its amount. */
-function CostTable({ label, heads, rows, foot }) {
+export function CostTable({ label, heads, rows, foot }) {
   return <table aria-label={label} className="w-full table-fixed border-collapse text-left">
     <thead><tr className="border-b border-border text-[15px] text-muted-foreground"><th scope="col" className="w-[62%] py-2.5 pr-3 font-semibold">{heads[0]}</th><th scope="col" className="py-2.5 text-right font-semibold">{heads[1]}</th></tr></thead>
     <tbody>{rows.map(({ key, name, notes = [], value }) => <tr key={key} className="border-b border-border align-middle"><th scope="row" className="py-2.75 pr-3 font-semibold wrap-anywhere">{name}{notes.filter(Boolean).map(note => <span key={note} className={MUTED}>{note}</span>)}</th><td className="py-2.75 text-right tabular-nums wrap-anywhere">{value}</td></tr>)}</tbody>

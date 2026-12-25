@@ -9,13 +9,14 @@ import { LayoutLayerControls } from './LayoutLayerControls.jsx'
 import { LayoutSymbolEditor } from './LayoutSymbolEditor.jsx'
 import { resolveBlueprintProvenance } from './layoutCanvasGeometry.js'
 import { LAYOUT_LAYER_LABELS } from './layoutLayers.js'
+import { OlderPageNotice } from '../projects/OlderPageNotice.jsx'
 import './layoutEditor.css'
 import { useSavedRoute } from '../routing/useSavedRoute.js'
 import { projectRoute } from '../routing/routeProjection.js'
 import { CircuitPlanningPanel } from '../routing/CircuitPlanningPanel.jsx'
 import { Button } from '../../components/ui/button.jsx'
 import { PageLoading } from '../../components/ui/loading.jsx'
-import { Box, Layers3, Save } from 'lucide-react'
+import { Icon } from '../../components/ui/icon.jsx'
 import { useUserPreferences } from '../settings/useUserPreferences.js'
 import { formatDisplayLength } from '../settings/userPreferences.js'
 import { ViewportFrame } from '../../components/ViewportFrame.jsx'
@@ -260,12 +261,16 @@ export function LayoutEditorPage({ projectId, projectFloorId, session, onDirtyCh
 
   if (state.status === 'loading') return <PageLoading label="Opening the layout…"/>
 
+  if (state.status === 'error' && state.error.kind === 'missing') {
+    return <OlderPageNotice projectId={projectId} title="This floor has no saved 2D layout">This page is for layouts that were saved in an older version. The plans of this floor open in the plan editor, in 2D and in 3D.</OlderPageNotice>
+  }
+
   if (state.status === 'error') {
     return (
       <section className="layout-page-state layout-page-error" aria-labelledby="layout-error-title">
         <h1 id="layout-error-title">2D layout unavailable</h1>
         <p role="alert">{state.error.message}</p>
-        {state.error.kind === 'temporary' && <button className="btn btn-dark" type="button" onClick={retryLoad}>Retry</button>}
+        {state.error.kind === 'temporary' && <Button type="button" variant="outline" onClick={retryLoad}>Try again</Button>}
         <a href={getProjectHref(projectId)}>Back to project</a>
       </section>
     )
@@ -284,9 +289,9 @@ export function LayoutEditorPage({ projectId, projectFloorId, session, onDirtyCh
   }
 
   return (
-    <article className="layout-editor-page" aria-labelledby="layout-page-title">
+    <article className="layout-editor-page" data-theme="light" aria-labelledby="layout-page-title">
       <a className="layout-back-link" href={getProjectHref(projectId)}>← Back to project</a>
-      <div className="studio-mode-bar"><span className="studio-mode-active"><Layers3 size={16} aria-hidden="true" />2D editor</span>{!dirty && !busy && <Button variant="ghost" size="sm" asChild><a href={getViewer3dHref(projectId, projectFloorId)}><Box aria-hidden="true" />View saved layout in 3D</a></Button>}<span className="mono">SHARED CANONICAL SNAPSHOT · V{serverLayout.version_number}</span></div>
+      <div className="studio-mode-bar"><span className="studio-mode-active"><Icon name="layers"/>2D editor</span>{!dirty && !busy && <Button variant="ghost" size="sm" asChild><a href={getViewer3dHref(projectId, projectFloorId)}><Icon name="cube"/>View saved layout in 3D</a></Button>}<span className="mono">SHARED CANONICAL SNAPSHOT · V{serverLayout.version_number}</span></div>
       {dirty && <p role="note">Save or discard your position changes before comparing the saved 3D layout.</p>}
       {serverLayout.hasExtension && <p role="note">This layout includes reviewed extension data. Use its interpretation review workspace to edit it; this base-layout editor is read-only to preserve that data.</p>}
       <header className="layout-page-header">
@@ -313,7 +318,7 @@ export function LayoutEditorPage({ projectId, projectFloorId, session, onDirtyCh
         {(canEdit || dirty) && (
           <div className="layout-save-actions">
             {canEdit && (
-              <Button disabled={saveDisabled} onClick={saveLayout}><Save aria-hidden="true" />
+              <Button disabled={saveDisabled} onClick={saveLayout}><Icon name="save"/>
                 {saveState.status === 'saving' ? 'Saving…' : saveState.status === 'reconciling' ? 'Checking server…' : saveState.status === 'uncertain' ? 'Check server before retry' : 'Save layout'}
               </Button>
             )}
