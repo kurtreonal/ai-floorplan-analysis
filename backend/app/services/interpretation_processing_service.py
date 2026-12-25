@@ -640,11 +640,16 @@ def process_interpretation_job(
                         'legend before assigning installation types; floor/view heights are not inferred.')
             payload=type(payload).model_validate(payload.model_copy(update={
                 'document_state':'partial','warnings':payload.warnings+(warning,)}).model_dump())
-        payload,recovery_parameters = recover_worker_wiring(payload,rgb,
-            root=get_processed_directory(settings),job_id=job.id,page_id=page.id,
-            source_sha256=artifact.record.sha256,settings=settings,
-            heartbeat=lambda:_heartbeat(session,attempt_id=claim.attempt_id,
-                worker_identity=worker_identity,stage='symbol_evidence'))
+        recovery_parameters=()
+        try:
+            payload,recovery_parameters = recover_worker_wiring(payload,rgb,
+                root=get_processed_directory(settings),job_id=job.id,page_id=page.id,
+                source_sha256=artifact.record.sha256,settings=settings,
+                heartbeat=lambda:_heartbeat(session,attempt_id=claim.attempt_id,
+                    worker_identity=worker_identity,stage='symbol_evidence'))
+        except (ValueError,cv2.error) as error:
+            # Extra wires only: the devices, walls and wires already found are kept.
+            logger.warning('Extra wires were skipped for one page: %s',type(error).__name__)
         # Last, so walls, devices and wires can never depend on it.
         _heartbeat(session,attempt_id=claim.attempt_id,worker_identity=worker_identity,stage='symbol_evidence')
         # They are extra suggestions, so no error in finding them may cost the scan.

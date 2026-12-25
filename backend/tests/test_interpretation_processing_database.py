@@ -389,6 +389,20 @@ class InterpretationOpeningFailureDatabaseTests(fixture.DemoProcessingWorkerTest
         return run
 
 
+class InterpretationWiringFailureDatabaseTests(fixture.DemoProcessingWorkerTests):
+    def process(self, session, **kwargs):
+        from unittest.mock import patch
+        from app.services import interpretation_processing_service as service
+
+        # Extra wires are extras too: the devices, walls and wires already found are kept.
+        with patch.object(service, "recover_worker_wiring", side_effect=ValueError("synthetic failure")) as recovery, \
+             self.assertLogs(service.logger, "WARNING") as logs:
+            run = service.process_interpretation_job(session, **kwargs)
+        recovery.assert_called_once()
+        self.assertIn("Extra wires were skipped for one page: ValueError", logs.output[0])
+        return run
+
+
 class InterpretationMemoryFailureDatabaseTests(fixture.DemoProcessingWorkerTests):
     expected_attempts = 2
 
