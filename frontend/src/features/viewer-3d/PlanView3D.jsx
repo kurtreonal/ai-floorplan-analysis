@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { cn } from '../../lib/utils.js'
 import { Pill, PillButton } from '../detection-review/editor/pills.jsx'
 import { ringClass } from '../detection-review/keyboardRing.js'
+import { isLamp, isLit, lampsFor, LAMPS_OFF, LAMPS_ON, switchLamp } from './lamps.js'
 import { savePicture } from './savePicture.js'
 import { StudioCanvas } from './StudioCanvas.jsx'
 import { LOW, TURN, turnWithKeys } from './viewKeys.js'
@@ -11,6 +12,10 @@ import { LOW, TURN, turnWithKeys } from './viewKeys.js'
 export function PlanView3D({ scene, presentations, name, estimated = false, shape }) {
   const box = useRef(null), view = useRef(null), renderer = useRef(null)
   const [ready, setReady] = useState(false), [top, setTop] = useState(false), [fullWalls, setFullWalls] = useState(false), [large, setLarge] = useState(false), [failed, setFailed] = useState(false)
+  // Only for looking: none of this is saved.
+  const [night, setNight] = useState(false), [lights, setLights] = useState(LAMPS_OFF), [looked, setLooked] = useState(null)
+  const lamps = (scene?.symbols ?? []).filter(isLamp), lamp = lamps.find(symbol => symbol.id === looked), everyLamp = lights.all && !lights.except.length
+  const switchLight = id => setLights(current => switchLamp(current, id))
   const handleReady = useCallback(state => setReady(state !== false), [])
   // The camera starts above the plan, like the drawing, and goes down to its usual place.
   useEffect(() => { if (ready) view.current?.overview(.9) }, [ready])
@@ -26,11 +31,14 @@ export function PlanView3D({ scene, presentations, name, estimated = false, shap
     <div ref={box} data-theme="light" className={cn('relative w-full overflow-hidden rounded-lg border border-border bg-[#e9edf2] text-foreground', large && 'flex flex-col rounded-none border-0')} onKeyDownCapture={event => turnWithKeys(event, view.current)}>
       <div style={large ? undefined : shape} className={cn('relative w-full', large ? 'min-h-0 flex-1' : 'max-h-[78dvh]')}>
         <StudioCanvas fromTop closeUp lookAround={false} label="The plan in 3D" className={`absolute inset-0 touch-none ${ringClass}`} controlsRef={view} onControlsReady={handleReady} onCreated={state => { renderer.current = state }}
-          scene={scene} presentations={presentations} signs wallTop={fullWalls ? null : LOW * (scene.unitsPerMeter ?? 1)}/>
+          scene={scene} presentations={presentations} signs night={night} lights={lights} onSwitchLight={switchLight} onSelectSymbol={setLooked} onSelectNothing={() => setLooked(null)} wallTop={fullWalls ? null : LOW * (scene.unitsPerMeter ?? 1)}/>
       </div>
       <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 flex flex-wrap gap-2 phone:static phone:px-2.5 phone:pt-2.5">
         <Pill label="Zoom"><PillButton icon="minus" label="Zoom out" onClick={() => view.current?.zoom(1 / 1.3)}/><PillButton icon="plus" label="Zoom in" onClick={() => view.current?.zoom(1.3)}/></Pill>
         <Pill label="Walls"><PillButton label="Full height walls" aria-pressed={fullWalls} onClick={() => setFullWalls(!fullWalls)}>Full height walls</PillButton></Pill>
+        <Pill label="Light"><PillButton label="Night" aria-pressed={night} onClick={() => { setNight(!night); setLights(lampsFor(lights, !night)) }}>Night</PillButton>
+          {lamps.length > 0 && <PillButton label="All lights" aria-pressed={everyLamp} onClick={() => setLights(everyLamp ? LAMPS_OFF : LAMPS_ON)}>All lights</PillButton>}
+          {lamp && <PillButton label={isLit(lights, lamp.id) ? 'Light off' : 'Light on'} onClick={() => switchLight(lamp.id)}>{isLit(lights, lamp.id) ? 'Light off' : 'Light on'}</PillButton>}</Pill>
         <Pill label="Side of the plan"><PillButton icon="rotate-left" label="Turn left" onClick={() => view.current?.turn(-TURN)}/><PillButton icon="rotate-right" label="Turn right" onClick={() => view.current?.turn(TURN)}/>
           <PillButton label="Reset view" onClick={() => { setTop(false); view.current?.overview() }}>Reset view</PillButton><PillButton label="Top view" aria-pressed={top} onClick={() => { setTop(!top); if (top) view.current?.overview(); else view.current?.top() }}>Top view</PillButton></Pill>
       </div>

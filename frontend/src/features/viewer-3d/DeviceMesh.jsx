@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useThree } from '@react-three/fiber'
-import { BoxGeometry, EdgesGeometry } from 'three'
+import { useFrame, useThree } from '@react-three/fiber'
+import { BoxGeometry, EdgesGeometry, Vector3 } from 'three'
 import { deviceFamily } from '../detection-review/devicePresentation.js'
 import { startDeviceDrag, deviceDragPosition, mountDraggedDevice } from './deviceDrag.js'
 import { devicePlacement } from './devicePlacement.js'
@@ -9,10 +9,13 @@ import { studioAsset } from './studioAssets.js'
 import { DeviceSign } from './PlanMarks3D.jsx'
 import { SELECTION_CLICK_PIXELS } from './selectionGesture.js'
 
-function DeviceOutline({selected}) {
+const NEAR = 14 // times its own size: from there a device needs no frame to be found
+function DeviceOutline({selected,size}) {
+  const frame=useRef(null),place=useMemo(()=>new Vector3(),[])
+  useFrame(({camera})=>{ if(frame.current)frame.current.visible=camera.position.distanceTo(frame.current.getWorldPosition(place))>size*NEAR })
   const geometry=useMemo(()=>{const box=new BoxGeometry(1.08,1.08,1.08);const edges=new EdgesGeometry(box);box.dispose();return edges},[])
   useEffect(()=>()=>geometry.dispose(),[geometry])
-  return <lineSegments geometry={geometry} renderOrder={21}><lineBasicMaterial color={selected?'#2563eb':'#4f7c93'} depthTest={false} depthWrite={false}/></lineSegments>
+  return <lineSegments ref={frame} geometry={geometry} renderOrder={21}><lineBasicMaterial color={selected?'#2563eb':'#4f7c93'} depthTest={false} depthWrite={false}/></lineSegments>
 }
 
 const pointerShape = (gl, shape) => { gl.domElement.style.cursor = shape }
@@ -20,7 +23,7 @@ const pointerShape = (gl, shape) => { gl.domElement.style.cursor = shape }
 // Physical-size preview defaults. Authoritative XY anchors remain in the shared draft.
 /** A device can be dragged only while `onMove` is given: across the plan at its own height or, with Alt,
  *  up and down its wall. `onPress` hears where a press starts, `onMenu` a right button that is let go. `sign` marks it while it is too small to see. */
-export function DeviceMesh({ symbol, scene, selected, onSelect, onMove, onDraggingChange,onPress,onMenu,product,sign=null }) {
+export function DeviceMesh({ symbol, scene, selected, onSelect, onMove, onDraggingChange,onPress,onMenu,product,lit,sign=null }) {
   const { invalidate, gl } = useThree()
   const groupRef = useRef(null)
   const drag = useRef(null)
@@ -91,8 +94,8 @@ export function DeviceMesh({ symbol, scene, selected, onSelect, onMove, onDraggi
     onLostPointerCapture={(event) => finishDrag(event, false)}>
     <group scale={placement.size} rotation={[0, placement.rotation, 0]}>
       {onSelect && <mesh name="device-pick-target"><boxGeometry args={[1.4,1.4,1.8]}/><meshBasicMaterial visible={false}/></mesh>}
-      <StudioDeviceAsset asset={studioAsset(symbol,product)} envelope={placement.size} family={family} label={name} selected={selected} />
-      {(selected || hovered) && <DeviceOutline selected={selected}/>}
+      <StudioDeviceAsset asset={studioAsset(symbol,product)} envelope={placement.size} family={family} label={name} selected={selected} lit={lit} />
+      {(selected || hovered) && <DeviceOutline selected={selected} size={Math.max(...placement.size)}/>}
     </group>
     {sign && <DeviceSign family={family} state={sign === 'ask' ? 'ask' : selected ? 'selected' : 'plain'} size={Math.max(...placement.size)}/>}
   </group>

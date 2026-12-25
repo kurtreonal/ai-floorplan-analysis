@@ -8,7 +8,9 @@ import { CanonicalScene } from './CanonicalScene.jsx'
 import { DraftWiring3D } from './DraftWiring3D.jsx'
 import { DrawingPlane3D } from './DrawingPlane3D.jsx'
 import { PlacePlane3D } from './PlacePlane3D.jsx'
+import { LAMPS_OFF, switchLamp } from './lamps.js'
 import { StudioCanvas } from './StudioCanvas.jsx'
+import { Lamps3D, StudioLight } from './StudioLight.jsx'
 import { ViewerCameraControls } from './ViewerCameraControls.jsx'
 
 vi.mock('@react-three/fiber', () => ({
@@ -168,6 +170,17 @@ describe('looking at a device', () => {
     expect(screen.queryByRole('menu')).toBeNull(); expect(controlsRef.current.back).not.toHaveBeenCalled()
     right(10); fireEvent.click(screen.getByRole('menuitem', { name: 'Whole plan' }))
     expect(controlsRef.current.overview).toHaveBeenCalledOnce()
+  })
+  it('switches a lamp from its menu, and lights the lamps that are on', () => {
+    const lamp = { ...plan.symbols[0], id: 's1', presentation: { family: 'round-light', label: 'Downlight' } }, onSwitchLight = vi.fn(), withLamp = { ...plan, symbols: [lamp, { ...lamp, id: 's2' }] }
+    const view = render(<StudioCanvas closeUp scene={withLamp} controlsRef={camera()} onSwitchLight={onSwitchLight} lights={LAMPS_OFF}/>)
+    expect(part(Lamps3D).lamps).toEqual([])
+    right(10); fireEvent.click(screen.getByRole('menuitem', { name: 'Light on' }))
+    expect(onSwitchLight).toHaveBeenCalledExactlyOnceWith('s1')
+    view.rerender(<StudioCanvas closeUp night scene={withLamp} controlsRef={camera()} onSwitchLight={onSwitchLight} lights={switchLamp(LAMPS_OFF, 's1')}/>)
+    expect(part(Lamps3D)).toMatchObject({ night: true, lamps: [{ id: 's1' }] })
+    expect(part(StudioLight).night).toBe(true)
+    right(10); expect(screen.getByRole('menuitem', { name: 'Light off' })).toBeTruthy()
   })
   it('opens the menu when a finger is held on a device, without Move for someone who may only look', () => {
     vi.useFakeTimers()

@@ -19,6 +19,7 @@ import { WiringTargetChooser } from './WiringTargetChooser.jsx'
 import { selectionItems } from './workspaceSelection.js'
 import { LOW, TURN, turnWithKeys } from '../viewer-3d/viewKeys.js'
 import { ringClass } from './keyboardRing.js'
+import { isLamp, isLit, lampsFor, switchLamp } from '../viewer-3d/lamps.js'
 
 const byTouch = () => Boolean(window.matchMedia?.('(pointer: coarse)').matches)
 
@@ -47,7 +48,7 @@ function leftOut({ devices, wires, rooms }) {
 
 /** The plan in 3D: the same draft, cards and tools as on the flat plan. `controls` gets `leave()`, which
  *  takes the camera up to the flat plan and resolves when it is there, and `picture()`, which saves what shows. */
-export function DraftRoomPreview({ controls, active, draft, layers, solid, width, height, projectId, bom, productOverrides, notice, warning, asks, route, inside, onLeaveRoom, routingContext, presentations,
+export function DraftRoomPreview({ controls, active, draft, layers, solid, onSolid, width, height, projectId, bom, productOverrides, notice, warning, asks, route, inside, onLeaveRoom, routingContext, presentations,
   selected, focusRequest = null, onSelect, onUpdateSymbol, onMoveWirePoint, onAddWire, onAddWall, placement, onPlaceDevice, navigationMode = 'select', onToolChange, editingSession = 0, onDrawingPendingChange,
   drawingWireMethod = 'unknown', drawingDisabled = false, onOpenScale, scalePanelOpen }) {
   const { preferences: { snapping } } = useUserPreferences()
@@ -106,6 +107,7 @@ export function DraftRoomPreview({ controls, active, draft, layers, solid, width
     onUpdateSymbol({ ...chosen, center: wall?.point || point, ...(wall ? { mounting_wall_id: wall.wallId } : {}) })
     onToolChange?.('select')
   }
+  const lamp = active && selected?.kind === 'symbol' ? scene?.symbols.find(symbol => symbol.id === selected.id && isLamp(symbol)) : null
   const placing = !active ? null : step === 'place-device' && placement && onPlaceDevice ? { family: placement.family, onPlace: onPlaceDevice }
     : step === 'move' && onUpdateSymbol ? { family: presentations[chosen.id]?.family, moves: chosen.id, onPlace: moveDevice } : null
   const stop = () => { drawing.clear(); onToolChange?.('select') }, begun = drawing.vertices.length > 0
@@ -127,7 +129,7 @@ export function DraftRoomPreview({ controls, active, draft, layers, solid, width
       <StudioCanvas fromTop closeUp lookAround={false} label="The plan in 3D" className={`absolute inset-0 touch-none ${ringClass}`}
         controlsRef={view} onControlsReady={handleReady} onAngle={setAngle} onCreated={state => { renderer.current = state }}
         scene={scene} products={products} visibility={{ architecture: true, devices: true, wiring: true, roof: solid.roof }} wallMode={solid.clearWalls ? 'xray' : 'full'} wallTop={solid.fullWalls ? null : LOW * scene.unitsPerMeter}
-        signs lights={solid.lights} asks={asks} route={route} presentations={presentations} navigationMode={active ? step : 'select'} drawing={active ? drawing : null} placing={placing}
+        signs night={solid.night} lights={solid.lights} onSwitchLight={onSolid && (id => onSolid({ ...solid, lights: switchLamp(solid.lights, id) }))} asks={asks} route={route} presentations={presentations} navigationMode={active ? step : 'select'} drawing={active ? drawing : null} placing={placing}
         selectedItems={selectionItems(selected)} selectedSymbolId={selected?.kind === 'symbol' ? selected.id : null} selectedWireId={selected?.kind === 'wiring' ? selected.id : null} selectedWallId={selected?.kind === 'wall' ? selected.id : null}
         onSelectSymbol={(id, event) => onSelect({ kind: 'symbol', id }, event)} onSelectWire={(id, event) => onSelect({ kind: 'wiring', id }, event)} onSelectWall={(id, event) => onSelect({ kind: 'wall', id }, event)}
         onSelectRoom={(id, event) => onSelect({ kind: 'room', id }, event)} onSelectNothing={() => onSelect(null)}
@@ -152,6 +154,9 @@ export function DraftRoomPreview({ controls, active, draft, layers, solid, width
       <Pill label="Zoom"><PillButton icon="minus" label="Zoom out" onClick={() => view.current?.zoom(1 / 1.3)}/><PillButton icon="plus" label="Zoom in" onClick={() => view.current?.zoom(1.3)}/><PillButton label="Reset view" onClick={wholePlan}>Reset view</PillButton></Pill>
       <Pill label="Side of the plan" className="@max-[480px]/ed:order-1"><PillButton icon="rotate-left" label="Turn left" onClick={() => view.current?.turn(-TURN)}/><PillButton icon="rotate-right" label="Turn right" onClick={() => view.current?.turn(TURN)}/>
         <PillButton label="Perspective" aria-pressed={angle === 'side'} onClick={wholePlan}>Perspective</PillButton><PillButton label="Top view" aria-pressed={angle === 'top'} onClick={() => { setAngle('top'); view.current?.top() }}>Top view</PillButton></Pill>
+      {onSolid && <Pill label="Light">
+        {lamp && <PillButton label={isLit(solid.lights, lamp.id) ? 'Light off' : 'Light on'} onClick={() => onSolid({ ...solid, lights: switchLamp(solid.lights, lamp.id) })}>{isLit(solid.lights, lamp.id) ? 'Light off' : 'Light on'}</PillButton>}
+        <PillButton label="Night" aria-pressed={Boolean(solid.night)} onClick={() => onSolid({ ...solid, night: !solid.night, lights: lampsFor(solid.lights, !solid.night) })}>Night</PillButton></Pill>}
       {task && <Pill label="Scale"><PillButton label={task.label} data-scale-button aria-haspopup="dialog" aria-expanded={scalePanelOpen} onClick={() => onOpenScale(task.action)}>{task.label}</PillButton></Pill>}
     </BottomBar>
   </div>

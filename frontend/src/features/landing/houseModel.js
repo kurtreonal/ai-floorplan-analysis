@@ -9,9 +9,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { LENS, SURFACE } from '../viewer-3d/look3d.js'
 import { CUT, HOUSE, WALL_PARTS, conduit, heightOf, onWall } from './house.js'
 
-export const NIGHT = '#151515' // the page around the picture has the same color
 const SILL = 0.85, HEAD = 2.1
 export const place = (x, y, height = 0) => new Vector3(x - HOUSE.width / 2, height, y - HOUSE.depth / 2)
 
@@ -20,7 +20,7 @@ export const place = (x, y, height = 0) => new Vector3(x - HOUSE.width / 2, heig
 const plain = (color, roughness = 0.85, more) => new MeshStandardMaterial({ color, roughness, side: DoubleSide, ...more })
 function materials() {
   return {
-    plaster: plain('#e6dfd1', 0.94), trim: plain('#f2efe8', 0.5), slab: plain('#3a3732', 0.95), oak: plain('#a77d53', 0.6), walnut: plain('#5b4130', 0.55),
+    plaster: plain(SURFACE.plaster, 0.94), trim: plain('#f2efe8', 0.5), slab: plain(SURFACE.slab, 0.95), oak: plain('#a77d53', 0.6), walnut: plain('#5b4130', 0.55),
     linen: plain('#e4ddd0', 0.98), stone: plain('#8f887c', 0.98), charcoal: plain('#34322f', 0.9), rust: plain('#95552f', 0.95), leaf: plain('#4d6241', 0.8), sage: plain('#76836c', 0.95),
     rug: plain('#c9bfae', 1), ceramic: plain('#f5f4f1', 0.18), steel: plain('#a9acaf', 0.34), black: plain('#171716', 0.28),
     counter: plain('#d8d4cc', 0.3), glass: plain('#a9bcc6', 0.06, { transparent: true, opacity: 0.22, depthWrite: false }),
@@ -327,7 +327,7 @@ export async function buildDevice(device) {
   model.traverse((part) => {
     if (part.material?.name !== 'Opal diffuser') return
     holder.userData.lens = part.material = part.material.clone() // each lamp lights up on its own
-    part.material.emissive.set('#ffd9a8')
+    part.material.emissive.set(LENS)
     part.material.emissiveIntensity = 0
   })
   holder.add(model)

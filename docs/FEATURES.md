@@ -364,10 +364,12 @@ All outputs are planning and estimation results, not approved electrical designs
   button (or Shift) slides, scrolling zooms to the pointer, and the arrow keys turn. On a touch
   screen one finger turns, two slide and zoom. A click on a device flies to its front, lamps from
   below; Escape or a click beside it flies back. A short right click or a long press opens a menu:
-  Look closer, Move, Whole plan. A device moves only after Move, so turning never shifts one.
+  Look closer, Light on/off, Move, Whole plan. A device moves only after Move, so turning never shifts one.
   Walls, wires and devices can be added. A selected device shows its route to the panel in blue.
-  Walls are low, or at full height; "Look inside" goes into one room; lights and the roof can be
-  switched on. The view can be saved as a picture, which says that it is not an approved plan. The
+  Walls are low, or at full height; "Look inside" goes into one room; the roof can be
+  switched on. The view opens by day; Night makes it dark. All lights, or one lamp at a time, can be
+  switched on in both. This is only for looking: it is not saved and changes no quantity. The eight
+  lamps nearest the viewer light the room; the others glow. The view can be saved as a picture, which says that it is not an approved plan. The
   device models are representative, not manufacturer replicas. Clients and the Admin's review have
   the same view and controls, without Move.
 

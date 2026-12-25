@@ -21,7 +21,7 @@ beforeEach(() => {
 })
 afterEach(cleanup)
 
-const LAYERS = { rooms: true, walls: true, symbols: true, wirings: true }, SOLID = { roof: false, clearWalls: false, fullWalls: false, lights: false }, NAMES = {}
+const LAYERS = { rooms: true, walls: true, symbols: true, wirings: true }, SOLID = { roof: false, clearWalls: false, fullWalls: false, night: false, lights: { all: false, except: [] } }, NAMES = {}
 const plan = parts => ({ rooms: [], walls: [], symbols: [], wirings: [], ...parts })
 const View = props => <DraftRoomPreview active layers={LAYERS} solid={SOLID} presentations={NAMES} width={400} height={200} projectId={1} onSelect={() => {}} {...props}/>
 const square = { id: 'room-1', name: 'Kitchen', boundary: [{ x: 10, y: 10 }, { x: 90, y: 10 }, { x: 90, y: 90 }, { x: 10, y: 90 }] }
@@ -60,8 +60,8 @@ describe('what the 3D view shows', () => {
     const draft = plan({ walls: [{ id: 'w', start: { x: 10, y: 10 }, end: { x: 90, y: 10 } }] })
     const { rerender } = render(<View draft={draft} routingContext={{ pixels_per_meter: 10 }}/>)
     expect(capture.props).toMatchObject({ wallMode: 'full', wallTop: 1.25 * capture.props.scene.unitsPerMeter, visibility: { roof: false } })
-    rerender(<View draft={draft} solid={{ roof: true, clearWalls: true, fullWalls: true, lights: true }}/>)
-    expect(capture.props).toMatchObject({ wallMode: 'xray', wallTop: null, lights: true, visibility: { roof: true } })
+    rerender(<View draft={draft} solid={{ roof: true, clearWalls: true, fullWalls: true, night: true, lights: { all: true, except: [] } }}/>)
+    expect(capture.props).toMatchObject({ wallMode: 'xray', wallTop: null, night: true, lights: { all: true, except: [] }, visibility: { roof: true } })
   })
   it('says what cannot be shown and what to do about it', () => {
     const { rerender } = render(<View draft={plan({ symbols: [{ id: 'bad', center: { x: NaN, y: 20 } }] })}/>)

@@ -5,6 +5,7 @@ import { KindPicture } from './KindPicture.jsx'
 import { WIRING_COLORS } from '../wiringAppearance.js'
 import { PLACES } from './editorWords.js'
 import { floating, Flyout } from './pills.jsx'
+import { LAMPS_OFF, LAMPS_ON } from '../../viewer-3d/lamps.js'
 
 const TOOLS = [
   { id: 'select', label: 'Select', icon: 'select' },
@@ -58,7 +59,7 @@ export function WireFlyout({ place, onPlace, onClose }) {
 }
 
 const LAYERS = [['source', 'Original drawing'], ['walls', 'Walls'], ['rooms', 'Room names and sizes', null, 'Room names'], ['symbols', 'Devices'], ['names', 'Device names', '2d'], ['wirings', 'Wiring'], ['dimensions', 'Measurements', '2d']]
-const SOLID = [['fullWalls', 'Full height walls'], ['clearWalls', 'See through the walls'], ['lights', 'Lights on'], ['roof', 'Roof']]
+const SOLID = [['fullWalls', 'Full height walls'], ['clearWalls', 'See through the walls'], ['roof', 'Roof']]
 const check = 'flex min-h-10.5 cursor-pointer items-center gap-3 rounded-md px-2.5 hover:bg-accent'
 const box = 'm-0 size-5 shrink-0 accent-foreground focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring'
 function WireKey({ color, dash, children }) {
@@ -70,6 +71,7 @@ export function LayersFlyout({ view, layers, onLayers, solid, onSolid, strength,
   return <Flyout title="Layers" onClose={onClose} className="w-60">
     {LAYERS.filter(([id, , only]) => flat || !only && id !== 'source').map(([id, label, , solidLabel]) => <label key={id} className={check}><input type="checkbox" className={box} checked={Boolean(layers[id])} onChange={event => onLayers({ ...layers, [id]: event.target.checked })}/>{!flat && solidLabel || label}</label>)}
     {!flat && SOLID.map(([id, label]) => <label key={id} className={check}><input type="checkbox" className={box} checked={Boolean(solid[id])} onChange={event => onSolid({ ...solid, [id]: event.target.checked })}/>{label}</label>)}
+    {!flat && <label className={check}><input type="checkbox" className={box} checked={solid.lights.all && !solid.lights.except.length} onChange={event => onSolid({ ...solid, lights: event.target.checked ? LAMPS_ON : LAMPS_OFF })}/>All lights</label>}
     {flat && <div className="px-2.5 pt-2 pb-1.5"><label htmlFor="drawing-strength" className="text-[15px] text-muted-foreground">Strength of the original drawing</label>
       <input id="drawing-strength" type="range" min="10" max="100" step="5" value={Math.round(strength * 100)} onChange={event => onStrength(Number(event.target.value) / 100)} className="mt-1 block w-full accent-foreground"/></div>}
     <div className="mt-1.5 border-t border-border pt-2 pb-1">

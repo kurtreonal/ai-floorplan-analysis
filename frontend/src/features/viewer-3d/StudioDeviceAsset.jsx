@@ -4,6 +4,9 @@ import { Box3, Vector3 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
 import { DeviceBody } from './DeviceBody.jsx'
+import { LENS } from './look3d.js'
+
+const glass=material=>/diffuser$/i.test(material.name || '') || material.userData.lens
 
 const cache=new Map()
 const decoder=new DRACOLoader().setDecoderPath('/studio-devices/draco/').setWorkerLimit(2)
@@ -33,7 +36,8 @@ function loadAsset(url) {
   return cache.get(url)
 }
 
-export function StudioDeviceAsset({asset,family,label,selected,envelope}) {
+/** `lit` is for lamps only: true makes the glass shine. */
+export function StudioDeviceAsset({asset,family,label,selected,envelope,lit}) {
   const {invalidate}=useThree()
   const [loaded,setLoaded]=useState(null)
   const visual = useRef(null)
@@ -57,6 +61,13 @@ export function StudioDeviceAsset({asset,family,label,selected,envelope}) {
       ;(Array.isArray(temporary) ? temporary : [temporary]).forEach(material => material.dispose())
     })
   }, [loaded, family, label, selected,invalidate])
+  useLayoutEffect(() => {
+    if (lit===undefined) return
+    visual.current?.traverse(object => {
+      if (object.isMesh) for (const material of [object.material].flat()) if (glass(material)) { material.emissive.set(lit ? LENS : material.userData.lens || '#000000'); material.emissiveIntensity=lit ? 1.15 : material.userData.lens ? .12 : 1 }
+    })
+    invalidate()
+  }, [lit, loaded, family, label, selected, invalidate])
   useEffect(()=>{
     let active=true
     if(asset)loadAsset(asset.url).then(value=>{

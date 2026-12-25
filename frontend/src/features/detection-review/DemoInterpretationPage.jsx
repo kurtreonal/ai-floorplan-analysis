@@ -20,6 +20,7 @@ import { nextManualId } from './editor/planDraft.js'
 import { routeToPanel } from './editor/planTodo.js'
 import { usePlanEditor } from './editor/usePlanEditor.js'
 import { ScalePanel } from './ScalePanel.jsx'
+import { LAMPS_OFF } from '../viewer-3d/lamps.js'
 
 const DraftRoomPreview = lazy(() => import('./DraftRoomPreview.jsx').then(module => ({ default: module.DraftRoomPreview })))
 const FLYOUTS = { 'place-device': 'devices', wire: 'wire' }
@@ -39,7 +40,7 @@ function PlanEditor({ editor, projectId, projectFloorId, floorPlanId, session })
   const { canEdit, state, draft, presentations, submission, selected, selectedEntity, toCheck, unsaved, saveState, view, setView, tool, setTool, layers, scalePanel, setScalePanel } = editor
   const { record, project, plan } = state, { source_plane: plane, observed_routes: observed } = record.candidate.payload, context = record.routing_context, designer = session?.user?.role === 'DESIGNER'
   const [flyout, setFlyout] = useState(null), [dialog, setDialog] = useState(null), [bill, setBill] = useState(false), [picked, setPicked] = useState([]), [opened3d, setOpened3d] = useState(view === '3d')
-  const [solid, setSolid] = useState({ fullWalls: false, clearWalls: false, lights: false, roof: false }), [inside, setInside] = useState(null)
+  const [solid, setSolid] = useState({ fullWalls: false, clearWalls: false, night: false, lights: LAMPS_OFF, roof: false }), [inside, setInside] = useState(null)
   const viewer = useRef(null), prices = useRef(null), messages = useProjectMessages(), notice = useNotice(saveState)
   if (view === '3d' && !opened3d) setOpened3d(true)
 
@@ -103,7 +104,7 @@ function PlanEditor({ editor, projectId, projectFloorId, floorPlanId, session })
         drawingWireMethod={editor.drawingWireMethod} onDrawingPendingChange={editor.setDrawingPending} onPointerChange={editor.notePointer}/></div>
       {opened3d && <div hidden={view !== '3d'} className="absolute inset-0"><Suspense fallback={<Loading label="Opening the 3D view…" className="absolute inset-0 grid place-content-center"/>}>
         <DraftRoomPreview controls={viewer} active={view === '3d'} draft={draft} layers={layers} width={plane.width_pixels} height={plane.height_pixels} projectId={projectId} bom={editor.studioBOM} productOverrides={editor.productPreview?.scope === editor.legendScope ? editor.productPreview.products : undefined}
-          solid={solid} notice={notice} warning={warning} asks={asks} route={route} inside={inside} onLeaveRoom={() => setInside(null)} routingContext={context} presentations={presentations} selected={editor.effectiveSelection} focusRequest={editor.viewportFocus} onSelect={select}
+          solid={solid} onSolid={setSolid} notice={notice} warning={warning} asks={asks} route={route} inside={inside} onLeaveRoom={() => setInside(null)} routingContext={context} presentations={presentations} selected={editor.effectiveSelection} focusRequest={editor.viewportFocus} onSelect={select}
           onUpdateSymbol={canEdit ? editor.updateSymbol : undefined} onMoveWirePoint={canEdit ? editor.moveWirePoint : undefined} onAddWire={canEdit ? editor.handleAddWire : undefined} onAddWall={canEdit ? editor.handleAddWall : undefined}
           placement={placement} onPlaceDevice={placeDevice} onOpenScale={editor.openScale} scalePanelOpen={Boolean(scalePanel)} navigationMode={view === '3d' ? tool : 'select'} onToolChange={setTool} editingSession={editor.editingSession} onDrawingPendingChange={editor.setDrawingPending} drawingWireMethod={editor.drawingWireMethod} drawingDisabled={!canEdit || busy}/>
       </Suspense></div>}

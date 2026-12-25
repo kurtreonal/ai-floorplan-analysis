@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Vector3 } from 'three'
-import { deviceSign, lightPool, nameSign } from './planMarks.js'
+import { deviceSign, nameSign } from './planMarks.js'
 
 /** The size a sprite needs to be one pixel high on the screen, at any distance. */
 const pixel = (camera, height) => 2 * Math.tan(camera.fov * Math.PI / 360) / height
@@ -42,14 +42,4 @@ function RoomName({ room, elevation, onSelect }) {
 /** The names of the rooms, on their floors. */
 export function RoomNames({ rooms, elevation = 0, onSelect }) {
   return <group name="room-names">{rooms.filter(room => room.name && room.middle).map(room => <RoomName key={room.id} room={room} elevation={elevation} onSelect={onSelect}/>)}</group>
-}
-
-const LIGHTS = ['round-light', 'linear-light', 'troffer']
-/** A soft patch of light on the floor under each ceiling light. It shows where the lights are, not how strong they are. */
-export function LightPools({ scene }) {
-  const texture = useMemo(() => lightPool(), []), size = 3.6 * (scene.unitsPerMeter ?? 1)
-  if (!texture) return null
-  return <group name="light-pools">{scene.symbols.filter(symbol => LIGHTS.includes(symbol.presentation?.family)).map(({ id, position }) => <mesh key={id} position={[position[0], scene.elevation + .004 * size, position[2]]} rotation={[-Math.PI / 2, 0, 0]} raycast={nothing}>
-    <planeGeometry args={[size, size]}/><meshBasicMaterial map={texture} transparent depthWrite={false} toneMapped={false}/>
-  </mesh>)}</group>
 }

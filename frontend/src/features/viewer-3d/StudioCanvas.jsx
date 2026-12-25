@@ -11,9 +11,11 @@ import { DraftWiring3D } from './DraftWiring3D.jsx'
 import { DrawingPlane3D } from './DrawingPlane3D.jsx'
 import { PlacePlane3D } from './PlacePlane3D.jsx'
 import { routeDeviceConnectors } from './routeDeviceConnectors.js'
+import { isLamp, isLit } from './lamps.js'
 import { selectionGesture } from './selectionGesture.js'
 import { studioBounds } from './studioBounds.js'
 import { StudioEnvironment } from './StudioEnvironment.jsx'
+import { Lamps3D, StudioLight } from './StudioLight.jsx'
 import { StudioQuality } from './StudioQuality.jsx'
 import { ViewerCameraControls } from './ViewerCameraControls.jsx'
 import { WiringTargetMarker3D } from './WiringTargetMarker3D.jsx'
@@ -32,6 +34,7 @@ function studioEvents(state) {
 
 const EVERYTHING = { architecture: true, devices: true, wiring: true, roof: false }, NOTHING = []
 const HOLD = 550 // milliseconds a finger stays on a device before its menu opens
+const placed = (symbol, scene) => devicePlacement(symbol, scene, symbol.presentation?.family || deviceFamily(symbol.classification?.name))
 const several = event => Boolean(event?.shiftKey || event?.ctrlKey || event?.metaKey)
 
 /** The plan in 3D: the picture, its light, its camera, and what can be picked, dragged or drawn in it.
@@ -39,9 +42,10 @@ const several = event => Boolean(event?.shiftKey || event?.ctrlKey || event?.met
  *  `signs` is the look of the editor: pale floors, and a sign on each device that is too far away to see.
  *  `closeUp` is how a plan is looked at: a click on a device flies to it, a short right click opens its menu,
  *  and a click beside everything or Escape flies back. Only the device in `placing.moves` can be dragged.
+ *  `night` shows the plan at night. `lights` says which lamps are on (see lamps.js), and `onSwitchLight` puts a switch in a lamp's menu.
  *  `fromTop` starts above the plan and keeps the camera where it is while the plan is being changed. */
 export function StudioCanvas({ className, label = '3D viewer', children, controlsRef, onControlsReady, onAngle, onCreated, fromTop = false, lookAround = true, closeUp = false,
-  scene, products = {}, visibility = EVERYTHING, wallMode = 'full', wallTop = null, grid = false, technical = true, signs = false, lights = false, asks = null, route = null,
+  scene, products = {}, visibility = EVERYTHING, wallMode = 'full', wallTop = null, grid = false, technical = true, signs = false, night = false, lights = null, onSwitchLight, asks = null, route = null,
   routeSegments = NOTHING, inspectUnderground = false, navigationMode = 'select', presentations = {}, drawing = null, placing = null,
   selectedItems = NOTHING, selectedSymbolId = null, selectedWireId = null, selectedWallId = null, onSelectSymbol, onSelectWire, onSelectWall, onSelectRoom, onSelectNothing,
   onMoveSymbol, onAskMove, onMoveWirePoint, onFindWireDeviceSnap }) {
@@ -72,7 +76,7 @@ export function StudioCanvas({ className, label = '3D viewer', children, control
   function visit(id) {
     const symbol = scene?.symbols.find(item => item.id === id)
     if (!symbol) return
-    const { eye, lookAt } = deviceView(devicePlacement(symbol, scene, symbol.presentation?.family || deviceFamily(symbol.classification?.name)), scene.unitsPerMeter ?? 1, scene.elevation)
+    const { eye, lookAt } = deviceView(placed(symbol, scene), scene.unitsPerMeter ?? 1, scene.elevation)
     controls.current?.visit?.(eye, lookAt)
   }
   function selectSymbol(id, event) {
@@ -91,6 +95,8 @@ export function StudioCanvas({ className, label = '3D viewer', children, control
     hold.current = setTimeout(() => { if (gesture.held()) { gesture.cancel(); openMenu(id, { clientX, clientY }) } }, HOLD)
   }
   function closeMenu(byKey) { setMenu(null); if (byKey) section.current?.focus({ preventScroll: true }) }
+  const unit = scene?.unitsPerMeter ?? 1, lit = useMemo(() => visibility.devices ? (scene?.symbols ?? NOTHING).filter(symbol => isLamp(symbol) && isLit(lights, symbol.id)).map(symbol => ({ id: symbol.id, position: placed(symbol, scene).position })) : NOTHING, [scene, lights, visibility.devices])
+  const shape = useMemo(() => ({ scene, wallMode, wallTop }), [scene, wallMode, wallTop])
   const asked = menu && looks && scene?.symbols.find(item => item.id === menu.id)
   const start = fromTop ? [bounds.target[0], bounds.target[1] + bounds.extent * 1.7, bounds.target[2] + .001] : [bounds.target[0] + bounds.extent, bounds.target[1] + bounds.extent * .85, bounds.target[2] + bounds.extent]
   return <section ref={section} className={className} aria-label={label} data-viewer-3d {...keyboardRing} tabIndex={0}
@@ -105,21 +111,16 @@ export function StudioCanvas({ className, label = '3D viewer', children, control
     }}
     onPointerCancelCapture={() => gesture.cancel()} onLostPointerCapture={event => gesture.lost(event)}>
     {children}
-    <Canvas events={studioEvents} shadows onCreated={state => { state.gl.localClippingEnabled = true; onCreated?.(state) }}
+    <Canvas events={studioEvents} shadows="percentage" onCreated={state => { state.gl.localClippingEnabled = true; onCreated?.(state) }}
       onPointerMissed={picking && (onSelectNothing || looks) ? event => { if (!gesture.canSelect(event)) return; onSelectNothing?.(); if (looks) controls.current?.back?.() } : undefined}
       camera={{ position: start, fov: 42, near: .01, far: bounds.extent * 30 }}
       fallback={<div className="grid min-h-80 place-content-center rounded-xl border border-border bg-background p-8 text-center" role="status">The plan in 3D, with its walls, devices and wires. The 2D drawing shows the same plan.</div>}
       frameloop="demand" dpr={[1, 1.5]}>
-      <color attach="background" args={[signs ? '#e9ecf0' : '#e9edef']}/>
       <StudioQuality/>
       <StudioEnvironment/>
-      <hemisphereLight intensity={1.1} color="#f6f8ff" groundColor="#777e83" />
-      <directionalLight castShadow position={[bounds.target[0]+bounds.extent*.4,bounds.target[1]+bounds.extent*1.5,bounds.target[2]+bounds.extent*.6]}
-        target-position={bounds.target} intensity={2.1} color="#fff7eb" shadow-mapSize={[2048,2048]}
-        shadow-camera-left={-bounds.extent} shadow-camera-right={bounds.extent} shadow-camera-top={bounds.extent} shadow-camera-bottom={-bounds.extent}
-        shadow-camera-far={bounds.extent*5} shadow-normalBias={.015} shadow-bias={-.0001} />
-      <directionalLight position={[-10, 8, -5]} intensity={.6} color="#e2eaf5" />
-      {scene && <CanonicalScene scene={scene} bounds={bounds} products={products} wallMode={wallMode} wallTop={wallTop} showRoof={visibility.roof} signs={signs} asks={asks} lights={lights}
+      <StudioLight night={night} bounds={bounds} unit={unit}/>
+      <Lamps3D lamps={lit} shape={shape} night={night} unit={unit} floor={bounds.floor}/>
+      {scene && <CanonicalScene scene={scene} bounds={bounds} products={products} wallMode={wallMode} wallTop={wallTop} showRoof={visibility.roof} signs={signs} asks={asks} night={night} lights={lights}
         showArchitecture={visibility.architecture} showDevices={visibility.devices} showWiring={visibility.wiring} selectedItems={selectedItems} selectedWallId={selectedWallId} selectedSymbolId={selectedSymbolId}
         onSelectSymbol={picking && (onSelectSymbol || looks) ? selectSymbol : undefined} onSelectWall={pick(onSelectWall)} onSelectRoom={pick(onSelectRoom)} onMoveSymbol={moves ? onMoveSymbol : undefined} movingId={moves}
         onPressSymbol={looks ? press : undefined} onSymbolMenu={looks ? (id, event) => { if (gesture.canAsk()) openMenu(id, event) } : undefined} onDraggingChange={handleDragging}/>}
@@ -132,10 +133,11 @@ export function StudioCanvas({ className, label = '3D viewer', children, control
       {placing && <PlacePlane3D scene={scene} family={placing.family} moves={moves} onPlace={placing.onPlace}/>}
       {grid && <gridHelper position={[bounds.target[0], bounds.floor - .02, bounds.target[2]]} args={[bounds.extent * 2, 20, '#b1b9b9', '#dee1de']}/>}
       <ViewerCameraControls ref={controls} onReady={onControlsReady} onAngle={onAngle} target={steady.target} extent={steady.extent} box={fromTop ? bounds : null}
-        enabled={!dragging && !target} leftOrbit={!drawingNow || Boolean(moves)} freeFly={!drawingNow} lookAround={lookAround} closeUp={closeUp} unit={scene?.unitsPerMeter ?? 1}/>
+        enabled={!dragging && !target} leftOrbit={!drawingNow || Boolean(moves)} freeFly={!drawingNow} lookAround={lookAround} closeUp={closeUp} unit={unit}/>
     </Canvas>
     {asked && <DeviceMenu3D x={menu.x} y={menu.y} name={asked.presentation?.label || asked.classification?.name || 'Device'} onClose={closeMenu} items={[
       { label: 'Look closer', onChoose: () => visit(asked.id) },
+      ...(onSwitchLight && isLamp(asked) ? [{ label: isLit(lights, asked.id) ? 'Light off' : 'Light on', onChoose: () => onSwitchLight(asked.id) }] : []),
       ...(onAskMove ? [{ label: 'Move', onChoose: () => onAskMove(asked.id) }] : []),
       { label: 'Whole plan', onChoose: () => controls.current?.overview?.() },
     ]}/>}
