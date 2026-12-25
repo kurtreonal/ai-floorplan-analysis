@@ -370,7 +370,8 @@ All outputs are planning and estimation results, not approved electrical designs
   switched on. The view opens by day; Night makes it dark. All lights, or one lamp at a time, can be
   switched on in both. This is only for looking: it is not saved and changes no quantity. The eight
   lamps nearest the viewer light the room; the others glow. The view can be saved as a picture, which says that it is not an approved plan. The
-  device models are representative, not manufacturer replicas. Clients and the Admin's review have
+  device models are representative, not manufacturer replicas; a device without a chosen product
+  shows an unbranded one. Clients and the Admin's review have
   the same view and controls, without Move.
 
 ## Detection and processing

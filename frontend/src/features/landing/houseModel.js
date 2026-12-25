@@ -275,21 +275,19 @@ export function buildConduit(devices) {
 }
 
 // ---- Devices: the VED models used in the app's own 3D view ----------------------------------------
-const MODELS = { outlet: 'ved-assembly-duplex10-pana', switch: 'ved-assembly-switch1-pana', panel: 'ved-assembly-panel-ktm8', light: 'ved-brand-ledvance-down200' }
-const BIGGER = { outlet: 1.55, switch: 1.55, panel: 1.35, light: 1.35 } // a little larger than life, so they show from above
+const MODELS = { outlet: 'outlet-2', switch: 'switch-1', panel: 'panel', light: 'downlight' }
+const BIGGER = { outlet: 1.55, switch: 1.55, panel: .85, light: 1.35 } // a little larger than life, so they show from above
 const loaded = new Map()
 export function loadModel(kind) {
   if (!loaded.has(kind)) {
     const loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('/studio-devices/draco/').setWorkerLimit(1))
-    loaded.set(kind, loader.loadAsync(`/studio-devices/brands-v3/${MODELS[kind]}.glb`).then(({ scene }) => {
+    loaded.set(kind, loader.loadAsync(`/studio-devices/brands-v4/generic-${MODELS[kind]}.glb`).then(({ scene }) => {
       scene.traverse((part) => {
         if (!part.isMesh) return
         const { name, color, roughness, metalness } = part.material
         part.material = plain(color, roughness, { name, metalness: metalness / 4 })
         part.receiveShadow = true
         part.castShadow = kind === 'panel' // the others are flush with the wall or ceiling
-        if (kind !== 'panel' && part.material.name === 'Panasonic metallic grey') part.visible = false // the maker's name; this page advertises none
-        if (kind === 'light' && part.material.name === 'Brushed zinc plated steel') part.position.y += 0.0105 // the housing hangs below the glass in this model
       })
       return scene
     }))
@@ -305,7 +303,7 @@ export function poseOf(device) {
 }
 
 let soft // the shade that a plate leaves on its wall
-function plateShade() {
+function plateShade(lying) {
   if (!soft) {
     const canvas = document.createElement('canvas'), pen = canvas.getContext('2d')
     canvas.width = 96
@@ -317,6 +315,7 @@ function plateShade() {
   }
   const shade = new Mesh(new PlaneGeometry(0.112, 0.164), soft)
   shade.position.set(0, -0.004, 0.0012)
+  if (lying) shade.scale.set(1.62, .67, 1)
   return shade
 }
 
@@ -331,7 +330,7 @@ export async function buildDevice(device) {
     part.material.emissiveIntensity = 0
   })
   holder.add(model)
-  if (device.kind === 'outlet' || device.kind === 'switch') holder.add(plateShade())
+  if (device.kind === 'outlet' || device.kind === 'switch') holder.add(plateShade(device.kind === 'outlet'))
   holder.scale.setScalar(BIGGER[device.kind])
   holder.position.copy(at)
   holder.rotation.y = turn

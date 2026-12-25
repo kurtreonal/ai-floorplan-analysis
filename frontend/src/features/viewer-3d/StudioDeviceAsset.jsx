@@ -4,6 +4,7 @@ import { Box3, Vector3 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
 import { DeviceBody } from './DeviceBody.jsx'
+import { modelFit } from './devicePlacement.js'
 import { LENS } from './look3d.js'
 
 const glass=material=>/diffuser$/i.test(material.name || '') || material.userData.lens
@@ -77,7 +78,7 @@ export function StudioDeviceAsset({asset,family,label,selected,envelope,lit}) {
   },[asset?.url]) // eslint-disable-line react-hooks/exhaustive-deps
   if(!asset || loaded?.url!==asset.url)return <group ref={visual}><DeviceBody family={family} label={label} selected={selected}/></group>
   const fit=asset.revision>=2 && envelope?.every(value=>Number.isFinite(value)&&value>0)
-    ? Math.min(envelope[0]/loaded.size.x,envelope[1]/loaded.size.y,envelope[2]/loaded.size.z) : null
+    ? modelFit(loaded.size,envelope) : null
   const scale=fit!=null ? envelope.map(value=>fit/value) : [1/loaded.size.x,1/loaded.size.y,1/loaded.size.z]
   return <group ref={visual} scale={scale}>
     <primitive object={loaded.root} dispose={null}/>
