@@ -92,6 +92,7 @@ def test_legacy_shared_key_applies_only_to_its_original_product(monkeypatch):
     monkeypatch.setattr(pricing.repository,'current',lambda *_:NS(version_number=1,document={'assignments':{old_key:dict(price_version_id=1,price_row_id='CSV:2',fingerprint=old_fingerprint)}}))
     monkeypatch.setattr(pricing.prices,'find',lambda *_:NS(document={'rows':[quote]}))
     monkeypatch.setattr(pricing.prices,'latest_automatic',lambda *_args,**_kwargs:None)
+    monkeypatch.setattr(pricing.prices,'automatic_for_floor',lambda *_args,**_kwargs:[])
     result=pricing.apply_prices(None,1,priced,catalog)
     paths=[r for r in result['items'] if r['kind']=='path']
     assert next(r for r in paths if r['material_kind']=='conduit')['unit_price']==2

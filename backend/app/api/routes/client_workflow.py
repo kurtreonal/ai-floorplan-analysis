@@ -15,7 +15,6 @@ from app.services import client_workflow_service as service
 from app.services.activity_log import record
 from app.services.activity_presentation import readable_summary
 from app.models.account_security import AdminActivity
-from app.models.client_workflow import AccountAccess
 from app.services.layout_materials import LayoutType
 
 router = APIRouter(prefix='/api', tags=['client workflow'])
@@ -158,8 +157,8 @@ async def endorse_all_layouts(project_id:int,request:Request,request_id:UUID=For
 
 @router.get('/admin/accounts')
 def accounts(user: User = Depends(require_roles('ADMIN')), db: Session = Depends(get_db)):
-    return [service.account_summary(db, x) for x in db.scalars(select(User).outerjoin(AccountAccess, AccountAccess.user_id == User.id)
-        .where((AccountAccess.disabled.is_(False)) | (AccountAccess.user_id.is_(None)))
+    # A blocked account stays listed as `disabled`, so the Admin can let the person in again. A removed one is gone.
+    return [service.account_summary(db, x) for x in db.scalars(select(User).where(User.oauth_provider != 'removed')
         .options(joinedload(User.role)).order_by(User.display_name.is_(None), User.display_name, User.id)).all()]
 
 

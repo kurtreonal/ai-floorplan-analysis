@@ -262,8 +262,8 @@ All outputs are planning and estimation results, not approved electrical designs
   checks each one.
 - People lists Clients, Designers and new accounts. A person's panel shows how to reach them and
   their projects. From there the Admin writes a message, edits the account or removes access.
-  Removing keeps projects, files and history. A blocked account leaves the list, and the app has no
-  way to unblock it yet.
+  Removing keeps projects, files and history. A blocked account stays in the list, marked
+  "Blocked", and its panel has a button that lets the person sign in again.
 - Symbol labelling (Admin: in Settings; Designer: in the menu): sets of sheets. In a set, someone
   draws a box around each symbol, names it and sends the sheet for approval; another person approves
   it. Training sets show the software's suggestions to accept or remove. Sheets of the final test
@@ -389,7 +389,9 @@ All outputs are planning and estimation results, not approved electrical designs
   2. The conductor default also fills client-priced single-conductor wire, flagged
      as assumed and estimated.
   3. A route added after a client upload inherits the client's equal-rate conduit
-     price.
+     price. Since 26 December 2026 devices do too: a device added later, or found by a
+     new analysis, gets the price from the newest client list that covers its floor and
+     has one clear price for the item. A list with two different prices for it is skipped.
 - Exports: supplier-style CSV and XLSX. Draft exports carry a `DRAFT BOM` status line
   and their assumptions; estimate exports carry the estimate ID, version and a
   captured-prices statement. A project-wide export also lists the finalized bid (or the

@@ -184,8 +184,8 @@ camera shows as a sign that keeps its size.
 
 - The price table has no "Last changed" column and no "since" date: `GET /api/admin/materials` sends
   no date, and U9 does not change the server.
-- A blocked account leaves the People list, because the server lists active accounts only. It can't
-  be unblocked in the app. The form says so before the Admin saves it.
+- A blocked account stays in the People list, marked "Blocked", and can be let in again there (since
+  26 December; before that it left the list for good).
 - New accounts is a tab of People with an address of its own (`#/app/admin/users?show=new`). It
   opens first while someone waits.
 - Settings opens at Bid rates, which has a page of its own. Its example amount is made up and says

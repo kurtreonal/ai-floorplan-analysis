@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { workflowRequest } from '../../api/clientWorkflow.js'
+import { Alert } from '../../components/ui/alert.jsx'
 import { Button } from '../../components/ui/button.jsx'
 import { Checkbox } from '../../components/ui/checkbox.jsx'
 import { ConfirmDialog } from '../../components/ui/confirm-dialog.jsx'
@@ -65,22 +66,28 @@ export function AccountPanel({ person, role = 'CLIENT', returnTo, onSaved, onClo
       </div>
       <FormField label="Username" optional={Boolean(person?.google_linked)} hint={person ? undefined : 'They can also sign in with their email.'} error={shown.username || taken}>{props => <Input ref={username} maxLength={80} autoCapitalize="none" spellCheck={false} {...text('username', props)}/>}</FormField>
       <PasswordField label={person?.username ? 'New password' : 'First password'} optional={Boolean(person?.username || person?.google_linked)} hint={person?.username ? 'Leave it empty to keep the one they have.' : 'At least 8 characters. Give it to them yourself, never in a project note.'} error={shown.password} autoComplete="new-password" value={form.password} onChange={event => put({ password: event.target.value })}/>
-      {person && <label className="flex min-h-11 w-fit cursor-pointer items-start gap-3 py-1"><Checkbox checked={form.disabled} onChange={event => put({ disabled: event.target.checked })}/><span>Block sign-in for this person<span className="block text-[15px] text-muted-foreground">{first} also leaves this list, and you can’t undo it here.</span></span></label>}
+      {person && <label className="flex min-h-11 w-fit cursor-pointer items-start gap-3 py-1"><Checkbox checked={form.disabled} onChange={event => put({ disabled: event.target.checked })}/><span>Block sign-in for this person<span className="block text-[15px] text-muted-foreground">{first} stays in this list, so you can let them in again.</span></span></label>}
       {person && <p className="m-0 text-muted-foreground">Saving signs {first} out everywhere.</p>}
     </div>
   </SidePanel>
 }
 
 /** Everything about one person, with the ways to change it. */
-export function PersonPanel({ person, projects, returnTo, onEdit, onWrite, onRemoved, onClose }) {
+export function PersonPanel({ person, projects, returnTo, onEdit, onWrite, onAllowed, onRemoved, onClose }) {
   const [removing, setRemoving] = useState(false)
   const { busy, error, run } = useSend()
   const first = firstName(person), mine = projectsOf(person, projects), many = person.assigned_projects
+  const allow = () => !busy && run(async () => {
+    const form = { ...accountForm(person), disabled: false }
+    if (Object.keys(accountErrors(form, person)).length) throw new Error(`Some details of ${first} are missing. Choose Edit, fill them in, and take off the block there.`)
+    await onAllowed(await workflowRequest(`/admin/accounts/${person.id}`, { method: 'PUT', body: accountBody(form, person, person.revision) }))
+  })
   const remove = () => run(async () => { await workflowRequest(`/admin/accounts/${person.id}`, { method: 'DELETE', body: { expected_revision: person.revision } }); await onRemoved(person) })
   return <SidePanel title={person.label} description={person.role === 'CLIENT' ? 'Client' : 'Designer'} className={NARROW} returnTo={returnTo} onClose={onClose}>
+    {person.disabled && <Alert variant="warning"><p className="m-0">{first} is blocked and can’t sign in. Their projects are kept.</p><Button className="mt-3" aria-disabled={busy || undefined} onClick={allow}>Let {first} sign in again</Button>{error && !removing && <p role="alert" className="mt-3 mb-0 font-semibold text-destructive">{error}</p>}</Alert>}
     <div>
       <DetailsList items={[['Email', person.email || 'No email'], ['Phone', person.phone_number], ['Location', person.location], ['Username', person.username], ['Signs in with', signsIn(person)]]}/>
-      <div className="mt-5 flex flex-wrap gap-2.5"><Button variant="outline" onClick={onEdit}><Icon name="edit"/>Edit</Button>{person.email && <Button variant="outline" onClick={onWrite}><Icon name="message"/>Write a message</Button>}</div>
+      <div className="mt-5 flex flex-wrap gap-2.5"><Button variant="outline" onClick={onEdit}><Icon name="edit"/>Edit</Button>{person.email && !person.disabled && <Button variant="outline" onClick={onWrite}><Icon name="message"/>Write a message</Button>}</div>
     </div>
     <section><h3 className="m-0 text-[19px] leading-tight font-semibold">Projects</h3>
       {!projects ? <p className="mt-2 mb-0 text-muted-foreground">{count(many, 'project', 'projects')}. Their names did not load.</p> : !mine.length ? <p className="mt-2 mb-0 text-muted-foreground">No projects yet</p>

@@ -129,15 +129,15 @@ def generate_estimate(session, user, project_id, request):
     if any(a.get('source_kind') in ('client_product','manual_price') for a in assignments.values()) or latest_automatic(session,project_id):
         from app.services.item_pricing_service import inventory
         client_items={row['item_key']:row for row in inventory(session,user,project_id)['items']}
-        # Compatibility-derived rates from an older upload are still quoted
-        # client prices, never a reason to fall back silently to catalog prices.
+        # Rates that later items inherit from an upload are still quoted client
+        # prices, never a reason to fall back silently to catalog prices.
         assignments=dict(assignments)
         for key,row in client_items.items():
-            if key not in assignments and row.get('client_price_only'):
+            if key not in assignments and row.get('price_source')=='client_upload':
                 from app.services.automatic_client_pricing import target_fingerprint
                 assignments[key]=dict(source_kind='client_product',fingerprint=target_fingerprint(row),
                     price_version_id=row['project_price_version_id'],price_row_id=row['project_price_row_id'],
-                    price_row_ids=row['client_price_row_ids'],price_only=True)
+                    price_row_ids=row['client_price_row_ids'],price_only=row['client_price_only'])
     item_keys = [None] * len(raw_lines)
     # Split only explicitly priced existing devices. Unselected grouping and
     # quantity arithmetic stay unchanged; a new symbol has a different key.

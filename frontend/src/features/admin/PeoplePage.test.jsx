@@ -95,6 +95,45 @@ describe('the people', () => {
     expect(await screen.findByText(/The account of Kira Katigbak is ready/)).toBeTruthy()
   })
 
+  it('keeps a blocked person in the list and lets them in again', async () => {
+    const blocked = person(5, 'Abe Blocked', { disabled: true, revision: 4 })
+    serve({ accounts: [...accounts, blocked], more: { 'PUT /admin/accounts/5': lists => { const back = { ...blocked, disabled: false, revision: 5 }; lists.accounts = [...accounts, back]; return back } } })
+    render(<PeoplePage tab="clients"/>)
+    const names = async () => (await screen.findAllByRole('rowheader')).map(row => row.textContent)
+    expect(await names()).toEqual(['Bea Client2@example.test', 'Carla Client1@example.test', 'Abe Blocked Blocked5@example.test']) // Last, whatever the name.
+    fireEvent.click(button('Open Abe Blocked'))
+    const panel = within(await screen.findByRole('dialog'))
+    expect(panel.getByText(/Abe is blocked and can’t sign in/)).toBeTruthy()
+    expect(panel.queryByRole('button', { name: 'Write a message' })).toBeNull() // They could not read it.
+    fireEvent.click(panel.getByRole('button', { name: 'Let Abe sign in again' }))
+    expect(await screen.findByText('Abe Blocked can sign in again.')).toBeTruthy()
+    expect(calls('PUT')).toHaveLength(1)
+    expect(calls('PUT')[0][1].body).toMatchObject({ disabled: false, expected_revision: 4, username: 'user.5', role: 'CLIENT' })
+    expect(await names()).toContain('Abe Blocked5@example.test')
+  })
+
+  it('does not unblock someone by editing something else', async () => {
+    const blocked = person(5, 'Abe Blocked', { disabled: true, revision: 4 })
+    serve({ accounts: [blocked], more: { 'PUT /admin/accounts/5': { ...blocked, revision: 5 } } })
+    render(<PeoplePage tab="clients"/>)
+    fireEvent.click(await screen.findByRole('button', { name: 'Open Abe Blocked' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+    const form = within(await screen.findByRole('dialog', { name: 'Edit Abe Blocked' }))
+    fireEvent.change(form.getByLabelText(/^Location/), { target: { value: 'Taal' } })
+    fireEvent.click(form.getByRole('button', { name: 'Save changes' }))
+    expect(await screen.findByText('Saved Abe Blocked. Their sign-in is still blocked.')).toBeTruthy()
+    expect(calls('PUT')[0][1].body).toMatchObject({ disabled: true, location: 'Taal' })
+  })
+
+  it('says what is missing instead of unblocking a person with an incomplete account', async () => {
+    serve({ accounts: [person(5, 'Abe Blocked', { disabled: true, location: null })] })
+    render(<PeoplePage tab="clients"/>)
+    fireEvent.click(await screen.findByRole('button', { name: 'Open Abe Blocked' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Let Abe sign in again' }))
+    expect(await screen.findByText(/Some details of Abe are missing/)).toBeTruthy()
+    expect(calls('PUT')).toEqual([])
+  })
+
   it('offers to load again after a problem', async () => {
     workflowRequest.mockRejectedValue(new Error('down')); listProjects.mockResolvedValue([])
     render(<PeoplePage/>)

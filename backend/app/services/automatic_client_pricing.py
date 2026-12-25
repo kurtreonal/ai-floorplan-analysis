@@ -134,13 +134,13 @@ def assignment_for(row,quote,version_id):
         **({'price_row_ids':quote['source_row_ids'],'price_only':True} if quote.get('price_only') else {}))
 
 
-def previously_skipped_rate(row,version,skipped):
-    """Read compatibility for existing uploads only; never make a future default."""
-    if not version or skipped.get(row['item_key'])!=row['name']:
-        return None
-    candidates=[q for q in version.document['rows'] if compatible(row,q)]
-    quote=resolve_price(candidates)
-    return quote if quote and quote.get('price_only') else None
+def inherited_rate(row,versions):
+    """An item added after an upload is priced as if it had been there: the newest list that has it wins."""
+    for version in versions:
+        quote=resolve_price([q for q in version.document['rows'] if compatible(row,q)])
+        if quote:
+            return quote,version
+    return None
 
 
 def quote_for(session, project_id, assignment, row, cache):

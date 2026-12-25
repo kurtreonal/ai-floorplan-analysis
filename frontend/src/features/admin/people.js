@@ -10,7 +10,7 @@ export const projectsOf = (person, projects) => (projects || []).filter(project 
 export const plansToDraw = (person, projects) => projectsOf(person, projects).filter(project => projectRow(project, 'ADMIN').group === 'Designer').length
 
 const FIELDS = ['first_name', 'middle_name', 'last_name', 'email', 'phone_number', 'location', 'username']
-export const accountForm = person => ({ role: person?.role || 'CLIENT', password: '', disabled: false, ...Object.fromEntries(FIELDS.map(key => [key, person?.[key] || ''])) })
+export const accountForm = person => ({ role: person?.role || 'CLIENT', password: '', disabled: Boolean(person?.disabled), ...Object.fromEntries(FIELDS.map(key => [key, person?.[key] || ''])) })
 
 export function accountErrors(form, person) {
   const wrong = {}, has = key => form[key].trim()

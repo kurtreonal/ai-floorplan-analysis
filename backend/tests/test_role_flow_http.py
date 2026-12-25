@@ -310,6 +310,32 @@ def test_client_admin_designer_role_flow_over_http(flow):
     assert [w['id'] for w in layout['draft']['observed_wiring']] == ['manual-wiring-0001']
 
 
+def test_a_blocked_person_stays_listed_and_can_be_let_in_again(flow):
+    marker = flow['marker']
+    admin, client = flow['browser'](), flow['browser']()
+    sign_in(admin, flow['admin_username'], PASSWORDS['ADMIN'], 'ADMIN')
+    client_id = ok(admin.post('/api/admin/accounts', json=account('CLIENT', marker)), 201)['id']
+    sign_in(client, f'client-{marker}', PASSWORDS['CLIENT'], 'CLIENT')
+
+    def listed():
+        return next((row for row in ok(admin.get('/api/admin/accounts')) if row['id'] == client_id), None)
+
+    def save(disabled):
+        kept = {key: value for key, value in account('CLIENT', marker).items() if 'password' not in key}
+        ok(admin.put(f'/api/admin/accounts/{client_id}', json={**kept, 'expected_revision': listed()['revision'], 'disabled': disabled}))
+    save(True)
+    assert listed()['disabled'] is True
+    assert client.get('/api/auth/me').status_code == 401
+    refused = flow['browser']().post('/api/auth/password-login', json={'username': f'client-{marker}', 'password': PASSWORDS['CLIENT']})
+    assert refused.status_code == 401
+    save(False)
+    assert listed()['disabled'] is False
+    sign_in(client, f'client-{marker}', PASSWORDS['CLIENT'], 'CLIENT')  # The same password still works.
+    # A removed person leaves the list for good.
+    ok(admin.request('DELETE', f'/api/admin/accounts/{client_id}', json={'expected_revision': listed()['revision']}))
+    assert listed() is None
+
+
 def test_a_password_set_by_the_admin_shows_its_date_and_who_set_it(flow):
     marker = flow['marker']
     admin, client = flow['browser'](), flow['browser']()

@@ -26,7 +26,8 @@ const PAGE = 40
 // Without the projects the people still show; only the names of their projects are missing.
 const load = async signal => {
   const [accounts, requests, projects] = await Promise.all([workflowRequest('/admin/accounts', { signal }), workflowRequest('/admin/signup-requests', { signal }), listProjects({ signal }).catch(() => null)])
-  return { accounts: orderNamed(accounts, one => one.label), requests: requests.filter(one => one.status === 'pending'), projects }
+  const named = orderNamed(accounts, one => one.label) // Blocked people come last.
+  return { accounts: [...named.filter(one => !one.disabled), ...named.filter(one => one.disabled)], requests: requests.filter(one => one.status === 'pending'), projects }
 }
 
 function PeopleTable({ people, designers, projects, lit, onOpen }) {
@@ -34,7 +35,7 @@ function PeopleTable({ people, designers, projects, lit, onOpen }) {
     <caption className="sr-only">{designers ? 'Designers' : 'Clients'}</caption>
     <TableHeader><TableRow><TableHead className="w-[34%] @max-[700px]:w-auto">Name</TableHead><TableHead className="w-[19%] @max-[700px]:hidden">Phone</TableHead><TableHead className="w-[21%] @max-[700px]:hidden">{designers ? 'Plans to draw now' : 'Signs in with'}</TableHead><TableHead className="@max-[700px]:w-20">Projects</TableHead><TableHead className="w-20"><span className="sr-only">Actions</span></TableHead></TableRow></TableHeader>
     <TableBody>{people.map(person => <TableRow key={person.id} className={lit === person.id ? 'animate-lit' : undefined}>
-      <TableName>{person.label}<span className="block text-[15px] font-normal text-muted-foreground">{person.email || 'No email'}</span></TableName>
+      <TableName>{person.label}{person.disabled && <> <Badge variant="warning" className="ml-1.5">Blocked</Badge></>}<span className="block text-[15px] font-normal text-muted-foreground">{person.email || 'No email'}</span></TableName>
       <TableCell className="@max-[700px]:hidden">{person.phone_number || 'No number'}</TableCell>
       <TableCell className="@max-[700px]:hidden">{designers ? projects ? plansToDraw(person, projects) : 'Not known' : !person.username && !person.google_linked ? <Badge variant="warning">Not set up yet</Badge> : signsIn(person)}</TableCell>
       <TableCell>{person.assigned_projects}</TableCell>
@@ -56,7 +57,7 @@ function People({ tab: asked, fixed, data, reload }) {
   const [act, setAct] = useState(null) // { kind: 'show' | 'edit' | 'create' | 'write', person }
   const { accounts, requests, projects } = data
   const shown = fixed ? asked : tab, designers = shown === 'designers'
-  const of = role => accounts.filter(one => one.role === role), admins = of('ADMIN').map(one => one.label)
+  const of = role => accounts.filter(one => one.role === role), admins = of('ADMIN').filter(one => !one.disabled).map(one => one.label)
   const people = of(designers ? 'DESIGNER' : 'CLIENT'), found = people.filter(one => matches({ label: `${one.label} ${one.email || ''} ${one.username || ''}` }, typed))
   const [one, many] = designers ? ['designer', 'designers'] : ['client', 'clients']
   const open = (kind, person) => { setNote(null); setAct({ kind, person }) }
@@ -80,9 +81,9 @@ function People({ tab: asked, fixed, data, reload }) {
         {designers && admins.length > 0 && <p className="mt-5 mb-0 text-muted-foreground">{listed(admins)} {admins.length === 1 ? 'is the VED admin' : 'are the VED admins'}. Admin accounts cannot be changed or removed here.</p>}
       </>}
     </div>
-    {act?.kind === 'show' && <PersonPanel person={act.person} projects={projects} returnTo={back} onEdit={() => open('edit', act.person)} onWrite={() => open('write', act.person)} onRemoved={person => changed(`${person.label} was removed. Their projects, files and history are kept.`)} onClose={() => setAct(null)}/>}
+    {act?.kind === 'show' && <PersonPanel person={act.person} projects={projects} returnTo={back} onEdit={() => open('edit', act.person)} onWrite={() => open('write', act.person)} onAllowed={saved => changed(`${saved.label} can sign in again.`, saved.id)} onRemoved={person => changed(`${person.label} was removed. Their projects, files and history are kept.`)} onClose={() => setAct(null)}/>}
     {['edit', 'create'].includes(act?.kind) && <AccountPanel person={act.person} role={designers ? 'DESIGNER' : 'CLIENT'} returnTo={back} onClose={() => setAct(null)}
-      onSaved={saved => changed(!act.person ? `The account of ${saved.label} is ready. Give ${firstName(saved)} the username and the first password yourself.` : saved.disabled ? `${saved.label} can no longer sign in.` : `Saved ${saved.label}. They have to sign in again.`, saved.id)}/>}
+      onSaved={saved => changed(!act.person ? `The account of ${saved.label} is ready. Give ${firstName(saved)} the username and the first password yourself.` : saved.disabled ? act.person.disabled ? `Saved ${saved.label}. Their sign-in is still blocked.` : `${saved.label} can no longer sign in.` : act.person.disabled ? `${saved.label} can sign in again.` : `Saved ${saved.label}. They have to sign in again.`, saved.id)}/>}
     {act?.kind === 'write' && <NewMessageDialog admin title="New message" to={{ id: act.person.id, name: act.person.label, role: act.person.role, email: act.person.email }} onClose={() => setAct(null)} onSent={() => { setAct(null); setNote({ text: `Your message to ${act.person.label} was sent.` }) }}/>}
   </>
 }

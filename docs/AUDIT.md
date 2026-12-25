@@ -1,6 +1,6 @@
 # Audit: open issues and test status
 
-Updated 25 December 2026. This is the one list of known bugs, open issues and
+Updated 26 December 2026. This is the one list of known bugs, open issues and
 simplification work. Finished items are removed; their full notes are in Git history
 (`git log -p -- docs/AUDIT.md`).
 
@@ -8,7 +8,7 @@ simplification work. Finished items are removed; their full notes are in Git his
 
 | Item | Where |
 |---|---|
-| B8 and B9, found on the last walk of the redesign | §3 |
+| B10 Uploading a client's price list again drops conduit prices | §3 |
 | Older pages without data | §5 |
 | Very large files and "Demo" names | §5 |
 | Package barrel imports | §5 |
@@ -24,15 +24,13 @@ simplification work. Finished items are removed; their full notes are in Git his
 
 ## 3. Bugs
 
-Open. Both were there before the redesign and need a change on the server, so they wait for the
-owner's word:
+Open. It is older than the redesign and waits for the owner's word:
 
-| Bug | Seen on the test copy, 25 December 2026 |
+| Bug | Seen in the backend tests, 26 December 2026 |
 |---|---|
-| B8 New devices miss the client's prices | A client's price list sets the price of the devices that are on the plans at that moment. A device added later gets VED's own price until the list is uploaded again, and no screen says so |
-| B9 A blocked person can't be let in again | People lists active accounts only. After "Block sign-in for this person" the person is gone from the list, so nobody can undo it in the app |
+| B10 Uploading a client's price list again drops conduit prices | The second upload leaves conduits without a price ("Client product no longer matches this item specification"); a third brings them back. Once a conduit has a client price its row name loses "material unassigned", and the next upload saves the changed name. Devices and wires are not affected |
 
-Fixed. B1–B7, each with a regression test where code changed:
+Fixed. B1–B9, each with a regression test where code changed:
 
 | Bug | Fixed |
 |---|---|
@@ -43,6 +41,8 @@ Fixed. B1–B7, each with a regression test where code changed:
 | B5 Demo walkthrough bugs (landing copy, BOM junction error, error messages) | 13 December 2026; later browser-walk items are A-11 to A-15 in `PANEL_REVISIONS_PLAN.md` |
 | B6 Password codes never arrived; sign-in too complex | 13 December 2026 |
 | B7 Final bid reached the wrong readers | 22 December 2026 (`PANEL_REVISIONS_PLAN.md`, T3.4) |
+| B8 Devices added after a client's price list got VED's price | 26 December 2026. They get the price they would have had at the upload, in the bill and in estimates |
+| B9 A blocked person left the People list and could not be let in again | 26 December 2026 |
 
 ## 4. Backend test backlog
 
