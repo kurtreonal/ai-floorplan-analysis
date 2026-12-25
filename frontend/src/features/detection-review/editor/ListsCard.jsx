@@ -46,10 +46,11 @@ function listRows({ kind, draft, presentations, scores, toCheck, scale, unit }) 
   return draft.rooms.filter(live).map(room => ({ id: room.id, title: room.name || 'Room without a name', note: scale > 0 ? roomMeasurementLabels(roomMeasurements(room.boundary, scale), unit).area : '' }))
 }
 
-function ProblemRow({ children, actions }) {
-  return <div className="flex min-h-11 shrink-0 items-center justify-between gap-2 rounded-lg bg-[#fff6f1] py-1 pr-1 pl-3"><span>{children}</span><span className="flex shrink-0 gap-1">{actions}</span></div>
+/** `tall` puts the buttons under a longer text. */
+export function ProblemRow({ children, actions, tall = false }) {
+  return <div className={`flex min-h-11 shrink-0 rounded-lg bg-[#fff6f1] pr-1 pl-3 ${tall ? 'flex-col pt-2 pb-1' : 'items-center justify-between gap-2 py-1'}`}><span>{children}</span><span className={`flex shrink-0 gap-1 ${tall ? '-ml-2' : ''}`}>{actions}</span></div>
 }
-const Small = props => <SmallButton variant="ghost" className="min-h-9 px-2 underline underline-offset-3" {...props}/>
+export const Small = props => <SmallButton variant="ghost" className="min-h-9 px-2 underline underline-offset-3" {...props}/>
 
 /** Everything on the plan by name. A click shows it on the drawing and opens its card. */
 export function ItemsList({ editor, kind, onKind, find, onFind }) {

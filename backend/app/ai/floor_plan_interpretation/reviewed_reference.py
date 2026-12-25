@@ -63,9 +63,9 @@ def _on_wall(points, wall, slack=.01):
 
 def _inherit_openings(candidate, previous_candidate, saved_openings):
     """Doors and windows someone added or answered. Unanswered suggestions come fresh from the new scan."""
-    def place(item): return item.opening_type, item.start.x, item.start.y, item.end.x, item.end.y
+    def place(item): return item.opening_type, *(float(value) for value in (item.start.x, item.start.y, item.end.x, item.end.y))
     previous = {item.id: item for item in getattr(previous_candidate.payload.openings, 'items', ())} if saved_openings else {}
-    current = {place(item): item.id for item in candidate.payload.openings.items} if previous else {}
+    current = [(place(item), item.id) for item in candidate.payload.openings.items] if previous else []
     counter = max([int(item['id'][-4:]) for item in saved_openings if item['id'].startswith('manual-opening-')] or [0])
     result = []
     for saved in saved_openings:
@@ -74,7 +74,7 @@ def _inherit_openings(candidate, previous_candidate, saved_openings):
         row = deepcopy(saved)
         if not row['id'].startswith('manual-'):
             old = previous.get(row['id'])
-            same = old and current.get(place(old))
+            same = old and next((identity for spot, identity in current if _agree(spot, place(old), .5)), None)
             if not same:
                 if row['disposition'] == 'rejected':
                     continue
@@ -86,8 +86,22 @@ def _inherit_openings(candidate, previous_candidate, saved_openings):
     return result
 
 
+def _agree(one, other, slack):
+    """The same evidence. Positions may differ by `slack` pixels, everything else must be equal."""
+    if isinstance(one, dict) and isinstance(other, dict):
+        return one.keys() == other.keys() and all(_agree(value, other[key], slack) for key, value in one.items())
+    if isinstance(one, (list, tuple)) and isinstance(other, (list, tuple)):
+        return len(one) == len(other) and all(_agree(a, b, slack) for a, b in zip(one, other))
+    if isinstance(one, float) or isinstance(other, float):
+        return isinstance(one, (int, float)) and isinstance(other, (int, float)) and abs(one - other) <= slack
+    return one == other
+
+
 def inherit_review_draft(candidate, previous_candidate, previous_document):
-    """Rebase source-bound corrections by exact evidence, never nearest device.
+    """Rebase source-bound corrections by the same evidence, never nearest device.
+
+    A new scan of the same drawing gives the same positions only to a fraction of
+    a pixel. One symbol may shift by a small part of its own size.
 
     Raw candidates remain immutable and separately available. Unmatched human
     geometry is kept as manual draft geometry; it is not detector truth. No
@@ -126,11 +140,21 @@ def inherit_review_draft(candidate, previous_candidate, previous_document):
             signature['legend_entry'] = (value.get('training_legend') or {}).get('legend_entry')
             signature['observed_label'] = value.get('observed_label')
         return signature
+    def same_evidence(old, key, signatures, skip=()):
+        """The places in the new scan that show what `old` showed."""
+        if old is None: return []
+        wanted = evidence(old, key)
+        def matches(slack): return [i for i, value in enumerate(signatures) if i not in skip and _agree(value, wanted, slack)]
+        found = matches(.5)
+        if not found and key == 'symbols' and old.bounds:
+            found = matches(min(old.bounds.width, old.bounds.height) / 4)
+        return found
     for key in fields:
         if key not in previous_document:
             continue
         current, previous = list(rows(candidate.payload, key)), list(rows(previous_candidate.payload, key))
         lookup = {item.id: item for item in previous}
+        signatures = [evidence(item, key) for item in current]
         defaults = []
         for item in current:
             value = item.model_dump(mode='json')
@@ -180,12 +204,11 @@ def inherit_review_draft(candidate, previous_candidate, previous_document):
                 and not previous_document.get('approved_for_layout')
                 and not previous_document.get('review_complete'))
             if (saved['disposition']=='unresolved' or unchanged_wall_snapshot) and not edited:
-                matches = [item for item in current if old is not None and evidence(item, key) == evidence(old, key)]
+                matches = same_evidence(old, key, signatures)
                 if len(matches) == 1:
-                    identities[saved['id']] = matches[0].id
+                    identities[saved['id']] = current[matches[0]].id
                 continue
-            matches = [i for i, item in enumerate(current) if i not in claimed
-                       and old is not None and evidence(item, key) == evidence(old, key)]
+            matches = same_evidence(old, key, signatures, claimed)
             row = deepcopy(saved)
             if len(matches) == 1:
                 index = matches[0]; claimed.add(index)

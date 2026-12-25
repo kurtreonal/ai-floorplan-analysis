@@ -1,7 +1,8 @@
 // What is still open on a plan, for the line at the top of the editor and its lists. Nothing here changes the plan.
 import { roomAt, UNSURE_BELOW } from '../deviceScores.js'
-import { isHomerun, marksWithoutPanel, marksWithoutRoute, suggestedEnds } from '../homerunRoutes.js'
+import { isHomerun, marksWithoutPanel, marksWithoutRoute, powerPanels, suggestedEnds } from '../homerunRoutes.js'
 import { wiringCheck } from '../wiringCheck.js'
+import { wirePlanMeasure } from '../wireLength.js'
 
 /** Still on the plan: not removed, and not hidden because something else took its place. */
 export const live = item => item.disposition !== 'rejected' && !item.suppression_reason
@@ -33,6 +34,19 @@ export function wiringProblems({ draft, presentations }) {
     { key: 'loose', one: 'wire with a loose end', many: 'wires with a loose end', items: loose.map(row => pick('wiring')(row.wire)) },
     { key: 'suggested', one: 'suggested wire to accept', many: 'suggested wires to accept', items: suggested.map(row => pick('wiring')(row.wire)) },
   ].filter(problem => problem.items.length)
+}
+
+/** The wires from the homeruns to their panel that the material list leaves out: `waiting` for a designer's yes
+ *  (`ready` are those that can be accepted at once, `meters` is their length on the plan), and the marks without a wire,
+ *  `aimless` when their panel still has to be chosen. */
+export function uncountedHomeruns({ draft, presentations, scale }) {
+  const symbols = new Map(draft.symbols.map(symbol => [symbol.id, symbol]))
+  const waiting = draft.wirings.filter(wire => live(wire) && wire.origin === 'generated' && isHomerun(symbols.get(wire.source_device_id), presentations) && (wire.assignment_state === 'unresolved' || wire.disposition === 'unresolved'))
+  return {
+    waiting, ready: waiting.filter(wire => wire.installation_method && wire.installation_method !== 'unknown'),
+    meters: scale > 0 ? waiting.reduce((sum, wire) => sum + (wirePlanMeasure(wire, scale)?.length || 0), 0) : null,
+    without: marksWithoutRoute(draft, presentations), aimless: marksWithoutPanel(draft, presentations), panels: powerPanels(draft.symbols, presentations).length,
+  }
 }
 
 /** The way from a device to its panel along the wires, or null when no wire gets there.

@@ -60,3 +60,32 @@ def test_unchanged_unapproved_wall_snapshots_do_not_duplicate_new_proposals_but_
     approved={**saved,'approved_for_layout':True}
     assert len(inherit_review_draft(fresh,old,approved)['walls'])==2
     assert saved['walls'][0]['start']['y']==10
+
+
+def rescanned(shift, label='Panelboard'):
+    """A saved scan with three devices, and the same drawing scanned again with every position `shift` pixels off."""
+    from app.ai.floor_plan_interpretation.candidate import CandidateCollection, PixelBounds, PixelPoint, SymbolCandidate
+    c = candidate()
+    region = c.payload.regions[0].id
+    def scan(by, name):
+        symbols = tuple(SymbolCandidate(id=f'symbol-{n:04d}', center=PixelPoint(x=x + by, y=20 + by), bounds=PixelBounds(x=x - 6 + by, y=14 + by, width=12, height=12),
+            observed_label=name if n == 1 else 'Duplex outlet', evidence_refs=(f'region:{region}',), ambiguity='ambiguous', mapping_state='unknown', catalog_class_id=None, orientation_degrees=None) for n, x in ((1, 20), (2, 45), (3, 70)))
+        return c.model_copy(update={'payload': c.payload.model_copy(update={'symbols': CandidateCollection(state='partial', items=symbols)})})
+    old = scan(0., 'Panelboard')
+    saved = dict(symbols=[dict(id=s.id, disposition=d, class_name=s.observed_label, center=dict(x=s.center.x, y=s.center.y), symbol_legend_id=7)
+        for s, d in zip(old.payload.symbols.items, ('unresolved', 'accepted', 'rejected'))])
+    return inherit_review_draft(scan(shift, label), old, saved)['symbols']
+
+
+def test_a_new_scan_that_is_a_fraction_of_a_pixel_off_does_not_double_the_devices():
+    for shift in (0., 0.00001, .4, 2.5):
+        result = rescanned(shift)
+        assert [(s['id'], s['disposition'], s['symbol_legend_id']) for s in result] == [
+            ('symbol-0001', 'unresolved', 7), ('symbol-0002', 'accepted', 7), ('symbol-0003', 'rejected', 7)], shift
+        assert result[1]['center'] == dict(x=45, y=20)
+
+
+def test_a_device_somewhere_else_or_of_another_kind_is_still_a_new_one():
+    assert len(rescanned(5.)) == 6
+    changed = rescanned(0.00001, 'Fire alarm panel')
+    assert len(changed) == 4 and changed[0]['symbol_legend_id'] is None

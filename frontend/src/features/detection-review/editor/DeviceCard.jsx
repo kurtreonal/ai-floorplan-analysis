@@ -29,8 +29,10 @@ export function DeviceCard({ editor, moving, onMove }) {
   const choice = panels.length > 1 && open && canEdit
   const saved = state.record.review?.symbols?.find(symbol => symbol.id === device.id)?.homerun_panel_id ?? null, unsaved = saved !== (device.homerun_panel_id ?? null)
   const waiting = choice && unsaved && panels.some(panel => panel.id === device.homerun_panel_id) && run?.target_id !== device.homerun_panel_id
-  // The server's note for a mark whose way is closed off: a suggested route never goes through a wall.
+  // The server's notes: no way was found at all, or the way crosses walls because they close the room off.
   const closed = homerun && !run && !unsaved && state.record.draft_wiring_limitations?.some(note => note.startsWith(`${device.id}: no permitted`))
+  const lone = homerun && !run && !unsaved && state.record.draft_wiring_limitations?.some(note => note.startsWith(`${device.id}: select a plan containing`))
+  const crossed = run && Number(state.record.draft_wiring_limitations?.map(note => note.startsWith(`${device.id}: `) && note.match(/crosses (\d+) wall/)?.[1]).find(Boolean) || 0)
   const titles = homerun ? deviceTitles({ draft, presentations }) : {}, [alike, setAlike] = useState(false)
   const way = !route ? 'No route' : `${scale > 0 ? `${(route.length / scale).toFixed(1)} m on the plan` : 'Shown in blue'}${route.suggested ? ', suggested' : ''}`
   const place = roomAt(device.center, draft.rooms), note = [place && `In ${place}`, deviceNote(device, scores)].filter(Boolean).join('. ')
@@ -41,8 +43,9 @@ export function DeviceCard({ editor, moving, onMove }) {
     {!asked && !wired && about.family !== 'annotation' && about.family !== 'panel' && draft.wirings.length > 0 && <Question title="No wire reaches this device yet">Draw a wire to it, or drag the end of a wire onto it.</Question>}
     {choice && aimless && <Question title="Which panel does this go to?">The drawing has {panels.length} panels. Read the letters on the mark, then choose the panel below.</Question>}
     {waiting && <Question title="Save to see the route" actions={<SmallButton variant="secondary" onClick={saveReview}>Save draft</SmallButton>}>The way to {titles[device.homerun_panel_id]} is suggested when the plan is saved.</Question>}
-    {closed && <Question title="No way to the panel was found">Walls close it off, and a suggested route never goes through a wall. Draw the wire to the panel yourself.</Question>}
-    {homerun && run && route?.suggested && canEdit && !waiting && <Question title="Is this way to the panel right?" actions={run.installation_method && run.installation_method !== 'unknown' && <SmallButton variant="secondary" onClick={() => editWireNetwork(current => acceptRoutes(current, [run.id], presentations))}>Accept this route</SmallButton>}>The software suggested it. Compare it with the drawing. You can also change the wire itself.</Question>}
+    {lone && <Question title="No panel on this plan">The wire needs a panel to go to. Add the panel where it stands, then save to see the wire.</Question>}
+    {closed && <Question title="No way to the panel was found">The software could not work out a way inside this plan. Draw the wire to the panel yourself.</Question>}
+    {homerun && run && route?.suggested && canEdit && !waiting && <Question title="Is this way to the panel right?" actions={run.installation_method && run.installation_method !== 'unknown' && <SmallButton variant="secondary" onClick={() => editWireNetwork(current => acceptRoutes(current, [run.id], presentations))}>Accept this route</SmallButton>}>The software suggested it.{crossed > 0 && ` It crosses ${crossed === 1 ? 'a wall' : `${crossed} walls`}, above the ceiling or under the floor.`} Compare it with the drawing. You can also change the wire itself.</Question>}
     {provisional && !device.gang_count_confirmed && <Question title="Is this a one-gang switch?" actions={canEdit && <SmallButton variant="secondary" disabled={!device.symbol_legend_id} onClick={() => updateDeviceType({ symbol_legend_id: device.symbol_legend_id, gang_count_confirmed: true })}>Yes, it is</SmallButton>}>The drawing does not say how many switches share the box. Choose another type if it is not one.</Question>}
     <fieldset disabled={!canEdit} className="m-0 flex min-w-0 flex-col gap-3.5 border-0 p-0">
       <div ref={type}><FormField id={`${id}-type`} label="Type">{field => <NativeSelect {...field} value={device.symbol_legend_id || ''} onChange={event => change({ symbol_legend_id: event.target.value ? Number(event.target.value) : null, custom_unit_price: null, ...(provisional ? { gang_count_confirmed: Boolean(event.target.value) } : {}) })}>

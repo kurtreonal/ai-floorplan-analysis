@@ -360,11 +360,15 @@ All outputs are planning and estimation results, not approved electrical designs
 - Homeruns: with one panel on the drawing, each homerun mark gets a suggested route to it. With several
   panels the software does not guess: the mark's card asks "Which panel does this go to?", for that mark
   or for all marks without a panel, and the route is suggested when the plan is saved. The circuit number
-  and panel letters inside a mark are not read automatically. A mark that walls close off stays in the
-  wiring list as "without a route", because a suggested route never goes through a wall. The mark's
-  card shows the panel and the route length, marked "suggested". Accept one there, or all of them in
-  the wiring list. Only accepted routes count in the material list; each one ends at the panel as its
-  own circuit, with its own rise to the panel's height.
+  and panel letters inside a mark are not read automatically. A route goes around walls where it can.
+  Where walls close a room off it crosses as few as possible, above the ceiling or under the floor, and
+  the mark's card says so. The card shows the panel and the route length, marked "suggested". Accept one
+  there, or all of them in the wiring list or the material list. Only accepted routes count in the
+  material list; each one ends at the panel as its own circuit, with its own rise to the panel's height.
+  Above the amounts, the material list says how many homerun wires are not counted yet, how long they
+  are, and which homeruns have no wire.
+- A new scan of the same drawing keeps the saved devices and walls. Positions that differ only by a
+  fraction of a pixel are the same device, so nothing is doubled.
 - 3D view: the camera glides from the plan into 3D. Drag with the left button turns, with the right
   button (or Shift) slides, scrolling zooms to the pointer, and the arrow keys turn. On a touch
   screen one finger turns, two slide and zoom. A click on a device flies to its front, lamps from

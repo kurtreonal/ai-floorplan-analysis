@@ -7,7 +7,10 @@ import { Icon } from '../../../components/ui/icon.jsx'
 import { Loading } from '../../../components/ui/loading.jsx'
 import { count, price } from '../../admin/catalogWords.js'
 import { money } from '../../projects/projectSteps.js'
+import { acceptRoutes } from '../homerunRoutes.js'
 import { Note, SmallButton } from './CardParts.jsx'
+import { ProblemRow, Small } from './ListsCard.jsx'
+import { uncountedHomeruns } from './planTodo.js'
 import { LinkButton } from './pills.jsx'
 
 const amount = value => new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(Number(value))
@@ -28,6 +31,21 @@ function lines(planning) {
   })
 }
 
+/** The homerun wires that are not in the amounts, so that the total never looks complete without them. */
+function UncountedHomeruns({ editor }) {
+  const { canEdit, unsaved, draft, state, presentations, locateItem, editWireNetwork } = editor
+  if (!draft) return null
+  const { waiting, ready, meters, without, aimless, panels } = uncountedHomeruns({ draft, presentations, scale: state.record.routing_context?.pixels_per_meter })
+  const homeruns = count(without.length, 'homerun has', 'homeruns have')
+  return <>
+    {waiting.length > 0 && <ProblemRow tall actions={<><Small aria-label="Show a wire to the panel" onClick={() => locateItem({ kind: 'wiring', id: (waiting.find(wire => !ready.includes(wire)) || waiting[0]).id })}>Show</Small>
+      {canEdit && ready.length > 0 && <Small aria-label={`Count ${count(ready.length, 'wire', 'wires')} to the panel`} onClick={() => editWireNetwork(current => acceptRoutes(current, ready.map(wire => wire.id), presentations))}>Count {ready.length < waiting.length ? ready.length : waiting.length === 1 ? 'it' : 'all'}</Small>}</>}>
+      {count(waiting.length, 'wire', 'wires')} to the panel{meters > 0 && `, about ${amount(meters)} m on the plan,`} not counted yet{ready.length < waiting.length && `. Choose the ceiling or under the floor for ${ready.length ? `${waiting.length - ready.length} of them` : waiting.length === 1 ? 'it' : 'them'} first`}</ProblemRow>}
+    {without.length > 0 && <ProblemRow actions={<Small aria-label="Show a homerun without a wire" onClick={() => locateItem({ kind: 'symbol', id: (aimless[0] || without[0]).id })}>Show</Small>}>
+      {homeruns} no wire yet. {panels === 0 ? 'Add the panel to the plan.' : aimless.length ? 'Choose the panel.' : unsaved ? 'Save the plan to see the wire.' : 'Draw the wire to the panel.'}</ProblemRow>}
+  </>
+}
+
 export function MaterialsList({ editor, onPrices, onDownload, onUpload, onLayoutTypes }) {
   const { studioBOM, canEdit, setSelected, setLayers, openProduct, openMaterialDefaults, openScale } = editor, planning = studioBOM?.planning
   if (!planning) return studioBOM ? <Note role="status">The material list can’t be worked out yet. Set the scale of the plan first.</Note> : <Loading label="Working out the material list…" rows={4}/>
@@ -35,6 +53,7 @@ export function MaterialsList({ editor, onPrices, onDownload, onUpload, onLayout
   const totals = sums.length ? sums : Object.entries(planning.priced_subtotals || {}), open = Boolean(planning.cost_summary?.incomplete || planning.unpriced_items), route = rows.reduce((sum, row) => sum + row.meters, 0)
   const show = ({ kind, items }) => { setLayers(current => ({ ...current, [`${kind}s`]: true })); setSelected(items.length > 1 ? { ...items.at(-1), items } : items[0]) }
   return <>
+    <UncountedHomeruns editor={editor}/>
     {rows.length > 0 && <dl className="m-0">
       {rows.map(row => <div key={row.key} className="flex items-start justify-between gap-3 border-b border-border py-2">
         <dt className="min-w-0 font-normal">

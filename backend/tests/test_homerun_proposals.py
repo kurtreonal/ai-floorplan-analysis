@@ -77,3 +77,49 @@ def test_a_chosen_panel_is_saved_only_when_it_is_set():
     assert 'homerun_panel_id' not in DemoSymbolReview.model_validate(row).model_dump()
     row['homerun_panel_id'] = 'manual-symbol-0002'
     assert DemoSymbolReview.model_validate(row).model_dump()['homerun_panel_id'] == 'manual-symbol-0002'
+
+
+def test_every_homerun_gets_its_route_however_many_there_are():
+    plan = source()
+    review = reviewed(plan, [])
+    panel, mark = review['symbols'][:2]
+    review['symbols'] = [panel, *(dict(mark, id=f'manual-symbol-{n:04d}', center=dict(x=mark['center']['x'], y=mark['center']['y'] + n)) for n in range(1, 41))]
+    wires, notes = propose(plan, review, [], budget_seconds=20)
+    assert len({w['source_device_id'] for w in wires}) == 40
+    assert {w['target_id'] for w in wires} == {panel['id']}
+    assert not any('no time left' in note for note in notes)
+
+    # What does not fit in the time is named, so that no wire goes missing unseen.
+    wires, notes = propose(plan, review, [], budget_seconds=-1)
+    assert wires == [] and sum('no time left' in note for note in notes) == 40
+
+
+def test_a_closed_off_homerun_crosses_as_few_walls_as_possible_and_says_so():
+    plan = source()
+    region = next(r.bounds for r in plan.payload.regions if r.kind == 'plan_region')
+    review = reviewed(plan, [])
+    panel, mark = review['symbols'][:2]
+    x, y, w, h = region.x, region.y, region.width, region.height
+    panel['center'], mark['center'] = dict(x=x + w * .1, y=y + h * .1), dict(x=x + w * .9, y=y + h * .9)
+    wall = lambda n, a, b: dict(id=f'manual-wall-{n:04d}', disposition='added', start=dict(x=a[0], y=a[1]), end=dict(x=b[0], y=b[1]))
+    middle = wall(1, (x + w * .5, y), (x + w * .5, y + h))
+    # A second wall stands only in the way of the route along the top.
+    short = wall(2, (x + w * .7, y), (x + w * .7, y + h * .5))
+    review['walls'] = [middle, short]
+    wires, notes = propose(plan, review, [])
+    assert [w['source_device_id'] for w in wires] == [mark['id']]
+    points = wires[0]['points']
+    assert all(a['x'] == b['x'] or a['y'] == b['y'] for a, b in zip(points, points[1:]))
+    assert points[1] == dict(x=panel['center']['x'], y=mark['center']['y'])
+    assert wires[0]['disposition'] == 'unresolved'
+    assert f"{mark['id']}: this homerun crosses 1 wall(s), above the ceiling or under the floor." in notes
+
+    # A way around the walls is still taken first, and nothing is said then.
+    review['walls'] = [short]
+    wires, notes = propose(plan, review, [])
+    assert len(wires) == 1 and not any('crosses' in note for note in notes)
+
+    # Very many walls no longer leave a plan without any wire to the panel.
+    review['walls'] = [middle, *(dict(short, id=f'manual-wall-{n:04d}') for n in range(2, 202))]
+    wires, notes = propose(plan, review, [])
+    assert len(wires) == 1 and any('crosses 1 wall(s)' in note for note in notes)

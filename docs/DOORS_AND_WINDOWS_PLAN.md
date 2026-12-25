@@ -48,7 +48,7 @@ geometry, so 2D and 3D show the same ones.
 - Joined walls, low walls and see-through walls work too. Low walls cut the models at the same height.
 - A click on one in the editor opens its card, and "Doors and windows" in the layers menu closes the walls
   again. Clients and the Admin's review see them too.
-- Only the look changes: no measurement, route or price uses the cut. A route still never goes through a wall.
+- Only the look changes: no measurement, route or price uses the cut. A route never uses a door as a gap.
 - Files: `wallCuts.js` (where a wall is solid), `wallGeometry.js`, `OpeningModel3D.jsx`,
   `draftRoomScene.js` and `canonicalScene.js`.
 
