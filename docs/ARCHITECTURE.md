@@ -113,7 +113,8 @@ Enterprise license, so commercial deployment needs a licensing review.
   with walls, rooms, symbols, panels, observed wiring, scale evidence, OCR, ambiguities
   and warnings. It is advisory and never canonical geometry by itself.
 - **Review.** Append-only `floor_plan_interpretation_reviews`. The original class and
-  confidence stay unchanged.
+  confidence stay unchanged. Until the Designer saves, `review_working_copies` holds one private
+  auto saved copy per Designer and analysis. It is editor state only, and saving the plan removes it.
 - **Canonical geometry.** One strict document per floor in meters, described in
   [`geometry.md`](geometry.md). Conversion needs an explicitly reviewed scale; nothing is
   inferred from PDF DPI. Snapshots are append-only in `layout_versions`, one is current, and
@@ -193,7 +194,7 @@ drops anything, and there are no migrations.
 | Accounts | `roles`, `users`, `account_access`, `local_credentials`, `linked_identities`, `account_emails`, `email_challenges`, `account_signup_requests`, `account_registrations`, `trusted_devices` (unused) |
 | Projects and workflow | `projects`, `project_floors`, `project_assignments`, `project_workflow_events`, `site_visits`, `client_availability_slots`, `client_decisions`, `process_terms`, `project_messages`, `project_message_reads`, `application_defaults`, `admin_activity`, `contact_messages` |
 | Plans and files | `floor_plans`, `floor_plan_sources`, `floor_plan_pages`, `floor_plan_lifecycle_events`, `processing_artifacts`, `floor_elevation_settings`, `page_scale_settings`, `plan_measurement_settings` |
-| Processing and review | `processing_jobs`, `processing_job_attempts`, `processing_job_cancellations`, `processing_drawing_selections`, `interpretation_page_outcomes`, `floor_plan_interpretation_runs`, `floor_plan_interpretation_reviews`, `interpretation_releases` (unused) |
+| Processing and review | `processing_jobs`, `processing_job_attempts`, `processing_job_cancellations`, `processing_drawing_selections`, `interpretation_page_outcomes`, `floor_plan_interpretation_runs`, `floor_plan_interpretation_reviews`, `review_working_copies`, `interpretation_releases` (unused) |
 | Older detection path | `walls`, `detected_symbols`, `detection_reviews`, `detection_class_corrections`, `manual_symbols` |
 | Legends and labelling | `symbol_legends`, `symbol_legend_history`, `legend_artwork`, `dataset_approver_assignments`, `labelling_sets`, `labelling_pages`, `labelling_revisions`, `placement_rule_sets` |
 | Layouts and routes | `layout_versions`, `layout_save_requests`, `generated_route_versions` |

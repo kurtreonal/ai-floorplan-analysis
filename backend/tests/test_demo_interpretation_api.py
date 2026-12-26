@@ -38,6 +38,7 @@ from app.models import (
     ProcessingJob,
     Project,
     ProjectFloor,
+    ReviewWorkingCopy,
     Role,
     SymbolLegend,
     User,
@@ -239,6 +240,7 @@ class DemoInterpretationApiTests(unittest.TestCase):
             session.execute(delete(LayoutVersion).where(LayoutVersion.project_floor_id == cls.ids["floor"]))
             session.execute(delete(ManualSymbol).where(ManualSymbol.floor_plan_id == cls.ids["floor_plan"]))
             session.execute(delete(FloorPlanInterpretationReview).where(FloorPlanInterpretationReview.interpretation_run_id == cls.ids["run"]))
+            session.execute(delete(ReviewWorkingCopy).where(ReviewWorkingCopy.interpretation_run_id == cls.ids["run"]))
             session.execute(delete(FloorPlanInterpretationRun).where(FloorPlanInterpretationRun.id == cls.ids["run"]))
             session.execute(delete(PageScaleSetting).where(PageScaleSetting.floor_plan_page_id == cls.ids["page"]))
             session.execute(delete(FloorElevationSetting).where(FloorElevationSetting.project_floor_id == cls.ids["floor"]))
@@ -264,6 +266,7 @@ class DemoInterpretationApiTests(unittest.TestCase):
             session.execute(delete(LayoutVersion).where(LayoutVersion.project_floor_id == self.ids["floor"]))
             session.execute(delete(ManualSymbol).where(ManualSymbol.floor_plan_id == self.ids["floor_plan"]))
             session.execute(delete(FloorPlanInterpretationReview).where(FloorPlanInterpretationReview.interpretation_run_id == self.ids["run"]))
+            session.execute(delete(ReviewWorkingCopy).where(ReviewWorkingCopy.interpretation_run_id == self.ids["run"]))
             session.commit()
 
     def _login(self, user="designer"):
@@ -545,6 +548,49 @@ class DemoInterpretationApiTests(unittest.TestCase):
             with Session(self.engine) as session:
                 session.get(SymbolLegend, self.ids["legend"]).name = original
                 session.commit()
+
+    def _copy_url(self, **query):
+        return f"/api/floor-plans/{self.ids['floor_plan']}/interpretation/working-copy?" + "&".join(f"{key}={value}" for key, value in {"processing_job_id": self.ids["job"], **query}.items())
+
+    def _copy(self, name, *, base=0, expected=0):
+        return {"candidate_run_id": self.candidate.provenance.candidate_run_id, "base_revision_number": base, "expected_version": expected,
+                "draft": {"walls": [], "rooms": [{"id": "room", "name": name}], "symbols": [], "wirings": [], "openings": []}}
+
+    def test_unsaved_changes_come_back_only_to_the_designer_who_made_them(self):
+        self._login()
+        self.assertIsNone(self.client.get(self._copy_url()).json())
+        saved = self.client.put(self._copy_url(), json=self._copy(" half typed "))
+        self.assertEqual((saved.status_code, saved.json()["version"]), (200, 1), saved.text)
+        self.assertEqual(self.client.put(self._copy_url(), json=self._copy("newer", expected=1)).json()["version"], 2)
+        back = self.client.get(self._copy_url()).json()
+        self.assertEqual((back["version"], back["draft"]["rooms"][0]["name"]), (2, "newer"))
+        # It is not a version of the plan: nothing was saved, counted or reported.
+        self.assertIsNone(self.client.get(f"/api/floor-plans/{self.ids['floor_plan']}/interpretation").json()["review"])
+        for user, expected in (("other", 404), ("admin", 403)):
+            self._login(user)
+            self.assertEqual(self.client.get(self._copy_url()).status_code, expected)
+            self.assertEqual(self.client.put(self._copy_url(), json=self._copy("not mine", expected=2)).status_code, expected)
+            self.assertEqual(self.client.delete(self._copy_url(version=2)).status_code, expected)
+
+    def test_unsaved_changes_of_two_windows_never_replace_each_other(self):
+        self._login()
+        self.client.put(self._copy_url(), json=self._copy("first window"))
+        second = self.client.put(self._copy_url(), json=self._copy("second window"))
+        self.assertEqual((second.status_code, second.json()["detail"]["error"]["code"]), (409, "WORKING_COPY_ELSEWHERE"))
+        self.assertEqual(self.client.delete(self._copy_url(version=9)).status_code, 204)
+        self.assertEqual(self.client.get(self._copy_url()).json()["draft"]["rooms"][0]["name"], "first window")
+        self.assertEqual(self.client.delete(self._copy_url(version=1)).status_code, 204)
+        self.assertIsNone(self.client.get(self._copy_url()).json())
+
+    def test_saving_the_plan_removes_the_unsaved_changes_and_an_older_window_cannot_bring_them_back(self):
+        self._login()
+        self.client.put(self._copy_url(), json=self._copy("typing"))
+        review = self.client.post(f"/api/floor-plans/{self.ids['floor_plan']}/interpretation/reviews", json=self._review_payload(complete=False, approved=False))
+        self.assertEqual(review.status_code, 201, review.text)
+        self.assertIsNone(self.client.get(self._copy_url()).json())
+        late = self.client.put(self._copy_url(), json=self._copy("late", expected=1))
+        self.assertEqual((late.status_code, late.json()["detail"]["error"]["code"]), (409, "STALE_REVIEW_REVISION"))
+        self.assertEqual(self.client.put(self._copy_url(), json=self._copy("next", base=1)).status_code, 200)
 
     def test_review_is_immutable_stale_safe_and_preserves_candidate(self):
         self._login()

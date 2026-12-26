@@ -22,6 +22,7 @@ from app.models import (
     SymbolLegend,
     User,
 )
+from app.repositories import review_working_copy_repository
 from app.repositories.floor_plan_interpretation_repository import (
     add_review,
     find_latest_for_floor_plan,
@@ -496,6 +497,8 @@ def append_interpretation_review(
         from app.services.plan_naming_service import shown_name
         log_activity(session,current_user,'DRAFT_SAVED','review',review.id,
             f'Saved {shown_name(session, session.get(FloorPlan, floor_plan_id))}, review revision {review.revision_number}.')
+        # The changes are a version now, so the auto saved copy of them is no longer needed.
+        review_working_copy_repository.remove(session, run_id=run.id, user_id=current_user.id)
         session.commit()
         session.refresh(review)
         return DemoInterpretationRecord(

@@ -8,6 +8,7 @@ import {
   DemoInterpretationApiError,
   fetchDemoInterpretation,
   saveDemoReview,
+  fetchWorkingCopy,
 } from '../../../api/demoInterpretation.js'
 import {usePlanMeasurements} from '../usePlanMeasurements.js'
 import { fetchReviewImage } from '../../../api/reviewImages.js'
@@ -27,6 +28,7 @@ import { commitWiringPath } from '../connectedWiring.js'
 import { decodeImage, EXPERIMENTAL_SYMBOL_PROVIDERS, errorMessage, initialDraft, nextManualId } from './planDraft.js'
 import { detectorScores } from '../deviceScores.js'
 import { devicesToCheck } from './planTodo.js'
+import { usableCopy, useAutoSave } from './useAutoSave.js'
 import { usePlanSubmission } from './usePlanSubmission.js'
 
 export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processingJobId, session,measurementAction,measurementTarget,measurementTargets=[] }) {
@@ -231,6 +233,10 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
     }catch(error){setSaveState({status:'error',message:error.message})}
   }
 
+  const savedBaseline = useMemo(() => state.record ? JSON.stringify(initialDraft(state.record,state.legends)) : '',[state.record,state.legends])
+  const unsaved = useMemo(() => Boolean(draft && JSON.stringify(draft) !== savedBaseline),[draft,savedBaseline])
+  const { kept: autoSaved, begin: beginAutoSave, hold: holdAutoSave, release: releaseAutoSave } = useAutoSave({ floorPlanId, processingJobId, runId: state.record?.candidate_run_id, base: state.record?.review?.revision_number ?? 0, draft, unsaved, enabled: canEdit && state.status === 'ready' })
+
   useEffect(() => {
     const controller = new AbortController()
     let active = true
@@ -242,7 +248,8 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
       fetchSymbolLegends({ signal: controller.signal }),
       listFloorPlans(projectId,{projectFloorId,signal:controller.signal}).catch(()=>[]),
       fetchProject(projectId,{signal:controller.signal}).catch(()=>null),
-    ]).then(async ([record, blob, legends,plans,project]) => {
+      canEdit ? fetchWorkingCopy(floorPlanId,{processingJobId,signal:controller.signal}).catch(()=>null) : null,
+    ]).then(async ([record, blob, legends,plans,project,copy]) => {
       if (record.processing_job_id !== processingJobId) throw new DemoInterpretationApiError()
       objectUrl = URL.createObjectURL(blob)
       const image = await decodeImage(objectUrl)
@@ -254,9 +261,13 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
       const initial = initialDraft(record,legends)
       setState({ status: 'ready', record, image, legends, error: null,project,plan:plans.find(plan=>plan.id===floorPlanId) || null })
       setRulerStatus({status:'idle',message:null})
-      setDraft(initial)
-      setHistory([initial])
-      setHistoryIndex(0)
+      // Changes that were not saved yet come back, one step after the saved plan: Undo takes them away again.
+      const kept = usableCopy(copy) ? copy.draft : null, shown = kept || initial
+      setDraft(shown)
+      setHistory(kept ? [initial, kept] : [initial])
+      setHistoryIndex(kept ? 1 : 0)
+      beginAutoSave(shown, kept ? copy.version : 0)
+      setSaveState(kept ? {status:'success',message:'Your changes are back. Press Save draft to make them a version, or Undo to go back to the saved plan.'} : {status:'idle',message:null})
       if (EXPERIMENTAL_SYMBOL_PROVIDERS.has(record.candidate.provenance?.model_release_id)) {
         setLayers((current) => ({ ...current, symbols: true }))
       }
@@ -270,7 +281,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
       controller.abort()
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
-  }, [floorPlanId, processingJobId,projectId,projectFloorId])
+  }, [floorPlanId, processingJobId,projectId,projectFloorId,canEdit,beginAutoSave])
 
   const onShortcut = useEffectEvent(event => {
     if (productItem || materialField) {
@@ -324,10 +335,8 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
     evidence_notes:'Unsaved canvas preview. No approval or review is written.',
     ...reviewGeometryPayload(draft),...wiringSavePayload(draft.wirings),
   } : null,[draft,state.record])
-  const savedBaseline = useMemo(() => state.record ? JSON.stringify(initialDraft(state.record,state.legends)) : '',[state.record,state.legends])
   const scores = useMemo(() => detectorScores(state.record), [state.record])
   const toCheck = useMemo(() => draft ? devicesToCheck({ draft, scores, presentations }) : [], [draft, scores, presentations])
-  const unsaved = useMemo(() => Boolean(draft && JSON.stringify(draft) !== savedBaseline),[draft,savedBaseline])
 
   function selectItem(item,event) {
     closeProduct();closeMaterialDefaults()
@@ -549,6 +558,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
     if (!canEdit || saveState.status === 'saving') return null
     if (drawingPending) { setSaveState({ status: 'error', message: 'Finish the wire with Done or Enter before saving.' }); return null }
     setSaveState({ status: 'saving', message: 'Saving…' })
+    await holdAutoSave()
     try {
       const record = await saveDemoReview(floorPlanId, {
         candidate_run_id: state.record.candidate_run_id,
@@ -565,11 +575,13 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
       setState((current) => ({ ...current, record }))
       const savedDraft = initialDraft(record,state.legends)
       setDraft(savedDraft)
+      beginAutoSave(savedDraft)
       setHistory((previous) => [...previous.slice(0, historyIndex), savedDraft, ...previous.slice(historyIndex + 1)])
       setSaveState({ status: 'success', message: `Saved as version ${record.review.revision_number}.` })
       submission.reload()
       return record
     } catch (error) {
+      releaseAutoSave()
       if (error?.status === 401) window.location.replace('#/signin?reason=session-expired')
       else setSaveState({ status: 'error', message: errorMessage(error) })
       return null
@@ -584,7 +596,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
     setPlacementLegendId, setDrawingWireMethod, drawingWireMethod, drawingPending, setDrawingPending, editingSession, analysisRegion, setAnalysisRegion,
     scalePanel, setScalePanel, measurementFocus, blueprintOpacity, setBlueprintOpacity, history, historyIndex, notePointer, reloadPlan,
     placementCanvas, staleRoomsWarning, applyRuler, saveSheet, sheetModel, openRuler, openScale, selectPlanArea, useConnectionDefaults, selectedEntity,
-    focusWireHeight, focusDeviceHeight, focusWiring, repairEndpoint, repairPlacement, presentations, bomPreview, unsaved, selectItem, locateItem,
+    focusWireHeight, focusDeviceHeight, focusWiring, repairEndpoint, repairPlacement, presentations, bomPreview, unsaved, autoSaved, selectItem, locateItem,
     pushDraft, handleUndo, handleRedo, handleAddWall, handleUpdateWall, handleDeleteWall, excludeStaleRooms, updateSelected, updateDeviceType, updateRoom,
     updateSymbol, removeSymbol, moveWirePoint, handleAddWire, editWireNetwork, addEntity, saveReview, lists, setLists, submission, scores, toCheck,
     addRoom, openingKind, setOpeningKind, addOpening, updateOpening, removeOpening, acceptSuggestions, setScaleRevision, productPreview,

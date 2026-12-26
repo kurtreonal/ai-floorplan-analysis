@@ -352,6 +352,13 @@ All outputs are planning and estimation results, not approved electrical designs
   orange, and each counts only after a Designer confirms it. They are building parts: no symbol class,
   no price. In 3D the wall is cut open for them (`docs/DOORS_AND_WINDOWS_PLAN.md`).
 - Editing works in 2D and in 3D on the same draft, with undo and redo, and by keyboard.
+- Auto save: changes are kept on the server about a second after each one, and "Auto saved" shows
+  under the Save button. After a reload, a closed tab or a new sign-in they are back when the plan opens;
+  Undo returns to the saved plan. They are private to the Designer and are never counted, sent or shown
+  to anyone. "Save draft" still makes the version that others can see. If two windows change the
+  same plan, the second one says so instead of writing over the first.
+- Measure: click the first point, then the second, or hold the button and drag. The ends go to a wall
+  corner, a wall or the middle of a device nearby; Shift keeps the line straight. Each end can be dragged.
 - Legend artwork: exact uploaded or source crops first, equivalent labels as
   fallback, a neutral marker when none exists; display images have transparent
   paper and trimmed margins. PEC reference images are available in Add/Edit legend.

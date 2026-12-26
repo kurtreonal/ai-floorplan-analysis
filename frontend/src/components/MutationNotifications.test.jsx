@@ -26,7 +26,7 @@ it('stays quiet when a reading is stopped, and says what failed', async () => {
 })
 
 // U8: the Client's pages say it themselves, so a second note would only repeat them. U11: so does the material list.
-it.each([['/api/client/projects'], ['/api/client/projects/5/request', 'PUT'], ['/api/client/projects/5/floor-plans/all'], ['/api/projects/5/client-decisions'], ['/api/projects/5/messages'], ['/api/projects/5/availability/1', 'DELETE'], ['/api/projects/5/client-pricing/automatic']])('stays quiet about %s', async (path, method) => {
+it.each([['/api/floor-plans/5/interpretation/working-copy', 'PUT'], ['/api/client/projects'], ['/api/client/projects/5/request', 'PUT'], ['/api/client/projects/5/floor-plans/all'], ['/api/projects/5/client-decisions'], ['/api/projects/5/messages'], ['/api/projects/5/availability/1', 'DELETE'], ['/api/projects/5/client-pricing/automatic']])('stays quiet about %s', async (path, method) => {
   render(<MutationNotifications/>)
   await send(path, method)
   await send('/api/projects/5/floors')

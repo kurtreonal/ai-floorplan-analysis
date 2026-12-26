@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import { workflowRequest } from '../../api/clientWorkflow.js'
-import { DemoInterpretationApiError, fetchDemoInterpretation, saveDemoLayout, saveDemoReview } from '../../api/demoInterpretation.js'
+import { DemoInterpretationApiError, fetchDemoInterpretation, fetchWorkingCopy, saveDemoLayout, saveDemoReview, saveWorkingCopy } from '../../api/demoInterpretation.js'
 import { listFloorPlans } from '../../api/floorPlans.js'
 import { fetchProject } from '../../api/projects.js'
 import { fetchReviewImage } from '../../api/reviewImages.js'
@@ -17,7 +17,7 @@ const shown = vi.hoisted(() => ({ flat: null, solid: null }))
 vi.mock('./DemoInterpretationCanvas.jsx', () => ({ DemoInterpretationCanvas: props => { shown.flat = props; return <div data-testid="flat-plan"/> } }))
 vi.mock('./DraftRoomPreview.jsx', () => ({ DraftRoomPreview: props => { shown.solid = props; return <div data-testid="solid-plan"/> } }))
 vi.mock('../estimation/BOMPanel.jsx', () => ({ BOMPanel: vi.fn(() => <div>Full price table</div>) }))
-vi.mock('../../api/demoInterpretation.js', async () => ({ ...(await vi.importActual('../../api/demoInterpretation.js')), fetchDemoInterpretation: vi.fn(), saveDemoReview: vi.fn(), saveDemoLayout: vi.fn() }))
+vi.mock('../../api/demoInterpretation.js', async () => ({ ...(await vi.importActual('../../api/demoInterpretation.js')), fetchDemoInterpretation: vi.fn(), fetchWorkingCopy: vi.fn(), saveWorkingCopy: vi.fn(), discardWorkingCopy: vi.fn(async () => null), saveDemoReview: vi.fn(), saveDemoLayout: vi.fn() }))
 vi.mock('../../api/clientWorkflow.js', async () => ({ ...(await vi.importActual('../../api/clientWorkflow.js')), workflowRequest: vi.fn() }))
 vi.mock('../../api/projects.js', async () => ({ ...(await vi.importActual('../../api/projects.js')), fetchProject: vi.fn() }))
 vi.mock('../../api/floorPlans.js', async () => ({ ...(await vi.importActual('../../api/floorPlans.js')), listFloorPlans: vi.fn() }))
@@ -58,6 +58,8 @@ beforeEach(() => {
   saveDemoReview.mockReset().mockImplementation(async (_floorPlanId, body) => ({ ...structuredClone(record), review: { id: 1, reviewed_by_user_id: 2, created_at: '2026-09-09T00:00:00Z', ...body,
     revision_number: (body.expected_revision_number || 0) + 1, symbols: body.symbols.map(symbol => ({ ...symbol, class_id: 4, class_name: 'Approved light' })) } }))
   saveDemoLayout.mockReset()
+  fetchWorkingCopy.mockReset().mockResolvedValue(null)
+  saveWorkingCopy.mockReset().mockImplementation(async (id, body) => ({ version: body.expected_version + 1 }))
   vi.stubGlobal('Image', LoadedImage)
   vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('No network in tests'))))
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })
@@ -702,6 +704,28 @@ describe('wires', () => {
 })
 
 describe('saving and sending', () => {
+  it('brings back what was changed and not saved before a reload, and Undo returns to the saved plan', async () => {
+    await open()
+    const saved = structuredClone(draft())
+    cleanup()
+    fetchWorkingCopy.mockResolvedValue({ version: 3, draft: { ...saved, symbols: [] } })
+    await open()
+    expect(draft().symbols).toEqual([])
+    expect(shown.flat.notice.text).toMatch(/^Your changes are back/)
+    expect(screen.getByText('Auto saved')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Save draft' }).disabled).toBe(false)
+    press('Undo')
+    expect(draft()).toEqual(saved)
+    expect(saveDemoReview).not.toHaveBeenCalled()
+  })
+  it('opens the saved plan when the kept changes cannot be read, and never asks for them without a designer', async () => {
+    fetchWorkingCopy.mockRejectedValue(new Error('offline'))
+    await open()
+    expect(draft().symbols).toHaveLength(1)
+    cleanup(); fetchWorkingCopy.mockClear()
+    await open({ session: { user: { role: 'ADMIN' } } })
+    expect(fetchWorkingCopy).not.toHaveBeenCalled()
+  })
   it('saves a new version each time and says which', async () => {
     await open()
     expect(shown.flat.notice).toBeNull()

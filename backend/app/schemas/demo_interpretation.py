@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, model_validator, model_serializer
 
@@ -272,6 +272,32 @@ class DemoCompletenessChecklist(DemoSchema):
             self.scale_evidence,
             self.observed_wiring,
         )
+
+
+class WorkingCopyDraft(DemoSchema):
+    """The editor's own lists as they are, half-drawn things too. The strict checks run when the plan is saved."""
+    walls: list[dict[str, Any]]
+    rooms: list[dict[str, Any]]
+    symbols: list[dict[str, Any]]
+    wirings: list[dict[str, Any]]
+    openings: list[dict[str, Any]]
+
+
+class WorkingCopyRequest(DemoSchema):
+    candidate_run_id: Annotated[str, Field(min_length=1, max_length=200)]
+    base_revision_number: Annotated[StrictInt, Field(ge=0)]
+    # The version this window read or wrote last; 0 for the first one.
+    expected_version: Annotated[StrictInt, Field(ge=0)]
+    draft: WorkingCopyDraft
+
+
+class WorkingCopySaved(DemoSchema):
+    version: int
+    updated_at: datetime
+
+
+class WorkingCopyResponse(WorkingCopySaved):
+    draft: WorkingCopyDraft
 
 
 class DemoDatasetApprovalDecision(DemoSchema):

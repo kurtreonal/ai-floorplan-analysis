@@ -11,8 +11,12 @@ from app.schemas.demo_interpretation import (
     DemoLayoutSaveRequest,
     DemoReviewRequest,
     DemoReviewResponse,
+    WorkingCopyRequest,
+    WorkingCopyResponse,
+    WorkingCopySaved,
 )
 from app.schemas.layout import LayoutResponse
+from app.services import review_working_copy_service
 from app.services.demo_interpretation_service import (
     DemoInterpretationError,
     DemoInterpretationRecord,
@@ -59,6 +63,8 @@ MESSAGES = {
     'OBSERVED_WIRING_INCOMPLETE': 'A traced wire is marked partial. Finish tracing it, or reject it, before approving the plan for layout.',
     'OBSERVED_WIRING_ELEVATION_REQUIRED': 'A wire has no height. Set its height above the floor and save again.',
     'DEVICE_MOUNTING_HEIGHT_REQUIRED': "A device connected to a wire has no mounting height. Set the device's mounting height and save again.",
+    'WORKING_COPY_ELSEWHERE': 'This plan was changed in another window. Reload the page to see those changes.',
+    'WORKING_COPY_TOO_LARGE': 'These changes are too large to keep. Save the plan.',
     'DEVICE_NOT_ON_MOUNTING_WALL': 'A wall-mounted device is not on its wall. Move it onto the wall or choose another wall, then save again.',
 }
 
@@ -72,6 +78,8 @@ def _error(error: DemoInterpretationError) -> HTTPException:
         "REVIEW_NOT_FOUND": status.HTTP_404_NOT_FOUND,
         "STALE_INTERPRETATION_RUN": status.HTTP_409_CONFLICT,
         "STALE_REVIEW_REVISION": status.HTTP_409_CONFLICT,
+        "WORKING_COPY_ELSEWHERE": status.HTTP_409_CONFLICT,
+        "WORKING_COPY_TOO_LARGE": status.HTTP_413_CONTENT_TOO_LARGE,
         "REVIEW_HAS_UNRESOLVED_TARGETS": status.HTTP_409_CONFLICT,
         "CHECKLIST_PENDING": status.HTTP_409_CONFLICT,
         "METRIC_INPUTS_UNRESOLVED": status.HTTP_409_CONFLICT,
@@ -93,6 +101,8 @@ def _error(error: DemoInterpretationError) -> HTTPException:
         "REVIEW_NOT_FOUND",
         "STALE_INTERPRETATION_RUN",
         "STALE_REVIEW_REVISION",
+        "WORKING_COPY_ELSEWHERE",
+        "WORKING_COPY_TOO_LARGE",
         "REVIEW_INCOMPLETE",
         "REVIEW_HAS_UNRESOLVED_TARGETS",
         "CHECKLIST_PENDING",
@@ -182,6 +192,49 @@ def get_interpretation(
                 processing_job_id=processing_job_id,
             )
         )
+    except DemoInterpretationError as error:
+        raise _error(error) from None
+
+
+WORKING_COPY_URL = "/api/floor-plans/{floor_plan_id}/interpretation/working-copy"
+
+
+@router.get(WORKING_COPY_URL, response_model=WorkingCopyResponse | None)
+def get_working_copy(
+    floor_plan_id: Annotated[int, Path(gt=0)],
+    processing_job_id: Annotated[int, Query(gt=0)],
+    current_user: User = Depends(require_roles("DESIGNER")),
+    session: Session = Depends(get_db),
+):
+    try:
+        return review_working_copy_service.read(session, current_user=current_user, floor_plan_id=floor_plan_id, processing_job_id=processing_job_id)
+    except DemoInterpretationError as error:
+        raise _error(error) from None
+
+
+@router.put(WORKING_COPY_URL, response_model=WorkingCopySaved)
+def put_working_copy(
+    payload: WorkingCopyRequest,
+    floor_plan_id: Annotated[int, Path(gt=0)],
+    current_user: User = Depends(require_roles("DESIGNER")),
+    session: Session = Depends(get_db),
+):
+    try:
+        return review_working_copy_service.write(session, current_user=current_user, floor_plan_id=floor_plan_id, payload=payload)
+    except DemoInterpretationError as error:
+        raise _error(error) from None
+
+
+@router.delete(WORKING_COPY_URL, status_code=status.HTTP_204_NO_CONTENT)
+def delete_working_copy(
+    floor_plan_id: Annotated[int, Path(gt=0)],
+    processing_job_id: Annotated[int, Query(gt=0)],
+    version: Annotated[int, Query(gt=0)],
+    current_user: User = Depends(require_roles("DESIGNER")),
+    session: Session = Depends(get_db),
+) -> None:
+    try:
+        review_working_copy_service.discard(session, current_user=current_user, floor_plan_id=floor_plan_id, processing_job_id=processing_job_id, version=version)
     except DemoInterpretationError as error:
         raise _error(error) from None
 
