@@ -8,7 +8,9 @@ import { CanonicalScene } from './CanonicalScene.jsx'
 import { DraftWiring3D } from './DraftWiring3D.jsx'
 import { DrawingPlane3D } from './DrawingPlane3D.jsx'
 import { PlacePlane3D } from './PlacePlane3D.jsx'
+import { LAMPS_OFF, switchLamp } from './lamps.js'
 import { StudioCanvas } from './StudioCanvas.jsx'
+import { Lamps3D, StudioLight } from './StudioLight.jsx'
 import { ViewerCameraControls } from './ViewerCameraControls.jsx'
 
 vi.mock('@react-three/fiber', () => ({
@@ -54,9 +56,9 @@ describe('the 3D view', () => {
     expect(select).toHaveBeenCalledTimes(3)
     expect(nothing).toHaveBeenCalledOnce()
   })
-  it('lets a device or a wire end be dragged while one thing at most is selected, and holds the camera still', () => {
+  it('lets a wire end be dragged while one thing at most is selected, and holds the camera still', () => {
     const move = vi.fn(), view = render(<StudioCanvas scene={scene} onMoveSymbol={move} onMoveWirePoint={move}/>)
-    expect(part(CanonicalScene).onMoveSymbol).toBe(move)
+    expect(part(CanonicalScene).onMoveSymbol).toBeUndefined()
     expect(part(DraftWiring3D).onMoveWirePoint).toBe(move)
     expect(part(ViewerCameraControls).enabled).toBe(true)
     act(() => part(CanonicalScene).onDraggingChange(true))
@@ -78,6 +80,13 @@ describe('the 3D view', () => {
     expect(part(ViewerCameraControls).leftOrbit).toBe(false)
     expect(part(CanonicalScene).onMoveSymbol).toBeUndefined()
     view.rerender(<StudioCanvas scene={scene} onMoveSymbol={move}/>)
+    expect(part(ViewerCameraControls).leftOrbit).toBe(true)
+  })
+  it('lets only the device be dragged that Move was chosen for, and still turns beside it', () => {
+    const move = vi.fn(), place = vi.fn()
+    render(<StudioCanvas closeUp scene={scene} navigationMode="move" placing={{ family: 'outlet', moves: 's1', onPlace: place }} onMoveSymbol={move} onSelectSymbol={vi.fn()}/>)
+    expect(part(CanonicalScene)).toMatchObject({ onMoveSymbol: move, movingId: 's1', onSelectSymbol: undefined })
+    expect(part(PlacePlane3D).moves).toBe('s1')
     expect(part(ViewerCameraControls).leftOrbit).toBe(true)
   })
   it('starts above the plan for the glide, and keeps the camera where it is while the plan changes', () => {
@@ -106,5 +115,86 @@ describe('the 3D view', () => {
     ask()
     view.rerender(<StudioCanvas scene={{ ...scene }} {...props}/>)
     expect(screen.queryByRole('group', { name: 'Choose connection target' })).toBeNull()
+  })
+})
+
+describe('looking at a device', () => {
+  const outlet = { id: 's1', position: [2, 0, 3], presentation: { family: 'outlet', label: 'Duplex outlet' } }, plan = { ...scene, width: 10, depth: 10, unitsPerMeter: 1, symbols: [outlet] }
+  const camera = () => ({ current: { visit: vi.fn(), back: vi.fn(), overview: vi.fn() } }), click = { delta: 0, button: 0 }
+  const right = (from, to = from) => {
+    const viewport = screen.getByRole('region', { name: '3D viewer' })
+    fireEvent.pointerDown(viewport, { button: 2, clientX: from, clientY: 10 }); fireEvent.pointerUp(viewport, { button: 2, clientX: to, clientY: 10 })
+    act(() => part(CanonicalScene).onSymbolMenu('s1', { button: 2, clientX: to, clientY: 10 }))
+  }
+  it('flies to the device that is clicked, and back on a click beside everything or Escape', () => {
+    const controlsRef = camera(), select = vi.fn()
+    render(<StudioCanvas closeUp scene={plan} controlsRef={controlsRef} onSelectSymbol={select}/>)
+    press(10); part(CanonicalScene).onSelectSymbol('s1', click)
+    expect(select).toHaveBeenCalledExactlyOnceWith('s1', click)
+    expect(controlsRef.current.visit.mock.calls[0][1]).toEqual([2, .3, 3])
+    canvas().onPointerMissed({ button: 0 })
+    expect(controlsRef.current.back).toHaveBeenCalledOnce()
+    screen.getByRole('region', { name: '3D viewer' }).focus()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(controlsRef.current.back).toHaveBeenCalledTimes(2)
+  })
+  it('leaves a device on a click on its wall, and picks the wall when no device is looked at', () => {
+    const controlsRef = camera(), wall = vi.fn(), nothing = vi.fn()
+    render(<StudioCanvas closeUp scene={plan} controlsRef={controlsRef} onSelectSymbol={vi.fn()} onSelectWall={wall} onSelectNothing={nothing}/>)
+    controlsRef.current.back.mockReturnValueOnce(true)
+    press(10); part(CanonicalScene).onSelectWall('w1', click)
+    expect(nothing).toHaveBeenCalledOnce(); expect(wall).not.toHaveBeenCalled()
+    controlsRef.current.back.mockReturnValueOnce(false)
+    press(10); part(CanonicalScene).onSelectWall('w1', click)
+    expect(wall).toHaveBeenCalledExactlyOnceWith('w1', click)
+  })
+  it('stays where it is while several are being chosen, after a turn, and where a plan is not looked at this way', () => {
+    const controlsRef = camera(), view = render(<StudioCanvas closeUp scene={plan} controlsRef={controlsRef} onSelectSymbol={vi.fn()}/>)
+    press(10); part(CanonicalScene).onSelectSymbol('s1', { ...click, shiftKey: true })
+    press(10, 60); part(CanonicalScene).onSelectSymbol('s1', click)
+    view.rerender(<StudioCanvas scene={plan} controlsRef={controlsRef} onSelectSymbol={vi.fn()}/>)
+    press(10); part(CanonicalScene).onSelectSymbol('s1', click)
+    expect(controlsRef.current.visit).not.toHaveBeenCalled()
+    expect(part(CanonicalScene).onSymbolMenu).toBeUndefined()
+  })
+  it('opens a menu on a short right click, not after sliding', () => {
+    const controlsRef = camera(), ask = vi.fn()
+    render(<StudioCanvas closeUp scene={plan} controlsRef={controlsRef} onAskMove={ask}/>)
+    right(10, 60); expect(screen.queryByRole('menu')).toBeNull()
+    right(10); expect(screen.getByRole('menu', { name: 'Duplex outlet' })).toBeTruthy()
+    expect(screen.getAllByRole('menuitem').map(item => item.textContent)).toEqual(['Look closer', 'Move', 'Whole plan'])
+    expect(document.activeElement.textContent).toBe('Look closer')
+    fireEvent.keyDown(document.activeElement, { key: 'ArrowDown' }); fireEvent.click(document.activeElement)
+    expect(ask).toHaveBeenCalledExactlyOnceWith('s1'); expect(screen.queryByRole('menu')).toBeNull()
+    right(10); fireEvent.keyDown(document.activeElement, { key: 'Escape' })
+    expect(screen.queryByRole('menu')).toBeNull(); expect(controlsRef.current.back).not.toHaveBeenCalled()
+    right(10); fireEvent.click(screen.getByRole('menuitem', { name: 'Whole plan' }))
+    expect(controlsRef.current.overview).toHaveBeenCalledOnce()
+  })
+  it('switches a lamp from its menu, and lights the lamps that are on', () => {
+    const lamp = { ...plan.symbols[0], id: 's1', presentation: { family: 'round-light', label: 'Downlight' } }, onSwitchLight = vi.fn(), withLamp = { ...plan, symbols: [lamp, { ...lamp, id: 's2' }] }
+    const view = render(<StudioCanvas closeUp scene={withLamp} controlsRef={camera()} onSwitchLight={onSwitchLight} lights={LAMPS_OFF}/>)
+    expect(part(Lamps3D).lamps).toEqual([])
+    right(10); fireEvent.click(screen.getByRole('menuitem', { name: 'Light on' }))
+    expect(onSwitchLight).toHaveBeenCalledExactlyOnceWith('s1')
+    view.rerender(<StudioCanvas closeUp night scene={withLamp} controlsRef={camera()} onSwitchLight={onSwitchLight} lights={switchLamp(LAMPS_OFF, 's1')}/>)
+    expect(part(Lamps3D)).toMatchObject({ night: true, lamps: [{ id: 's1' }] })
+    expect(part(StudioLight).night).toBe(true)
+    right(10); expect(screen.getByRole('menuitem', { name: 'Light off' })).toBeTruthy()
+  })
+  it('opens the menu when a finger is held on a device, without Move for someone who may only look', () => {
+    vi.useFakeTimers()
+    try {
+      render(<StudioCanvas closeUp scene={plan} controlsRef={camera()}/>)
+      const viewport = screen.getByRole('region', { name: '3D viewer' }), hold = () => {
+        fireEvent.pointerDown(viewport, { button: 0, pointerType: 'touch', clientX: 10, clientY: 10 })
+        part(CanonicalScene).onPressSymbol('s1', { pointerType: 'touch', clientX: 10, clientY: 10 })
+      }
+      hold(); fireEvent.pointerMove(viewport, { clientX: 60, clientY: 10 }); act(() => vi.advanceTimersByTime(700))
+      expect(screen.queryByRole('menu')).toBeNull()
+      fireEvent.pointerUp(viewport, { clientX: 60, clientY: 10 })
+      hold(); act(() => vi.advanceTimersByTime(700))
+      expect(screen.getAllByRole('menuitem').map(item => item.textContent)).toEqual(['Look closer', 'Whole plan'])
+    } finally { vi.useRealTimers() }
   })
 })

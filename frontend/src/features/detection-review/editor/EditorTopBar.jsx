@@ -6,6 +6,14 @@ import { floating, LinkButton, Pill, PillButton, RoundButton } from './pills.jsx
 
 const round = 'grid size-11 shrink-0 place-items-center rounded-full text-foreground transition-colors duration-150 hover:bg-accent focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring'
 
+// What became of the changes nobody saved yet. "Save draft" still makes the version others can see.
+const KEPT = { saving: 'Auto saving…', kept: 'Auto saved', failed: 'Not auto saved. Trying again…', elsewhere: 'Changed in another window. Reload to see it.' }
+function Kept({ status, at }) {
+  const wrong = ['failed', 'elsewhere'].includes(status)
+  return <span role="status" className={cn('pointer-events-none absolute top-[calc(100%+4px)] right-0 rounded-md bg-[#fafbfc]/90 px-1.5 text-[15px] whitespace-nowrap text-muted-foreground', wrong ? 'font-semibold text-destructive' : '@max-[900px]/ed:sr-only')}>
+    {KEPT[status]}{status === 'kept' && at && ` ${at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`}</span>
+}
+
 /** The less-used things of a plan. `groups` are lists of {label, href} or {label, onSelect}. */
 // Focus goes back to the plan's name, unless the choice opened something that took it.
 function PlanMenu({ title, groups }) {
@@ -33,7 +41,7 @@ function WhatNow({ now, next, onAbout, onNext }) {
   </section>
 }
 
-export function EditorTopBar({ project, planName, menu, bell, now, next, onAbout, onNext, view, onView, canUndo, canRedo, onUndo, onRedo, canEdit, saved, saving, onSave, canSend, onSend, drawing = false }) {
+export function EditorTopBar({ project, planName, menu, bell, now, next, onAbout, onNext, view, onView, canUndo, canRedo, onUndo, onRedo, canEdit, saved, saving, onSave, canSend, onSend, drawing = false, kept }) {
   return <header className="pointer-events-none absolute inset-x-3.5 top-3.5 z-6 flex items-center gap-x-3 gap-y-2.5 @max-[1290px]/ed:flex-wrap @max-[900px]/ed:inset-x-2 @max-[900px]/ed:top-2 @max-[900px]/ed:gap-x-1.5 @max-[900px]/ed:gap-y-2">
     <h1 className="sr-only">Plan editor, {[project.name, planName].filter(Boolean).join(', ')}</h1>
     <div className="flex min-w-0 items-center gap-2 @max-[900px]/ed:flex-[1_1_calc(100%-90px)] @max-[900px]/ed:gap-1.5">
@@ -49,7 +57,7 @@ export function EditorTopBar({ project, planName, menu, bell, now, next, onAbout
       {canEdit && <>
         <RoundButton icon="undo" label="Undo" disabled={!canUndo} onClick={onUndo} className="@max-[900px]/ed:order-2"/>
         <RoundButton icon="redo" label="Redo" disabled={!canRedo} onClick={onRedo} className="@max-[900px]/ed:order-2"/>
-        <Button variant="outline" disabled={saved} aria-disabled={saving} onClick={() => { if (!saving) onSave() }} className={cn(floating, 'rounded-full disabled:text-muted-foreground disabled:opacity-100 @max-[900px]/ed:order-2 @max-[900px]/ed:px-3.25 [&_svg]:@max-[900px]/ed:hidden')}><Icon name="save"/>{saving ? 'Saving…' : saved ? 'Saved' : 'Save draft'}</Button>
+        <div className="relative @max-[900px]/ed:order-2"><Button variant="outline" disabled={saved} aria-disabled={saving} onClick={() => { if (!saving) onSave() }} className={cn(floating, 'rounded-full disabled:text-muted-foreground disabled:opacity-100 @max-[900px]/ed:px-3.25 [&_svg]:@max-[900px]/ed:hidden')}><Icon name="save"/>{saving ? 'Saving…' : saved ? 'Saved' : 'Save draft'}</Button>{!saved && kept && KEPT[kept.status] && <Kept {...kept}/>}</div>
         {canSend && <Button id="plan-send" aria-disabled={saving} onClick={() => { if (!saving) onSend() }} className="pointer-events-auto rounded-full @max-[900px]/ed:order-1 @max-[900px]/ed:px-3.25">Send{' '}<span className="-ml-1 @max-[900px]/ed:sr-only">for review</span></Button>}
       </>}
     </div>

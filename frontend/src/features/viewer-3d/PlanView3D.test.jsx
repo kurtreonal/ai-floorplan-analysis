@@ -16,11 +16,26 @@ function open(props) {
   act(() => { seen.props.controlsRef.current = seen.view; seen.props.onControlsReady() })
 }
 
-it('looks like the editor, and nothing in it can be picked or changed', () => {
+it('looks like the editor, and nothing in it can be moved or changed', () => {
   open()
   expect(seen.props).toMatchObject({ signs: true, wallTop: 2.5 })
-  expect(Object.keys(seen.props).filter(name => /^on(Select|Move|Update|Add)/.test(name))).toEqual([])
+  expect(Object.keys(seen.props).filter(name => /^on(Select|Move|Update|Add|Ask)/.test(name))).toEqual(['onSelectSymbol', 'onSelectNothing']) // only to know which lamp is looked at
   expect(seen.view.overview).toHaveBeenCalledOnce()
+})
+it('shows the night with its lamps on, and switches the lamp that is looked at', () => {
+  const lamp = { id: 'l1', position: [0, 2.5, 0], presentation: { family: 'round-light' } }
+  open({ scene: { ...scene, symbols: [lamp, { ...lamp, id: 'l2' }] } })
+  expect(seen.props).toMatchObject({ night: false, lights: { all: false, except: [] } })
+  press('Night')
+  expect(seen.props).toMatchObject({ night: true, lights: { all: true, except: [] } })
+  act(() => seen.props.onSelectSymbol('l1'))
+  press('Light off')
+  expect(seen.props.lights).toEqual({ all: true, except: ['l1'] })
+  expect(screen.getByRole('button', { name: 'All lights' }).getAttribute('aria-pressed')).toBe('false')
+  press('All lights')
+  expect(seen.props.lights).toEqual({ all: true, except: [] })
+  act(() => seen.props.onSelectNothing())
+  expect(screen.queryByRole('button', { name: /^Light o/ })).toBeNull()
 })
 it('turns, zooms and shows the whole walls', () => {
   open()

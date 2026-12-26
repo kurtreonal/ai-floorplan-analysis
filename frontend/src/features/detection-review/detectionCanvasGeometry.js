@@ -23,7 +23,7 @@ export function focusCanvasItem(draft, selection, viewport, current) {
   const item = draft?.[`${selection?.kind}s`]?.find(value => value.id === selection.id && value.disposition !== 'rejected')
   if (!item) return null
   const points = (selection.kind === 'symbol' ? [item.center]
-    : selection.kind === 'wiring' ? item.points
+    : ['wiring', 'opening'].includes(selection.kind) ? item.points
       : selection.kind === 'room' ? item.boundary : [item.start, item.end])?.filter(point => point && [point.x, point.y].every(Number.isFinite))
   if (!points?.length || !(viewport.width > 0 && viewport.height > 0)) return null
   const xs = points.map(point => point.x), ys = points.map(point => point.y)

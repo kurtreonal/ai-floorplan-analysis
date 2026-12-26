@@ -11,21 +11,22 @@ import { Loading } from '../../components/ui/loading.jsx'
 import { NativeSelect } from '../../components/ui/native-select.jsx'
 import { useSend } from '../../lib/useSend.js'
 import { materialOptions } from './materialOptions.js'
-import { defaultsInWords, FIRST_VIEW, HEIGHTS, numberError, SCALE, WIRES, wiresFor } from './planDefaults.js'
+import { defaultsInWords, FIRST_VIEW, HEIGHTS, numberError, OPENINGS, SCALE, upsideDown, WIRES, wiresFor } from './planDefaults.js'
 import { SettingsHeading } from './SettingsHeading.jsx'
 import { useSharedSettings } from './useSharedSettings.js'
 
 const GRID = 'grid grid-cols-2 items-start gap-x-5 gap-y-4.5 phone:grid-cols-1'
-const NumberField = ({ field, form, put, tried, className }) => <FormField label={field.label} hint={field.hint} className={className} error={tried ? numberError(form[field.key], field) : ''}>
+const NumberField = ({ field, form, put, tried, wrong, className }) => <FormField label={field.label} hint={field.hint} className={className} error={tried ? numberError(form[field.key], field) || wrong : ''}>
   {props => <Input inputMode={field.whole ? 'numeric' : 'decimal'} autoComplete="off" value={form[field.key]} onChange={event => put({ [field.key]: event.target.value })} {...props}/>}</FormField>
 const Tick = ({ checked, onChange, hint, children }) => <label className="flex min-h-11 w-fit cursor-pointer items-start gap-3 py-1"><Checkbox checked={checked} onChange={event => onChange(event.target.checked)}/><span>{children}{hint && <span className="block text-[15px] text-muted-foreground">{hint}</span>}</span></label>
 const numbers = fields => [settings => Object.fromEntries(fields.map(({ key }) => [key, String(settings[key] ?? '')])), form => Object.fromEntries(fields.map(({ key }) => [key, Number(form[key])])), form => fields.some(field => numberError(form[field.key], field))]
 const picked = keys => settings => Object.fromEntries(keys.map(key => [key, settings[key]]))
-const [heightsOf, heightsBody, heightsWrong] = numbers(HEIGHTS), [scaleOf, scaleBody, scaleWrong] = numbers([SCALE])
+const [heightsOf, heightsBody, heightsWrong] = numbers(HEIGHTS), [openingsOf, openingsBody, openingsWrong] = numbers(OPENINGS), [scaleOf, scaleBody, scaleWrong] = numbers([SCALE])
 
 /** Each group is one sentence until someone changes it: { id, title, start: settings => form, body: form => fields, wrong, Fields }. */
 const GROUPS = [
   { id: 'heights', title: 'Heights and wires', start: heightsOf, body: heightsBody, wrong: heightsWrong, Fields: props => <div className={GRID}>{HEIGHTS.map(field => <NumberField key={field.key} field={field} {...props}/>)}</div> },
+  { id: 'openings', title: 'Doors and windows', start: openingsOf, body: openingsBody, wrong: form => openingsWrong(form) || upsideDown(form), Fields: props => <div className={GRID}>{OPENINGS.map(field => <NumberField key={field.key} field={field} wrong={field.key === 'window_top_height_meters' && upsideDown(props.form) ? 'The top must be above the bottom.' : ''} {...props}/>)}</div> },
   { id: 'wires', title: 'Standard wires', start: picked(WIRES.map(([key]) => key)), body: form => form, Fields: ({ form, put, materials }) => <div className="flex max-w-155 flex-col gap-4.5">{WIRES.map(([key, label]) => {
     const options = materialOptions(wiresFor(key, materials)), kept = form[key] != null && !options.some(option => option.id === form[key])
     return <div key={key} className="flex items-end gap-2.5"><FormField label={label} className="min-w-0 flex-1">{props => <Combobox options={kept ? [{ id: form[key], label: materials?.find(item => item.id === form[key])?.name || 'The product you have now' }, ...options] : options} value={form[key]} onChange={id => put({ [key]: id })} placeholder="No standard" {...props}/>}</FormField>

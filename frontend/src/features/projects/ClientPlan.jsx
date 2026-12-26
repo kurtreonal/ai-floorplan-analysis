@@ -8,7 +8,7 @@ import { Viewer3DErrorBoundary } from '../viewer-3d/Viewer3DErrorBoundary.jsx'
 import { layoutName, planOf } from './clientPlan.js'
 
 const Solid = lazy(() => import('../viewer-3d/PlanView3D.jsx').then(module => ({ default: module.PlanView3D })))
-const LAYERS = { source: false, walls: true, rooms: false, symbols: true, wirings: true, dimensions: false, names: false }
+const LAYERS = { source: false, walls: true, openings: true, rooms: false, symbols: true, wirings: true, dimensions: false, names: false }
 const BOX = 'max-h-[78dvh] w-full rounded-lg border border-border'
 /** The box has the shape of the plan, within reason, in 2D and in 3D. */
 const shape = plan => ({ aspectRatio: Math.min(Math.max(plan.shape || 1.25, 1), 1.9) })

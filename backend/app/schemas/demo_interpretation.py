@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, model_validator, model_serializer
 
@@ -21,6 +21,9 @@ MarkerState = Literal["complete", "pending", "not_applicable"]
 
 class DemoSchema(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+OpeningSwing = Literal['start_left', 'start_right', 'end_left', 'end_right']
 
 
 class DemoPoint(DemoSchema):
@@ -71,12 +74,14 @@ class DemoSymbolReview(DemoSchema):
     mounting_height_source: Literal['ved_default','ved_automatic','drawing','designer'] | None = None
     terminal_offset_meters: Annotated[StrictInt | StrictFloat, Field(ge=-10, le=10, allow_inf_nan=False)] | None = None
     gang_count_confirmed: StrictBool = False
+    # Homerun marks only: the panelboard symbol a designer chose when the drawing has several.
+    homerun_panel_id: EntityId | None = None
 
     @model_serializer(mode='wrap')
     def omit_unset_gang_confirmation(self, handler):
         value=handler(self)
         if not self.gang_count_confirmed:value.pop('gang_count_confirmed',None)
-        for key in ('mounting_reference','mounting_height_source','terminal_offset_meters'):
+        for key in ('mounting_reference','mounting_height_source','terminal_offset_meters','homerun_panel_id'):
             if getattr(self,key) is None:value.pop(key,None)
         return value
 
@@ -86,6 +91,26 @@ class DemoOpeningReview(DemoSchema):
     disposition: ReviewDisposition
     kind: Literal["door", "window"]
     points: Annotated[list[DemoPoint], Field(min_length=2, max_length=256)]
+    # Unset means the shared default applies. Swing names the end with the hinges and the
+    # side the door opens to, looking from the first point to the second.
+    sill_height_meters: Annotated[StrictInt | StrictFloat, Field(ge=0, le=100, allow_inf_nan=False)] | None = None
+    top_height_meters: Annotated[StrictInt | StrictFloat, Field(gt=0, le=100, allow_inf_nan=False)] | None = None
+    swing: OpeningSwing | None = None
+
+    @model_validator(mode='after')
+    def possible_opening(self):
+        if None not in (self.sill_height_meters, self.top_height_meters) and self.top_height_meters <= self.sill_height_meters:
+            raise ValueError('The top of an opening must be above its bottom.')
+        if self.swing is not None and self.kind != 'door':
+            raise ValueError('Only a door has a swing.')
+        return self
+
+    @model_serializer(mode='wrap')
+    def omit_unset_details(self, handler):
+        value = handler(self)
+        for key in ('sill_height_meters', 'top_height_meters', 'swing'):
+            if getattr(self, key) is None: value.pop(key, None)
+        return value
 
 
 class DemoPanelReview(DemoSchema):
@@ -249,6 +274,32 @@ class DemoCompletenessChecklist(DemoSchema):
         )
 
 
+class WorkingCopyDraft(DemoSchema):
+    """The editor's own lists as they are, half-drawn things too. The strict checks run when the plan is saved."""
+    walls: list[dict[str, Any]]
+    rooms: list[dict[str, Any]]
+    symbols: list[dict[str, Any]]
+    wirings: list[dict[str, Any]]
+    openings: list[dict[str, Any]]
+
+
+class WorkingCopyRequest(DemoSchema):
+    candidate_run_id: Annotated[str, Field(min_length=1, max_length=200)]
+    base_revision_number: Annotated[StrictInt, Field(ge=0)]
+    # The version this window read or wrote last; 0 for the first one.
+    expected_version: Annotated[StrictInt, Field(ge=0)]
+    draft: WorkingCopyDraft
+
+
+class WorkingCopySaved(DemoSchema):
+    version: int
+    updated_at: datetime
+
+
+class WorkingCopyResponse(WorkingCopySaved):
+    draft: WorkingCopyDraft
+
+
 class DemoDatasetApprovalDecision(DemoSchema):
     decision: Literal["approved", "rejected"]
     assignment_id: Annotated[StrictInt, Field(gt=0)]
@@ -351,6 +402,7 @@ class DemoRoutingContext(DemoSchema):
     ceiling_height_meters:float|None=None
     applied_defaults_revision:int|None=None
     mounting_defaults: dict[str,float] = Field(default_factory=lambda:dict(VED_CENTER_HEIGHTS))
+    opening_defaults: dict[str,float] | None = None
     pixels_per_meter: Annotated[StrictInt | StrictFloat, Field(gt=0, le=1_000_000, allow_inf_nan=False)] | None = None
     floor_elevation_meters: Annotated[float, Field(ge=-10000, le=10000, allow_inf_nan=False)] | None = None
 

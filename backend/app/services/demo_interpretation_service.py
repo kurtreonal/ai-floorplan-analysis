@@ -22,6 +22,7 @@ from app.models import (
     SymbolLegend,
     User,
 )
+from app.repositories import review_working_copy_repository
 from app.repositories.floor_plan_interpretation_repository import (
     add_review,
     find_latest_for_floor_plan,
@@ -69,8 +70,40 @@ class DemoInterpretationRecord:
     routing_context: dict | None = None
 
 
+def _opening_wall(points, walls):
+    """The wall a door or window sits in: both ends lie inside its thickness. None when no wall fits."""
+    best = None
+    for wall in walls:
+        a, b = wall["start"], wall["end"]
+        dx, dy = b["x"] - a["x"], b["y"] - a["y"]
+        length = math.hypot(dx, dy)
+        if length <= 0:
+            continue
+        along = [((p["x"] - a["x"]) * dx + (p["y"] - a["y"]) * dy) / length for p in points]
+        off = max(abs((p["x"] - a["x"]) * dy - (p["y"] - a["y"]) * dx) / length for p in points)
+        if min(along) < -1e-6 or max(along) > length + 1e-6 or off > wall["thickness_meters"] / 2 + 1e-6:
+            continue
+        if best is None or off < best[0]:
+            best = off, wall["id"]
+    return best and best[1]
+
+
+def _opening_details(opening, defaults):
+    """Heights are captured with the layout, so a later change of the shared defaults keeps it as it was."""
+    door = opening["kind"] == "door"
+    sill, top = opening.get("sill_height_meters"), opening.get("top_height_meters")
+    if sill is None:
+        sill = 0 if door else defaults["window_sill_height_meters"]
+    if top is None:
+        top = defaults["door_height_meters" if door else "window_top_height_meters"]
+    if top <= sill:
+        _fail("OPENING_HEIGHTS_INVALID")
+    return {"sill_height_meters": sill, "top_height_meters": top,
+            **({"swing": opening["swing"]} if opening.get("swing") else {})}
+
+
 def _routing_context(session, run):
-    from app.services.application_defaults_service import mounting_defaults
+    from app.services.application_defaults_service import mounting_defaults, opening_defaults
     floor = session.get(FloorPlan, run.floor_plan_id).project_floor_id
     elevation = latest_elevation(session, floor)
     scale = latest_scales(session,[run.floor_plan_page_id]).get(run.floor_plan_page_id)
@@ -81,7 +114,8 @@ def _routing_context(session, run):
         multiple_views=any(w.code=='separate_source_views' for w in candidate.payload.warnings))
     return {'floor_elevation_meters': float(elevation.elevation_meters)
             if elevation and elevation.elevation_meters is not None else None,
-            **metric,'mounting_defaults':{**mounting_defaults(session),**metric.get('mounting_defaults',{})}}
+            **metric,'opening_defaults':opening_defaults(session),
+            'mounting_defaults':{**mounting_defaults(session),**metric.get('mounting_defaults',{})}}
 
 
 def _fail(code: str) -> None:
@@ -238,6 +272,7 @@ def append_interpretation_review(
         _unique_ids(payload.walls, "WALL")
         _unique_ids(payload.rooms, "ROOM")
         _unique_ids(payload.symbols, "SYMBOL")
+        _unique_ids(payload.openings, "OPENING")
         _unique_ids(payload.observed_wiring, "WIRING")
         _unique_ids(payload.generated_wiring, "GENERATED_WIRING")
         if {w.id for w in payload.observed_wiring} & {w.id for w in payload.generated_wiring}:
@@ -256,6 +291,10 @@ def append_interpretation_review(
         }
         if any(not values.issubset(expected[name]) for name, values in supplied.items()):
             _fail("UNKNOWN_CANDIDATE_IDENTITY")
+        # Doors and windows are optional, so a review can be complete without an answer for each.
+        if not ({item.id for item in payload.openings if not item.id.startswith("manual-")}
+                <= {item.id for item in candidate.payload.openings.items}):
+            _fail("UNKNOWN_CANDIDATE_IDENTITY")
         if payload.review_complete and supplied != expected:
             _fail("REVIEW_INCOMPLETE")
 
@@ -264,6 +303,9 @@ def append_interpretation_review(
         for wall in payload.walls:
             _validate_bounds(wall.start, width=width, height=height)
             _validate_bounds(wall.end, width=width, height=height)
+        for opening in payload.openings:
+            for point in opening.points:
+                _validate_bounds(point, width=width, height=height)
         for room in payload.rooms:
             for point in room.boundary:
                 _validate_bounds(point, width=width, height=height)
@@ -406,6 +448,10 @@ def append_interpretation_review(
         from app.services.application_defaults_service import mounting_defaults
         document=mounting_document(document,legends,mounting_defaults(session))
         document.pop("expected_revision_number")
+        if document.get("openings"):
+            # The usual sizes this version was drawn with. A later change of the shared defaults keeps it as it was.
+            from app.services.application_defaults_service import opening_defaults
+            document["opening_defaults"] = opening_defaults(session)
         # Compatibility: older clients detach by removing an attachment. Persist
         # that intent as an endpoint opt-out instead of immediately reattaching.
         previous_document = _review_document(latest) if latest else {}
@@ -451,6 +497,8 @@ def append_interpretation_review(
         from app.services.plan_naming_service import shown_name
         log_activity(session,current_user,'DRAFT_SAVED','review',review.id,
             f'Saved {shown_name(session, session.get(FloorPlan, floor_plan_id))}, review revision {review.revision_number}.')
+        # The changes are a version now, so the auto saved copy of them is no longer needed.
+        review_working_copy_repository.remove(session, run_id=run.id, user_id=current_user.id)
         session.commit()
         session.refresh(review)
         return DemoInterpretationRecord(
@@ -747,19 +795,23 @@ def save_approved_interpretation_layout(
             "routes": routes,
         })
         openings = []
+        from app.services.application_defaults_service import opening_defaults
+        usual_sizes = document.get("opening_defaults") or opening_defaults(session)
         for index, op in enumerate(
             (item for item in document.get("openings", []) if item.get("disposition") in ("accepted", "corrected", "added")),
             start=1,
         ):
             pts = op.get("points", [])
             if len(pts) >= 2:
+                ends = [{axis: round(float(p[axis]) / scale, 9) for axis in ("x", "y")} for p in pts[:2]]
                 openings.append({
                     "id": index,
                     "source_candidate_id": op.get("id"),
                     "opening_type": op.get("kind", "unknown"),
-                    "start": {axis: round(float(pts[0][axis]) / scale, 9) for axis in ("x", "y")},
-                    "end": {axis: round(float(pts[1][axis]) / scale, 9) for axis in ("x", "y")},
-                    "associated_wall_id": None,
+                    "start": ends[0],
+                    "end": ends[1],
+                    "associated_wall_id": _opening_wall(ends, walls),
+                    **_opening_details(op, usual_sizes),
                 })
 
         panels = []

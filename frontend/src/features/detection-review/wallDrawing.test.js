@@ -42,7 +42,7 @@ describe('Blueprint3D interaction adapted to shared VED draft',()=>{
     expect(()=>addConnectedWall(d,{start:p(100,50),end:p(250,50)})).toThrow(/occupies/)
     expect(addConnectedWall(d,{start:p(5,5),end:p(5,5)})).toBe(d)
     d.openings=[{id:'opening-0001',disposition:'accepted',kind:'door',points:[p(150,50),p(250,50)]}]
-    expect(()=>addConnectedWall(d,{start:p(200,50),end:p(200,300)})).toThrow(/opening/)
+    expect(()=>addConnectedWall(d,{start:p(200,50),end:p(200,300)})).toThrow(/door or window/)
     expect(addConnectedWall(d,{start:p(150,50),end:p(150,300)}).openings).toEqual(d.openings)
   })
   it('numeric length anchors start and keeps connected corners, widths and height',()=>{

@@ -196,8 +196,15 @@ loaded from Google Fonts: https://fonts.google.com
 - three.js files shipped with the decoder: MIT
   License: frontend/public/studio-devices/draco/THREE-LICENSE.txt
 
-The other device models were made for VED. They were drawn from the product pages
-in section 9. Manufacturer photographs are not redistributed.
+The other device models were made for VED with Blender 5.3.1 (Blender Foundation,
+GPL-3.0-or-later, https://www.blender.org). Blender is a tool only: it is not part of
+VED, and its license does not cover what is made with it. The branded models were drawn
+from the product pages in section 9. Manufacturer photographs are not redistributed.
+The unbranded models in frontend/public/studio-devices/brands-v4 are VED's own designs:
+generic-outlet-1 and -2, generic-data-1 and -2, generic-switch-1 to -3, generic-linear-1
+and -2, generic-troffer, generic-downlight, generic-smoke-detector, generic-heat-detector,
+generic-pull-station, generic-horn-strobe, generic-fire-bell, generic-panel, generic-door
+and generic-window. Script: scripts/author_device_models.py
 
 The home page's house is drawn by this project's own code. Its pictures in
 frontend/src/assets/ (house-night.webp and devices/) are taken from that house and

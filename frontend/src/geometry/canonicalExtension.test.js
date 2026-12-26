@@ -96,6 +96,15 @@ describe('normalizeCanonicalExtension', () => {
     expect(() => normalizeCanonicalExtension(invalid, base)).toThrow(TypeError)
   })
 
+  it('keeps heights and door swing only where they were saved', () => {
+    const [first] = extV2Fixture.openings
+    const read = details => normalizeCanonicalExtension({ ...extV2Fixture, openings: [{ ...first, ...details }] }, base).openings[0]
+    expect(Object.keys(read({}))).not.toContain('swing')
+    expect(read({ opening_type: 'door', top_height_meters: 2.1, swing: 'end_left' })).toMatchObject({ top_height_meters: 2.1, swing: 'end_left' })
+    expect(read({ opening_type: 'window', sill_height_meters: 0, top_height_meters: 1 }).sill_height_meters).toBe(0)
+    for (const wrong of [{ sill_height_meters: 2, top_height_meters: 1 }, { opening_type: 'window', swing: 'end_left' }, { opening_type: 'door', swing: 'up' }, { swing: undefined }, { color: 'red' }]) expect(() => read(wrong)).toThrow(TypeError)
+  })
+
   it('rejects openings referencing non-existent base walls', () => {
     const invalid = {
       ...extV2Fixture,

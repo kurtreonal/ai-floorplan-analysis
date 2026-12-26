@@ -1,6 +1,8 @@
 // What is still open on a plan, for the line at the top of the editor and its lists. Nothing here changes the plan.
 import { roomAt, UNSURE_BELOW } from '../deviceScores.js'
+import { isHomerun, marksWithoutPanel, marksWithoutRoute, powerPanels, suggestedEnds } from '../homerunRoutes.js'
 import { wiringCheck } from '../wiringCheck.js'
+import { wirePlanMeasure } from '../wireLength.js'
 
 /** Still on the plan: not removed, and not hidden because something else took its place. */
 export const live = item => item.disposition !== 'rejected' && !item.suppression_reason
@@ -18,27 +20,44 @@ export const deviceNote = (symbol, scores = {}) => ({ added: 'Placed', accepted:
 
 /** What is open in the wiring, for the top of the list. */
 export function wiringProblems({ draft, presentations }) {
-  const wires = draft.wirings.filter(live)
-  if (!wires.length) return []
+  const wires = draft.wirings.filter(live), pick = kind => ({ id }) => ({ kind, id }), aimless = marksWithoutPanel(draft, presentations)
+  const panel = aimless.length ? [{ key: 'panel', one: 'homerun without a panel', many: 'homeruns without a panel', items: aimless.map(pick('symbol')) }] : []
+  if (!wires.length) return panel
   const wired = new Set(wires.flatMap(wire => (wire.device_attachments || []).map(contact => contact.symbol_id)))
-  const rows = wiringCheck(draft.wirings, [], draft.symbols), pick = kind => ({ id }) => ({ kind, id })
+  const rows = wiringCheck(draft.wirings, [], draft.symbols, presentations)
   const loose = rows.filter(row => row.broken || row.open.length)
   const suggested = rows.filter(row => !loose.includes(row) && (row.proposal || row.wire.assignment_state === 'unresolved'))
   return [
-    { key: 'unwired', one: 'device without a wire', many: 'devices without a wire', items: draft.symbols.filter(symbol => live(symbol) && !wired.has(symbol.id) && !['annotation', 'panel'].includes(presentations[symbol.id]?.family)).map(pick('symbol')) },
+    ...panel,
+    { key: 'way', one: 'homerun without a route', many: 'homeruns without a route', items: marksWithoutRoute(draft, presentations).filter(mark => !aimless.includes(mark)).map(pick('symbol')) },
+    { key: 'unwired', one: 'device without a wire', many: 'devices without a wire', items: draft.symbols.filter(symbol => live(symbol) && !wired.has(symbol.id) && !aimless.includes(symbol) && !['annotation', 'panel'].includes(presentations[symbol.id]?.family)).map(pick('symbol')) },
     { key: 'loose', one: 'wire with a loose end', many: 'wires with a loose end', items: loose.map(row => pick('wiring')(row.wire)) },
     { key: 'suggested', one: 'suggested wire to accept', many: 'suggested wires to accept', items: suggested.map(row => pick('wiring')(row.wire)) },
   ].filter(problem => problem.items.length)
 }
 
+/** The wires from the homeruns to their panel that the material list leaves out: `waiting` for a designer's yes
+ *  (`ready` are those that can be accepted at once, `meters` is their length on the plan), and the marks without a wire,
+ *  `aimless` when their panel still has to be chosen. */
+export function uncountedHomeruns({ draft, presentations, scale }) {
+  const symbols = new Map(draft.symbols.map(symbol => [symbol.id, symbol]))
+  const waiting = draft.wirings.filter(wire => live(wire) && wire.origin === 'generated' && isHomerun(symbols.get(wire.source_device_id), presentations) && (wire.assignment_state === 'unresolved' || wire.disposition === 'unresolved'))
+  return {
+    waiting, ready: waiting.filter(wire => wire.installation_method && wire.installation_method !== 'unknown'),
+    meters: scale > 0 ? waiting.reduce((sum, wire) => sum + (wirePlanMeasure(wire, scale)?.length || 0), 0) : null,
+    without: marksWithoutRoute(draft, presentations), aimless: marksWithoutPanel(draft, presentations), panels: powerPanels(draft.symbols, presentations).length,
+  }
+}
+
 /** The way from a device to its panel along the wires, or null when no wire gets there.
  *  `length` is in pixels of the drawing; `steps` are the pieces of wire it uses, in order;
- *  `start` and `end` are the two devices. */
+ *  `start` and `end` are the two devices. `suggested` means that a designer has not accepted all of it. */
 export function routeToPanel({ draft, presentations, id }) {
   const links = new Map()
   const link = (from, to, length = 0, step = null) => {
     for (const [one, other] of [[from, to], [to, from]]) links.set(one, [...links.get(one) || [], { to: other, length, step }])
   }
+  const suggestions = new Set(), marks = new Set(draft.symbols.filter(symbol => live(symbol) && isHomerun(symbol, presentations)).map(symbol => symbol.id))
   for (const wire of draft.wirings.filter(live)) {
     const at = index => `${wire.id}:${index}`
     wire.points.forEach((point, index) => {
@@ -48,6 +67,10 @@ export function routeToPanel({ draft, presentations, id }) {
     wire.vertex_ids?.forEach((vertex, index) => { if (vertex) link(at(index), `vertex ${vertex}`) })
     for (const contact of wire.junction_attachments || []) link(at(contact.point_index), `join ${contact.junction_id}`)
     for (const contact of wire.device_attachments || []) link(at(contact.point_index), `device ${contact.symbol_id}`)
+    for (const { index, symbol } of suggestedEnds(wire, draft.symbols, presentations)) link(at(index), `device ${symbol.id}`)
+    // The route of a mark starts at the tip of its arrow, beside the mark.
+    if (wire.origin === 'generated' && marks.has(wire.source_device_id)) link(at(0), `device ${wire.source_device_id}`)
+    if (wire.origin === 'generated' && (wire.assignment_state === 'unresolved' || wire.disposition === 'unresolved')) suggestions.add(wire.id)
   }
   const ends = family => new Set(draft.symbols.filter(symbol => live(symbol) && symbol.id !== id && presentations[symbol.id]?.family === family).map(symbol => `device ${symbol.id}`))
   // A home-run mark stands in for a panel that is not on this drawing.
@@ -60,7 +83,7 @@ export function routeToPanel({ draft, presentations, id }) {
     if (goals.has(here)) {
       const steps = []
       for (let node = here; best.get(node).from; node = best.get(node).from) if (best.get(node).step) steps.unshift(best.get(node).step)
-      return { length: best.get(here).length, steps, start: id, end: here.slice(7) }
+      return { length: best.get(here).length, steps, start: id, end: here.slice(7), suggested: steps.some(step => suggestions.has(step.wire)) }
     }
     for (const { to, length, step } of links.get(here) || []) {
       const total = best.get(here).length + length

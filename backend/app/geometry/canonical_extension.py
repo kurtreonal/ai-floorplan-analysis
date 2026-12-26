@@ -56,6 +56,10 @@ class SourcePlaneReference:
         }
 
 
+OPENING_DETAILS = ("sill_height_meters", "top_height_meters", "swing")
+OPENING_SWINGS = {"start_left", "start_right", "end_left", "end_right"}
+
+
 @dataclass(frozen=True)
 class CanonicalOpening:
     id: int
@@ -64,9 +68,15 @@ class CanonicalOpening:
     start: CanonicalPoint
     end: CanonicalPoint
     associated_wall_id: int | None = None
+    # Absent in layouts saved before doors and windows had heights.
+    sill_height_meters: float | None = None
+    top_height_meters: float | None = None
+    swing: str | None = None
 
     def to_dict(self) -> dict[str, object]:
+        details = {key: getattr(self, key) for key in OPENING_DETAILS if getattr(self, key) is not None}
         return {
+            **details,
             "id": self.id,
             "source_candidate_id": self.source_candidate_id,
             "opening_type": self.opening_type,
@@ -248,7 +258,8 @@ def _opening(
 ) -> CanonicalOpening:
     data = _exact_keys(
         value,
-        {"id", "source_candidate_id", "opening_type", "start", "end", "associated_wall_id"},
+        {"id", "source_candidate_id", "opening_type", "start", "end", "associated_wall_id"}
+        | ({key for key in OPENING_DETAILS if key in value} if type(value) is dict else set()),
         "INVALID_OPENING",
     )
     opening_id = _identifier(data["id"], "INVALID_OPENING")
@@ -271,6 +282,11 @@ def _opening(
         associated_wall_id = _identifier(associated_wall_id, "INVALID_OPENING")
         if valid_wall_ids is not None and associated_wall_id not in valid_wall_ids:
             _fail("EXTENSION_CROSS_REFERENCE_FAILED")
+    sill = _number(data["sill_height_meters"], "INVALID_OPENING", nonnegative=True) if "sill_height_meters" in data else None
+    top = _number(data["top_height_meters"], "INVALID_OPENING", nonnegative=True) if "top_height_meters" in data else None
+    swing = data.get("swing")
+    if (top is not None and top <= (sill or 0)) or ("swing" in data and (opening_type != "door" or swing not in OPENING_SWINGS)):
+        _fail("INVALID_OPENING")
     return CanonicalOpening(
         id=opening_id,
         source_candidate_id=source_candidate_id,
@@ -278,6 +294,9 @@ def _opening(
         start=start,
         end=end,
         associated_wall_id=associated_wall_id,
+        sill_height_meters=sill,
+        top_height_meters=top,
+        swing=swing,
     )
 
 

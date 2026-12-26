@@ -14,12 +14,13 @@ import { ItemsList } from './ListsCard.jsx'
 import { MaterialsList } from './MaterialsList.jsx'
 import { live, namedDevices } from './planTodo.js'
 import { floating, LinkButton } from './pills.jsx'
+import { OpeningCard } from './OpeningCard.jsx'
 import { RoomCard } from './RoomCard.jsx'
 import { SeveralCard } from './SeveralCard.jsx'
 import { WallCard } from './WallCard.jsx'
 import { WireCard } from './WireCard.jsx'
 
-const CARDS = { symbol: ['Device', DeviceCard], wiring: ['Wire', WireCard], wall: ['Wall', WallCard], room: ['Room', RoomCard] }
+const CARDS = { symbol: ['Device', DeviceCard], wiring: ['Wire', WireCard], wall: ['Wall', WallCard], opening: ['Door or window', OpeningCard], room: ['Room', RoomCard] }
 
 /** The brand and product of what is chosen. */
 function ProductCard({ editor, projectId, floorPlanId }) {
@@ -65,7 +66,7 @@ export function EditorSide({ editor, moving, onMove, onLookInside, onPrices, onD
   }
   if (!lists) return <button type="button" id="lists" onClick={() => setLists(kind)} className={cn(floating, 'absolute top-19.5 right-3.5 z-5 flex min-h-11 cursor-pointer items-center gap-2 rounded-3xl px-4 font-semibold transition-colors duration-150 hover:bg-accent focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring @max-[1050px]/ed:top-31 @max-[900px]/ed:top-auto @max-[900px]/ed:right-2 @max-[900px]/ed:bottom-3 @max-[900px]/ed:size-11.5 @max-[900px]/ed:justify-center @max-[900px]/ed:p-0')}><Icon name="list"/><span className="@max-[900px]/ed:sr-only">Lists</span></button>
   return <div ref={side} className="contents"><Tabs className="contents" value={lists === 'materials' ? 'materials' : 'items'} onValueChange={next => setLists(next === 'materials' ? next : kind)}>
-    <EditorCard label="Lists" onClose={shut} header={<TabsList aria-label="Lists" className="shrink-0 pr-12 pl-4.5"><TabsTrigger value="items">{LISTS.find(([value]) => value === listed)[1]}</TabsTrigger><TabsTrigger value="materials">Material list</TabsTrigger></TabsList>}>
+    <EditorCard label="Lists" onClose={shut} header={<TabsList aria-label="Lists" className="shrink-0 gap-3.5 pr-11 pl-4.5 *:text-[15px] *:whitespace-nowrap"><TabsTrigger value="items">{LISTS.find(([value]) => value === listed)[1]}</TabsTrigger><TabsTrigger value="materials">Material list</TabsTrigger></TabsList>}>
       {lists === 'materials' ? <MaterialsList editor={editor} onPrices={onPrices} onDownload={onDownload} onUpload={onUpload} onLayoutTypes={onLayoutTypes}/>
         : <ItemsList editor={editor} kind={listed} onKind={next => { setKind(next); setLists(next) }} find={find} onFind={setFind}/>}
     </EditorCard>

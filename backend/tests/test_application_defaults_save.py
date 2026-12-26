@@ -1,12 +1,13 @@
 """Saving one settings form must not reset settings owned by another form."""
 from uuid import uuid4
 
+import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.database import get_engine
 from app.models import Role, User
-from app.services.application_defaults_service import DefaultsWrite, retrieve, save
+from app.services.application_defaults_service import DefaultsWrite, opening_defaults, retrieve, save
 
 
 def test_partial_save_keeps_fields_the_form_did_not_send(monkeypatch):
@@ -30,6 +31,11 @@ def test_partial_save_keeps_fields_the_form_did_not_send(monkeypatch):
         assert settings['outlet_center_height_meters'] == 0.4
         assert (settings['ceiling_height_meters'], settings['planning_conductor_count'],
                 settings['paper_size'], settings['show_wiring']) == (4.5, 2, 'A3', False)
+        # The usual size of doors and windows is kept the same way, and a window can't be upside down.
+        third = save(session, ADMIN, DefaultsWrite(expected_revision=second['revision'], door_width_meters=0.8))
+        assert opening_defaults(session)['door_width_meters'] == third['settings']['door_width_meters'] == 0.8
+        with pytest.raises(ValueError, match='above its bottom'):
+            save(session, ADMIN, DefaultsWrite(expected_revision=third['revision'], window_sill_height_meters=2.5))
     finally:
         session.close()
         transaction.rollback()

@@ -69,8 +69,25 @@ function sourcePlaneReference(value) {
   }
 }
 
+/** Heights and door swing. Layouts saved before doors and windows had them stay without the keys. */
+const OPENING_DETAILS = ['sill_height_meters', 'top_height_meters', 'swing']
+const OPENING_SWINGS = ['start_left', 'start_right', 'end_left', 'end_right']
+
+function openingDetails(data, keys) {
+  const details = {}
+  if (keys.includes('sill_height_meters')) details.sill_height_meters = roundMetric(finiteNumber(data.sill_height_meters, { nonnegative: true }))
+  if (keys.includes('top_height_meters')) details.top_height_meters = roundMetric(finiteNumber(data.top_height_meters, { positive: true }))
+  if (details.top_height_meters <= (details.sill_height_meters || 0)) fail()
+  if (keys.includes('swing')) {
+    if (data.opening_type !== 'door' || !OPENING_SWINGS.includes(data.swing)) fail()
+    details.swing = data.swing
+  }
+  return details
+}
+
 function opening(value, cs, validWallIds) {
-  const data = exactObject(value, ['id', 'source_candidate_id', 'opening_type', 'start', 'end', 'associated_wall_id'])
+  const present = OPENING_DETAILS.filter(key => value && typeof value === 'object' && key in value)
+  const data = exactObject(value, ['id', 'source_candidate_id', 'opening_type', 'start', 'end', 'associated_wall_id', ...present])
   const openingId = identifier(data.id)
   const candidateId = data.source_candidate_id === null ? null : name(data.source_candidate_id, { maximum: 128 })
   if (!['door', 'window', 'opening', 'unknown'].includes(data.opening_type)) fail()
@@ -89,6 +106,7 @@ function opening(value, cs, validWallIds) {
     start: startPt,
     end: endPt,
     associated_wall_id: associatedWallId,
+    ...openingDetails(data, present),
   }
 }
 

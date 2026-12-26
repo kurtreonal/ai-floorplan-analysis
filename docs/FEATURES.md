@@ -214,8 +214,8 @@ All outputs are planning and estimation results, not approved electrical designs
   charges (% of materials) and markup (% of materials + labor). They start empty (no
   assumed rates) and only Admins can see or change them. Used by bid finalization (T3.4).
   An example with made-up amounts shows what the three rates do.
-- Settings → Shared defaults: heights, standard wires, paper and scale, what Designers see first,
-  and the site-visit rule. Each group is one sentence until it is changed, and saves only its
+- Settings → Shared defaults: heights, usual door and window sizes, standard wires, paper and
+  scale, what Designers see first, and the site-visit rule. Each group is one sentence until it is changed, and saves only its
   own values. New plans start with them; plans that exist do not change.
 - If someone else saved a setting, a price or a text first, the page keeps what was typed and
   loads the newer version to compare. Nothing is replaced without a second save.
@@ -328,8 +328,9 @@ All outputs are planning and estimation results, not approved electrical designs
   details, trash. "Re-analyze" reads a finished plan again, after a question. A reading can be
   stopped and tried again.
 - Floors: “Add a floor” is on the Plans tab. Each upload chooses one or more layout types
-  (Lighting, Power, Data); the type filters the device palette and products but
-  never deletes detections.
+  (Lighting, Power, Data); the type decides which devices and products are counted but
+  never deletes detections. "Add a device" shows every type: one the plan leaves out says what
+  it needs ("Needs Power"), and choosing it asks to add that layout type to the plan first.
 - Projects without a plan: with Admin endorsement and "Unavailable", the Designer
   creates a blank drawing from width, length and layout types
   (`POST /api/projects/{project_id}/manual-floor-plans`). No AI detection runs.
@@ -345,19 +346,50 @@ All outputs are planning and estimation results, not approved electrical designs
   wires, walls and rooms with a search, and the material list with its total so far.
 - Adding a device: the types of the approved legend, or a search through the others by name, code
   or alias. Each click on the plan places one, until Escape.
+- Doors and windows: "Add a door or window" puts one on the wall under the pointer and shows its width
+  before the click. It can be moved along the wall, made wider, turned or given its own heights. The
+  usual sizes are estimates from the shared defaults. The scan also suggests doors and windows, in
+  orange, and each counts only after a Designer confirms it. They are building parts: no symbol class,
+  no price. In 3D the wall is cut open for them (`docs/DOORS_AND_WINDOWS_PLAN.md`).
 - Editing works in 2D and in 3D on the same draft, with undo and redo, and by keyboard.
+- Auto save: changes are kept on the server about a second after each one, and "Auto saved" shows
+  under the Save button. After a reload, a closed tab or a new sign-in they are back when the plan opens;
+  Undo returns to the saved plan. They are private to the Designer and are never counted, sent or shown
+  to anyone. "Save draft" still makes the version that others can see. If two windows change the
+  same plan, the second one says so instead of writing over the first.
+- Measure: click the first point, then the second, or hold the button and drag. The ends go to a wall
+  corner, a wall or the middle of a device nearby; Shift keeps the line straight. Each end can be dragged.
 - Legend artwork: exact uploaded or source crops first, equivalent labels as
   fallback, a neutral marker when none exists; display images have transparent
   paper and trimmed margins. PEC reference images are available in Add/Edit legend.
 - Wiring: continuous drawing with joins and endpoint magnets; joined segments share
   circuit and height settings; grouped height editing; A* homerun and panel-route
   proposals stay unresolved until a Designer accepts them.
-- 3D view: the camera glides from the plan into 3D. Drag turns, right-drag or Shift+drag moves
-  sideways, scrolling zooms, and the arrow keys turn. Devices can be dragged, and walls, wires and
-  devices can be added. A selected device shows its route to the panel in blue. Walls are low, or
-  at full height; "Look inside" goes into one room; lights and the roof can be switched on. The view
-  can be saved as a picture, which says that it is not an approved plan. The device models are
-  representative, not manufacturer replicas.
+- Homeruns: with one panel on the drawing, each homerun mark gets a suggested route to it. With several
+  panels the software does not guess: the mark's card asks "Which panel does this go to?", for that mark
+  or for all marks without a panel, and the route is suggested when the plan is saved. The circuit number
+  and panel letters inside a mark are not read automatically. A route goes around walls where it can.
+  Where walls close a room off it crosses as few as possible, above the ceiling or under the floor, and
+  the mark's card says so. The card shows the panel and the route length, marked "suggested". Accept one
+  there, or all of them in the wiring list or the material list. Only accepted routes count in the
+  material list; each one ends at the panel as its own circuit, with its own rise to the panel's height.
+  Above the amounts, the material list says how many homerun wires are not counted yet, how long they
+  are, and which homeruns have no wire.
+- A new scan of the same drawing keeps the saved devices and walls. Positions that differ only by a
+  fraction of a pixel are the same device, so nothing is doubled.
+- 3D view: the camera glides from the plan into 3D. Drag with the left button turns, with the right
+  button (or Shift) slides, scrolling zooms to the pointer, and the arrow keys turn. On a touch
+  screen one finger turns, two slide and zoom. A click on a device flies to its front, lamps from
+  below; Escape or a click beside it flies back. A short right click or a long press opens a menu:
+  Look closer, Light on/off, Move, Whole plan. A device moves only after Move, so turning never shifts one.
+  Walls, wires and devices can be added. A selected device shows its route to the panel in blue.
+  Walls are low, or at full height; "Look inside" goes into one room; the roof can be
+  switched on. The view opens by day; Night makes it dark. All lights, or one lamp at a time, can be
+  switched on in both. This is only for looking: it is not saved and changes no quantity. The eight
+  lamps nearest the viewer light the room; the others glow. The view can be saved as a picture, which says that it is not an approved plan. The
+  device models are representative, not manufacturer replicas; a device without a chosen product
+  shows an unbranded one. Clients and the Admin's review have
+  the same view and controls, without Move.
 
 ## Detection and processing
 

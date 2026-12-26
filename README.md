@@ -212,6 +212,7 @@ is in [`docs/MIGRATION_HANDOFF.md` §6](docs/MIGRATION_HANDOFF.md#6-where-develo
 | [`docs/geometry.md`](docs/geometry.md) | The canonical geometry shared by 2D, 3D, routing and costing |
 | [`docs/PANEL_REVISIONS_PLAN.md`](docs/PANEL_REVISIONS_PLAN.md) | Ticket plan and status for the thesis panel's revisions |
 | [`docs/UI_REDESIGN_PLAN.md`](docs/UI_REDESIGN_PLAN.md) | Ticket plan and status for the redesign of every screen |
+| [`docs/DOORS_AND_WINDOWS_PLAN.md`](docs/DOORS_AND_WINDOWS_PLAN.md) | Doors and windows: how they are stored, ticket status |
 | [`docs/AUDIT.md`](docs/AUDIT.md) | Open issues and test status |
 | [`docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`](docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md) | Plan for better symbol detection on complex scans |
 | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Production deployment and repository protection |

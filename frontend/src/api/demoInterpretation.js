@@ -51,6 +51,7 @@ async function request(path, { method = 'GET', body, signal } = {}) {
       typeof error?.code === 'string' ? error.code : null,
     )
   }
+  if (response.status === 204) return null
   try {
     return await response.json()
   } catch {
@@ -75,6 +76,18 @@ export function saveDemoReview(floorPlanId, body, options = {}) {
     method: 'POST',
     body,
   })
+}
+
+
+/** The changes this designer made and did not save yet, or nothing. */
+export function fetchWorkingCopy(floorPlanId, { processingJobId, ...options }) {
+  return request(`/api/floor-plans/${floorPlanId}/interpretation/working-copy?processing_job_id=${processingJobId}`, options)
+}
+export function saveWorkingCopy(floorPlanId, body) {
+  return request(`/api/floor-plans/${floorPlanId}/interpretation/working-copy`, { method: 'PUT', body })
+}
+export function discardWorkingCopy(floorPlanId, { processingJobId, version }) {
+  return request(`/api/floor-plans/${floorPlanId}/interpretation/working-copy?processing_job_id=${processingJobId}&version=${version}`, { method: 'DELETE' })
 }
 
 

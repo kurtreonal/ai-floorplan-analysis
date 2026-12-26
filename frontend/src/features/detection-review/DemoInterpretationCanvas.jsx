@@ -14,6 +14,7 @@ import {wirePlanMeasure} from './wireLength.js'
 import { CanvasMeasurements } from './CanvasMeasurements.jsx'
 import {roomMeasurements,roomMeasurementLabels} from './roomMeasurements.js'
 import { RulerOverlay, RulerControls } from './InteractiveRuler.jsx'
+import { rulerPoint } from './rulerPoint.js'
 import {sheetGeometry} from './sheetGeometry.js'
 import { wiringAppearance, WIRING_COLORS } from './wiringAppearance.js'
 import { snapWiringPoint } from './wireDrawing.js'
@@ -28,6 +29,8 @@ import { deviceWallSnap } from './deviceWallSnap.js'
 import { drawingRegionFromPoints } from './drawingRegion.js'
 import {buildWallTopology} from '../../geometry/wallTopology.js'
 import { wallPointerTarget } from './wallDrawing.js'
+import { doorIntoRoom, placeOpening } from '../../geometry/openings.js'
+import { OpeningGhost, OpeningMarks } from './OpeningMarks.jsx'
 import { CanvasLabel } from './CanvasLabel.jsx'
 import { keyboardRing, ringClass } from './keyboardRing.js'
 import { WALL_APPEARANCE as wallStyle } from './wallAppearance.js'
@@ -74,6 +77,10 @@ export function DemoInterpretationCanvas({
   onUpdateWall,
   onDeleteWall,
   onUpdateRoom,
+  newOpening = null,
+  onAddOpening,
+  onUpdateOpening,
+  onDeleteOpening,
   onUpdateSymbol,
   onPlaceDevice,
   placementPresentation = null,
@@ -152,6 +159,8 @@ export function DemoInterpretationCanvas({
     image, points:savedRuler ? [savedRuler.start,savedRuler.end] : [0.2,0.8].map(t=>({x:width*(rulerRegion.x+rulerRegion.width*t),y:height*(rulerRegion.y+rulerRegion.height*.5)})),
     lengthMeters:String(savedRuler?.length_meters ?? 1),
   }
+  const thicknessOf=w=>scaleMeters>0&&w.thickness_meters ? w.thickness_meters*scaleMeters : w.estimated_thickness_pixels||w.thickness_pixels||12
+  const openings=draft.openings||[]
   const wallFootprints=useMemo(()=>new Map(buildWallTopology(draft.walls.map(w=>({...w,
     thickness:scaleMeters>0&&w.thickness_meters ? w.thickness_meters*scaleMeters : w.estimated_thickness_pixels||w.thickness_pixels||12}))).walls.map(w=>[w.id,w])),[draft.walls,scaleMeters])
   const [drawingAnchor, setDrawingAnchor] = useState(null)
@@ -190,7 +199,7 @@ export function DemoInterpretationCanvas({
   const [rightPanning, setRightPanning] = useState(false)
   const movingWalls = tool === 'select'
   const chosen = selected?.kind === 'symbol' && !multiple ? draft.symbols.find(symbol => symbol.id === selected.id) : null
-  const pointing = ['place-device', 'draw', 'wire', 'room', 'region', 'ruler'].includes(tool) || tool === 'move' && Boolean(chosen)
+  const pointing = ['place-device', 'draw', 'opening', 'wire', 'room', 'region', 'ruler'].includes(tool) || tool === 'move' && Boolean(chosen)
 
   // Measure container dimensions
   useEffect(() => {
@@ -273,6 +282,9 @@ export function DemoInterpretationCanvas({
         } else if (selected?.kind === 'symbol' && onDeleteSymbol) {
           event.preventDefault()
           onDeleteSymbol(selected.id)
+        } else if (selected?.kind === 'opening' && onDeleteOpening) {
+          event.preventDefault()
+          onDeleteOpening(selected.id)
         }
       }
     }
@@ -286,7 +298,7 @@ export function DemoInterpretationCanvas({
       window.removeEventListener('keydown', handleKeyDown)
       window.removeEventListener('keyup', handleKeyUp)
     }
-  }, [active,drawingStart, regionAnchor, tool, selected, onSelect, onDeleteWall, onDeleteSymbol, onToolChange, wireVertices, editingSession,onAddWire,onDrawingPendingChange,activeWireTarget])
+  }, [active,drawingStart, regionAnchor, tool, selected, onSelect, onDeleteWall, onDeleteSymbol, onDeleteOpening, onToolChange, wireVertices, editingSession,onAddWire,onDrawingPendingChange,activeWireTarget])
 
   // Map pointer to source-image pixels via stage inverse transform
   function getSourcePoint(stage) {
@@ -356,16 +368,32 @@ export function DemoInterpretationCanvas({
     return mousePos
   }, [snap, isShiftHeld, drawingStart, mousePos])
 
+  /** Where an end of the ruler goes: on a wall corner, a wall or the middle of a device nearby. Shift keeps it straight. */
+  const measureAt = (point, from = regionAnchor) => rulerPoint(point, { from, straight: isShiftHeld,
+    walls: preferences.snapping ? draft?.walls : [], devices: preferences.snapping ? draft?.symbols : [], reach: 10 / stageTransform.scale })
+
   // Mouse move on stage
   function handleMouseMove(event) {
     const stage = event?.target?.getStage?.() ?? stageRef.current
     const pointer=stage?.getPointerPosition()
     if(pointer&&drawingGesture.current?.down&&Math.hypot(pointer.x-drawingGesture.current.start.x,pointer.y-drawingGesture.current.start.y)>3) drawingGesture.current.moved=true
     const point = getSourcePoint(stage)
-    if (point) { setMousePos(point); setMark(false); if (tool === 'ruler' && regionAnchor) setRulerState({ ...ruler, points: [regionAnchor, point] }) }
+    if (point) { setMousePos(point); setMark(false) }
+    if (point && tool === 'ruler') {
+      // Holding the button down from one point to the other measures too.
+      const held = drawingGesture.current, start = !regionAnchor && held?.down && held.moved && held.measure ? measureAt(held.measure) : null
+      if (start) setRegionStart({ point: start, tool, session: editingSession })
+      if (start || regionAnchor) setRulerState({ ...ruler, points: [start || regionAnchor, measureAt(point, start || regionAnchor)] })
+    }
     onPointerChange?.(pointer && point && pointer.x>=0 && pointer.y>=0
       && point.x>0 && point.y>0 && point.x<width && point.y<height ? point : null)
-    if (tool === 'place-device' || tool === 'move') setPlacementPointer(point)
+    if (['place-device', 'move', 'opening'].includes(tool)) setPlacementPointer(point)
+  }
+
+  /** Where the new door or window would go for a point: on the nearest wall, as wide as usual. */
+  function openingAt(point) {
+    const place = point && scaleMeters > 0 && newOpening ? placeOpening(point, newOpening.width * scaleMeters, { walls: draft.walls, openings, reach: 40 / stageTransform.scale }) : null
+    return place?.points ? { ...place, opening: doorIntoRoom({ kind: newOpening.kind, points: place.points }, draft.rooms || []) } : place
   }
 
   /** Puts a device where it was dropped: on the wall beside it, or on a wire it touches. */
@@ -380,12 +408,17 @@ export function DemoInterpretationCanvas({
   /** What the tool in use does at a point of the plan, for a click and for Enter at the mark alike. */
   function act(clicked) {
     if (tool === 'move') { dropDevice(chosen, clicked); setPlacementPointer(null); onToolChange?.('select'); return }
+    if (tool === 'opening') {
+      const place = openingAt(clicked)
+      if (place?.points) { onAddOpening?.(place.opening); setPlacementPointer(null) }
+      return
+    }
     if (tool === 'place-device') {
       if (placementPresentation) { onPlaceDevice?.(clicked); setPlacementPointer(null) }
       return
     }
     if (['room', 'region', 'ruler'].includes(tool)) {
-      const near = tool === 'room' && preferences.snapping ? findSnapPoint(clicked, draft.walls, { threshold: 10 / stageTransform.scale }) : clicked, corner = { x: near.x, y: near.y }
+      const near = tool === 'room' && preferences.snapping ? findSnapPoint(clicked, draft.walls, { threshold: 10 / stageTransform.scale }) : tool === 'ruler' ? measureAt(clicked) : clicked, corner = { x: near.x, y: near.y }
       if (tool === 'ruler') setRulerState({ ...ruler, points: [regionAnchor || corner, corner] })
       if (!regionAnchor) { setRegionStart({ point: corner, tool, session: editingSession }); return }
       if (tool === 'room') { if (Math.min(Math.abs(corner.x - regionAnchor.x), Math.abs(corner.y - regionAnchor.y)) < 5 / stageTransform.scale) return; onAddRoom?.(regionAnchor, corner) }
@@ -444,8 +477,8 @@ export function DemoInterpretationCanvas({
       const { scale, x, y } = stageTransform, from = mark ? mousePos : { x: (containerSize.width / 2 - x) / scale, y: (containerSize.height / 2 - y) / scale }, step = 10 / scale
       const next = { x: Math.max(0, Math.min(width, from.x + arrow[0] * step)), y: Math.max(0, Math.min(height, from.y + arrow[1] * step)) }
       setMousePos(next); setMark(true)
-      if (tool === 'place-device' || tool === 'move') setPlacementPointer(next)
-      if (tool === 'ruler' && regionAnchor) setRulerState({ ...ruler, points: [regionAnchor, next] })
+      if (['place-device', 'move', 'opening'].includes(tool)) setPlacementPointer(next)
+      if (tool === 'ruler' && regionAnchor) setRulerState({ ...ruler, points: [regionAnchor, measureAt(next)] })
     } else if (arrow) setUserTransform({ ...stageTransform, x: stageTransform.x - arrow[0] * 60, y: stageTransform.y - arrow[1] * 60 })
     else if (event.key === '+' || event.key === '=') handleZoomStep(1.2)
     else if (event.key === '-') handleZoomStep(0.833)
@@ -467,7 +500,8 @@ export function DemoInterpretationCanvas({
   function stopTool() { setRegionStart(null); setDrawingAnchor(null); setWireDrawingSession(null); setPlacementPointer(null); setDeviceSnap(null); setMark(false); onToolChange?.('select') }
   function finishWire() { if (onAddWire?.(wireVertices.map(vertex => vertex.point), wireVertices) !== false) { setWireDrawingSession(null); setMark(false) } }
   const next = ['draw', 'wire'].includes(tool) ? Boolean(drawingStart) : Boolean(regionAnchor)
-  const step = { 'place-device': placementPresentation ? `Click the plan to place: ${placementPresentation.name}.` : 'Choose a device first.', draw: next ? 'Click where the wall ends.' : 'Click where the wall starts.', wire: wireVertices.length > 1 ? 'Click the next corner, or Done at the end.' : next ? 'Click each corner, then the end.' : 'Click where the wire starts.', room: next ? 'Click the opposite corner.' : 'Click one corner of the room.',
+  const openingPlace = tool === 'opening' ? openingAt(placementPointer) : null
+  const step = { opening: !(scaleMeters > 0) ? 'Set the scale of the plan first, so it gets its real size.' : `Click a wall to add a ${newOpening?.kind || 'door'}.`, 'place-device': placementPresentation ? `Click the plan to place: ${placementPresentation.name}.` : 'Choose a device first.', draw: next ? 'Click where the wall ends.' : 'Click where the wall starts.', wire: wireVertices.length > 1 ? 'Click the next corner, or Done at the end.' : next ? 'Click each corner, then the end.' : 'Click where the wire starts.', room: next ? 'Click the opposite corner.' : 'Click one corner of the room.',
     region: next ? 'Click the opposite corner.' : 'Click one corner of the plan to measure.', ruler: next ? 'Click the second point.' : rulerState?.image === image ? 'Click again to measure something else.' : 'Click the first point.', move: chosen && 'Click the new place for the device.' }[tool]
   const hint = step ? { text: step } : null
   const ghost = tool === 'place-device' ? placementPresentation : tool === 'move' && chosen ? presentations[chosen.id] : null // goes along with the pointer
@@ -514,7 +548,7 @@ export function DemoInterpretationCanvas({
           onWheel={handleWheel}
           onMouseMove={handleMouseMove}
           onMouseLeave={()=>onPointerChange?.(null)}
-          onMouseDown={event=>{const p=event.target.getStage().getPointerPosition();drawingGesture.current=p?{start:p,down:true,moved:false}:null}}
+          onMouseDown={event=>{const p=event.target.getStage().getPointerPosition();drawingGesture.current=p?{start:p,down:true,moved:false,measure:tool==='ruler'&&!isSpaceHeld&&!event.evt?.button?getSourcePoint(event.target.getStage()):null}:null}}
           onMouseUp={()=>{if(drawingGesture.current)drawingGesture.current.down=false}}
           onTouchMove={handleMouseMove}
           onClick={handleStageClick}
@@ -668,6 +702,8 @@ export function DemoInterpretationCanvas({
                 </Group>
               )
             })}
+            {layers.openings !== false && <OpeningMarks openings={openings} walls={draft.walls} thicknessOf={thicknessOf} scale={stageTransform.scale} pixelsPerMeter={scaleMeters} unit={wallUnit}
+              selected={selected} single={!multiple} ready={movingWalls && !isSpaceHeld && !readOnlyPresentation} onSelect={onSelect} onUpdate={onUpdateOpening}/>}
           </Layer>
 
           {/* Wall Endpoint Handles Layer (when a wall is selected in Move mode) */}
@@ -812,7 +848,7 @@ export function DemoInterpretationCanvas({
                 dash={wiringAppearance(wire).dash?.map(value => value / stageTransform.scale)} />
               </Group>
             ))}
-            {checkWiring && wiringCheck(draft.wirings || [],sourceSegments,draft.symbols).flatMap(({wire,open})=>open.map(i=><Circle key={`${wire.id}:${i}:open`} x={wire.points[i].x} y={wire.points[i].y} radius={6/stageTransform.scale} stroke="#c94c25" strokeWidth={2/stageTransform.scale} listening={false}/>))}
+            {checkWiring && wiringCheck(draft.wirings || [],sourceSegments,draft.symbols,presentations).flatMap(({wire,open})=>open.map(i=><Circle key={`${wire.id}:${i}:open`} x={wire.points[i].x} y={wire.points[i].y} radius={6/stageTransform.scale} stroke="#c94c25" strokeWidth={2/stageTransform.scale} listening={false}/>))}
             {layers.wirings && [...new Map((draft.wirings || []).filter(w=>w.disposition!=='rejected' && !w.suppression_reason)
               .flatMap(w=>(w.junction_attachments || []).map(a=>[a.junction_id,w.points[a.point_index]]))).entries()].map(([id,point])=>
               <Circle key={id} name={`wire-junction-${id}`} x={point.x} y={point.y} radius={3.5/stageTransform.scale}
@@ -969,7 +1005,8 @@ export function DemoInterpretationCanvas({
               <CanvasLabel x={snap.x} y={snap.y} right={12} up={22} scale={stageTransform.scale} color="#116c5c" text={snap.kind === 'device' ? 'On the device' : 'On the wire'}/>
             </>}
             {tool === 'wire' && snap.ambiguous && <CanvasLabel x={mousePos.x} y={mousePos.y} right={12} up={22} scale={stageTransform.scale} color="#9a3d1e" text="Several wires meet here. Click along the one you mean."/>}
-            {['room', 'move'].includes(tool) && <Rect name={`${tool}-hit`} x={0} y={0} width={width} height={height} fill="rgba(0,0,0,0.001)"/>}
+            {tool === 'opening' && placementPointer && <OpeningGhost place={openingPlace} point={placementPointer} thickness={openingPlace ? thicknessOf(draft.walls.find(wall => wall.id === openingPlace.wallId)) : 0} scale={stageTransform.scale} pixelsPerMeter={scaleMeters} unit={wallUnit}/>}
+            {['room', 'move', 'opening'].includes(tool) && <Rect name={`${tool}-hit`} x={0} y={0} width={width} height={height} fill="rgba(0,0,0,0.001)"/>}
             {tool === 'room' && regionAnchor && (() => {
               const size = { width: Math.abs(effectivePoint.x - regionAnchor.x), height: Math.abs(effectivePoint.y - regionAnchor.y) }, corner = { x: Math.min(effectivePoint.x, regionAnchor.x), y: Math.min(effectivePoint.y, regionAnchor.y) }
               return <><Rect name="room-draw-preview" {...corner} {...size} listening={false} fill="rgba(37,99,235,0.08)" stroke="#2563eb" strokeWidth={2 / stageTransform.scale} dash={[7 / stageTransform.scale, 5 / stageTransform.scale]}/>
@@ -989,7 +1026,7 @@ export function DemoInterpretationCanvas({
           {tool==='ruler' && <Layer>
             <Rect x={0} y={0} width={width} height={height} fill="rgba(0,0,0,0.001)"/>
             {(rulerState?.image===image || savedRuler) && <RulerOverlay points={ruler.points} pixelsPerMeter={scaleMeters} scale={stageTransform.scale} width={width} height={height}
-              disabled={rulerStatus?.status==='saving'} onChange={points=>setRulerState({...ruler,points})}/>}
+              disabled={rulerStatus?.status==='saving'} measuring={Boolean(regionAnchor)} place={measureAt} onChange={points=>setRulerState({...ruler,points})}/>}
           </Layer>}
         </Stage>
         {tool==='ruler' && <RulerControls points={ruler.points} measured={rulerState?.image === image || Boolean(savedRuler)} lengthMeters={ruler.lengthMeters} context={sheetContext}

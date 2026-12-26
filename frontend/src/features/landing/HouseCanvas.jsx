@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { AdditiveBlending, CanvasTexture, MathUtils, Spherical, Vector3 } from 'three'
+import { AdditiveBlending, MathUtils, Spherical, Vector3 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { HOUSE, LIGHTS, PLAN, heightOf } from './house.js'
-import { NIGHT, buildConduit, buildDevice, buildGround, buildHouse, place, poseOf } from './houseModel.js'
+import { glowTexture, LAMP, LIGHT, NIGHT, WARM } from '../viewer-3d/look3d.js'
+import { buildConduit, buildDevice, buildGround, buildHouse, place, poseOf } from './houseModel.js'
 
-const FOV = 27, WARM = '#ffb46b'
+const FOV = 27
 const STILL = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 const ease = (part) => (part < 0.5 ? 4 * part ** 3 : 1 - (2 - 2 * part) ** 3 / 2)
 
@@ -20,15 +21,7 @@ function useHouse() {
 }
 
 function useGlow() {
-  const texture = useMemo(() => {
-    const canvas = document.createElement('canvas'), pen = canvas.getContext('2d')
-    canvas.width = canvas.height = 128
-    const light = pen.createRadialGradient(64, 64, 0, 64, 64, 64)
-    light.addColorStop(0, 'rgb(255 214 160 / .9)'); light.addColorStop(0.22, 'rgb(255 190 120 / .32)'); light.addColorStop(1, 'rgb(255 170 90 / 0)')
-    pen.fillStyle = light
-    pen.fillRect(0, 0, 128, 128)
-    return new CanvasTexture(canvas)
-  }, [])
+  const texture = useMemo(() => glowTexture(), [])
   useEffect(() => () => texture.dispose(), [texture])
   return texture
 }
@@ -173,7 +166,7 @@ function Scene({ devices, lit, start, angle, spin, focus, pins, onCompiled, onRe
       const wait = start === 'dark' && !STILL ? 1 + index * 0.22 : 0, on = there && lit.has(room) && state.ready && state.rise === 1 && state.clock >= wait
       const before = state.level[room] ?? (start === 'done' && on ? 1 : 0), level = STILL || Math.abs(before - on) < 0.004 ? Number(on) : MathUtils.damp(before, on ? 1 : 0, 9, step)
       state.level[room] = level
-      lamp.light.intensity = level * 15 * (1 - atLamp * 0.85)
+      lamp.light.intensity = level * LAMP.power * (1 - atLamp * 0.85)
       lamp.glow.material.opacity = level * (0.9 - state.close * 0.72)
       lamp.glow.visible = level > 0.01
       const lens = models?.find(([device]) => device.id === id)?.[1].userData.lens
@@ -190,8 +183,8 @@ function Scene({ devices, lit, start, angle, spin, focus, pins, onCompiled, onRe
   })
 
   return <>
-    <hemisphereLight args={['#a6b9e0', '#453a2e', 1.25]}/>
-    <directionalLight ref={moon} color="#a9c1f2" intensity={0.8} position={[-7, 13, -4]} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-9} shadow-camera-right={9} shadow-camera-top={9} shadow-camera-bottom={-9} shadow-camera-far={34} shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-radius={5}/>
+    <hemisphereLight args={LIGHT.night.sky}/>
+    <directionalLight ref={moon} color={LIGHT.night.sun[0]} intensity={LIGHT.night.sun[1]} position={[-7, 13, -4]} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-9} shadow-camera-right={9} shadow-camera-top={9} shadow-camera-bottom={-9} shadow-camera-far={34} shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-radius={5}/>
     <pointLight ref={fill} color="#fff8ee" intensity={0} distance={5}/>
     <primitive object={ground} dispose={null}/>
     <group ref={body}>
@@ -203,8 +196,8 @@ function Scene({ devices, lit, start, angle, spin, focus, pins, onCompiled, onRe
         {onPick && <mesh position={model.position}><sphereGeometry args={[0.24, 8, 6]}/><meshBasicMaterial colorWrite={false} depthWrite={false}/></mesh>}
       </group>)}
       {LIGHTS.map((device) => <group key={device.id} position={place(device.x, device.y, heightOf(device) - 0.24)}>
-        <pointLight ref={(light) => { if (light) lamps.current.set(device.room, { ...lamps.current.get(device.room), light }) }} color={WARM} intensity={0} distance={8} decay={1.7} castShadow shadow-mapSize={[512, 512]} shadow-bias={-0.004} shadow-normalBias={0.05} shadow-radius={4} shadow-camera-near={0.12}/>
-        <sprite ref={(sprite) => { if (sprite) lamps.current.set(device.room, { ...lamps.current.get(device.room), glow: sprite }) }} scale={1.5}><spriteMaterial map={glow} blending={AdditiveBlending} depthWrite={false} transparent opacity={0}/></sprite>
+        <pointLight ref={(light) => { if (light) lamps.current.set(device.room, { ...lamps.current.get(device.room), light }) }} color={WARM} intensity={0} distance={LAMP.reach} decay={LAMP.fade} castShadow shadow-mapSize={[512, 512]} shadow-bias={-0.004} shadow-normalBias={0.05} shadow-radius={4} shadow-camera-near={0.12}/>
+        <sprite ref={(sprite) => { if (sprite) lamps.current.set(device.room, { ...lamps.current.get(device.room), glow: sprite }) }} scale={LAMP.glow}><spriteMaterial map={glow} blending={AdditiveBlending} depthWrite={false} transparent opacity={0}/></sprite>
       </group>)}
     </group>
   </>
@@ -213,5 +206,5 @@ function Scene({ devices, lit, start, angle, spin, focus, pins, onCompiled, onRe
 export default function HouseCanvas(props) {
   const [compiled, setCompiled] = useState(false) // drawing before that would freeze the page
   return <Canvas frameloop={compiled ? 'demand' : 'never'} shadows="percentage" dpr={[1, 1.75]} camera={{ fov: FOV, near: 0.08, far: 90 }} gl={{ antialias: true, powerPreference: 'high-performance' }} scene={{ background: null }}
-    onCreated={({ gl }) => { gl.setClearColor(NIGHT); gl.toneMappingExposure = 1.2; gl.debug.checkShaderErrors = import.meta.env.DEV }} aria-hidden="true" className="[&_canvas]:touch-pan-y!"><Scene {...props} onCompiled={() => setCompiled(true)}/></Canvas>
+    onCreated={({ gl }) => { gl.setClearColor(NIGHT); gl.toneMappingExposure = LIGHT.night.exposure; gl.debug.checkShaderErrors = import.meta.env.DEV }} aria-hidden="true" className="[&_canvas]:touch-pan-y!"><Scene {...props} onCompiled={() => setCompiled(true)}/></Canvas>
 }
