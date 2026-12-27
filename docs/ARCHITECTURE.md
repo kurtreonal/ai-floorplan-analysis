@@ -210,7 +210,7 @@ seeds `ADMIN` and `DESIGNER`; `scripts/provision_client_workflow.py` adds `CLIEN
 
 ## 8. API
 
-191 operations on 27 December 2026. The live list is at `/docs` while the API runs.
+192 operations on 27 December 2026. The live list is at `/docs` while the API runs.
 
 | Prefix | Covers |
 |---|---|

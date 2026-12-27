@@ -55,7 +55,7 @@ def append_interpretation_review(
 
         _unique_ids(payload.walls, "WALL")
         _unique_ids(payload.rooms, "ROOM")
-        _unique_ids(payload.symbols, "SYMBOL")
+        _unique_ids([*payload.symbols, *payload.proposed_symbols], "SYMBOL")
         _unique_ids(payload.openings, "OPENING")
         _unique_ids(payload.observed_wiring, "WIRING")
         _unique_ids(payload.generated_wiring, "GENERATED_WIRING")
@@ -93,7 +93,7 @@ def append_interpretation_review(
         for room in payload.rooms:
             for point in room.boundary:
                 _validate_bounds(point, width=width, height=height)
-        for symbol in payload.symbols:
+        for symbol in [*payload.symbols, *payload.proposed_symbols]:
             _validate_bounds(symbol.center, width=width, height=height)
         for wire in payload.observed_wiring:
             for point in wire.points:
@@ -192,6 +192,7 @@ def append_interpretation_review(
                 list(payload.walls)
                 + list(payload.rooms)
                 + list(payload.symbols)
+                + list(payload.proposed_symbols)
                 + list(payload.openings)
                 + list(payload.panels)
                 + list(payload.scale_evidence)
@@ -232,6 +233,9 @@ def append_interpretation_review(
         from app.services.application_defaults_service import mounting_defaults
         document=mounting_document(document,legends,mounting_defaults(session))
         document.pop("expected_revision_number")
+        if document.pop("proposed_symbols"):
+            from app.services.placement_proposals import checked
+            document["proposed_symbols"] = checked(session, payload.proposed_symbols)
         if document.get("openings"):
             # The usual sizes this version was drawn with. A later change of the shared defaults keeps it as it was.
             from app.services.application_defaults_service import opening_defaults

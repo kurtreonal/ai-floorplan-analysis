@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import { workflowRequest } from '../../api/clientWorkflow.js'
-import { PlanInterpretationApiError, fetchPlanInterpretation, fetchWorkingCopy, savePlanLayout, savePlanReview, saveWorkingCopy } from '../../api/planInterpretation.js'
+import { PlanInterpretationApiError, fetchPlanInterpretation, fetchWorkingCopy, savePlanLayout, savePlanReview, saveWorkingCopy, suggestPlacement } from '../../api/planInterpretation.js'
 import { listFloorPlans } from '../../api/floorPlans.js'
 import { fetchProject } from '../../api/projects.js'
 import { fetchReviewImage } from '../../api/reviewImages.js'
@@ -17,7 +17,7 @@ const shown = vi.hoisted(() => ({ flat: null, solid: null }))
 vi.mock('./PlanCanvas.jsx', () => ({ PlanCanvas: props => { shown.flat = props; return <div data-testid="flat-plan"/> } }))
 vi.mock('./DraftRoomPreview.jsx', () => ({ DraftRoomPreview: props => { shown.solid = props; return <div data-testid="solid-plan"/> } }))
 vi.mock('../estimation/BOMPanel.jsx', () => ({ BOMPanel: vi.fn(() => <div>Full price table</div>) }))
-vi.mock('../../api/planInterpretation.js', async () => ({ ...(await vi.importActual('../../api/planInterpretation.js')), fetchPlanInterpretation: vi.fn(), fetchWorkingCopy: vi.fn(), saveWorkingCopy: vi.fn(), discardWorkingCopy: vi.fn(async () => null), savePlanReview: vi.fn(), savePlanLayout: vi.fn() }))
+vi.mock('../../api/planInterpretation.js', async () => ({ ...(await vi.importActual('../../api/planInterpretation.js')), fetchPlanInterpretation: vi.fn(), fetchWorkingCopy: vi.fn(), saveWorkingCopy: vi.fn(), suggestPlacement: vi.fn(), discardWorkingCopy: vi.fn(async () => null), savePlanReview: vi.fn(), savePlanLayout: vi.fn() }))
 vi.mock('../../api/clientWorkflow.js', async () => ({ ...(await vi.importActual('../../api/clientWorkflow.js')), workflowRequest: vi.fn() }))
 vi.mock('../../api/projects.js', async () => ({ ...(await vi.importActual('../../api/projects.js')), fetchProject: vi.fn() }))
 vi.mock('../../api/floorPlans.js', async () => ({ ...(await vi.importActual('../../api/floorPlans.js')), listFloorPlans: vi.fn() }))
@@ -501,6 +501,81 @@ describe('devices', () => {
     await solid()
     keys('v')
     expect(draft().symbols).toHaveLength(2)
+  })
+})
+
+describe('devices the placement rules suggest', () => {
+  // Made up for the test. VED enters the real rules.
+  const rule = { version: 3, id: 'made-up', description: 'One in each corner, made up', source: 'Test', status: 'reference' }, other = { ...rule, id: 'garage', description: 'Garage rule, made up', status: 'confirmed' }
+  const made = [1, 2, 3].map(number => ({ id: `manual-symbol-000${number}`, disposition: 'unresolved', center: { x: number * 30, y: 60 }, symbol_legend_id: 9, rule }))
+  const answer = { version: 3, proposed_symbols: made, rules: [{ rule, count: 3, notes: [] }, { rule: other, count: 0, notes: ['No room on this plan has “garage” in its name.'] }] }
+  const waiting = () => shown.flat.draft.proposals.map(item => item.id), placed = () => shown.flat.draft.symbols.filter(symbol => symbol.id.startsWith('manual-')).map(symbol => symbol.id)
+  async function suggest() {
+    press('Add a device'); press('Suggest devices for the rooms')
+    fireEvent.click(await screen.findByRole('button', { name: 'Show all 3 on the plan' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  }
+  beforeEach(() => { suggestPlacement.mockReset().mockResolvedValue(structuredClone(answer)) })
+
+  it('shows what each rule gives first, and puts nothing on the plan until it is asked to', async () => {
+    await open()
+    press('Add a device'); press('Suggest devices for the rooms')
+    const dialog = await screen.findByRole('dialog', { name: 'Suggested devices' })
+    expect(await within(dialog).findByText('One in each corner, made up')).toBeTruthy()
+    expect(within(dialog).getByText('Reference, not confirmed yet')).toBeTruthy()
+    expect(within(dialog).getByText('No room on this plan has “garage” in its name.')).toBeTruthy()
+    expect(suggestPlacement.mock.calls[0].slice(0, 2)).toEqual([3, expect.objectContaining({ candidate_run_id: record.candidate_run_id, first_number: 1 })])
+    fireEvent.click(within(dialog).getByText('Close'))
+    expect(waiting()).toEqual([])
+  })
+  it('keeps suggestions apart from the devices until each has an answer, with undo', async () => {
+    await open()
+    await suggest()
+    expect([waiting().length, placed().length]).toEqual([3, 0])
+    fireEvent.click(document.querySelector('[data-item="manual-symbol-0002"]'))
+    expect(screen.getByText('One in each corner, made up')).toBeTruthy()
+    expect(screen.getByText(/has not confirmed it yet/)).toBeTruthy()
+    press('Yes, add it')
+    expect([waiting(), placed()]).toEqual([['manual-symbol-0001', 'manual-symbol-0003'], ['manual-symbol-0002']])
+    act(() => shown.flat.onDeleteSymbol('manual-symbol-0001'))
+    expect([waiting(), placed()]).toEqual([['manual-symbol-0003'], ['manual-symbol-0002']])
+    press('Undo'); press('Undo')
+    expect([waiting().length, placed().length]).toEqual([3, 0])
+    press('Add all suggested devices')
+    expect([waiting(), placed()]).toEqual([[], made.map(item => item.id)])
+  })
+  it('saves them as suggestions, keeps them while nobody saves, and gives the next device a number of its own', async () => {
+    withBOM({ planning: { allowed_symbol_legend_ids: [9] } })
+    await open()
+    await suggest()
+    await waitFor(() => expect(saveWorkingCopy.mock.lastCall[1].draft.proposals).toHaveLength(3), { timeout: 2000 })
+    await save()
+    const body = savePlanReview.mock.lastCall[1]
+    expect(body.proposed_symbols).toEqual(made)
+    expect(body.symbols.map(symbol => symbol.id)).toEqual(['symbol-0001'])
+    expect(waiting()).toHaveLength(3)
+    press('Add a device'); press('Find another device')
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Approved light/ }))
+    act(() => shown.flat.onPlaceDevice({ x: 200, y: 200 }))
+    expect(placed()).toEqual(['manual-symbol-0004'])
+    pick('proposal', 'manual-symbol-0001')
+    press('Remove all 3')
+    await save()
+    expect(savePlanReview.mock.lastCall[1]).not.toHaveProperty('proposed_symbols')
+  })
+  it('sends the plan without them and says so', async () => {
+    plan(payload => { payload.symbols.items = [] })
+    await open()
+    await suggest()
+    press('Send for review')
+    expect(within(screen.getByRole('dialog')).getByText('3 without your answer. They are not part of what you send.')).toBeTruthy()
+  })
+  it('says why nothing can be suggested', async () => {
+    suggestPlacement.mockRejectedValue(new PlanInterpretationApiError('VED has no placement rules yet.', 409, 'NO_PLACEMENT_RULES'))
+    await open()
+    press('Add a device'); press('Suggest devices for the rooms')
+    expect((await screen.findByRole('alert')).textContent).toBe('VED has no placement rules yet.')
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull()
   })
 })
 

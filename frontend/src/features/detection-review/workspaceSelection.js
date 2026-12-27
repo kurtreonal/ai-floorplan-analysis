@@ -8,7 +8,7 @@ export function isSelected(selection,kind,id) {
 
 export function toggleSelection(current,item,event) {
   const shift=Boolean(event?.shiftKey || event?.evt?.shiftKey || event?.nativeEvent?.shiftKey)
-  const alone=value=>['room','opening'].includes(value.kind) // Their cards are for one at a time.
+  const alone=value=>['room','opening','proposal'].includes(value.kind) // Their cards are for one at a time.
   if(!item || !shift || alone(item))return item
   const items=selectionItems(current).filter(value=>!alone(value))
   const found=items.some(value=>value.kind===item.kind && value.id===item.id)

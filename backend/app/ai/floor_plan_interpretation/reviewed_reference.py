@@ -239,6 +239,19 @@ def inherit_review_draft(candidate, previous_candidate, previous_document):
                     for attachment in wire['device_attachments'] if attachment['symbol_id'] in identities]
     if previous_document.get('openings'):
         result['openings'] = _inherit_openings(candidate, previous_candidate, previous_document['openings'])
+    if previous_document.get('proposed_symbols'):
+        # Suggested devices wait for the same answer. Their numbers go behind those the new scan gave out.
+        last = max([int(row['id'][-4:]) for key in ('symbols', 'proposed_symbols')
+                    for row in result.get(key, previous_document[key]) if row['id'].startswith('manual-symbol-')])
+        taken = {row['id'] for row in result.get('symbols', [])}
+        result['proposed_symbols'] = []
+        for saved in previous_document['proposed_symbols']:
+            identity = saved['id']
+            if identity in taken:
+                last += 1
+                if last > 9999: raise ValueError('Draft identity limit exceeded')
+                identity = f'manual-symbol-{last:04d}'
+            result['proposed_symbols'].append({**deepcopy(saved), 'id': identity})
     for symbol in result.get('symbols', []):
         if symbol.get('mounting_wall_id'):
             symbol['mounting_wall_id'] = identities.get(symbol['mounting_wall_id'])

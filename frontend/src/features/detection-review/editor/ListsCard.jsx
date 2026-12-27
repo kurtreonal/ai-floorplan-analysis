@@ -6,6 +6,7 @@ import { openingWidth } from '../../../geometry/openings.js'
 import { compareLabels } from '../../../utils/listOrder.js'
 import { count } from '../../admin/catalogWords.js'
 import { acceptRoutes, isHomerun } from '../homerunRoutes.js'
+import { roomAt } from '../deviceScores.js'
 import { roomMeasurementLabels, roomMeasurements } from '../roomMeasurements.js'
 import { duplicateSourceTraces } from '../traceRepairs.js'
 import { wallLength } from '../wallDrawing.js'
@@ -20,14 +21,15 @@ import { KindPicture } from './KindPicture.jsx'
 import { betweenDevices, deviceNote, live, namedDevices, wiringProblems } from './planTodo.js'
 
 const FAMILY = { outlet: 'Outlets', switch: 'Switches', troffer: 'Lights', 'linear-light': 'Lights', 'round-light': 'Lights', panel: 'Panels', 'pull-station': 'Fire alarm', detector: 'Fire alarm', alarm: 'Fire alarm', annotation: 'Marks on the drawing' }
-const GROUPS = ['Outlets', 'Switches', 'Lights', 'Panels', 'Fire alarm', 'Other devices', 'Marks on the drawing']
+const GROUPS = ['Suggested', 'Outlets', 'Switches', 'Lights', 'Panels', 'Fire alarm', 'Other devices', 'Marks on the drawing']
 const plain = text => String(text ?? '').normalize('NFKC').toLowerCase()
 
 /** What the open list shows: rows in groups. Only the devices have more than one group. */
 function listRows({ kind, draft, presentations, scores, toCheck, scale, unit }) {
   if (kind === 'symbol') {
     const names = namedDevices({ draft, presentations }), asked = new Set(toCheck.map(symbol => symbol.id))
-    return draft.symbols.filter(live).map(symbol => ({ id: symbol.id, group: FAMILY[presentations[symbol.id].family] || 'Other devices', picture: presentations[symbol.id].legendId, title: names[symbol.id].name, place: names[symbol.id].room, waits: asked.has(symbol.id), note: asked.has(symbol.id) && !(symbol.id in scores) ? 'No type' : deviceNote(symbol, scores) }))
+    const suggested = (draft.proposals || []).map(({ id, center }) => ({ id, kind: 'proposal', group: 'Suggested', picture: presentations[id].legendId, title: presentations[id].name, place: roomAt(center, draft.rooms) }))
+    return [...suggested, ...draft.symbols.filter(live).map(symbol => ({ id: symbol.id, group: FAMILY[presentations[symbol.id].family] || 'Other devices', picture: presentations[symbol.id].legendId, title: names[symbol.id].name, place: names[symbol.id].room, waits: asked.has(symbol.id), note: asked.has(symbol.id) && !(symbol.id in scores) ? 'No type' : deviceNote(symbol, scores) }))]
   }
   if (kind === 'wiring') {
     const names = namedDevices({ draft, presentations }), waiting = Object.fromEntries(wiringProblems({ draft, presentations }).flatMap(({ key, items }) => key === 'unwired' ? [] : items.map(({ id }) => [id, key === 'loose' ? 'Loose end' : 'Suggested'])))
@@ -53,8 +55,8 @@ export function ProblemRow({ children, actions, tall = false }) {
 export const Small = props => <SmallButton variant="ghost" className="min-h-9 px-2 underline underline-offset-3" {...props}/>
 
 /** Everything on the plan by name. A click shows it on the drawing and opens its card. */
-export function ItemsList({ editor, kind, onKind, find, onFind }) {
-  const { canEdit, draft, state, presentations, scores, toCheck, preferences, selected, setSelected, locateItem, addEntity, editWireNetwork, acceptSuggestions } = editor
+export function ItemsList({ editor, kind, onKind, find, onFind, onSuggest }) {
+  const { canEdit, draft, state, presentations, scores, toCheck, preferences, selected, setSelected, locateItem, addEntity, editWireNetwork, acceptSuggestions, acceptSuggestedDevices, removeSuggestedDevices } = editor
   const id = useId(), scale = state.record.routing_context?.pixels_per_meter, unit = preferences.units === 'imperial' ? 'ft' : 'm'
   const rows = useMemo(() => listRows({ kind, draft, presentations, scores, toCheck, scale, unit }), [kind, draft, presentations, scores, toCheck, scale, unit])
   const words = plain(find).split(/\s+/).filter(Boolean), matches = rows.filter(row => words.every(word => plain([row.title, row.place, row.group, row.more, row.note].join(' ')).includes(word)))
@@ -62,6 +64,7 @@ export function ItemsList({ editor, kind, onKind, find, onFind }) {
   const problems = kind === 'wiring' ? wiringProblems({ draft, presentations }) : [], twice = kind === 'wiring' ? duplicateSourceTraces(draft.wirings) : []
   const found = kind === 'opening' ? (draft.openings || []).filter(isSuggestion) : [], sure = found.filter(item => !item.unsure)
   const lost = kind === 'wiring' ? draft.wirings.filter(wire => wire.origin === 'generated' && wire.disposition === 'rejected' && isHomerun(draft.symbols.find(symbol => symbol.id === wire.source_device_id), presentations)) : []
+  const suggested = kind === 'symbol' ? (draft.proposals || []).map(item => item.id) : []
   const symbols = new Map(draft.symbols.map(symbol => [symbol.id, symbol])), homeruns = (problems.find(({ key }) => key === 'suggested')?.items || []).map(({ id: wire }) => draft.wirings.find(row => row.id === wire))
     .filter(wire => wire.origin === 'generated' && isHomerun(symbols.get(wire.source_device_id), presentations) && wire.installation_method && wire.installation_method !== 'unknown')
   const mark = (wires, disposition) => { const ids = new Set(wires.map(wire => wire.id)); editWireNetwork(current => applyWireEdits(current, current.wirings.map(wire => ids.has(wire.id) ? { ...wire, disposition } : wire))) }
@@ -71,15 +74,16 @@ export function ItemsList({ editor, kind, onKind, find, onFind }) {
       <label className="sr-only" htmlFor={`${id}-find`}>Find in this list</label><Input id={`${id}-find`} type="search" autoComplete="off" placeholder="Find by name or room" value={find} onChange={event => onFind(event.target.value)}/>
     </div>
     {kind === 'symbol' && toCheck.length > 0 && <ProblemRow actions={<Small onClick={() => locateItem({ kind: 'symbol', id: toCheck[0].id })}>Show</Small>}><b>{toCheck.length}</b> {toCheck.length === 1 ? 'device' : 'devices'} to check</ProblemRow>}
+    {suggested.length > 0 && <ProblemRow tall actions={<><Small aria-label="Show the first suggested device" onClick={() => locateItem({ kind: 'proposal', id: suggested[0] })}>Show</Small>{canEdit && <><Small aria-label="Add all suggested devices" onClick={() => acceptSuggestedDevices(suggested)}>Add all</Small><Small aria-label="Remove all suggested devices" onClick={() => removeSuggestedDevices(suggested)}>Remove all</Small></>}</>}><b>{suggested.length}</b> suggested {suggested.length === 1 ? 'device waits' : 'devices wait'} for your answer</ProblemRow>}
     {problems.filter(({ key, items }) => !(canEdit && key === 'suggested' && items.length === homeruns.length)).map(({ key, one, many, items }) => <ProblemRow key={key} actions={<Small aria-label={`Show the ${items.length === 1 ? one : many}`} onClick={() => locateItem(items[0])}>Show</Small>}><b>{items.length}</b> {items.length === 1 ? one : many}</ProblemRow>)}
     {homeruns.length > 0 && canEdit && <ProblemRow actions={<><Small aria-label="Show the first homerun route" onClick={() => locateItem({ kind: 'wiring', id: homeruns[0].id })}>Show</Small><Small onClick={() => editWireNetwork(current => acceptRoutes(current, homeruns.map(wire => wire.id), presentations))}>Accept {homeruns.length === 1 ? 'it' : 'all'}</Small></>}><b>{homeruns.length}</b> {homeruns.length === 1 ? 'homerun' : 'homeruns'} to accept</ProblemRow>}
     {found.length > 0 && <ProblemRow actions={<><Small aria-label="Show the first suggested door or window" onClick={() => locateItem({ kind: 'opening', id: found[0].id })}>Show</Small>{canEdit && sure.length > 0 && <Small aria-label={`Accept ${count(sure.length, 'suggested door or window', 'suggested doors and windows')}`} onClick={() => acceptSuggestions(sure.map(item => item.id))}>Accept {sure.length === found.length ? found.length === 1 ? 'it' : 'all' : sure.length}</Small>}</>}><b>{found.length}</b> suggested</ProblemRow>}
     {twice.length > 0 && <ProblemRow actions={<><Small aria-label="Show a wire that is on the plan twice" onClick={() => locateItem({ kind: 'wiring', id: twice[0].id })}>Show</Small>{canEdit && <Small onClick={() => mark(twice, 'rejected')}>Remove</Small>}</>}><b>{twice.length}</b> {twice.length === 1 ? 'wire is' : 'wires are'} on the plan twice</ProblemRow>}
     {lost.length > 0 && canEdit && <ProblemRow actions={<Small onClick={() => mark(lost, 'unresolved')}>Bring back</Small>}>You removed {count(lost.length, 'wire', 'wires')} to the panel</ProblemRow>}
     {groups.map(group => <section key={group.name || kind} aria-label={group.name || LISTS.find(([value]) => value === kind)[1]}>
-      {(group.name || kind === 'wiring' && group.rows.length > 1) && <div className="flex min-h-10.5 items-center gap-2.5"><h3 className="m-0 text-lg font-semibold">{group.name || 'Wires'}</h3><span className="font-semibold text-muted-foreground">{group.rows.length}</span>{group.rows.length > 1 && <Small aria-label={`Select all: ${group.name || 'Wires'}`} className="ml-auto min-h-9 px-2 underline underline-offset-3" onClick={() => { const items = group.rows.map(row => ({ kind, id: row.id })); setSelected({ ...items.at(-1), items }) }}>Select all</Small>}</div>}
+      {(group.name || kind === 'wiring' && group.rows.length > 1) && <div className="flex min-h-10.5 items-center gap-2.5"><h3 className="m-0 text-lg font-semibold">{group.name || 'Wires'}</h3><span className="font-semibold text-muted-foreground">{group.rows.length}</span>{group.rows.length > 1 && group.name !== 'Suggested' && <Small aria-label={`Select all: ${group.name || 'Wires'}`} className="ml-auto min-h-9 px-2 underline underline-offset-3" onClick={() => { const items = group.rows.map(row => ({ kind, id: row.id })); setSelected({ ...items.at(-1), items }) }}>Select all</Small>}</div>}
       <ul className="m-0 list-none p-0">{group.rows.map(row => <li key={row.id} className="[content-visibility:auto] [contain-intrinsic-size:auto_48px]">
-        <button type="button" data-item={row.id} aria-pressed={isSelected(selected, kind, row.id)} onClick={event => locateItem({ kind, id: row.id }, event)} className="flex min-h-12 w-full cursor-pointer items-center gap-2.5 rounded-md border-0 bg-transparent px-1.5 py-1 text-left text-base leading-snug text-foreground transition-colors duration-150 hover:bg-accent focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring aria-pressed:bg-[#e3edff] aria-pressed:shadow-[inset_0_0_0_2px_#2563eb]">
+        <button type="button" data-item={row.id} aria-pressed={isSelected(selected, row.kind || kind, row.id)} onClick={event => locateItem({ kind: row.kind || kind, id: row.id }, event)} className="flex min-h-12 w-full cursor-pointer items-center gap-2.5 rounded-md border-0 bg-transparent px-1.5 py-1 text-left text-base leading-snug text-foreground transition-colors duration-150 hover:bg-accent focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring aria-pressed:bg-[#e3edff] aria-pressed:shadow-[inset_0_0_0_2px_#2563eb]">
           {row.picture !== undefined && <KindPicture legendId={row.picture}/>}
           <span className="min-w-0 flex-1 wrap-anywhere">{row.title}{row.place && <span className="block text-[15px] text-muted-foreground">{row.place}</span>}</span>
           {row.note && (row.waits ? <Badge variant="warning">{row.note}</Badge> : <span className="shrink-0 text-[15px] whitespace-nowrap text-muted-foreground">{row.note}</span>)}
@@ -87,6 +91,7 @@ export function ItemsList({ editor, kind, onKind, find, onFind }) {
       </li>)}</ul>
     </section>)}
     {!matches.length && <Note>{words.length ? `Nothing matches “${find.trim()}”.` : { symbol: 'No devices on this plan yet. Choose “Add a device” on the left.', wiring: 'No wires on this plan yet. Choose “Draw a wire” on the left.', wall: 'No walls on this plan yet. Choose “Draw a wall” on the left.', opening: 'No doors or windows on this plan yet. Choose “Add a door or window” on the left.', room: 'No rooms on this plan yet. Choose “Draw a room” on the left.' }[kind]}</Note>}
+    {canEdit && kind === 'symbol' && onSuggest && <SmallButton id="suggest-devices" className="self-start" onClick={onSuggest}>Suggest devices</SmallButton>}
     {canEdit && !['symbol', 'opening'].includes(kind) && <SmallButton className="self-start" onClick={() => addEntity(kind)}>Add a {kind === 'wiring' ? 'wire' : kind} in the middle</SmallButton>}
   </>
 }

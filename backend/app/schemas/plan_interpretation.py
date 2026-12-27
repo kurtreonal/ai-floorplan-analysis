@@ -86,6 +86,25 @@ class PlanSymbolReview(PlanSchema):
         return value
 
 
+class PlacementRuleReference(PlanSchema):
+    """The rule a proposal comes from. A version of the rules never changes, so neither does this."""
+    version: Annotated[StrictInt, Field(gt=0)]
+    id: Annotated[str, Field(min_length=1, max_length=64)]
+    description: Annotated[str, Field(min_length=1, max_length=500)]
+    source: Annotated[str, Field(min_length=1, max_length=200)]
+    status: Literal['reference', 'confirmed']
+
+
+class PlanProposedSymbol(PlanSchema):
+    """A device the placement rules suggest (T6.2). It is not on the plan until a Designer accepts it,
+    and then it moves to `symbols` under the same id."""
+    id: Annotated[str, Field(pattern=r"^manual-symbol-[0-9]{4}$")]
+    disposition: Literal['unresolved']
+    center: PlanPoint
+    symbol_legend_id: Annotated[StrictInt, Field(gt=0)]
+    rule: PlacementRuleReference
+
+
 class PlanOpeningReview(PlanSchema):
     id: EntityId
     disposition: ReviewDisposition
@@ -281,6 +300,7 @@ class WorkingCopyDraft(PlanSchema):
     symbols: list[dict[str, Any]]
     wirings: list[dict[str, Any]]
     openings: list[dict[str, Any]]
+    proposals: list[dict[str, Any]] = []  # Copies made before T6.2 have none.
 
 
 class WorkingCopyRequest(PlanSchema):
@@ -320,6 +340,7 @@ class PlanReviewRequest(PlanSchema):
     rooms: Annotated[list[PlanRoomReview], Field(max_length=2048)]
     symbols: Annotated[list[PlanSymbolReview], Field(max_length=2048)]
     openings: Annotated[list[PlanOpeningReview], Field(max_length=2048)] = []
+    proposed_symbols: Annotated[list[PlanProposedSymbol], Field(max_length=2048)] = []
     panels: Annotated[list[PlanPanelReview], Field(max_length=2048)] = []
     scale_evidence: Annotated[list[PlanScaleEvidenceReview], Field(max_length=2048)] = []
     observed_wiring: Annotated[list[PlanObservedWiringReview], Field(max_length=2048)] = []
@@ -368,6 +389,7 @@ class PlanReviewResponse(PlanSchema):
     rooms: list[PlanRoomReview] = []
     symbols: list[PlanReviewedSymbol] = []
     openings: list[PlanOpeningReview] = []
+    proposed_symbols: list[PlanProposedSymbol] = []
     panels: list[PlanPanelReview] = []
     scale_evidence: list[PlanScaleEvidenceReview] = []
     observed_wiring: list[PlanObservedWiringReview] = []
@@ -420,6 +442,28 @@ class PlanInterpretationResponse(PlanSchema):
     draft_walls: list[PlanWallReview] | None = None
     draft_review: dict | None = None
     routing_context: PlanRoutingContext = PlanRoutingContext()
+
+
+class PlacementProposalRequest(PlanSchema):
+    """The plan as it is on screen, saved or not."""
+    candidate_run_id: Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]
+    first_number: Annotated[StrictInt, Field(ge=1, le=9999)]  # the first free number of a manual device
+    walls: Annotated[list[PlanWallReview], Field(max_length=2048)]
+    rooms: Annotated[list[PlanRoomReview], Field(max_length=512)]
+    symbols: Annotated[list[PlanSymbolReview], Field(max_length=2048)]
+    openings: Annotated[list[PlanOpeningReview], Field(max_length=2048)] = []
+
+
+class PlacementRuleResult(PlanSchema):
+    rule: PlacementRuleReference
+    count: int
+    notes: list[str]
+
+
+class PlacementProposalResponse(PlanSchema):
+    version: int
+    proposed_symbols: list[PlanProposedSymbol]
+    rules: list[PlacementRuleResult]
 
 
 class PlanLayoutSaveRequest(PlanSchema):

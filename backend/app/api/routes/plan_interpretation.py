@@ -7,6 +7,8 @@ from app.api.dependencies import require_roles
 from app.core.database import get_db
 from app.models import User
 from app.schemas.plan_interpretation import (
+    PlacementProposalRequest,
+    PlacementProposalResponse,
     PlanInterpretationResponse,
     PlanLayoutSaveRequest,
     PlanReviewRequest,
@@ -16,7 +18,7 @@ from app.schemas.plan_interpretation import (
     WorkingCopySaved,
 )
 from app.schemas.layout import LayoutResponse
-from app.services import review_working_copy_service
+from app.services import placement_proposals, review_working_copy_service
 from app.services.interpretation_records import (
     PlanInterpretationError, PlanInterpretationRecord, retrieve_interpretation,
 )
@@ -61,6 +63,9 @@ MESSAGES = {
     'OBSERVED_WIRING_INCOMPLETE': 'A traced wire is marked partial. Finish tracing it, or reject it, before approving the plan for layout.',
     'OBSERVED_WIRING_ELEVATION_REQUIRED': 'A wire has no height. Set its height above the floor and save again.',
     'DEVICE_MOUNTING_HEIGHT_REQUIRED': "A device connected to a wire has no mounting height. Set the device's mounting height and save again.",
+    'NO_PLACEMENT_RULES': 'VED has no placement rules yet, so there is nothing to suggest. An Admin adds them under Settings.',
+    'PLACEMENT_NEEDS_ROOMS': 'Draw the walls and the rooms first. The suggestions follow them.',
+    'UNKNOWN_PLACEMENT_RULE': 'A suggested device names a rule VED does not have. Remove the suggestions, then ask for them again.',
     'WORKING_COPY_ELSEWHERE': 'This plan was changed in another window. Reload the page to see those changes.',
     'WORKING_COPY_TOO_LARGE': 'These changes are too large to keep. Save the plan.',
     'DEVICE_NOT_ON_MOUNTING_WALL': 'A wall-mounted device is not on its wall. Move it onto the wall or choose another wall, then save again.',
@@ -76,6 +81,7 @@ def _error(error: PlanInterpretationError) -> HTTPException:
         "REVIEW_NOT_FOUND": status.HTTP_404_NOT_FOUND,
         "STALE_INTERPRETATION_RUN": status.HTTP_409_CONFLICT,
         "STALE_REVIEW_REVISION": status.HTTP_409_CONFLICT,
+        "NO_PLACEMENT_RULES": status.HTTP_409_CONFLICT,
         "WORKING_COPY_ELSEWHERE": status.HTTP_409_CONFLICT,
         "WORKING_COPY_TOO_LARGE": status.HTTP_413_CONTENT_TOO_LARGE,
         "REVIEW_HAS_UNRESOLVED_TARGETS": status.HTTP_409_CONFLICT,
@@ -92,6 +98,7 @@ def _error(error: PlanInterpretationError) -> HTTPException:
     public_codes = {
         "INVALID_DEVICE_ATTACHMENT", "INVALID_WIRING_JUNCTION", "DEVICE_MOUNTING_HEIGHT_REQUIRED", "DEVICE_NOT_ON_MOUNTING_WALL",
         "SOURCE_VIEW_ASSIGNMENT_REQUIRED",
+        "NO_PLACEMENT_RULES", "PLACEMENT_NEEDS_ROOMS", "UNKNOWN_PLACEMENT_RULE",
         "AUTHORIZATION_DENIED",
         "DATASET_APPROVER_AUTHORITY_INVALID",
         "DATASET_APPROVER_SELF_APPROVAL_DENIED",
@@ -233,6 +240,20 @@ def delete_working_copy(
 ) -> None:
     try:
         review_working_copy_service.discard(session, current_user=current_user, floor_plan_id=floor_plan_id, processing_job_id=processing_job_id, version=version)
+    except PlanInterpretationError as error:
+        raise _error(error) from None
+
+
+@router.post("/api/floor-plans/{floor_plan_id}/interpretation/placement-proposals", response_model=PlacementProposalResponse)
+def post_placement_proposals(
+    payload: PlacementProposalRequest,
+    floor_plan_id: Annotated[int, Path(gt=0)],
+    current_user: User = Depends(require_roles("DESIGNER")),
+    session: Session = Depends(get_db),
+):
+    """The devices VED's placement rules suggest for the plan on screen. Nothing is saved (T6.2)."""
+    try:
+        return placement_proposals.propose(session, current_user=current_user, floor_plan_id=floor_plan_id, payload=payload)
     except PlanInterpretationError as error:
         raise _error(error) from None
 

@@ -20,6 +20,7 @@ import { connectTouchingWireEndpoints, detachDevice, moveConnectedDevice, moveCo
 import { clampDevicePoint, describeReviewSymbol, updateRelatedSymbols, reviewGeometryPayload } from '../devicePresentation.js'
 import { addConnectedWall, moveConnectedWall, deleteConnectedWall } from '../wallDrawing.js'
 import { acceptOpenings, answeredOpenings } from '../openingSuggestions.js'
+import { acceptProposals, placementQuestion, removeProposals } from '../placementProposals.js'
 import { pastedDevice, useDeviceClipboard } from '../useDeviceClipboard.js'
 import {saveMaterialSelection} from '../../../api/materialSelection.js'
 import { updateWireNetwork } from '../wireJunctions.js'
@@ -262,7 +263,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
       setState({ status: 'ready', record, image, legends, error: null,project,plan:plans.find(plan=>plan.id===floorPlanId) || null })
       setRulerStatus({status:'idle',message:null})
       // Changes that were not saved yet come back, one step after the saved plan: Undo takes them away again.
-      const kept = usableCopy(copy) ? copy.draft : null, shown = kept || initial
+      const kept = usableCopy(copy) ? { proposals: [], ...copy.draft } : null, shown = kept || initial
       setDraft(shown)
       setHistory(kept ? [initial, kept] : [initial])
       setHistoryIndex(kept ? 1 : 0)
@@ -304,7 +305,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
     disabled: state.status !== 'ready' || saveState.status === 'saving' || drawingPending || view !== '2d' || Boolean(productItem || materialField),
     onPaste(snapshot) {
       const symbol = pastedDevice(snapshot, draft, state.record.candidate.payload.source_plane,
-        nextManualId(history.flatMap(entry=>entry.symbols), 'manual-symbol'),pastePointer.current)
+        nextDeviceId(),pastePointer.current)
       if (!symbol) {
         setSaveState({status:'error',message:'No free position for a copy. Move the pointer to a clear part of the plan and try again.'})
         return
@@ -327,7 +328,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
   const repairEndpoint=selected?.kind==='wiring' && selectedEntity ? [0,selectedEntity.points.length-1].find(index=>!occupiedWireEnds.has(index)):null
   const repairPlacement=focusWiring && (!selectedEntity.installation_method || selectedEntity.installation_method==='unknown')
   const presentations = useMemo(() => draft && state.record
-    ? Object.fromEntries(draft.symbols.map((symbol) => [symbol.id, describeReviewSymbol(symbol, state.record, state.legends)])) : {},
+    ? Object.fromEntries([...draft.symbols, ...(draft.proposals || [])].map((symbol) => [symbol.id, describeReviewSymbol(symbol, state.record, state.legends)])) : {},
   [draft, state.record, state.legends])
   const bomPreview = useMemo(() => draft && state.record ? {
     candidate_run_id:state.record.candidate_run_id,expected_revision_number:state.record.review?.revision_number ?? null,
@@ -348,8 +349,9 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
     if (drawingPending || saveState.status === 'saving') return
     selectItem(item,event)
     if (!item) { setViewportFocus(null); return }
-    setLayers(current => ({ ...current, [`${item.kind}s`]: true }))
+    setLayers(current => ({ ...current, [item.kind === 'proposal' ? 'symbols' : `${item.kind}s`]: true }))
     setTool('select')
+    if (item.kind === 'proposal') setView('2d') // The 3D view shows only what is on the plan.
     if(event?.shiftKey || event?.evt?.shiftKey || event?.nativeEvent?.shiftKey)return
     setViewportFocus(current => ({ ...item, request: (current?.request || 0) + 1 }))
   }
@@ -491,7 +493,21 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
     return true
   }
 
+  /** A number no device or suggestion had since the plan was opened, so Undo never brings back two of them. */
+  function nextDeviceId() { return nextManualId(history.flatMap(entry => [...entry.symbols, ...(entry.proposals || [])]), 'manual-symbol') }
+
+  /** Suggested devices wait on the plan for an answer. New ones take the place of those that still wait. */
+  function showSuggestedDevices(proposals) {
+    if (!canEdit || saveState.status === 'saving') return
+    pushDraft({ ...draft, proposals }, { autoConnect: false })
+    setSelected(null); setTool('select'); setView('2d'); setScalePanel(null); setLists('symbol')
+    setLayers(current => ({ ...current, symbols: true }))
+  }
+  function acceptSuggestedDevices(ids) { pushDraft(acceptProposals(draft, ids)) }
+  function removeSuggestedDevices(ids) { pushDraft(removeProposals(draft, ids), { autoConnect: false }) }
+
   function removeSymbol(id) {
+    if (draft.proposals?.some(item => item.id === id)) { removeSuggestedDevices([id]); return }
     pushDraft({ ...detachDevice(draft, id), symbols: draft.symbols.map((item) => item.id === id ? { ...item, disposition: 'rejected' } : item) })
   }
 
@@ -570,6 +586,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
           .filter((key) => state.record.review?.[key] != null).map((key) => [key, state.record.review[key]])),
         ...reviewGeometryPayload(draft),
         openings:answeredOpenings(draft.openings),
+        ...(draft.proposals?.length ? { proposed_symbols: draft.proposals } : {}),
         ...wiringSavePayload(draft.wirings),
       })
       setState((current) => ({ ...current, record }))
@@ -599,6 +616,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
     focusWireHeight, focusDeviceHeight, focusWiring, repairEndpoint, repairPlacement, presentations, bomPreview, unsaved, autoSaved, selectItem, locateItem,
     pushDraft, handleUndo, handleRedo, handleAddWall, handleUpdateWall, handleDeleteWall, excludeStaleRooms, updateSelected, updateDeviceType, updateRoom,
     updateSymbol, removeSymbol, moveWirePoint, handleAddWire, editWireNetwork, addEntity, saveReview, lists, setLists, submission, scores, toCheck,
-    addRoom, openingKind, setOpeningKind, addOpening, updateOpening, removeOpening, acceptSuggestions, setScaleRevision, productPreview,
+    addRoom, openingKind, setOpeningKind, addOpening, updateOpening, removeOpening, acceptSuggestions, nextDeviceId, showSuggestedDevices, acceptSuggestedDevices, removeSuggestedDevices,
+    placementQuestion: () => placementQuestion(draft, state.record.candidate_run_id, Number(nextDeviceId().slice(-4))), setScaleRevision, productPreview,
   }
 }

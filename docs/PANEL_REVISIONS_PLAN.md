@@ -3,8 +3,8 @@
 The thesis panel's revision list has 23 manuscript items (M1–M23) and 27 system items
 (S1–S27). This document turns every item into a ticket.
 
-**Status on 27 December 2026:** Phases 0 to 5 and T6.1 are done: T0.1–T0.4, T1.1–T1.4, T2.1–T2.4,
-T3.1–T3.4, T4.1–T4.2 and T5.1–T5.2. Open: T6.2 and T6.3. VED still has to enter and confirm the
+**Status on 27 December 2026:** Phases 0 to 5, T6.1 and T6.2 are done: T0.1–T0.4, T1.1–T1.4, T2.1–T2.4,
+T3.1–T3.4, T4.1–T4.2 and T5.1–T5.2. Open: T6.3. VED still has to enter and confirm the
 placement rules (Q1). Each ticket below says when it was done.
 
 The source list is the panel's Revisions List Form (kept locally as
@@ -445,13 +445,17 @@ labor; R2 updates it.
 - Nothing is seeded and no number is suggested. VED has to enter the rules.
 - Acceptance: activating a new version leaves earlier proposals unchanged.
 
-**T6.2 Placement proposal service** (S25) — depends on T6.1
+**T6.2 Placement proposal service** (S25) — depends on T6.1; **done 27 December 2026**
 - New `backend/app/services/placement_proposals.py`, following
   `backend/app/routing/draft_wiring.py`: returns `proposed_symbols` with `manual-` ids and
   disposition `unresolved`. Accepting turns a proposal into a manual symbol; rejecting
   removes it.
 - Acceptance: unresolved proposals block completing review (`REVIEW_HAS_UNRESOLVED_TARGETS`);
   each proposal names the rule that produced it; no walls or rooms → 422.
+- Proposals are kept in their own list, `proposed_symbols`, beside `symbols`. The material list,
+  the wiring, the 3D view and the Client's plan read `symbols` only, so none of them can count a
+  proposal. An Admin does not receive them.
+- Q1 also names room templates. No ticket covers them and they are not built.
 
 **T6.3 Suggestion when a device is placed** (S26, S27) — depends on T6.1
 - After `onPlaceDevice` in `PlanEditorPage.jsx`, show a non-blocking hint from a

@@ -13,6 +13,17 @@ export function DeviceLayer({
 }) {
   return (
     <Layer>
+      {/* Suggestions lie under the devices and look like something that waits for an answer. */}
+      {layers.symbols && draft.proposals?.map(({ id, center }) => {
+        const chosen = isSelected(selected, 'proposal', id), look = presentations[id]
+        const pick = event => { event.cancelBubble = true; onSelect?.({ kind: 'proposal', id }, event) }
+        return <Group key={id} name={`proposal-${id}`} x={center.x} y={center.y} onClick={pick} onTap={pick}>
+          <Circle radius={18 / scale} fill="transparent"/>
+          <DeviceQuestion scale={scale} selected={chosen}/>
+          <LegendDeviceGlyph legendId={look?.legendId} family={look?.family || 'unknown'} artworkSrc={look?.artworkSrc} mark={look?.mark} label={look?.label} color={chosen ? '#2563eb' : '#af5837'} scale={scale}/>
+          <DeviceQuestionMark scale={scale}/>
+        </Group>
+      })}
       {layers.symbols && draft.symbols.filter((symbol) => symbol.disposition !== 'rejected').sort((a,b) => Number(a.id===selected?.id)-Number(b.id===selected?.id)).map((symbol) => (
         <Group
           key={symbol.id}

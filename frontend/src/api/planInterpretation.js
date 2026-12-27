@@ -79,6 +79,12 @@ export function savePlanReview(floorPlanId, body, options = {}) {
 }
 
 
+/** The devices VED's placement rules suggest for the plan on screen. Nothing is saved. */
+export function suggestPlacement(floorPlanId, body, options = {}) {
+  return request(`/api/floor-plans/${floorPlanId}/interpretation/placement-proposals`, { ...options, method: 'POST', body })
+}
+
+
 /** The changes this designer made and did not save yet, or nothing. */
 export function fetchWorkingCopy(floorPlanId, { processingJobId, ...options }) {
   return request(`/api/floor-plans/${floorPlanId}/interpretation/working-copy?processing_job_id=${processingJobId}`, options)

@@ -66,7 +66,7 @@ export function useCanvasKeys({
         if (selected?.kind === 'wall' && onDeleteWall) {
           event.preventDefault()
           onDeleteWall(selected.id)
-        } else if (selected?.kind === 'symbol' && onDeleteSymbol) {
+        } else if (['symbol', 'proposal'].includes(selected?.kind) && onDeleteSymbol) {
           event.preventDefault()
           onDeleteSymbol(selected.id)
         } else if (selected?.kind === 'opening' && onDeleteOpening) {

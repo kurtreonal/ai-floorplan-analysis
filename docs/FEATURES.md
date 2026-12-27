@@ -359,6 +359,18 @@ All outputs are planning and estimation results, not approved electrical designs
   orange, and each counts only after a Designer confirms it. They are building parts: no symbol class,
   no price. In 3D the wall is cut open for them (`docs/DOORS_AND_WINDOWS_PLAN.md`).
 - Editing works in 2D and in 3D on the same draft, with undo and redo, and by keyboard.
+- Suggest devices (Add a device, or the device list): the server follows VED's placement rules
+  for the rooms on screen and shows what each rule gives, with its source and whether VED
+  confirmed it. A rule that gives nothing says why, for example that no room has its word.
+  - The suggestions then wait on the plan with a question mark. The designer adds or removes
+    each one, all of one rule, or all of them, and Undo brings them back. An added one becomes a
+    placed device that can be moved and changed.
+  - A suggestion is not in the material list, the wiring, the 3D view or what the Admin and the
+    Client see until it is added. A review cannot be marked complete while one waits.
+  - Devices of the same type that a room already has count for a rule, so asking again adds
+    nothing twice. Suggestions stay with auto save, a saved draft and a new reading of the plan.
+  - With no rules, or no walls and rooms, the app says so and suggests nothing.
+    (`backend/app/services/placement_proposals.py`, `backend/app/geometry/placement.py`)
 - Auto save: changes are kept on the server about a second after each one, and "Auto saved" shows
   under the Save button. After a reload, a closed tab or a new sign-in they are back when the plan opens;
   Undo returns to the saved plan. They are private to the Designer and are never counted, sent or shown

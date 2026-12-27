@@ -156,6 +156,9 @@ def retrieve_interpretation(
                                  drawing_name=drawing_name)
         document = connect_touching_endpoints(candidate, document)
         generated=document['generated_wiring']
+        if current_user.role.name != "DESIGNER":  # Suggestions without an answer are the designer's own.
+            for saved in (document, inherited):
+                saved.pop("proposed_symbols", None)
         return PlanInterpretationRecord(
             run=run,
             candidate=candidate,

@@ -35,6 +35,18 @@ describe('PlanCanvas', () => {
     expect(container.querySelector('[name="wall-description-wall-0002"]')).toBeNull()
     expect(mockDraft).toEqual(before)
   })
+  it('draws suggested devices as something to answer, and Delete removes the chosen one',()=>{
+    const choose=vi.fn(),remove=vi.fn(),draft={...mockDraft,proposals:[{id:'manual-symbol-0009',center:{x:40,y:50}}]}
+    const {container,rerender}=render(<PlanCanvas width={400} height={300} draft={draft} layers={{symbols:true}} tool="select" onSelect={choose} onUpdateSymbol={vi.fn()}/>)
+    const mark=container.querySelector('[data-name="proposal-manual-symbol-0009"]')
+    expect(mark.querySelector('[data-name="device-question"]')).not.toBeNull()
+    expect(mark.konvaProps.draggable).toBeUndefined()
+    act(()=>mark.konvaProps.onClick({}))
+    expect(choose.mock.calls[0][0]).toEqual({kind:'proposal',id:'manual-symbol-0009'})
+    rerender(<PlanCanvas width={400} height={300} draft={draft} layers={{symbols:true}} tool="select" selected={{kind:'proposal',id:'manual-symbol-0009'}} onDeleteSymbol={remove}/>)
+    fireEvent.keyDown(window,{key:'Delete'})
+    expect(remove).toHaveBeenCalledWith('manual-symbol-0009')
+  })
   it('does not consume editing shortcuts while the 3D view owns keyboard input',()=>{
     const remove=vi.fn(),change=vi.fn()
     const {rerender}=render(<PlanCanvas active={false} width={400} height={300} draft={mockDraft}

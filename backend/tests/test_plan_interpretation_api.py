@@ -592,6 +592,68 @@ class PlanInterpretationApiTests(unittest.TestCase):
         self.assertEqual((late.status_code, late.json()["detail"]["error"]["code"]), (409, "STALE_REVIEW_REVISION"))
         self.assertEqual(self.client.put(self._copy_url(), json=self._copy("next", base=1)).status_code, 200)
 
+    def test_suggested_devices_wait_in_their_own_list_until_someone_answers(self):
+        from app.models.placement_rule_set import PlacementRuleSet
+        base = f"/api/floor-plans/{self.ids['floor_plan']}/interpretation"
+        rule = {"id": "made-up", "description": "Two in each room, made up for a test", "source": "Test", "status": "reference", "kind": "per_room",
+                "parameters": {"symbol_legend_id": self.ids["legend"], "rooms": [], "count": 2, "place": "walls"}}
+        plan = self._review_payload(complete=False, approved=False)
+        ask = {"candidate_run_id": plan["candidate_run_id"], "first_number": 1, **{key: plan[key] for key in ("walls", "rooms", "symbols")}}
+        self._login()
+        none = self.client.post(f"{base}/placement-proposals", json=ask)
+        self.assertEqual((none.status_code, none.json()["detail"]["error"]["code"]), (409, "NO_PLACEMENT_RULES"))
+        with Session(self.engine) as session:
+            session.add(PlacementRuleSet(version=1, rules=[rule], created_by_user_id=self.ids["admin"], active_marker=True))
+            session.commit()
+        try:
+            empty = self.client.post(f"{base}/placement-proposals", json={**ask, "rooms": []})
+            self.assertEqual((empty.status_code, empty.json()["detail"]["error"]["code"]), (422, "PLACEMENT_NEEDS_ROOMS"))
+            before = self._counts()
+            answer = self.client.post(f"{base}/placement-proposals", json=ask)
+            self.assertEqual(answer.status_code, 200, answer.text)
+            self.assertEqual(self._counts(), before)
+            proposed = answer.json()["proposed_symbols"]
+            self.assertGreater(len(proposed), 0)
+            for user, expected in (("other", 404), ("admin", 403)):
+                self._login(user)
+                self.assertEqual(self.client.post(f"{base}/placement-proposals", json=ask).status_code, expected)
+
+            # A finished review has an answer for each of them.
+            self._login()
+            done = self.client.post(f"{base}/reviews", json={**self._review_payload(), "proposed_symbols": proposed})
+            self.assertEqual((done.status_code, done.json()["detail"]["error"]["code"]), (409, "REVIEW_HAS_UNRESOLVED_TARGETS"))
+            twice = self.client.post(f"{base}/reviews", json={**plan, "proposed_symbols": [proposed[0], proposed[0]]})
+            self.assertEqual((twice.status_code, twice.json()["detail"]["error"]["code"]), (422, "DUPLICATE_SYMBOL_IDENTITY"))
+            saved = self.client.post(f"{base}/reviews", json={**plan, "proposed_symbols": proposed})
+            self.assertEqual(saved.status_code, 201, saved.text)
+            review = self.client.get(base).json()["review"]
+            self.assertEqual(review["proposed_symbols"], proposed)
+            self.assertEqual(len(review["symbols"]), len(plan["symbols"]))
+
+            # They are not counted, wired or shown to anyone else.
+            url = f'/api/projects/{self.ids["project"]}/bom?floor_plan_id={self.ids["floor_plan"]}&processing_job_id={self.ids["job"]}'
+            self._login("admin")
+            self.assertEqual(self.client.get(base).json()["review"]["proposed_symbols"], [])
+            self._login()
+            devices = lambda: sum(Decimal(row["quantity"]) for row in self.client.get(url).json()["planning"]["items"] if row["kind"] == "device")
+            counted = devices()
+            from app.services.approved_draft_presentation import geometry_document
+            self.assertNotIn(proposed[0]["id"], json.dumps(geometry_document(review)))
+            self.assertNotIn(proposed[0]["id"], json.dumps(review["generated_wiring"]))
+
+            # Accepted, one becomes a device a person placed. The rest was removed.
+            accepted = {key: proposed[0][key] for key in ("id", "center", "symbol_legend_id")} | {"disposition": "added"}
+            final = self._review_payload(expected=1)
+            final["symbols"].append(accepted)
+            done = self.client.post(f"{base}/reviews", json=final)
+            self.assertEqual(done.status_code, 201, done.text)
+            self.assertEqual(done.json()["review"]["proposed_symbols"], [])
+            self.assertEqual(devices(), counted + 1)
+        finally:
+            with Session(self.engine) as session:
+                session.execute(delete(PlacementRuleSet))
+                session.commit()
+
     def test_review_is_immutable_stale_safe_and_preserves_candidate(self):
         self._login()
         first = self._review_payload(complete=False, approved=False)

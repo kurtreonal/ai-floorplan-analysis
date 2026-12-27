@@ -10,13 +10,14 @@ export const adminOf = submission => submission?.decided_by_name || 'the Admin'
 export const sentText = ({ revision_number: version, decided_at: date }) => `Version ${version}${date ? `, sent ${onDay(date)}` : ''}`
 
 /** The line at the top of the editor: what waits for the designer, or who the plan waits for. */
-export function whatNow({ submission, unsaved, toCheck, devices, instructions, canEdit }) {
+export function whatNow({ submission, unsaved, toCheck, suggested = 0, devices, instructions, canEdit }) {
   const { status } = submission || {}
   if (canEdit && !unsaved && status === 'submitted') return { waiting: true, text: `Waiting for ${adminOf(submission)}`, link: sentText(submission), about: 'sent' }
   if (canEdit && !unsaved && status === 'approved') return { waiting: true, text: `Approved by ${adminOf(submission)}`, link: `Version ${submission.revision_number}`, about: 'sent' }
   const link = canEdit && status === 'returned' && submission.message ? { link: submission.decided_by_name ? `${submission.decided_by_name}’s note` : 'The Admin’s note', about: 'note' }
     : instructions ? { link: 'What to do', about: 'instructions' } : {}
   if (toCheck) return { count: toCheck, text: toCheck === 1 ? 'device to check' : 'devices to check', ...link }
+  if (suggested && canEdit) return { count: suggested, text: suggested === 1 ? 'suggested device to answer' : 'suggested devices to answer', ...link }
   if (canEdit && unsaved && ['submitted', 'approved'].includes(status)) return { text: 'You changed the plan after you sent it', ...link }
   return { text: devices ? 'Every device has an answer' : 'There are no devices on this plan yet', ...link }
 }
