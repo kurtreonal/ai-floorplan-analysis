@@ -5,6 +5,7 @@ import { getAdminHref } from '../../routes/projectRoutes.js'
 import { AdminActivity } from './AdminActivity.jsx'
 import { AdminBidRates } from './AdminBidRates.jsx'
 import { AdminDefaults } from './AdminDefaults.jsx'
+import { AdminPlacementRules } from './AdminPlacementRules.jsx'
 import { AdminProcessTerms } from './AdminProcessTerms.jsx'
 import { AdminSymbolLabelling } from './AdminSymbolLabelling.jsx'
 import { AdminWorkspaceReset } from './AdminWorkspaceReset.jsx'
@@ -13,6 +14,7 @@ const SECTIONS = [
   ['rates', 'Bid rates', '#/app/settings?section=rates', AdminBidRates],
   ['defaults', 'Shared defaults', '#/app/settings?section=defaults', AdminDefaults],
   ['process-terms', 'Process and terms', '#/app/settings?section=process-terms', AdminProcessTerms],
+  ['placement-rules', 'Placement rules', '#/app/settings?section=placement-rules', AdminPlacementRules],
   ['labelling', 'Symbol labelling', getAdminHref('labelling'), AdminSymbolLabelling],
   ['activity', 'Activity log', getAdminHref('activity'), AdminActivity],
   ['workspace-data', 'Workspace data', '#/app/settings?section=workspace-data', AdminWorkspaceReset],

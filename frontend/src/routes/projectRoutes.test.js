@@ -30,7 +30,7 @@ describe('project hash routes', () => {
   it('keeps old settings links and the way back from Google working', () => {
     for (const route of ['/app/account', '/app/settings', '/app/settings?section=account', '/app/settings?section=preferences', '/app/settings?section=other']) expect(parseProjectRoute(route)).toEqual({ view: 'account', projectId: null })
     expect(parseProjectRoute('/app/settings?section=users')).toEqual({ view: 'administration', projectId: null, adminSection: 'users' })
-    for (const section of ['rates', 'defaults', 'process-terms', 'workspace-data']) expect(parseProjectRoute(`/app/settings?section=${section}`)).toEqual({ view: 'settings', projectId: null, settingsSection: section })
+    for (const section of ['rates', 'defaults', 'process-terms', 'placement-rules', 'workspace-data']) expect(parseProjectRoute(`/app/settings?section=${section}`)).toEqual({ view: 'settings', projectId: null, settingsSection: section })
     expect(parseProjectRoute('/app/admin')).toEqual({ view: 'administration', projectId: null, adminSection: 'users' })
   })
 

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Path, Request
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -15,6 +15,15 @@ def placement_rules(user: User = Depends(require_roles('ADMIN')), db: Session = 
     """The active rule set and the version history (Admin only)."""
     try:
         return service.overview(db)
+    except SQLAlchemyError:
+        db.rollback(); raise HTTPException(503, 'Placement rules are temporarily unavailable.') from None
+
+
+@router.get('/{number}')
+def placement_rule_version(number: int = Path(gt=0), user: User = Depends(require_roles('ADMIN')), db: Session = Depends(get_db)):
+    """The rules of one version, as they were saved (Admin only)."""
+    try:
+        return service.version(db, number)
     except SQLAlchemyError:
         db.rollback(); raise HTTPException(503, 'Placement rules are temporarily unavailable.') from None
 

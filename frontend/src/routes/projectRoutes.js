@@ -1,4 +1,4 @@
-const SETTINGS_SECTIONS = ['rates', 'defaults', 'process-terms', 'workspace-data']
+const SETTINGS_SECTIONS = ['rates', 'defaults', 'process-terms', 'placement-rules', 'workspace-data']
 const PEOPLE_TABS = ['clients', 'designers', 'new']
 // The tabs of a project's page. The plain address opens the first one, Overview.
 const PROJECT_TABS = ['plans', 'costs', 'visits', 'history', 'messages']

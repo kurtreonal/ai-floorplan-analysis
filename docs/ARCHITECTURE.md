@@ -185,7 +185,7 @@ until a client request is assigned). Roles and ownership always come from the da
 
 ## 7. Database
 
-The models in `backend/app/models/` are the full list: 67 tables on 24 December 2026.
+The models in `backend/app/models/` are the full list: 68 tables on 27 December 2026.
 `python -m app.core.schema` creates missing tables and prints the list. It never alters or
 drops anything, and there are no migrations.
 
@@ -206,7 +206,7 @@ seeds `ADMIN` and `DESIGNER`; `scripts/provision_client_workflow.py` adds `CLIEN
 
 ## 8. API
 
-187 operations on 25 December 2026. The live list is at `/docs` while the API runs.
+191 operations on 27 December 2026. The live list is at `/docs` while the API runs.
 
 | Prefix | Covers |
 |---|---|
