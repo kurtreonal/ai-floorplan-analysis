@@ -8,9 +8,9 @@ import numpy as np
 from app.ai.floor_plan_interpretation.candidate import (
     CandidateCollection, CandidateWarning, FloorPlanInterpretationPayload, PixelPoint, WallCandidate,
 )
-from app.ai.wall_detection.detector import (
-    _consolidate_wall_segments, _has_compact_annotated_outline,
-    _has_compact_parallel_bars, _is_repeated_grid_member, _thin_connected_strokes,
+from app.ai.wall_detection.strokes import (
+    _consolidate_wall_segments, _has_compact_annotated_outline, _has_compact_parallel_bars,
+    _is_repeated_grid_member, _thin_connected_strokes,
 )
 from app.ai.wall_detection.band_geometry import refine_filled_bands
 from app.ai.wall_detection.config import WallDetectionError

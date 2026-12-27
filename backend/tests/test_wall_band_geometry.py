@@ -3,7 +3,7 @@ import cv2
 import numpy as np
 import pytest
 from app.ai.wall_detection.band_geometry import refine_filled_bands
-from app.ai.wall_detection.detector import _consolidate_wall_segments
+from app.ai.wall_detection.strokes import _consolidate_wall_segments
 from app.ai.floor_plan_interpretation.preparation import fuse_detected_walls,WallCandidateObservation
 from app.ai.floor_plan_interpretation.candidate import AffineTransform
 

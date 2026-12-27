@@ -140,7 +140,7 @@ def fusion_rejections(raw, fused, truncated=False):
 
 def run_scope(rgb, region, model, classes, dataset_hash, pdf_index=None, *, reviewed_candidate=False):
     """Use actual processing ownership; injection is local to this subprocess."""
-    from app.services.interpretation_processing_service import _interpret_cv_scope
+    from app.services.interpretation_page_reading import _interpret_cv_scope
     trace = {}
     serving_locate, primitive_locate = multiclass.locate, shared.locate
 

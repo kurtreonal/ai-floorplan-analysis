@@ -319,7 +319,7 @@ def process_demo_job(
             stage="persistence",
         )
         # Reuse the production publication fence, not a pre-fence candidate commit.
-        from app.services.interpretation_processing_service import _persist_fenced_run
+        from app.services.interpretation_job_storage import _persist_fenced_run
         return _persist_fenced_run(session, claim=claim, worker_identity=worker_identity,
                                    run=run, provider=PROVIDER)
     except DemoProcessingError as error:

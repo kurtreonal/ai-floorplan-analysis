@@ -9,7 +9,7 @@ simplification work. Finished items are removed; their full notes are in Git his
 | Item | Where |
 |---|---|
 | Older pages without data | §5 |
-| Very large files and "Demo" names | §5 |
+| "Demo" names | §5 |
 | Package barrel imports | §5 |
 
 ## 2. Test status (27 December 2026)
@@ -54,14 +54,10 @@ order), and `test_bill_order_never_depends_on_plan_ids` covers it.
 
 Each as its own change:
 
-- [ ] **Very large files and "Demo" names.** Split by responsibility and rename
-  `DemoInterpretation*` / `demo_interpretation_service`:
-  `backend/app/ai/wall_detection/detector.py` (1,789 lines),
-  `frontend/src/features/detection-review/DemoInterpretationCanvas.jsx` (1,016),
-  `backend/app/services/demo_interpretation_service.py` (847),
-  `backend/app/services/draft_bom_service.py` (773),
-  `backend/app/services/interpretation_processing_service.py` (756).
-  Rebuild the knowledge graph afterwards (`REPOSITORY_REFERENCE.md` §8).
+- [x] **Very large files** (27 December 2026). The five largest are split by responsibility and
+  nothing they do changed. `REPOSITORY_REFERENCE.md` §3 names the new files.
+- [ ] **"Demo" names.** Rename the leftover `DemoInterpretation*` / `demo_*` files, components and
+  classes. API paths, error codes, stored JSON, table names and activity names stay as they are.
 - [ ] **Older pages without data.** Found devices, saved 2D layout, saved 3D view, their
   routing panels, saved estimates and `frontend/src/components/workspace.css`. Nothing in
   today's app can fill them (panel audit A-02). Removing them waits for the owner's decision.

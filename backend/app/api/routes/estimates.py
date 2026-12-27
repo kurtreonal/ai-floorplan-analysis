@@ -14,7 +14,7 @@ from app.services import estimate_service as service
 from app.services.layout_service import LayoutServiceError
 from app.services.project_service import ProjectNotFoundError
 from app.services.bom_service import reviewed_bom, estimate_csv, planning_csv
-from app.services.demo_interpretation_service import DemoInterpretationError
+from app.services.interpretation_records import DemoInterpretationError
 from app.services.bom_spreadsheet import MIME as XLSX_MIME
 
 router = APIRouter(prefix="/api/projects", tags=["estimates"])

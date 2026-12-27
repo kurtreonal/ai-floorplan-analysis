@@ -12,7 +12,8 @@ from sqlalchemy import and_, exists, or_, select
 from app.core.config import get_settings
 from app.core.database import get_session_factory
 from app.models import InterpretationPageOutcome, ProcessingJob, ProcessingJobAttempt
-from app.services.interpretation_processing_service import InterpretationProcessingError, process_interpretation_job
+from app.services.interpretation_job_storage import InterpretationProcessingError
+from app.services.interpretation_processing_service import process_interpretation_job
 
 
 def _next_queued_job_id(session) -> int | None:

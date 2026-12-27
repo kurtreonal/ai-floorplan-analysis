@@ -85,7 +85,8 @@ safe error message, never internals.
 
 ### Analysis stages
 
-`app/services/interpretation_processing_service.py` orchestrates them:
+`app/services/interpretation_processing_service.py` orchestrates them, and
+`interpretation_page_reading.py` runs steps 2 to 4:
 
 1. **Render and normalize.** PDF pages render at 150 DPI by default. Pillow applies
    orientation, RGB conversion and bounded resizing without upscaling. Each output is

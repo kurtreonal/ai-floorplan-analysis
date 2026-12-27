@@ -7,12 +7,7 @@ from unittest.mock import MagicMock, patch
 import cv2
 import numpy as np
 
-from app.ai.wall_detection.detector import (
-    CoordinateSpace,
-    PixelPoint,
-    WallDetectionResult,
-    WallLineCandidate,
-)
+from app.ai.wall_detection.results import CoordinateSpace, PixelPoint, WallDetectionResult, WallLineCandidate
 from app.geometry.coordinates import CanonicalPoint, ERROR_MESSAGES, WallCoordinateError
 from app.geometry.walls import normalize_wall_coordinates
 

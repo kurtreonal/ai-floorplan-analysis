@@ -123,7 +123,7 @@ def test_removal_cancels_and_fences_active_and_queued_jobs_without_resurrection(
 def test_candidate_and_artifact_publication_rejected_after_removal(context):
     from types import SimpleNamespace
     from app.models import FloorPlanInterpretationRun, ProcessingArtifact
-    from app.services.interpretation_processing_service import _persist_fenced_run, InterpretationProcessingError
+    from app.services.interpretation_job_storage import _persist_fenced_run, InterpretationProcessingError
     from app.services.processing_artifact_service import register_processing_artifact, ProcessingArtifactError
     client, _, _, session, snapshot, *_ = context
     _, url = urls(snapshot)

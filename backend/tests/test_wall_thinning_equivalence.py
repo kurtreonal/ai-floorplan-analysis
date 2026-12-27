@@ -5,7 +5,7 @@ import cv2
 import numpy as np
 
 from app.ai.wall_detection.config import WallDetectionError
-from app.ai.wall_detection.detector import _thin_connected_strokes
+from app.ai.wall_detection.strokes import _thin_connected_strokes
 
 
 def reference_thinning(mask):

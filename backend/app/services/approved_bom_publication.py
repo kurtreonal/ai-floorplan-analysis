@@ -33,7 +33,7 @@ def latest(db,project_id,*,verify_approvals=False):
 
 def preview(review,run):
     from app.schemas import demo_interpretation as schema
-    from app.services.demo_interpretation_service import _review_document
+    from app.services.interpretation_records import _review_document
     saved=_review_document(review)
     data={key:value for key,value in saved.items() if key in schema.DemoReviewRequest.model_fields}
     for key,model in [('walls',schema.DemoWallReview),('rooms',schema.DemoRoomReview),('symbols',schema.DemoSymbolReview),('observed_wiring',schema.DemoObservedWiringReview),('generated_wiring',schema.DemoGeneratedWiringReview)]:
@@ -82,7 +82,7 @@ CAPTURED_FIELDS={'kind','name','material_kind','material_id','material_name','ma
 def capture_plan(db,admin,project_id,review_id):
     """The BOM rows captured for one saved draft revision, as publishing stores them."""
     from app.services.draft_bom_service import planning_bom
-    from app.services.demo_interpretation_service import DemoInterpretationError
+    from app.services.interpretation_records import DemoInterpretationError
     review=db.get(Review,review_id)
     run=db.get(Run,review.interpretation_run_id)
     try:

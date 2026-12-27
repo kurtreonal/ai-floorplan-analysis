@@ -9,7 +9,7 @@ from app.services.material_workbook import WorkbookError
 
 def validate_choices(db,plan_id,choices,products,materials,defaults,layout):
     from app.services.draft_device_pricing import compatible
-    from app.services.draft_bom_service import wire_choices,conduit_choices
+    from app.services.wire_conduit_choices import wire_choices, conduit_choices
     from app.services.layout_materials import wire_allowed
     from app.services.wiring_material_pairing import allowed_conduits
     runs=set(db.scalars(select(FloorPlanInterpretationRun.candidate_run_id).where(FloorPlanInterpretationRun.floor_plan_id==plan_id)).all()) if plan_id else set()
@@ -60,7 +60,8 @@ def apply_network_choices(rows,scopes,materials,rules,*,planning_counts=None):
     """Replace purchases, never geometry; one choice covers the physical network."""
     from app.services.wiring_bom_components import path_scope
     from app.services.wiring_material_pairing import pair_rows,fill_planning_conductor_counts
-    from app.services.draft_bom_service import apply_wire_choice,price_rows,wire_unit_length
+    from app.services.wire_conduit_choices import apply_wire_choice, wire_unit_length
+    from app.services.draft_prices import price_rows
     from app.services.layout_materials import wire_allowed
     networks={}
     for row in rows:

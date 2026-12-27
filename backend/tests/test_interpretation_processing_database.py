@@ -87,6 +87,7 @@ def test_pdf_preparation_preserves_orphans_page_identity_and_registered_reuse(tm
     from app.core.database import get_engine
     from app.models import (FloorPlan, FloorPlanSource, FloorPlanPage,
                             ProcessingArtifact, ProcessingJob, Project, ProjectFloor, Role, User)
+    from app.services import interpretation_job_storage as job_storage
     from app.services import interpretation_processing_service as service
 
     uploads, processed = tmp_path / 'uploads', tmp_path / 'processed'
@@ -138,8 +139,8 @@ def test_pdf_preparation_preserves_orphans_page_identity_and_registered_reuse(tm
                     assert image.width > image.height
                 with Image.open(artifacts[1].absolute_path) as image:
                     assert image.height > image.width
-                with patch.object(service, 'convert_pdf_page', side_effect=AssertionError('must reuse')), \
-                     patch.object(service, 'normalize_image', side_effect=AssertionError('must reuse')):
+                with patch.object(job_storage, 'convert_pdf_page', side_effect=AssertionError('must reuse')), \
+                     patch.object(job_storage, 'normalize_image', side_effect=AssertionError('must reuse')):
                     reused = service._registered_artifact(session, job=job, floor_plan=plan,
                              source_manifest=source, settings=settings, page=source.pages[1])
                 assert reused.absolute_path == artifacts[1].absolute_path
@@ -221,7 +222,7 @@ class ExperimentalPullStationWorkerDatabaseTests(fixture.DemoProcessingWorkerTes
         match = {"bbox": (100, 120, 128, 148), "score": 0.81, "scale": 1.0,
                  "template_id": "1421451ddf2e1217c0833e17"}
         with patch("app.ai.floor_plan_interpretation.experimental_pull_station.source_digest", return_value=SOURCE_SHA256), \
-             patch("app.services.interpretation_processing_service.locate", return_value=(match,)):
+             patch("app.services.interpretation_page_reading.locate", return_value=(match,)):
             run = process_interpretation_job(session, **kwargs)
         candidate = FloorPlanInterpretationCandidate.model_validate_json(run.candidate_json)
         self.assertEqual(candidate.provenance.model_release_id, PROVIDER)
@@ -252,7 +253,7 @@ class ExperimentalTrainedSymbolWorkerDatabaseTests(fixture.DemoProcessingWorkerT
         proposal = {"bbox": (100, 120, 128, 148), "score": 0.81,
                     "class_id": 3, "tile_origin": (0, 0)}
         with patch("app.ai.floor_plan_interpretation.experimental_symbol_detector.verify_artifacts"), \
-             patch("app.services.interpretation_processing_service.locate_trained_symbols",
+             patch("app.services.interpretation_page_reading.locate_trained_symbols",
                    return_value=((proposal,), False)):
             run = process_interpretation_job(session, **kwargs)
         candidate = FloorPlanInterpretationCandidate.model_validate_json(run.candidate_json)
@@ -286,7 +287,7 @@ class ExperimentalLinkedLegendWorkerDatabaseTests(fixture.DemoProcessingWorkerTe
         proposal = {"bbox": (100, 120, 128, 148), "score": 0.81,
                     "class_id": 4, "tile_origin": (0, 0)}
         with patch("app.ai.floor_plan_interpretation.experimental_symbol_detector.verify_linked_artifacts"), \
-             patch("app.services.interpretation_processing_service.locate_trained_symbols",
+             patch("app.services.interpretation_page_reading.locate_trained_symbols",
                    return_value=((proposal,), False)) as locator:
             run = process_interpretation_job(session, **kwargs)
         locator.assert_called_once()
@@ -410,9 +411,10 @@ class InterpretationMemoryFailureDatabaseTests(fixture.DemoProcessingWorkerTests
         from unittest.mock import patch
         from sqlalchemy import select, func
         from app.models import FloorPlanInterpretationRun
+        from app.services import interpretation_page_reading as page_reading
         from app.services import interpretation_processing_service as service
 
-        with patch.object(service, "interpret_floor_plan_demo", side_effect=MemoryError("synthetic failure")):
+        with patch.object(page_reading, "interpret_floor_plan_demo", side_effect=MemoryError("synthetic failure")):
             with self.assertRaises(service.InterpretationProcessingError) as error:
                 service.process_interpretation_job(session, **kwargs)
         # Memory exhaustion has its own actionable code (check processing resources).

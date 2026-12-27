@@ -215,7 +215,7 @@ def plan_view(db, user, review_id):
     if latest_action(db, review_id) is None:
         raise HTTPException(404, 'Saved draft not found.')
     from app.services.approved_draft_presentation import drawing
-    from app.services.demo_interpretation_service import DemoInterpretationError, _candidate
+    from app.services.interpretation_records import DemoInterpretationError, _candidate
     from app.services.legend_glyph_service import publication_artwork
     project = db.get(Project, floor.project_id)
     try:

@@ -8,7 +8,7 @@ from app.services.layout_service import LayoutServiceError
 from sqlalchemy import func, select
 from app.models import FloorPlan, ProjectFloor, FloorPlanInterpretationRun, LayoutVersion
 from app.repositories.floor_plan_interpretation_repository import find_latest_review
-from app.services.demo_interpretation_service import _candidate, _review_document
+from app.services.interpretation_records import _candidate, _review_document
 from app.services.wiring_legend_service import annotate_wiring
 from app.repositories.floor_plan_lifecycle_repository import active_floor_plan
 

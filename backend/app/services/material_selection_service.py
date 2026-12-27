@@ -31,7 +31,7 @@ def save(session,user,project_id,request):
     version=current.version_number if current else 0
     if version!=request.expected_version:raise pricing.PricingConflict('Material prices changed in another window. Reload before applying.')
     from app.services.material_price_service import catalog
-    from app.services.draft_bom_service import wire_choices,conduit_choices
+    from app.services.wire_conduit_choices import wire_choices, conduit_choices
     from app.services.application_defaults_service import effective
     from app.services.wiring_material_pairing import allowed_conduits
     from app.services.draft_device_pricing import compatible

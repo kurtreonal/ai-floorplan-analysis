@@ -9,7 +9,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from app.models import User
 from app.repositories import review_working_copy_repository as copies
 from app.repositories.floor_plan_interpretation_repository import find_latest_review
-from app.services.demo_interpretation_service import DemoInterpretationError, _authorized_run
+from app.services.interpretation_records import DemoInterpretationError, _authorized_run
 
 # A large plan is a few hundred kilobytes.
 MAXIMUM_CHARACTERS = 4_000_000

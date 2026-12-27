@@ -17,13 +17,11 @@ from app.schemas.demo_interpretation import (
 )
 from app.schemas.layout import LayoutResponse
 from app.services import review_working_copy_service
-from app.services.demo_interpretation_service import (
-    DemoInterpretationError,
-    DemoInterpretationRecord,
-    append_interpretation_review,
-    retrieve_interpretation,
-    save_approved_interpretation_layout,
+from app.services.interpretation_records import (
+    DemoInterpretationError, DemoInterpretationRecord, retrieve_interpretation,
 )
+from app.services.interpretation_review_service import append_interpretation_review
+from app.services.approved_layout_service import save_approved_interpretation_layout
 
 
 router = APIRouter(tags=["demo floor-plan interpretation"])

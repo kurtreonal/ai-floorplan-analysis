@@ -7,13 +7,15 @@ from unittest.mock import MagicMock
 import pytest
 
 from app.core.config import get_settings
+from app.services import interpretation_job_storage as job_storage
+from app.services import interpretation_page_reading as page_reading
 from app.services import interpretation_processing_service as service
 from app.workers import interpretation_worker as worker
 
 
 def test_demo_provider_is_explicit_and_detector_is_callable():
     assert service.PROVIDER == "demo_cv_baseline"
-    assert callable(service.interpret_floor_plan_demo)
+    assert callable(page_reading.interpret_floor_plan_demo)
 
 
 def test_multipage_context_cannot_silently_select_first_page():
@@ -85,7 +87,7 @@ def test_claim_rejection_prevents_artifact_or_inference_work(monkeypatch):
     detector = MagicMock()
     monkeypatch.setattr(service, "claim_processing_job", claim)
     monkeypatch.setattr(service, "_registered_artifact", prepare)
-    monkeypatch.setattr(service, "interpret_floor_plan_demo", detector)
+    monkeypatch.setattr(page_reading, "interpret_floor_plan_demo", detector)
     with pytest.raises(service.InterpretationProcessingError) as error:
         service.process_interpretation_job(
             MagicMock(), job_id=7, worker_identity="second-worker", settings=object(),
@@ -104,14 +106,14 @@ def fenced_context(monkeypatch):
         processing_job_id=7, worker_identity="test-worker", status="active",
         active_marker=True, lease_expires_at=datetime.now(UTC).replace(tzinfo=None) + timedelta(seconds=60),
     )
-    monkeypatch.setattr(service, "lock_processing_job", lambda *a, **k: SimpleNamespace(status="processing"))
-    monkeypatch.setattr(service, "lock_attempt", lambda *a, **k: attempt)
-    monkeypatch.setattr(service, "find_cancellation", lambda *a, **k: None)
-    monkeypatch.setattr(service, "find_by_processing_job", lambda *a, **k: None)
+    monkeypatch.setattr(job_storage, "lock_processing_job", lambda *a, **k: SimpleNamespace(status="processing"))
+    monkeypatch.setattr(job_storage, "lock_attempt", lambda *a, **k: attempt)
+    monkeypatch.setattr(job_storage, "find_cancellation", lambda *a, **k: None)
+    monkeypatch.setattr(job_storage, "find_by_processing_job", lambda *a, **k: None)
     add = MagicMock(side_effect=lambda session, run: run)
     finish = MagicMock()
-    monkeypatch.setattr(service, "add_run", add)
-    monkeypatch.setattr(service, "finish_processing_attempt", finish)
+    monkeypatch.setattr(job_storage, "add_run", add)
+    monkeypatch.setattr(job_storage, "finish_processing_attempt", finish)
     return session, claim, attempt, add, finish
 
 
@@ -126,7 +128,7 @@ def test_final_write_fence_rejects_late_output(monkeypatch, fenced_context, fail
     elif failure == "inactive":
         attempt.active_marker = None
     else:
-        monkeypatch.setattr(service, "find_cancellation", lambda *a, **k: object())
+        monkeypatch.setattr(job_storage, "find_cancellation", lambda *a, **k: object())
     with pytest.raises(service.InterpretationProcessingError):
         service._persist_fenced_run(session, claim=claim, worker_identity="test-worker", run=SimpleNamespace(floor_plan_page_id=4))
     add.assert_not_called()
@@ -147,7 +149,7 @@ def test_persistence_failure_does_not_acknowledge_success(fenced_context):
 def test_replay_reuses_existing_run_without_duplicate_write(monkeypatch, fenced_context):
     session, claim, attempt, add, finish = fenced_context
     existing = SimpleNamespace(provider=service.PROVIDER)
-    monkeypatch.setattr(service, "find_by_processing_job", lambda *a, **k: existing)
+    monkeypatch.setattr(job_storage, "find_by_processing_job", lambda *a, **k: existing)
     assert service._persist_fenced_run(
         session, claim=claim, worker_identity="test-worker", run=SimpleNamespace(floor_plan_page_id=4),
     ) is existing

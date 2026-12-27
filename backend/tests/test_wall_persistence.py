@@ -23,12 +23,7 @@ from sqlalchemy import (
 from sqlalchemy.exc import DatabaseError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.ai.wall_detection.detector import (
-    CoordinateSpace,
-    PixelPoint,
-    WallDetectionResult,
-    WallLineCandidate,
-)
+from app.ai.wall_detection.results import CoordinateSpace, PixelPoint, WallDetectionResult, WallLineCandidate
 from app.core.database import get_engine
 from app.core.config import get_upload_directory
 from app.geometry.walls import normalize_wall_coordinates

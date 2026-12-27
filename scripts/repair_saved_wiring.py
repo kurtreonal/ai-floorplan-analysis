@@ -25,7 +25,8 @@ from app.routing.endpoint_connections import apply_source_contacts
 from app.routing.draft_wiring import draft_path
 from app.geometry.wire_network import wire_networks
 from app.schemas.demo_interpretation import DemoReviewRequest
-from app.services.demo_interpretation_service import _candidate,append_interpretation_review
+from app.services.interpretation_records import _candidate
+from app.services.interpretation_review_service import append_interpretation_review
 from app.services.activity_log import record
 
 SCOPE=('circuit_id','elevation_meters','height_above_floor_meters','installation_method')

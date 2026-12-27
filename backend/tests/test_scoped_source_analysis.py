@@ -9,7 +9,7 @@ from app.ai.floor_plan_interpretation.device_contact_evidence import with_device
 from app.ai.floor_plan_interpretation.drawing_region import DrawingRegion, restore_region_payload
 from app.ai.floor_plan_interpretation.pdf_views import propose_pdf_views
 from app.ai.floor_plan_interpretation.scoped_analysis import merge_view_payloads
-from app.services import interpretation_processing_service as worker
+from app.services import interpretation_page_reading as worker
 from app.services.wiring_legend_service import annotate_wiring
 from tests.test_device_contact_evidence import source
 from tests.test_wiring_legend_service import catalog
@@ -232,7 +232,7 @@ def test_all_failed_wiring_views_keep_failed_layer_status_on_merge():
 
 def test_multiview_publication_guard_is_public_conflict_not_an_unsaved_draft_rejection():
     from app.api.routes.demo_interpretation import _error
-    from app.services.demo_interpretation_service import DemoInterpretationError
+    from app.services.interpretation_records import DemoInterpretationError
     error=_error(DemoInterpretationError('SOURCE_VIEW_ASSIGNMENT_REQUIRED'))
     assert error.status_code==409
     assert error.detail['error']['code']=='SOURCE_VIEW_ASSIGNMENT_REQUIRED'

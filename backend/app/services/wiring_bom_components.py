@@ -39,7 +39,7 @@ def path_scope(row):
 
 
 def paired_wiring_components(rows, materials):
-    from app.services.draft_bom_service import material_key
+    from app.services.draft_prices import material_key
     catalog = {m['id']: m for m in materials}
     by_name = {}
     for material in materials:

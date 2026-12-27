@@ -34,7 +34,7 @@ def drawing(review, run):
     """One saved revision for a read-only plan view: its page size and geometry, nothing else.
 
     Never includes candidate diagnostics, storage paths or a newer revision."""
-    from app.services.demo_interpretation_service import _candidate, _review_document
+    from app.services.interpretation_records import _candidate, _review_document
     plane = _candidate(run).payload.source_plane
     return dict(width=plane.width_pixels, height=plane.height_pixels, draft=geometry_document(_review_document(review)))
 

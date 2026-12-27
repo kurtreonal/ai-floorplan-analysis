@@ -69,6 +69,16 @@ The core data contract is **canonical geometry**: verified walls, rooms, symbols
 3. Designer review: confirm, reject, reclassify, move or add symbols, and review observed wiring.
 4. The Designer edits the saved draft in the 2D/3D workspace (devices, walls, wiring) with its planning BOM, then submits it. Admin approval publishes the plan and its captured BOM, the Client's only cost (panel audit D1, 18 December 2026).
 
+### Where the plan code lives
+
+| Work | Files |
+|---|---|
+| Running a plan-reading job | `services/interpretation_processing_service.py` runs it; `interpretation_job_storage.py` keeps its claim, pictures and result; `interpretation_page_reading.py` reads one page or marked area |
+| Finding walls | `ai/wall_detection/`: `detector.py` runs it; `strokes.py`, `paired_bands.py` and `outlines.py` hold the rules; `results.py` holds the result and its errors |
+| Reviewing a plan | `services/interpretation_records.py` reads it, `interpretation_review_service.py` saves a review, `approved_layout_service.py` makes the canonical layout |
+| Planning BOM | `services/draft_bom_service.py` puts it together from `draft_takeoff.py` (counts and lengths), `wire_conduit_choices.py`, `draft_prices.py` and `paper_scale.py` |
+| 2D plan canvas | `frontend/src/features/detection-review/canvas/`: one file per layer (paper, rooms, walls, wires, devices, tools), `useCanvasView.js` for zoom and `useCanvasKeys.js` for the keyboard |
+
 ## 4. Frontend map
 
 Entry: `src/main.jsx` → `App.jsx`. `useHashRoute()` reads `window.location.hash`. When `VITE_AUTH_ENABLED=true`, `#/signin`, `#/forgot` and `#/register` show `AuthPages`, and `#/app...` shows `ProtectedAppPage`; anything else shows `LandingPage` (`src/features/landing/`). `src/routes/projectRoutes.js` maps workspace routes to views:

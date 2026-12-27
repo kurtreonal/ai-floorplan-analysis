@@ -11,20 +11,15 @@ from app.ai.preprocessing.config import PreprocessingParameters
 from app.ai.preprocessing.pipeline import preprocess_image
 from app.ai.wall_detection.config import (
     WallDetectionConfigurationError,
+    WallDetectionError,
     WallDetectionParameters,
 )
-from app.ai.wall_detection.detector import (
-    ERROR_MESSAGES,
-    PixelPoint,
-    WallDetectionError,
-    WallLineCandidate,
-    detect_wall_lines,
-    _thin_connected_strokes,
-    _is_repeated_grid_member,
-    _has_compact_parallel_bars,
-    _consolidate_wall_segments,
-    _without_detached_enclosing_bands,
+from app.ai.wall_detection.results import ERROR_MESSAGES, PixelPoint, WallLineCandidate
+from app.ai.wall_detection.detector import detect_wall_lines
+from app.ai.wall_detection.strokes import (
+    _thin_connected_strokes, _is_repeated_grid_member, _has_compact_parallel_bars, _consolidate_wall_segments,
 )
+from app.ai.wall_detection.paired_bands import _without_detached_enclosing_bands
 
 
 def binary_canvas(width=256, height=192):
@@ -446,7 +441,7 @@ class StructuralWallDetectionTests(unittest.TestCase):
                 before = image.copy()
                 parameters = WallDetectionParameters(structural_mode=True,
                     minimum_line_length=24 * scale, maximum_line_gap=6 * scale)
-                with patch('app.ai.wall_detection.detector._without_detached_enclosing_bands',
+                with patch('app.ai.wall_detection.outlines._without_detached_enclosing_bands',
                            side_effect=lambda pairs: pairs):
                     baseline = detect_wall_lines(image, parameters=parameters)
                 result = detect_wall_lines(image, parameters=parameters)
@@ -670,7 +665,7 @@ class StructuralWallDetectionTests(unittest.TestCase):
             return original_hough(image,*args,**kwargs)
 
         with patch('app.ai.wall_detection.detector.cv2.HoughLinesP',side_effect=capture):
-            with patch('app.ai.wall_detection.detector._recover_paired_band_ends',return_value=[]):
+            with patch('app.ai.wall_detection.outlines._recover_paired_band_ends',return_value=[]):
                 baseline = detect_wall_lines(source,parameters=parameters,continuity_source=continuity)
             recovered = detect_wall_lines(source,parameters=parameters,continuity_source=continuity)
         self.assertEqual(len(votes),4)

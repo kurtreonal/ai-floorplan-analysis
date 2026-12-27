@@ -16,6 +16,7 @@ from app.ai.floor_plan_interpretation.experimental_symbol_detector import Experi
 from app.models import (FloorPlanInterpretationRun, InterpretationPageOutcome, ProcessingArtifact,
     ProcessingJob, ProcessingJobAttempt, FloorPlanInterpretationReview, LayoutVersion)
 from app.models.processing_drawing_selection import ProcessingDrawingSelection
+from app.services import interpretation_page_reading as page_reading
 from app.services import interpretation_processing_service as service
 from app.services.interpretation_job_configuration_service import requested_configuration
 from tests.test_drawing_selection_api import drawing_context
@@ -113,7 +114,7 @@ def test_selected_demo_worker_uses_crop_with_full_source_plane(drawing_context,m
     job_id = enqueue(c,demo=True)
     expected = source_rgb(c)[40:260,50:350]
     # Observe the actual region interpreter boundary rather than faking output.
-    original = service.interpret_floor_plan_demo
+    original = page_reading.interpret_floor_plan_demo
     observed = []
 
     def interpret(rgb, **kwargs):
@@ -122,7 +123,7 @@ def test_selected_demo_worker_uses_crop_with_full_source_plane(drawing_context,m
         assert kwargs == {'selected_drawing': True}
         return original(rgb, **kwargs)
 
-    monkeypatch.setattr(service,'interpret_floor_plan_demo',interpret)
+    monkeypatch.setattr(page_reading,'interpret_floor_plan_demo',interpret)
     monkeypatch.setattr(detector,'locate',lambda *_:pytest.fail('Demo selection must not invoke model inference.'))
     run = process(c,job_id)
     assert len(observed) == 1
@@ -228,7 +229,7 @@ def test_selected_worker_rejects_settings_switched_to_production_before_inferenc
     # separate pre-existing multiclass development-only configuration guard.
     job_id = enqueue(c,demo=True)
     c['app'].state.settings = c['app'].state.settings.model_copy(update={'app_env':'production'})
-    monkeypatch.setattr(service,'interpret_floor_plan_demo',lambda *_:
+    monkeypatch.setattr(page_reading,'interpret_floor_plan_demo',lambda *_:
         pytest.fail('Production settings must reject selection before inference.'))
     with pytest.raises(service.InterpretationProcessingError) as error:
         process(c,job_id)
@@ -238,7 +239,7 @@ def test_selected_worker_rejects_settings_switched_to_production_before_inferenc
 
 
 def test_selected_candidate_draft_edits_reload_without_replacing_historical_run_or_layout(drawing_context,monkeypatch):
-    from app.services.demo_interpretation_service import retrieve_interpretation
+    from app.services.interpretation_records import retrieve_interpretation
 
     c = drawing_context
     historical = (c['run'].candidate_json,c['run'].candidate_sha256,c['review'].review_json,

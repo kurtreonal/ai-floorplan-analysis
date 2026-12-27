@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.geometry.device_mounting import resolved_mounting,connection_height
 from app.geometry.observed_connections import observed_connection_routes
 from app.geometry.route_measurement import measure_metric_network
-from app.services.draft_bom_service import document_takeoff
+from app.services.draft_takeoff import document_takeoff
 
 
 @pytest.mark.parametrize('name,height',[('Convenience outlet',.3),('Wall switch',1.2)])
