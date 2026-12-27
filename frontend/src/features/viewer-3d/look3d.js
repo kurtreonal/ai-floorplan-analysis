@@ -13,9 +13,15 @@ export const LIGHT = {
 /** A ceiling lamp one meter is the unit of: how strong, how far, and how fast its light gets weaker. */
 export const LAMP = { power: 15, reach: 8, fade: 1.7, glow: 1.5 }
 
+/** The floor from below to above: how high each layer is, in meters, and how far it is pushed back in depth. The height alone
+ *  is too small to tell from far away, and the factor does nothing from straight above, so the units must differ as well.
+ *  They push back and never forward, so a rug on the floor stays in front. */
+const layer = (height, factor, units) => ({ height, offset: { polygonOffset: true, polygonOffsetFactor: factor, polygonOffsetUnits: units } })
+export const FLOOR_LAYERS = { slab: layer(-.02, 2, 20), between: layer(-.01, 2, 16), room: layer(0, 1, 12), shade: layer(.006, 0, 8), lamp: layer(.012, 0, 4), outline: layer(.015, 0, 0) }
+
 /** For what lies on the floor. It is drawn with the walls and before the devices, so a wall in front hides it.
  *  The picture keeps its own opacity; otherwise the page would show through it. */
-export const ON_FLOOR = { blending: CustomBlending, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }
+export const ON_FLOOR = { blending: CustomBlending, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor, depthWrite: false }
 
 function drawn(width, height, draw) {
   const canvas = document.createElement('canvas')

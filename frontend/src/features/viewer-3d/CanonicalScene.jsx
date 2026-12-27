@@ -18,7 +18,7 @@ import { pieceArea } from './furnishRooms.js'
 import { PIECES } from './furniturePieces.js'
 import { floorPicture } from './floorFinish.js'
 import { floorRoughness, floorSide } from './floorLook.js'
-import { PIPE } from './look3d.js'
+import { FLOOR_LAYERS, PIPE } from './look3d.js'
 import { OpenWalls3D } from './OpenWalls3D.jsx'
 import { FloorBetween3D, PlanGround3D } from './PlanGround3D.jsx'
 import { planInside } from './planInside.js'
@@ -26,7 +26,7 @@ import { sweptRuns } from '../routing/pipes.js'
 import { lowWall } from './wallGeometry.js'
 import {StudioWallMaterial} from './StudioWallMaterial.jsx'
 
-const nothing = () => null, NONE = []
+const nothing = () => null, NONE = [], ON_WALLS = { polygonOffset: true, polygonOffsetFactor: -1 }
 
 function RoomSurface({ room, elevation, roof = false, unit = 1, onClick }) {
   const { floor = 'wood' } = room
@@ -44,7 +44,7 @@ function RoomSurface({ room, elevation, roof = false, unit = 1, onClick }) {
   }, [room, floor, unit])
   useEffect(() => () => geometry.dispose(), [geometry])
   return <mesh receiveShadow castShadow={roof} name={roof ? 'roof-preview' : 'room-floor'} rotation={[-Math.PI / 2, 0, 0]} position={[0, elevation, 0]} onClick={onClick} geometry={geometry}>
-    <meshStandardMaterial color={roof ? '#e2e1dc' : '#fff'} map={roof ? null : floorPicture(floor)} roughness={roof ? .82 : floorRoughness(floor)} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} />
+    <meshStandardMaterial color={roof ? '#e2e1dc' : '#fff'} map={roof ? null : floorPicture(floor)} roughness={roof ? .82 : floorRoughness(floor)} side={DoubleSide} {...(roof ? ON_WALLS : FLOOR_LAYERS.room.offset)} />
   </mesh>
 }
 
@@ -52,7 +52,7 @@ function RoomSurface({ room, elevation, roof = false, unit = 1, onClick }) {
 function RoomOutline({ room, elevation, unit }) {
   const geometry = useMemo(() => new BufferGeometry().setAttribute('position', new Float32BufferAttribute(roomOutline(room.boundary, .11 * unit, .19 * unit).flatMap(([x, y]) => [x, 0, y]), 3)), [room, unit])
   useEffect(() => () => geometry.dispose(), [geometry])
-  return <mesh name="room-outline" geometry={geometry} position={[0, elevation + .015 * unit, 0]} raycast={nothing}><meshBasicMaterial color="#4b86ff" side={DoubleSide} toneMapped={false}/></mesh>
+  return <mesh name="room-outline" geometry={geometry} position={[0, elevation + FLOOR_LAYERS.outline.height * unit, 0]} raycast={nothing}><meshBasicMaterial color="#4b86ff" side={DoubleSide} toneMapped={false} {...FLOOR_LAYERS.outline.offset}/></mesh>
 }
 
 export function CanonicalScene({ scene, showRoof = false, selectedItems=[], selectedSymbolId, selectedWallId, onSelectSymbol, onSelectWall, onMoveSymbol, movingId=null, onPressSymbol, onSymbolMenu, onDraggingChange,

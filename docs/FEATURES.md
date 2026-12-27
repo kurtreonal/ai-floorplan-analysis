@@ -415,7 +415,8 @@ All outputs are planning and estimation results, not approved electrical designs
   it is not saved and changes no quantity. The eight lamps nearest the viewer light the room; the
   others glow. Floors are wood, and tiles where the name of the room says that it is a kitchen, a
   pantry, a laundry, a dirty kitchen or service area, or a room with water (bathroom, toilet, C.R.,
-  comfort room, restroom, wash, shower, lavatory, powder room, T&B, W.C.). The Designer can choose
+  comfort room, restroom, wash, shower, lavatory, powder room, T&B, W.C.). A name with "bedroom" in
+  it always gets wood, also "Master bedroom with bath". The Designer can choose
   another look for a room on its card (light or dark wood, light or dark tile, polished concrete,
   carpet), or use one for all rooms; it is saved with the plan, so the Client and the Admin see it
   too. Floors are only for show and are in no material list, estimate or report. The view can be

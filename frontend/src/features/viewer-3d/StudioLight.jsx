@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { AdditiveBlending, MathUtils, Vector3 } from 'three'
 import { lightPool } from './planMarks.js'
 import { lampPlaces } from './lamps.js'
-import { glowTexture, LAMP, LIGHT, ON_FLOOR, WARM } from './look3d.js'
+import { FLOOR_LAYERS, glowTexture, LAMP, LIGHT, ON_FLOOR, WARM } from './look3d.js'
 import { redrawShadows } from './shadows.js'
 
 const nothing = () => null
@@ -84,7 +84,7 @@ export function Lamps3D({ lamps, shape, night = false, unit = 1, floor = 0 }) {
       castShadow={index < SHADED} shadow-mapSize={[512, 512]} shadow-bias={-.004} shadow-normalBias={.05 * unit} shadow-radius={4} shadow-camera-near={.12 * unit}/>)}
     <group ref={marks}>{lamps.map(({ id, position }) => <group key={id} userData={{ lampId: id }}>
       {glow && <sprite name="lamp-glow" position={[position[0], position[1] - .12 * unit, position[2]]} scale={LAMP.glow * unit} renderOrder={22} raycast={nothing}><spriteMaterial map={glow} blending={AdditiveBlending} depthTest={false} depthWrite={false} transparent opacity={0}/></sprite>}
-      {pool && <mesh name="lamp-patch" renderOrder={2} visible={false} position={[position[0], floor + .012 * unit, position[2]]} rotation={[-Math.PI / 2, 0, 0]} raycast={nothing}><planeGeometry args={[size, size]}/><meshBasicMaterial map={pool} color={night ? '#ffc48e' : '#fff'} {...ON_FLOOR} opacity={night ? .85 : .8} toneMapped={false}/></mesh>}
+      {pool && <mesh name="lamp-patch" renderOrder={2} visible={false} position={[position[0], floor + FLOOR_LAYERS.lamp.height * unit, position[2]]} rotation={[-Math.PI / 2, 0, 0]} raycast={nothing}><planeGeometry args={[size, size]}/><meshBasicMaterial map={pool} color={night ? '#ffc48e' : '#fff'} {...ON_FLOOR} {...FLOOR_LAYERS.lamp.offset} opacity={night ? .85 : .8} toneMapped={false}/></mesh>}
     </group>)}</group>
   </group>
 }

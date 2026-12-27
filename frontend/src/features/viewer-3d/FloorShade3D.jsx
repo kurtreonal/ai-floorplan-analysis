@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { wallFeet } from './wallCuts.js'
-import { ON_FLOOR, shadeTexture } from './look3d.js'
+import { FLOOR_LAYERS, ON_FLOOR, shadeTexture } from './look3d.js'
 import { footprint } from './wallGeometry.js'
 
 const nothing = () => null
@@ -14,7 +14,7 @@ export function FloorShade3D({ walls, under = NONE, bounds, elevation = 0, unit 
   const texture = useMemo(() => walls.length ? shadeTexture([...walls.flatMap(feet), ...under], area, unit) : null, [walls, under, area, unit])
   useEffect(() => () => texture?.dispose(), [texture])
   if (!texture) return null
-  return <mesh name="floor-shade" renderOrder={1} position={[area.left + area.width / 2, elevation + .006 * unit, area.top + area.depth / 2]} rotation={[-Math.PI / 2, 0, 0]} raycast={nothing}>
-    <planeGeometry args={[area.width, area.depth]}/><meshBasicMaterial color="#000" map={texture} {...ON_FLOOR}/>
+  return <mesh name="floor-shade" renderOrder={1} position={[area.left + area.width / 2, elevation + FLOOR_LAYERS.shade.height * unit, area.top + area.depth / 2]} rotation={[-Math.PI / 2, 0, 0]} raycast={nothing}>
+    <planeGeometry args={[area.width, area.depth]}/><meshBasicMaterial color="#000" map={texture} {...ON_FLOOR} {...FLOOR_LAYERS.shade.offset}/>
   </mesh>
 }
