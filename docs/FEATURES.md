@@ -401,14 +401,20 @@ All outputs are planning and estimation results, not approved electrical designs
   fraction of a pixel are the same device, so nothing is doubled.
 - 3D view: the camera glides from the plan into 3D. Drag with the left button turns, with the right
   button (or Shift) slides, scrolling zooms to the pointer, and the arrow keys turn. On a touch
-  screen one finger turns, two slide and zoom. A click on a device flies to its front, lamps from
-  below; Escape or a click beside it flies back. A short right click or a long press opens a menu:
-  Look closer, Light on/off, Move, Whole plan. A device moves only after Move, so turning never shifts one.
+  screen one finger turns, two slide and zoom. A click on a device flies to its front; Escape or a
+  click beside it flies back. A click on a lamp switches it and leaves the view where it is; "Zoom"
+  flies to the selected or last switched lamp. The Tab key reaches the lamps, the arrow keys go from
+  one to the next, and Enter switches. A short right click or a long press opens a menu:
+  Look closer, Move, Whole plan. A device moves only after Move, so turning never shifts one.
   Walls, wires and devices can be added. A selected device shows its route to the panel in blue.
-  Walls are low, or at full height; "Look inside" goes into one room; the roof can be
-  switched on. The view opens by day; Night makes it dark. All lights, or one lamp at a time, can be
-  switched on in both. This is only for looking: it is not saved and changes no quantity. The eight
-  lamps nearest the viewer light the room; the others glow. The view can be saved as a picture, which says that it is not an approved plan. The
+  It looks like the house on the landing page, and the two share the drawing of the floors and the
+  wiring. Walls stand at full height and those in the way open, or they all stay at full height;
+  "Look inside" goes into one room; the roof can be switched on. The view opens at night with the
+  lamps on; "Night" switches to the day. "All lights" switches every lamp. This is only for looking:
+  it is not saved and changes no quantity. The eight lamps nearest the viewer light the room; the
+  others glow. Floors are wood, and tiles where the name of the room says that it is a kitchen, a
+  bathroom or a laundry. They are only for show and are in no material list, estimate or report. The
+  view can be saved as a picture, which says so, and that it is not an approved plan. The
   device models are representative, not manufacturer replicas; a device without a chosen product
   shows an unbranded one. Clients and the Admin's review have
   the same view and controls, without Move.

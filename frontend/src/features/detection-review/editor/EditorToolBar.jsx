@@ -2,6 +2,7 @@ import { NativeSelect } from '../../../components/ui/native-select.jsx'
 import { Icon } from '../../../components/ui/icon.jsx'
 import { cn } from '../../../lib/utils.js'
 import { KindPicture } from './KindPicture.jsx'
+import { PIPE_COLORS } from '../../routing/pipes.js'
 import { WIRING_COLORS } from '../wiringAppearance.js'
 import { PLACES } from './editorWords.js'
 import { LAYOUT_NAMES } from '../../projects/projectIntake.js'
@@ -80,7 +81,7 @@ function WireKey({ color, dash, children }) {
 }
 /** What the plan shows. `solid` holds the choices of the 3D view. */
 export function LayersFlyout({ view, layers, onLayers, solid, onSolid, strength, onStrength, onClose }) {
-  const flat = view === '2d'
+  const flat = view === '2d', colors = flat ? WIRING_COLORS : PIPE_COLORS
   return <Flyout title="Layers" onClose={onClose} className="w-60">
     {LAYERS.filter(([id, , only]) => flat || !only && id !== 'source').map(([id, label, , solidLabel]) => <label key={id} className={check}><input type="checkbox" className={box} checked={Boolean(layers[id])} onChange={event => onLayers({ ...layers, [id]: event.target.checked })}/>{!flat && solidLabel || label}</label>)}
     {!flat && SOLID.map(([id, label]) => <label key={id} className={check}><input type="checkbox" className={box} checked={Boolean(solid[id])} onChange={event => onSolid({ ...solid, [id]: event.target.checked })}/>{label}</label>)}
@@ -89,12 +90,12 @@ export function LayersFlyout({ view, layers, onLayers, solid, onSolid, strength,
       <input id="drawing-strength" type="range" min="10" max="100" step="5" value={Math.round(strength * 100)} onChange={event => onStrength(Number(event.target.value) / 100)} className="mt-1 block w-full accent-foreground"/></div>}
     <div className="mt-1.5 border-t border-border pt-2 pb-1">
       <h3 className="m-0 px-2.5 pb-0.5 text-[15px] font-semibold">Wire colors</h3>
-      <WireKey color={WIRING_COLORS.ceiling}>Along the ceiling</WireKey>
-      {!flat && <WireKey color={WIRING_COLORS.wall}>Down a wall</WireKey>}
-      <WireKey color={WIRING_COLORS.underground} dash="8 5">Under the floor</WireKey>
-      <WireKey color={WIRING_COLORS.unresolved} dash="2 5">Suggested</WireKey>
-      <WireKey color={WIRING_COLORS.connected}>Selected device’s route</WireKey>
-      <WireKey color={WIRING_COLORS.selected}>Selected wire</WireKey>
+      <WireKey color={colors.ceiling}>Along the ceiling</WireKey>
+      {!flat && <WireKey color={colors.wall}>Down a wall</WireKey>}
+      <WireKey color={colors.underground} dash="8 5">Under the floor</WireKey>
+      <WireKey color={colors.unresolved} dash="2 5">Suggested</WireKey>
+      <WireKey color={colors.connected}>Selected device’s route</WireKey>
+      <WireKey color={colors.selected}>Selected wire</WireKey>
     </div>
   </Flyout>
 }

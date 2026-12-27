@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DraftRoomPreview } from './DraftRoomPreview.jsx'
 
 const capture = vi.hoisted(() => ({ props: null, savePicture: null, view: null }))
-vi.mock('../viewer-3d/savePicture.js', () => ({ savePicture: (...args) => capture.savePicture(...args) }))
+vi.mock('../viewer-3d/savePicture.js', async original => ({ ...await original(), savePicture: (...args) => capture.savePicture(...args) }))
 vi.mock('../viewer-3d/StudioCanvas.jsx', async () => {
   const { useImperativeHandle, useEffect } = await import('react')
   return { StudioCanvas: props => {
@@ -59,9 +59,25 @@ describe('what the 3D view shows', () => {
   it('shows low walls first, and full, clear or roofed ones when asked', () => {
     const draft = plan({ walls: [{ id: 'w', start: { x: 10, y: 10 }, end: { x: 90, y: 10 } }] })
     const { rerender } = render(<View draft={draft} routingContext={{ pixels_per_meter: 10 }}/>)
-    expect(capture.props).toMatchObject({ wallMode: 'full', wallTop: 1.25 * capture.props.scene.unitsPerMeter, visibility: { roof: false } })
+    expect(capture.props).toMatchObject({ wallMode: 'full', wallTop: 1.4 * capture.props.scene.unitsPerMeter, visibility: { roof: false } })
     rerender(<View draft={draft} solid={{ roof: true, clearWalls: true, fullWalls: true, night: true, lights: { all: true, except: [] } }}/>)
     expect(capture.props).toMatchObject({ wallMode: 'xray', wallTop: null, night: true, lights: { all: true, except: [] }, visibility: { roof: true } })
+  })
+  it('switches a lamp without a change to the plan, and zooms to the selected lamp or the last one that was switched', () => {
+    const at = x => ({ center: { x, y: 50 }, disposition: 'confirmed' }), draft = plan({ rooms: [square], symbols: [{ id: 'a', ...at(20) }, { id: 'b', ...at(60) }, { id: 'c', ...at(80) }] }), before = structuredClone(draft)
+    const names = { a: { family: 'round-light' }, b: { family: 'round-light' }, c: { family: 'outlet' } }, onSolid = vi.fn(), update = vi.fn(), props = { draft, presentations: names, onSolid, onUpdateSymbol: update }
+    const { rerender } = render(<View {...props}/>), zoom = () => screen.queryByRole('button', { name: 'Zoom to the light' })
+    capture.view.visit = vi.fn()
+    expect(zoom()).toBeNull()
+    act(() => capture.props.onSwitchLight('a'))
+    expect(onSolid).toHaveBeenCalledExactlyOnceWith({ ...SOLID, lights: { all: false, except: ['a'] } })
+    fireEvent.click(zoom())
+    const [[eyeA]] = capture.view.visit.mock.calls
+    rerender(<View {...props} selected={{ kind: 'symbol', id: 'b' }}/>)
+    fireEvent.click(zoom())
+    expect(capture.view.visit.mock.calls[1][0][0]).toBeGreaterThan(eyeA[0])
+    expect(screen.queryByRole('button', { name: /^Light o/ })).toBeNull()
+    expect(update).not.toHaveBeenCalled(); expect(draft).toEqual(before)
   })
   it('says what cannot be shown and what to do about it', () => {
     const { rerender } = render(<View draft={plan({ symbols: [{ id: 'bad', center: { x: NaN, y: 20 } }] })}/>)
@@ -186,10 +202,10 @@ describe('moving around in 3D', () => {
     const controls = { current: null }, draft = plan({ rooms: [square] })
     const { rerender } = render(<View draft={draft} controls={controls}/>)
     await act(() => controls.current.picture())
-    expect(capture.savePicture.mock.calls[0][1]).toBe('Planning picture with estimated sizes. Not an approved electrical plan.')
+    expect(capture.savePicture.mock.calls[0][1]).toBe('Planning picture with estimated sizes. The floors are only for show. Not an approved electrical plan.')
     rerender(<View draft={draft} controls={controls} routingContext={{ pixels_per_meter: 10, height_basis: 'approved' }}/>)
     await act(() => controls.current.picture())
-    expect(capture.savePicture.mock.calls[1][1]).toBe('Planning picture. Not an approved electrical plan.')
+    expect(capture.savePicture.mock.calls[1][1]).toBe('Planning picture. The floors are only for show. Not an approved electrical plan.')
     capture.savePicture.mockRejectedValue(new Error('no canvas'))
     await act(() => controls.current.picture())
     expect(screen.getByText('The picture could not be saved. Try again.')).toBeTruthy()

@@ -25,7 +25,7 @@ const pointerShape = (gl, shape) => { gl.domElement.style.cursor = shape }
  *  up and down its wall. `onPress` hears where a press starts, `onMenu` a right button that is let go. `sign` marks it while it is too small to see. */
 export function DeviceMesh({ symbol, scene, selected, onSelect, onMove, onDraggingChange,onPress,onMenu,product,lit,sign=null }) {
   const { invalidate, gl } = useThree()
-  const groupRef = useRef(null)
+  const groupRef = useRef(null), body = useRef(null)
   const drag = useRef(null)
   const [hovered, setHovered] = useState(false)
   const family = symbol.presentation?.family || deviceFamily(symbol.classification?.name)
@@ -92,11 +92,11 @@ export function DeviceMesh({ symbol, scene, selected, onSelect, onMove, onDraggi
       invalidate()
     }} onPointerUp={(event) => { finishDrag(event, true); if (event.button === 2 && onMenu) { event.stopPropagation(); onMenu(symbol.id,event) } }} onPointerCancel={(event) => finishDrag(event, false)}
     onLostPointerCapture={(event) => finishDrag(event, false)}>
-    <group scale={placement.size} rotation={[0, placement.rotation, 0]}>
+    <group ref={body} scale={placement.size} rotation={[0, placement.rotation, 0]}>
       {onSelect && <mesh name="device-pick-target"><boxGeometry args={[1.4,1.4,1.8]}/><meshBasicMaterial visible={false}/></mesh>}
       <StudioDeviceAsset asset={studioAsset(symbol,product)} envelope={placement.size} family={family} label={name} selected={selected} lit={lit} />
       {(selected || hovered) && <DeviceOutline selected={selected} size={Math.max(...placement.size)}/>}
     </group>
-    {sign && <DeviceSign family={family} state={sign === 'ask' ? 'ask' : selected ? 'selected' : 'plain'} size={Math.max(...placement.size)}/>}
+    {sign && <DeviceSign family={family} state={sign === 'ask' ? 'ask' : selected ? 'selected' : 'plain'} size={Math.max(...placement.size)} onCover={covered => { if (body.current) body.current.visible = !covered }}/>}
   </group>
 }

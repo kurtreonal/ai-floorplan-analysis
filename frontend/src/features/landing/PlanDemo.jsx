@@ -17,7 +17,7 @@ function words(step, { devices, unsure }) {
     devices: [`${devices.length} devices found`, left ? `The software marks what it recognizes. It is unsure about the ${left} in orange.` : 'Every device is confirmed.'],
     check: [left ? `${left} ${left === 1 ? 'device needs' : 'devices need'} an answer` : 'All devices are checked', left ? 'In a real project the designer does this part.' : 'Next, the wiring. You can still change or undo an answer.'],
     wiring: ['Wiring along the ceiling and walls', 'Wires follow the ceiling, then drop down the wall to each outlet and switch. The length includes every drop.'],
-    view3d: ['The same plan in 3D', 'Your corrections are here too. Drag the house to turn it, select a light to switch it, or look at a device up close.'],
+    view3d: ['The same plan in 3D', 'Your corrections are here too. Drag the house to turn it, select a light to switch it, or look at a device up close. The furniture is only for show.'],
   }[step]
 }
 

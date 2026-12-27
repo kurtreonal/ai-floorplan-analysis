@@ -1,7 +1,8 @@
 import { Quaternion, Vector3 } from 'three'
+import { PIPE } from '../viewer-3d/look3d.js'
 
 // Display-only tube thickness; never used for conductor sizing or takeoff.
-export const ROUTE_DISPLAY_RADIUS = 0.006
+export const ROUTE_DISPLAY_RADIUS = PIPE.radius
 
 export function routeCylinder(start, end) {
   if (![...start, ...end].every(Number.isFinite)) throw new Error('Invalid route coordinates.')

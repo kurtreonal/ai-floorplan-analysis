@@ -91,3 +91,15 @@ export function buildDraftRoomScene(draft, width, height, relativeHeight = 0.8, 
   return { ...scene, draftWires,
     invalidWiringCount: (draft.wirings || []).filter(wire => wire.disposition !== 'rejected').length - draftWires.length }
 }
+
+/** Whether some size of the plan is only assumed. `sizes` are its scale and heights, as the server gives them. */
+export const sizesEstimated = sizes => Boolean(sizes?.estimated || sizes?.height_basis === 'assumed' || !(sizes?.pixels_per_meter > 0))
+
+/** A saved plan in 3D, the same for the Designer, the Client and the Admin. Without a scale the long side counts as 40 m.
+ *  That is only for how the picture looks, never a measurement. */
+export function buildPlanScene(draft, width, height, presentations, sizes) {
+  const scale = sizes?.pixels_per_meter, long = scale > 0 ? Math.max(width, height) / scale : 40
+  return buildDraftRoomScene(draft, width, height, (sizes?.ceiling_height_meters ?? 3) * 10 / long, presentations, { longSideMeters: 40, pixelsPerMeter: scale,
+    floorElevationMeters: sizes?.floor_elevation_meters, serviceHeightAboveFloor: sizes?.service_height_above_floor_meters, automaticHeights: sizes?.height_mode === 'automatic',
+    mountingDefaults: sizes?.mounting_defaults, openingDefaults: sizes?.opening_defaults, planningMountingHeights: sizes?.mounting_defaults })
+}

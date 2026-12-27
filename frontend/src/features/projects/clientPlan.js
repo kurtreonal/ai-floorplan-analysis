@@ -1,7 +1,7 @@
 // One approved layout for the Client's drawing and 3D view. Both come from the same saved geometry.
 import { drawingBounds } from '../detection-review/detectionCanvasGeometry.js'
 import { deviceFamily } from '../detection-review/devicePresentation.js'
-import { buildDraftRoomScene } from '../detection-review/draftRoomScene.js'
+import { buildPlanScene, sizesEstimated } from '../detection-review/draftRoomScene.js'
 import { buildCanonicalScene } from '../viewer-3d/canonicalScene.js'
 
 /** A letter for a kind of device without a picture: "S" for a switch, or the next letter that is still free. */
@@ -32,7 +32,7 @@ export function planOf(layout, artwork) {
     const draft = { ...layout.draft, wirings: [...layout.draft.observed_wiring, ...layout.draft.generated_wiring.map(wire => ({ ...wire, origin: 'generated' }))] }
     const { presentations, devices } = devicesOf(draft, artwork)
     const { width, height } = drawingBounds(draft, layout.width, layout.height)
-    return { draft, shape: width / height, presentations, devices, scene: buildDraftRoomScene(draft, layout.width, layout.height, .8, presentations) }
+    return { draft, shape: width / height, presentations, devices, estimated: sizesEstimated(layout.sizes), scene: buildPlanScene(draft, layout.width, layout.height, presentations, layout.sizes) }
   } catch {
     // A malformed old layout must not open another version instead.
     return { draft: null, presentations: {}, devices: [], scene: null }

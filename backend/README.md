@@ -281,7 +281,7 @@ The interpretation worker then runs inside the API; it is off outside
 .\.venv\Scripts\python.exe -m app.workers.interpretation_worker
 ```
 
-`app.workers.demo_worker` is kept only as the rollback path. `GET /health` returns
+`app.workers.baseline_worker` is kept only as the rollback path. `GET /health` returns
 `{"status": "ok", "service": "VED Electrical Services API"}`.
 
 ## Verification

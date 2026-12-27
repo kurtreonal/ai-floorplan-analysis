@@ -17,6 +17,12 @@ WIRE_FIELDS = {'id','disposition','points','completeness','elevation_meters','he
     'junction_attachments','circuit_id','vertex_ids','network_lineage','path_origin','suppression_reason','assignment_state'}
 
 
+# What the 3D view needs to draw a plan true to size, as the Designer sees it. Only for the look: quantities and
+# prices come from the captured BOM.
+SIZE_FIELDS = ('pixels_per_meter','estimated','height_basis','height_mode','ceiling_height_meters','floor_elevation_meters',
+    'service_height_above_floor_meters','mounting_defaults','opening_defaults')
+
+
 def geometry_document(saved):
     result = {}
     for key in ('walls','rooms','symbols','observed_wiring','generated_wiring'):
@@ -30,13 +36,14 @@ def geometry_document(saved):
     return result
 
 
-def drawing(review, run):
-    """One saved revision for a read-only plan view: its page size and geometry, nothing else.
+def drawing(db, review, run):
+    """One saved revision for a read-only plan view: its page size, geometry and sizes, nothing else.
 
     Never includes candidate diagnostics, storage paths or a newer revision."""
-    from app.services.interpretation_records import _candidate, _review_document
-    plane = _candidate(run).payload.source_plane
-    return dict(width=plane.width_pixels, height=plane.height_pixels, draft=geometry_document(_review_document(review)))
+    from app.services.interpretation_records import _candidate, _review_document, _routing_context
+    plane, sizes = _candidate(run).payload.source_plane, _routing_context(db, run)
+    return dict(width=plane.width_pixels, height=plane.height_pixels, draft=geometry_document(_review_document(review)),
+                sizes={key: sizes.get(key) for key in SIZE_FIELDS})
 
 
 def approved_drafts(db, project_id, *, documents=False):
@@ -62,6 +69,6 @@ def approved_drafts(db, project_id, *, documents=False):
             version=review.revision_number, approved_at=action.created_at, kind='approved_draft')
         if documents:
             # Pricing remains a separate captured publication.
-            item.update(drawing(review, run))
+            item.update(drawing(db, review, run))
         result.append(item)
     return result

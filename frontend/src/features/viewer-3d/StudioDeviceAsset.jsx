@@ -13,6 +13,7 @@ function beginDevicePass(renderer) {
   if(foregroundFrames.get(renderer)===frame)return
   // Reveal devices through architecture without drawing their rear housings
   // over their own faceplates. Devices still depth-test against one another.
+  // They come after everything see-through too, which still needs the depth of the walls.
   renderer.clearDepth()
   foregroundFrames.set(renderer,frame)
 }
@@ -27,7 +28,7 @@ export function StudioDeviceAsset({asset,family,label,selected,envelope,lit}) {
       if (!object.isMesh) return
       const original = object.material
       const beforeRender=object.onBeforeRender,order=object.renderOrder
-      const clone = material => { const result = material.clone(); result.depthTest = true; result.depthWrite = !result.transparent; return result }
+      const clone = material => { const result = material.clone(); result.depthTest = true; result.depthWrite = !material.transparent; result.transparent = true; return result }
       object.material = Array.isArray(original) ? original.map(clone) : clone(original)
       object.renderOrder = 20
       object.onBeforeRender=function(renderer,...args){beginDevicePass(renderer);beforeRender.call(this,renderer,...args)}

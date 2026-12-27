@@ -104,7 +104,8 @@ export function displayWiringRuns(runs, radius) {
   })
 }
 
-export function roundedWiringCurve(points, radius, anchors = []) {
+/** `bend` is how far from a corner its curve begins. */
+export function roundedWiringCurve(points, radius, anchors = [], bend = radius*3) {
   if (!points.every(finite) || !Number.isFinite(radius) || radius<=0) throw new Error('Invalid display wiring geometry.')
   const clean=points.filter((p,i)=>!i || !same(p,points[i-1])).map(p=>new Vector3(...p))
   if (clean.length<2) return null
@@ -118,7 +119,7 @@ export function roundedWiringCurve(points, radius, anchors = []) {
     incoming.normalize(); outgoing.normalize()
     const dot=incoming.dot(outgoing)
     if (dot > .9999 || dot < -.95 || anchors.some(p=>same(p,corner.toArray()))) { line(corner); continue }
-    const trim=Math.min(radius*3,inLength*.2,outLength*.2)
+    const trim=Math.min(bend,inLength*.45,outLength*.45)
     const enter=corner.clone().addScaledVector(incoming,-trim), exit=corner.clone().addScaledVector(outgoing,trim)
     line(enter); curve.add(new QuadraticBezierCurve3(enter,corner.clone(),exit)); previous=exit
   }
@@ -152,8 +153,8 @@ class WiringRenderPath extends Curve {
   }
 }
 
-export function wiringRenderPath(points, radius, anchors = []) {
-  const rounded = roundedWiringCurve(points,radius,anchors)
+export function wiringRenderPath(points, radius, anchors = [], bend = undefined) {
+  const rounded = roundedWiringCurve(points,radius,anchors,bend)
   if (!rounded) return null
   const samples = []
   for (const curve of rounded.curves) {
