@@ -853,6 +853,32 @@ class PlanInterpretationApiTests(unittest.TestCase):
         self.assertEqual((shown["openings"], shown["opening_defaults"]), (payload["openings"], usual))
         self.assertNotIn("openings", geometry_document({**document, "openings": []}))
 
+    def test_the_look_of_a_floor_is_kept_with_its_room_and_with_nothing_else(self):
+        self._login()
+        path = f"/api/floor-plans/{self.ids['floor_plan']}/interpretation"
+        plain = self._review_payload()
+        for wrong in ("marble", "", 3, ["carpet"]):
+            bad = {**plain, "rooms": [{**plain["rooms"][0], "floor_finish": wrong}, *plain["rooms"][1:]]}
+            self.assertEqual(self.client.post(f"{path}/reviews", json=bad).status_code, 422, wrong)
+        first = self.client.post(f"{path}/reviews", json=plain)
+        self.assertEqual(first.status_code, 201, first.text)
+        with Session(self.engine) as session:
+            self.assertNotIn("floor_finish", session.scalar(select(FloorPlanInterpretationReview.review_json)))
+        materials = lambda: self.client.get(f"/api/projects/{self.ids['project']}/bom").json()["planning"]["items"]
+        before = materials()
+        self.assertTrue(before)
+        chosen = {**plain, "expected_revision_number": 1, "rooms": [{**plain["rooms"][0], "floor_finish": "dark_tile"}, *plain["rooms"][1:]]}
+        saved = self.client.post(f"{path}/reviews", json=chosen)
+        self.assertEqual(saved.status_code, 201, saved.text)
+        self.assertEqual(self.client.get(path).json()["review"]["rooms"], chosen["rooms"])
+        self.assertEqual(materials(), before)  # the same quantities, lengths and prices
+        layout = self.client.post(
+            f"/api/projects/{self.ids['project']}/floors/{self.ids['floor']}/floor-plans/{self.ids['floor_plan']}/interpretation/layout",
+            json={"candidate_run_id": self.candidate.provenance.candidate_run_id, "review_revision_number": 2,
+                  "expected_layout_version_number": None, "idempotency_key": str(uuid4())})
+        self.assertEqual(layout.status_code, 201, layout.text)
+        self.assertEqual([room.get("floor_finish") for room in layout.json()["geometry"]["rooms"]], ["dark_tile"])
+
     def test_device_move_remove_reload_preserves_revision_and_canonical_exclusion(self):
         self._login()
         path = f"/api/floor-plans/{self.ids['floor_plan']}/interpretation"

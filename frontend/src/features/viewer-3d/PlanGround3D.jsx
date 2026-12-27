@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { BufferGeometry, DoubleSide, Float32BufferAttribute } from 'three'
-import { floorPicture, floorSide } from './floorFinish.js'
+import { floorPicture } from './floorFinish.js'
+import { floorSide } from './floorLook.js'
 import { groundTexture, LIGHT } from './look3d.js'
 
 const nothing = () => null

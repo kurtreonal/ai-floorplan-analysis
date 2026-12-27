@@ -413,7 +413,10 @@ All outputs are planning and estimation results, not approved electrical designs
   lamps on; "Night" switches to the day. "All lights" switches every lamp. This is only for looking:
   it is not saved and changes no quantity. The eight lamps nearest the viewer light the room; the
   others glow. Floors are wood, and tiles where the name of the room says that it is a kitchen, a
-  bathroom or a laundry. They are only for show and are in no material list, estimate or report. The
+  bathroom or a laundry. The Designer can choose another look for a room on its card (light or dark
+  wood, light or dark tile, polished concrete, carpet), or use one for all rooms; it is saved with
+  the plan, so the Client and the Admin see it too. Floors are only for show and are in no material
+  list, estimate or report. The
   view can be saved as a picture, which says so, and that it is not an approved plan. The
   device models are representative, not manufacturer replicas; a device without a chosen product
   shows an unbranded one. Clients and the Admin's review have

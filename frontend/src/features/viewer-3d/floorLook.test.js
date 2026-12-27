@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { chanceFrom, drawPlanks, drawTiles, floorFor } from './floorFinish.js'
+import { chanceFrom, drawPlanks, drawTiles, FLOOR_CHOICES, floorFor, floorOf, floorSide, withFloor } from './floorLook.js'
 
 /** Remembers the areas that are painted. */
 function paper() {
@@ -12,6 +12,18 @@ it('lays tiles where the name of a room clearly says that it is wet, and wood ev
   for (const name of ['Bathroom', 'T&B', 'Toilet and Bath', 'C.R.', 'CR', 'Comfort room', 'Powder room', 'Male toilet', 'Wash area']) expect([name, floorFor(name)]).toEqual([name, 'small-tile'])
   for (const name of ['Kitchen', 'DIRTY KITCHEN', 'Laundry', 'Service area', 'Pantry']) expect([name, floorFor(name)]).toEqual([name, 'tile'])
   for (const name of ['Living room', 'Bedroom 1', 'Master bedroom with bath', 'Office', 'Crew room', 'Secretary', '', null, undefined]) expect([name, floorFor(name)]).toEqual([name, 'wood'])
+})
+it('takes the chosen floor before the usual one, and an unknown one never', () => {
+  const kitchen = { id: 'r', name: 'Kitchen' }
+  expect(floorOf(kitchen)).toBe('tile')
+  for (const [finish] of FLOOR_CHOICES) { expect(floorOf({ ...kitchen, floor_finish: finish })).toBe(finish); expect(floorSide(finish)).toBeGreaterThan(1) }
+  expect(floorOf({ ...kitchen, floor_finish: 'marble' })).toBe('tile')
+})
+it('leaves no trace of a floor that is automatic again', () => {
+  const room = { id: 'r', disposition: 'accepted', name: null, boundary: [] }, before = JSON.stringify(room)
+  expect(withFloor(room, 'carpet')).toEqual({ ...room, floor_finish: 'carpet' })
+  expect(JSON.stringify(withFloor(withFloor(room, 'carpet'), ''))).toBe(before)
+  expect(JSON.stringify(room)).toBe(before)
 })
 it('covers the whole area and is the same every time', () => {
   const [one, two] = [paper(), paper()]

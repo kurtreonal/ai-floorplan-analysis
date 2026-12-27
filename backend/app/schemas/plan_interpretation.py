@@ -4,6 +4,7 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, model_validator, model_serializer
 
 from app.ai.floor_plan_interpretation import FloorPlanInterpretationCandidate
+from app.geometry.canonical import FLOOR_FINISHES
 from app.geometry.device_mounting import VED_CENTER_HEIGHTS
 
 
@@ -60,6 +61,14 @@ class PlanRoomReview(PlanSchema):
     disposition: ReviewDisposition
     name: Annotated[str, Field(min_length=1, max_length=255)] | None = None
     boundary: Annotated[list[PlanPoint], Field(min_length=3, max_length=256)]
+    # How the floor looks in 3D. Unset means by the room's name. Never a material.
+    floor_finish: Literal[FLOOR_FINISHES] | None = None
+
+    @model_serializer(mode='wrap')
+    def omit_unset_floor(self, handler):
+        value = handler(self)
+        if self.floor_finish is None: value.pop('floor_finish', None)
+        return value
 
 
 class PlanSymbolReview(PlanSchema):

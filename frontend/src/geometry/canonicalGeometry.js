@@ -94,12 +94,17 @@ function wall(value, cs) {
   }
 }
 
+/** How a floor looks in 3D. Only there when the designer chose one, and never a material. */
+const FLOOR_FINISHES = ['light_wood', 'dark_wood', 'light_tile', 'dark_tile', 'concrete', 'carpet']
+
 function room(value, cs) {
-  const data = exactObject(value, ['id', 'name', 'boundary'])
+  const chosen = Boolean(value && typeof value === 'object' && 'floor_finish' in value)
+  const data = exactObject(value, ['id', 'name', 'boundary', ...(chosen ? ['floor_finish'] : [])])
+  if (chosen && !FLOOR_FINISHES.includes(data.floor_finish)) fail()
   if (!Array.isArray(data.boundary) || data.boundary.length < 3) fail()
   const boundary = data.boundary.map((item) => point(item, cs))
   if (boundary.some((item, index) => item.x === boundary[(index + 1) % boundary.length].x && item.y === boundary[(index + 1) % boundary.length].y)) fail()
-  return { id: identifier(data.id), name: name(data.name, { nullable: true }), boundary }
+  return { id: identifier(data.id), name: name(data.name, { nullable: true }), boundary, ...(chosen && { floor_finish: data.floor_finish }) }
 }
 
 function symbol(value, cs) {

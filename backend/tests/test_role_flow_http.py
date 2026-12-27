@@ -185,9 +185,12 @@ def test_client_admin_designer_role_flow_over_http(flow):
                 completeness='complete', elevation_meters=None, height_above_floor_meters=2.6, path_origin='manual',
                 device_attachments=[dict(symbol_id='manual-symbol-0001', point_index=0),
                                     dict(symbol_id='manual-symbol-0002', point_index=1)])
+    # The look of a floor (V5) is kept, sent and published with the plan; it is never on a list or priced.
+    hall = dict(id='manual-room-0001', disposition='added', name='Hall', floor_finish='carpet',
+                boundary=[dict(x=x, y=y) for x, y in ((300.0, 500.0), (1300.0, 500.0), (1300.0, 800.0), (300.0, 800.0))])
     review = dict(candidate_run_id=run_id, expected_revision_number=None, review_complete=False,
                   approved_for_layout=False, wall_thickness_meters=None, wall_height_meters=None,
-                  evidence_notes='Designer-drawn blank plan for the role-flow test.', walls=[], rooms=[],
+                  evidence_notes='Designer-drawn blank plan for the role-flow test.', walls=[], rooms=[hall],
                   symbols=outlets, observed_wiring=[wire])
     saved = ok(designer.post(f'/api/floor-plans/{plan_id}/interpretation/reviews', json=review), 201)
     revision = saved['review']['revision_number']
@@ -273,6 +276,8 @@ def test_client_admin_designer_role_flow_over_http(flow):
     view = ok(client.get(f'/api/client/projects/{project_id}/publication'))
     assert view['project']['id'] == project_id
     assert view['layouts'][0]['sizes'] == sizes
+    assert sent_plan['layouts'][0]['draft']['rooms'] == view['layouts'][0]['draft']['rooms'] == [hall]
+    assert 'carpet' not in str(view['estimate'])
     # The Client's copy adds only the comparison with the allocated budget.
     comparison = view['estimate'].pop('budget_comparison')
     # The Client approves this version once; the Admin sees it and the stage moves (T4.1).

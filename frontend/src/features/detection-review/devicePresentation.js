@@ -118,7 +118,7 @@ export function reviewGeometryPayload(draft) {
     walls: draft.walls.map(({ id, disposition, start, end,estimated_thickness_pixels,thickness_meters,height_meters }) => ({ id, disposition, start, end,
       ...(Number.isFinite(estimated_thickness_pixels)?{estimated_thickness_pixels}:{} ),
       ...(Number.isFinite(thickness_meters)?{thickness_meters}:{}),...(Number.isFinite(height_meters)?{height_meters}:{}) })),
-    rooms: draft.rooms.map(({ id, disposition, name, boundary }) => ({ id, disposition, name, boundary })),
+    rooms: draft.rooms.map(({ id, disposition, name, boundary, floor_finish }) => ({ id, disposition, name, boundary, ...(floor_finish && { floor_finish }) })),
     symbols: draft.symbols.map(({ id, disposition, center, symbol_legend_id, custom_unit_price, mounting_height_meters, mounting_wall_id, gang_count_confirmed,mounting_reference,mounting_height_source,terminal_offset_meters,homerun_panel_id }) => ({ id, disposition, center, symbol_legend_id,
       ...Object.fromEntries(Object.entries({mounting_reference,mounting_height_source,terminal_offset_meters,homerun_panel_id}).filter(([,v])=>v!=null)),
       ...(gang_count_confirmed ? {gang_count_confirmed:true} : {}),

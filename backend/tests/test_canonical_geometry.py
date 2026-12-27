@@ -19,6 +19,7 @@ from app.geometry import (
     build_canonical_geometry,
     canonical_geometry_from_dict,
 )
+from app.geometry.canonical import FLOOR_FINISHES
 from app.services.authoritative_symbol_service import AuthoritativeSymbolCandidate
 
 
@@ -129,6 +130,17 @@ def test_room_omits_repeated_closing_point_and_rejects_adjacent_duplicate(payloa
     for value in (repeated_close, duplicate):
         with pytest.raises(CanonicalGeometryError):
             canonical_geometry_from_dict(value)
+
+
+def test_the_look_of_a_floor_is_optional_and_only_a_known_one(payload):
+    assert "floor_finish" not in canonical_geometry_from_dict(payload).to_dict()["rooms"][0]
+    for finish in FLOOR_FINISHES:
+        payload["rooms"][0]["floor_finish"] = finish
+        assert canonical_geometry_from_dict(payload).to_dict() == payload
+    for wrong in ("marble", None, 1, []):
+        payload["rooms"][0]["floor_finish"] = wrong
+        with pytest.raises(CanonicalGeometryError):
+            canonical_geometry_from_dict(payload)
 
 
 def test_builder_adapts_h2_walls_and_ordered_j5_symbols_with_explicit_elevation():

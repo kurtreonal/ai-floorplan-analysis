@@ -1,7 +1,9 @@
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, UUID4
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, UUID4, model_serializer
+
+from app.geometry.canonical import FLOOR_FINISHES
 
 
 MAXIMUM_DATABASE_ID = 9_223_372_036_854_775_807
@@ -80,6 +82,14 @@ class LayoutRoom(LayoutSchema):
     id: SafePositiveInteger
     name: Annotated[str, Field(min_length=1, max_length=255)] | None
     boundary: Annotated[list[LayoutPoint], Field(min_length=3)]
+    floor_finish: Literal[FLOOR_FINISHES] | None = None
+
+    @model_serializer(mode="wrap")
+    def omit_unset_floor(self, handler):
+        value = handler(self)
+        if self.floor_finish is None:
+            value.pop("floor_finish", None)
+        return value
 
 
 class LayoutSymbolClass(LayoutSchema):

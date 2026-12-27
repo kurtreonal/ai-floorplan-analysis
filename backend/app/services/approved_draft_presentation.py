@@ -7,7 +7,7 @@ from app.services.draft_approval_service import latest_action, latest_plan_decis
 
 FIELDS = {
     'walls': {'id','disposition','start','end','thickness_meters','height_meters','estimated_thickness_pixels'},
-    'rooms': {'id','disposition','name','boundary'},
+    'rooms': {'id','disposition','name','boundary','floor_finish'},
     'symbols': {'id','disposition','center','class_name','class_id','symbol_legend_id','mounting_height_meters',
         'mounting_wall_id','mounting_reference','mounting_height_source','terminal_offset_meters'},
     'openings': {'id','disposition','kind','points','sill_height_meters','top_height_meters','swing'},
