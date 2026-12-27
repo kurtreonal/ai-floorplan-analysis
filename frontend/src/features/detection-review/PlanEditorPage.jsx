@@ -40,7 +40,7 @@ function PlanEditor({ editor, projectId, projectFloorId, floorPlanId, session })
   const { canEdit, state, draft, presentations, submission, selected, selectedEntity, toCheck, unsaved, saveState, view, setView, tool, setTool, layers, scalePanel, setScalePanel } = editor
   const { record, project, plan } = state, { source_plane: plane, observed_routes: observed } = record.candidate.payload, context = record.routing_context, designer = session?.user?.role === 'DESIGNER', sizes = context?.opening_defaults || USUAL_SIZES
   const [flyout, setFlyout] = useState(null), [dialog, setDialog] = useState(null), [bill, setBill] = useState(false), [picked, setPicked] = useState([]), [joining, setJoining] = useState(null), [opened3d, setOpened3d] = useState(view === '3d')
-  const [solid, setSolid] = useState({ fullWalls: false, clearWalls: false, night: true, lights: LAMPS_ON, roof: false }), [inside, setInside] = useState(null)
+  const [solid, setSolid] = useState({ fullWalls: false, clearWalls: false, night: true, lights: LAMPS_ON, roof: false, furniture: true }), [inside, setInside] = useState(null)
   const viewer = useRef(null), prices = useRef(null), messages = useProjectMessages(), notice = useNotice(saveState)
   if (view === '3d' && !opened3d) setOpened3d(true)
 

@@ -12,6 +12,7 @@ import { LampMark } from './LampButtons.jsx'
 import { LAMPS_OFF, switchLamp } from './lamps.js'
 import { StudioCanvas } from './StudioCanvas.jsx'
 import { Lamps3D, StudioLight } from './StudioLight.jsx'
+import { StudioQuality } from './StudioQuality.jsx'
 import { ViewerCameraControls } from './ViewerCameraControls.jsx'
 
 vi.mock('@react-three/fiber', () => ({
@@ -35,6 +36,15 @@ describe('the 3D view', () => {
     expect(screen.getByTestId('r3f-canvas').dataset.frameloop).toBe('demand')
     expect(screen.getByRole('status').textContent).toMatch(/plan in 3D, with its walls, devices and wires/)
     expect(canvas().camera).toEqual({ position: [10, 8.5, 10], fov: 42, near: .01, far: 300 })
+  })
+  it('puts the furniture away while something is dragged, placed or drawn', () => {
+    const furniture = [{ piece: 'sofa', x: 1, y: 1, turn: 0 }], slow = vi.fn(), shown = () => [part(CanonicalScene).furniture.length, Boolean(part(StudioQuality).onSlow)]
+    const { rerender } = render(<StudioCanvas scene={scene} furniture={furniture} onSlow={slow}/>)
+    expect(shown()).toEqual([1, true])
+    act(() => part(CanonicalScene).onDraggingChange(true)); expect(shown()).toEqual([0, false])
+    act(() => part(CanonicalScene).onDraggingChange(false)); expect(shown()).toEqual([1, true])
+    rerender(<StudioCanvas scene={scene} furniture={furniture} onSlow={slow} placing={{ family: 'outlet', onPlace: vi.fn() }}/>); expect(shown()).toEqual([0, false])
+    rerender(<StudioCanvas scene={scene} furniture={furniture} onSlow={slow} drawing={{ enabled: true, vertices: [] }}/>); expect(shown()).toEqual([0, false])
   })
   it('selects on a click, never at the end of a turn or after a cancelled press', () => {
     const select = vi.fn(), nothing = vi.fn()

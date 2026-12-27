@@ -1,15 +1,16 @@
 // The sample house as Three.js objects: walls, floors, furniture, conduit and the VED device models.
 // Everything but the devices is made here in code. Plan x and y become x and z; heights go up.
 import {
-  Box3, BoxGeometry, CanvasTexture, CurvePath, CylinderGeometry, DoubleSide, EdgesGeometry, Group, LineBasicMaterial,
+  Box3, BoxGeometry, CanvasTexture, CurvePath, DoubleSide, EdgesGeometry, Group, LineBasicMaterial,
   LineCurve3, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, QuadraticBezierCurve3, ShaderMaterial,
-  SphereGeometry, SRGBColorSpace, TubeGeometry, Vector3,
+  SRGBColorSpace, TubeGeometry, Vector3,
 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { chanceFrom, drawPlanks, drawTiles } from '../viewer-3d/floorLook.js'
+import { collector, GLASS, STUFF } from '../viewer-3d/furniture.js'
+import { drawPieces } from '../viewer-3d/furniturePieces.js'
 import { LENS, PIPE, SURFACE } from '../viewer-3d/look3d.js'
 import { CUT, HOUSE, WALL_PARTS, conduit, heightOf, onWall } from './house.js'
 
@@ -19,39 +20,10 @@ export const place = (x, y, height = 0) => new Vector3(x - HOUSE.width / 2, heig
 // Every surface is of one kind, two-sided or see-through, without reflections of the surroundings.
 // A browser needs time to prepare for each kind it meets, and the page must not freeze.
 const plain = (color, roughness = 0.85, more) => new MeshStandardMaterial({ color, roughness, side: DoubleSide, ...more })
-function materials() {
-  return {
-    plaster: plain(SURFACE.plaster, 0.94), trim: plain('#f2efe8', 0.5), slab: plain(SURFACE.slab, 0.95), oak: plain('#a77d53', 0.6), walnut: plain('#5b4130', 0.55),
-    linen: plain('#e4ddd0', 0.98), stone: plain('#8f887c', 0.98), charcoal: plain('#34322f', 0.9), rust: plain('#95552f', 0.95), leaf: plain('#4d6241', 0.8), sage: plain('#76836c', 0.95),
-    rug: plain('#c9bfae', 1), ceramic: plain('#f5f4f1', 0.18), steel: plain('#a9acaf', 0.34), black: plain('#171716', 0.28),
-    counter: plain('#d8d4cc', 0.3), glass: plain('#a9bcc6', 0.06, { transparent: true, opacity: 0.22, depthWrite: false }),
-  }
-}
-
-/** Collects shapes by material and joins them, so the whole house is a handful of meshes. */
-function collector() {
-  const shapes = new Map()
-  const add = (name, geometry, [x, y, height], turn = 0) => {
-    const shape = geometry.index ? geometry.toNonIndexed() : geometry
-    shape.rotateY(turn)
-    const at = place(x, y, height)
-    shape.translate(at.x, at.y, at.z)
-    shapes.set(name, [...(shapes.get(name) ?? []), shape])
-  }
-  return {
-    add,
-    /** A box with soft edges, standing on `height`. Its middle is at x, y. */
-    box: (name, [w, d, h], [x, y, height = 0], { turn = 0, soft = 0.02 } = {}) => add(name, soft ? new RoundedBoxGeometry(w, h, d, 3, Math.min(soft, w / 2.01, d / 2.01, h / 2.01)) : new BoxGeometry(w, h, d), [x, y, height + h / 2], turn),
-    round: (name, [radius, h, foot = radius], [x, y, height = 0], sides = 40) => add(name, new CylinderGeometry(radius, foot, h, sides), [x, y, height + h / 2]),
-    ball: (name, radius, at) => add(name, new SphereGeometry(radius, 20, 14), at),
-    meshes: (palette) => [...shapes].map(([name, list]) => {
-      const mesh = new Mesh(mergeGeometries(list), palette[name])
-      mesh.castShadow = name !== 'glass'
-      mesh.receiveShadow = true
-      return mesh
-    }),
-  }
-}
+const materials = () => ({
+  plaster: plain(SURFACE.plaster, 0.94), slab: plain(SURFACE.slab, 0.95), glass: plain(GLASS.color, GLASS.roughness, GLASS),
+  ...Object.fromEntries(Object.entries(STUFF).map(([name, [color, roughness]]) => [name, plain(color, roughness)])),
+})
 
 // ---- Floor: planks and tiles, with soft shade along the walls and under the furniture ----------
 const DOTS = 190 // per meter
@@ -79,53 +51,21 @@ function drawFloor(shade) {
   return texture
 }
 
-// ---- Furniture. It leaves every device and doorway free. ----------------------------------------
-function furnish({ box, round, ball }) {
-  const bed = (x, wide, pillow) => {
-    box('walnut', [wide + 0.12, 2.12, 0.26], [x, 1.18, 0.06])
-    box('walnut', [wide + 0.16, 0.08, 0.95], [x, 0.15])
-    box('linen', [wide, 2, 0.24], [x, 1.18, 0.28], { soft: 0.09 })
-    box(pillow, [wide + 0.06, 1.25, 0.12], [x, 1.58, 0.43], { soft: 0.055 })
-    const pillows = wide > 1.3 ? [-wide / 4, wide / 4] : [0]
-    for (const side of pillows) box('trim', [0.6, 0.38, 0.15], [x + side, 0.45, 0.5], { soft: 0.07 })
-  }
-  const legs = (wood, w, d, h, x, y) => { for (const a of [-1, 1]) for (const b of [-1, 1]) box(wood, [0.05, 0.05, h], [x + a * (w / 2 - 0.05), y + b * (d / 2 - 0.05)], { soft: 0.01 }) }
-  const chair = (x, y, turn) => {
-    const back = [Math.sin(turn) * 0.19, Math.cos(turn) * 0.19]
-    legs('oak', 0.42, 0.42, 0.44, x, y)
-    box('stone', [0.44, 0.44, 0.06], [x, y, 0.43], { turn, soft: 0.025 })
-    box('oak', [0.42, 0.04, 0.34], [x + back[0], y + back[1], 0.52], { turn })
-  }
+// ---- Furniture. It leaves every device and doorway free. The pieces are those of the plans in 3D. ----
+const LEFT = Math.PI / 2, RIGHT = -Math.PI / 2, BOTTOM = Math.PI // the wall that a piece stands against; without one, the top wall
+const FURNITURE = [
   // Bedroom 1
-  bed(1.95, 1.6, 'stone')
-  for (const x of [0.86, 3.04]) { box('oak', [0.44, 0.4, 0.45], [x, 0.32]); round('charcoal', [0.05, 0.2, 0.07], [x, 0.3, 0.45]); round('linen', [0.09, 0.17, 0.13], [x, 0.3, 0.63]) }
-  box('oak', [0.46, 1.1, 0.8], [0.34, 2.9]); box('trim', [0.4, 0.3, 0.05], [0.34, 2.7, 0.8]); round('rust', [0.07, 0.24, 0.05], [0.34, 3.2, 0.8])
+  { piece: 'bed', wide: 1.6, x: 1.95, y: 0.08 }, { piece: 'nightTable', lamp: true, x: 0.86, y: 0.08 }, { piece: 'nightTable', lamp: true, x: 3.04, y: 0.08 }, { piece: 'drawers', x: 0.08, y: 2.9, turn: LEFT },
   // Bedroom 2
-  bed(5.95, 1.1, 'sage')
-  box('oak', [0.55, 1.15, 0.04], [7.2, 2.85, 0.7]); legs('charcoal', 0.55, 1.15, 0.7, 7.2, 2.85); box('black', [0.03, 0.5, 0.3], [7.36, 2.85, 0.82]); box('black', [0.12, 0.2, 0.08], [7.34, 2.85, 0.74]); chair(6.72, 2.85, -Math.PI / 2)
-  box('oak', [0.4, 0.4, 0.45], [5.08, 0.32])
+  { piece: 'bed', wide: 1.1, cover: 'sage', x: 5.95, y: 0.08 }, { piece: 'desk', x: 7.52, y: 2.85, turn: RIGHT }, { piece: 'nightTable', x: 5.08, y: 0.08 },
   // Bathroom
-  box('trim', [0.95, 1.35, 0.06], [10.42, 0.8]); box('glass', [0.02, 1.35, 1.95], [9.95, 0.8, 0.06], { soft: 0 }); round('steel', [0.02, 1.9], [10.85, 0.3, 0.1]); round('steel', [0.11, 0.02], [10.68, 0.3, 2])
-  box('ceramic', [0.4, 0.19, 0.38], [8.5, 0.2, 0.4], { soft: 0.05 }); box('ceramic', [0.36, 0.52, 0.4], [8.5, 0.52], { soft: 0.14 }); box('trim', [0.38, 0.46, 0.04], [8.5, 0.54, 0.4], { soft: 0.018 })
-  box('oak', [0.5, 1, 0.72], [10.62, 2.2]); box('counter', [0.54, 1.04, 0.04], [10.62, 2.2, 0.72], { soft: 0.01 }); round('ceramic', [0.2, 0.11, 0.15], [10.62, 2.2, 0.76]); round('steel', [0.014, 0.24], [10.83, 2.2, 0.76])
+  { piece: 'shower', x: 10.42, y: 0.08 }, { piece: 'toilet', x: 8.5, y: 0.08 }, { piece: 'basin', x: 10.92, y: 2.2, turn: RIGHT },
   // Living room
-  box('rug', [2.9, 2, 0.015], [5.45, 6.05], { soft: 0.005 })
-  box('stone', [2.1, 0.86, 0.24], [5.5, 7.35, 0.14], { soft: 0.06 }); box('stone', [2.1, 0.24, 0.72], [5.5, 7.68, 0.12], { soft: 0.08 })
-  for (const side of [-1, 1]) { box('stone', [0.22, 0.86, 0.5], [5.5 + side * 0.96, 7.35, 0.12], { soft: 0.07 }); box('linen', [0.83, 0.62, 0.17], [5.5 + side * 0.425, 7.27, 0.36], { soft: 0.06 }) }
-  box('sage', [0.42, 0.16, 0.4], [4.85, 7.42, 0.52], { soft: 0.07, turn: 0.3 }); box('trim', [0.42, 0.16, 0.4], [6.15, 7.42, 0.52], { soft: 0.07, turn: -0.25 })
-  box('walnut', [1.1, 0.6, 0.05], [5.45, 6.15, 0.33]); legs('charcoal', 1, 0.5, 0.33, 5.45, 6.15); box('trim', [0.28, 0.2, 0.03], [5.25, 6.1, 0.38], { soft: 0.005 }); round('ceramic', [0.08, 0.07, 0.05], [5.75, 6.2, 0.38])
-  box('walnut', [1.8, 0.42, 0.42], [6.45, 3.95, 0.08]); box('black', [1.35, 0.04, 0.76], [6.45, 3.86, 0.58], { soft: 0.01 }); box('black', [0.4, 0.2, 0.08], [6.45, 3.92, 0.5])
-  box('linen', [0.78, 0.78, 0.26], [1.35, 5.2, 0.16], { soft: 0.09, turn: 1.1 }); box('linen', [0.78, 0.2, 0.7], [1.06, 5.05, 0.16], { soft: 0.08, turn: 1.1 }); round('oak', [0.24, 0.03], [1.5, 6.1, 0.45]); round('charcoal', [0.02, 0.45, 0.02], [1.5, 6.1])
-  round('charcoal', [0.2, 0.38, 0.15], [0.5, 7.55])
-  for (let leaf = 0; leaf < 11; leaf++) { const turn = leaf * 2.4, out = 0.06 + leaf * 0.013; ball('leaf', 0.13 - leaf * 0.003, [0.5 + Math.cos(turn) * out, 7.55 + Math.sin(turn) * out, 0.5 + leaf * 0.055]) }
+  { piece: 'rug', x: 5.45, y: 6.05 }, { piece: 'sofa', x: 5.5, y: 7.92, turn: BOTTOM }, { piece: 'lowTable', x: 5.45, y: 6.15 }, { piece: 'tvBench', x: 6.45, y: 3.68 },
+  { piece: 'armchair', x: 0.967, y: 5.005, turn: 1.1 }, { piece: 'sideTable', x: 1.5, y: 6.1 }, { piece: 'plant', x: 0.5, y: 7.27 },
   // Kitchen
-  box('charcoal', [2.86, 0.52, 0.08], [9.44, 7.62]); box('trim', [2.9, 0.58, 0.78], [9.44, 7.6, 0.08], { soft: 0.008 }); box('counter', [2.94, 0.62, 0.04], [9.44, 7.58, 0.86], { soft: 0.008 })
-  for (let line = 1; line < 5; line++) box('charcoal', [0.008, 0.01, 0.72], [7.99 + line * 0.58, 7.307, 0.11], { soft: 0 })
-  box('steel', [0.6, 0.4, 0.012], [9.4, 7.55, 0.895], { soft: 0.005 }); round('steel', [0.014, 0.28], [9.4, 7.8, 0.9]); box('black', [0.56, 0.48, 0.012], [8.45, 7.56, 0.897], { soft: 0.005 })
-  box('steel', [0.66, 0.62, 1.72], [10.56, 3.43], { soft: 0.025 }); box('charcoal', [0.012, 0.6, 0.008], [10.23, 3.43, 1.05], { soft: 0 })
-  round('oak', [0.58, 0.04], [9.3, 5.55, 0.71]); round('charcoal', [0.045, 0.7], [9.3, 5.55]); round('charcoal', [0.28, 0.02], [9.3, 5.55]); round('ceramic', [0.13, 0.06, 0.07], [9.3, 5.55, 0.75])
-  for (const [x, y, turn] of [[9.3, 4.72, Math.PI], [9.3, 6.38, 0], [8.48, 5.55, -Math.PI / 2], [10.12, 5.55, Math.PI / 2]]) chair(x, y, turn)
-}
+  { piece: 'counter', long: 2.94, x: 9.44, y: 7.92, turn: BOTTOM }, { piece: 'fridge', x: 10.92, y: 3.43, turn: RIGHT }, { piece: 'diningTable', x: 9.3, y: 5.55 },
+]
 const SHADE = [[1.8, 2.2, 1.95, 1.18], [1.3, 2.2, 5.95, 1.18], [2.2, 1, 5.5, 7.4], [1.2, 0.7, 5.45, 6.15], [1.9, 0.5, 6.45, 3.95], [3, 0.7, 9.44, 7.6], [1.3, 1.3, 9.3, 5.55], [0.8, 0.8, 1.3, 5.15], [0.5, 1.1, 10.62, 2.2], [0.5, 1.2, 0.34, 2.9], [0.6, 1.2, 7.2, 2.85], [0.8, 0.7, 10.56, 3.43]]
 
 // ---- The house ----------------------------------------------------------------------------------
@@ -133,7 +73,7 @@ const NOWHERE = () => new ShaderMaterial({ vertexShader: 'void main(){gl_Positio
 
 /** Walls, floors and furniture. `watch(camera)` clears the outer walls that would hide the rooms. */
 export function buildHouse() {
-  const house = new Group(), palette = materials(), low = collector(), owned = [...Object.values(palette)]
+  const house = new Group(), palette = materials(), low = collector(place), owned = [...Object.values(palette)]
   const wall = HOUSE.wall, span = ({ vertical, across, from, to }, thick = wall) => [vertical ? [thick, to - from] : [to - from, thick], vertical ? [across, (from + to) / 2] : [(from + to) / 2, across]]
   const block = (into, name, part, bottom, top, thick, soft = 0) => { const [size, at] = span(part, thick); into.box(name, [...size, top - bottom], [...at, bottom], { soft }) }
   // Frame and glass of a window between two heights.
@@ -159,14 +99,14 @@ export function buildHouse() {
     const shade = kind === 'wall' ? 0 : above
     casters.push(new BoxGeometry(size[0], HOUSE.ceiling + 0.3 - shade, size[1]).translate(spot.x, (HOUSE.ceiling + 0.3 + shade) / 2, spot.z))
     if (outside) {
-      const key = outside.join(), side = sides.get(key) ?? { outside, into: collector() }
+      const key = outside.join(), side = sides.get(key) ?? { outside, into: collector(place) }
       sides.set(key, side)
       block(side.into, 'plaster', part, above, HOUSE.ceiling)
       if (kind === 'window') window(side.into, part, CUT, HEAD, true)
     }
   }
   low.box('slab', [HOUSE.width + 0.7, HOUSE.depth + 0.7, 0.3], [HOUSE.width / 2, HOUSE.depth / 2, -0.32], { soft: 0.03 })
-  furnish(low)
+  drawPieces(low, FURNITURE)
   const rooms = low.meshes(palette)
 
   const floor = new Mesh(new PlaneGeometry(HOUSE.width, HOUSE.depth).rotateX(-Math.PI / 2), plain('#ffffff', 0.62, { map: drawFloor(SHADE) }))

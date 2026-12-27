@@ -1,5 +1,5 @@
-/** What every saved picture of a plan says about what is only drawn to look at. */
-export const FOR_SHOW = 'The floors are only for show.'
+/** What a picture of a plan says about what is only drawn to look at. */
+export const forShow = furniture => `The floors are only for show.${furniture ? ' The furniture is a sample and is not part of the plan.' : ''}`
 
 /** The note under a picture, on as many lines as it needs. */
 export function noteLines(note, wide, measure) {
