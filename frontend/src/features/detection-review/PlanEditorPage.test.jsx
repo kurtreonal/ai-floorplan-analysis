@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import { workflowRequest } from '../../api/clientWorkflow.js'
-import { PlanInterpretationApiError, fetchPlanInterpretation, fetchWorkingCopy, savePlanLayout, savePlanReview, saveWorkingCopy, suggestPlacement } from '../../api/planInterpretation.js'
+import { PlanInterpretationApiError, fetchPlanInterpretation, fetchWorkingCopy, savePlanLayout, savePlanReview, saveWorkingCopy, suggestPlacement, fetchPlacementHints } from '../../api/planInterpretation.js'
 import { listFloorPlans } from '../../api/floorPlans.js'
 import { fetchProject } from '../../api/projects.js'
 import { fetchReviewImage } from '../../api/reviewImages.js'
@@ -17,7 +17,7 @@ const shown = vi.hoisted(() => ({ flat: null, solid: null }))
 vi.mock('./PlanCanvas.jsx', () => ({ PlanCanvas: props => { shown.flat = props; return <div data-testid="flat-plan"/> } }))
 vi.mock('./DraftRoomPreview.jsx', () => ({ DraftRoomPreview: props => { shown.solid = props; return <div data-testid="solid-plan"/> } }))
 vi.mock('../estimation/BOMPanel.jsx', () => ({ BOMPanel: vi.fn(() => <div>Full price table</div>) }))
-vi.mock('../../api/planInterpretation.js', async () => ({ ...(await vi.importActual('../../api/planInterpretation.js')), fetchPlanInterpretation: vi.fn(), fetchWorkingCopy: vi.fn(), saveWorkingCopy: vi.fn(), suggestPlacement: vi.fn(), discardWorkingCopy: vi.fn(async () => null), savePlanReview: vi.fn(), savePlanLayout: vi.fn() }))
+vi.mock('../../api/planInterpretation.js', async () => ({ ...(await vi.importActual('../../api/planInterpretation.js')), fetchPlanInterpretation: vi.fn(), fetchWorkingCopy: vi.fn(), saveWorkingCopy: vi.fn(), suggestPlacement: vi.fn(), fetchPlacementHints: vi.fn(async () => []), discardWorkingCopy: vi.fn(async () => null), savePlanReview: vi.fn(), savePlanLayout: vi.fn() }))
 vi.mock('../../api/clientWorkflow.js', async () => ({ ...(await vi.importActual('../../api/clientWorkflow.js')), workflowRequest: vi.fn() }))
 vi.mock('../../api/projects.js', async () => ({ ...(await vi.importActual('../../api/projects.js')), fetchProject: vi.fn() }))
 vi.mock('../../api/floorPlans.js', async () => ({ ...(await vi.importActual('../../api/floorPlans.js')), listFloorPlans: vi.fn() }))
@@ -576,6 +576,39 @@ describe('devices the placement rules suggest', () => {
     press('Add a device'); press('Suggest devices for the rooms')
     expect((await screen.findByRole('alert')).textContent).toBe('VED has no placement rules yet.')
     expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull()
+  })
+})
+
+describe('what the placement rules say about a placed device', () => {
+  const rule = { version: 3, id: 'made-up', description: 'Made up: one beside the sink', source: 'Test', status: 'reference' }
+  async function place() {
+    withBOM({ planning: { allowed_symbol_legend_ids: [9] } })
+    await open()
+    press('Add a device'); press('Find another device')
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Approved light/ }))
+    act(() => shown.flat.onPlaceDevice({ x: 200, y: 200 }))
+  }
+  afterEach(() => { fetchPlacementHints.mockReset().mockResolvedValue([]) })
+
+  it('shows the rule in the device’s card and lets the designer carry on', async () => {
+    fetchPlacementHints.mockResolvedValue([rule])
+    await place()
+    const hint = await screen.findByRole('region', { name: 'VED’s placement rules' })
+    expect(within(hint).getByText('Made up: one beside the sink')).toBeTruthy()
+    expect(within(hint).getByText('Reference, not confirmed yet')).toBeTruthy()
+    expect(fetchPlacementHints.mock.calls[0].slice(0, 2)).toEqual([3, { symbol_legend_id: 9, room_name: null }])
+    act(() => shown.flat.onPlaceDevice({ x: 240, y: 200 }))
+    expect((await save()).symbols).toHaveLength(3)
+  })
+  it('shows nothing without a rule, without an answer, or for a device the software found', async () => {
+    fetchPlacementHints.mockRejectedValue(new Error('offline'))
+    await place()
+    await waitFor(() => expect(fetchPlacementHints).toHaveBeenCalled())
+    expect(screen.queryByRole('region', { name: 'VED’s placement rules' })).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
+    fetchPlacementHints.mockClear()
+    pick('symbol', 'symbol-0001')
+    expect(fetchPlacementHints).not.toHaveBeenCalled()
   })
 })
 

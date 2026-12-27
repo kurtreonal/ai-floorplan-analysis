@@ -466,6 +466,11 @@ class PlacementProposalResponse(PlanSchema):
     rules: list[PlacementRuleResult]
 
 
+class PlacementHintRequest(PlanSchema):
+    symbol_legend_id: Annotated[StrictInt, Field(gt=0)]
+    room_name: Annotated[str, Field(min_length=1, max_length=255)] | None = None
+
+
 class PlanLayoutSaveRequest(PlanSchema):
     candidate_run_id: Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]
     review_revision_number: Annotated[StrictInt, Field(gt=0)]

@@ -359,6 +359,9 @@ All outputs are planning and estimation results, not approved electrical designs
   orange, and each counts only after a Designer confirms it. They are building parts: no symbol class,
   no price. In 3D the wall is cut open for them (`docs/DOORS_AND_WINDOWS_PLAN.md`).
 - Editing works in 2D and in 3D on the same draft, with undo and redo, and by keyboard.
+- A placed device's card shows what VED's placement rules say about it in that room: the text, its
+  source, and whether VED confirmed it. It asks nothing and stops nothing. Without a rule about the
+  device it is not there.
 - Suggest devices (Add a device, or the device list): the server follows VED's placement rules
   for the rooms on screen and shows what each rule gives, with its source and whether VED
   confirmed it. A rule that gives nothing says why, for example that no room has its word.

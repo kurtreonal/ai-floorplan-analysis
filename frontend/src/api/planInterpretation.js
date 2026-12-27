@@ -85,6 +85,12 @@ export function suggestPlacement(floorPlanId, body, options = {}) {
 }
 
 
+/** What VED's placement rules say about a device in the room with this name. */
+export function fetchPlacementHints(floorPlanId, body, options = {}) {
+  return request(`/api/floor-plans/${floorPlanId}/interpretation/placement-hints`, { ...options, method: 'POST', body })
+}
+
+
 /** The changes this designer made and did not save yet, or nothing. */
 export function fetchWorkingCopy(floorPlanId, { processingJobId, ...options }) {
   return request(`/api/floor-plans/${floorPlanId}/interpretation/working-copy?processing_job_id=${processingJobId}`, options)

@@ -618,6 +618,19 @@ class PlanInterpretationApiTests(unittest.TestCase):
                 self._login(user)
                 self.assertEqual(self.client.post(f"{base}/placement-proposals", json=ask).status_code, expected)
 
+            # The hint beside a placed device is the rule's own text, for the device's rooms only (T6.3).
+            hint = {"symbol_legend_id": self.ids["legend"], "room_name": "Kitchen"}
+            shown = lambda **change: self.client.post(f"{base}/placement-hints", json={**hint, **change})
+            for user, expected in (("other", 404), ("admin", 403)):
+                self._login(user)
+                self.assertEqual(shown().status_code, expected)
+            self._login()
+            told = {"version": 1, **{key: rule[key] for key in ("id", "description", "source", "status")}}
+            self.assertEqual(shown().json(), [told])
+            self.assertEqual(shown(room_name=None).json(), [told])
+            self.assertEqual(shown(symbol_legend_id=999_999).json(), [])
+            self.assertEqual(self._counts(), before)
+
             # A finished review has an answer for each of them.
             self._login()
             done = self.client.post(f"{base}/reviews", json={**self._review_payload(), "proposed_symbols": proposed})

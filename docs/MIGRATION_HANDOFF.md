@@ -311,7 +311,7 @@ site visits with an optional publication gate, versioned quotations, a final bid
 with labor and markup (T3.4), Client decisions (T4.1–T4.2), the Client's agreement to the
 process and terms (T2.2), project messages (T5.1) and the Client's free times for site
 visits (T5.2, 23 December 2026) and the Admin's placement rules (T6.1, 27 December 2026). The schema has 68 tables; run `python -m app.core.schema` after pulling a change that adds one. Test baselines
-are in `CLAUDE.md` (backend 2166, frontend 1660, both 0 failed).
+are in `CLAUDE.md` (backend 2167, frontend 1663, both 0 failed).
 
 The redesign of every screen started on 24 December 2026. Its tickets and status are in
 `docs/UI_REDESIGN_PLAN.md`. All of them are done (25 December 2026).
@@ -347,8 +347,8 @@ Git history.
 
 - **Panel revisions:** the thesis panel's 27 system items are planned as tickets in
   `docs/PANEL_REVISIONS_PLAN.md`. All 11 open questions were answered on 16 December
-  2026. Phases 0 to 5 (T0.1–T0.4, T1.1–T1.4, T2.1–T2.4, T3.1–T3.4, T4.1–T4.2, T5.1–T5.2), T6.1
-  and T6.2 are done. Next: T6.3. VED still has to enter and confirm the placement rules.
+  2026. Phases 0 to 5 (T0.1–T0.4, T1.1–T1.4, T2.1–T2.4, T3.1–T3.4, T4.1–T4.2, T5.1–T5.2) and
+  T6.1–T6.3 are done. VED still has to enter and confirm the placement rules.
 
 - **Local VLM migration:** retired on 16 December 2026, with its gateway, training and
   evaluation code (in Git history). The branch name is historical. The production

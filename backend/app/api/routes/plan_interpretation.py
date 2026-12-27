@@ -7,8 +7,10 @@ from app.api.dependencies import require_roles
 from app.core.database import get_db
 from app.models import User
 from app.schemas.plan_interpretation import (
+    PlacementHintRequest,
     PlacementProposalRequest,
     PlacementProposalResponse,
+    PlacementRuleReference,
     PlanInterpretationResponse,
     PlanLayoutSaveRequest,
     PlanReviewRequest,
@@ -254,6 +256,20 @@ def post_placement_proposals(
     """The devices VED's placement rules suggest for the plan on screen. Nothing is saved (T6.2)."""
     try:
         return placement_proposals.propose(session, current_user=current_user, floor_plan_id=floor_plan_id, payload=payload)
+    except PlanInterpretationError as error:
+        raise _error(error) from None
+
+
+@router.post("/api/floor-plans/{floor_plan_id}/interpretation/placement-hints", response_model=list[PlacementRuleReference])
+def post_placement_hints(
+    payload: PlacementHintRequest,
+    floor_plan_id: Annotated[int, Path(gt=0)],
+    current_user: User = Depends(require_roles("DESIGNER")),
+    session: Session = Depends(get_db),
+):
+    """What VED's placement rules say about a device in a room. Nothing is saved or refused (T6.3)."""
+    try:
+        return placement_proposals.hints(session, current_user=current_user, floor_plan_id=floor_plan_id, payload=payload)
     except PlanInterpretationError as error:
         raise _error(error) from None
 

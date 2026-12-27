@@ -3,8 +3,8 @@
 The thesis panel's revision list has 23 manuscript items (M1–M23) and 27 system items
 (S1–S27). This document turns every item into a ticket.
 
-**Status on 27 December 2026:** Phases 0 to 5, T6.1 and T6.2 are done: T0.1–T0.4, T1.1–T1.4, T2.1–T2.4,
-T3.1–T3.4, T4.1–T4.2 and T5.1–T5.2. Open: T6.3. VED still has to enter and confirm the
+**Status on 27 December 2026:** Phases 0 to 6 are done: T0.1–T0.4, T1.1–T1.4, T2.1–T2.4,
+T3.1–T3.4, T4.1–T4.2, T5.1–T5.2 and T6.1–T6.3. VED still has to enter and confirm the
 placement rules (Q1). Each ticket below says when it was done.
 
 The source list is the panel's Revisions List Form (kept locally as
@@ -457,10 +457,12 @@ labor; R2 updates it.
   proposal. An Admin does not receive them.
 - Q1 also names room templates. No ticket covers them and they are not built.
 
-**T6.3 Suggestion when a device is placed** (S26, S27) — depends on T6.1
+**T6.3 Suggestion when a device is placed** (S26, S27) — depends on T6.1; **done 27 December 2026**
 - After `onPlaceDevice` in `PlanEditorPage.jsx`, show a non-blocking hint from a
   read-only suggestion endpoint.
 - Acceptance: hints only show rule text from the database.
+- The hint is in the placed device's card, in 2D and in 3D. It shows the active rules about that
+  device in the room it is in, and nothing when there are none or the server does not answer.
 
 ### Phase 7 — Manuscript and diagrams
 

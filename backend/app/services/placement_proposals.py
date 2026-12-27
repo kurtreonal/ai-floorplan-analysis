@@ -1,10 +1,12 @@
-"""Devices the placement rules ask for on one plan (ticket T6.2). A person accepts or removes each of them.
+"""Devices the placement rules ask for on one plan (T6.2), and the rules about one placed device (T6.3).
+A person accepts or removes each suggested device.
 
 Reads the active rules and the rooms, walls, doors and devices the Designer sees, and saves nothing. The
 proposals stand in a list of their own in the draft, so the material list, the wires, an approval and the
 Client never see one before it was accepted. Without rules there are no proposals: no number comes from here.
 """
 import math
+from types import SimpleNamespace
 
 from app.geometry import placement
 from app.models import SymbolLegend
@@ -248,6 +250,19 @@ def propose(session, *, current_user, floor_plan_id, payload):
         } for at, (x, y) in enumerate(points))
         results.append({'rule': reference, 'count': len(points), 'notes': notes})
     return {'version': active['version'], 'proposed_symbols': proposed, 'rules': results}
+
+
+def hints(session, *, current_user, floor_plan_id, payload):
+    """The active rules about one kind of device in a room of that name. They are words to read: nothing is checked."""
+    _authorized_run(session, current_user=current_user, floor_plan_id=floor_plan_id, write=False)
+    active = placement_rule_service.current(session)
+    if not active or not active['rules']:
+        return []
+    names = {identity: name.strip().casefold() for identity, name in session.execute(select(SymbolLegend.id, SymbolLegend.name))}
+    name = names.get(payload.symbol_legend_id)
+    room = [SimpleNamespace(name=payload.room_name)]
+    return [rule_reference(active['version'], rule) for rule in active['rules']
+            if name and names.get(rule['parameters']['symbol_legend_id']) == name and rule_rooms(rule, room)]
 
 
 def checked(session, proposals):

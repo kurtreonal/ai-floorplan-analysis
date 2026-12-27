@@ -195,3 +195,18 @@ def test_a_new_version_of_the_rules_leaves_earlier_proposals_as_they_were(plan):
         with pytest.raises(PlanInterpretationError) as unknown:
             service.checked(plan.session, [PlanProposedSymbol(**first[0] | {'rule': first[0]['rule'] | wrong})])
         assert unknown.value.code == 'UNKNOWN_PLACEMENT_RULE'
+
+
+def test_a_hint_is_a_rule_about_that_device_in_that_room(plan):
+    outlet, light = _legend(plan.session), _legend(plan.session, name='Test light')
+    twin = _legend(plan.session); twin.name = outlet.name.upper()  # the same device in another legend
+    plan.session.flush()
+
+    def hint(legend, room):
+        return [rule['id'] for rule in service.hints(plan.session, current_user=None, floor_plan_id=1,
+                                                     payload=NS(symbol_legend_id=legend.id, room_name=room))]
+    assert hint(outlet, 'Kitchen') == []  # without rules there is nothing to say
+    plan.save(_rule('all', legend=outlet.id), _rule('kitchens', legend=outlet.id, count=1, place='walls', rooms=['kitch']), _rule('lights', legend=light.id))
+    assert hint(outlet, 'Dirty Kitchen') == hint(twin, 'Dirty Kitchen') == ['all', 'kitchens']
+    assert hint(outlet, 'Bedroom') == hint(outlet, None) == ['all']
+    assert hint(light, 'Kitchen') == ['lights']
