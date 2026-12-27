@@ -1,10 +1,16 @@
 import { AUTH_ENABLED } from './api/auth.js'
-import { ProtectedAppPage } from './features/auth/ProtectedAppPage.jsx'
-import { AuthPages } from './features/auth/AuthPages.jsx'
+import { PagePart } from './components/PagePart.jsx'
 import { useAuthSession } from './features/auth/useAuthSession.js'
-import { LandingPage } from './features/landing/LandingPage.jsx'
+import { lazyPart } from './lib/lazyPart.js'
 import { isAuthRoute } from './routes/authRoutes.js'
 import { useHashRoute } from './routes/useHashRoute.js'
+
+// A visitor does not download the app, and someone who is signed in does not download the public page.
+const ProtectedAppPage = lazyPart(() => import('./features/auth/ProtectedAppPage.jsx'), 'ProtectedAppPage')
+const AuthPages = lazyPart(() => import('./features/auth/AuthPages.jsx'), 'AuthPages')
+const LandingPage = lazyPart(() => import('./features/landing/LandingPage.jsx'), 'LandingPage')
+
+const page = (place, children) => <PagePart place={place} label="Opening VED…" className="min-h-svh">{children}</PagePart>
 
 function App() {
   const route = useHashRoute()
@@ -12,17 +18,17 @@ function App() {
   const session = useAuthSession({ enabled: AUTH_ENABLED })
 
   if (AUTH_ENABLED && isAuthRoute(route)) {
-    return <AuthPages route={route} session={session} />
+    return page('auth', <AuthPages route={route} session={session} />)
   }
 
   if (
     AUTH_ENABLED
     && /^\/app(\/(settings|account|messages)|\/(clients|projects|admin)(\/.*)?)?$/.test(appPath)
   ) {
-    return <ProtectedAppPage route={route} session={session} />
+    return page('app', <ProtectedAppPage route={route} session={session} />)
   }
 
-  return <LandingPage authEnabled={AUTH_ENABLED} session={session} />
+  return page('landing', <LandingPage authEnabled={AUTH_ENABLED} session={session} />)
 }
 
 export default App

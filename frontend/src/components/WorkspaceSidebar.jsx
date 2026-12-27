@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import vedLogo from '../assets/ved-logo.png'
+import vedLogo from '../assets/ved-logo.webp'
 import vedLogoDark from '../assets/ved-logo-dark.png'
 import { useUserPreferences } from '../features/settings/useUserPreferences.js'
 import { cn } from '../lib/utils.js'

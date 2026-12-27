@@ -50,7 +50,7 @@ it('shows the plan that was sent, its cost, then the decision', async () => {
   expect(screen.getByRole('list', { name: 'Marks on the drawing' }).textContent).toContain('Duplex outlet')
   expect(screen.getByRole('link', { name: 'Open the full plan' }).getAttribute('href')).toContain('#/app/projects/5/')
   // The number on the drawing and the one in the list belong together.
-  expect(drawn.props.flags).toEqual({ 'symbol-0001': 1 })
+  await waitFor(() => expect(drawn.props?.flags).toEqual({ 'symbol-0001': 1 }))
   expect(screen.getByText('Score 0.58. Dan Reyes confirmed it.')).toBeTruthy()
   fireEvent.click(button('Go to the decision'))
   expect(document.activeElement).toBe(parts.at(-1))

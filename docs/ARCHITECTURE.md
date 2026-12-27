@@ -28,7 +28,10 @@ modules, never in a route function.
 - React 19 with JavaScript/JSX and Vite. Tests use Vitest, Testing Library and jsdom.
 - Navigation is a small hash router (`src/routes/`). API calls are Fetch-based modules in
   `src/api/`; components never call `fetch` themselves.
-- 2D uses Konva / React-Konva. 3D uses Three.js / React Three Fiber and is lazy-loaded.
+- 2D uses Konva / React-Konva. 3D uses Three.js / React Three Fiber.
+- The everyday pages come with the app. The plan editor, every 3D view and the pages of one role are
+  downloaded when opened: `lib/lazyPart.js` with `components/PagePart.jsx` around it, which shows the
+  loading wire and says when a download failed.
 - Shared UI parts are in `components/ui`: shadcn/ui adapted to JSX, on Radix, CVA and
   clsx/tailwind-merge. Theme colors for light and dark are in `src/index.css`. Icons come
   from `components/ui/icon.jsx` (Material Symbols). `components/workspace.css` styles only the

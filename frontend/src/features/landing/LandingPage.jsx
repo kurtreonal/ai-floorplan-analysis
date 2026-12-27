@@ -1,5 +1,5 @@
 import { useReducer, useState } from 'react'
-import vedLogo from '../../assets/ved-logo.png'
+import vedLogo from '../../assets/ved-logo.webp'
 import { Button } from '../../components/ui/button.jsx'
 import { Icon } from '../../components/ui/icon.jsx'
 import { cn } from '../../lib/utils.js'

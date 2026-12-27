@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import vedLogo from '../../assets/ved-logo.png'
+import vedLogo from '../../assets/ved-logo.webp'
 import { Icon } from '../../components/ui/icon.jsx'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table.jsx'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs.jsx'

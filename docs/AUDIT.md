@@ -15,7 +15,7 @@ simplification work. Finished items are removed; their full notes are in Git his
 
 | Suite | Result |
 |---|---|
-| Frontend (`npm.cmd test`) | **1648 passed, 0 failed**; all 190 test files load |
+| Frontend (`npm.cmd test`) | **1650 passed, 0 failed**; all 191 test files load |
 | Frontend lint and build | PASS |
 | Backend (isolated DB) | **2128 passed**, 4 skipped, 0 failed |
 | `compileall` (app, tests, scripts) | PASS |
@@ -59,6 +59,12 @@ Each as its own change:
   `PlanEditorPage`, `PlanCanvas`, `plan_interpretation`, `baseline_cv`, `baseline_worker`. Kept as
   they were: API paths, error codes, the stored provider `demo_cv_baseline`, saved identities
   and the `AUTO_START_DEMO_WORKER` setting. `PlanDemo.jsx` is the demo on the landing page.
+- [x] **Large downloads** (27 December 2026). Pages are downloaded when someone opens them
+  (`lazyPart` and `PagePart`). Everyone used to get one script of 1,654 kB (507 kB compressed)
+  and a logo of 624 kB. Compressed, scripts and styles are now 134 kB for the public page, 216 kB
+  for a Designer's start page, 432 kB for the plan editor, and 14 kB for the logo. The build still
+  warns about two libraries that cannot be split usefully: Three.js (956 kB, only with a 3D view)
+  and React-PDF (1,202 kB, only when someone downloads a PDF).
 - [ ] **Older pages without data.** Found devices, saved 2D layout, saved 3D view, their
   routing panels, saved estimates and `frontend/src/components/workspace.css`. Nothing in
   today's app can fill them (panel audit A-02). Removing them waits for the owner's decision.
