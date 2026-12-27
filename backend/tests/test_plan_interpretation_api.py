@@ -13,11 +13,11 @@ from itsdangerous import TimestampSigner
 from sqlalchemy import delete, func, inspect, select
 from sqlalchemy.orm import Session
 
-from app.ai.floor_plan_interpretation import (
+from app.ai.floor_plan_interpretation.baseline_cv import interpret_floor_plan_baseline
+from app.ai.floor_plan_interpretation.candidate import (
     CandidateHostProvenance,
     InferenceParameter,
     build_candidate_envelope,
-    interpret_floor_plan_baseline,
 )
 from app.core.config import Settings
 from app.core.database import get_engine
@@ -460,7 +460,7 @@ class PlanInterpretationApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 404)
 
     def test_provisional_gang_default_saves_as_draft_but_requires_correction_for_final_review(self):
-        from app.ai.floor_plan_interpretation import FloorPlanInterpretationCandidate
+        from app.ai.floor_plan_interpretation.candidate import FloorPlanInterpretationCandidate
         document=self.candidate.model_dump(mode='json')
         document['payload']['symbols']['items'][0]['observed_label']='Gang switch'
         document['payload']['symbols']['items'][0]['gang_count_proposal']={
@@ -494,7 +494,7 @@ class PlanInterpretationApiTests(unittest.TestCase):
                 run.candidate_json,run.candidate_sha256=original;session.commit()
 
     def test_training_legend_survives_review_save_and_reload_without_rewriting_prediction(self):
-        from app.ai.floor_plan_interpretation import FloorPlanInterpretationCandidate
+        from app.ai.floor_plan_interpretation.candidate import FloorPlanInterpretationCandidate
         document = self.candidate.model_dump(mode="json")
         training = {"model_class_id": 0, "legend_entry": "sheet-08:L01",
                     "name": "Reviewed downlight", "dataset_sha256": "a" * 64}

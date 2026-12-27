@@ -11,11 +11,11 @@ from PIL import Image
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.ai.floor_plan_interpretation import (
+from app.ai.floor_plan_interpretation.baseline_cv import interpret_floor_plan_baseline
+from app.ai.floor_plan_interpretation.candidate import (
     CandidateHostProvenance,
     InferenceParameter,
     build_candidate_envelope,
-    interpret_floor_plan_baseline,
 )
 from app.core.config import (
     Settings,

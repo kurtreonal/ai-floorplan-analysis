@@ -6,7 +6,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from app.ai.floor_plan_interpretation import interpret_floor_plan_baseline
+from app.ai.floor_plan_interpretation.baseline_cv import interpret_floor_plan_baseline
 from app.ai.floor_plan_interpretation.baseline_cv import BaselineCVError, with_final_wall_rooms
 from app.ai.floor_plan_interpretation.chromatic_walls import with_chromatic_wall_evidence
 from app.ai.floor_plan_interpretation.switch_semantics import with_switch_gang_proposals

@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.ai.floor_plan_interpretation import CandidateHostProvenance, build_candidate_envelope
+from app.ai.floor_plan_interpretation.candidate import CandidateHostProvenance, build_candidate_envelope
 from app.ai.floor_plan_interpretation import multiclass_symbol_detector as detector
 from app.api.dependencies import get_current_user
 from app.core.config import Settings
@@ -23,7 +23,7 @@ from app.models import (FloorPlan, FloorPlanSource, FloorPlanPage, ProcessingArt
 from app.models.processing_drawing_selection import ProcessingDrawingSelection
 from tests.test_plan_interpretation_api import synthetic_plan
 from tests.test_baseline_processing_worker import floor_plan_png
-from app.ai.floor_plan_interpretation import interpret_floor_plan_baseline
+from app.ai.floor_plan_interpretation.baseline_cv import interpret_floor_plan_baseline
 
 
 @pytest.fixture

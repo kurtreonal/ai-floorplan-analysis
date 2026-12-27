@@ -3,7 +3,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, model_validator, model_serializer
 
-from app.ai.floor_plan_interpretation import FloorPlanInterpretationCandidate
+from app.ai.floor_plan_interpretation.candidate import FloorPlanInterpretationCandidate
 from app.geometry.canonical import FLOOR_FINISHES
 from app.geometry.device_mounting import VED_CENTER_HEIGHTS
 

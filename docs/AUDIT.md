@@ -9,7 +9,6 @@ simplification work. Finished items are removed; their full notes are in Git his
 | Item | Where |
 |---|---|
 | Older pages without data | §5 |
-| Package barrel imports | §5 |
 
 ## 2. Test status (27 December 2026)
 
@@ -18,6 +17,7 @@ simplification work. Finished items are removed; their full notes are in Git his
 | Frontend (`npm.cmd test`) | **1742 passed, 0 failed**; all 203 test files load |
 | Frontend lint and build | PASS |
 | Backend (isolated DB) | **2172 passed**, 4 skipped, 0 failed |
+| Scripts (`backend\.venv\Scripts\python.exe -m pytest scripts`) | **62 passed**, 0 failed |
 | `compileall` (app, tests, scripts) | PASS |
 
 ## 3. Bugs
@@ -68,8 +68,9 @@ Each as its own change:
 - [ ] **Older pages without data.** Found devices, saved 2D layout, saved 3D view, their
   routing panels, saved estimates and `frontend/src/components/workspace.css`. Nothing in
   today's app can fill them (panel audit A-02). Removing them waits for the owner's decision.
-- [ ] **Package barrel imports.** `backend/app/ai/floor_plan_interpretation/__init__.py`
-  re-exports most of the package. Import modules directly where used, then let the barrel go.
+- [x] **Package barrel imports** (27 December 2026).
+  `backend/app/ai/floor_plan_interpretation/__init__.py` no longer re-exports the package.
+  Each file imports the module that it uses.
 
 Kept on purpose: the unused `interpretation_releases` and `trusted_devices` tables stay
 because there are no migrations. `projects.status` is used only for archiving; the workflow

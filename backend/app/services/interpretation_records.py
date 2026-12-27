@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.ai.floor_plan_interpretation import FloorPlanInterpretationCandidate
+from app.ai.floor_plan_interpretation.candidate import FloorPlanInterpretationCandidate
 from app.models import (
     FloorPlan, FloorPlanInterpretationReview, FloorPlanInterpretationRun, Project, ProjectFloor, User,
 )
