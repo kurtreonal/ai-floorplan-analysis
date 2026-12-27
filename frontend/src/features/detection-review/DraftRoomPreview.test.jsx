@@ -36,6 +36,20 @@ describe('what the 3D view shows', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Set the scale' }))
     expect(open).toHaveBeenCalledOnce()
   })
+  it('shows sample furniture with a note, and puts it away while something is placed, moved or drawn', async () => {
+    const large = { ...square, name: 'Bedroom' }, draft = plan({ rooms: [large], symbols: [{ id: 's', center: { x: 50, y: 50 } }] }), context = { pixels_per_meter: 20 }, words = 'The furniture is a sample and is not part of the plan.'
+    const controls = { current: null }, solid = { ...SOLID, furniture: true }, onSolid = vi.fn(), all = { draft, controls, solid, onSolid, routingContext: context, placement: { family: 'outlet', name: 'Outlet' }, onPlaceDevice: () => {}, selected: { kind: 'symbol', id: 's' }, onUpdateSymbol: () => {} }
+    const { rerender } = render(<View {...all}/>), shown = () => [capture.props.furniture.length > 0, Boolean(screen.queryByText(words))]
+    expect(shown()).toEqual([true, true])
+    await act(() => controls.current.picture())
+    expect(capture.savePicture.mock.calls[0][1]).toContain(words)
+    for (const navigationMode of ['place-device', 'move', 'draw', 'wire']) { rerender(<View {...all} navigationMode={navigationMode}/>); expect(shown(), navigationMode).toEqual([false, false]) }
+    rerender(<View {...all}/>); expect(shown()).toEqual([true, true])
+    rerender(<View {...all} layers={{ ...LAYERS, rooms: false, openings: false }}/>); expect(shown()).toEqual([true, true]) // Hidden names do not empty the rooms.
+    act(() => capture.props.onSlow()); expect(onSolid).toHaveBeenCalledWith({ ...solid, furniture: false })
+    rerender(<View {...all} solid={SOLID}/>); expect(shown()).toEqual([false, false])
+    rerender(<View {...all} routingContext={{ pixels_per_meter: 20, estimated: true }}/>); expect(shown()).toEqual([false, false]) // Nobody confirmed the scale.
+  })
   it('selects a wall without building the plan again', () => {
     const draft = plan({ walls: [{ id: 'wall-1', start: { x: 10, y: 20 }, end: { x: 100, y: 20 } }] })
     const { rerender } = render(<View draft={draft} selected={{ kind: 'wall', id: 'wall-1' }}/>)

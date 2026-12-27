@@ -13,9 +13,12 @@ import {JoinedWallMesh} from './JoinedWallMesh.jsx'
 import { RoomNames } from './PlanMarks3D.jsx'
 import { FloorShade3D } from './FloorShade3D.jsx'
 import { isLamp, isLit } from './lamps.js'
+import { Furniture3D } from './Furniture3D.jsx'
+import { pieceArea } from './furnishRooms.js'
+import { PIECES } from './furniturePieces.js'
 import { floorPicture } from './floorFinish.js'
 import { floorRoughness, floorSide } from './floorLook.js'
-import { PIPE } from './look3d.js'
+import { FLOOR_LAYERS, PIPE } from './look3d.js'
 import { OpenWalls3D } from './OpenWalls3D.jsx'
 import { FloorBetween3D, PlanGround3D } from './PlanGround3D.jsx'
 import { planInside } from './planInside.js'
@@ -23,7 +26,7 @@ import { sweptRuns } from '../routing/pipes.js'
 import { lowWall } from './wallGeometry.js'
 import {StudioWallMaterial} from './StudioWallMaterial.jsx'
 
-const nothing = () => null
+const nothing = () => null, NONE = [], ON_WALLS = { polygonOffset: true, polygonOffsetFactor: -1 }
 
 function RoomSurface({ room, elevation, roof = false, unit = 1, onClick }) {
   const { floor = 'wood' } = room
@@ -41,7 +44,7 @@ function RoomSurface({ room, elevation, roof = false, unit = 1, onClick }) {
   }, [room, floor, unit])
   useEffect(() => () => geometry.dispose(), [geometry])
   return <mesh receiveShadow castShadow={roof} name={roof ? 'roof-preview' : 'room-floor'} rotation={[-Math.PI / 2, 0, 0]} position={[0, elevation, 0]} onClick={onClick} geometry={geometry}>
-    <meshStandardMaterial color={roof ? '#e2e1dc' : '#fff'} map={roof ? null : floorPicture(floor)} roughness={roof ? .82 : floorRoughness(floor)} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} />
+    <meshStandardMaterial color={roof ? '#e2e1dc' : '#fff'} map={roof ? null : floorPicture(floor)} roughness={roof ? .82 : floorRoughness(floor)} side={DoubleSide} {...(roof ? ON_WALLS : FLOOR_LAYERS.room.offset)} />
   </mesh>
 }
 
@@ -49,11 +52,11 @@ function RoomSurface({ room, elevation, roof = false, unit = 1, onClick }) {
 function RoomOutline({ room, elevation, unit }) {
   const geometry = useMemo(() => new BufferGeometry().setAttribute('position', new Float32BufferAttribute(roomOutline(room.boundary, .11 * unit, .19 * unit).flatMap(([x, y]) => [x, 0, y]), 3)), [room, unit])
   useEffect(() => () => geometry.dispose(), [geometry])
-  return <mesh name="room-outline" geometry={geometry} position={[0, elevation + .015 * unit, 0]} raycast={nothing}><meshBasicMaterial color="#4b86ff" side={DoubleSide} toneMapped={false}/></mesh>
+  return <mesh name="room-outline" geometry={geometry} position={[0, elevation + FLOOR_LAYERS.outline.height * unit, 0]} raycast={nothing}><meshBasicMaterial color="#4b86ff" side={DoubleSide} toneMapped={false} {...FLOOR_LAYERS.outline.offset}/></mesh>
 }
 
 export function CanonicalScene({ scene, showRoof = false, selectedItems=[], selectedSymbolId, selectedWallId, onSelectSymbol, onSelectWall, onMoveSymbol, movingId=null, onPressSymbol, onSymbolMenu, onDraggingChange,
-  wallMode='full',wallTop=null,bounds,showArchitecture=true,showDevices=true,showWiring=true,products={},asks=null,signs=false,night=false,lights=null,onSelectRoom,onSelectOpening }) {
+  wallMode='full',wallTop=null,bounds,showArchitecture=true,showDevices=true,showWiring=true,products={},asks=null,signs=false,night=false,lights=null,furniture=NONE,onSelectRoom,onSelectOpening }) {
   const walls=useMemo(()=>wallTop==null ? scene.walls : scene.walls.map(wall=>lowWall(wall,scene.elevation+wallTop)).filter(Boolean),[scene.walls,scene.elevation,wallTop])
   const unit=scene.unitsPerMeter ?? 1,standing=scene.mountingWalls ?? scene.walls
   // The look of the landing page, where the walls make room for the view.
@@ -61,6 +64,7 @@ export function CanonicalScene({ scene, showRoof = false, selectedItems=[], sele
   const inside=useMemo(()=>planInside(standing,unit),[standing,unit])
   // Walls that do not go round the plan say nothing about its shape: then the floor lies under all of them.
   const between=useMemo(()=>inside.closed ? inside.floor : scene.rooms.length || !inside.whole ? [] : [inside.whole],[inside,scene.rooms.length])
+  const under=useMemo(()=>furniture.filter(({piece})=>!PIECES[piece].free).map(piece=>pieceArea(piece).map(([x,y])=>[x*unit,y*unit])),[furniture,unit])
   const chosen=(kind,id)=>(kind==='wall' && id===selectedWallId) || selectedItems.some(item=>item.kind===kind && item.id===id)
   const runs=useMemo(()=>{
     const routes=new Map()
@@ -79,7 +83,7 @@ export function CanonicalScene({ scene, showRoof = false, selectedItems=[], sele
     </group>
     {showArchitecture && scene.rooms.map((room) => <RoomSurface key={room.id} room={room} elevation={scene.elevation} unit={unit}
       onClick={onSelectRoom ? event=>{event.stopPropagation();onSelectRoom(room.id,event)} : undefined} />)}
-    {signs && showArchitecture && bounds && <FloorShade3D walls={scene.walls} bounds={bounds} elevation={scene.elevation} unit={unit}/>}
+    {signs && showArchitecture && bounds && <FloorShade3D walls={scene.walls} under={under} bounds={bounds} elevation={scene.elevation} unit={unit}/>}
     {showArchitecture && showRoof && roofPreview(scene).map((room) => <RoomSurface key={`roof-${room.id}`} room={room} elevation={room.elevation} roof />)}
     {showArchitecture && walls.map((wall) => wall.footprints ? <JoinedWallMesh key={wall.id} wall={wall} pale={signs} selected={(wall.id === selectedWallId || selectedItems.some(item=>item.kind==='wall' && item.id===wall.id))} wallMode={wallMode} bounds={bounds}
       onClick={onSelectWall ? event=>{event.stopPropagation();onSelectWall(wall.id,event)} : undefined} /> : <mesh castShadow receiveShadow key={wall.id} position={wall.position} rotation={wall.rotation}
@@ -104,6 +108,7 @@ export function CanonicalScene({ scene, showRoof = false, selectedItems=[], sele
       product={products[symbol.id]} lit={isLamp(symbol) ? isLit(lights,symbol.id) : undefined} sign={signs ? asks?.has(symbol.id) ? 'ask' : 'plain' : null}
       selected={(selectedSymbolId === symbol.id || selectedItems.some(item=>item.kind==='symbol' && item.id===symbol.id))} onSelect={onSelectSymbol} onMove={symbol.id===movingId ? onMoveSymbol : undefined} onPress={onPressSymbol} onMenu={onSymbolMenu} onDraggingChange={onDraggingChange} />)}
     {signs && showArchitecture && <RoomNames rooms={scene.rooms} elevation={scene.elevation} onSelect={onSelectRoom}/>}
+    {furniture.length>0 && <Furniture3D pieces={furniture} elevation={scene.elevation} unit={unit}/>}
     {showArchitecture && scene.rooms.filter(room => chosen('room', room.id)).map(room => <RoomOutline key={room.id} room={room} elevation={scene.elevation} unit={unit}/>)}
   </group>
 }

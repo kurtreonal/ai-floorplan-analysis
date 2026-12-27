@@ -2,7 +2,7 @@ import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState 
 import { useUserPreferences } from '../settings/useUserPreferences.js'
 import { devicePlacement } from '../viewer-3d/devicePlacement.js'
 import { lookAtDevice } from '../viewer-3d/deviceView.js'
-import { FOR_SHOW, savePicture } from '../viewer-3d/savePicture.js'
+import { forShow, savePicture } from '../viewer-3d/savePicture.js'
 import { studioProductRows } from '../viewer-3d/studioAssets.js'
 import { studioBounds } from '../viewer-3d/studioBounds.js'
 import { StudioCanvas } from '../viewer-3d/StudioCanvas.jsx'
@@ -46,6 +46,9 @@ function placeOf(scene, item) {
   return { point: bounds.target, distance: Math.max(2 * unit, bounds.extent) * 1.6 }
 }
 
+/** A wall without its doors and windows, for when they are hidden. */
+const whole = wall => ({ ...wall, openings: undefined }), NONE = []
+
 function leftOut({ devices, wires, rooms }) {
   const parts = [[devices, 'device', 'devices'], [wires, 'wire', 'wires'], [rooms, 'room', 'rooms']].filter(([count]) => count).map(([count, one, many]) => `${count} ${count === 1 ? one : many}`)
   if (!parts.length) return null
@@ -64,9 +67,10 @@ export function DraftRoomPreview({ controls, active, draft, layers, solid, onSol
   const { scene, error, lost } = useMemo(() => {
     try {
       const rooms = draft.rooms.filter(live), shown = rooms.filter(room => roomShows(room, width, height))
-      const built = buildPlanScene({ ...draft, rooms: shown, openings: layers.openings === false ? [] : draft.openings }, width, height, presentations, routingContext)
+      const built = buildPlanScene({ ...draft, rooms: shown, openings: draft.openings }, width, height, presentations, routingContext)
       return { lost: { devices: built.invalidSymbolCount, wires: built.invalidWiringCount, rooms: rooms.length - shown.length },
-        scene: { ...built, roofRooms: built.rooms, rooms: layers.rooms === false ? built.rooms.map(room => ({ ...room, name: null })) : built.rooms, walls: layers.walls === false ? [] : built.walls,
+        scene: { ...built, roofRooms: built.rooms, rooms: layers.rooms === false ? built.rooms.map(room => ({ ...room, name: null })) : built.rooms, walls: layers.walls === false ? [] : layers.openings === false ? built.walls.map(whole) : built.walls,
+          mountingWalls: layers.openings === false ? built.mountingWalls.map(whole) : built.mountingWalls,
           symbols: layers.symbols === false ? [] : built.symbols, draftWires: layers.wirings === false ? [] : built.draftWires } }
     } catch (failure) { return { error: failure } }
   }, [draft, layers, width, height, presentations, routingContext])
@@ -96,14 +100,15 @@ export function DraftRoomPreview({ controls, active, draft, layers, solid, onSol
   const wholePlan = () => { setAngle('side'); onLeaveRoom?.(); view.current?.overview() }
 
   const task = onOpenScale ? scaleTask(routingContext) : null, estimated = sizesEstimated(routingContext)
+  const furnished = Boolean(solid.furniture && scene?.furniture.length) && ['select', 'pan'].includes(navigationMode)
   useImperativeHandle(controls, () => ({
     // A page in the background draws nothing, so do not wait for the camera longer than its way takes.
     leave: () => Promise.race([Promise.resolve(view.current?.top(.45)), new Promise(done => setTimeout(done, 700))]),
     async picture() {
-      try { await savePicture(renderer.current, `Planning picture${estimated ? ' with estimated sizes' : ''}. ${FOR_SHOW} Not an approved electrical plan.`, `VED-plan-${projectId}.png`); setProblem(null) }
+      try { await savePicture(renderer.current, `Planning picture${estimated ? ' with estimated sizes' : ''}. ${forShow(furnished)} Not an approved electrical plan.`, `VED-plan-${projectId}.png`); setProblem(null) }
       catch { setProblem({ wrong: true, text: 'The picture could not be saved. Try again.' }) }
     },
-  }), [estimated, projectId])
+  }), [estimated, furnished, projectId])
 
   const chosen = selected?.kind === 'symbol' ? draft.symbols.find(symbol => symbol.id === selected.id) : null, step = navigationMode === 'move' && !chosen ? 'select' : navigationMode
   function moveDevice(point) {
@@ -125,7 +130,7 @@ export function DraftRoomPreview({ controls, active, draft, layers, solid, onSol
     {step === 'wire' && drawing.vertices.length > 1 && <HintButton main onClick={drawing.finish}>Done</HintButton>}
     <HintButton onClick={stop}>Stop</HintButton></> }
     : room ? { text: room.name ? `You are looking into ${room.name}.` : 'You are looking into one room.', actions: <HintButton onClick={wholePlan}>See the whole plan</HintButton> }
-      : !touched && !selected && !notice && !caution ? { text: byTouch() ? 'Drag to turn the plan, or with two fingers to slide it. Tap a light to switch it, or another device to look at it.' : 'Drag to turn the plan, or with the right button to slide it. Click a light to switch it, or another device to look at it.' } : null
+      : !touched && !selected && !notice && !problem && !caution ? { text: byTouch() ? 'Drag to turn the plan, or with two fingers to slide it. Tap a light to switch it, or another device to look at it.' : 'Drag to turn the plan, or with the right button to slide it. Click a light to switch it, or another device to look at it.' } : null
 
   if (error) return <div className="grid h-full place-content-center gap-3 p-6 text-center"><p role="alert" className="m-0 max-w-100">This plan cannot be shown in 3D yet. Check its walls and rooms in 2D first.</p></div>
   return <div className="absolute inset-0" onPointerDown={() => setTouched(true)} onWheel={() => setTouched(true)}
@@ -134,7 +139,8 @@ export function DraftRoomPreview({ controls, active, draft, layers, solid, onSol
       <StudioCanvas fromTop closeUp lookAround={false} label="The plan in 3D" className={`absolute inset-0 touch-none ${ringClass}`}
         controlsRef={view} onControlsReady={handleReady} onAngle={setAngle} onCreated={state => { renderer.current = state }}
         scene={scene} products={products} visibility={{ architecture: true, devices: true, wiring: true, roof: solid.roof }} wallMode={solid.clearWalls ? 'xray' : 'full'} wallTop={solid.fullWalls || solid.clearWalls ? null : LOW * scene.unitsPerMeter}
-        signs night={solid.night} lights={solid.lights} onSwitchLight={onSolid && (id => { setSwitched(id); onSolid({ ...solid, lights: switchLamp(solid.lights, id) }) })} asks={asks} route={route} presentations={presentations} navigationMode={active ? step : 'select'} drawing={active ? drawing : null} placing={placing}
+        signs night={solid.night} lights={solid.lights} onSwitchLight={onSolid && (id => { setSwitched(id); onSolid({ ...solid, lights: switchLamp(solid.lights, id) }) })} furniture={furnished ? scene.furniture : NONE} onSlow={onSolid && (() => { onSolid({ ...solid, furniture: false }); setProblem({ text: 'The sample furniture was turned off to keep the view smooth. You can turn it on again in Layers.' }) })}
+        asks={asks} route={route} presentations={presentations} navigationMode={active ? step : 'select'} drawing={active ? drawing : null} placing={placing}
         selectedItems={selectionItems(selected)} selectedSymbolId={selected?.kind === 'symbol' ? selected.id : null} selectedWireId={selected?.kind === 'wiring' ? selected.id : null} selectedWallId={selected?.kind === 'wall' ? selected.id : null}
         onSelectSymbol={(id, event) => onSelect({ kind: 'symbol', id }, event)} onSelectWire={(id, event) => onSelect({ kind: 'wiring', id }, event)} onSelectWall={(id, event) => onSelect({ kind: 'wall', id }, event)}
         onSelectOpening={(id, event) => onSelect({ kind: 'opening', id }, event)}
@@ -156,7 +162,7 @@ export function DraftRoomPreview({ controls, active, draft, layers, solid, onSol
           snapping ? (allTargets ? findWireEndpointTargets : findWireEndpointSnap)(point, id, index, draft, presentations, threshold, distanceToSymbol, distanceToPath) : allTargets ? [] : null}/>
     </Viewer3DErrorBoundary>
     {drawing.choices && <WiringTargetChooser choices={drawing.choices} presentations={presentations} onPreview={drawing.preview} onChoose={drawing.choose} onCancel={drawing.cancelChoice}/>}
-    <BottomBar notice={problem || (drawing.error ? { wrong: true, text: drawing.error } : notice)} hint={hint} warning={caution}>
+    <BottomBar notice={problem || (drawing.error ? { wrong: true, text: drawing.error } : notice)} hint={hint} warning={caution} note={furnished && 'The furniture is a sample and is not part of the plan.'}>
       <Pill label="Zoom"><PillButton icon="minus" label="Zoom out" onClick={() => view.current?.zoom(1 / 1.3)}/><PillButton icon="plus" label="Zoom in" onClick={() => view.current?.zoom(1.3)}/><PillButton label="Reset view" onClick={wholePlan}>Reset view</PillButton></Pill>
       <Pill label="Side of the plan" className="@max-[480px]/ed:order-1"><PillButton icon="rotate-left" label="Turn left" onClick={() => view.current?.turn(-TURN)}/><PillButton icon="rotate-right" label="Turn right" onClick={() => view.current?.turn(TURN)}/>
         <PillButton label="Perspective" aria-pressed={angle === 'side'} onClick={wholePlan}>Perspective</PillButton><PillButton label="Top view" aria-pressed={angle === 'top'} onClick={() => { setAngle('top'); view.current?.top() }}>Top view</PillButton></Pill>

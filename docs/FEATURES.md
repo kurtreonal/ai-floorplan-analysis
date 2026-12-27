@@ -415,14 +415,26 @@ All outputs are planning and estimation results, not approved electrical designs
   it is not saved and changes no quantity. The eight lamps nearest the viewer light the room; the
   others glow. Floors are wood, and tiles where the name of the room says that it is a kitchen, a
   pantry, a laundry, a dirty kitchen or service area, or a room with water (bathroom, toilet, C.R.,
-  comfort room, restroom, wash, shower, lavatory, powder room, T&B, W.C.). The Designer can choose another look for a room on its card (light or dark
-  wood, light or dark tile, polished concrete, carpet), or use one for all rooms; it is saved with
-  the plan, so the Client and the Admin see it too. Floors are only for show and are in no material
-  list, estimate or report. The
-  view can be saved as a picture, which says so, and that it is not an approved plan. The
+  comfort room, restroom, wash, shower, lavatory, powder room, T&B, W.C.). A name with "bedroom" in
+  it always gets wood, also "Master bedroom with bath". The Designer can choose
+  another look for a room on its card (light or dark wood, light or dark tile, polished concrete,
+  carpet), or use one for all rooms; it is saved with the plan, so the Client and the Admin see it
+  too. Floors are only for show and are in no material list, estimate or report. The view can be
+  saved as a picture, which says so, and that it is not an approved plan. The
   device models are representative, not manufacturer replicas; a device without a chosen product
   shows an unbranded one. Clients and the Admin's review have
   the same view and controls, without Move.
+- Sample furniture in 3D: a room gets the furniture its name asks for (bedroom, living room,
+  kitchen, dining room, bathroom or toilet, office), the same pieces as in the house on the landing
+  page. A room without a name, or with one that does not say clearly what it is for, stays empty, and
+  so does every plan without a confirmed scale. A piece stands only where it fits: within the real
+  shape of the room and clear of doors and their swing, windows, the panel and the devices on the
+  walls. The same plan always gets the same furniture.
+  It is on at first and can be switched off, in Layers for the Designer and on the picture for the
+  Client and the Admin. It goes away by itself while something is placed, moved or drawn, and clicks
+  go through it. While it shows, a note says that it is a sample and not part of the plan, and a saved
+  picture says so too. It is never saved or counted, and is in no material list, estimate or report.
+  When the 3D view gets slow, the furniture is the first thing that is switched off.
 
 ## Detection and processing
 

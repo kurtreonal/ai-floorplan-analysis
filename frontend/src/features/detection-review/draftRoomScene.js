@@ -3,6 +3,7 @@
 import { draftWiringScene } from './draftWiringScene.js'
 import { openingWall } from '../../geometry/openings.js'
 import { floorOf } from '../viewer-3d/floorLook.js'
+import { furnishPlan, roomUse } from '../viewer-3d/furnishRooms.js'
 import { withOpenings } from '../viewer-3d/wallCuts.js'
 import {sceneWallTopology} from '../../geometry/wallTopology.js'
 import {withMountingDefaults} from './deviceMounting.js'
@@ -44,7 +45,7 @@ export function buildDraftRoomScene(draft, width, height, relativeHeight = 0.8, 
     }
     if (!isSimpleBoundary(room.boundary)) throw new Error('A room boundary crosses itself or has no area. Correct its corners in 2D first.')
     const middle = roomMeasurements(room.boundary).center
-    return { id: room.id, name: room.name || null, floor: floorOf(room), middle: middle ? { x: middle.x * scale, y: middle.y * scale } : null, boundary: room.boundary.map(({ x, y }) => ({ x: x * scale, y: y * scale })) }
+    return { id: room.id, name: room.name || null, floor: floorOf(room), use: roomUse(room.name), middle: middle ? { x: middle.x * scale, y: middle.y * scale } : null, boundary: room.boundary.map(({ x, y }) => ({ x: x * scale, y: y * scale })) }
   })
   const acceptedWalls = (draft.walls || []).filter((wall) => wall.disposition !== 'rejected')
   const wallBoxes = acceptedWalls.length > 0
@@ -96,11 +97,15 @@ export function buildDraftRoomScene(draft, width, height, relativeHeight = 0.8, 
 /** Whether some size of the plan is only assumed. `sizes` are its scale and heights, as the server gives them. */
 export const sizesEstimated = sizes => Boolean(sizes?.estimated || sizes?.height_basis === 'assumed' || !(sizes?.pixels_per_meter > 0))
 
+/** Whether the plan has a scale that nobody guessed. Only then does sample furniture have its true size beside the walls. */
+export const scaleConfirmed = sizes => sizes?.pixels_per_meter > 0 && !sizes.estimated
+
 /** A saved plan in 3D, the same for the Designer, the Client and the Admin. Without a scale the long side counts as 40 m.
  *  That is only for how the picture looks, never a measurement. */
 export function buildPlanScene(draft, width, height, presentations, sizes) {
   const scale = sizes?.pixels_per_meter, long = scale > 0 ? Math.max(width, height) / scale : 40
-  return buildDraftRoomScene(draft, width, height, (sizes?.ceiling_height_meters ?? 3) * 10 / long, presentations, { longSideMeters: 40, pixelsPerMeter: scale,
+  const scene = buildDraftRoomScene(draft, width, height, (sizes?.ceiling_height_meters ?? 3) * 10 / long, presentations, { longSideMeters: 40, pixelsPerMeter: scale,
     floorElevationMeters: sizes?.floor_elevation_meters, serviceHeightAboveFloor: sizes?.service_height_above_floor_meters, automaticHeights: sizes?.height_mode === 'automatic',
     mountingDefaults: sizes?.mounting_defaults, openingDefaults: sizes?.opening_defaults, planningMountingHeights: sizes?.mounting_defaults })
+  return { ...scene, furniture: furnishPlan(scene, scaleConfirmed(sizes)) }
 }

@@ -4,10 +4,11 @@ import { Pill, PillButton } from '../detection-review/editor/pills.jsx'
 import { ringClass } from '../detection-review/keyboardRing.js'
 import { lookAtDevice } from './deviceView.js'
 import { isLamp, lampsFor, LAMPS_OFF, LAMPS_ON, switchLamp } from './lamps.js'
-import { FOR_SHOW, savePicture } from './savePicture.js'
+import { forShow, savePicture } from './savePicture.js'
 import { StudioCanvas } from './StudioCanvas.jsx'
 import { LOW, TURN, turnWithKeys } from './viewKeys.js'
 
+const NONE = []
 /** A saved plan in 3D, only to look at: for a Client, and for the Admin who reviews it. It looks like the 3D view of
  *  the editor, and it stays light in the dark theme. On a phone the buttons are under the plan, not on it. */
 export function PlanView3D({ scene, presentations, name, estimated = false, shape }) {
@@ -15,6 +16,7 @@ export function PlanView3D({ scene, presentations, name, estimated = false, shap
   const [ready, setReady] = useState(false), [top, setTop] = useState(false), [fullWalls, setFullWalls] = useState(false), [large, setLarge] = useState(false), [failed, setFailed] = useState(false)
   // Only for looking: none of this is saved.
   const [night, setNight] = useState(true), [lights, setLights] = useState(LAMPS_ON), [switched, setSwitched] = useState(null)
+  const [furniture, setFurniture] = useState(true), [slow, setSlow] = useState(false), pieces = scene?.furniture ?? NONE, furnished = furniture && pieces.length > 0
   const lamps = (scene?.symbols ?? []).filter(isLamp), lamp = lamps.find(symbol => symbol.id === switched), everyLamp = lights.all && !lights.except.length
   const switchLight = id => { setSwitched(id); setLights(current => switchLamp(current, id)) }
   const handleReady = useCallback(state => setReady(state !== false), [])
@@ -26,17 +28,18 @@ export function PlanView3D({ scene, presentations, name, estimated = false, shap
     return () => document.removeEventListener('fullscreenchange', change)
   }, [])
   async function save() {
-    try { await savePicture(renderer.current, `${name}. Planning picture${estimated ? ' with estimated sizes' : ''}. ${FOR_SHOW} Not an approved electrical plan.`, 'VED-plan.png'); setFailed(false) } catch { setFailed(true) }
+    try { await savePicture(renderer.current, `${name}. Planning picture${estimated ? ' with estimated sizes' : ''}. ${forShow(furnished)} Not an approved electrical plan.`, 'VED-plan.png'); setFailed(false) } catch { setFailed(true) }
   }
   return <>
     <div ref={box} data-theme="light" className={cn('relative w-full overflow-hidden rounded-lg border border-border bg-[#e9edf2] text-foreground', large && 'flex flex-col rounded-none border-0')} onKeyDownCapture={event => turnWithKeys(event, view.current)}>
       <div style={large ? undefined : shape} className={cn('relative w-full', large ? 'min-h-0 flex-1' : 'max-h-[78dvh]')}>
         <StudioCanvas fromTop closeUp lookAround={false} label="The plan in 3D" className={`absolute inset-0 touch-none ${ringClass}`} controlsRef={view} onControlsReady={handleReady} onCreated={state => { renderer.current = state }}
-          scene={scene} presentations={presentations} signs night={night} lights={lights} onSwitchLight={switchLight} wallTop={fullWalls ? null : LOW * (scene.unitsPerMeter ?? 1)}/>
+          scene={scene} presentations={presentations} signs night={night} lights={lights} onSwitchLight={switchLight} furniture={furnished ? pieces : NONE} onSlow={() => { setFurniture(false); setSlow(true) }} wallTop={fullWalls ? null : LOW * (scene.unitsPerMeter ?? 1)}/>
       </div>
       <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 flex flex-wrap gap-2 phone:static phone:px-2.5 phone:pt-2.5">
         <Pill label="Zoom"><PillButton icon="minus" label="Zoom out" onClick={() => view.current?.zoom(1 / 1.3)}/><PillButton icon="plus" label="Zoom in" onClick={() => view.current?.zoom(1.3)}/></Pill>
-        <Pill label="Walls"><PillButton label="Full height walls" aria-pressed={fullWalls} onClick={() => setFullWalls(!fullWalls)}>Full height walls</PillButton></Pill>
+        <Pill label="What shows"><PillButton label="Full height walls" aria-pressed={fullWalls} onClick={() => setFullWalls(!fullWalls)}>Full height walls</PillButton>
+          {pieces.length > 0 && <PillButton label="Sample furniture" aria-pressed={furniture} onClick={() => { setFurniture(!furniture); setSlow(false) }}>Furniture</PillButton>}</Pill>
         <Pill label="Light"><PillButton label="Night" aria-pressed={night} onClick={() => { setNight(!night); setLights(lampsFor(lights, !night)) }}>Night</PillButton>
           {lamps.length > 0 && <PillButton label="All lights" aria-pressed={everyLamp} onClick={() => setLights(everyLamp ? LAMPS_OFF : LAMPS_ON)}>All lights</PillButton>}
           {lamp && <PillButton label="Zoom to the light" onClick={() => lookAtDevice(view.current, scene, lamp)}>Zoom</PillButton>}</Pill>
@@ -49,6 +52,6 @@ export function PlanView3D({ scene, presentations, name, estimated = false, shap
       </div>
     </div>
     {failed && <p role="alert" className="mt-2 mb-0 text-destructive">The picture could not be saved. Try again.</p>}
-    <p className="mt-2 mb-0 text-[15px] text-muted-foreground">Drag to turn it, or drag with the right button to move it sideways. Scroll, or pinch with two fingers, to come closer. Click a light to switch it. Click another device to look at it, and click beside it to go back. The floors are only for show.{estimated && ' The sizes in this view are estimates.'}</p>
+    <p className="mt-2 mb-0 text-[15px] text-muted-foreground">Drag to turn it, or drag with the right button to move it sideways. Scroll, or pinch with two fingers, to come closer. Click a light to switch it. Click another device to look at it, and click beside it to go back. {forShow(furnished)}{slow && ' The furniture was turned off to keep the view smooth.'}{estimated && ' The sizes in this view are estimates.'}</p>
   </>
 }

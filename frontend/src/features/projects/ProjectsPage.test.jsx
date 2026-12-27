@@ -53,7 +53,7 @@ it('searches the name, client and location, and says how many it found', async (
   expect(screen.getByText('No project matches')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Show all projects' }))
   await waitFor(() => expect(names()).toHaveLength(3))
-  expect(document.activeElement).toBe(screen.getByLabelText('Search'))
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Search')))
 })
 
 it.each([['id:6', 'Cito', ['Workshop']], ['name:Carla', 'Carla', ['Attic', 'Beach house']], ['id:99', '', ['Attic', 'Beach house', 'Workshop']]])('opens an old client link %s as a search', async (clientFilter, value, found) => {

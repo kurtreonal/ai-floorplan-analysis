@@ -45,9 +45,10 @@ const several = event => Boolean(event?.shiftKey || event?.ctrlKey || event?.met
  *  `closeUp` is how a plan is looked at: a click on a device flies to it, a short right click opens its menu,
  *  and a click beside everything or Escape flies back. With `onSwitchLight`, a click on a lamp switches it instead. Only the device in `placing.moves` can be dragged.
  *  `night` shows the plan at night. `lights` says which lamps are on (see lamps.js).
+ *  `furniture` is the sample furniture to show. It goes away while something is placed, moved or drawn; `onSlow` hears that it makes the view too slow.
  *  `fromTop` starts above the plan and keeps the camera where it is while the plan is being changed. */
 export function StudioCanvas({ className, label = '3D viewer', children, controlsRef, onControlsReady, onAngle, onCreated, fromTop = false, lookAround = true, closeUp = false,
-  scene, products = {}, visibility = EVERYTHING, wallMode = 'full', wallTop = null, grid = false, technical = true, signs = false, night = false, lights = null, onSwitchLight, asks = null, route = null,
+  scene, products = {}, visibility = EVERYTHING, wallMode = 'full', wallTop = null, grid = false, technical = true, signs = false, night = false, lights = null, onSwitchLight, furniture = NOTHING, onSlow, asks = null, route = null,
   routeSegments = NOTHING, inspectUnderground = false, navigationMode = 'select', presentations = {}, drawing = null, placing = null,
   selectedItems = NOTHING, selectedSymbolId = null, selectedWireId = null, selectedWallId = null, onSelectSymbol, onSelectWire, onSelectWall, onSelectRoom, onSelectOpening, onSelectNothing,
   onMoveSymbol, onAskMove, onMoveWirePoint, onFindWireDeviceSnap }) {
@@ -55,7 +56,7 @@ export function StudioCanvas({ className, label = '3D viewer', children, control
   const ownControls = useRef(null), controls = controlsRef || ownControls
   const [dragging, setDragging] = useState(false), [pendingTarget, setPendingTarget] = useState(null)
   const handleDragging = useCallback(active => { setDragging(active); if (active) setPendingTarget(null) }, [])
-  const drawingNow = Boolean(drawing?.enabled || placing), picking = navigationMode === 'select' && !drawingNow
+  const drawingNow = Boolean(drawing?.enabled || placing), pieces = drawingNow || dragging ? NOTHING : furniture, picking = navigationMode === 'select' && !drawingNow
   const target = pendingTarget && pendingTarget.scene === scene && pendingTarget.selectionId === selectedWireId && picking && onMoveWirePoint ? pendingTarget : null
   const [gesture] = useState(selectionGesture), section = useRef(null), hold = useRef(null), [menu, setMenu] = useState(null)
   const looks = closeUp && picking, moves = placing?.moves ?? null, mark = useRef(null), [lampAt, setLampAt] = useState(null)
@@ -121,11 +122,11 @@ export function StudioCanvas({ className, label = '3D viewer', children, control
       camera={{ position: start, fov: 42, near: .01, far: bounds.extent * 30 }}
       fallback={<div className="grid min-h-80 place-content-center rounded-xl border border-border bg-background p-8 text-center" role="status">The plan in 3D, with its walls, devices and wires. The 2D drawing shows the same plan.</div>}
       frameloop="demand" dpr={[1, 1.5]}>
-      <StudioQuality/>
+      <StudioQuality onSlow={pieces.length ? onSlow : undefined}/>
       <StudioEnvironment/>
       <StudioLight night={night} bounds={bounds} shape={shape} unit={unit}/>
       <Lamps3D lamps={lit} shape={shape} night={night} unit={unit} floor={bounds.floor}/>
-      {scene && <CanonicalScene scene={scene} bounds={bounds} products={products} wallMode={wallMode} wallTop={wallTop} showRoof={visibility.roof} signs={signs} asks={asks} night={night} lights={lights}
+      {scene && <CanonicalScene scene={scene} bounds={bounds} products={products} wallMode={wallMode} wallTop={wallTop} showRoof={visibility.roof} signs={signs} asks={asks} night={night} lights={lights} furniture={pieces}
         showArchitecture={visibility.architecture} showDevices={visibility.devices} showWiring={visibility.wiring} selectedItems={selectedItems} selectedWallId={selectedWallId} selectedSymbolId={selectedSymbolId}
         onSelectSymbol={picking && (onSelectSymbol || looks) ? selectSymbol : undefined} onSelectWall={pick(onSelectWall)} onSelectRoom={pick(onSelectRoom)} onSelectOpening={pick(onSelectOpening)} onMoveSymbol={moves ? onMoveSymbol : undefined} movingId={moves}
         onPressSymbol={looks ? press : undefined} onSymbolMenu={looks ? (id, event) => { if (gesture.canAsk()) openMenu(id, event) } : undefined} onDraggingChange={handleDragging}/>}

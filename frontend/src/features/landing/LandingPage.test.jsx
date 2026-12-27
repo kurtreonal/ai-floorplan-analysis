@@ -237,7 +237,7 @@ describe('the question form', () => {
     fireEvent.click(form().getByRole('button', { name: 'Send message' }))
     const done = await screen.findByRole('heading', { name: 'Your message was sent' })
     expect(done.parentElement.textContent).toContain('VED replies to mara@example.test.')
-    expect(document.activeElement).toBe(done.parentElement)
+    await waitFor(() => expect(document.activeElement).toBe(done.parentElement))
     expect(workflowRequest).toHaveBeenCalledWith('/contact/public', { method: 'POST', body: { name: 'Mara Cruz', email: 'mara@example.test', subject: 'New house', message: 'Can you plan a two-storey house?', website: '' } })
     fireEvent.click(screen.getByRole('button', { name: 'Write another message' }))
     expect(form().getByLabelText('Email address').value).toBe('mara@example.test')

@@ -69,7 +69,7 @@ export const FLOORS = {
 /** What a Designer can choose for a room, with the names on its card. They say how a floor looks and name no product. */
 export const FLOOR_CHOICES = [['light_wood', 'Light wood'], ['dark_wood', 'Dark wood'], ['light_tile', 'Light tile'], ['dark_tile', 'Dark tile'], ['concrete', 'Polished concrete'], ['carpet', 'Carpet']]
 const CHOSEN = new Set(FLOOR_CHOICES.map(([finish]) => finish))
-const TILED = /kitchen|pantry|laundry|dirty|service area/i, WET = /\bbath|toilet|\bc\.?r\b\.?|comfort room|rest ?room|wash|shower|lavatory|powder room|\bt\s*(&|and)\s*b\b|\bwc\b/i
+const TILED = /kitchen|pantry|laundry|dirty|service area/i, WET = /\bbath|toilet|\bc\.?r\b\.?|comfort room|rest ?room|wash|shower|lavatory|powder room|\bt\s*(&|and)\s*b\b|\bw\.?c\b/i
 
 /** Which floor a room gets when nobody chose one: by its name, wood when the name says nothing clear. */
 export function floorFor(name) {

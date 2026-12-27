@@ -73,7 +73,7 @@ export function WireFlyout({ place, onPlace, onClose }) {
 }
 
 const LAYERS = [['source', 'Original drawing'], ['walls', 'Walls'], ['openings', 'Doors and windows'], ['rooms', 'Room names and sizes', null, 'Room names'], ['symbols', 'Devices'], ['names', 'Device names', '2d'], ['wirings', 'Wiring'], ['dimensions', 'Measurements', '2d']]
-const SOLID = [['fullWalls', 'Full height walls'], ['clearWalls', 'See through the walls'], ['roof', 'Roof']]
+const SOLID = [['fullWalls', 'Full height walls'], ['clearWalls', 'See through the walls'], ['roof', 'Roof'], ['furniture', 'Sample furniture']]
 const check = 'flex min-h-10.5 cursor-pointer items-center gap-3 rounded-md px-2.5 hover:bg-accent'
 const box = 'm-0 size-5 shrink-0 accent-foreground focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring'
 function WireKey({ color, dash, children }) {

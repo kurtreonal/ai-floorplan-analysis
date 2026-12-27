@@ -227,7 +227,7 @@ describe('uploading a plan', () => {
     expect(await within(second).findByText('Waiting to be read')).toBeTruthy()
     expect(screen.getAllByText(PLAN.original_filename)).toHaveLength(1)
     expect(button('Upload this plan')).toBeNull()
-    expect(document.activeElement).toBe(button('Upload a plan'))
+    await waitFor(() => expect(document.activeElement).toBe(button('Upload a plan')))
     expect(onChanged).toHaveBeenCalled()
   })
 
@@ -309,7 +309,7 @@ describe('uploading a plan', () => {
 
   it('gives the keyboard back to the button after closing', async () => {
     show(); await openUpload()
-    expect(document.activeElement).toBe(screen.getByLabelText('Floor'))
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Floor')))
     fireEvent.click(button('Cancel'))
     expect(document.activeElement).toBe(button('Upload a plan'))
   })
