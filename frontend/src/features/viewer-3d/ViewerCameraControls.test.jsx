@@ -209,4 +209,19 @@ describe('3D camera controls', () => {
     expect(mocks.camera.position.toArray()).toEqual([2,1,19])
     clock.mockRestore()
   })
+  it('flies to a device and back to where the camera was before the first one', () => {
+    const controlsRef = { current: null }
+    render(<ViewerCameraControls ref={controlsRef} closeUp unit={2} freeFly={false}/>)
+    const controls = mocks.instances[0], now = vi.spyOn(performance, 'now'), land = () => { now.mockReturnValue(0); mocks.frame({}, 0); now.mockReturnValue(5000); mocks.frame({}, 0) }
+    expect(controls).toMatchObject({ zoomToCursor: true, minDistance: .4 })
+    controls.target.copy(new Vector3(2, 1, 3)); controls.getPolarAngle = () => 1
+    expect(controlsRef.current.back()).toBe(false)
+    controlsRef.current.visit([5, 1, 5], [5, 1, 4]); land()
+    expect(mocks.camera.position.toArray()).toEqual([5, 1, 5]); expect(controls.target.toArray()).toEqual([5, 1, 4])
+    controlsRef.current.visit([7, 1, 5], [7, 1, 4]); land()
+    expect(controlsRef.current.back()).toBe(true); land()
+    expect(mocks.camera.position.toArray()).toEqual([2, 8, 10]); expect(controls.target.toArray()).toEqual([2, 1, 3])
+    expect(controlsRef.current.back()).toBe(false)
+    now.mockRestore()
+  })
 })

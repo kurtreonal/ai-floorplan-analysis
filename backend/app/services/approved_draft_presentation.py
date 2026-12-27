@@ -10,6 +10,7 @@ FIELDS = {
     'rooms': {'id','disposition','name','boundary'},
     'symbols': {'id','disposition','center','class_name','class_id','symbol_legend_id','mounting_height_meters',
         'mounting_wall_id','mounting_reference','mounting_height_source','terminal_offset_meters'},
+    'openings': {'id','disposition','kind','points','sill_height_meters','top_height_meters','swing'},
 }
 WIRE_FIELDS = {'id','disposition','points','completeness','elevation_meters','height_above_floor_meters',
     'line_style','installation_method','wiring_legend_id','wiring_legend_name','device_attachments',
@@ -20,6 +21,9 @@ def geometry_document(saved):
     result = {}
     for key in ('walls','rooms','symbols','observed_wiring','generated_wiring'):
         result[key] = [{k:v for k,v in row.items() if k in FIELDS.get(key,WIRE_FIELDS)} for row in saved.get(key,[])]
+    if saved.get('openings'):  # Versions saved before doors and windows existed stay as they were.
+        result['openings'] = [{k:v for k,v in row.items() if k in FIELDS['openings']} for row in saved['openings']]
+        result['opening_defaults'] = saved.get('opening_defaults')
     for wire in result['observed_wiring'] + result['generated_wiring']:
         wire['device_attachments'] = [{k:v for k,v in a.items() if k in ('symbol_id','point_index','terminal_id')}
             for a in wire.get('device_attachments',[])]

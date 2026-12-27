@@ -46,6 +46,8 @@ PROJECT_DATA_TABLES = frozenset({
     "project_messages", "project_message_reads",
     # Added 23 December 2026: Client availability (T5.2).
     "client_availability_slots",
+    # Added 26 December 2026: auto save of the plan editor.
+    "review_working_copies",
 })
 
 

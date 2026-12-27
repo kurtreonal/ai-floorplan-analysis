@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { devicePlacement, deviceConnector, sceneCeiling } from './devicePlacement.js'
+import { devicePlacement, deviceConnector, modelFit, sceneCeiling } from './devicePlacement.js'
 import { buildDraftRoomScene } from '../detection-review/draftRoomScene.js'
 import { roofPreview } from './roofPreview.js'
 import { deviceDragPosition, startDeviceDrag } from './deviceDrag.js'
@@ -31,6 +31,13 @@ describe('physical preview device placement', () => {
       expect(placed.mountedWallId).toBe('w')
       expect(source).toEqual(before)
     }
+  })
+  it('keeps a model at its real size, also an upright plate on a lying outlet', () => {
+    const outlet = [.12, .075, .018]
+    expect(modelFit({ x: .12, y: .075, z: .009 }, outlet)).toBeCloseTo(1)
+    expect(modelFit({ x: .07, y: .12, z: .015 }, outlet)).toBeCloseTo(1)
+    expect(modelFit({ x: .24, y: .15, z: .02 }, outlet)).toBeCloseTo(.5)
+    expect(modelFit({ x: .152, y: .152, z: .058 }, [.12, .12, .06])).toBeCloseTo(.12 / .152)
   })
   it('gives single fluorescent tubes a narrower housing, keeping their ceiling mount and length', () => {
     const single = devicePlacement({ ...symbol, presentation: { label: '1x40 watts fluorescent lamp' } }, scene, 'linear-light')

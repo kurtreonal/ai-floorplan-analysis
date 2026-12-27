@@ -4,11 +4,14 @@ import { cn } from '../../../lib/utils.js'
 import { KindPicture } from './KindPicture.jsx'
 import { WIRING_COLORS } from '../wiringAppearance.js'
 import { PLACES } from './editorWords.js'
+import { LAYOUT_NAMES } from '../../projects/projectIntake.js'
 import { floating, Flyout } from './pills.jsx'
+import { LAMPS_OFF, LAMPS_ON } from '../../viewer-3d/lamps.js'
 
 const TOOLS = [
   { id: 'select', label: 'Select', icon: 'select' },
   { id: 'draw', label: 'Draw a wall', icon: 'edit' },
+  { id: 'opening', label: 'Add a door or window', icon: 'door', flat: true },
   { id: 'place-device', label: 'Add a device', icon: 'device' },
   { id: 'wire', label: 'Draw a wire', icon: 'cable' },
   { id: 'room', label: 'Draw a room', icon: 'room', flat: true },
@@ -35,15 +38,25 @@ export function EditorToolBar({ view, tool, onTool, layersOpen, onLayers, canEdi
 const row = 'flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg border-0 bg-transparent px-2.5 py-1 text-left font-medium text-foreground transition-colors duration-150 hover:bg-accent focus-visible:outline-3 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:bg-[#f3efe4] aria-pressed:text-[#a63c1a]'
 
 function KindRow({ item, chosen, onChoose }) {
-  return <button type="button" className={row} aria-pressed={chosen} onClick={() => onChoose(String(item.id))}>
-    <KindPicture legendId={item.id}/>{item.displayName}
+  return <button type="button" className={row} aria-pressed={chosen} onClick={() => onChoose(item)}>
+    <KindPicture legendId={item.id}/><span className="min-w-0"><span className="line-clamp-2" title={item.displayName}>{item.displayName}</span>
+      {item.layout && <span className="block text-[15px] font-normal text-muted-foreground">Needs {LAYOUT_NAMES[item.layout]}</span>}</span>
   </button>
 }
-/** The types of device used most, one click away; the rest is behind the last row. */
+/** The types of device used most, one click away; the rest is behind the last row. A type with a `layout` needs the plan to show that too. */
 export function DeviceFlyout({ kinds, value, onChoose, onFind, onClose }) {
-  return <Flyout title="Devices" onClose={onClose}>
+  return <Flyout title="Devices" onClose={onClose} className="w-72">
     {kinds.map(item => <KindRow key={item.id} item={item} chosen={String(item.id) === String(value)} onChoose={onChoose}/>)}
     <button type="button" id="find-device" className={cn(row, kinds.length && 'mt-1 rounded-t-none border-t border-border')} onClick={onFind}>Find another device</button>
+  </Flyout>
+}
+
+/** Which of the two the next click on a wall adds, and how wide it will be. */
+export function OpeningFlyout({ kind, sizes, onKind, onClose }) {
+  return <Flyout title="Door or window" onClose={onClose}>
+    {[['door', 'Door', sizes.door_width_meters], ['window', 'Window', sizes.window_width_meters]].map(([id, label, width]) => <button key={id} type="button" className={row} aria-pressed={kind === id} onClick={() => onKind(id)}>
+      <Icon name={id}/>{label}<span className="ml-auto text-[15px] font-normal text-muted-foreground">{width} m wide</span></button>)}
+    <p className="m-0 px-2.5 py-1.5 text-[15px] text-muted-foreground">These are the usual sizes. Change one after you add it.</p>
   </Flyout>
 }
 
@@ -57,8 +70,8 @@ export function WireFlyout({ place, onPlace, onClose }) {
   </Flyout>
 }
 
-const LAYERS = [['source', 'Original drawing'], ['walls', 'Walls'], ['rooms', 'Room names and sizes', null, 'Room names'], ['symbols', 'Devices'], ['names', 'Device names', '2d'], ['wirings', 'Wiring'], ['dimensions', 'Measurements', '2d']]
-const SOLID = [['fullWalls', 'Full height walls'], ['clearWalls', 'See through the walls'], ['lights', 'Lights on'], ['roof', 'Roof']]
+const LAYERS = [['source', 'Original drawing'], ['walls', 'Walls'], ['openings', 'Doors and windows'], ['rooms', 'Room names and sizes', null, 'Room names'], ['symbols', 'Devices'], ['names', 'Device names', '2d'], ['wirings', 'Wiring'], ['dimensions', 'Measurements', '2d']]
+const SOLID = [['fullWalls', 'Full height walls'], ['clearWalls', 'See through the walls'], ['roof', 'Roof']]
 const check = 'flex min-h-10.5 cursor-pointer items-center gap-3 rounded-md px-2.5 hover:bg-accent'
 const box = 'm-0 size-5 shrink-0 accent-foreground focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring'
 function WireKey({ color, dash, children }) {
@@ -70,6 +83,7 @@ export function LayersFlyout({ view, layers, onLayers, solid, onSolid, strength,
   return <Flyout title="Layers" onClose={onClose} className="w-60">
     {LAYERS.filter(([id, , only]) => flat || !only && id !== 'source').map(([id, label, , solidLabel]) => <label key={id} className={check}><input type="checkbox" className={box} checked={Boolean(layers[id])} onChange={event => onLayers({ ...layers, [id]: event.target.checked })}/>{!flat && solidLabel || label}</label>)}
     {!flat && SOLID.map(([id, label]) => <label key={id} className={check}><input type="checkbox" className={box} checked={Boolean(solid[id])} onChange={event => onSolid({ ...solid, [id]: event.target.checked })}/>{label}</label>)}
+    {!flat && <label className={check}><input type="checkbox" className={box} checked={solid.lights.all && !solid.lights.except.length} onChange={event => onSolid({ ...solid, lights: event.target.checked ? LAMPS_ON : LAMPS_OFF })}/>All lights</label>}
     {flat && <div className="px-2.5 pt-2 pb-1.5"><label htmlFor="drawing-strength" className="text-[15px] text-muted-foreground">Strength of the original drawing</label>
       <input id="drawing-strength" type="range" min="10" max="100" step="5" value={Math.round(strength * 100)} onChange={event => onStrength(Number(event.target.value) / 100)} className="mt-1 block w-full accent-foreground"/></div>}
     <div className="mt-1.5 border-t border-border pt-2 pb-1">

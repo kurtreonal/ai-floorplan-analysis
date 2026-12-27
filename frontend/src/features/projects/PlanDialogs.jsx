@@ -3,7 +3,7 @@ import { workflowRequest } from '../../api/clientWorkflow.js'
 import { floorPlanLifecycle } from '../../api/floorPlanLifecycle.js'
 import { Button } from '../../components/ui/button.jsx'
 import { ConfirmDialog } from '../../components/ui/confirm-dialog.jsx'
-import { Dialog, DialogContent, DialogFooter, DialogTitle } from '../../components/ui/dialog.jsx'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '../../components/ui/dialog.jsx'
 import { FormDialog } from '../../components/ui/form-dialog.jsx'
 import { FormField } from '../../components/ui/form-field.jsx'
 import { Input } from '../../components/ui/input.jsx'
@@ -13,7 +13,7 @@ import { messageDay } from '../messages/messageDate.js'
 import { DetailsList } from './DetailsList.jsx'
 import { LayoutTypeChoices } from './LayoutTypeChoices.jsx'
 import { fileSize, fileType, planName } from './planDetails.js'
-import { layoutValues } from './projectIntake.js'
+import { LAYOUT_NAMES, layoutValues } from './projectIntake.js'
 
 /** Gives a floor or a plan another name. A plan without a name of its own shows one made from its
  *  floor and layout type. The server wants the stored name, to see that nobody changed it meanwhile. */
@@ -50,6 +50,29 @@ export function PlanLayoutDialog({ project, plan, canEdit, returnTo, onSaved, on
   if (!canEdit) return <Dialog open onOpenChange={open => { if (!open) onClose() }}><DialogContent aria-describedby={undefined} onCloseAutoFocus={focusBack(returnTo)}><DialogTitle>What the plan shows</DialogTitle><div className="mt-4">{choices}</div>{problem && <p role="alert" className="text-destructive">{problem}</p>}<DialogFooter><Button variant="outline" onClick={onClose}>Close</Button></DialogFooter></DialogContent></Dialog>
   const unchanged = record && JSON.stringify(layout) === JSON.stringify(layoutValues(record.layout_type))
   return <FormDialog title="What the plan shows" description="VED suggests materials that fit. Your drawing and saved estimates stay as they are." submit="Save" busy={busy} blocked={!record || !layout.length || unchanged} error={error || problem} returnTo={returnTo} onSubmit={save} onClose={onClose}>{choices}</FormDialog>
+}
+
+const HOLDS = { lighting: 'lights and switches', power: 'outlets and panels', data: 'data, telephone, camera and fire alarm devices, such as smoke detectors' }
+
+/** Someone picked a device this plan leaves out. Adds its layout type to the plan, and keeps the ones it has. */
+export function AddLayoutDialog({ project, plan, layout, device, returnTo, onSaved, onClose }) {
+  const [record, setRecord] = useState(null), [problem, setProblem] = useState('')
+  const { busy, error, run } = useSend()
+  const path = `/projects/${project.id}/floor-plans/${plan.id}/layout-type`, name = LAYOUT_NAMES[layout], offered = !project.allowed_layout_types?.length || project.allowed_layout_types.includes(layout)
+  useEffect(() => {
+    const controller = new AbortController()
+    workflowRequest(path, { signal: controller.signal }).then(setRecord).catch(failure => { if (!controller.signal.aborted) setProblem(failure.message) })
+    return () => controller.abort()
+  }, [path])
+  const shows = layoutValues(record?.layout_type)
+  async function save() {
+    if (shows.includes(layout) || await run(() => workflowRequest(path, { method: 'PUT', body: { request_id: crypto.randomUUID(), expected_version: record.revision, layout_type: [...shows, layout] } }))) { onClose(); onSaved() }
+  }
+  if (!offered) return <Dialog open onOpenChange={open => { if (!open) onClose() }}><DialogContent onCloseAutoFocus={focusBack(returnTo)}>
+    <DialogTitle>This project does not include {name}</DialogTitle><DialogDescription>{device} needs it. Ask the Admin to add that service to the project first.</DialogDescription>
+    <DialogFooter><Button variant="outline" onClick={onClose}>Close</Button></DialogFooter></DialogContent></Dialog>
+  return <FormDialog title={`Add ${name} to this plan?`} description={`${shows.length ? `This plan shows ${listed(shows.map(id => LAYOUT_NAMES[id]))} only. ` : ''}With ${name} you can place ${HOLDS[layout]}, and the material list counts them.`}
+    submit={`Add ${name}`} busy={busy} blocked={!record} error={error || problem} returnTo={returnTo} onSubmit={save} onClose={onClose}><p className="m-0">Then click the plan to place: {device}.</p></FormDialog>
 }
 
 /** What VED knows about the uploaded file. */

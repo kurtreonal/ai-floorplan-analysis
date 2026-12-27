@@ -63,3 +63,37 @@ def test_layout_change_endpoint_refuses_a_type_outside_the_scope(context):
                           headers={'Origin': 'http://localhost:5173'})
     assert response.status_code == 422, response.text
     assert 'Lighting, Power' in response.text
+
+
+def test_the_editor_learns_which_devices_a_plan_leaves_out_and_what_it_must_show_for_them(context):
+    from uuid import uuid4
+    from app.models import SymbolLegend
+    client, _, _, session, layout, app, *_ = context
+    rows = {name: SymbolLegend(class_id=90001 + index, name=name, is_active=active) for index, (name, active) in enumerate(
+        [('Duplex convenience outlet', True), ('Smoke detector', True), ('One gang wall switch', True), ('Old duplex outlet', False)])}
+    session.add_all(rows.values()); session.flush()
+    designer = session.get(Project, layout.project_id).owner
+    app.dependency_overrides[get_current_user] = lambda: designer
+    base = f'/api/projects/{layout.project_id}'
+
+    def planning():
+        response = client.get(f'{base}/bom?floor_plan_id={layout.floor_plan_id}')
+        assert response.status_code == 200, response.text
+        value = response.json()['planning']
+        return value['allowed_symbol_legend_ids'], value['other_symbol_legend_layouts']
+
+    def shows(*layouts):
+        revision = client.get(f'{base}/floor-plans/{layout.floor_plan_id}/layout-type').json()['revision']
+        response = client.put(f'{base}/floor-plans/{layout.floor_plan_id}/layout-type', headers={'Origin': 'http://localhost:5173'},
+                              json={'request_id': str(uuid4()), 'expected_version': revision, 'layout_type': list(layouts)})
+        assert response.status_code == 200, response.text
+
+    outlet, smoke, switch, old = (row.id for row in rows.values())
+    shows('lighting')
+    allowed, others = planning()
+    assert switch in allowed and outlet not in allowed and smoke not in allowed
+    assert others[str(outlet)] == 'power' and others[str(smoke)] == 'data'
+    assert str(old) not in others and str(switch) not in others  # A type VED switched off is offered nowhere.
+    shows('lighting', 'power', 'data')
+    allowed, others = planning()
+    assert {outlet, smoke, switch} <= set(allowed) and others == {}

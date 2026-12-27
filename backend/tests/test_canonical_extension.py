@@ -98,6 +98,15 @@ class CanonicalExtensionTests(unittest.TestCase):
         self.assertEqual(len(extension.route_details), 1)
         self.assertEqual(extension.to_dict(), self.ext_v2_payload)
 
+    def test_opening_heights_and_swing_are_optional_and_checked(self):
+        opening = self.ext_v2_payload["openings"][0]
+        opening.update(opening_type="door", sill_height_meters=0, top_height_meters=2.1, swing="end_left")
+        self.assertEqual(canonical_extension_from_dict(self.ext_v2_payload, self.base_doc).to_dict(), self.ext_v2_payload)
+        for wrong in ({"top_height_meters": 0}, {"sill_height_meters": 2.1}, {"sill_height_meters": -1},
+                      {"swing": "up"}, {"swing": None}, {"opening_type": "window"}, {"color": "red"}):
+            with self.subTest(wrong=wrong), self.assertRaises(CanonicalGeometryError):
+                canonical_extension_from_dict({**self.ext_v2_payload, "openings": [{**opening, **wrong}]}, self.base_doc)
+
     def test_accepts_empty_extension_fixture(self):
         extension = canonical_extension_from_dict(self.empty_payload, self.base_doc)
         self.assertEqual(len(extension.openings), 0)

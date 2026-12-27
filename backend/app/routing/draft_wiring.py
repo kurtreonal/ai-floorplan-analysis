@@ -288,7 +288,8 @@ def generate_draft_wiring(candidate, review=None, *, maximum_devices=64, budget_
     It must not be enabled by ordinary review retrieval or draft persistence.
 
     Anchor selection is a visual nearest-anchor heuristic, NOT circuit inference.
-    No path leaves its plan region, crosses a wall band, or invents a remote panel.
+    No path leaves its plan region or invents a remote panel. Only a homerun with
+    no way around the walls crosses them, above the ceiling or under the floor.
     Saved generated paths (including removal tombstones) are never regenerated.
     Newly added/classified devices can receive additional, separately saved paths.
     Disconnected unmeasured runs are joined at device anchors without inferring circuits.
@@ -336,7 +337,7 @@ def generate_draft_wiring(candidate, review=None, *, maximum_devices=64, budget_
     # source, not evidence that a device touches a particular drawing trace.
     if not legacy_completion:
         from app.routing.homerun_proposals import propose
-        existing, homerun_notes = propose(candidate, review, existing, budget_seconds=min(1,budget_seconds))
+        existing, homerun_notes = propose(candidate, review, existing, budget_seconds=budget_seconds)
         existing = _inherit_trace_types(existing, wires)
         if payload.observed_routes.recovery is not None:
             from app.routing.geometric_draft import propose_geometric_drafts

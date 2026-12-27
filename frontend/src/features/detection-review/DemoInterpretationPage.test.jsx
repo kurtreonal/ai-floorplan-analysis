@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import { workflowRequest } from '../../api/clientWorkflow.js'
-import { DemoInterpretationApiError, fetchDemoInterpretation, saveDemoLayout, saveDemoReview } from '../../api/demoInterpretation.js'
+import { DemoInterpretationApiError, fetchDemoInterpretation, fetchWorkingCopy, saveDemoLayout, saveDemoReview, saveWorkingCopy } from '../../api/demoInterpretation.js'
 import { listFloorPlans } from '../../api/floorPlans.js'
 import { fetchProject } from '../../api/projects.js'
 import { fetchReviewImage } from '../../api/reviewImages.js'
@@ -17,7 +17,7 @@ const shown = vi.hoisted(() => ({ flat: null, solid: null }))
 vi.mock('./DemoInterpretationCanvas.jsx', () => ({ DemoInterpretationCanvas: props => { shown.flat = props; return <div data-testid="flat-plan"/> } }))
 vi.mock('./DraftRoomPreview.jsx', () => ({ DraftRoomPreview: props => { shown.solid = props; return <div data-testid="solid-plan"/> } }))
 vi.mock('../estimation/BOMPanel.jsx', () => ({ BOMPanel: vi.fn(() => <div>Full price table</div>) }))
-vi.mock('../../api/demoInterpretation.js', async () => ({ ...(await vi.importActual('../../api/demoInterpretation.js')), fetchDemoInterpretation: vi.fn(), saveDemoReview: vi.fn(), saveDemoLayout: vi.fn() }))
+vi.mock('../../api/demoInterpretation.js', async () => ({ ...(await vi.importActual('../../api/demoInterpretation.js')), fetchDemoInterpretation: vi.fn(), fetchWorkingCopy: vi.fn(), saveWorkingCopy: vi.fn(), discardWorkingCopy: vi.fn(async () => null), saveDemoReview: vi.fn(), saveDemoLayout: vi.fn() }))
 vi.mock('../../api/clientWorkflow.js', async () => ({ ...(await vi.importActual('../../api/clientWorkflow.js')), workflowRequest: vi.fn() }))
 vi.mock('../../api/projects.js', async () => ({ ...(await vi.importActual('../../api/projects.js')), fetchProject: vi.fn() }))
 vi.mock('../../api/floorPlans.js', async () => ({ ...(await vi.importActual('../../api/floorPlans.js')), listFloorPlans: vi.fn() }))
@@ -58,6 +58,8 @@ beforeEach(() => {
   saveDemoReview.mockReset().mockImplementation(async (_floorPlanId, body) => ({ ...structuredClone(record), review: { id: 1, reviewed_by_user_id: 2, created_at: '2026-09-09T00:00:00Z', ...body,
     revision_number: (body.expected_revision_number || 0) + 1, symbols: body.symbols.map(symbol => ({ ...symbol, class_id: 4, class_name: 'Approved light' })) } }))
   saveDemoLayout.mockReset()
+  fetchWorkingCopy.mockReset().mockResolvedValue(null)
+  saveWorkingCopy.mockReset().mockImplementation(async (id, body) => ({ version: body.expected_version + 1 }))
   vi.stubGlobal('Image', LoadedImage)
   vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('No network in tests'))))
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })
@@ -341,6 +343,42 @@ describe('devices', () => {
     const body = await save()
     expect(body.symbols[1]).toMatchObject({ id: 'manual-symbol-0001', symbol_legend_id: 9, center: { x: 200, y: 150 }, disposition: 'added' })
     expect([body.observed_wiring, body.generated_wiring]).toEqual([[], []])
+  })
+  it('shows a device the plan leaves out, asks before it adds that layout type, and then places it', async () => {
+    withBOM({ planning: { allowed_symbol_legend_ids: [9], other_symbol_legend_layouts: { 30: 'power', 31: 'data' } } })
+    fetchSymbolLegends.mockResolvedValue([{ id: 9, class_id: 4, name: 'LED downlight' }, { id: 30, class_id: 30, name: 'Duplex convenience outlet' }, { id: 31, class_id: 31, name: 'Smoke detector' }])
+    const usual = workflowRequest.getMockImplementation(), sent = []
+    workflowRequest.mockImplementation(async (path, options = {}) => {
+      if (!path.endsWith('/layout-type')) return usual(path, options)
+      if (options.method === 'PUT') sent.push(options.body)
+      return { revision: 6, layout_type: ['lighting'] }
+    })
+    await open()
+    press('Add a device')
+    expect(screen.getByRole('button', { name: /Smoke detector/ }).textContent).toContain('Needs Data')
+    expect(shown.flat.placementPresentation.name).toBe('LED downlight')
+    press('Find another device')
+    const find = screen.getByRole('dialog', { name: 'Find a device' })
+    fireEvent.change(within(find).getByLabelText('Name'), { target: { value: 'duplex' } })
+    fireEvent.click(within(find).getByRole('button', { name: /Duplex convenience outlet.*Needs Power/ }))
+    const ask = screen.getByRole('dialog', { name: 'Add Power to this plan?' })
+    expect(await within(ask).findByText(/This plan shows Lighting only/)).toBeTruthy()
+    expect(sent).toEqual([])
+    fireEvent.click(within(ask).getByRole('button', { name: 'Add Power' }))
+    await waitFor(() => expect(shown.flat.placementPresentation.name).toBe('Duplex convenience outlet'))
+    expect(sent).toEqual([expect.objectContaining({ expected_version: 6, layout_type: ['lighting', 'power'] })])
+    act(() => shown.flat.onPlaceDevice({ x: 200, y: 150 }))
+    expect(draft().symbols.at(-1)).toMatchObject({ symbol_legend_id: 30, disposition: 'added' })
+  })
+  it('does not offer a layout type that the project does not include', async () => {
+    withBOM({ planning: { allowed_symbol_legend_ids: [9], other_symbol_legend_layouts: { 31: 'data' } } })
+    fetchProject.mockResolvedValue({ id: 1, name: 'Test House', allowed_layout_types: ['lighting', 'power'] })
+    fetchSymbolLegends.mockResolvedValue([{ id: 9, class_id: 4, name: 'Approved light' }, { id: 31, class_id: 31, name: 'Smoke detector' }])
+    await open()
+    press('Add a device')
+    press(/Smoke detector/)
+    expect(screen.getByRole('dialog', { name: 'This project does not include Data' }).textContent).toMatch(/Ask the Admin/)
+    expect(screen.queryByRole('button', { name: 'Add Data' })).toBeNull()
   })
   it('offers the names of the VED legend, and never a kind of wire as a device', async () => {
     fetchSymbolLegends.mockResolvedValue([{ id: 19, class_id: 70, name: '2 x 40 watts fluorescent lamp [pdf-76f411c60b6d:p1:L02]' }, { id: 20, class_id: 71, name: 'Raceway conduit concealed in ceiling [pdf-76f411c60b6d:p1:L10]' }])
@@ -666,6 +704,28 @@ describe('wires', () => {
 })
 
 describe('saving and sending', () => {
+  it('brings back what was changed and not saved before a reload, and Undo returns to the saved plan', async () => {
+    await open()
+    const saved = structuredClone(draft())
+    cleanup()
+    fetchWorkingCopy.mockResolvedValue({ version: 3, draft: { ...saved, symbols: [] } })
+    await open()
+    expect(draft().symbols).toEqual([])
+    expect(shown.flat.notice.text).toMatch(/^Your changes are back/)
+    expect(screen.getByText('Auto saved')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Save draft' }).disabled).toBe(false)
+    press('Undo')
+    expect(draft()).toEqual(saved)
+    expect(saveDemoReview).not.toHaveBeenCalled()
+  })
+  it('opens the saved plan when the kept changes cannot be read, and never asks for them without a designer', async () => {
+    fetchWorkingCopy.mockRejectedValue(new Error('offline'))
+    await open()
+    expect(draft().symbols).toHaveLength(1)
+    cleanup(); fetchWorkingCopy.mockClear()
+    await open({ session: { user: { role: 'ADMIN' } } })
+    expect(fetchWorkingCopy).not.toHaveBeenCalled()
+  })
   it('saves a new version each time and says which', async () => {
     await open()
     expect(shown.flat.notice).toBeNull()

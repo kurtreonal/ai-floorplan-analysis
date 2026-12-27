@@ -5,6 +5,7 @@ import {
   fetchDemoInterpretation,
   saveDemoLayout,
   saveDemoReview,
+  discardWorkingCopy,
 } from './demoInterpretation.js'
 
 
@@ -20,6 +21,11 @@ function response(body, { status = 200 } = {}) {
 
 
 describe('demo interpretation API', () => {
+  it('takes the empty answer to a removed working copy for what it is', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 204 }))
+    await expect(discardWorkingCopy(7, { processingJobId: 3, version: 2 })).resolves.toBeNull()
+    expect(fetchMock.mock.calls[0][0]).toBe('http://localhost:8000/api/floor-plans/7/interpretation/working-copy?processing_job_id=3&version=2')
+  })
   it('loads an authenticated floor-plan interpretation', async () => {
     const payload = { candidate_run_id: 'a'.repeat(32) }
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(response(payload))

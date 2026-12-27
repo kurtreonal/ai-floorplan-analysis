@@ -3,6 +3,7 @@ import { FormField } from '../../../components/ui/form-field.jsx'
 import { Input } from '../../../components/ui/input.jsx'
 import { NativeSelect } from '../../../components/ui/native-select.jsx'
 import { cn } from '../../../lib/utils.js'
+import { withSuggestedEnds } from '../homerunRoutes.js'
 import { wiringCheck } from '../wiringCheck.js'
 import { WireDeviceConnections } from '../WireDeviceConnections.jsx'
 import { withWiringMethod } from '../wireDrawing.js'
@@ -29,13 +30,13 @@ export function WireCard({ editor }) {
   const id = useId(), titles = useMemo(() => deviceTitles({ draft, presentations }), [draft, presentations])
   const context = state.record.routing_context, measure = wirePlanMeasure(wire, context?.pixels_per_meter), scaled = context?.pixels_per_meter > 0
   const placed = Boolean(wire.installation_method && wire.installation_method !== 'unknown'), estimated = Boolean(studioBOM?.planning?.material_selection?.assumeConnections)
-  const question = canEdit && wireQuestion({ row: wiringCheck([wire], [], draft.symbols)[0] || { open: [], wire }, placed, estimated }), busy = saveState.status === 'saving'
+  const question = canEdit && wireQuestion({ row: wiringCheck([wire], [], draft.symbols, presentations)[0] || { open: [], wire }, placed, estimated }), busy = saveState.status === 'saving'
   const unclear = (state.record.candidate.payload.observed_routes?.connections || []).filter(contact => contact.from_ref === `segment:${wire.id}` && contact.ambiguity === 'ambiguous')
   const targets = measurementFocus.targets || measurementTargets
   return <>
     <CardTitle note={ORIGIN(wire)}>{measure && scaled ? `Wire, ${measure.length.toFixed(1)} m long` : 'Wire'}</CardTitle>
     {question && <Question title={question.title} actions={(question.accept || question.repair && !estimated) && <>
-      {question.accept && <SmallButton variant="secondary" onClick={() => updateSelected({ ...wire, disposition: 'accepted', assignment_state: null })}>Accept this wire</SmallButton>}
+      {question.accept && <SmallButton variant="secondary" onClick={() => updateSelected({ ...withSuggestedEnds(wire, draft.symbols, presentations), disposition: 'accepted', assignment_state: null })}>Accept this wire</SmallButton>}
       {!estimated && studioBOM?.planning && <SmallButton data-connection-defaults disabled={saveState.status === 'assuming'} onClick={useConnectionDefaults}>Count it as an estimate</SmallButton>}
     </>}>{question.text}</Question>}
     {unclear.length > 0 && <Note role="note">The drawing does not show clearly which device this wire touches. Choose it below instead of guessing.</Note>}

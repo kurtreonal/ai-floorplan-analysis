@@ -45,3 +45,30 @@ it('never calls a list with open lines the total', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Set the scale' }))
   expect(editor.openScale).toHaveBeenCalledWith('scale')
 })
+const mark = (id, y) => ({ id, class_name: 'Homerun direct to panelboard', disposition: 'accepted', center: { x: 0, y } }), board = { id: 'p1', class_name: 'Panelboard', disposition: 'accepted', center: { x: 500, y: 0 } }
+const way = (id, from, more) => ({ id, origin: 'generated', algorithm: 'astar', disposition: 'unresolved', assignment_state: 'unresolved', installation_method: 'concealed_under_floor', source_device_id: from, target_id: 'p1', target_kind: 'device', points: [{ x: 0, y: 0 }, { x: 500, y: 0 }], ...more })
+const plan = (symbols, wirings) => ({ draft: { symbols, wirings, walls: [], rooms: [] }, presentations: {}, state: { record: { routing_context: { pixels_per_meter: 100 } } }, locateItem: vi.fn(), editWireNetwork: vi.fn() })
+it('says how much wire to the panel is not in the total, and counts it on request', () => {
+  const editor = list(undefined, plan([mark('h1', 0), mark('h2', 50), board], [way('r1', 'h1'), way('r2', 'h2', { points: [{ x: 0, y: 50 }, { x: 500, y: 50 }, { x: 500, y: 0 }] })]))
+  expect(screen.getByText(/2 wires to the panel, about 10.5 m on the plan, not counted yet/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Count 2 wires to the panel' }))
+  const next = editor.editWireNetwork.mock.lastCall[0](editor.draft)
+  expect(next.wirings.map(wire => [wire.disposition, wire.assignment_state])).toEqual([['accepted', null], ['accepted', null]])
+  cleanup(); list(undefined, { ...plan([mark('h1', 0), board], next.wirings.slice(0, 1)) })
+  expect(screen.queryByText(/not counted yet/)).toBeNull()
+})
+it.each([[[], 'Add the panel to the plan.'], [[board, { ...board, id: 'p2' }], 'Choose the panel.']])('names the homeruns that have no wire at all', (panels, what) => {
+  list(undefined, plan([mark('h1', 0), mark('h2', 50), ...panels], []))
+  expect(screen.getByText(new RegExp(`2 homeruns have no wire yet. ${what}`))).toBeTruthy()
+})
+it('asks to save once the panel is chosen, and to draw the wire when the way is blocked', () => {
+  const chosen = plan([{ ...mark('h1', 0), homerun_panel_id: 'p1' }, board, { ...board, id: 'p2' }], [])
+  list(undefined, { ...chosen, unsaved: true }); expect(screen.getByText(/1 homerun has no wire yet. Save the plan to see the wire/)).toBeTruthy()
+  cleanup(); list(undefined, chosen); expect(screen.getByText(/1 homerun has no wire yet. Draw the wire to the panel/)).toBeTruthy()
+})
+it('asks where a wire runs before it can be counted, and shows that wire', () => {
+  const editor = list(undefined, plan([mark('h1', 0), mark('h2', 0), board], [way('r1', 'h1'), way('r2', 'h2', { installation_method: 'unknown' })]))
+  expect(screen.getByText(/not counted yet. Choose the ceiling or under the floor for 1 of them first/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Show a wire to the panel' })); expect(editor.locateItem).toHaveBeenCalledWith({ kind: 'wiring', id: 'r2' })
+  fireEvent.click(screen.getByRole('button', { name: 'Count 1 wire to the panel' })); expect(editor.editWireNetwork.mock.lastCall[0](editor.draft).wirings.map(wire => wire.disposition)).toEqual(['accepted', 'unresolved'])
+})

@@ -13,6 +13,8 @@ function actionMessage(path, method) {
   if (/\/contact(?:\/\d+\/(?:read|reply))?$/.test(path)) return null
   // The Client's pages show the result of a request, a file or a decision themselves.
   if (/\/client\/projects(?:\/|$)|\/client-decisions$/.test(path)) return null
+  // The plan editor shows its auto save beside the Save button.
+  if (/\/interpretation\/working-copy$/.test(path)) return null
   // The plan's own row says that the reading stops.
   if (/\/cancel$/.test(path)) return null
   if (/\/floor-plans\/\d+\/name$/.test(path)) return 'Plan name saved.'

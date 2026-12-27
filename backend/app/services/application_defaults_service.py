@@ -18,6 +18,12 @@ class Defaults(BaseModel):
     ceiling_height_meters:float=Field(default=3,gt=0,le=100,allow_inf_nan=False)
     outlet_center_height_meters:float=Field(default=.3,ge=0,le=100,allow_inf_nan=False)
     switch_center_height_meters:float=Field(default=1.2,ge=0,le=100,allow_inf_nan=False)
+    # Usual sizes for doors and windows, used until a Designer measures one. Estimates only.
+    door_width_meters:float=Field(default=.9,gt=0,le=20,allow_inf_nan=False)
+    door_height_meters:float=Field(default=2.1,gt=0,le=100,allow_inf_nan=False)
+    window_width_meters:float=Field(default=1.2,gt=0,le=20,allow_inf_nan=False)
+    window_sill_height_meters:float=Field(default=.9,ge=0,le=100,allow_inf_nan=False)
+    window_top_height_meters:float=Field(default=2.1,gt=0,le=100,allow_inf_nan=False)
     display_units:Literal['metric','imperial']='metric'
     editor_snapping:StrictBool=True
     show_blueprint:StrictBool=True
@@ -87,6 +93,14 @@ def mounting_defaults(session):
     return dict(outlet=values['outlet_center_height_meters'],switch=values['switch_center_height_meters'])
 
 
+OPENING_FIELDS=('door_width_meters','door_height_meters','window_width_meters','window_sill_height_meters','window_top_height_meters')
+
+
+def opening_defaults(session):
+    values=effective(session)
+    return {key:values[key] for key in OPENING_FIELDS}
+
+
 def save(session,user,data):
     from app.models import Material
     if getattr(getattr(user,'role',None),'name',None)!='ADMIN':
@@ -100,6 +114,8 @@ def save(session,user,data):
     # one settings form never resets settings owned by another form.
     stored=Defaults.model_validate(record.document).model_dump() if record else {}
     values=Defaults.model_validate(stored|data.model_dump(exclude={'expected_revision'},exclude_unset=True)).model_dump()
+    if values['window_top_height_meters']<=values['window_sill_height_meters']:
+        raise ValueError('The top of a window must be above its bottom.')
     for key in ('lighting_wire_material_id','power_wire_material_id','data_wire_material_id'):
         if values[key]:
             from app.services.layout_materials import wire_allowed

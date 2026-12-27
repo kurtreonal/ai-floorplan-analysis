@@ -8,6 +8,23 @@ from time import monotonic
 from app.routing.graph import RoutingError
 
 
+def over_walls(start, goal, bounds, bands, clearances):
+    """The one-bend way that crosses the fewest walls, and how many it crosses.
+
+    A ceiling or under-floor run passes above or below a wall, as in the main
+    router (`graph.py`: a ceiling path is above the wall interior). It is used
+    only where no way around the walls was found, and never drawn diagonally.
+    """
+    from app.routing.draft_wiring import _blocked, draft_path
+    draft_path(start, goal, bounds, [])  # The same limits: inside the plan and not one point.
+    ways=[]
+    for corner in ((goal[0],start[1]),(start[0],goal[1])):
+        way=[start,*([] if corner in (start,goal) else [corner]),goal]
+        ways.append((sum(any(_blocked(a,b,band,(start,goal),clearances) for a,b in zip(way,way[1:])) for band in bands),way))
+    crossed,way=min(ways,key=lambda item:item[0])
+    return way,crossed
+
+
 def propose(candidate, review, existing, *, budget_seconds=1):
     from app.routing.draft_wiring import draft_path
     payload = candidate.payload
@@ -24,23 +41,34 @@ def propose(candidate, review, existing, *, budget_seconds=1):
     homes = [s for s in symbols if re.search(r'home.?run',s[1],re.I) and not re.search(r'cctv|security|datacom|telephone|monitor',s[1],re.I)]
     walls = (review or {}).get('walls',[w.model_dump() for w in payload.walls.items])
     walls = [w for w in walls if w.get('disposition')!='rejected']
-    if len(walls)>128: return existing,['Homerun routing: obstacle budget exceeded; no walls were ignored.']
     bands=[((w['start']['x'],w['start']['y']),(w['end']['x'],w['end']['y']),max(2,float(w.get('estimated_thickness_pixels') or 6)/2)) for w in walls]
     result,notes = list(existing),[]
     def pristine(wire):
-        return (wire.get('algorithm')=='astar' and wire.get('disposition')=='unresolved'
-            and not wire.get('device_attachments') and not wire.get('junction_attachments') and not wire.get('suppression_reason'))
+        # The start on the homerun mark is this module's own, not a designer's
+        # connection. A saved but untouched proposal can still be refreshed.
+        own=all(a.get('point_index')==0 and a.get('symbol_id')==wire.get('source_device_id')
+            and a.get('terminal_id')=='design-anchor' for a in wire.get('device_attachments') or [])
+        return (wire.get('algorithm')=='astar' and wire.get('disposition')=='unresolved' and own
+            and not wire.get('auto_connect_disabled_endpoints')
+            and not wire.get('junction_attachments') and not wire.get('suppression_reason'))
     protected={w.get('source_device_id') for w in existing if not pristine(w)}
     replaceable={w.get('source_device_id'):i for i,w in enumerate(existing)
         if pristine(w) and w.get('source_device_id') not in protected}
     counter=max((int(w['id'].rsplit('-',1)[-1]) for w in existing if re.fullmatch(r'manual-route-\d+',w['id'])),default=0)
     deadline=monotonic()+budget_seconds
-    for identity,name,point in homes[:32]:
+    for identity,name,point in homes:
         if identity in protected: continue
-        if monotonic()>deadline or len(result)-len(existing)>=8: break
+        # Every homerun counts, so one that is left out is named, never dropped silently.
+        if monotonic()>deadline:
+            notes.append(f'{identity}: there was no time left to route this homerun.');continue
         region=next((r.bounds for r in payload.regions if r.kind=='plan_region' and r.bounds.x<=point['x']<=r.bounds.x+r.bounds.width and r.bounds.y<=point['y']<=r.bounds.y+r.bounds.height),None)
         choices=[p for p in panels if region and region.x<=p[2]['x']<=region.x+region.width and region.y<=p[2]['y']<=region.y+region.height]
-        if len(choices)!=1:
+        # With several panels, only a designer's choice decides. Nearness never does.
+        chosen=[p for p in choices if p[0]==saved.get(identity,{}).get('homerun_panel_id')]
+        choices=chosen or choices
+        if len(choices)>1:
+            notes.append(f'{identity}: several power panels are on this plan. Choose the one this homerun goes to.');continue
+        if not choices:
             notes.append(f'{identity}: select a plan containing one compatible power panel before proposing its homerun.');continue
         panel_id,_,goal=choices[0]
         # Prefer the existing explicit homerun contact, not its glyph centre.
@@ -73,11 +101,17 @@ def propose(candidate, review, existing, *, budget_seconds=1):
         reference=re.search(r'\b(?:to|panel)\s*[:#-]?\s*([A-Z]{1,4}[-\d]*)\b',name)
         if reference and reference[1] not in ('HOMERUN','TO') and not re.search(r'(?<!\w)'+re.escape(reference[1])+r'(?!\w)',choices[0][1]):
             notes.append(f'{identity}: written panel identity is not resolved; no panel was guessed.');continue
+        end,bounds=(goal['x'],goal['y']),(region.x,region.y,region.x+region.width,region.y+region.height)
         try:
-            points=draft_path(start,(goal['x'],goal['y']),
-                (region.x,region.y,region.x+region.width,region.y+region.height),bands,endpoint_clearances=(12,40))
+            try:
+                # Looking around very many walls takes too long; those plans go straight to the fewest crossings.
+                if len(bands)>128: raise RoutingError('NO_ROUTE')
+                points=draft_path(start,end,bounds,bands,endpoint_clearances=(12,40))
+            except RoutingError:
+                points,crossed=over_walls(start,end,bounds,bands,(12,40))
+                if crossed: notes.append(f'{identity}: this homerun crosses {crossed} wall(s), above the ceiling or under the floor.')
         except RoutingError:
-            notes.append(f'{identity}: no permitted wall-safe orthogonal route to the panel.');continue
+            notes.append(f'{identity}: no permitted orthogonal route to the panel.');continue
         counter+=1
         if counter>9999 or len(result)>=2048: break
         replacement=replaceable.get(identity)

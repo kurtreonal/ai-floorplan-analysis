@@ -281,15 +281,26 @@ def _join_source_trial(payload, route, contact):
     target_id,index,edge,t,point=contact
     segments=list(payload.observed_routes.segments)
     target=next(r for r in segments if r.id==target_id)
-    target_points=list(target.points)
+    target_points=list(target.points);inserted=False
     if t<1e-8:vertex=edge;point=target_points[vertex]
     elif t>1-1e-8:vertex=edge+1;point=target_points[vertex]
     else:
         vertex=edge+1
         if len(target_points)>=512:return None
-        target_points.insert(vertex,point)
+        target_points.insert(vertex,point);inserted=True
     junctions=list(payload.observed_routes.junctions)
-    if 0<t<1:
+    connections=payload.observed_routes.connections
+    if inserted:
+        # The new vertex splits one edge in two, so device contacts on that path
+        # must name the part that still carries their anchor.
+        corner=target.points[edge];reach=math.hypot(point.x-corner.x,point.y-corner.y)
+        def follow(contact):
+            index=contact.source_edge_index
+            if contact.from_ref!=f'segment:{target_id}' or index is None or index<edge:return contact
+            anchor=contact.path_anchor
+            if index==edge and (anchor is None or math.hypot(anchor.x-corner.x,anchor.y-corner.y)<=reach):return contact
+            return contact.model_copy(update={'source_edge_index':index+1})
+        connections=tuple(follow(contact) for contact in connections)
         junctions=[j.model_copy(update={'members':tuple(m.model_copy(update={'point_index':m.point_index+1})
             if m.segment_id==target_id and m.point_index>=vertex else m for m in j.members)}) for j in junctions]
     existing=next((j for j in junctions if any(m.segment_id==target_id and m.point_index==vertex for m in j.members)),None)
@@ -307,7 +318,7 @@ def _join_source_trial(payload, route, contact):
             ObservedJunctionMember(segment_id=target_id,point_index=vertex),member),
             evidence_kind='source_corner_contact',evidence_refs=route.evidence_refs,ambiguity='clear'))
     return payload.model_copy(update={'document_state':'partial','observed_routes':payload.observed_routes.model_copy(update={
-        'state':'partial','failure_reason':None,'segments':tuple(segments),'junctions':tuple(junctions)})})
+        'state':'partial','failure_reason':None,'segments':tuple(segments),'connections':connections,'junctions':tuple(junctions)})})
 
 
 def recover_wiring(payload, image, *, limits=None, check=lambda:None, checkpoint=lambda state:None, resume=None):
@@ -349,7 +360,7 @@ def recover_wiring(payload, image, *, limits=None, check=lambda:None, checkpoint
             # One contact is not complete path coverage. Inspect both sides of
             # every device in a stable order, even if it already has a contact.
             if symbol.bounds is not None:
-                old_contacts=len(payload.observed_routes.connections);added=0
+                old_contacts=len(payload.observed_routes.connections);added=0;broken=False
                 try: proposals=local_paths(payload,image,symbol,method)
                 except (ValueError,cv2.error,MemoryError):
                     row=passes[method_index]
@@ -376,7 +387,10 @@ def recover_wiring(payload, image, *, limits=None, check=lambda:None, checkpoint
                         'document_state':'partial','observed_routes':payload.observed_routes.model_copy(update={
                         'state':'partial','failure_reason':None,'segments':payload.observed_routes.segments+(route,)})})
                     if trial is None:continue
-                    trial=with_device_contact_evidence(trial,image)
+                    try:trial=with_device_contact_evidence(trial,image)
+                    except ValueError:
+                        # One extra path that does not fit never costs the scan.
+                        broken=True;continue
                     if not served_symbols(payload).issubset(served_symbols(trial)):continue
                     new=[c for c in trial.observed_routes.connections if c.from_ref==f'segment:{route.id}' and c.ambiguity=='unambiguous']
                     # Two distinct source ports, including the audited device,
@@ -385,7 +399,7 @@ def recover_wiring(payload, image, *, limits=None, check=lambda:None, checkpoint
                     if symbol.id not in ids or (len(ids)<2 and attachment is None): continue
                     payload=FloorPlanInterpretationPayload.model_validate(trial.model_dump());added+=1
                 row=passes[method_index]
-                passes[method_index]=row.model_copy(update={'windows':row.windows+1,'added_paths':row.added_paths+added,
+                passes[method_index]=row.model_copy(update={'windows':row.windows+1,'failed_windows':row.failed_windows+broken,'added_paths':row.added_paths+added,
                     'added_contacts':row.added_contacts+max(0,len(payload.observed_routes.connections)-old_contacts)})
                 windows+=1
             cursor+=1

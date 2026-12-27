@@ -95,3 +95,42 @@ def test_native_band_duplicates_are_rejected_without_merging_separate_parallel_w
     assert _duplicate(points,[old],image)  # Unsupported nearby axis is NOT a second conductor.
     cv2.line(image,(20,52),(140,52),(0,0,0),1)
     assert not _duplicate(points,[old],image)  # Distinct dark strokes with a visible white separation.
+
+
+def joined_trial(t):
+    """A path with device contacts on both sides of the place where a new path joins it."""
+    from app.ai.floor_plan_interpretation.candidate import ObservedRouteConnection,ObservedRouteSegment,PixelPoint
+    from app.ai.floor_plan_interpretation.wiring_recovery import _join_source_trial
+    _,payload=example()
+    refs=(f'region:{payload.regions[0].id}',);symbol=payload.symbols.items[0]
+    point=lambda x,y:PixelPoint(x=x,y=y)
+    target=ObservedRouteSegment(id='segment-0001',points=(point(20,40),point(120,40),point(120,80)),evidence_refs=refs,ambiguity='ambiguous')
+    contact=lambda n,edge,at:ObservedRouteConnection(id=f'connection-{n:04d}',from_ref='segment:segment-0001',to_ref=f'symbol:{symbol.id}',
+        source_edge_index=edge,path_anchor=at,device_anchor=symbol.center,evidence_kind='inline_device',evidence_refs=refs,ambiguity='unambiguous')
+    routes=payload.observed_routes.model_copy(update={'state':'partial','failure_reason':None,'segments':(target,),'junctions':(),
+        'connections':(contact(1,0,point(30,40)),contact(2,0,point(110,40)),contact(3,1,point(120,70)))})
+    branch=ObservedRouteSegment(id='segment-0002',points=(point(70,90),point(70,41)),evidence_refs=refs,ambiguity='ambiguous')
+    where=point(20+100*t,40)
+    return payload,_join_source_trial(payload.model_copy(update={'observed_routes':routes}),branch,('segment-0001',1,0,t,where))
+
+
+def test_a_joined_path_keeps_each_device_contact_on_the_part_that_carries_it():
+    payload,trial=joined_trial(.5)
+    assert len(trial.observed_routes.segments[0].points)==4
+    assert [c.source_edge_index for c in trial.observed_routes.connections]==[0,1,2]
+    type(payload).model_validate(trial.model_dump())  # This refused the whole scan before.
+    # A join at an existing corner adds no vertex, so nothing moves.
+    _,trial=joined_trial(0.)
+    assert [c.source_edge_index for c in trial.observed_routes.connections]==[0,0,1]
+
+
+def test_one_path_that_does_not_fit_is_left_out_instead_of_failing_the_scan(monkeypatch):
+    from app.ai.floor_plan_interpretation import wiring_recovery
+    image,payload=curved();original=wiring_recovery.with_device_contact_evidence
+    def refuse(trial,pixels):
+        if trial.observed_routes.segments:raise ValueError('synthetic failure')
+        return original(trial,pixels)
+    monkeypatch.setattr(wiring_recovery,'with_device_contact_evidence',refuse)
+    result=recover_wiring(payload,image)
+    assert not result.observed_routes.segments and result.symbols==payload.symbols
+    assert any(p.failed_windows for p in result.observed_routes.recovery.passes)

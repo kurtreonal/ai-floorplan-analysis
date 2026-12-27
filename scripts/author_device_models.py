@@ -1,18 +1,21 @@
-"""Source-referenced, detailed Blender housings for the saved VED catalog.
+"""Blender models of the devices, doors and windows in the 3D view.
+
+Branded housings follow the product pages of the saved VED catalog. Generic ones
+stand for a device without a chosen product, and carry no brand.
 
 Blender X right, Z up, -Y front; glTF X right, Y up, +Z front. Original
 geometry only: reference photographs are never embedded or redistributed.
 Catalog families remain identified as families, not fabricated exact SKUs.
-Run with Blender --background --python scripts/author_brand_devices_v3.py.
+Run: blender --background --factory-startup --python scripts/author_device_models.py -- generic
+(or: -- brands). Add keys to build only those.
 """
-import json,math
+import json,math,sys
 from pathlib import Path
-import bpy
+import bmesh,bpy
 from mathutils import Matrix,Vector
 
 ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/'frontend/public/studio-devices/brands-v3'
-OUT.mkdir(parents=True,exist_ok=True)
+OUT=ROOT/'frontend/public/studio-devices/brands-v4'
 CATALOG=json.loads((ROOT/'docs/catalog/device-visuals-2026-11-02.json').read_text(encoding='utf-8'))
 CATALOG['products'].extend(json.loads((ROOT/'docs/catalog/device-brand-skus-2026-11-03.json').read_text(encoding='utf-8'))['visuals'])
 SOURCE_ADDITIONS={
@@ -46,7 +49,7 @@ IVORY=material('Ivory ABS',(.76,.74,.66),rough=.28)
 BLACK=material('Black engineering polymer',(.012,.015,.018),rough=.32)
 VOID=material('Unlit internal cavity',(.003,.004,.005),rough=.85)
 STEEL=material('Brushed zinc plated steel',(.45,.49,.51),.85,.30)
-CHROME=material('Nickel screw and contacts',(.63,.66,.68),.95,.19)
+CHROME=material('Nickel screw and contacts',(.74,.76,.77),.62,.27)
 BRASS=material('Brushed brass',(.55,.36,.10),.87,.27)
 GREY=material('Panasonic metallic grey',(.30,.34,.36),.48,.24)
 RED=material('Fire alarm ABS',(.51,.013,.012),rough=.28)
@@ -55,14 +58,18 @@ GREEN=material('Royu reflector',(.015,.24,.11),rough=.18)
 GLASS=material('Coated optical glass',(.012,.034,.046),.42,.075)
 CLEAR=material('Optical dome polycarbonate',(.65,.72,.76),rough=.045,transmission=.85)
 CAMERA_DOME=material('Smoked optical dome',(.16,.19,.21),rough=.035,transmission=.92)
-DIFFUSER=material('Opal diffuser',(.79,.83,.84),rough=.23)
+DIFFUSER=material('Opal diffuser',(.93,.94,.92),rough=.3)
 GOLD=material('Gold jack contacts',(.65,.43,.12),.85,.22)
 PRINT=material('Laser printed legends',(.13,.15,.16),rough=.7)
 LCD=material('Unpowered green LCD',(.24,.37,.30),rough=.4)
 
 def smooth(obj):
-    for face in obj.data.polygons:face.use_smooth=True
-    mod=obj.modifiers.new('Face weighted manufacturing normals','WEIGHTED_NORMAL');mod.keep_sharp=True;mod.weight=40
+    shape=bmesh.new();shape.from_mesh(obj.data)
+    for face in shape.faces:face.smooth=True
+    # Only a rounded edge is shaded round. A cut edge stays sharp, or its light spreads over the plate.
+    for edge in shape.edges:edge.smooth=len(edge.link_faces)==2 and edge.calc_face_angle(0)<math.radians(38)
+    shape.to_mesh(obj.data);shape.free()
+    mod=obj.modifiers.new('Face weighted manufacturing normals','WEIGHTED_NORMAL');mod.keep_sharp=True;mod.weight=100 # flat faces decide, so a cut plate stays flat
     bpy.context.view_layer.objects.active=obj
     try:bpy.ops.object.modifier_apply(modifier=mod.name)
     except RuntimeError:obj.modifiers.remove(mod)
@@ -88,14 +95,19 @@ def cylinder(name,radius,depth,pos=(0,0,0),mat=WHITE,front=False,vertices=48):
 def difference(body,cutter):
     for target in body if isinstance(body,list) else [body]:
         bpy.context.view_layer.objects.active=target
-        mod=target.modifiers.new('Real manufactured opening','BOOLEAN');mod.operation='DIFFERENCE';mod.solver='EXACT';mod.object=cutter
+        mod=target.modifiers.new('Real manufactured opening','BOOLEAN');mod.operation='DIFFERENCE';mod.solver='EXACT';mod.material_mode='TRANSFER';mod.object=cutter # the inside of a hole is as dark as its cutter
         bpy.ops.object.modifier_apply(modifier=mod.name)
+        # One face around several holes is split wrongly later, which covers a hole.
+        shape=bmesh.new();shape.from_mesh(target.data)
+        bmesh.ops.triangulate(shape,faces=[face for face in shape.faces if len(face.verts)>4])
+        shape.to_mesh(target.data);shape.free()
     bpy.data.objects.remove(cutter,do_unlink=True)
 
 def text(value,width,pos,mat=PRINT):
+    if not value:return None
     bpy.ops.object.text_add(location=pos,rotation=(math.pi/2,0,0))
     obj=bpy.context.object;obj.name='Printed '+value;obj.data.body=value;obj.data.size=.008
-    obj.data.align_x='CENTER';obj.data.align_y='CENTER';obj.data.resolution_u=1;obj.data.materials.append(mat)
+    obj.data.align_x='CENTER';obj.data.align_y='CENTER';obj.data.resolution_u=3;obj.data.materials.append(mat)
     bpy.context.view_layer.update();obj.scale*=min(1,width/max(.0001,obj.dimensions.x))
     bpy.ops.object.convert(target='MESH')
     return obj
@@ -551,9 +563,8 @@ def fire(row):
         # Goal Team's clear strobe is below its grille; the old model had it above.
         lens=cylinder('Prismatic clear strobe',.027,.013,(0,-.030,-.035),CLEAR,True,48)
         cylinder('Strobe reflector',.022,.001,(0,-.037,-.035),CHROME,True)
-        for i in range(12):
-            a=2*math.pi*i/12
-            box('Strobe optical prism',(.001,.001,.034),(math.cos(a)*.016,-.039,-.035),DIFFUSER,.0002).rotation_euler[1]=a
+        for i in range(-3,4):
+            box('Strobe optical prism',(.0016,.001,2*math.sqrt(.019**2-(i*.0052)**2)),(i*.0052,-.039,-.035),DIFFUSER,.0002)
         if kind=='pull_horn_strobe':
             for obj in set(bpy.context.scene.objects)-before:obj.location.z+=.08
 
@@ -646,14 +657,18 @@ def build(row):
     elif kind=='service_meter':meter(row)
     else:raise ValueError('Missing profile '+kind)
 
-manifest={'revision':3,'license':'Original VED mesh geometry; manufacturer photographs are not redistributed.','policy':'Reference-based authored previews. Family-only catalog entries are not exact SKU replicas. No pricing or canonical geometry is stored in these assets.','assets':{}}
-for row in CATALOG['products']:
+HIDDEN=('Rear mechanism','Steel fixing yoke','Mechanism terminal') # inside the wall; they made a plate look shrunken
+CURVED=('Printed ','Dome ','Transparent ','Moulded detector canopy','Pressed steel alarm gong','Curved ')
+
+def clear():
     bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
-    build(row)
+
+def export(filename,budget=250_000):
+    """Write what is in the scene as one mesh per material. Returns its size in bytes and in metres."""
     # Recompute normals after all aperture cuts. Pre-boolean custom normals
     # otherwise produce false triangular highlights across flat faceplates.
     for obj in list(bpy.context.scene.objects):
-        if obj.type=='MESH' and not obj.name.startswith(('Printed ','Dome ','Transparent ','Moulded detector canopy','Pressed steel alarm gong','Curved PIR')):smooth(obj)
+        if obj.type=='MESH' and not obj.name.startswith(CURVED):smooth(obj)
     bpy.context.view_layer.update()
     corners=[obj.matrix_world@Vector(corner) for obj in bpy.context.scene.objects if obj.type=='MESH' for corner in obj.bound_box]
     dims=[max(p[i] for p in corners)-min(p[i] for p in corners) for i in range(3)]
@@ -663,12 +678,199 @@ for row in CATALOG['products']:
         bpy.ops.object.select_all(action='DESELECT')
         for obj in matching:obj.select_set(True)
         bpy.context.view_layer.objects.active=matching[0];bpy.ops.object.join()
-    filename=row['code'].lower()+'.glb'
+    OUT.mkdir(parents=True,exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=str(OUT/filename),export_format='GLB',export_yup=True,export_cameras=False,export_lights=False,
         export_draco_mesh_compression_enable=True,export_draco_mesh_compression_level=6,export_draco_position_quantization=14)
     size=(OUT/filename).stat().st_size
-    if size>250_000:raise ValueError('Asset budget exceeded '+filename+' '+str(size))
-    family=any(term in row['name'].lower() for term in ('family','configuration','series 1-device','series 2-device','series 3-device'))
-    manifest['assets'][row['code']]={'key':row['code'],'url':'/studio-devices/brands-v3/'+filename,'brand':row['brand'],'deviceType':row['device_type'],'productName':row['name'],'status':row['brand']+(' · exact model needs specification' if family else ' · detailed reference-based model'),'revision':3,'referenceSources':row['sources'],'referenceStatus':'family-reference' if family else 'photo-referenced-authored-model','bytes':size,'nominalDimensions':[dims[0],dims[2],dims[1]],'authoring':'scripts/author_brand_devices_v3.py; Blender glTF 2.0'}
-(OUT/'manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
-print('VED_DETAILED_ASSETS_COMPLETE',len(manifest['assets']))
+    if size>budget:raise ValueError('Asset budget exceeded '+filename+' '+str(size))
+    return size,[dims[0],dims[2],dims[1]]
+
+def brands(keys):
+    manifest={'revision':4,'license':'Original VED mesh geometry; manufacturer photographs are not redistributed.','policy':'Reference-based authored previews. Family-only catalog entries are not exact SKU replicas. No pricing or canonical geometry is stored in these assets.','assets':{}}
+    for row in CATALOG['products']:
+        if keys and row['code'] not in keys:continue
+        clear();build(row)
+        for obj in list(bpy.context.scene.objects):
+            if obj.name.startswith(HIDDEN) and 'surface' not in row['name'].lower():bpy.data.objects.remove(obj,do_unlink=True)
+        filename=row['code'].lower()+'.glb'
+        size,dims=export(filename)
+        family=any(term in row['name'].lower() for term in ('family','configuration','series 1-device','series 2-device','series 3-device'))
+        manifest['assets'][row['code']]={'key':row['code'],'url':'/studio-devices/brands-v4/'+filename,'brand':row['brand'],'deviceType':row['device_type'],'productName':row['name'],'status':row['brand']+(' · exact model needs specification' if family else ' · detailed reference-based model'),'revision':4,'referenceSources':row['sources'],'referenceStatus':'family-reference' if family else 'photo-referenced-authored-model','bytes':size,'nominalDimensions':dims,'authoring':'scripts/author_device_models.py; Blender glTF 2.0'}
+    if not keys:(OUT/'manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
+    print('VED_BRANDED_MODELS_COMPLETE',len(manifest['assets']))
+
+
+# ---------------------------------------------------------------- generic models
+SHELL=material('Warm white moulding',(.90,.89,.85),rough=.34)
+STEEL_PAINT=material('Light grey powder coat',(.60,.62,.60),.05,.42)
+HAZARD=material('Warning label',(.95,.62,.02),rough=.5)
+PAPER=material('Circuit card',(.93,.92,.87),rough=.75)
+WOOD=material('Painted door leaf',(.80,.74,.64),rough=.5)
+ALUMINIUM=material('Window aluminium',(.78,.79,.80),.35,.38)
+PANE=material('Window glass',(.70,.82,.88),rough=.06)
+PANE.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value=.28
+PANE.surface_render_method='BLENDED'
+
+def moved(x,z,make):
+    """What `make` builds around the middle, moved to its place on the plate."""
+    before=set(bpy.context.scene.objects);make()
+    for obj in set(bpy.context.scene.objects)-before:obj.location.x+=x;obj.location.z+=z
+
+def vault(name,width,length,sag,mat,segments=20):
+    """A lens that bows down between its two long sides."""
+    vertices=[];faces=[]
+    for y in (-length/2,length/2):
+        for i in range(segments+1):
+            t=2*i/segments-1;vertices.append((t*width/2,y,-sag*(1-t*t)))
+    n=segments+1
+    for i in range(segments):faces.append((i,i+1,i+1+n,i+n))
+    faces+=[tuple(range(n)),tuple(range(2*n-1,n-1,-1))]
+    mesh=bpy.data.meshes.new(name);mesh.from_pydata(vertices,[],faces);mesh.materials.append(mat)
+    obj=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(obj)
+    for face in mesh.polygons:face.use_smooth=len(face.vertices)==4
+    return obj
+
+def faceplate(w,h):
+    seam(w*.985,h*.98,.0006,mat=GREY)
+    return box('Rounded faceplate',(w,.0062,h),(0,-.003,0),SHELL,.0028)
+
+def socket():
+    pad=box('Socket face',(.0365,.0062,.046),(0,-.0052,0),SHELL,.0016)
+    # Two upright slots and a round earth: the grounded 3-prong outlet of the legend.
+    for x,h in ((-.0064,.0092),(.0064,.0078)):difference(pad,box('Contact slot',(.0021,.02,h),(x,-.006,.0055),VOID,.0002))
+    difference(pad,cylinder('Earth hole',.0027,.02,(0,-.006,-.0085),VOID,True,24))
+    box('Socket well',(.030,.0008,.036),(0,-.0026,0),VOID,0)
+    for x in (-.0064,.0064):box('Contact spring',(.0009,.0006,.006),(x,-.0032,.0055),BRASS,0)
+
+def port():
+    pad=box('Data port face',(.0225,.0062,.0335),(0,-.0052,0),SHELL,.0012)
+    difference(pad,box('Port opening',(.0122,.02,.0090),(0,-.006,.0008),VOID,.0002))
+    difference(pad,box('Latch opening',(.0060,.02,.0042),(0,-.006,-.0052),VOID,0))
+    box('Port well',(.0165,.0008,.0175),(0,-.0026,-.001),VOID,0)
+    for i in range(8):box('Port contact',(.00045,.0007,.0048),((i-3.5)*.00118,-.0033,.0028),GOLD,0)
+    box('Port label window',(.013,.0008,.0042),(0,-.0085,.0115),PAPER,.0001)
+
+def generic_outlet(count,make,w,h):
+    frame=faceplate(.12,.075)
+    for i in range(count):
+        x=(i-(count-1)/2)*.0435
+        difference(frame,box('Module opening',(w+.0011,.02,h+.0011),(x,-.003,0),VOID,.0008))
+        box('Module gap',(w+.001,.0006,h+.001),(x,-.0012,0),BLACK,0)
+        moved(x,0,make)
+    for x in (-.0485,.0485):screw(x,-.0063,0,.0024)
+
+def generic_switch(count):
+    frame=faceplate(.07,.115);w,h=.0375,.0685
+    difference(frame,box('Rocker opening',(w+.0012,.02,h+.0012),(0,-.003,0),VOID,.0008))
+    box('Rocker gap',(w+.001,.0006,h+.001),(0,-.0012,0),BLACK,0)
+    each=(w-.0009*(count-1))/count
+    for i in range(count):
+        x=(i-(count-1)/2)*(each+.0009)
+        # A rocker is two flat halves that meet in the middle; the lower one is pressed in.
+        for z,tilt in ((h/4,-3.2),(-h/4,-3.2)):
+            half=box('Rocker half',(each,.0066,h/2+.0004),(x,-.0052-(.0008 if z>0 else -.0002),z),SHELL,.0008);half.rotation_euler[0]=math.radians(tilt)
+        box('Rocker marker',(min(.0075,each*.45),.0005,.0013),(x,-.0100,h*.40),GREEN,.0002)
+    for z in (-.0475,.0475):screw(0,-.0063,z,.0024)
+
+def generic_troffer():
+    w,l=.6,1.2
+    box('Recessed pan',(w-.02,l-.02,.066),(0,0,.008),STEEL_PAINT,.003)
+    for x in (-w/2+.011,w/2-.011):box('Ceiling frame',(.022,l,.006),(x,0,-.028),SHELL,.0015)
+    for y in (-l/2+.011,l/2-.011):box('Ceiling frame',(w,.022,.006),(0,y,-.028),SHELL,.0015)
+    for side in (-1,1):
+        wing=box('Reflector wing',(.150,l-.044,.003),(side*.212,0,-.022),SHELL,.0008);wing.rotation_euler[1]=math.radians(-6*side)
+        box('Lens rail',(.008,l-.044,.012),(side*.137,0,-.031),SHELL,.001)
+    vault('Curved lamp cover',.266,l-.050,.022,DIFFUSER).location.z=-.028
+    for y in (-l/6,l/6):box('Cover joint',(.27,.0022,.0025),(0,y,-.0285),SHELL,.0004)
+
+def generic_downlight():
+    r=.1
+    lathe('Curved downlight trim',[(r*.70,.020),(r*.72,.004),(r*.80,-.004),(r*.86,-.0065),(r*.96,-.006),(r,-.003),(r,0),(r*.84,.001),(r*.80,.022)],SHELL)
+    cylinder('Recessed diffuser',r*.715,.003,(0,0,.0095),DIFFUSER,vertices=64)
+    cylinder('Lamp housing',r*.80,.026,(0,0,.0245),STEEL_PAINT)
+    for i in range(12):
+        a=2*math.pi*i/12
+        box('Cooling fin',(r*.5,.0022,.014),(math.cos(a)*r*.48,math.sin(a)*r*.48,.043),STEEL_PAINT,.0004).rotation_euler[2]=a
+
+def generic_heat_detector():
+    r=.05
+    cylinder('Detector base',r,.008,(0,0,.011),SHELL)
+    lathe('Curved detector body',[(0,.012),(r*.97,.012),(r*.97,.002),(r*.86,-.006),(r*.42,-.010),(r*.36,-.012),(0,-.012)],SHELL)
+    for i in range(6):
+        a=2*math.pi*i/6
+        box('Sensor cage bar',(.0022,.0022,.017),(math.cos(a)*.0135,math.sin(a)*.0135,-.0195),SHELL,.0005)
+    cylinder('Sensor cage ring',.0155,.0026,(0,0,-.0285),SHELL)
+    cylinder('Heat sensor',.0045,.012,(0,0,-.0185),CHROME)
+    cylinder('Status light pipe',.0017,.0014,(r*.72,0,-.0075),RED)
+
+def generic_panel():
+    w,h,d=.45,.60,.12
+    box('Panel box',(w-.012,d-.012,h-.012),(0,.008,0),STEEL_PAINT,.003)
+    trim=box('Panel trim',(w,.014,h),(0,-d/2+.007,0),STEEL_PAINT,.0035)
+    difference(trim,box('Door opening',(w*.80,.05,h*.84),(0,-d/2,0),VOID,.002))
+    box('Door gap',(w*.80,.001,h*.84),(0,-d/2+.0085,0),BLACK,0)
+    box('Panel door',(w*.80-.004,.008,h*.84-.004),(0,-d/2+.0025,0),STEEL_PAINT,.0022)
+    box('Pressed door field',(w*.66,.0022,h*.70),(0,-d/2-.0022,0),STEEL_PAINT,.0010)
+    for z in (-.19,0,.19):
+        hinge=cylinder('Door hinge',.0042,.052,(-w*.40,-d/2-.0022,z),CHROME,vertices=24)
+        for step in (-.0088,.0088):cylinder('Hinge joint',.0044,.0007,(-w*.40,-d/2-.0022,z+step),BLACK,vertices=24)
+    box('Latch plate',(.026,.003,.068),(w*.345,-d/2-.0032,0),CHROME,.0012)
+    cylinder('Turn latch',.0098,.007,(w*.345,-d/2-.0075,.010),BLACK,True,32)
+    box('Latch grip',(.0042,.006,.017),(w*.345,-d/2-.0125,.010),BLACK,.0008)
+    cylinder('Key hole',.0034,.0016,(w*.345,-d/2-.0050,-.018),VOID,True,20)
+    box('Circuit card',(.115,.0008,.040),(-.055,-d/2-.0037,h*.27),PAPER,.0003)
+    for i in range(4):box('Card line',(.098,.0004,.0009),(-.055,-d/2-.0043,h*.27+.012-i*.008),PRINT,0)
+    label=cylinder('Warning triangle',.021,.0009,(-.055,-d/2-.0037,-h*.26),HAZARD,True,3);label.rotation_euler=(math.pi/2,math.pi/6*0,0)
+    for x in (-w*.465,w*.465):
+        for z in (-h*.465,h*.465):screw(x,-d/2-.0004,z,.0042)
+    for x in (-.12,-.04,.04,.12):
+        cylinder('Conduit knockout',.0145,.0012,(x,.012,h/2-.0058),GREY,vertices=28)
+
+def generic_door():
+    # The leaf only: the wall decides the width of the opening, so the app draws the frame.
+    w,h,t=.80,2.05,.04
+    leaf=box('Door leaf',(w,t,h),(0,0,h/2),WOOD,.002)
+    for z,ph in ((.50,.70),(1.42,.94)):
+        for side in (-1,1):
+            difference(leaf,box('Panel recess',(w-.26,.016,ph),(0,side*t/2,z),WOOD,.001))
+            box('Raised panel',(w-.32,.010,ph-.06),(0,side*(t/2-.0085),z),WOOD,.0048)
+    for side in (-1,1):
+        cylinder('Handle rose',.026,.008,(w/2-.065,side*(t/2+.004),1.0),CHROME,True)
+        cylinder('Handle neck',.0085,.045,(w/2-.065,side*(t/2+.026),1.0),CHROME,True,24)
+        lever=cylinder('Door lever',.0085,.118,(w/2-.115,side*(t/2+.047),1.0),CHROME,vertices=24);lever.rotation_euler[1]=math.pi/2
+        cylinder('Lock cylinder',.0125,.006,(w/2-.065,side*(t/2+.003),.915),CHROME,True,28)
+    for z in (.22,1.02,1.83):cylinder('Butt hinge',.0072,.10,(-w/2-.004,-t/2-.002,z),CHROME,vertices=20)
+
+def generic_window():
+    w,h,d=1.2,1.2,.08;f=.045
+    for x in (-w/2+f/2,w/2-f/2):box('Window jamb',(f,d,h),(x,0,h/2),ALUMINIUM,.003)
+    for z in (f/2,h-f/2):box('Window rail',(w,d,f),(0,0,z),ALUMINIUM,.003)
+    for x,y in ((-(w-2*f)/4,-.016),((w-2*f)/4,.016)):
+        sw,sh,s=(w-2*f)/2+.022,h-2*f,.036
+        for sx in (-sw/2+s/2,sw/2-s/2):box('Sash stile',(s,.026,sh),(x+sx,y,h/2),ALUMINIUM,.002)
+        for sz in (-sh/2+s/2,sh/2-s/2):box('Sash rail',(sw,.026,s),(x,y,h/2+sz),ALUMINIUM,.002)
+        box('Sash glass',(sw-2*s+.004,.005,sh-2*s+.004),(x,y,h/2),PANE,0)
+    box('Window latch',(.012,.010,.060),(.018,-.034,h/2),BLACK,.002)
+
+def plain(kind,name=''):return {'device_type':kind,'brand':'','name':name,'code':'','sources':[]}
+GENERIC={
+    'outlet-1':lambda:generic_outlet(1,socket,.0365,.046),'outlet-2':lambda:generic_outlet(2,socket,.0365,.046),
+    'data-1':lambda:generic_outlet(1,port,.0225,.0335),'data-2':lambda:generic_outlet(2,port,.0225,.0335),
+    'switch-1':lambda:generic_switch(1),'switch-2':lambda:generic_switch(2),'switch-3':lambda:generic_switch(3),
+    'linear-1':lambda:luminaire(plain('light_single')),'linear-2':lambda:luminaire(plain('light_twin')),
+    'troffer':generic_troffer,'downlight':generic_downlight,
+    'smoke-detector':lambda:smoke(plain('smoke_detector')),'heat-detector':generic_heat_detector,
+    'pull-station':lambda:fire(plain('pull_station')),'horn-strobe':lambda:fire(plain('horn_strobe')),'fire-bell':lambda:fire(plain('fire_bell')),
+    'panel':generic_panel,'door':generic_door,'window':generic_window,
+}
+
+def generic(keys):
+    for key,make in GENERIC.items():
+        if keys and key not in keys:continue
+        clear();make()
+        size,dims=export('generic-'+key+'.glb',150_000)
+        print('VED_MODEL',key,size,[round(v,3) for v in dims],flush=True)
+
+if __name__=='__main__':
+    chosen=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+    {'generic':generic,'brands':brands}[chosen[0] if chosen else 'generic'](chosen[1:])

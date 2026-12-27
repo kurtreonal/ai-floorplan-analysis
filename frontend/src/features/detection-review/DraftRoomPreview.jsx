@@ -19,6 +19,9 @@ import { WiringTargetChooser } from './WiringTargetChooser.jsx'
 import { selectionItems } from './workspaceSelection.js'
 import { LOW, TURN, turnWithKeys } from '../viewer-3d/viewKeys.js'
 import { ringClass } from './keyboardRing.js'
+import { isLamp, isLit, lampsFor, switchLamp } from '../viewer-3d/lamps.js'
+
+const byTouch = () => Boolean(window.matchMedia?.('(pointer: coarse)').matches)
 
 const INTO_ROOM = [.18, 1, .7]
 
@@ -29,6 +32,12 @@ function placeOf(scene, item) {
   if (item.kind === 'symbol') {
     const symbol = scene.symbols.find(value => value.id === item.id)
     return symbol ? { point: devicePlacement(symbol, scene, symbol.presentation?.family || 'unknown').position, distance: 8 * unit } : null
+  }
+  if (item.kind === 'opening') {
+    const wall = scene.walls.find(value => value.openings?.some(opening => opening.id === item.id)), opening = wall?.openings.find(value => value.id === item.id)
+    if (!wall) return null
+    const at = (opening.from + opening.to) / 2 / Math.hypot(wall.end.x - wall.start.x, wall.end.y - wall.start.y)
+    return { point: [wall.start.x + (wall.end.x - wall.start.x) * at, wall.elevation + (opening.bottom + opening.top) / 2, wall.start.y + (wall.end.y - wall.start.y) * at], distance: 6 * unit }
   }
   const list = { wiring: 'draftWires', wall: 'walls', room: 'rooms' }[item.kind], found = scene[list]?.find(value => value.id === item.id)
   if (!found) return null
@@ -45,7 +54,7 @@ function leftOut({ devices, wires, rooms }) {
 
 /** The plan in 3D: the same draft, cards and tools as on the flat plan. `controls` gets `leave()`, which
  *  takes the camera up to the flat plan and resolves when it is there, and `picture()`, which saves what shows. */
-export function DraftRoomPreview({ controls, active, draft, layers, solid, width, height, projectId, bom, productOverrides, notice, warning, asks, route, inside, onLeaveRoom, routingContext, presentations,
+export function DraftRoomPreview({ controls, active, draft, layers, solid, onSolid, width, height, projectId, bom, productOverrides, notice, warning, asks, route, inside, onLeaveRoom, routingContext, presentations,
   selected, focusRequest = null, onSelect, onUpdateSymbol, onMoveWirePoint, onAddWire, onAddWall, placement, onPlaceDevice, navigationMode = 'select', onToolChange, editingSession = 0, onDrawingPendingChange,
   drawingWireMethod = 'unknown', drawingDisabled = false, onOpenScale, scalePanelOpen }) {
   const { preferences: { snapping } } = useUserPreferences()
@@ -55,9 +64,9 @@ export function DraftRoomPreview({ controls, active, draft, layers, solid, width
     try {
       const rooms = draft.rooms.filter(live), shown = rooms.filter(room => roomShows(room, width, height))
       // Without a scale the long side counts as 40 m. That is only for how the picture looks, never a measurement.
-      const built = buildDraftRoomScene({ ...draft, rooms: shown }, width, height, wallHeight * 10 / (measured ? Math.max(width, height) / scale : 40), presentations, { longSideMeters: 40, pixelsPerMeter: scale,
+      const built = buildDraftRoomScene({ ...draft, rooms: shown, openings: layers.openings === false ? [] : draft.openings }, width, height, wallHeight * 10 / (measured ? Math.max(width, height) / scale : 40), presentations, { longSideMeters: 40, pixelsPerMeter: scale,
         floorElevationMeters: routingContext?.floor_elevation_meters, serviceHeightAboveFloor: routingContext?.service_height_above_floor_meters, automaticHeights: routingContext?.height_mode === 'automatic',
-        mountingDefaults: routingContext?.mounting_defaults, planningMountingHeights: routingContext?.mounting_defaults })
+        mountingDefaults: routingContext?.mounting_defaults, openingDefaults: routingContext?.opening_defaults, planningMountingHeights: routingContext?.mounting_defaults })
       return { lost: { devices: built.invalidSymbolCount, wires: built.invalidWiringCount, rooms: rooms.length - shown.length },
         scene: { ...built, roofRooms: built.rooms, rooms: layers.rooms === false ? built.rooms.map(room => ({ ...room, name: null })) : built.rooms, walls: layers.walls === false ? [] : built.walls,
           symbols: layers.symbols === false ? [] : built.symbols, draftWires: layers.wirings === false ? [] : built.draftWires } }
@@ -104,30 +113,32 @@ export function DraftRoomPreview({ controls, active, draft, layers, solid, width
     onUpdateSymbol({ ...chosen, center: wall?.point || point, ...(wall ? { mounting_wall_id: wall.wallId } : {}) })
     onToolChange?.('select')
   }
+  const lamp = active && selected?.kind === 'symbol' ? scene?.symbols.find(symbol => symbol.id === selected.id && isLamp(symbol)) : null
   const placing = !active ? null : step === 'place-device' && placement && onPlaceDevice ? { family: placement.family, onPlace: onPlaceDevice }
-    : step === 'move' && onUpdateSymbol ? { family: presentations[chosen.id]?.family, onPlace: moveDevice } : null
+    : step === 'move' && onUpdateSymbol ? { family: presentations[chosen.id]?.family, moves: chosen.id, onPlace: moveDevice } : null
   const stop = () => { drawing.clear(); onToolChange?.('select') }, begun = drawing.vertices.length > 0
   const empty = scene && !scene.symbols.length && !scene.walls.length && !scene.draftWires.length && !scene.rooms.length
   const caution = warning || lost && leftOut(lost) || (empty ? { text: 'There is nothing on this plan yet. Draw a wall or add a device.' } : null)
-  const words = drawing.active && drawing.reason ? drawing.reason : { 'place-device': placement ? `Click the floor to place: ${placement.name}.` : 'Choose a device first.', move: 'Click the new place for the device.',
+  const words = drawing.active && drawing.reason ? drawing.reason : { 'place-device': placement ? `Click the floor to place: ${placement.name}.` : 'Choose a device first.', move: 'Drag the device, or click its new place. With Alt, it goes up or down its wall.',
     draw: begun ? 'Click where the wall ends.' : 'Click where the wall starts.', wire: drawing.vertices.length > 1 ? 'Click the next corner, or Done at the end.' : begun ? 'Click each corner, then the end.' : 'Click where the wire starts.' }[step]
   const hint = words ? { text: words, actions: <>
     {drawing.active && drawing.reason && !measured && task && <HintButton main onClick={() => onOpenScale(task.action)}>{task.label}</HintButton>}
     {step === 'wire' && drawing.vertices.length > 1 && <HintButton main onClick={drawing.finish}>Done</HintButton>}
     <HintButton onClick={stop}>Stop</HintButton></> }
     : room ? { text: room.name ? `You are looking into ${room.name}.` : 'You are looking into one room.', actions: <HintButton onClick={wholePlan}>See the whole plan</HintButton> }
-      : !touched && !selected && !notice && !caution ? { text: 'Drag to turn the plan. Scroll or pinch to come closer.' } : null
+      : !touched && !selected && !notice && !caution ? { text: byTouch() ? 'Drag to turn the plan, or with two fingers to slide it. Tap a device to look at it.' : 'Drag to turn the plan, or with the right button to slide it. Click a device to look at it.' } : null
 
   if (error) return <div className="grid h-full place-content-center gap-3 p-6 text-center"><p role="alert" className="m-0 max-w-100">This plan cannot be shown in 3D yet. Check its walls and rooms in 2D first.</p></div>
   return <div className="absolute inset-0" onPointerDown={() => setTouched(true)} onWheel={() => setTouched(true)}
     onKeyDownCapture={event => { if (turnWithKeys(event, view.current)) setTouched(true) }}>
     <Viewer3DErrorBoundary projectId={projectId} title="The 3D view is not available">
-      <StudioCanvas fromTop lookAround={false} label="The plan in 3D" className={`absolute inset-0 touch-none ${ringClass}`}
+      <StudioCanvas fromTop closeUp lookAround={false} label="The plan in 3D" className={`absolute inset-0 touch-none ${ringClass}`}
         controlsRef={view} onControlsReady={handleReady} onAngle={setAngle} onCreated={state => { renderer.current = state }}
         scene={scene} products={products} visibility={{ architecture: true, devices: true, wiring: true, roof: solid.roof }} wallMode={solid.clearWalls ? 'xray' : 'full'} wallTop={solid.fullWalls ? null : LOW * scene.unitsPerMeter}
-        signs lights={solid.lights} asks={asks} route={route} presentations={presentations} navigationMode={active ? step : 'select'} drawing={active ? drawing : null} placing={placing}
+        signs night={solid.night} lights={solid.lights} onSwitchLight={onSolid && (id => onSolid({ ...solid, lights: switchLamp(solid.lights, id) }))} asks={asks} route={route} presentations={presentations} navigationMode={active ? step : 'select'} drawing={active ? drawing : null} placing={placing}
         selectedItems={selectionItems(selected)} selectedSymbolId={selected?.kind === 'symbol' ? selected.id : null} selectedWireId={selected?.kind === 'wiring' ? selected.id : null} selectedWallId={selected?.kind === 'wall' ? selected.id : null}
         onSelectSymbol={(id, event) => onSelect({ kind: 'symbol', id }, event)} onSelectWire={(id, event) => onSelect({ kind: 'wiring', id }, event)} onSelectWall={(id, event) => onSelect({ kind: 'wall', id }, event)}
+        onSelectOpening={(id, event) => onSelect({ kind: 'opening', id }, event)}
         onSelectRoom={(id, event) => onSelect({ kind: 'room', id }, event)} onSelectNothing={() => onSelect(null)}
         onMoveSymbol={onUpdateSymbol && ((id, point) => {
           const symbol = draft.symbols.find(item => item.id === id), center = clampDevicePoint({ x: point.x / scene.sourceScale, y: point.y / scene.sourceScale }, width, height)
@@ -135,7 +146,9 @@ export function DraftRoomPreview({ controls, active, draft, layers, solid, width
           onUpdateSymbol({ ...symbol, center, ...('mountingWallId' in point ? { mounting_wall_id: point.mountingWallId || null } : {}),
             ...(Number.isFinite(point.mountingHeight) ? { mounting_height_meters: point.mountingHeight, mounting_reference: 'device_center', mounting_height_source: 'designer' } : {}) })
           onSelect({ kind: 'symbol', id })
+          onToolChange?.('select')
         })}
+        onAskMove={onUpdateSymbol && onToolChange && (id => { onSelect({ kind: 'symbol', id }); onToolChange('move') })}
         onMoveWirePoint={onMoveWirePoint && ((id, index, point, snap) => {
           if (snap) onMoveWirePoint(id, index, snap.point, snap)
           else onMoveWirePoint(id, index, { x: point.x / scene.sourceScale, y: point.y / scene.sourceScale })
@@ -148,6 +161,9 @@ export function DraftRoomPreview({ controls, active, draft, layers, solid, width
       <Pill label="Zoom"><PillButton icon="minus" label="Zoom out" onClick={() => view.current?.zoom(1 / 1.3)}/><PillButton icon="plus" label="Zoom in" onClick={() => view.current?.zoom(1.3)}/><PillButton label="Reset view" onClick={wholePlan}>Reset view</PillButton></Pill>
       <Pill label="Side of the plan" className="@max-[480px]/ed:order-1"><PillButton icon="rotate-left" label="Turn left" onClick={() => view.current?.turn(-TURN)}/><PillButton icon="rotate-right" label="Turn right" onClick={() => view.current?.turn(TURN)}/>
         <PillButton label="Perspective" aria-pressed={angle === 'side'} onClick={wholePlan}>Perspective</PillButton><PillButton label="Top view" aria-pressed={angle === 'top'} onClick={() => { setAngle('top'); view.current?.top() }}>Top view</PillButton></Pill>
+      {onSolid && <Pill label="Light">
+        {lamp && <PillButton label={isLit(solid.lights, lamp.id) ? 'Light off' : 'Light on'} onClick={() => onSolid({ ...solid, lights: switchLamp(solid.lights, lamp.id) })}>{isLit(solid.lights, lamp.id) ? 'Light off' : 'Light on'}</PillButton>}
+        <PillButton label="Night" aria-pressed={Boolean(solid.night)} onClick={() => onSolid({ ...solid, night: !solid.night, lights: lampsFor(solid.lights, !solid.night) })}>Night</PillButton></Pill>}
       {task && <Pill label="Scale"><PillButton label={task.label} data-scale-button aria-haspopup="dialog" aria-expanded={scalePanelOpen} onClick={() => onOpenScale(task.action)}>{task.label}</PillButton></Pill>}
     </BottomBar>
   </div>

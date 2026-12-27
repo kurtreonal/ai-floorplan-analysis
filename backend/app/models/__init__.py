@@ -23,6 +23,7 @@ from app.models.floor_plan_page import FloorPlanPage
 from app.models.floor_plan_source import FloorPlanSource
 from app.models.floor_plan_interpretation_run import FloorPlanInterpretationRun
 from app.models.floor_plan_interpretation_review import FloorPlanInterpretationReview
+from app.models.review_working_copy import ReviewWorkingCopy
 from app.models.interpretation_page_outcome import InterpretationPageOutcome
 from app.models.interpretation_release import InterpretationRelease
 from app.models.layout_version import LayoutVersion
@@ -70,6 +71,7 @@ __all__ = (
     "FloorPlanSource",
     "FloorPlanInterpretationRun",
     "FloorPlanInterpretationReview",
+    "ReviewWorkingCopy",
     "InterpretationPageOutcome",
     "InterpretationRelease",
     "LayoutVersion",

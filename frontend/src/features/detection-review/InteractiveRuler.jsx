@@ -7,10 +7,11 @@ import { Flyout, LinkButton } from './editor/pills.jsx'
 
 const number = value => new Intl.NumberFormat(undefined, {maximumFractionDigits:2}).format(value)
 
-/** The measured line on the plan. Drag it, or one of its ends. */
-export function RulerOverlay({points, pixelsPerMeter, scale, width, height, onChange, disabled}) {
+/** The measured line on the plan. Drag it, or one of its ends. While someone is still `measuring`, the end under the
+ *  pointer lets every click through to the plan: that click is the second point. `place` puts a dragged end on what is near. */
+export function RulerOverlay({points, pixelsPerMeter, scale, width, height, onChange, disabled, measuring=false, place=point=>point}) {
   const [a,b] = points
-  return <Group draggable={!disabled} onClick={event=>{event.cancelBubble=true}} onTap={event=>{event.cancelBubble=true}}
+  return <Group listening={!measuring} draggable={!disabled} onMouseDown={event=>{event.cancelBubble=true}} onClick={event=>{event.cancelBubble=true}} onTap={event=>{event.cancelBubble=true}}
     onDragEnd={event=>{
       if(event.target!==event.currentTarget)return
       const dx=Math.max(-Math.min(a.x,b.x),Math.min(width-Math.max(a.x,b.x),event.target.x()))
@@ -25,7 +26,7 @@ export function RulerOverlay({points, pixelsPerMeter, scale, width, height, onCh
       draggable={!disabled} onDragStart={event=>{event.cancelBubble=true}}
       onDragMove={event=>{
         event.cancelBubble=true
-        const next={x:Math.max(0,Math.min(width,event.target.x())),y:Math.max(0,Math.min(height,event.target.y()))}
+        const next=place({x:Math.max(0,Math.min(width,event.target.x())),y:Math.max(0,Math.min(height,event.target.y()))},points[1-index])
         event.target.position(next)
         onChange(points.map((value,i)=>i===index ? next:value))
       }} onDragEnd={event=>{event.cancelBubble=true}}/>)}

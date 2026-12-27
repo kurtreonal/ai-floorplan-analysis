@@ -68,3 +68,12 @@ it('marks a device that is too small to see, and says which one waits for an ans
   expect(signOf({sign:'plain',selected:true}).props).toMatchObject({state:'selected'})
   expect(signOf({sign:'ask',selected:true}).props).toMatchObject({state:'ask'})
 })
+
+it('says where a press starts and when the right button is let go, and leaves the turn to the camera',()=>{
+  const press=vi.fn(),menu=vi.fn(),dragging=vi.fn(),props=mesh({onSelect:vi.fn(),onPress:press,onMenu:menu,onDraggingChange:dragging}),left=event(),right={...event(),button:2}
+  props.onPointerDown(left);props.onPointerUp(left)
+  expect(press).toHaveBeenCalledExactlyOnceWith('s1',left);expect(menu).not.toHaveBeenCalled()
+  expect(left.stopPropagation).not.toHaveBeenCalled();expect(dragging).not.toHaveBeenCalled()
+  props.onPointerDown(right);props.onPointerUp(right)
+  expect(menu).toHaveBeenCalledExactlyOnceWith('s1',right)
+})

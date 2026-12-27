@@ -1,5 +1,6 @@
 """Source-bound manual replacement drafts, never detector or training truth."""
 from copy import deepcopy
+import math
 
 
 def _manual_replacement(document, key, prefix, extra=()):
@@ -50,8 +51,57 @@ def inherit_manual_reference(candidate, previous_candidate, previous_document):
     return result
 
 
+def _on_wall(points, wall, slack=.01):
+    """Both ends of a door or window lie on the middle line of the wall."""
+    a, b = wall['start'], wall['end']
+    dx, dy = b['x'] - a['x'], b['y'] - a['y']
+    length = math.hypot(dx, dy)
+    return length > 0 and all(
+        -slack <= ((p['x'] - a['x']) * dx + (p['y'] - a['y']) * dy) / length <= length + slack
+        and abs((p['x'] - a['x']) * dy - (p['y'] - a['y']) * dx) / length <= slack for p in points[:2])
+
+
+def _inherit_openings(candidate, previous_candidate, saved_openings):
+    """Doors and windows someone added or answered. Unanswered suggestions come fresh from the new scan."""
+    def place(item): return item.opening_type, *(float(value) for value in (item.start.x, item.start.y, item.end.x, item.end.y))
+    previous = {item.id: item for item in getattr(previous_candidate.payload.openings, 'items', ())} if saved_openings else {}
+    current = [(place(item), item.id) for item in candidate.payload.openings.items] if previous else []
+    counter = max([int(item['id'][-4:]) for item in saved_openings if item['id'].startswith('manual-opening-')] or [0])
+    result = []
+    for saved in saved_openings:
+        if saved['disposition'] == 'unresolved':
+            continue
+        row = deepcopy(saved)
+        if not row['id'].startswith('manual-'):
+            old = previous.get(row['id'])
+            same = old and next((identity for spot, identity in current if _agree(spot, place(old), .5)), None)
+            if not same:
+                if row['disposition'] == 'rejected':
+                    continue
+                counter += 1
+                if counter > 9999: raise ValueError('Draft identity limit exceeded')
+                same = f'manual-opening-{counter:04d}'
+            row['id'] = same
+        result.append(row)
+    return result
+
+
+def _agree(one, other, slack):
+    """The same evidence. Positions may differ by `slack` pixels, everything else must be equal."""
+    if isinstance(one, dict) and isinstance(other, dict):
+        return one.keys() == other.keys() and all(_agree(value, other[key], slack) for key, value in one.items())
+    if isinstance(one, (list, tuple)) and isinstance(other, (list, tuple)):
+        return len(one) == len(other) and all(_agree(a, b, slack) for a, b in zip(one, other))
+    if isinstance(one, float) or isinstance(other, float):
+        return isinstance(one, (int, float)) and isinstance(other, (int, float)) and abs(one - other) <= slack
+    return one == other
+
+
 def inherit_review_draft(candidate, previous_candidate, previous_document):
-    """Rebase source-bound corrections by exact evidence, never nearest device.
+    """Rebase source-bound corrections by the same evidence, never nearest device.
+
+    A new scan of the same drawing gives the same positions only to a fraction of
+    a pixel. One symbol may shift by a small part of its own size.
 
     Raw candidates remain immutable and separately available. Unmatched human
     geometry is kept as manual draft geometry; it is not detector truth. No
@@ -70,6 +120,10 @@ def inherit_review_draft(candidate, previous_candidate, previous_document):
         or a.get('provenance') != 'source_supported_proposal'}
     mounted_walls = {s['mounting_wall_id'] for s in previous_document.get('symbols', [])
         if s.get('mounting_wall_id') and s['disposition'] != 'rejected'}
+    # A wall that carries a door or window stays with it, like a wall with devices.
+    openings = [o for o in previous_document.get('openings', []) if o['disposition'] in ('accepted', 'corrected', 'added')]
+    mounted_walls |= {w['id'] for w in previous_document.get('walls', []) if w['disposition'] != 'rejected'
+        and any(_on_wall(o['points'], w) for o in openings)}
     for wire in previous_document.get('generated_wiring', []):
         if wire.get('disposition') in ('corrected', 'added'):
             attached_symbols.add(wire['source_device_id'])
@@ -86,11 +140,21 @@ def inherit_review_draft(candidate, previous_candidate, previous_document):
             signature['legend_entry'] = (value.get('training_legend') or {}).get('legend_entry')
             signature['observed_label'] = value.get('observed_label')
         return signature
+    def same_evidence(old, key, signatures, skip=()):
+        """The places in the new scan that show what `old` showed."""
+        if old is None: return []
+        wanted = evidence(old, key)
+        def matches(slack): return [i for i, value in enumerate(signatures) if i not in skip and _agree(value, wanted, slack)]
+        found = matches(.5)
+        if not found and key == 'symbols' and old.bounds:
+            found = matches(min(old.bounds.width, old.bounds.height) / 4)
+        return found
     for key in fields:
         if key not in previous_document:
             continue
         current, previous = list(rows(candidate.payload, key)), list(rows(previous_candidate.payload, key))
         lookup = {item.id: item for item in previous}
+        signatures = [evidence(item, key) for item in current]
         defaults = []
         for item in current:
             value = item.model_dump(mode='json')
@@ -140,12 +204,11 @@ def inherit_review_draft(candidate, previous_candidate, previous_document):
                 and not previous_document.get('approved_for_layout')
                 and not previous_document.get('review_complete'))
             if (saved['disposition']=='unresolved' or unchanged_wall_snapshot) and not edited:
-                matches = [item for item in current if old is not None and evidence(item, key) == evidence(old, key)]
+                matches = same_evidence(old, key, signatures)
                 if len(matches) == 1:
-                    identities[saved['id']] = matches[0].id
+                    identities[saved['id']] = current[matches[0]].id
                 continue
-            matches = [i for i, item in enumerate(current) if i not in claimed
-                       and old is not None and evidence(item, key) == evidence(old, key)]
+            matches = same_evidence(old, key, signatures, claimed)
             row = deepcopy(saved)
             if len(matches) == 1:
                 index = matches[0]; claimed.add(index)
@@ -174,6 +237,8 @@ def inherit_review_draft(candidate, previous_candidate, previous_document):
             if 'device_attachments' in wire:
                 wire['device_attachments'] = [{**attachment, 'symbol_id': identities[attachment['symbol_id']]}
                     for attachment in wire['device_attachments'] if attachment['symbol_id'] in identities]
+    if previous_document.get('openings'):
+        result['openings'] = _inherit_openings(candidate, previous_candidate, previous_document['openings'])
     for symbol in result.get('symbols', []):
         if symbol.get('mounting_wall_id'):
             symbol['mounting_wall_id'] = identities.get(symbol['mounting_wall_id'])

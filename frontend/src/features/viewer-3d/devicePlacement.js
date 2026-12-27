@@ -35,6 +35,12 @@ export function deviceConnector(placement) {
   return point
 }
 
+/** The largest true-to-shape size inside `envelope`. An upright plate in a lying envelope may use its long side. */
+export function modelFit(size,envelope) {
+  const [width,height,depth]=envelope,turned=(size.x>size.y)!==(width>height) && Math.abs(size.x-size.y)>.01
+  return Math.min((turned ? height : width)/size.x,(turned ? width : height)/size.y,depth/size.z)
+}
+
 export function devicePlacement(symbol, scene, family) {
   const profile = profiles[family] || profiles.unknown
   const unit = scene.unitsPerMeter ?? 1

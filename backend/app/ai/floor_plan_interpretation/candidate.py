@@ -196,6 +196,8 @@ class OpeningCandidate(EvidenceRefMixin):
     start: PixelPoint
     end: PixelPoint
     wall_ref: EntityId | None
+    # The end with the hinges and the side a door opens to, looking from start to end.
+    swing: Literal["start_left", "start_right", "end_left", "end_right"] | None = None
 
     @model_validator(mode="after")
     def nonzero(self):

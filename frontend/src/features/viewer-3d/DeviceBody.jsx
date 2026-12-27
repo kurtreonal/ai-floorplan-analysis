@@ -6,7 +6,7 @@ const porcelain = '#faf8f2', graphite = '#26343c', metal = '#a5b0b4'
 function Box({ size, position = [0, 0, 0], color = porcelain, name, lens = false, selected = false }) {
   return <mesh name={name} position={position}><boxGeometry args={size} />
     <meshStandardMaterial color={color} roughness={lens ? .28 : .42} metalness={color === metal ? .5 : .05}
-      emissive={selected ? '#ffb94f' : lens ? '#fff1d5' : '#000000'} emissiveIntensity={selected ? .85 : lens ? .12 : 0} /></mesh>
+      emissive={selected ? '#ffb94f' : lens ? '#fff1d5' : '#000000'} emissiveIntensity={selected ? .85 : lens ? .12 : 0} userData={lens ? { lens: '#fff1d5' } : {}} /></mesh>
 }
 
 function RoundedPlate({ width = 1, height = 1, depth = .7, position = [0, 0, 0], color = porcelain, name, selected = false }) {
@@ -29,7 +29,7 @@ function Disc({ radius, height, position = [0, 0, 0], color = porcelain, front =
   return <mesh name={name} position={position} rotation={front ? [Math.PI / 2, 0, 0] : [0, 0, 0]}>
     <cylinderGeometry args={[radius, radius, height, 20]} />
     <meshStandardMaterial color={color} roughness={.36} metalness={color === metal ? .5 : .02}
-      emissive={selected ? '#ffb94f' : lens ? '#fff1d5' : '#000000'} emissiveIntensity={selected ? .85 : lens ? .12 : 0} />
+      emissive={selected ? '#ffb94f' : lens ? '#fff1d5' : '#000000'} emissiveIntensity={selected ? .85 : lens ? .12 : 0} userData={lens ? { lens: '#fff1d5' } : {}} />
   </mesh>
 }
 

@@ -234,6 +234,29 @@ describe('DemoInterpretationCanvas', () => {
     rerender(<DemoInterpretationCanvas width={400} height={300} draft={mockDraft} tool="move" />)
     expect(container.querySelector('[name="wall-draw-hit"]')).toBeNull()
   })
+  it('puts the ruler from the first click to the second one and leaves it there, also when someone drags', () => {
+    const drawing = { width: 400, height: 300 }
+    const { container } = render(<DemoInterpretationCanvas width={400} height={300} draft={mockDraft} image={drawing} tool="ruler"/>)
+    const stage = container.querySelector('[data-konva="Stage"]')
+    let point
+    const target = { getStage: () => ({ getPointerPosition: () => point, getAbsoluteTransform: () => ({ copy: () => ({ invert: () => ({ point: p => p }) }) }) }) }
+    const go = (what, x, y) => { point = { x, y }; act(() => stage.konvaProps[what]({ target, evt: { button: 0 } })) }
+    const click = (x, y) => { go('onMouseMove', x, y); go('onMouseDown', x, y); go('onMouseUp', x, y); go('onClick', x, y) }
+    const ends = () => [...container.querySelectorAll('[data-konva="Circle"]')].map(circle => circle.konvaProps).filter(circle => circle.onDragMove).map(({ x, y }) => [x, y])
+    const letsClicksThrough = () => [...container.querySelectorAll('[data-konva="Group"]')].some(group => group.konvaProps.listening === false && group.contains(container.querySelector('[data-konva="Circle"]')))
+    click(53, 47)
+    go('onMouseMove', 200, 180)
+    expect(ends()).toEqual([[50, 50], [200, 180]])
+    expect(letsClicksThrough()).toBe(true) // The end under the pointer must not catch the second click.
+    click(247, 53)
+    go('onMouseMove', 90, 200)
+    expect(ends()).toEqual([[50, 50], [250, 50]])
+    expect(letsClicksThrough()).toBe(false)
+
+    go('onMouseDown', 300, 100); go('onMouseMove', 300, 150); go('onMouseMove', 300, 220); go('onMouseUp', 300, 220); go('onClick', 300, 220)
+    go('onMouseMove', 20, 20)
+    expect(ends()).toEqual([[300, 100], [300, 220]])
+  })
   it('renders observed wiring in an independent source-pixel layer, hides removals, and obeys visibility', () => {
     const wires = [
       { id: 'manual-wiring-0001', disposition: 'unresolved', points: [{ x: 10, y: 20 }, { x: 50, y: 30 }] },

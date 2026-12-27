@@ -8,8 +8,9 @@ export function isSelected(selection,kind,id) {
 
 export function toggleSelection(current,item,event) {
   const shift=Boolean(event?.shiftKey || event?.evt?.shiftKey || event?.nativeEvent?.shiftKey)
-  if(!item || !shift || item.kind==='room')return item
-  const items=selectionItems(current).filter(value=>value.kind!=='room')
+  const alone=value=>['room','opening'].includes(value.kind) // Their cards are for one at a time.
+  if(!item || !shift || alone(item))return item
+  const items=selectionItems(current).filter(value=>!alone(value))
   const found=items.some(value=>value.kind===item.kind && value.id===item.id)
   const next=found ? items.filter(value=>value.kind!==item.kind || value.id!==item.id) : [...items,{kind:item.kind,id:item.id}]
   return next.length ? {...next.at(-1),...(next.length>1?{items:next}:{})} : null

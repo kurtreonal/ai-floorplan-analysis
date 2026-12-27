@@ -14,7 +14,8 @@ export function initialWiringDraft(record) {
   const generated = (record.generated_wiring ?? record.review?.generated_wiring ?? []).map(wire => {
     const saved = persisted.get(wire.id)
     if (saved?.algorithm === 'astar' && saved.disposition === 'unresolved' && !saved.suppression_reason
-      && !saved.device_attachments?.length && !saved.junction_attachments?.length) return wire
+      && !saved.junction_attachments?.length && !saved.auto_connect_disabled_endpoints?.length
+      && (saved.device_attachments || []).every(contact => contact.point_index === 0 && contact.symbol_id === saved.source_device_id && contact.terminal_id === 'design-anchor')) return wire
     if (wire.suppression_reason === 'redundant_observed_connection' && saved?.disposition === 'unresolved') return wire
     if (saved && wire.installation_method && wire.installation_method !== 'unknown'
       && (!saved.installation_method || saved.installation_method === 'unknown')) {
