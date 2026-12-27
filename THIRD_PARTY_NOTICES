@@ -17,7 +17,8 @@ Adapted reference paths: src/floorplanner/floorplanner.ts,
 src/floorplanner/floorplanner_view.ts, src/model/corner.ts,
 src/model/half_edge.ts, src/core/dimensioning.ts.
 Implementation owners: frontend/src/features/detection-review/wallDrawing.js,
-wallAppearance.js, wallMeasurements.js, DemoInterpretationCanvas.jsx.
+wallAppearance.js, wallMeasurements.js, PlanCanvas.jsx, canvas/WallLayers.jsx,
+canvas/ToolLayers.jsx.
 
 MIT License
 

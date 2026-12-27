@@ -24,7 +24,7 @@ from app.core.database import get_db, get_engine
 from app.main import create_app
 from app.models import Role, User
 from app.models.account_security import AdminActivity
-from app.models.client_workflow import LocalCredential
+from app.models.client_workflow import DraftBomPublication, LocalCredential
 from app.models.client_decision import ClientDecision
 from app.models.site_visit import SiteVisit
 from app.services import local_accounts
@@ -276,6 +276,24 @@ def test_client_admin_designer_role_flow_over_http(flow):
     view = ok(client.get(f'/api/client/projects/{project_id}/publication'))
     assert view['project']['id'] == project_id
     assert view['layouts'][0]['sizes'] == sizes
+    # The Designer raises the ceiling after the approval: the workspace follows, the approved plan does not.
+    measuring = f'/api/projects/{project_id}/floor-plans/{plan_id}/measurement-settings'
+    job = ok(designer.get(f'/api/floor-plans/{plan_id}/interpretation'))['processing_job_id']
+    now = ok(designer.get(measuring, params={'processing_job_id': job}))
+    ok(designer.put(measuring, json={**now['settings'], 'height_mode': 'custom', 'floor_to_ceiling_height_meters': 4.5,
+                                     'expected_revision': now['revision'], 'request_id': str(uuid4()), 'processing_job_id': job}))
+    assert ok(designer.get(f'/api/floor-plans/{plan_id}/interpretation'))['routing_context']['ceiling_height_meters'] == 4.5
+    for reader, path in ((client, f'/api/client/projects/{project_id}/publication'), (admin, f'/api/admin/draft-submissions/{review_id}/plan')):
+        assert ok(reader.get(path))['layouts'][0]['sizes'] == sizes
+    assert sizes['ceiling_height_meters'] != 4.5
+    # A plan that was approved before sizes were captured keeps reading today's.
+    stored_bom = flow['db'].scalar(select(DraftBomPublication).where(DraftBomPublication.project_id == project_id).order_by(DraftBomPublication.id.desc()).limit(1))
+    captured_document = stored_bom.document
+    stored_bom.document = {**captured_document, 'plans': [{k: v for k, v in plan.items() if k != 'sizes'} for plan in captured_document['plans']]}
+    flow['db'].flush()
+    assert ok(client.get(f'/api/client/projects/{project_id}/publication'))['layouts'][0]['sizes']['ceiling_height_meters'] == 4.5
+    stored_bom.document = captured_document
+    flow['db'].flush()
     assert sent_plan['layouts'][0]['draft']['rooms'] == view['layouts'][0]['draft']['rooms'] == [hall]
     assert 'carpet' not in str(view['estimate'])
     # The Client's copy adds only the comparison with the allocated budget.

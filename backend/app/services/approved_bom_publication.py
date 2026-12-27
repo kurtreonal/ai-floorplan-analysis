@@ -91,7 +91,9 @@ def capture_plan(db,admin,project_id,review_id):
         planning=planning_bom(db,admin,project_id,components=[],layouts=[],floor_plan_id=run.floor_plan_id,processing_job_id=run.processing_job_id,draft_preview=preview(review,run))
     except (ValueError,PlanInterpretationError):
         raise HTTPException(422,'Open the saved proposal in its workspace and save its current revision before publishing the BOM.') from None
-    return dict(review_id=review_id,floor_plan_id=run.floor_plan_id,source_items=[{k:v for k,v in item.items() if k in CAPTURED_FIELDS} for item in planning['items']])
+    from app.services.approved_draft_presentation import current_sizes
+    # The sizes these quantities were measured with, so the Client's 3D view keeps them too.
+    return dict(review_id=review_id,floor_plan_id=run.floor_plan_id,sizes=current_sizes(db,run),source_items=[{k:v for k,v in item.items() if k in CAPTURED_FIELDS} for item in planning['items']])
 
 
 def gaps(rows):
@@ -130,7 +132,8 @@ def publish(db,admin,project_id,*,refresh_prices=False,require_site_visit=True):
     from app.models.client_workflow import ProjectPublication
     from sqlalchemy import func
     after_formal=db.scalar(select(func.max(ProjectPublication.id)).where(ProjectPublication.project_id==project_id)) or 0
-    if previous and previous.get('plans')==plans and previous.get('after_formal_publication_id',0)==after_formal:return previous
+    bom=lambda listed:[{key:value for key,value in plan.items() if key!='sizes'} for plan in listed or []]
+    if previous and bom(previous.get('plans'))==bom(plans) and previous.get('after_formal_publication_id',0)==after_formal:return previous
     estimate=summary([row for plan in plans for row in plan['source_items']])
     record(db,admin,ACTION,'project',project_id,'Published the approved project BOM with captured quantities and prices.')
     db.flush()

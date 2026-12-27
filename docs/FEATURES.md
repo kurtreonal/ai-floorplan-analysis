@@ -246,7 +246,8 @@ All outputs are planning and estimation results, not approved electrical designs
 - Approving, returning and taking back an approved plan each need a comment. Taking a plan back
   returns it to the Designer and withdraws it from the Client; returns supersede earlier
   submissions.
-- Approving a proposal publishes that plan and its BOM (captured quantities and prices)
+- Approving a proposal publishes that plan and its BOM (captured quantities, prices and the
+  scale and heights they were measured with, which the Client's 3D view keeps too)
   to the Client; this BOM is the Client's cost. "Send today's prices" on the
   Costs tab republishes it with current prices. Saved estimate snapshots are no longer
   published to Clients (panel audit A-01, decision D1, 18 December 2026).
@@ -413,7 +414,8 @@ All outputs are planning and estimation results, not approved electrical designs
   lamps on; "Night" switches to the day. "All lights" switches every lamp. This is only for looking:
   it is not saved and changes no quantity. The eight lamps nearest the viewer light the room; the
   others glow. Floors are wood, and tiles where the name of the room says that it is a kitchen, a
-  bathroom or a laundry. The Designer can choose another look for a room on its card (light or dark
+  pantry, a laundry, a dirty kitchen or service area, or a room with water (bathroom, toilet, C.R.,
+  comfort room, restroom, wash, shower, lavatory, powder room, T&B, W.C.). The Designer can choose another look for a room on its card (light or dark
   wood, light or dark tile, polished concrete, carpet), or use one for all rooms; it is saved with
   the plan, so the Client and the Admin see it too. Floors are only for show and are in no material
   list, estimate or report. The
