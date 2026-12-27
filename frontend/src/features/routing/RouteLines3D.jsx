@@ -1,4 +1,6 @@
 import { useMemo } from 'react'
+import { PIPE } from '../viewer-3d/look3d.js'
+import { sweptRuns } from './pipes.js'
 import { routeAppearance, routeWorldPositions } from './routeProjection.js'
 import { ROUTE_DISPLAY_RADIUS } from './routeMesh.js'
 import { displayWiringRuns, wiringRuns } from './wiringPresentation.js'
@@ -17,14 +19,14 @@ export function RouteLines3D({ segments }) {
       if(!owners.has(id)) owners.set(id,[])
       owners.get(id).push(segment)
     })
-    return displayWiringRuns([...owners].flatMap(([id,items])=>wiringRuns(items,id,s=>s.kind)
-      .map(run=>({...run,spread:false}))),ROUTE_DISPLAY_RADIUS)
+    return sweptRuns(displayWiringRuns([...owners].flatMap(([id,items])=>wiringRuns(items,id,s=>s.kind)
+      .map(run=>({...run,spread:false}))),ROUTE_DISPLAY_RADIUS),PIPE.bend)
   },[segments])
   return <group name="generated-routing">{runs.map(run => {
     const segment=run.segment
     const appearance = routeAppearance(segment.kind)
     return <group key={run.id} name={appearance.label} userData={{ kind: segment.kind, displayRadiusOnly: true }}>
-      <WiringTube3D run={run} radius={ROUTE_DISPLAY_RADIUS} color={appearance.color} xray />
+      <WiringTube3D run={run} radius={ROUTE_DISPLAY_RADIUS} color={appearance.color} />
     </group>
   })}</group>
 }

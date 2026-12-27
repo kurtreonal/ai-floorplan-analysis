@@ -1,6 +1,6 @@
 /** How the plan in 3D is turned and shown: the same in the editor and where it is only looked at. */
 export const TURN = Math.PI / 4
-export const LOW = 1.25 // How high the walls are drawn, in meters, so that the rooms can be seen.
+export const LOW = 1.4 // How high a wall is always solid, in meters. What stands above it makes room for the view.
 const STEP = Math.PI / 12
 const KEYS = { ArrowLeft: view => view.turn(-STEP), ArrowRight: view => view.turn(STEP), ArrowUp: view => view.turn(0, STEP), ArrowDown: view => view.turn(0, -STEP), '+': view => view.zoom(1.3), '=': view => view.zoom(1.3), '-': view => view.zoom(1 / 1.3) }
 

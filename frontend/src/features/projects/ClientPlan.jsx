@@ -47,7 +47,7 @@ export function ClientPlan({ publication, title = 'The plan', flags, marks = tru
     {layouts.length > 1 && <NativeSelect aria-label="Floor plan" value={layout.id} onChange={event => setPicked(layouts.find(item => String(item.id) === event.target.value).id)} className="max-w-110">{layouts.map(item => <option key={item.id} value={item.id}>{layoutName(item)}</option>)}</NativeSelect>}
     {!plan?.scene ? <p className="m-0">{problem}</p>
       : <Viewer3DErrorBoundary projectId={project.id}><div key={`${layout.id}-${flat}`} className="animate-in duration-200 fade-in-0">
-        {flat ? <Drawing layout={layout} plan={plan} large={large} flags={flags}/> : <Suspense fallback={<div style={shape(plan)} className={BOX}><PageLoading label="Building the 3D view…" className="min-h-full"/></div>}><Solid scene={plan.scene} presentations={plan.presentations} name={project.name} estimated={Boolean(layout.draft)} shape={shape(plan)}/></Suspense>}
+        {flat ? <Drawing layout={layout} plan={plan} large={large} flags={flags}/> : <Suspense fallback={<div style={shape(plan)} className={BOX}><PageLoading label="Building the 3D view…" className="min-h-full"/></div>}><Solid scene={plan.scene} presentations={plan.presentations} name={project.name} estimated={plan.estimated} shape={shape(plan)}/></Suspense>}
       </div></Viewer3DErrorBoundary>}
     {marks && plan?.devices.length > 0 && <DeviceKey devices={plan.devices}/>}
     <p className="m-0 leading-normal text-muted-foreground">{layouts.length === 1 ? `${layoutName(layout)}. ` : ''}The plan and its cost are for planning and estimating. This is not a permit drawing.</p>

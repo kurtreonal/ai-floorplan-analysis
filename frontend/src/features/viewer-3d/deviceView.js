@@ -1,3 +1,6 @@
+import { deviceFamily } from '../detection-review/devicePresentation.js'
+import { devicePlacement } from './devicePlacement.js'
+
 /** Where to stand to see a device well: in front of its face and a little to the side, below a lamp, or above
  *  what lies on the floor. `lookAt` is its middle. The same idea as on the landing page. */
 export function deviceView(placement, unit = 1, floor = 0) {
@@ -12,4 +15,10 @@ export function deviceView(placement, unit = 1, floor = 0) {
   }
   const far = Math.max(.7 * unit, large * 4)
   return { lookAt: [x, y, z], eye: [x + far * .25, y + far * .8, z + far * .65] }
+}
+
+/** Flies the camera of a plan to one of its devices. */
+export function lookAtDevice(controls, scene, symbol) {
+  const { eye, lookAt } = deviceView(devicePlacement(symbol, scene, symbol.presentation?.family || deviceFamily(symbol.classification?.name)), scene.unitsPerMeter ?? 1, scene.elevation)
+  controls?.visit?.(eye, lookAt)
 }

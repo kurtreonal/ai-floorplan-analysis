@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { useUserPreferences } from '../settings/useUserPreferences.js'
 import { devicePlacement } from '../viewer-3d/devicePlacement.js'
-import { savePicture } from '../viewer-3d/savePicture.js'
+import { lookAtDevice } from '../viewer-3d/deviceView.js'
+import { FOR_SHOW, savePicture } from '../viewer-3d/savePicture.js'
 import { studioProductRows } from '../viewer-3d/studioAssets.js'
 import { studioBounds } from '../viewer-3d/studioBounds.js'
 import { StudioCanvas } from '../viewer-3d/StudioCanvas.jsx'
@@ -9,7 +10,7 @@ import { useSpatialDrawing } from '../viewer-3d/useSpatialDrawing.js'
 import { Viewer3DErrorBoundary } from '../viewer-3d/Viewer3DErrorBoundary.jsx'
 import { deviceWallSnap } from './deviceWallSnap.js'
 import { clampDevicePoint } from './devicePresentation.js'
-import { buildDraftRoomScene, roomShows } from './draftRoomScene.js'
+import { buildPlanScene, roomShows, sizesEstimated } from './draftRoomScene.js'
 import { BottomBar, HintButton } from './editor/BottomBar.jsx'
 import { live } from './editor/planTodo.js'
 import { scaleTask } from './editor/editorWords.js'
@@ -19,7 +20,7 @@ import { WiringTargetChooser } from './WiringTargetChooser.jsx'
 import { selectionItems } from './workspaceSelection.js'
 import { LOW, TURN, turnWithKeys } from '../viewer-3d/viewKeys.js'
 import { ringClass } from './keyboardRing.js'
-import { isLamp, isLit, lampsFor, switchLamp } from '../viewer-3d/lamps.js'
+import { isLamp, lampsFor, switchLamp } from '../viewer-3d/lamps.js'
 
 const byTouch = () => Boolean(window.matchMedia?.('(pointer: coarse)').matches)
 
@@ -58,20 +59,17 @@ export function DraftRoomPreview({ controls, active, draft, layers, solid, onSol
   selected, focusRequest = null, onSelect, onUpdateSymbol, onMoveWirePoint, onAddWire, onAddWall, placement, onPlaceDevice, navigationMode = 'select', onToolChange, editingSession = 0, onDrawingPendingChange,
   drawingWireMethod = 'unknown', drawingDisabled = false, onOpenScale, scalePanelOpen }) {
   const { preferences: { snapping } } = useUserPreferences()
-  const view = useRef(null), renderer = useRef(null), [ready, setReady] = useState(false), [angle, setAngle] = useState('side'), [touched, setTouched] = useState(false), [problem, setProblem] = useState(null)
-  const scale = routingContext?.pixels_per_meter, measured = Number.isFinite(scale) && scale > 0, wallHeight = routingContext?.ceiling_height_meters ?? 3
+  const view = useRef(null), renderer = useRef(null), [ready, setReady] = useState(false), [angle, setAngle] = useState('side'), [touched, setTouched] = useState(false), [problem, setProblem] = useState(null), [switched, setSwitched] = useState(null)
+  const measured = routingContext?.pixels_per_meter > 0
   const { scene, error, lost } = useMemo(() => {
     try {
       const rooms = draft.rooms.filter(live), shown = rooms.filter(room => roomShows(room, width, height))
-      // Without a scale the long side counts as 40 m. That is only for how the picture looks, never a measurement.
-      const built = buildDraftRoomScene({ ...draft, rooms: shown, openings: layers.openings === false ? [] : draft.openings }, width, height, wallHeight * 10 / (measured ? Math.max(width, height) / scale : 40), presentations, { longSideMeters: 40, pixelsPerMeter: scale,
-        floorElevationMeters: routingContext?.floor_elevation_meters, serviceHeightAboveFloor: routingContext?.service_height_above_floor_meters, automaticHeights: routingContext?.height_mode === 'automatic',
-        mountingDefaults: routingContext?.mounting_defaults, openingDefaults: routingContext?.opening_defaults, planningMountingHeights: routingContext?.mounting_defaults })
+      const built = buildPlanScene({ ...draft, rooms: shown, openings: layers.openings === false ? [] : draft.openings }, width, height, presentations, routingContext)
       return { lost: { devices: built.invalidSymbolCount, wires: built.invalidWiringCount, rooms: rooms.length - shown.length },
         scene: { ...built, roofRooms: built.rooms, rooms: layers.rooms === false ? built.rooms.map(room => ({ ...room, name: null })) : built.rooms, walls: layers.walls === false ? [] : built.walls,
           symbols: layers.symbols === false ? [] : built.symbols, draftWires: layers.wirings === false ? [] : built.draftWires } }
     } catch (failure) { return { error: failure } }
-  }, [draft, layers, width, height, wallHeight, presentations, routingContext, measured, scale])
+  }, [draft, layers, width, height, presentations, routingContext])
   const products = useMemo(() => {
     const rows = studioProductRows(bom)
     for (const [id, product] of Object.entries(productOverrides || {})) rows[id] = { ...rows[id], ...product }
@@ -97,12 +95,12 @@ export function DraftRoomPreview({ controls, active, draft, layers, solid, onSol
   }, [active, ready, inside])
   const wholePlan = () => { setAngle('side'); onLeaveRoom?.(); view.current?.overview() }
 
-  const task = onOpenScale ? scaleTask(routingContext) : null, estimated = Boolean(routingContext?.estimated || routingContext?.height_basis === 'assumed' || !measured)
+  const task = onOpenScale ? scaleTask(routingContext) : null, estimated = sizesEstimated(routingContext)
   useImperativeHandle(controls, () => ({
     // A page in the background draws nothing, so do not wait for the camera longer than its way takes.
     leave: () => Promise.race([Promise.resolve(view.current?.top(.45)), new Promise(done => setTimeout(done, 700))]),
     async picture() {
-      try { await savePicture(renderer.current, `Planning picture${estimated ? ' with estimated sizes' : ''}. Not an approved electrical plan.`, `VED-plan-${projectId}.png`); setProblem(null) }
+      try { await savePicture(renderer.current, `Planning picture${estimated ? ' with estimated sizes' : ''}. ${FOR_SHOW} Not an approved electrical plan.`, `VED-plan-${projectId}.png`); setProblem(null) }
       catch { setProblem({ wrong: true, text: 'The picture could not be saved. Try again.' }) }
     },
   }), [estimated, projectId])
@@ -113,7 +111,8 @@ export function DraftRoomPreview({ controls, active, draft, layers, solid, onSol
     onUpdateSymbol({ ...chosen, center: wall?.point || point, ...(wall ? { mounting_wall_id: wall.wallId } : {}) })
     onToolChange?.('select')
   }
-  const lamp = active && selected?.kind === 'symbol' ? scene?.symbols.find(symbol => symbol.id === selected.id && isLamp(symbol)) : null
+  // The lamp that is selected, or else the one that was switched last.
+  const lampOf = id => active && id ? scene?.symbols.find(symbol => symbol.id === id && isLamp(symbol)) : null, lamp = (selected?.kind === 'symbol' && lampOf(selected.id)) || lampOf(switched)
   const placing = !active ? null : step === 'place-device' && placement && onPlaceDevice ? { family: placement.family, onPlace: onPlaceDevice }
     : step === 'move' && onUpdateSymbol ? { family: presentations[chosen.id]?.family, moves: chosen.id, onPlace: moveDevice } : null
   const stop = () => { drawing.clear(); onToolChange?.('select') }, begun = drawing.vertices.length > 0
@@ -126,7 +125,7 @@ export function DraftRoomPreview({ controls, active, draft, layers, solid, onSol
     {step === 'wire' && drawing.vertices.length > 1 && <HintButton main onClick={drawing.finish}>Done</HintButton>}
     <HintButton onClick={stop}>Stop</HintButton></> }
     : room ? { text: room.name ? `You are looking into ${room.name}.` : 'You are looking into one room.', actions: <HintButton onClick={wholePlan}>See the whole plan</HintButton> }
-      : !touched && !selected && !notice && !caution ? { text: byTouch() ? 'Drag to turn the plan, or with two fingers to slide it. Tap a device to look at it.' : 'Drag to turn the plan, or with the right button to slide it. Click a device to look at it.' } : null
+      : !touched && !selected && !notice && !caution ? { text: byTouch() ? 'Drag to turn the plan, or with two fingers to slide it. Tap a light to switch it, or another device to look at it.' : 'Drag to turn the plan, or with the right button to slide it. Click a light to switch it, or another device to look at it.' } : null
 
   if (error) return <div className="grid h-full place-content-center gap-3 p-6 text-center"><p role="alert" className="m-0 max-w-100">This plan cannot be shown in 3D yet. Check its walls and rooms in 2D first.</p></div>
   return <div className="absolute inset-0" onPointerDown={() => setTouched(true)} onWheel={() => setTouched(true)}
@@ -134,8 +133,8 @@ export function DraftRoomPreview({ controls, active, draft, layers, solid, onSol
     <Viewer3DErrorBoundary projectId={projectId} title="The 3D view is not available">
       <StudioCanvas fromTop closeUp lookAround={false} label="The plan in 3D" className={`absolute inset-0 touch-none ${ringClass}`}
         controlsRef={view} onControlsReady={handleReady} onAngle={setAngle} onCreated={state => { renderer.current = state }}
-        scene={scene} products={products} visibility={{ architecture: true, devices: true, wiring: true, roof: solid.roof }} wallMode={solid.clearWalls ? 'xray' : 'full'} wallTop={solid.fullWalls ? null : LOW * scene.unitsPerMeter}
-        signs night={solid.night} lights={solid.lights} onSwitchLight={onSolid && (id => onSolid({ ...solid, lights: switchLamp(solid.lights, id) }))} asks={asks} route={route} presentations={presentations} navigationMode={active ? step : 'select'} drawing={active ? drawing : null} placing={placing}
+        scene={scene} products={products} visibility={{ architecture: true, devices: true, wiring: true, roof: solid.roof }} wallMode={solid.clearWalls ? 'xray' : 'full'} wallTop={solid.fullWalls || solid.clearWalls ? null : LOW * scene.unitsPerMeter}
+        signs night={solid.night} lights={solid.lights} onSwitchLight={onSolid && (id => { setSwitched(id); onSolid({ ...solid, lights: switchLamp(solid.lights, id) }) })} asks={asks} route={route} presentations={presentations} navigationMode={active ? step : 'select'} drawing={active ? drawing : null} placing={placing}
         selectedItems={selectionItems(selected)} selectedSymbolId={selected?.kind === 'symbol' ? selected.id : null} selectedWireId={selected?.kind === 'wiring' ? selected.id : null} selectedWallId={selected?.kind === 'wall' ? selected.id : null}
         onSelectSymbol={(id, event) => onSelect({ kind: 'symbol', id }, event)} onSelectWire={(id, event) => onSelect({ kind: 'wiring', id }, event)} onSelectWall={(id, event) => onSelect({ kind: 'wall', id }, event)}
         onSelectOpening={(id, event) => onSelect({ kind: 'opening', id }, event)}
@@ -162,7 +161,7 @@ export function DraftRoomPreview({ controls, active, draft, layers, solid, onSol
       <Pill label="Side of the plan" className="@max-[480px]/ed:order-1"><PillButton icon="rotate-left" label="Turn left" onClick={() => view.current?.turn(-TURN)}/><PillButton icon="rotate-right" label="Turn right" onClick={() => view.current?.turn(TURN)}/>
         <PillButton label="Perspective" aria-pressed={angle === 'side'} onClick={wholePlan}>Perspective</PillButton><PillButton label="Top view" aria-pressed={angle === 'top'} onClick={() => { setAngle('top'); view.current?.top() }}>Top view</PillButton></Pill>
       {onSolid && <Pill label="Light">
-        {lamp && <PillButton label={isLit(solid.lights, lamp.id) ? 'Light off' : 'Light on'} onClick={() => onSolid({ ...solid, lights: switchLamp(solid.lights, lamp.id) })}>{isLit(solid.lights, lamp.id) ? 'Light off' : 'Light on'}</PillButton>}
+        {lamp && <PillButton label="Zoom to the light" onClick={() => lookAtDevice(view.current, scene, lamp)}>Zoom</PillButton>}
         <PillButton label="Night" aria-pressed={Boolean(solid.night)} onClick={() => onSolid({ ...solid, night: !solid.night, lights: lampsFor(solid.lights, !solid.night) })}>Night</PillButton></Pill>}
       {task && <Pill label="Scale"><PillButton label={task.label} data-scale-button aria-haspopup="dialog" aria-expanded={scalePanelOpen} onClick={() => onOpenScale(task.action)}>{task.label}</PillButton></Pill>}
     </BottomBar>

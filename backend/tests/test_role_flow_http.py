@@ -28,6 +28,7 @@ from app.models.client_workflow import LocalCredential
 from app.models.client_decision import ClientDecision
 from app.models.site_visit import SiteVisit
 from app.services import local_accounts
+from app.services.approved_draft_presentation import SIZE_FIELDS
 from app.services.local_accounts import hash_password
 from tests.managed_accounts import client_role
 
@@ -233,6 +234,10 @@ def test_client_admin_designer_role_flow_over_http(flow):
     sent_plan = ok(admin.get(f'/api/admin/draft-submissions/{review_id}/plan'))
     assert set(sent_plan) == {'project', 'layouts', 'scores', 'legend_artwork'} and sent_plan['scores'] == {}
     assert sent_plan['project'] == {'id': project_id, 'name': request['name']}
+    # It is drawn as large as the Designer sees it, and with no more of the measuring than that.
+    context = ok(designer.get(f'/api/floor-plans/{plan_id}/interpretation'))['routing_context']
+    sizes = sent_plan['layouts'][0]['sizes']
+    assert set(sizes) == set(SIZE_FIELDS) and sizes == {key: context.get(key) for key in SIZE_FIELDS} and sizes['pixels_per_meter'] > 0
     assert designer.post(f'/api/admin/draft-submissions/{review_id}', json={'approve': True, 'note': 'Fine.'}).status_code == 403
     assert admin.post(f'/api/admin/draft-submissions/{review_id}', json={'approve': True, 'note': '   '}).status_code == 422
     # T3.2b: the site-visit gate is on by default, so nothing reaches the Client before a
@@ -267,6 +272,7 @@ def test_client_admin_designer_role_flow_over_http(flow):
     assert designer.get(f'/api/client/projects/{project_id}/publication').status_code == 403
     view = ok(client.get(f'/api/client/projects/{project_id}/publication'))
     assert view['project']['id'] == project_id
+    assert view['layouts'][0]['sizes'] == sizes
     # The Client's copy adds only the comparison with the allocated budget.
     comparison = view['estimate'].pop('budget_comparison')
     # The Client approves this version once; the Admin sees it and the stage moves (T4.1).

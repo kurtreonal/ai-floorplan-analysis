@@ -8,8 +8,9 @@ const pixel = (camera, height) => 2 * Math.tan(camera.fov * Math.PI / 360) / hei
 const SIZES = { plain: 27, selected: 42, ask: 44 }
 const nothing = () => null
 
-/** Marks a device while it is too small to see. Close by, the device itself shows and the sign is gone. */
-export function DeviceSign({ family, state = 'plain', size }) {
+/** Marks a device while it is too small to see. Close by, the device itself shows and the sign is gone. `onCover` is told
+ *  whether the sign covers all of the device, which is then not drawn. That keeps a large plan quick. */
+export function DeviceSign({ family, state = 'plain', size, onCover }) {
   const sprite = useRef(null), texture = useMemo(() => deviceSign(family, state), [family, state])
   const { camera, size: view } = useThree(), place = useMemo(() => new Vector3(), [])
   useFrame(() => {
@@ -17,6 +18,7 @@ export function DeviceSign({ family, state = 'plain', size }) {
     const one = pixel(camera, view.height), seen = size / (one * camera.position.distanceTo(sprite.current.getWorldPosition(place)))
     sprite.current.visible = state === 'ask' || seen < (state === 'selected' ? 34 : 24)
     sprite.current.scale.setScalar(SIZES[state] * one)
+    onCover?.(sprite.current.visible && seen <= 16)
   })
   if (!texture) return null
   return <sprite ref={sprite} name="device-sign" renderOrder={state === 'plain' ? 30 : 31} scale={SIZES[state] * pixel(camera, view.height)}>

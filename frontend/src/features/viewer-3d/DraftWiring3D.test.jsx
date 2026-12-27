@@ -1,6 +1,7 @@
 import { expect, it, vi } from 'vitest'
 import { DraftWiring3D } from './DraftWiring3D.jsx'
 import { ROUTE_DISPLAY_RADIUS } from '../routing/routeMesh.js'
+import { PIPE } from './look3d.js'
 vi.mock('react', async importOriginal => ({...await importOriginal(),useMemo:fn=>fn()}))
 
 it('applies the same ceiling/underground tube design to observed and generated paths, including wall attachments', () => {
@@ -19,17 +20,14 @@ it('applies the same ceiling/underground tube design to observed and generated p
   const floor = DraftWiring3D({ scene: { unitsPerMeter: .25,
     draftWires: [{ ...wires[0], installationMethod: 'concealed_under_floor' }] } }).props.children[0]
   expect(floor.props.children[0][0].props.color).toBe('#2563eb')
-  expect(floor.props.children[0][0].props.xray).toBe(true)
-  // Draft wiring is always drawn through walls so concealed runs stay visible.
-  expect(groups[0].props.children[0][0].props.xray).toBe(true)
   expect(wires).toEqual(before)
 })
 
-it('keeps tubing smaller than the smallest wall faceplate at every preview scale', () => {
+it('is as thick as the pipes of the landing page at every scale', () => {
   for (const unit of [.02,.25,1,2]) {
     const wire={id:'wire',segments:[{start:[0,1,0],end:[1,1,0]}],points:[[0,1,0],[1,1,0]]}
     const tube=DraftWiring3D({scene:{unitsPerMeter:unit,draftWires:[wire]}}).props.children[0].props.children[0][0]
-    expect(tube.props.radius*2).toBeLessThan(.07*unit*.25)
+    expect(tube.props.radius).toBeCloseTo(PIPE.radius*unit)
   }
 })
 

@@ -9,7 +9,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { LENS, SURFACE } from '../viewer-3d/look3d.js'
+import { chanceFrom, drawPlanks, drawTiles } from '../viewer-3d/floorFinish.js'
+import { LENS, PIPE, SURFACE } from '../viewer-3d/look3d.js'
 import { CUT, HOUSE, WALL_PARTS, conduit, heightOf, onWall } from './house.js'
 
 const SILL = 0.85, HEAD = 2.1
@@ -58,33 +59,14 @@ function drawFloor(shade) {
   const canvas = document.createElement('canvas'), pen = canvas.getContext('2d')
   canvas.width = HOUSE.width * DOTS
   canvas.height = HOUSE.depth * DOTS
-  let seed = 7
-  const chance = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }
+  const chance = chanceFrom()
   pen.scale(DOTS, DOTS)
-  for (let y = 0; y < HOUSE.depth; y += 0.16) {
-    for (let x = -chance() * 1.4; x < HOUSE.width;) {
-      const long = 1.1 + chance() * 0.9
-      pen.fillStyle = `hsl(${29 + chance() * 5} ${36 + chance() * 8}% ${47 + chance() * 9}%)`
-      pen.fillRect(x, y, long, 0.16)
-      pen.strokeStyle = 'rgb(70 44 22 / .09)'
-      pen.lineWidth = 0.004
-      for (let line = 0; line < 5; line++) { const at = y + chance() * 0.16; pen.beginPath(); pen.moveTo(x, at); pen.lineTo(x + long, at + (chance() - 0.5) * 0.03); pen.stroke() }
-      pen.strokeStyle = 'rgb(48 30 16 / .5)'
-      pen.lineWidth = 0.005
-      pen.strokeRect(x, y, long, 0.16)
-      x += long
-    }
-  }
-  for (const [x0, y0, x1, y1, size, light] of [[7.6, 0, 11, 3, 0.3, 74], [7.6, 3, 11, 8, 0.6, 64]]) {
+  drawPlanks(pen, HOUSE.width, HOUSE.depth, chance)
+  for (const [area, size, light] of [[[7.6, 0, 11, 3], 0.3, 74], [[7.6, 3, 11, 8], 0.6, 64]]) {
+    const [x0, y0, x1, y1] = area
     pen.save()
     pen.beginPath(); pen.rect(x0, y0, x1 - x0, y1 - y0); pen.clip()
-    for (let x = x0; x < x1; x += size) for (let y = y0; y < y1; y += size) {
-      pen.fillStyle = `hsl(38 9% ${light + chance() * 4}%)`
-      pen.fillRect(x, y, size, size)
-      pen.strokeStyle = 'rgb(70 64 54 / .45)'
-      pen.lineWidth = 0.006
-      pen.strokeRect(x, y, size, size)
-    }
+    drawTiles(pen, area, size, light, chance)
     pen.restore()
   }
   pen.filter = `blur(${0.12 * DOTS}px)`
@@ -246,23 +228,22 @@ export function buildGround() {
 }
 
 // ---- Conduit -------------------------------------------------------------------------------------
-const BEND = 0.13, PIPE = 0.018
 /** One pipe per device, with swept bends. `draw(part)` shows the first part of every run, 0 to 1. */
 export function buildConduit(devices) {
-  const group = new Group(), material = plain('#fa8e01', 0.42, { emissive: '#fa8e01', emissiveIntensity: 0.32 })
+  const group = new Group(), material = plain('#fa8e01', 0.42, { emissive: '#fa8e01', emissiveIntensity: PIPE.glow })
   const runs = devices.filter((device) => device.kind !== 'panel').map((device) => {
     const line = conduit(device).map(([x, y, height]) => place(x, y, height)), path = new CurvePath()
     let from = line[0]
     line.slice(1).forEach((point, index) => {
       const next = line[index + 2]
       if (!next) { path.add(new LineCurve3(from, point)); return }
-      const reach = Math.min(BEND, from.distanceTo(point) * 0.9, point.distanceTo(next) / 2)
+      const reach = Math.min(PIPE.bend, from.distanceTo(point) * 0.9, point.distanceTo(next) / 2)
       const into = point.clone().lerp(from, reach / from.distanceTo(point)), out = point.clone().lerp(next, reach / point.distanceTo(next))
       if (into.distanceTo(from) > 0.001) path.add(new LineCurve3(from, into))
       path.add(new QuadraticBezierCurve3(into, point, out))
       from = out
     })
-    const length = path.getLength(), steps = Math.ceil(length / 0.06), mesh = new Mesh(new TubeGeometry(path, steps, PIPE, 10), material)
+    const length = path.getLength(), steps = Math.ceil(length / 0.06), mesh = new Mesh(new TubeGeometry(path, steps, PIPE.radius, 10), material)
     group.add(mesh)
     return { mesh, length, steps }
   })

@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { Canvas } from '@react-three/fiber'
@@ -8,6 +8,7 @@ import { CanonicalScene } from './CanonicalScene.jsx'
 import { DraftWiring3D } from './DraftWiring3D.jsx'
 import { DrawingPlane3D } from './DrawingPlane3D.jsx'
 import { PlacePlane3D } from './PlacePlane3D.jsx'
+import { LampMark } from './LampButtons.jsx'
 import { LAMPS_OFF, switchLamp } from './lamps.js'
 import { StudioCanvas } from './StudioCanvas.jsx'
 import { Lamps3D, StudioLight } from './StudioLight.jsx'
@@ -171,16 +172,54 @@ describe('looking at a device', () => {
     right(10); fireEvent.click(screen.getByRole('menuitem', { name: 'Whole plan' }))
     expect(controlsRef.current.overview).toHaveBeenCalledOnce()
   })
-  it('switches a lamp from its menu, and lights the lamps that are on', () => {
-    const lamp = { ...plan.symbols[0], id: 's1', presentation: { family: 'round-light', label: 'Downlight' } }, onSwitchLight = vi.fn(), withLamp = { ...plan, symbols: [lamp, { ...lamp, id: 's2' }] }
-    const view = render(<StudioCanvas closeUp scene={withLamp} controlsRef={camera()} onSwitchLight={onSwitchLight} lights={LAMPS_OFF}/>)
+  const lamp = { ...outlet, presentation: { family: 'round-light', label: 'Downlight' } }, lamps = { ...plan, rooms: [{ id: 'r', name: 'Hall', boundary: [{ x: 0, y: 0 }, { x: 5, y: 0 }, { x: 5, y: 5 }, { x: 0, y: 5 }] }], symbols: [lamp, { ...lamp, id: 's2' }, { ...outlet, id: 's3' }] }
+  it('switches the lamp that is clicked, selects it, and leaves the camera where it is', () => {
+    const controlsRef = camera(), select = vi.fn(), onSwitchLight = vi.fn()
+    const view = render(<StudioCanvas closeUp scene={lamps} controlsRef={controlsRef} onSelectSymbol={select} onSwitchLight={onSwitchLight} lights={LAMPS_OFF}/>)
     expect(part(Lamps3D).lamps).toEqual([])
-    right(10); fireEvent.click(screen.getByRole('menuitem', { name: 'Light on' }))
-    expect(onSwitchLight).toHaveBeenCalledExactlyOnceWith('s1')
-    view.rerender(<StudioCanvas closeUp night scene={withLamp} controlsRef={camera()} onSwitchLight={onSwitchLight} lights={switchLamp(LAMPS_OFF, 's1')}/>)
+    press(10); part(CanonicalScene).onSelectSymbol('s1', click)
+    expect(onSwitchLight).toHaveBeenCalledExactlyOnceWith('s1'); expect(select).toHaveBeenCalledExactlyOnceWith('s1', click)
+    expect(controlsRef.current.visit).not.toHaveBeenCalled()
+    // Another device is looked at, as before.
+    press(10); part(CanonicalScene).onSelectSymbol('s3', click)
+    expect(controlsRef.current.visit).toHaveBeenCalledOnce(); expect(onSwitchLight).toHaveBeenCalledOnce()
+    view.rerender(<StudioCanvas closeUp night scene={lamps} controlsRef={camera()} onSwitchLight={onSwitchLight} lights={switchLamp(LAMPS_OFF, 's1')}/>)
     expect(part(Lamps3D)).toMatchObject({ night: true, lamps: [{ id: 's1' }] })
     expect(part(StudioLight).night).toBe(true)
-    right(10); expect(screen.getByRole('menuitem', { name: 'Light off' })).toBeTruthy()
+  })
+  it('never switches a lamp at the end of a turn, while several are being chosen, or where lamps cannot be switched', () => {
+    const controlsRef = camera(), onSwitchLight = vi.fn(), props = { closeUp: true, scene: lamps, controlsRef, onSelectSymbol: vi.fn() }, view = render(<StudioCanvas {...props} onSwitchLight={onSwitchLight}/>)
+    press(10, 60); part(CanonicalScene).onSelectSymbol('s1', click)
+    press(10); part(CanonicalScene).onSelectSymbol('s1', { ...click, ctrlKey: true })
+    expect(onSwitchLight).not.toHaveBeenCalled(); expect(controlsRef.current.visit).not.toHaveBeenCalled()
+    view.rerender(<StudioCanvas {...props}/>)
+    press(10); part(CanonicalScene).onSelectSymbol('s1', click)
+    expect(controlsRef.current.visit).toHaveBeenCalledOnce()
+    expect(screen.queryByRole('group', { name: 'Lights on the plan' })).toBeNull()
+  })
+  it('keeps Look closer for a lamp in its menu, without a switch', () => {
+    const controlsRef = camera()
+    render(<StudioCanvas closeUp scene={lamps} controlsRef={controlsRef} onSwitchLight={vi.fn()} lights={LAMPS_OFF}/>)
+    right(10); expect(screen.getAllByRole('menuitem').map(item => item.textContent)).toEqual(['Look closer', 'Whole plan'])
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Look closer' }))
+    expect(controlsRef.current.visit).toHaveBeenCalledOnce()
+  })
+  it('gives the keyboard and a screen reader every lamp, whether it is on, and one stop of the Tab key', () => {
+    const onSwitchLight = vi.fn(), select = vi.fn()
+    render(<StudioCanvas closeUp scene={lamps} controlsRef={camera()} onSelectSymbol={select} onSwitchLight={onSwitchLight} lights={switchLamp(LAMPS_OFF, 's2')}/>)
+    const [one, two, ...rest] = within(screen.getByRole('group', { name: 'Lights on the plan' })).getAllByRole('button')
+    expect(rest).toEqual([])
+    expect([one, two].map(button => [button.textContent, button.getAttribute('aria-pressed'), button.tabIndex])).toEqual([['Downlight, Hall, 1', 'false', 0], ['Downlight, Hall, 2', 'true', -1]])
+    act(() => one.focus())
+    expect(part(LampMark)).toBeTruthy() // A ring shows which lamp it is.
+    fireEvent.keyDown(one, { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(two); expect(two.tabIndex).toBe(0)
+    fireEvent.click(two)
+    expect(onSwitchLight).toHaveBeenCalledExactlyOnceWith('s2'); expect(select).toHaveBeenCalledExactlyOnceWith('s2')
+    fireEvent.keyDown(two, { key: 'End' }); fireEvent.keyDown(two, { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(one)
+    act(() => one.blur())
+    expect(part(LampMark)).toBeUndefined()
   })
   it('opens the menu when a finger is held on a device, without Move for someone who may only look', () => {
     vi.useFakeTimers()

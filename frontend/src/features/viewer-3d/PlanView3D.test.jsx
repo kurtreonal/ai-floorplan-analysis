@@ -5,7 +5,7 @@ import { PlanView3D } from './PlanView3D.jsx'
 import { savePicture } from './savePicture.js'
 
 const seen = vi.hoisted(() => ({ props: null, view: null }))
-vi.mock('./savePicture.js', () => ({ savePicture: vi.fn() }))
+vi.mock('./savePicture.js', async original => ({ ...await original(), savePicture: vi.fn() }))
 vi.mock('./StudioCanvas.jsx', () => ({ StudioCanvas: props => { seen.props = props; return <section data-viewer-3d tabIndex={0} aria-label={props.label}/> } }))
 beforeEach(() => { seen.view = Object.fromEntries(['overview', 'turn', 'zoom', 'top'].map(name => [name, vi.fn()])) })
 afterEach(() => { cleanup(); vi.clearAllMocks() })
@@ -18,24 +18,27 @@ function open(props) {
 
 it('looks like the editor, and nothing in it can be moved or changed', () => {
   open()
-  expect(seen.props).toMatchObject({ signs: true, wallTop: 2.5 })
-  expect(Object.keys(seen.props).filter(name => /^on(Select|Move|Update|Add|Ask)/.test(name))).toEqual(['onSelectSymbol', 'onSelectNothing']) // only to know which lamp is looked at
+  expect(seen.props).toMatchObject({ signs: true, wallTop: 2.8 })
+  expect(Object.keys(seen.props).filter(name => /^on(Select|Move|Update|Add|Ask)/.test(name))).toEqual([])
   expect(seen.view.overview).toHaveBeenCalledOnce()
 })
-it('shows the night with its lamps on, and switches the lamp that is looked at', () => {
+it('starts at night with its lamps on, switches the lamp that is clicked, and zooms to that one', () => {
+  seen.view.visit = vi.fn()
   const lamp = { id: 'l1', position: [0, 2.5, 0], presentation: { family: 'round-light' } }
   open({ scene: { ...scene, symbols: [lamp, { ...lamp, id: 'l2' }] } })
-  expect(seen.props).toMatchObject({ night: false, lights: { all: false, except: [] } })
-  press('Night')
+  expect(screen.queryByRole('button', { name: 'Zoom to the light' })).toBeNull()
   expect(seen.props).toMatchObject({ night: true, lights: { all: true, except: [] } })
-  act(() => seen.props.onSelectSymbol('l1'))
-  press('Light off')
+  act(() => seen.props.onSwitchLight('l1'))
   expect(seen.props.lights).toEqual({ all: true, except: ['l1'] })
   expect(screen.getByRole('button', { name: 'All lights' }).getAttribute('aria-pressed')).toBe('false')
   press('All lights')
   expect(seen.props.lights).toEqual({ all: true, except: [] })
-  act(() => seen.props.onSelectNothing())
   expect(screen.queryByRole('button', { name: /^Light o/ })).toBeNull()
+  press('Zoom to the light')
+  expect(seen.view.visit).toHaveBeenCalledOnce()
+  expect(seen.props.lights).toEqual({ all: true, except: [] })
+  press('Night')
+  expect(seen.props).toMatchObject({ night: false, lights: { all: false, except: [] } })
 })
 it('turns, zooms and shows the whole walls', () => {
   open()
@@ -66,7 +69,7 @@ it('says when sizes are estimates, on the page and on the saved picture', async 
   open({ estimated: true })
   expect(screen.getByText(/The sizes in this view are estimates/)).toBeTruthy()
   press('Save as a picture')
-  expect(savePicture.mock.calls[0][1]).toBe('Lakeside cottage. Planning picture with estimated sizes. Not an approved electrical plan.')
+  expect(savePicture.mock.calls[0][1]).toBe('Lakeside cottage. Planning picture with estimated sizes. The floors are only for show. Not an approved electrical plan.')
   savePicture.mockRejectedValueOnce(new Error('no canvas')); press('Save as a picture')
   await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('The picture could not be saved. Try again.'))
 })

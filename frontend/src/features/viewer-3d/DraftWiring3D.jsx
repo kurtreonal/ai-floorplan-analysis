@@ -4,6 +4,8 @@ import { Vector3 } from 'three'
 import { ROUTE_DISPLAY_RADIUS } from '../routing/routeMesh.js'
 import { displayWiringRuns, wiringRuns } from '../routing/wiringPresentation.js'
 import { WiringTube3D } from '../routing/WiringTube3D.jsx'
+import { sweptRuns } from '../routing/pipes.js'
+import { PIPE } from './look3d.js'
 import { startDeviceDrag, deviceDragPosition } from './deviceDrag.js'
 import { wiringAppearance, WIRING_COLORS } from '../detection-review/wiringAppearance.js'
 import { deviceConnector, devicePlacement } from './devicePlacement.js'
@@ -101,12 +103,12 @@ export function WireHandle({ position, scene, onMove, onFindSnap, onChooseTarget
   </mesh>}</group>
 }
 
-export function DraftWiring3D({ scene, selectedWireIds=[], selectedWireId, onSelectWire, onMoveWirePoint, onFindWireDeviceSnap, onChooseWireTarget, onDraggingChange,technical=true,route=null,lineWidth=1.7 }) {
+export function DraftWiring3D({ scene, selectedWireIds=[], selectedWireId, onSelectWire, onMoveWirePoint, onFindWireDeviceSnap, onChooseWireTarget, onDraggingChange,technical=true,route=null }) {
   const selectedNetwork=scene.draftWires?.find(w=>w.id===selectedWireId)?.networkId
   // Scale tubing with the devices, not the arbitrary source-page preview size.
   // This is visual thickness only, never a conduit diameter or quantity input.
   const unit=scene.unitsPerMeter ?? 1
-  const radius = Math.min(.008*unit,Math.max(ROUTE_DISPLAY_RADIUS*unit,(scene.extent || 1)*.00065))
+  const radius = ROUTE_DISPLAY_RADIUS*unit
   // The way from the chosen device to its panel, with the drops at both of its ends.
   const onRoute = useMemo(() => {
     if (!route) return null
@@ -114,16 +116,15 @@ export function DraftWiring3D({ scene, selectedWireIds=[], selectedWireId, onSel
     return new Set((scene.draftWires || []).flatMap(wire => wire.segments.filter((segment, index) => index < wire.points.length - 1 ? pieces.has(`${wire.id}:${index}`)
       : ends.includes(segment.deviceId) && (segment.previewDrop || wires.has(wire.id)))))
   },[route,scene.draftWires])
-  const runs = useMemo(() => displayWiringRuns((scene.draftWires || []).flatMap(wire =>
+  const runs = useMemo(() => sweptRuns(displayWiringRuns((scene.draftWires || []).flatMap(wire =>
     wiringRuns(wire.segments,wire.id,s => `${wiringAppearance(wire,false,s).color}${onRoute?.has(s) ? ' route' : ''}`)
       .map(run=>({...run,connectionAnchors:wire.connectionAnchors,
-        spread:false}))),radius),[scene.draftWires,radius,onRoute])
+        spread:false}))),radius),PIPE.bend*unit),[scene.draftWires,radius,unit,onRoute])
   return <group name="draft-observed-wiring">{(scene.draftWires || []).map(wire => <group key={wire.id} name={`wire-${wire.id}`}
     userData={{ wireId: wire.id, previewOnly: true, illustrativeHeight: wire.illustrativeHeight,
       provenance: wire.origin ?? 'observed', installationMethod: wire.installationMethod, lineStyle: wire.lineStyle }}>
-    {runs.filter(run=>run.ownerId===wire.id).map(run => <WiringTube3D key={run.id} run={run} radius={onRoute?.has(run.segment) ? radius*1.7 : radius} lineWidth={onRoute?.has(run.segment) ? 4 : lineWidth}
+    {runs.filter(run=>run.ownerId===wire.id).map(run => <WiringTube3D key={run.id} run={run} radius={onRoute?.has(run.segment) ? radius*1.7 : radius}
       proposal={wire.origin==='generated' && wire.assignment_state==='unresolved'}
-      xray
       color={onRoute?.has(run.segment) ? WIRING_COLORS.connected : (selectedWireId===wire.id || selectedWireIds.includes(wire.id)) ? WIRING_COLORS.selected : selectedNetwork && wire.networkId===selectedNetwork ? WIRING_COLORS.connected : technical || wire.origin==='generated' || wire.illustrativeHeight ? wiringAppearance(wire,false,run.segment).color : '#929b9d'}
       onClick={onSelectWire ? event=>{event.stopPropagation();onSelectWire(wire.id,event)} : undefined} />)}
     {onMoveWirePoint && (selectedWireId === wire.id || Boolean(selectedNetwork && wire.networkId===selectedNetwork)) && wire.points.map((p,index) => <WireHandle key={index} position={p} scene={scene} selected={selectedWireId===wire.id}
