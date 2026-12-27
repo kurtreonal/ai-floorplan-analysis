@@ -5,11 +5,11 @@ import {fetchProject} from '../../../api/projects.js'
 import { useUserPreferences } from '../../settings/useUserPreferences.js'
 
 import {
-  DemoInterpretationApiError,
-  fetchDemoInterpretation,
-  saveDemoReview,
+  PlanInterpretationApiError,
+  fetchPlanInterpretation,
+  savePlanReview,
   fetchWorkingCopy,
-} from '../../../api/demoInterpretation.js'
+} from '../../../api/planInterpretation.js'
 import {usePlanMeasurements} from '../usePlanMeasurements.js'
 import { fetchReviewImage } from '../../../api/reviewImages.js'
 import { fetchSymbolLegends } from '../../../api/symbolLegends.js'
@@ -153,7 +153,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
       const result=await measurements.save({measurement_method:'reference',reference:measuredRuler})
       if(!result)throw new Error('Reference could not be saved')
       saved=true
-      const updated=await fetchDemoInterpretation(floorPlanId,{processingJobId,signal:controller.signal})
+      const updated=await fetchPlanInterpretation(floorPlanId,{processingJobId,signal:controller.signal})
       if(controller.signal.aborted)return
       // Refresh measurement context only: never replace unsaved geometry/history.
       setState(current=>current.record?.processing_job_id===record.processing_job_id
@@ -243,19 +243,19 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
     let objectUrl = null
     pastePointer.current=null
     Promise.all([
-      fetchDemoInterpretation(floorPlanId, { signal: controller.signal, processingJobId }),
+      fetchPlanInterpretation(floorPlanId, { signal: controller.signal, processingJobId }),
       fetchReviewImage(floorPlanId, processingJobId, { signal: controller.signal }),
       fetchSymbolLegends({ signal: controller.signal }),
       listFloorPlans(projectId,{projectFloorId,signal:controller.signal}).catch(()=>[]),
       fetchProject(projectId,{signal:controller.signal}).catch(()=>null),
       canEdit ? fetchWorkingCopy(floorPlanId,{processingJobId,signal:controller.signal}).catch(()=>null) : null,
     ]).then(async ([record, blob, legends,plans,project,copy]) => {
-      if (record.processing_job_id !== processingJobId) throw new DemoInterpretationApiError()
+      if (record.processing_job_id !== processingJobId) throw new PlanInterpretationApiError()
       objectUrl = URL.createObjectURL(blob)
       const image = await decodeImage(objectUrl)
       const plane = record.candidate.payload.source_plane
       if (image.naturalWidth !== plane.width_pixels || image.naturalHeight !== plane.height_pixels) {
-        throw new DemoInterpretationApiError('The review image dimensions do not match the immutable candidate source plane.')
+        throw new PlanInterpretationApiError('The review image dimensions do not match the immutable candidate source plane.')
       }
       if (!active) return
       const initial = initialDraft(record,legends)
@@ -560,7 +560,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
     setSaveState({ status: 'saving', message: 'Saving…' })
     await holdAutoSave()
     try {
-      const record = await saveDemoReview(floorPlanId, {
+      const record = await savePlanReview(floorPlanId, {
         candidate_run_id: state.record.candidate_run_id,
         expected_revision_number: state.record.review?.revision_number ?? null,
         review_complete: false, approved_for_layout: false, wall_thickness_meters: null, wall_height_meters: null,

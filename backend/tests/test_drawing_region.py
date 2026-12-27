@@ -6,8 +6,8 @@ import numpy as np
 from pydantic import ValidationError
 
 from app.ai.floor_plan_interpretation.candidate import FloorPlanInterpretationPayload, SourcePlane
-from app.ai.floor_plan_interpretation.demo_cv import interpret_floor_plan_demo
-from app.ai.floor_plan_interpretation import demo_cv
+from app.ai.floor_plan_interpretation.baseline_cv import interpret_floor_plan_baseline
+from app.ai.floor_plan_interpretation import baseline_cv
 from app.ai.floor_plan_interpretation.drawing_region import (
     DrawingRegion, interpret_drawing_region, restore_region_payload, restore_region_predictions,
 )
@@ -15,10 +15,10 @@ from app.ai.floor_plan_interpretation.drawing_region import (
 
 class DrawingRegionTests(unittest.TestCase):
     def test_selected_scope_does_not_run_automatic_border_mask(self):
-        with patch.object(demo_cv, '_plan_bounds', wraps=demo_cv._plan_bounds) as bounds:
-            automatic = interpret_floor_plan_demo(self.crop)
+        with patch.object(baseline_cv, '_plan_bounds', wraps=baseline_cv._plan_bounds) as bounds:
+            automatic = interpret_floor_plan_baseline(self.crop)
             self.assertEqual(bounds.call_count, 1)
-            selected = interpret_floor_plan_demo(self.crop, selected_drawing=True)
+            selected = interpret_floor_plan_baseline(self.crop, selected_drawing=True)
             self.assertEqual(bounds.call_count, 1)
         self.assertNotEqual(automatic.regions[0].bounds.model_dump(),
                             selected.regions[0].bounds.model_dump())
@@ -27,8 +27,8 @@ class DrawingRegionTests(unittest.TestCase):
 
     def test_selected_scope_flag_rejects_non_boolean_values(self):
         for flag in (None, 1, 'true', np.bool_(True)):
-            with self.subTest(flag=flag), self.assertRaises(demo_cv.DemoCVError) as caught:
-                interpret_floor_plan_demo(self.crop, selected_drawing=flag)
+            with self.subTest(flag=flag), self.assertRaises(baseline_cv.BaselineCVError) as caught:
+                interpret_floor_plan_baseline(self.crop, selected_drawing=flag)
             self.assertEqual(caught.exception.code, 'INVALID_CONFIGURATION')
 
     def test_explicit_region_keeps_perimeter_ink_at_all_four_crop_edges(self):
@@ -61,7 +61,7 @@ class DrawingRegionTests(unittest.TestCase):
         # Unrelated notes outside selection cannot become region proposals.
         cv2.line(source, (40, 30), (740, 30), (0, 0, 0), 8)
         before = source.copy()
-        local = interpret_floor_plan_demo(self.crop)
+        local = interpret_floor_plan_baseline(self.crop)
         result = interpret_drawing_region(source, region=self.region)
         self.assertEqual(result.source_plane, self.plane)
         self.assertEqual(result.document_state, "partial")
@@ -78,7 +78,7 @@ class DrawingRegionTests(unittest.TestCase):
         np.testing.assert_array_equal(source, before)
 
     def test_every_spatial_collection_and_graph_survives_translation(self):
-        data = interpret_floor_plan_demo(self.crop).model_dump(mode="json")
+        data = interpret_floor_plan_baseline(self.crop).model_dump(mode="json")
         evidence = {"evidence_refs": ["region:region-0001"], "ambiguity": "ambiguous"}
         data["ocr"] = {"state": "completed", "items": [{"id": "ocr-0001", "region_id": "region-0001",
             "bounds": {"x": 10, "y": 20, "width": 30, "height": 10}, "text": "S", "normalized_text": "S"}]}
@@ -112,14 +112,14 @@ class DrawingRegionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             interpret_drawing_region(self.crop, region=self.region)
         with self.assertRaises(ValueError):
-            restore_region_payload(interpret_floor_plan_demo(self.crop),
+            restore_region_payload(interpret_floor_plan_baseline(self.crop),
                 region=DrawingRegion(x=0, y=0, width=399, height=300), source_plane=self.plane)
 
     def test_mutating_interpreter_cannot_change_original(self):
         before = self.crop.copy()
         def mutate(image):
             image[:] = 255
-            return interpret_floor_plan_demo(image)
+            return interpret_floor_plan_baseline(image)
         result = interpret_drawing_region(self.crop,
             region=DrawingRegion(x=0, y=0, width=400, height=300), interpreter=mutate)
         self.assertEqual(result.walls.state, "empty")
@@ -142,7 +142,7 @@ class DrawingRegionTests(unittest.TestCase):
                 restore_region_predictions([{**observation, "bbox": box}], region=self.region, source_plane=self.plane)
 
     def test_already_attached_opaque_raw_coordinate_evidence_is_rejected(self):
-        data = interpret_floor_plan_demo(self.crop).model_dump(mode="json")
+        data = interpret_floor_plan_baseline(self.crop).model_dump(mode="json")
         data["warnings"].append({"code": "experimental_detector_score", "severity": "info", "message": "Raw tile origin (0, 0) source pixels."})
         with self.assertRaises(ValueError):
             restore_region_payload(FloorPlanInterpretationPayload.model_validate(data), region=self.region, source_plane=self.plane)
@@ -174,7 +174,7 @@ class DrawingRegionTests(unittest.TestCase):
             interpret_drawing_region(source, region=DrawingRegion(x=0, y=0, width=5000, height=300))
 
     def test_scope_warning_budget_failure_never_silently_discards_evidence(self):
-        data = interpret_floor_plan_demo(self.crop).model_dump(mode="json")
+        data = interpret_floor_plan_baseline(self.crop).model_dump(mode="json")
         data["warnings"] = [{"code": "retained_evidence", "severity": "info", "message": str(index)} for index in range(256)]
         payload = FloorPlanInterpretationPayload.model_validate(data)
         with self.assertRaisesRegex(ValueError, "warning budget"):

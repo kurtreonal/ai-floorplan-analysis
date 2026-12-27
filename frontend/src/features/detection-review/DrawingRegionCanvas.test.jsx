@@ -7,14 +7,14 @@ vi.mock('react-konva', () => {
   }
   return Object.fromEntries(['Stage', 'Layer', 'Group', 'Image', 'Line', 'Rect', 'Circle', 'Text'].map((name) => [name, container(name)]))
 })
-import { DemoInterpretationCanvas } from './DemoInterpretationCanvas.jsx'
+import { PlanCanvas } from './PlanCanvas.jsx'
 afterEach(cleanup)
 
 describe('drawing selection in a panned and zoomed canvas', () => {
   it('selects wiring and edits its source point without mutating the original trace', () => {
     const wire = { id: 'w', disposition: 'unresolved', points: [{ x: 50, y: 40 }, { x: 150, y: 40 }] }
     const onSelect = vi.fn(), onMoveWirePoint = vi.fn()
-    const { container } = render(<DemoInterpretationCanvas width={400} height={300} tool="select"
+    const { container } = render(<PlanCanvas width={400} height={300} tool="select"
       draft={{ walls: [], rooms: [], symbols: [], wirings: [wire] }} layers={{ wirings: true }}
       selected={{ kind: 'wiring', id: 'w' }} onSelect={onSelect} onMoveWirePoint={onMoveWirePoint} />)
     const line = container.querySelector('[data-name="observed-wiring-w"]')
@@ -32,7 +32,7 @@ describe('drawing selection in a panned and zoomed canvas', () => {
   it('continues A to B to C, ignores zero-length clicks and finishes with Escape', () => {
     const onAddWall = vi.fn(), onToolChange = vi.fn()
     const props = { width: 400, height: 300, draft: { walls: [], rooms: [], symbols: [] }, tool: 'draw', onAddWall, onToolChange }
-    const { container, rerender } = render(<DemoInterpretationCanvas {...props} editingSession={0} />)
+    const { container, rerender } = render(<PlanCanvas {...props} editingSession={0} />)
     let pointer = { x: 50, y: 40 }
     const transform = { copy: () => transform, invert: () => transform, point: p => p }
     const stage = { getPointerPosition: () => pointer, getAbsoluteTransform: () => transform }
@@ -44,7 +44,7 @@ describe('drawing selection in a panned and zoomed canvas', () => {
     expect(onAddWall.mock.calls[1][0]).toMatchObject({ start: { x: 150, y: 40 }, end: { x: 150, y: 140 } })
     fireEvent.keyDown(window,{ key: 'Escape' })
     expect(onToolChange).toHaveBeenCalledWith('select')
-    rerender(<DemoInterpretationCanvas {...props} editingSession={1} />)
+    rerender(<PlanCanvas {...props} editingSession={1} />)
     pointer = { x: 200, y: 160 }; click()
     expect(onAddWall).toHaveBeenCalledTimes(2)
     pointer = { x: 250, y: 160 }; click()
@@ -52,7 +52,7 @@ describe('drawing selection in a panned and zoomed canvas', () => {
   })
   it('draws manual wiring from fresh click positions in source coordinates without changing walls', () => {
     const onAddWire = vi.fn(), onAddWall = vi.fn()
-    const { container } = render(<DemoInterpretationCanvas width={400} height={300}
+    const { container } = render(<PlanCanvas width={400} height={300}
       draft={{ walls: [], rooms: [], symbols: [] }} tool="wire" onAddWire={onAddWire} onAddWall={onAddWall} />)
     let pointer = { x: 160, y: 140 }
     const transform = { copy: () => transform, invert: () => transform,
@@ -75,7 +75,7 @@ describe('drawing selection in a panned and zoomed canvas', () => {
     const onAnalysisRegionChange = vi.fn()
     const onSelect = vi.fn()
     const onAddWall = vi.fn()
-    const { container } = render(<DemoInterpretationCanvas width={400} height={300}
+    const { container } = render(<PlanCanvas width={400} height={300}
       draft={{ walls: [], rooms: [], symbols: [] }} tool="region" onSelect={onSelect} onAddWall={onAddWall}
       onAnalysisRegionChange={onAnalysisRegionChange} />)
     let pointer = { x: 160, y: 140 }
@@ -93,7 +93,7 @@ describe('drawing selection in a panned and zoomed canvas', () => {
   it('cancels anchor with Escape, isolates new tool sessions, and exposes the immutable overlay', () => {
     const onAnalysisRegionChange = vi.fn()
     const props = { width: 400, height: 300, draft: { walls: [], rooms: [], symbols: [] }, tool: 'region', onAnalysisRegionChange }
-    const { container, rerender } = render(<DemoInterpretationCanvas {...props} editingSession={0} />)
+    const { container, rerender } = render(<PlanCanvas {...props} editingSession={0} />)
     let pointer = { x: 10, y: 20 }
     const transform = { copy: () => transform, invert: () => transform, point: (point) => point }
     const stage = { getPointerPosition: () => pointer, getAbsoluteTransform: () => transform }
@@ -102,12 +102,12 @@ describe('drawing selection in a panned and zoomed canvas', () => {
     fireEvent.keyDown(window, { key: 'Escape' })
     pointer = { x: 50, y: 60 }; click()
     expect(onAnalysisRegionChange).not.toHaveBeenCalled()
-    rerender(<DemoInterpretationCanvas {...props} editingSession={1} />)
+    rerender(<PlanCanvas {...props} editingSession={1} />)
     pointer = { x: 100, y: 110 }; click()
     expect(onAnalysisRegionChange).not.toHaveBeenCalled()
     pointer = { x: 150, y: 160 }; click()
     expect(onAnalysisRegionChange).toHaveBeenCalledWith({ x: 100, y: 110, width: 50, height: 50 })
-    rerender(<DemoInterpretationCanvas {...props} tool="select" analysisRegion={{ x: 100, y: 110, width: 50, height: 50 }} />)
+    rerender(<PlanCanvas {...props} tool="select" analysisRegion={{ x: 100, y: 110, width: 50, height: 50 }} />)
     const overlay = container.querySelector('[data-name="drawing-region-outline"]').konvaProps
     expect(overlay).toMatchObject({ x: 100, y: 110, width: 50, height: 50, listening: false })
     expect(container.querySelector('[data-name="drawing-region-hit"]')).toBeNull()

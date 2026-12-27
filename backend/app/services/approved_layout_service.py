@@ -19,7 +19,7 @@ from app.services.analysis_settings_service import AnalysisSettingsError, retrie
 from app.services.layout_service import LayoutServiceError, save_owned_layout
 from app.geometry.device_mounting import mounting_document, connection_height
 from app.services.interpretation_records import (
-    DemoInterpretationError, _routing_context, _fail, _candidate, _review_document, _authorized_run,
+    PlanInterpretationError, _routing_context, _fail, _candidate, _review_document, _authorized_run,
 )
 
 
@@ -418,7 +418,7 @@ def save_approved_interpretation_layout(
             idempotency_key=idempotency_key,
             extension_payload=extension,
         )
-    except DemoInterpretationError:
+    except PlanInterpretationError:
         session.rollback()
         raise
     except AnalysisSettingsError as error:

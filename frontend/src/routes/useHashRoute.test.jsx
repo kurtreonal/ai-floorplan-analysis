@@ -17,11 +17,11 @@ afterEach(() => { cleanup(); window.location.hash = '' })
 
 it('brings everything a link can ask of the plan editor from the address to the editor', () => {
   for (const action of EDITOR_ACTIONS) {
-    expect(opened(`${PLAN}?measure=${action}&target=symbol-0002`)).toMatchObject({ view: 'demo-interpretation', floorPlanId: 81, measurementAction: action, measurementTarget: 'symbol-0002' })
+    expect(opened(`${PLAN}?measure=${action}&target=symbol-0002`)).toMatchObject({ view: 'plan-editor', floorPlanId: 81, measurementAction: action, measurementTarget: 'symbol-0002' })
     cleanup()
   }
 })
 
 it('drops what it does not know from the address', () => {
-  expect(opened(`${PLAN}?measure=delete-everything&target=<b>`)).toEqual({ view: 'demo-interpretation', projectId: 15, projectFloorId: 2, floorPlanId: 81, processingJobId: 103 })
+  expect(opened(`${PLAN}?measure=delete-everything&target=<b>`)).toEqual({ view: 'plan-editor', projectId: 15, projectFloorId: 2, floorPlanId: 81, processingJobId: 103 })
 })

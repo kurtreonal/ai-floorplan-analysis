@@ -90,7 +90,7 @@ def run_interpretation_worker(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run the interpretation worker (current provider: demo CV).")
+    parser = argparse.ArgumentParser(description="Run the interpretation worker (current provider: baseline CV).")
     parser.add_argument("--job-id", type=int)
     parser.add_argument("--once", action="store_true")
     parser.add_argument("--poll-seconds", type=float, default=1.0)

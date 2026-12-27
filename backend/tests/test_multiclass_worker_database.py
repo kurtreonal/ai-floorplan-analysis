@@ -14,10 +14,10 @@ from app.models import ProcessingJob, ProcessingJobAttempt, InterpretationPageOu
 from app.services.processing_execution_service import claim_processing_job
 from app.services.interpretation_page_outcome_service import configure_page_outcomes
 from app.services.interpretation_processing_service import process_interpretation_job
-from tests.test_demo_processing_worker import DemoProcessingWorkerTests
+from tests.test_baseline_processing_worker import BaselineProcessingWorkerTests
 
 
-class MulticlassWorkerDatabaseTests(DemoProcessingWorkerTests):
+class MulticlassWorkerDatabaseTests(BaselineProcessingWorkerTests):
     expected_provider = detector.PROVIDER
     assert_page_outcome = True
 

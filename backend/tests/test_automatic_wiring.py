@@ -9,12 +9,12 @@ from app.ai.floor_plan_interpretation.automatic_wiring import (
     _regular_dash_evidence, _dash_direction_evidence,
 )
 from app.ai.floor_plan_interpretation.candidate import FloorPlanInterpretationPayload
-from app.ai.floor_plan_interpretation.demo_cv import interpret_floor_plan_demo
+from app.ai.floor_plan_interpretation.baseline_cv import interpret_floor_plan_baseline
 
 
 def example(*, gap=False, wall=False):
     image = np.full((200, 320, 3), 255, np.uint8)
-    payload = interpret_floor_plan_demo(image, selected_drawing=True).model_dump(mode='json')
+    payload = interpret_floor_plan_baseline(image, selected_drawing=True).model_dump(mode='json')
     for index, x in enumerate((60, 260), 1):
         cv2.rectangle(image, (x - 8, 88), (x + 8, 112), (0, 0, 0), 2)
         payload['symbols']['items'].append({

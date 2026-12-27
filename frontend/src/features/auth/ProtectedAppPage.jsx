@@ -8,7 +8,7 @@ import { NewProjectPage } from '../projects/NewProjectPage.jsx'
 import { ProjectsPage } from '../projects/ProjectsPage.jsx'
 import { ProjectDetailPage } from '../projects/ProjectDetailPage.jsx'
 import { DetectionReviewPage } from '../detection-review/DetectionReviewPage.jsx'
-import { DemoInterpretationPage } from '../detection-review/DemoInterpretationPage.jsx'
+import { PlanEditorPage } from '../detection-review/PlanEditorPage.jsx'
 import { LayoutEditorPage } from '../editor-2d/LayoutEditorPage.jsx'
 import { EstimatePage } from '../estimation/EstimatePage.jsx'
 import { Viewer3DErrorBoundary } from '../viewer-3d/Viewer3DErrorBoundary.jsx'
@@ -57,7 +57,7 @@ export function ProtectedAppPage({ route, session }) {
   const admin = user.role === 'ADMIN'
   // The settings hold what is shared by everyone, so only an Admin has them.
   const settings = admin && (view === 'settings' ? projectRoute.settingsSection : view === 'administration' && ['labelling', 'activity'].includes(projectRoute.adminSection) && projectRoute.adminSection)
-  const editor = view === 'demo-interpretation'
+  const editor = view === 'plan-editor'
   const shared = view === 'account' || (view === 'settings' && !admin) ? <AccountPage user={user}/>
     : view === 'messages' ? <MessagesPage user={user} conversation={projectRoute.conversation} compose={projectRoute.compose}/>
       : settings ? <AdminSettings section={settings} userId={user.id}/>
@@ -92,8 +92,8 @@ export function ProtectedAppPage({ route, session }) {
             processingJobId={projectRoute.processingJobId}
           />
         )}
-        {view === 'demo-interpretation' && (
-          <DemoInterpretationPage
+        {view === 'plan-editor' && (
+          <PlanEditorPage
             key={`${projectRoute.projectId}-${projectRoute.projectFloorId}-${projectRoute.floorPlanId}-${projectRoute.processingJobId}`}
             projectId={projectRoute.projectId}
             projectFloorId={projectRoute.projectFloorId}

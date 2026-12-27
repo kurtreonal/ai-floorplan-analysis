@@ -15,7 +15,7 @@ from app.workers import interpretation_worker as worker
 
 def test_demo_provider_is_explicit_and_detector_is_callable():
     assert service.PROVIDER == "demo_cv_baseline"
-    assert callable(page_reading.interpret_floor_plan_demo)
+    assert callable(page_reading.interpret_floor_plan_baseline)
 
 
 def test_multipage_context_cannot_silently_select_first_page():
@@ -87,7 +87,7 @@ def test_claim_rejection_prevents_artifact_or_inference_work(monkeypatch):
     detector = MagicMock()
     monkeypatch.setattr(service, "claim_processing_job", claim)
     monkeypatch.setattr(service, "_registered_artifact", prepare)
-    monkeypatch.setattr(page_reading, "interpret_floor_plan_demo", detector)
+    monkeypatch.setattr(page_reading, "interpret_floor_plan_baseline", detector)
     with pytest.raises(service.InterpretationProcessingError) as error:
         service.process_interpretation_job(
             MagicMock(), job_id=7, worker_identity="second-worker", settings=object(),

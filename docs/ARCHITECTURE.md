@@ -92,7 +92,7 @@ safe error message, never internals.
    orientation, RGB conversion and bounded resizing without upscaling. Each output is
    registered in `processing_artifacts` with its hash, size and dimensions, and is
    re-verified before it is served.
-2. **Walls and rooms.** `demo_cv` and `chromatic_walls` find walls and rooms in pixels;
+2. **Walls and rooms.** `baseline_cv` and `chromatic_walls` find walls and rooms in pixels;
    `pdf_wall_evidence` and `pdf_wall_recognition` add vector evidence when the PDF has it.
 3. **Symbols.** `multiclass_symbol_detector` runs the trained YOLO model chosen by
    `DEVELOPMENT_SYMBOL_PROFILE` (`power80`; rollbacks `lamps80` and `original56`). Its
@@ -133,7 +133,7 @@ Enterprise license, so commercial deployment needs a licensing review.
 `ai/preprocessing`, `ai/symbol_detection` (configured with `YOLO_MODEL_PATH` and
 `YOLO_CONFIDENCE_THRESHOLD`), `detected_symbols`, `walls`, and the detection-review and
 manual-symbol endpoints belong to the first pipeline. They still read stored results from
-older jobs. `python -m app.workers.demo_worker` is the matching rollback command.
+older jobs. `python -m app.workers.baseline_worker` is the matching rollback command.
 
 ## 4. Routing, quantities and cost
 

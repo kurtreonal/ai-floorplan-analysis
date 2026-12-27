@@ -10,12 +10,12 @@ from sqlalchemy.orm import Session
 from app.models import FloorPlan, FloorPlanInterpretationReview, FloorPlanInterpretationRun, SymbolLegend, User
 from app.repositories import review_working_copy_repository
 from app.repositories.floor_plan_interpretation_repository import add_review, find_latest_review, next_review_revision
-from app.schemas.demo_interpretation import DemoReviewRequest
+from app.schemas.plan_interpretation import PlanReviewRequest
 from app.services.wiring_legend_service import annotate_wiring
 from app.routing.endpoint_connections import connect_touching_endpoints
 from app.geometry.device_mounting import mounting_document
 from app.services.interpretation_records import (
-    DemoInterpretationError, DemoInterpretationRecord, _routing_context, _fail, _candidate, _review_document,
+    PlanInterpretationError, PlanInterpretationRecord, _routing_context, _fail, _candidate, _review_document,
     _authorized_run,
 )
 
@@ -36,8 +36,8 @@ def append_interpretation_review(
     *,
     current_user: User,
     floor_plan_id: int,
-    payload: DemoReviewRequest,
-) -> DemoInterpretationRecord:
+    payload: PlanReviewRequest,
+) -> PlanInterpretationRecord:
     try:
         run = _authorized_run(
             session,
@@ -285,7 +285,7 @@ def append_interpretation_review(
         review_working_copy_repository.remove(session, run_id=run.id, user_id=current_user.id)
         session.commit()
         session.refresh(review)
-        return DemoInterpretationRecord(
+        return PlanInterpretationRecord(
             run=run,
             candidate=candidate,
             review=review,
@@ -295,7 +295,7 @@ def append_interpretation_review(
             observed_wiring=document.get("observed_wiring",[]),
             routing_context=_routing_context(session, run),
         )
-    except DemoInterpretationError:
+    except PlanInterpretationError:
         session.rollback()
         raise
     except IntegrityError:

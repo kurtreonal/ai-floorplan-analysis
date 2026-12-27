@@ -18,17 +18,17 @@ from app.routing.endpoint_connections import connect_touching_endpoints
 from app.repositories.analysis_settings_repository import latest_elevation, latest_scales
 
 
-SAFE_ERROR_MESSAGE = "The demo interpretation operation could not be completed."
+SAFE_ERROR_MESSAGE = "The plan interpretation operation could not be completed."
 
 
-class DemoInterpretationError(RuntimeError):
+class PlanInterpretationError(RuntimeError):
     def __init__(self, code: str) -> None:
         self.code = code
         super().__init__(SAFE_ERROR_MESSAGE)
 
 
 @dataclass(frozen=True)
-class DemoInterpretationRecord:
+class PlanInterpretationRecord:
     run: FloorPlanInterpretationRun
     candidate: FloorPlanInterpretationCandidate
     review: FloorPlanInterpretationReview | None
@@ -58,7 +58,7 @@ def _routing_context(session, run):
 
 
 def _fail(code: str) -> None:
-    raise DemoInterpretationError(code)
+    raise PlanInterpretationError(code)
 
 
 def _candidate(run: FloorPlanInterpretationRun) -> FloorPlanInterpretationCandidate:
@@ -127,7 +127,7 @@ def retrieve_interpretation(
     current_user: User,
     floor_plan_id: int,
     processing_job_id: int | None = None,
-) -> DemoInterpretationRecord:
+) -> PlanInterpretationRecord:
     try:
         run = _authorized_run(
             session,
@@ -156,7 +156,7 @@ def retrieve_interpretation(
                                  drawing_name=drawing_name)
         document = connect_touching_endpoints(candidate, document)
         generated=document['generated_wiring']
-        return DemoInterpretationRecord(
+        return PlanInterpretationRecord(
             run=run,
             candidate=candidate,
             review=review,
@@ -168,7 +168,7 @@ def retrieve_interpretation(
             draft_review=inherited or None,
             routing_context=_routing_context(session, run),
         )
-    except DemoInterpretationError:
+    except PlanInterpretationError:
         raise
     except SQLAlchemyError:
         session.rollback()

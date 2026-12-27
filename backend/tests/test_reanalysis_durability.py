@@ -2,14 +2,14 @@ from copy import deepcopy
 
 import numpy as np
 
-from app.ai.floor_plan_interpretation.demo_cv import interpret_floor_plan_demo, preprocessing_configuration
+from app.ai.floor_plan_interpretation.baseline_cv import interpret_floor_plan_baseline, preprocessing_configuration
 from app.ai.floor_plan_interpretation.reviewed_reference import inherit_review_draft
 from app.ai.floor_plan_interpretation.candidate import CandidateHostProvenance, build_candidate_envelope
 from datetime import UTC, datetime
 
 
 def candidate():
-    return build_candidate_envelope(interpret_floor_plan_demo(np.full((100, 100, 3), 255, np.uint8)),
+    return build_candidate_envelope(interpret_floor_plan_baseline(np.full((100, 100, 3), 255, np.uint8)),
         CandidateHostProvenance(candidate_run_id='a'*32, processing_job_id=1,
             floor_plan_source_id=1, floor_plan_page_id=1, source_artifact_id=1,
             source_page_number=1, source_sha256='a'*64, source_artifact_sha256='b'*64,

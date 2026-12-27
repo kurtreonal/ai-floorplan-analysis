@@ -215,14 +215,14 @@ def plan_view(db, user, review_id):
     if latest_action(db, review_id) is None:
         raise HTTPException(404, 'Saved draft not found.')
     from app.services.approved_draft_presentation import drawing
-    from app.services.interpretation_records import DemoInterpretationError, _candidate
+    from app.services.interpretation_records import PlanInterpretationError, _candidate
     from app.services.legend_glyph_service import publication_artwork
     project = db.get(Project, floor.project_id)
     try:
         layout = dict(id=f'review-{review.id}', floor_id=floor.id, floor_name=floor.name,
                       version=review.revision_number, kind='sent_draft', **drawing(review, run))
         scores = detector_scores(_candidate(run).payload.warnings, layout['draft']['symbols'])
-    except DemoInterpretationError:
+    except PlanInterpretationError:
         raise HTTPException(422, 'This saved plan cannot be shown. Open it in its workspace and save it again.') from None
     return publication_artwork(db, dict(project=dict(id=project.id, name=project.name), layouts=[layout], scores=scores))
 

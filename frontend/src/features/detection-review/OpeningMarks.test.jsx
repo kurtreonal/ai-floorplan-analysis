@@ -6,13 +6,13 @@ vi.mock('react-konva', () => {
   const node = tag => function Mock({ children, text, ...props }) { return <div data-konva={tag} data-name={props.name} ref={element => { if (element) element.konvaProps = props }}>{text}{children}</div> }
   return Object.fromEntries(['Stage', 'Layer', 'Group', 'Image', 'Line', 'Rect', 'Circle', 'Text', 'Arrow'].map(tag => [tag, node(tag)]))
 })
-import { DemoInterpretationCanvas } from './DemoInterpretationCanvas.jsx'
+import { PlanCanvas } from './PlanCanvas.jsx'
 afterEach(cleanup)
 
 const door = { id: 'manual-opening-0001', disposition: 'added', kind: 'door', points: [{ x: 60, y: 50 }, { x: 80, y: 50 }] }
 const draft = { walls: [{ id: 'wall-0001', disposition: 'accepted', start: { x: 50, y: 50 }, end: { x: 250, y: 50 } }], rooms: [], symbols: [], wirings: [], openings: [door, { ...door, id: 'manual-opening-0002', disposition: 'rejected' }] }
 const LAYERS = { source: false, walls: true, rooms: false, symbols: false }
-const plan = props => render(<DemoInterpretationCanvas width={400} height={300} draft={draft} layers={LAYERS} scaleMeters={20} newOpening={{ kind: 'window', width: 1 }} {...props}/>).container
+const plan = props => render(<PlanCanvas width={400} height={300} draft={draft} layers={LAYERS} scaleMeters={20} newOpening={{ kind: 'window', width: 1 }} {...props}/>).container
 const named = (view, name) => view.querySelector(`[data-name="${name}"]`)
 /** The mouse of a test: the plan starts at 0,0 and is not zoomed. */
 const at = (x, y) => ({ evt: {}, target: { attrs: {}, position() {}, getStage: () => ({ getPointerPosition: () => ({ x, y }), getRelativePointerPosition: () => ({ x, y }), getAbsoluteTransform: () => ({ copy: () => ({ invert: () => ({ point: p => p }) }) }) }) } })

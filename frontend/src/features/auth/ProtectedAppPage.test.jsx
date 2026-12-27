@@ -20,8 +20,8 @@ vi.mock('../projects/HomePage.jsx', () => ({ AdminHome: () => <p>admin home</p>,
 vi.mock('../projects/ProjectsPage.jsx', () => ({ ProjectsPage: ({ role, clientFilter }) => <p>project list {role} {clientFilter}</p> }))
 vi.mock('../projects/NewProjectPage.jsx', () => ({ NewProjectPage: () => <p>new project</p> }))
 vi.mock('../projects/ProjectDetailPage.jsx', () => ({ ProjectDetailPage: () => <p>project</p> }))
-vi.mock('../detection-review/DemoInterpretationPage.jsx', () => ({
-  DemoInterpretationPage: ({session}) => <p>workspace role {session?.user?.role}</p>,
+vi.mock('../detection-review/PlanEditorPage.jsx', () => ({
+  PlanEditorPage: ({session}) => <p>workspace role {session?.user?.role}</p>,
 }))
 vi.mock('../detection-review/DetectionReviewPage.jsx', () => ({
   DetectionReviewPage: ({ projectId, floorPlanId, processingJobId }) => (

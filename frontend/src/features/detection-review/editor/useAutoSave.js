@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { discardWorkingCopy, saveWorkingCopy } from '../../../api/demoInterpretation.js'
+import { discardWorkingCopy, saveWorkingCopy } from '../../../api/planInterpretation.js'
 
 const PAUSE = 800, RETRY = 5000
 const LISTS = ['walls', 'rooms', 'symbols', 'wirings', 'openings']

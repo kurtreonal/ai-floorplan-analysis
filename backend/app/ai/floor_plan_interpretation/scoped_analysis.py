@@ -16,7 +16,7 @@ PREFIXES=dict(ocr='ocr',scales='scale',walls='wall',rooms='room',openings='openi
 
 def raster_configuration_versions():
     """Pin geometry/contact algorithms, not only the detector checkpoint."""
-    from app.ai.floor_plan_interpretation.demo_cv import EVIDENCE_VERSION as cv_version
+    from app.ai.floor_plan_interpretation.baseline_cv import EVIDENCE_VERSION as cv_version
     from app.ai.floor_plan_interpretation.automatic_wiring import EVIDENCE_VERSION as wire_version
     from app.ai.floor_plan_interpretation.device_contact_evidence import EVIDENCE_VERSION as contact_version
     from app.ai.floor_plan_interpretation.fixture_wiring import CONFIGURATION as fixture_configuration

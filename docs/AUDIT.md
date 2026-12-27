@@ -9,7 +9,6 @@ simplification work. Finished items are removed; their full notes are in Git his
 | Item | Where |
 |---|---|
 | Older pages without data | §5 |
-| "Demo" names | §5 |
 | Package barrel imports | §5 |
 
 ## 2. Test status (27 December 2026)
@@ -56,8 +55,10 @@ Each as its own change:
 
 - [x] **Very large files** (27 December 2026). The five largest are split by responsibility and
   nothing they do changed. `REPOSITORY_REFERENCE.md` §3 names the new files.
-- [ ] **"Demo" names.** Rename the leftover `DemoInterpretation*` / `demo_*` files, components and
-  classes. API paths, error codes, stored JSON, table names and activity names stay as they are.
+- [x] **"Demo" names** (27 December 2026). Files, components and classes say what they are:
+  `PlanEditorPage`, `PlanCanvas`, `plan_interpretation`, `baseline_cv`, `baseline_worker`. Kept as
+  they were: API paths, error codes, the stored provider `demo_cv_baseline`, saved identities
+  and the `AUTO_START_DEMO_WORKER` setting. `PlanDemo.jsx` is the demo on the landing page.
 - [ ] **Older pages without data.** Found devices, saved 2D layout, saved 3D view, their
   routing panels, saved estimates and `frontend/src/components/workspace.css`. Nothing in
   today's app can fill them (panel audit A-02). Removing them waits for the owner's decision.

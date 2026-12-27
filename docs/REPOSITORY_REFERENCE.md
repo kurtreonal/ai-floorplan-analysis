@@ -53,7 +53,7 @@ FastAPI  app.main:create_app()  (http://localhost:8000)
    ├─ geometry/ + routing/   canonical geometry, A* routing, measurements
    ├─ ai/            preprocessing, wall_detection, symbol_detection (YOLO power80),
    │                 floor_plan_interpretation, ocr
-   └─ workers/       interpretation_worker (AUTO_START_INTERPRETATION_WORKER), demo_worker
+   └─ workers/       interpretation_worker (AUTO_START_INTERPRETATION_WORKER), baseline_worker
    ▼
 MySQL / MariaDB  ved_electrical  (XAMPP, 127.0.0.1:3306, user ved_app)
 Files            UPLOAD/PROCESSED/DETECTION/PREVIEW/REPORT_DIR  (originals are never overwritten)
@@ -148,7 +148,7 @@ D:\Tools\graphify-venv\Scripts\graphify.exe explain "resolve_current_user" --gra
 D:\Tools\graphify-venv\Scripts\graphify.exe path "SignInPage" "get_current_user" --graph D:\VED-graphify\graphify-out\graph.json
 ```
 
-What the graph shows: the most-connected project abstractions are `User`, `FloorPlan`, `ProcessingJob`, `Settings` and `get_engine()`. (`ha()` and `ja()` are the vendored minified Draco decoder in `frontend/public/studio-devices/draco/`; ignore them.) There is one import cycle, between `connectedWiring.js` and `wireJunctions.js` in `features/detection-review/`. The weakest-cohesion areas are the shared UI kit (`Button`), the 3D/test community and `DemoInterpretationPage.jsx`, which are the candidates for splitting later.
+What the graph shows: the most-connected project abstractions are `User`, `FloorPlan`, `ProcessingJob`, `Settings` and `get_engine()`. (`ha()` and `ja()` are the vendored minified Draco decoder in `frontend/public/studio-devices/draco/`; ignore them.) There is one import cycle, between `connectedWiring.js` and `wireJunctions.js` in `features/detection-review/`. The weakest-cohesion areas are the shared UI kit (`Button`), the 3D/test community and `PlanEditorPage.jsx`, which are the candidates for splitting later.
 
 ## 9. Exact lists: where to get them
 

@@ -3,7 +3,7 @@ import { Button } from '../../components/ui/button.jsx'
 import { PageLoading } from '../../components/ui/loading.jsx'
 import { NativeSelect } from '../../components/ui/native-select.jsx'
 import { cn } from '../../lib/utils.js'
-import { DemoInterpretationCanvas as PlanCanvas } from '../detection-review/DemoInterpretationCanvas.jsx'
+import { PlanCanvas } from '../detection-review/PlanCanvas.jsx'
 import { Viewer3DErrorBoundary } from '../viewer-3d/Viewer3DErrorBoundary.jsx'
 import { layoutName, planOf } from './clientPlan.js'
 

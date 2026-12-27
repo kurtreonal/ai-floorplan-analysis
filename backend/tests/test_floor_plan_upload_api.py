@@ -300,7 +300,7 @@ class FloorPlanUploadApiTests(unittest.TestCase):
         from app.ai.floor_plan_interpretation.candidate import FloorPlanInterpretationCandidate
         from app.services.interpretation_processing_service import process_interpretation_job
         from app.models import FloorPlanInterpretationRun
-        from tests.test_demo_processing_worker import floor_plan_png
+        from tests.test_baseline_processing_worker import floor_plan_png
         mapping={i:(f'Test fixture {i}',f'test:L{i}') for i in range(80)}
         self.settings.processed_dir=self.test_upload_directory/'processed'
         self.settings.processed_dir.mkdir(parents=True)

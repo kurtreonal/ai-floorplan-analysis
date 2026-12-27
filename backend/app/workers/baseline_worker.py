@@ -11,7 +11,7 @@ from sqlalchemy import select
 from app.core.config import get_settings
 from app.core.database import get_session_factory
 from app.models import ProcessingJob
-from app.services.demo_processing_service import DemoProcessingError, process_demo_job
+from app.services.baseline_processing_service import BaselineProcessingError, process_baseline_job
 
 
 def _next_queued_job_id(session) -> int | None:
@@ -26,7 +26,7 @@ def _next_queued_job_id(session) -> int | None:
     )
 
 
-def run_demo_worker(
+def run_baseline_worker(
     *,
     stop_event: threading.Event,
     worker_identity: str,
@@ -42,13 +42,13 @@ def run_demo_worker(
                 job_id = _next_queued_job_id(session)
                 if job_id is not None:
                     try:
-                        run = process_demo_job(
+                        run = process_baseline_job(
                             session,
                             job_id=job_id,
                             worker_identity=worker_identity,
                             settings=worker_settings,
                         )
-                    except DemoProcessingError as error:
+                    except BaselineProcessingError as error:
                         print(
                             f"job_id={job_id} status=failed code={error.code}",
                             flush=True,
@@ -60,12 +60,12 @@ def run_demo_worker(
                             flush=True,
                         )
         except Exception as error:
-            print(f"demo worker unavailable: {type(error).__name__}", flush=True)
+            print(f"baseline worker unavailable: {type(error).__name__}", flush=True)
         stop_event.wait(poll_seconds)
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run the bounded local demo worker.")
+    parser = argparse.ArgumentParser(description="Run the bounded local baseline worker.")
     parser.add_argument("--job-id", type=int)
     parser.add_argument("--once", action="store_true")
     parser.add_argument("--poll-seconds", type=float, default=1.0)
@@ -84,13 +84,13 @@ def main() -> int:
             job_id = requested_job_id or _next_queued_job_id(session)
             if job_id is not None:
                 try:
-                    run = process_demo_job(
+                    run = process_baseline_job(
                         session,
                         job_id=job_id,
                         worker_identity=worker_identity,
                         settings=settings,
                     )
-                except DemoProcessingError as error:
+                except BaselineProcessingError as error:
                     print(f"job_id={job_id} status=failed code={error.code}", flush=True)
                     if requested_job_id is not None:
                         return 1

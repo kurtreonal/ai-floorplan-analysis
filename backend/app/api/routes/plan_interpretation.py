@@ -6,11 +6,11 @@ from sqlalchemy.orm import Session
 from app.api.dependencies import require_roles
 from app.core.database import get_db
 from app.models import User
-from app.schemas.demo_interpretation import (
-    DemoInterpretationResponse,
-    DemoLayoutSaveRequest,
-    DemoReviewRequest,
-    DemoReviewResponse,
+from app.schemas.plan_interpretation import (
+    PlanInterpretationResponse,
+    PlanLayoutSaveRequest,
+    PlanReviewRequest,
+    PlanReviewResponse,
     WorkingCopyRequest,
     WorkingCopyResponse,
     WorkingCopySaved,
@@ -18,13 +18,13 @@ from app.schemas.demo_interpretation import (
 from app.schemas.layout import LayoutResponse
 from app.services import review_working_copy_service
 from app.services.interpretation_records import (
-    DemoInterpretationError, DemoInterpretationRecord, retrieve_interpretation,
+    PlanInterpretationError, PlanInterpretationRecord, retrieve_interpretation,
 )
 from app.services.interpretation_review_service import append_interpretation_review
 from app.services.approved_layout_service import save_approved_interpretation_layout
 
 
-router = APIRouter(tags=["demo floor-plan interpretation"])
+router = APIRouter(tags=["floor-plan interpretation"])
 
 GENERIC_MESSAGE = 'VED could not complete this plan request. Please try again.'
 # What the Designer must fix for each known error (panel audit A-04). Keyed by the
@@ -67,7 +67,7 @@ MESSAGES = {
 }
 
 
-def _error(error: DemoInterpretationError) -> HTTPException:
+def _error(error: PlanInterpretationError) -> HTTPException:
     status_code = {
         "AUTHORIZATION_DENIED": status.HTTP_403_FORBIDDEN,
         "DATASET_APPROVER_AUTHORITY_INVALID": status.HTTP_403_FORBIDDEN,
@@ -136,15 +136,15 @@ def _error(error: DemoInterpretationError) -> HTTPException:
     )
 
 
-def _review(record: DemoInterpretationRecord) -> DemoReviewResponse | None:
+def _review(record: PlanInterpretationRecord) -> PlanReviewResponse | None:
     if record.review is None or record.review_document is None:
         return None
     document = dict(record.review_document)
     candidate_run_id = document.pop("candidate_run_id", None)
     if candidate_run_id != record.run.candidate_run_id:
-        raise DemoInterpretationError("REVIEW_INTEGRITY_FAILED")
+        raise PlanInterpretationError("REVIEW_INTEGRITY_FAILED")
     document.pop("opening_defaults", None)  # The editor uses today's sizes, in routing_context.
-    return DemoReviewResponse(
+    return PlanReviewResponse(
         id=record.review.id,
         candidate_run_id=record.run.candidate_run_id,
         revision_number=record.review.revision_number,
@@ -154,8 +154,8 @@ def _review(record: DemoInterpretationRecord) -> DemoReviewResponse | None:
     )
 
 
-def _response(record: DemoInterpretationRecord) -> DemoInterpretationResponse:
-    return DemoInterpretationResponse(
+def _response(record: PlanInterpretationRecord) -> PlanInterpretationResponse:
+    return PlanInterpretationResponse(
         candidate_run_id=record.run.candidate_run_id,
         processing_job_id=record.run.processing_job_id,
         floor_plan_id=record.run.floor_plan_id,
@@ -173,14 +173,14 @@ def _response(record: DemoInterpretationRecord) -> DemoInterpretationResponse:
 
 @router.get(
     "/api/floor-plans/{floor_plan_id}/interpretation",
-    response_model=DemoInterpretationResponse,
+    response_model=PlanInterpretationResponse,
 )
 def get_interpretation(
     floor_plan_id: Annotated[int, Path(gt=0)],
     processing_job_id: Annotated[int | None, Query(gt=0)] = None,
     current_user: User = Depends(require_roles("ADMIN", "DESIGNER")),
     session: Session = Depends(get_db),
-) -> DemoInterpretationResponse:
+) -> PlanInterpretationResponse:
     try:
         return _response(
             retrieve_interpretation(
@@ -190,7 +190,7 @@ def get_interpretation(
                 processing_job_id=processing_job_id,
             )
         )
-    except DemoInterpretationError as error:
+    except PlanInterpretationError as error:
         raise _error(error) from None
 
 
@@ -206,7 +206,7 @@ def get_working_copy(
 ):
     try:
         return review_working_copy_service.read(session, current_user=current_user, floor_plan_id=floor_plan_id, processing_job_id=processing_job_id)
-    except DemoInterpretationError as error:
+    except PlanInterpretationError as error:
         raise _error(error) from None
 
 
@@ -219,7 +219,7 @@ def put_working_copy(
 ):
     try:
         return review_working_copy_service.write(session, current_user=current_user, floor_plan_id=floor_plan_id, payload=payload)
-    except DemoInterpretationError as error:
+    except PlanInterpretationError as error:
         raise _error(error) from None
 
 
@@ -233,21 +233,21 @@ def delete_working_copy(
 ) -> None:
     try:
         review_working_copy_service.discard(session, current_user=current_user, floor_plan_id=floor_plan_id, processing_job_id=processing_job_id, version=version)
-    except DemoInterpretationError as error:
+    except PlanInterpretationError as error:
         raise _error(error) from None
 
 
 @router.post(
     "/api/floor-plans/{floor_plan_id}/interpretation/reviews",
-    response_model=DemoInterpretationResponse,
+    response_model=PlanInterpretationResponse,
     status_code=status.HTTP_201_CREATED,
 )
 def post_interpretation_review(
-    payload: DemoReviewRequest,
+    payload: PlanReviewRequest,
     floor_plan_id: Annotated[int, Path(gt=0)],
     current_user: User = Depends(require_roles("DESIGNER")),
     session: Session = Depends(get_db),
-) -> DemoInterpretationResponse:
+) -> PlanInterpretationResponse:
     try:
         return _response(
             append_interpretation_review(
@@ -257,7 +257,7 @@ def post_interpretation_review(
                 payload=payload,
             )
         )
-    except DemoInterpretationError as error:
+    except PlanInterpretationError as error:
         raise _error(error) from None
 
 
@@ -267,7 +267,7 @@ def post_interpretation_review(
     status_code=status.HTTP_201_CREATED,
 )
 def post_interpretation_layout(
-    payload: DemoLayoutSaveRequest,
+    payload: PlanLayoutSaveRequest,
     project_id: Annotated[int, Path(gt=0)],
     project_floor_id: Annotated[int, Path(gt=0)],
     floor_plan_id: Annotated[int, Path(gt=0)],
@@ -286,7 +286,7 @@ def post_interpretation_layout(
             expected_layout_version_number=payload.expected_layout_version_number,
             idempotency_key=payload.idempotency_key,
         )
-    except DemoInterpretationError as error:
+    except PlanInterpretationError as error:
         raise _error(error) from None
     return LayoutResponse(
         id=record.id,

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { getProtectedRouteRedirect } from './authRoutes.js'
 import {
-  getDemoInterpretationHref, getLayoutHref, getProjectHref,
+  getPlanEditorHref, getLayoutHref, getProjectHref,
   getMessagesHref, getPeopleHref, getReviewHref, getReviewsHref, getViewer3dHref, getEstimateHref, parseProjectRoute,
 } from './projectRoutes.js'
 
@@ -73,10 +73,10 @@ describe('project hash routes', () => {
 
   it('parses and builds an exact unified interpretation route', () => {
     expect(parseProjectRoute('/app/projects/15/floors/9/floor-plans/81/interpretation/103')).toEqual({
-      view: 'demo-interpretation', projectId: 15, projectFloorId: 9,
+      view: 'plan-editor', projectId: 15, projectFloorId: 9,
       floorPlanId: 81, processingJobId: 103,
     })
-    expect(getDemoInterpretationHref(15, 9, 81, 103)).toBe(
+    expect(getPlanEditorHref(15, 9, 81, 103)).toBe(
       '#/app/projects/15/floors/9/floor-plans/81/interpretation/103',
     )
   })

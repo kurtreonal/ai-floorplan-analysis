@@ -17,7 +17,7 @@ from app.ai.floor_plan_interpretation import (
     CandidateHostProvenance,
     InferenceParameter,
     build_candidate_envelope,
-    interpret_floor_plan_demo,
+    interpret_floor_plan_baseline,
 )
 from app.core.config import Settings
 from app.core.database import get_engine
@@ -62,10 +62,10 @@ def synthetic_plan():
     return image
 
 
-class DemoInterpretationApiTests(unittest.TestCase):
+class PlanInterpretationApiTests(unittest.TestCase):
     @staticmethod
     def candidate_payload():
-        return interpret_floor_plan_demo(synthetic_plan())
+        return interpret_floor_plan_baseline(synthetic_plan())
 
     @classmethod
     def setUpClass(cls):
@@ -839,8 +839,8 @@ class DemoInterpretationApiTests(unittest.TestCase):
         wire = {"id": "manual-wiring-0001", "disposition": "unresolved",
                 "points": [{"x": 20.0, "y": 30.0}, {"x": 80.0, "y": 90.0}],
                 "completeness": "partial", "elevation_meters": None}
-        from app.schemas.demo_interpretation import DemoObservedWiringReview
-        wire=DemoObservedWiringReview.model_validate(wire).model_dump()
+        from app.schemas.plan_interpretation import PlanObservedWiringReview
+        wire=PlanObservedWiringReview.model_validate(wire).model_dump()
         payload["observed_wiring"] = [wire]
         first = self.client.post(review_path, json=payload)
         self.assertEqual(first.status_code, 201)

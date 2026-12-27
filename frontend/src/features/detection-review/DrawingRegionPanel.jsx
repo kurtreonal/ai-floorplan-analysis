@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { fetchProcessingJob, startDrawingRegionProcessing } from '../../api/processingJobs.js'
-import { getDemoInterpretationHref } from '../../routes/projectRoutes.js'
+import { getPlanEditorHref } from '../../routes/projectRoutes.js'
 import { Button } from '../../components/ui/button.jsx'
 import { Loading } from '../../components/ui/loading.jsx'
 import { CardMore, Note, NumberField, SmallButton } from './editor/CardParts.jsx'
@@ -106,7 +106,7 @@ export function DrawingRegionPanel({ record, region, onRegionChange, onSelectReg
     </>}
     {running && <><Loading label="Reading the plan…" plain/><SmallButton className="self-start" onClick={() => setRefresh(value => value + 1)}>Check again</SmallButton></>}
     {state.message && <p role={state.status === 'error' ? 'alert' : 'status'} className={state.status === 'error' ? 'm-0 text-[15px] text-destructive' : 'm-0 text-[15px]'}>{state.message}</p>}
-    {jobStatus === 'completed' && <><Note role="status">The plan is ready.</Note><Button asChild variant="secondary" size="sm" className="self-start"><a href={getDemoInterpretationHref(projectId, projectFloorId, floorPlanId, jobId)}>Open the new version</a></Button></>}
+    {jobStatus === 'completed' && <><Note role="status">The plan is ready.</Note><Button asChild variant="secondary" size="sm" className="self-start"><a href={getPlanEditorHref(projectId, projectFloorId, floorPlanId, jobId)}>Open the new version</a></Button></>}
     {['failed', 'cancelled'].includes(jobStatus) && <><p role="alert" className="m-0 text-[15px] text-destructive">VED could not read this part. {state.job.error_message || ''}</p><SmallButton className="self-start" onClick={() => {
       requestRef.current = null
       onFreezeRegion?.(null)

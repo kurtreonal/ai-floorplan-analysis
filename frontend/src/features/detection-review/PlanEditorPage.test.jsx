@@ -5,19 +5,19 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import { workflowRequest } from '../../api/clientWorkflow.js'
-import { DemoInterpretationApiError, fetchDemoInterpretation, fetchWorkingCopy, saveDemoLayout, saveDemoReview, saveWorkingCopy } from '../../api/demoInterpretation.js'
+import { PlanInterpretationApiError, fetchPlanInterpretation, fetchWorkingCopy, savePlanLayout, savePlanReview, saveWorkingCopy } from '../../api/planInterpretation.js'
 import { listFloorPlans } from '../../api/floorPlans.js'
 import { fetchProject } from '../../api/projects.js'
 import { fetchReviewImage } from '../../api/reviewImages.js'
 import { fetchSymbolLegends } from '../../api/symbolLegends.js'
 import { BOMPanel } from '../estimation/BOMPanel.jsx'
-import { DemoInterpretationPage } from './DemoInterpretationPage.jsx'
+import { PlanEditorPage } from './PlanEditorPage.jsx'
 
 const shown = vi.hoisted(() => ({ flat: null, solid: null }))
-vi.mock('./DemoInterpretationCanvas.jsx', () => ({ DemoInterpretationCanvas: props => { shown.flat = props; return <div data-testid="flat-plan"/> } }))
+vi.mock('./PlanCanvas.jsx', () => ({ PlanCanvas: props => { shown.flat = props; return <div data-testid="flat-plan"/> } }))
 vi.mock('./DraftRoomPreview.jsx', () => ({ DraftRoomPreview: props => { shown.solid = props; return <div data-testid="solid-plan"/> } }))
 vi.mock('../estimation/BOMPanel.jsx', () => ({ BOMPanel: vi.fn(() => <div>Full price table</div>) }))
-vi.mock('../../api/demoInterpretation.js', async () => ({ ...(await vi.importActual('../../api/demoInterpretation.js')), fetchDemoInterpretation: vi.fn(), fetchWorkingCopy: vi.fn(), saveWorkingCopy: vi.fn(), discardWorkingCopy: vi.fn(async () => null), saveDemoReview: vi.fn(), saveDemoLayout: vi.fn() }))
+vi.mock('../../api/planInterpretation.js', async () => ({ ...(await vi.importActual('../../api/planInterpretation.js')), fetchPlanInterpretation: vi.fn(), fetchWorkingCopy: vi.fn(), saveWorkingCopy: vi.fn(), discardWorkingCopy: vi.fn(async () => null), savePlanReview: vi.fn(), savePlanLayout: vi.fn() }))
 vi.mock('../../api/clientWorkflow.js', async () => ({ ...(await vi.importActual('../../api/clientWorkflow.js')), workflowRequest: vi.fn() }))
 vi.mock('../../api/projects.js', async () => ({ ...(await vi.importActual('../../api/projects.js')), fetchProject: vi.fn() }))
 vi.mock('../../api/floorPlans.js', async () => ({ ...(await vi.importActual('../../api/floorPlans.js')), listFloorPlans: vi.fn() }))
@@ -34,7 +34,7 @@ const record = {
   } },
 }
 /** A copy of the record, changed by `edit(payload, copy)`. */
-function plan(edit) { const copy = structuredClone(record); edit?.(copy.candidate.payload, copy); fetchDemoInterpretation.mockResolvedValue(copy); return copy }
+function plan(edit) { const copy = structuredClone(record); edit?.(copy.candidate.payload, copy); fetchPlanInterpretation.mockResolvedValue(copy); return copy }
 const wires = (...segments) => payload => { payload.observed_routes = { state: 'partial', segments } }
 
 class LoadedImage {
@@ -55,9 +55,9 @@ beforeEach(() => {
   listFloorPlans.mockReset().mockResolvedValue([{ id: 3, original_filename: 'ground.png' }])
   fetchReviewImage.mockReset().mockResolvedValue(new Blob(['png'], { type: 'image/png' }))
   fetchSymbolLegends.mockReset().mockResolvedValue([{ id: 9, class_id: 4, name: 'Approved light' }])
-  saveDemoReview.mockReset().mockImplementation(async (_floorPlanId, body) => ({ ...structuredClone(record), review: { id: 1, reviewed_by_user_id: 2, created_at: '2026-09-09T00:00:00Z', ...body,
+  savePlanReview.mockReset().mockImplementation(async (_floorPlanId, body) => ({ ...structuredClone(record), review: { id: 1, reviewed_by_user_id: 2, created_at: '2026-09-09T00:00:00Z', ...body,
     revision_number: (body.expected_revision_number || 0) + 1, symbols: body.symbols.map(symbol => ({ ...symbol, class_id: 4, class_name: 'Approved light' })) } }))
-  saveDemoLayout.mockReset()
+  savePlanLayout.mockReset()
   fetchWorkingCopy.mockReset().mockResolvedValue(null)
   saveWorkingCopy.mockReset().mockImplementation(async (id, body) => ({ version: body.expected_version + 1 }))
   vi.stubGlobal('Image', LoadedImage)
@@ -70,8 +70,8 @@ beforeEach(() => {
 })
 afterEach(() => {
   // Only an Admin's approval makes a layout. Nothing in the editor may write one.
-  expect(saveDemoLayout).not.toHaveBeenCalled()
-  for (const [, body] of saveDemoReview.mock.calls) expect(body).toMatchObject({ review_complete: false, approved_for_layout: false })
+  expect(savePlanLayout).not.toHaveBeenCalled()
+  for (const [, body] of savePlanReview.mock.calls) expect(body).toMatchObject({ review_complete: false, approved_for_layout: false })
   cleanup(); vi.clearAllMocks(); vi.unstubAllGlobals()
 })
 
@@ -82,7 +82,7 @@ function withBOM(bom) {
   onTestFinished(() => BOMPanel.mockImplementation(usual))
 }
 async function open(props) {
-  const view = render(<DemoInterpretationPage session={{ user: { role: 'DESIGNER' } }} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} {...props}/>)
+  const view = render(<PlanEditorPage session={{ user: { role: 'DESIGNER' } }} projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} {...props}/>)
   await screen.findByTestId('flat-plan')
   return view
 }
@@ -96,15 +96,15 @@ const draft = () => shown.flat.draft
 const counts = () => ['walls', 'rooms', 'symbols'].map(list => draft()[list].length)
 async function solid() { press('View 3D'); await screen.findByTestId('solid-plan') }
 async function save() {
-  const before = saveDemoReview.mock.calls.length
+  const before = savePlanReview.mock.calls.length
   press('Save draft')
-  await waitFor(() => expect(saveDemoReview).toHaveBeenCalledTimes(before + 1))
+  await waitFor(() => expect(savePlanReview).toHaveBeenCalledTimes(before + 1))
   await waitFor(() => expect(shown.flat.notice?.text).toMatch(/^Saved as version/))
-  return saveDemoReview.mock.calls.at(-1)[1]
+  return savePlanReview.mock.calls.at(-1)[1]
 }
 /** Opens the plan again as the server has it after the last save. */
 async function reopen(view, source = {}) {
-  fetchDemoInterpretation.mockResolvedValue({ ...await saveDemoReview.mock.results.at(-1).value, ...source })
+  fetchPlanInterpretation.mockResolvedValue({ ...await savePlanReview.mock.results.at(-1).value, ...source })
   view.unmount()
   return open()
 }
@@ -125,11 +125,11 @@ describe('opening a plan', () => {
     expect(screen.queryByRole('alert')).toBeNull()
     expect(screen.getByRole('button', { name: 'Send for review' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: /approve|canonical|connect walls|drawing region/i })).toBeNull()
-    expect(saveDemoReview).not.toHaveBeenCalled()
+    expect(savePlanReview).not.toHaveBeenCalled()
   })
   it('says why a plan cannot be opened and leads back to the project', async () => {
-    fetchDemoInterpretation.mockRejectedValue(new DemoInterpretationApiError('You may not open this plan.', 403, 'FORBIDDEN'))
-    render(<DemoInterpretationPage session={{ user: { role: 'DESIGNER' } }} projectId={1} floorPlanId={3} processingJobId={4}/>)
+    fetchPlanInterpretation.mockRejectedValue(new PlanInterpretationApiError('You may not open this plan.', 403, 'FORBIDDEN'))
+    render(<PlanEditorPage session={{ user: { role: 'DESIGNER' } }} projectId={1} floorPlanId={3} processingJobId={4}/>)
     expect((await screen.findByRole('alert')).textContent).toMatch(/may not open this plan/)
     expect(screen.getByRole('link').getAttribute('href')).toBe('#/app/projects/1')
   })
@@ -223,7 +223,7 @@ describe('finding and showing things', () => {
     expect(JSON.stringify(shown.solid.draft)).toBe(geometry)
     expect(inputs()).toEqual(before)
     expect(screen.getByRole('button', { name: 'Undo' }).disabled).toBe(true)
-    expect(saveDemoReview).not.toHaveBeenCalled()
+    expect(savePlanReview).not.toHaveBeenCalled()
   })
   it('hides and shows layers for both views at once', async () => {
     await open()
@@ -235,7 +235,7 @@ describe('finding and showing things', () => {
     await solid()
     expect(shown.solid.layers.wirings).toBe(false)
     expect(shown.solid.layers.rooms).toBe(true)
-    expect(saveDemoReview).not.toHaveBeenCalled()
+    expect(savePlanReview).not.toHaveBeenCalled()
   })
   it('keeps the full price table in its own layer, one step away from the plan', async () => {
     withBOM({ planning: { allowed_symbol_legend_ids: [9], display_groups: [], items: [], cost_summary: { currencies: {} } } })
@@ -716,7 +716,7 @@ describe('saving and sending', () => {
     expect(screen.getByRole('button', { name: 'Save draft' }).disabled).toBe(false)
     press('Undo')
     expect(draft()).toEqual(saved)
-    expect(saveDemoReview).not.toHaveBeenCalled()
+    expect(savePlanReview).not.toHaveBeenCalled()
   })
   it('opens the saved plan when the kept changes cannot be read, and never asks for them without a designer', async () => {
     fetchWorkingCopy.mockRejectedValue(new Error('offline'))
@@ -732,7 +732,7 @@ describe('saving and sending', () => {
     pick('symbol', 'symbol-0001')
     type('Type', '9')
     const body = await save()
-    expect(saveDemoReview.mock.calls[0][0]).toBe(3)
+    expect(savePlanReview.mock.calls[0][0]).toBe(3)
     expect(body.symbols).toEqual([expect.objectContaining({ id: 'symbol-0001', symbol_legend_id: 9 })])
     expect(shown.flat.notice.text).toBe('Saved as version 1.')
     expect(screen.queryByRole('button', { name: 'Save draft' })).toBeNull() // Nothing is left to save.
@@ -741,7 +741,7 @@ describe('saving and sending', () => {
     expect(shown.flat.notice.text).toBe('Saved as version 2.')
   })
   it('says why an old reading of the plan can no longer be saved, and keeps the work on screen', async () => {
-    saveDemoReview.mockRejectedValue(new DemoInterpretationApiError('The demo interpretation operation could not be completed.', 409, 'STALE_INTERPRETATION_RUN'))
+    savePlanReview.mockRejectedValue(new PlanInterpretationApiError('The plan interpretation operation could not be completed.', 409, 'STALE_INTERPRETATION_RUN'))
     await open()
     pick('symbol', 'symbol-0001')
     type('Type', '9')
@@ -760,7 +760,7 @@ describe('saving and sending', () => {
     fireEvent.change(within(dialog).getByRole('textbox'), { target: { value: ' Please check the kitchen. ' } })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Send for review' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-    expect(saveDemoReview).toHaveBeenCalledOnce()
+    expect(savePlanReview).toHaveBeenCalledOnce()
     expect(workflowRequest.mock.calls.find(([, options]) => options?.method === 'POST')).toEqual(['/projects/1/floor-plans/3/submission', { method: 'POST', body: { candidate_run_id: record.candidate_run_id, revision_number: 1, note: 'Please check the kitchen.' } }])
     expect(screen.queryByRole('button', { name: 'Send for review' })).toBeNull()
   })
@@ -771,7 +771,7 @@ describe('saving and sending', () => {
     press('Show the first one')
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(shown.flat.selected).toMatchObject({ kind: 'symbol', id: 'symbol-0001' })
-    expect(saveDemoReview).not.toHaveBeenCalled()
+    expect(savePlanReview).not.toHaveBeenCalled()
   })
   it('keeps the dialog and says so when the plan cannot be sent, and does not save twice', async () => {
     await open()
@@ -786,6 +786,6 @@ describe('saving and sending', () => {
     send()
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(submission).toMatchObject({ status: 'submitted', revision_number: 1 })
-    expect(saveDemoReview).toHaveBeenCalledOnce()
+    expect(savePlanReview).toHaveBeenCalledOnce()
   })
 })

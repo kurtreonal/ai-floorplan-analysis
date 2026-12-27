@@ -28,7 +28,7 @@ from app.models import (
     Role,
     User,
 )
-from app.services.demo_processing_service import process_demo_job
+from app.services.baseline_processing_service import process_baseline_job
 
 
 def floor_plan_png() -> bytes:
@@ -41,8 +41,8 @@ def floor_plan_png() -> bytes:
     return output.getvalue()
 
 
-class DemoProcessingWorkerTests(unittest.TestCase):
-    process = staticmethod(process_demo_job)
+class BaselineProcessingWorkerTests(unittest.TestCase):
+    process = staticmethod(process_baseline_job)
     expected_attempts = 1
     expected_provider = "demo_cv_baseline"
     assert_page_outcome = False

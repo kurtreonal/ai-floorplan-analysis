@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from app.ai.floor_plan_interpretation.candidate import (
     CandidateHostProvenance, CandidateWarning, InferenceParameter, build_candidate_envelope,
 )
-from app.ai.floor_plan_interpretation.demo_cv import (
+from app.ai.floor_plan_interpretation.baseline_cv import (
     EVIDENCE_VERSION as CV_EVIDENCE_VERSION, preprocessing_configuration,
 )
 from app.ai.floor_plan_interpretation.chromatic_walls import CONFIGURATION as CHROMATIC_CONFIGURATION

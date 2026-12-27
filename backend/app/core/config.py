@@ -99,7 +99,7 @@ class Settings(BaseSettings):
     # The durable U13 worker owns queued analysis jobs in local development.
     # Production deployments should run an explicitly managed worker process.
     auto_start_interpretation_worker: bool = True
-    # Retained for the legacy standalone demo-worker rollback command only.
+    # Retained for the legacy standalone baseline_worker rollback command only.
     auto_start_demo_worker: bool = False
     wiring_recovery_maximum_windows: int = Field(default=64,ge=1,le=512)
     wiring_recovery_maximum_seconds: float = Field(default=90,ge=1,le=600)

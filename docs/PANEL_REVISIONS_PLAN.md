@@ -81,7 +81,7 @@ labor; R2 updates it.
   (`backend/app/services/draft_bom_service.py`), the captured estimate
   (`backend/app/services/estimate_service.py`) and the PDF/CSV/XLSX exports.
 - Confirm S26: Designers can already place devices manually
-  (`frontend/src/features/detection-review/DemoInterpretationPage.jsx`).
+  (`frontend/src/features/detection-review/PlanEditorPage.jsx`).
 - Output: `docs/audits/PANEL_REVISION_AUDIT.md` with steps, pass/fail, repro, severity,
   owning file and proposed fix ticket.
 - Acceptance: every role's flow covered; cost comparison recorded; every defect mapped to
@@ -454,7 +454,7 @@ labor; R2 updates it.
   each proposal names the rule that produced it; no walls or rooms → 422.
 
 **T6.3 Suggestion when a device is placed** (S26, S27) — depends on T6.1
-- After `onPlaceDevice` in `DemoInterpretationPage.jsx`, show a non-blocking hint from a
+- After `onPlaceDevice` in `PlanEditorPage.jsx`, show a non-blocking hint from a
   read-only suggestion endpoint.
 - Acceptance: hints only show rule text from the database.
 

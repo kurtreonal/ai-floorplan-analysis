@@ -13,7 +13,7 @@ import numpy as np
 
 from app.ai.floor_plan_interpretation import experimental_symbol_detector as detector
 from app.ai.floor_plan_interpretation.candidate import FloorPlanInterpretationPayload
-from app.ai.floor_plan_interpretation.demo_cv import interpret_floor_plan_demo
+from app.ai.floor_plan_interpretation.baseline_cv import interpret_floor_plan_baseline
 
 
 class _FakeModel:
@@ -110,7 +110,7 @@ class ExperimentalSymbolDetectorTests(TestCase):
         self.assertEqual(len(candidates), 4)
         self.assertIn((54.0, 64.0, 74.0, 84.0), [row["bbox"] for row in candidates])
         np.testing.assert_array_equal(image, original)
-        payload = detector.with_trained_symbol_proposals(interpret_floor_plan_demo(image), candidates)
+        payload = detector.with_trained_symbol_proposals(interpret_floor_plan_baseline(image), candidates)
         self.assertIsInstance(payload, FloorPlanInterpretationPayload)
         self.assertEqual(len(payload.symbols.items), 4)
         self.assertTrue(all(item.mapping_state == "unknown" and item.catalog_class_id is None
@@ -145,7 +145,7 @@ class ExperimentalSymbolDetectorTests(TestCase):
              patch.object(detector, "_linked_model", return_value=_FakeLinkedModel()):
             candidates, truncated = detector.locate(image, linked=True)
         payload = detector.with_trained_symbol_proposals(
-            interpret_floor_plan_demo(image), candidates, truncated, linked=True)
+            interpret_floor_plan_baseline(image), candidates, truncated, linked=True)
         self.assertEqual(payload.symbols.items[0].observed_label, "Troffer lights")
         self.assertTrue(all(item.mapping_state == "unknown" for item in payload.symbols.items))
         self.assertTrue(any("five linked legend IDs" in warning.message for warning in payload.warnings))
@@ -157,7 +157,7 @@ class ExperimentalSymbolDetectorTests(TestCase):
                 {"bbox": (21, 0, 41, 20), "class_id": 3, "score": .7, "tile_origin": (0, 0)}]
         self.assertEqual(len(detector.fuse(rows)), 2)
         payload = detector.with_trained_symbol_proposals(
-            interpret_floor_plan_demo(np.full((100, 100, 3), 255, dtype=np.uint8)),
+            interpret_floor_plan_baseline(np.full((100, 100, 3), 255, dtype=np.uint8)),
             detector.fuse(rows), truncated=True)
         self.assertEqual(payload.symbols.state, "partial")
         self.assertTrue(payload.symbols.truncated)
@@ -180,7 +180,7 @@ class ExperimentalSymbolDetectorTests(TestCase):
         self.assertEqual(winner["localization_observations"], tuple(original))
         self.assertEqual(rows, original)
         payload = detector.with_trained_symbol_proposals(
-            interpret_floor_plan_demo(np.full((100, 100, 3), 255, dtype=np.uint8)),
+            interpret_floor_plan_baseline(np.full((100, 100, 3), 255, dtype=np.uint8)),
             fused, catalog={"classes": {1: ("Outlet", "test:outlet")},
                             "dataset_sha256": "a" * 64})
         symbol = payload.symbols.items[0]

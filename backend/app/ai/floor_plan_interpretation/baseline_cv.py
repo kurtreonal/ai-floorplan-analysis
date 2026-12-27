@@ -32,19 +32,19 @@ from app.ai.floor_plan_interpretation.fixture_wiring import CONFIGURATION as FIX
 
 MAXIMUM_IMAGE_EDGE = 4096
 MAXIMUM_IMAGE_PIXELS = 60_000_000
-SAFE_ERROR_MESSAGE = "The local demo floor-plan interpretation failed."
+SAFE_ERROR_MESSAGE = "The local floor-plan interpretation failed."
 # Bump when preprocessing/structural evidence changes; independent of symbol weights.
 EVIDENCE_VERSION = "cv-raster-tolerant-paired-wall-bands-v18"
 
 
-class DemoCVError(RuntimeError):
+class BaselineCVError(RuntimeError):
     def __init__(self, code: str) -> None:
         self.code = code
         super().__init__(SAFE_ERROR_MESSAGE)
 
 
 @dataclass(frozen=True)
-class DemoCVParameters:
+class BaselineCVParameters:
     maximum_walls: int = 300
     maximum_rooms: int = 100
     maximum_symbols: int = 500
@@ -63,7 +63,7 @@ class DemoCVParameters:
             )
             or not 0 < self.minimum_room_area_ratio < self.maximum_room_area_ratio < 1
         ):
-            raise DemoCVError("INVALID_CONFIGURATION")
+            raise BaselineCVError("INVALID_CONFIGURATION")
 
 
 def wall_parameters(width, height, maximum_walls=300):
@@ -78,7 +78,7 @@ def preprocessing_configuration(width, height):
     """Actual source-pixel configuration, not a paper-size/DPI assumption."""
     return dict(version=EVIDENCE_VERSION, color='RGB-to-gray', resize='none',
                 threshold='adaptive-gaussian', block_size=max(31, round(min(width, height)*.09)) | 1,
-                threshold_c=12, continuity_c=8, parameters=asdict(DemoCVParameters()),
+                threshold_c=12, continuity_c=8, parameters=asdict(BaselineCVParameters()),
                 walls=asdict(wall_parameters(width, height)),
                 chromatic_walls=CHROMATIC_CONFIGURATION.copy(), paired_wall_boundaries=PAIRED_CONFIGURATION.copy(), switch_gang_policy='provisional-switch-gang-count-v1', wall_band_geometry='qualified-band-centres-v2',
                 wall_junctions='source-supported-overshoot-trim-dedup-v3',
@@ -96,13 +96,13 @@ def _validate_image(source: object) -> np.ndarray:
         or source.shape[0] <= 0
         or source.shape[1] <= 0
     ):
-        raise DemoCVError("INVALID_IMAGE")
+        raise BaselineCVError("INVALID_IMAGE")
     height, width = source.shape[:2]
     if (
         max(width, height) > MAXIMUM_IMAGE_EDGE
         or width * height > MAXIMUM_IMAGE_PIXELS
     ):
-        raise DemoCVError("UNSAFE_DIMENSIONS")
+        raise BaselineCVError("UNSAFE_DIMENSIONS")
     return source
 
 
@@ -194,7 +194,7 @@ def _plan_bounds(ink: np.ndarray) -> tuple[int, int, int, int]:
 def _room_boundaries(
     ink: np.ndarray,
     plan_bounds: tuple[int, int, int, int],
-    parameters: DemoCVParameters,
+    parameters: BaselineCVParameters,
 ) -> tuple[tuple[tuple[tuple[int, int], ...], ...], bool]:
     x, y, width, height = plan_bounds
     plan_ink = ink[y : y + height, x : x + width]
@@ -299,7 +299,7 @@ def with_final_wall_rooms(payload):
         cv2.line(ink,(round(wall.start.x),round(wall.start.y)),(round(wall.end.x),round(wall.end.y)),
                  255,max(2,round(wall.estimated_thickness_pixels or 2)))
     rooms, seen, truncated = [], set(), False
-    parameters = DemoCVParameters()
+    parameters = BaselineCVParameters()
     for region in payload.regions:
         if region.kind != 'plan_region':
             continue
@@ -331,7 +331,7 @@ def with_final_wall_rooms(payload):
 def _symbol_circles(
     grayscale: np.ndarray,
     plan_bounds: tuple[int, int, int, int],
-    parameters: DemoCVParameters,
+    parameters: BaselineCVParameters,
 ) -> tuple[tuple[tuple[int, int, int], ...], bool]:
     x, y, width, height = plan_bounds
     cropped = grayscale[y : y + height, x : x + width]
@@ -391,16 +391,16 @@ def _collection_state(items: tuple[object, ...], truncated: bool = False) -> str
     return "completed" if items else "empty"
 
 
-def interpret_floor_plan_demo(
+def interpret_floor_plan_baseline(
     source_rgb: np.ndarray,
     *,
-    parameters: DemoCVParameters | None = None,
+    parameters: BaselineCVParameters | None = None,
     selected_drawing: bool = False,
 ) -> FloorPlanInterpretationPayload:
     """Produce review-only source-pixel proposals using local deterministic CV."""
-    selected = parameters or DemoCVParameters()
-    if not isinstance(selected, DemoCVParameters) or type(selected_drawing) is not bool:
-        raise DemoCVError("INVALID_CONFIGURATION")
+    selected = parameters or BaselineCVParameters()
+    if not isinstance(selected, BaselineCVParameters) or type(selected_drawing) is not bool:
+        raise BaselineCVError("INVALID_CONFIGURATION")
     source = _validate_image(source_rgb)
     height, width = source.shape[:2]
     try:
@@ -448,10 +448,10 @@ def interpret_floor_plan_demo(
             cv2.line(room_ink, (wall.start.x, wall.start.y), (wall.end.x, wall.end.y),
                      255, max(2, round(wall.estimated_thickness_pixels or 2)))
         room_boundaries, rooms_truncated = _room_boundaries(room_ink, plan_bounds, selected)
-    except DemoCVError:
+    except BaselineCVError:
         raise
     except Exception:
-        raise DemoCVError("INFERENCE_FAILED") from None
+        raise BaselineCVError("INFERENCE_FAILED") from None
 
     evidence_ref = ("region:region-0001",)
     walls = tuple(

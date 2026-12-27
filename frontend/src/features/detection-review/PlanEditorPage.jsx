@@ -9,7 +9,7 @@ import { BOMPanel } from '../estimation/BOMPanel.jsx'
 import { useProjectMessages } from '../messages/projectMessagesContext.js'
 import { AddLayoutDialog, PlanLayoutDialog, RenameDialog } from '../projects/PlanDialogs.jsx'
 import { planName } from '../projects/planDetails.js'
-import { DemoInterpretationCanvas } from './DemoInterpretationCanvas.jsx'
+import { PlanCanvas } from './PlanCanvas.jsx'
 import { describeReviewSymbol } from './devicePresentation.js'
 import { EditorDialogs } from './editor/EditorDialogs.jsx'
 import { EditorSide } from './editor/EditorSide.jsx'
@@ -97,7 +97,7 @@ function PlanEditor({ editor, projectId, projectFloorId, floorPlanId, session })
 
   return <div data-theme="light" className="plan-editor @container/ed relative h-dvh min-h-155 overflow-hidden bg-[#fafbfc] text-base text-foreground [container-type:size]">
     <div inert={bill || undefined} className="contents">
-      <div hidden={view !== '2d'} className="absolute inset-0"><DemoInterpretationCanvas active={view === '2d'} image={state.image} width={plane.width_pixels} height={plane.height_pixels} draft={draft}
+      <div hidden={view !== '2d'} className="absolute inset-0"><PlanCanvas active={view === '2d'} image={state.image} width={plane.width_pixels} height={plane.height_pixels} draft={draft}
         selected={editor.focusWiring && !editor.repairPlacement ? { ...editor.effectiveSelection, repairPointIndex: editor.repairEndpoint } : editor.effectiveSelection} focusRequest={editor.viewportFocus} onSelect={select}
         layers={layers} tool={tool} editingSession={editor.editingSession} notice={notice} warning={warning} asks={asks} route={route} onToolChange={setTool} presentations={presentations} blueprintOpacity={editor.blueprintOpacity}
         analysisRegion={editor.analysisRegion} onAnalysisRegionChange={region => { editor.setAnalysisRegion(region); if (region && tool === 'region') { setTool('select'); setScalePanel('view') } }}
@@ -145,7 +145,7 @@ function PlanEditor({ editor, projectId, projectFloorId, floorPlanId, session })
   </div>
 }
 
-export function DemoInterpretationPage(props) {
+export function PlanEditorPage(props) {
   const editor = usePlanEditor(props), { status, error } = editor.state
   if (status === 'loading') return <PageLoading label="Opening the plan…" className="min-h-dvh"/>
   if (status === 'error') return <section className="grid min-h-dvh place-content-center gap-4 p-6 text-center"><h1 className="m-0 text-2xl font-semibold">The plan could not be opened</h1><p role="alert" className="m-0">{error}</p><Button asChild variant="outline" className="justify-self-center"><a href={getProjectHref(props.projectId)}>Back to the project</a></Button></section>

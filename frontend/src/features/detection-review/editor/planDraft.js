@@ -1,5 +1,5 @@
 // The working copy of a plan: how it starts from a saved record, and the words for what can go wrong.
-import { DemoInterpretationApiError } from '../../../api/demoInterpretation.js'
+import { PlanInterpretationApiError } from '../../../api/planInterpretation.js'
 import { LayoutApiError } from '../../../api/layouts.js'
 import { connectTouchingWireEndpoints } from '../deviceConnections.js'
 import { autoLinkSymbols, describeReviewSymbol } from '../devicePresentation.js'
@@ -86,7 +86,7 @@ export function errorMessage(error) {
   if (error?.code === 'STALE_REVIEW_REVISION') return 'A newer review revision exists. Reload before saving.'
   if (error?.code === 'STALE_INTERPRETATION_RUN') return 'This analysis has been superseded. Open the latest result from the project to edit and save; this historical result stays preserved.'
   if (error?.code === 'STALE_LAYOUT_VERSION') return 'A newer canonical layout exists. Reload before saving.'
-  return error instanceof DemoInterpretationApiError || error instanceof LayoutApiError
+  return error instanceof PlanInterpretationApiError || error instanceof LayoutApiError
     ? error.message
     : 'The floor-plan review could not be completed.'
 }

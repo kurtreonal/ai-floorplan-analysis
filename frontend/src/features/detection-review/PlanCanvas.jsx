@@ -32,7 +32,7 @@ import { selectionItems } from './workspaceSelection.js'
 // The squared paper behind the plan: a thin line every 10 pixels and a stronger one every 50.
 const GRID_PAPER = { backgroundColor: '#fafbfc', backgroundImage: 'linear-gradient(#aab8c655 1px, transparent 1px), linear-gradient(90deg, #aab8c655 1px, transparent 1px), linear-gradient(#c8d1db66 1px, transparent 1px), linear-gradient(90deg, #c8d1db66 1px, transparent 1px)', backgroundSize: '50px 50px, 50px 50px, 10px 10px, 10px 10px' }
 
-export function DemoInterpretationCanvas({
+export function PlanCanvas({
   active = true,
   image,
   width,

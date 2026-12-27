@@ -19,23 +19,23 @@ ReviewDisposition = Literal["accepted", "corrected", "added", "rejected", "unres
 MarkerState = Literal["complete", "pending", "not_applicable"]
 
 
-class DemoSchema(BaseModel):
+class PlanSchema(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
 
 OpeningSwing = Literal['start_left', 'start_right', 'end_left', 'end_right']
 
 
-class DemoPoint(DemoSchema):
+class PlanPoint(PlanSchema):
     x: Finite
     y: Finite
 
 
-class DemoWallReview(DemoSchema):
+class PlanWallReview(PlanSchema):
     id: EntityId
     disposition: ReviewDisposition
-    start: DemoPoint
-    end: DemoPoint
+    start: PlanPoint
+    end: PlanPoint
     estimated_thickness_pixels: Positive | None = None
     thickness_meters: Positive | None = None
     height_meters: Positive | None = None
@@ -55,17 +55,17 @@ class DemoWallReview(DemoSchema):
         return self
 
 
-class DemoRoomReview(DemoSchema):
+class PlanRoomReview(PlanSchema):
     id: EntityId
     disposition: ReviewDisposition
     name: Annotated[str, Field(min_length=1, max_length=255)] | None = None
-    boundary: Annotated[list[DemoPoint], Field(min_length=3, max_length=256)]
+    boundary: Annotated[list[PlanPoint], Field(min_length=3, max_length=256)]
 
 
-class DemoSymbolReview(DemoSchema):
+class PlanSymbolReview(PlanSchema):
     id: EntityId
     disposition: ReviewDisposition
-    center: DemoPoint
+    center: PlanPoint
     symbol_legend_id: Annotated[StrictInt, Field(gt=0)] | None = None
     custom_unit_price: Annotated[StrictInt | StrictFloat, Field(ge=0, le=1_000_000_000, allow_inf_nan=False)] | None = None
     mounting_height_meters: Annotated[StrictInt | StrictFloat, Field(ge=0, le=100, allow_inf_nan=False)] | None = None
@@ -86,11 +86,11 @@ class DemoSymbolReview(DemoSchema):
         return value
 
 
-class DemoOpeningReview(DemoSchema):
+class PlanOpeningReview(PlanSchema):
     id: EntityId
     disposition: ReviewDisposition
     kind: Literal["door", "window"]
-    points: Annotated[list[DemoPoint], Field(min_length=2, max_length=256)]
+    points: Annotated[list[PlanPoint], Field(min_length=2, max_length=256)]
     # Unset means the shared default applies. Swing names the end with the hinges and the
     # side the door opens to, looking from the first point to the second.
     sill_height_meters: Annotated[StrictInt | StrictFloat, Field(ge=0, le=100, allow_inf_nan=False)] | None = None
@@ -113,14 +113,14 @@ class DemoOpeningReview(DemoSchema):
         return value
 
 
-class DemoPanelReview(DemoSchema):
+class PlanPanelReview(PlanSchema):
     id: EntityId
     disposition: ReviewDisposition
     name: Annotated[str, Field(min_length=1, max_length=255)] | None = None
-    points: Annotated[list[DemoPoint], Field(min_length=2, max_length=256)]
+    points: Annotated[list[PlanPoint], Field(min_length=2, max_length=256)]
 
 
-class DemoScaleEvidenceReview(DemoSchema):
+class PlanScaleEvidenceReview(PlanSchema):
     id: EntityId
     disposition: ReviewDisposition
     text: Annotated[str, Field(min_length=1, max_length=1000)]
@@ -128,7 +128,7 @@ class DemoScaleEvidenceReview(DemoSchema):
     real_world_meters: Annotated[StrictInt | StrictFloat, Field(gt=0, le=10_000)]
 
 
-class DemoDeviceAttachment(DemoSchema):
+class PlanDeviceAttachment(PlanSchema):
     symbol_id: EntityId
     terminal_id: Annotated[str, Field(pattern=r'^[A-Za-z0-9_.:-]{1,128}$')] | None = None
     point_index: Annotated[StrictInt, Field(ge=0, le=2047)]
@@ -136,7 +136,7 @@ class DemoDeviceAttachment(DemoSchema):
     source_connection_id: Annotated[str, Field(pattern=r'^connection-[0-9]{4,}$')] | None = None
     source_candidate_run_id: Annotated[str, Field(pattern=r'^[0-9a-f]{32}$')] | None = None
     evidence_kind: Literal['boundary_contact', 'symbol_occlusion', 'inline_device'] | None = None
-    observed_anchor: DemoPoint | None = None
+    observed_anchor: PlanPoint | None = None
     geometry_version: Literal['center_replace_v0','source_preserving_v1'] = 'center_replace_v0'
 
     @model_validator(mode='after')
@@ -158,12 +158,12 @@ class DemoDeviceAttachment(DemoSchema):
         return result
 
 
-class DemoJunctionAttachment(DemoSchema):
+class PlanJunctionAttachment(PlanSchema):
     junction_id: Annotated[str, Field(pattern=r'^junction-[0-9]{4}$')]
     point_index: Annotated[StrictInt, Field(ge=0, le=2047)]
     source_candidate_run_id: Annotated[str, Field(pattern=r'^[0-9a-f]{32}$')] | None = None
     source_junction_id: Annotated[str, Field(pattern=r'^junction-[0-9]{4}$')] | None = None
-    observed_anchor: DemoPoint | None = None
+    observed_anchor: PlanPoint | None = None
 
     @model_validator(mode='after')
     def complete_source_evidence(self):
@@ -178,10 +178,10 @@ class DemoJunctionAttachment(DemoSchema):
         return {key:item for key,item in value.items() if item is not None}
 
 
-class DemoObservedWiringReview(DemoSchema):
+class PlanObservedWiringReview(PlanSchema):
     id: EntityId
     disposition: ReviewDisposition
-    points: Annotated[list[DemoPoint], Field(min_length=2, max_length=2048)]
+    points: Annotated[list[PlanPoint], Field(min_length=2, max_length=2048)]
     completeness: Literal["complete", "partial", "unreadable"]
     elevation_meters: Annotated[StrictInt | StrictFloat, Field(ge=-1000, le=10000, allow_inf_nan=False)] | None = None
     height_above_floor_meters: Annotated[StrictInt | StrictFloat, Field(ge=-1000, le=10000, allow_inf_nan=False)] | None = None
@@ -190,8 +190,8 @@ class DemoObservedWiringReview(DemoSchema):
     installation_method: Literal["concealed_under_floor", "concealed_in_ceiling", "unknown"] = "unknown"
     wiring_legend_id: Annotated[StrictInt, Field(gt=0)] | None = None
     wiring_legend_name: Annotated[str, Field(max_length=255)] | None = None
-    device_attachments: Annotated[list[DemoDeviceAttachment], Field(max_length=512)] = []
-    junction_attachments: Annotated[list[DemoJunctionAttachment], Field(max_length=512)] = []
+    device_attachments: Annotated[list[PlanDeviceAttachment], Field(max_length=512)] = []
+    junction_attachments: Annotated[list[PlanJunctionAttachment], Field(max_length=512)] = []
     circuit_id: Annotated[str, Field(min_length=1, max_length=80)] | None = None
     vertex_ids: Annotated[list[Annotated[str, Field(pattern=r'^[A-Za-z0-9_.:-]{1,160}$')]], Field(max_length=2048)] | None = None
     network_lineage: Annotated[list[EntityId], Field(max_length=2048)] | None = None
@@ -232,7 +232,7 @@ class DemoObservedWiringReview(DemoSchema):
         return value
 
 
-class DemoGeneratedWiringReview(DemoObservedWiringReview):
+class PlanGeneratedWiringReview(PlanObservedWiringReview):
     """Editable, unmeasured routing draft; never an observed or approved circuit."""
     algorithm: Literal["astar"]
     source_device_id: EntityId
@@ -252,7 +252,7 @@ class DemoGeneratedWiringReview(DemoObservedWiringReview):
         return self
 
 
-class DemoCompletenessChecklist(DemoSchema):
+class PlanCompletenessChecklist(PlanSchema):
     symbols: MarkerState = "complete"
     walls: MarkerState = "complete"
     rooms: MarkerState = "complete"
@@ -274,7 +274,7 @@ class DemoCompletenessChecklist(DemoSchema):
         )
 
 
-class WorkingCopyDraft(DemoSchema):
+class WorkingCopyDraft(PlanSchema):
     """The editor's own lists as they are, half-drawn things too. The strict checks run when the plan is saved."""
     walls: list[dict[str, Any]]
     rooms: list[dict[str, Any]]
@@ -283,7 +283,7 @@ class WorkingCopyDraft(DemoSchema):
     openings: list[dict[str, Any]]
 
 
-class WorkingCopyRequest(DemoSchema):
+class WorkingCopyRequest(PlanSchema):
     candidate_run_id: Annotated[str, Field(min_length=1, max_length=200)]
     base_revision_number: Annotated[StrictInt, Field(ge=0)]
     # The version this window read or wrote last; 0 for the first one.
@@ -291,7 +291,7 @@ class WorkingCopyRequest(DemoSchema):
     draft: WorkingCopyDraft
 
 
-class WorkingCopySaved(DemoSchema):
+class WorkingCopySaved(PlanSchema):
     version: int
     updated_at: datetime
 
@@ -300,7 +300,7 @@ class WorkingCopyResponse(WorkingCopySaved):
     draft: WorkingCopyDraft
 
 
-class DemoDatasetApprovalDecision(DemoSchema):
+class PlanDatasetApprovalDecision(PlanSchema):
     decision: Literal["approved", "rejected"]
     assignment_id: Annotated[StrictInt, Field(gt=0)]
     approver_user_id: Annotated[StrictInt, Field(gt=0)]
@@ -308,7 +308,7 @@ class DemoDatasetApprovalDecision(DemoSchema):
     decision_notes: Annotated[str, Field(min_length=1, max_length=2000)]
 
 
-class DemoReviewRequest(DemoSchema):
+class PlanReviewRequest(PlanSchema):
     candidate_run_id: Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]
     expected_revision_number: Annotated[StrictInt, Field(gt=0)] | None
     review_complete: StrictBool
@@ -316,19 +316,19 @@ class DemoReviewRequest(DemoSchema):
     wall_thickness_meters: Positive | None
     wall_height_meters: Positive | None
     evidence_notes: Annotated[str, Field(min_length=1, max_length=1000)]
-    walls: Annotated[list[DemoWallReview], Field(max_length=2048)]
-    rooms: Annotated[list[DemoRoomReview], Field(max_length=2048)]
-    symbols: Annotated[list[DemoSymbolReview], Field(max_length=2048)]
-    openings: Annotated[list[DemoOpeningReview], Field(max_length=2048)] = []
-    panels: Annotated[list[DemoPanelReview], Field(max_length=2048)] = []
-    scale_evidence: Annotated[list[DemoScaleEvidenceReview], Field(max_length=2048)] = []
-    observed_wiring: Annotated[list[DemoObservedWiringReview], Field(max_length=2048)] = []
-    generated_wiring: Annotated[list[DemoGeneratedWiringReview], Field(max_length=2048)] = []
-    checklist: DemoCompletenessChecklist | None = None
+    walls: Annotated[list[PlanWallReview], Field(max_length=2048)]
+    rooms: Annotated[list[PlanRoomReview], Field(max_length=2048)]
+    symbols: Annotated[list[PlanSymbolReview], Field(max_length=2048)]
+    openings: Annotated[list[PlanOpeningReview], Field(max_length=2048)] = []
+    panels: Annotated[list[PlanPanelReview], Field(max_length=2048)] = []
+    scale_evidence: Annotated[list[PlanScaleEvidenceReview], Field(max_length=2048)] = []
+    observed_wiring: Annotated[list[PlanObservedWiringReview], Field(max_length=2048)] = []
+    generated_wiring: Annotated[list[PlanGeneratedWiringReview], Field(max_length=2048)] = []
+    checklist: PlanCompletenessChecklist | None = None
     # Kept only so stored documents and internal callers that send null still validate.
     # Dataset approval is PRE10 authority: an assigned VED AI Dataset Approver records
     # it separately. A review save must never carry one (AGENTS.md section 12).
-    dataset_approval: DemoDatasetApprovalDecision | None = None
+    dataset_approval: PlanDatasetApprovalDecision | None = None
 
     @model_validator(mode="after")
     def dataset_approval_is_not_client_authority(self):
@@ -349,12 +349,12 @@ class DemoReviewRequest(DemoSchema):
         return self
 
 
-class DemoReviewedSymbol(DemoSymbolReview):
+class PlanReviewedSymbol(PlanSymbolReview):
     class_id: int | None = None
     class_name: str | None = None
 
 
-class DemoReviewResponse(DemoSchema):
+class PlanReviewResponse(PlanSchema):
     id: int
     candidate_run_id: str
     revision_number: int
@@ -364,20 +364,20 @@ class DemoReviewResponse(DemoSchema):
     wall_thickness_meters: float | None = None
     wall_height_meters: float | None = None
     evidence_notes: str
-    walls: list[DemoWallReview] = []
-    rooms: list[DemoRoomReview] = []
-    symbols: list[DemoReviewedSymbol] = []
-    openings: list[DemoOpeningReview] = []
-    panels: list[DemoPanelReview] = []
-    scale_evidence: list[DemoScaleEvidenceReview] = []
-    observed_wiring: list[DemoObservedWiringReview] = []
-    generated_wiring: list[DemoGeneratedWiringReview] = []
-    checklist: DemoCompletenessChecklist | None = None
-    dataset_approval: DemoDatasetApprovalDecision | None = None
+    walls: list[PlanWallReview] = []
+    rooms: list[PlanRoomReview] = []
+    symbols: list[PlanReviewedSymbol] = []
+    openings: list[PlanOpeningReview] = []
+    panels: list[PlanPanelReview] = []
+    scale_evidence: list[PlanScaleEvidenceReview] = []
+    observed_wiring: list[PlanObservedWiringReview] = []
+    generated_wiring: list[PlanGeneratedWiringReview] = []
+    checklist: PlanCompletenessChecklist | None = None
+    dataset_approval: PlanDatasetApprovalDecision | None = None
     created_at: datetime
 
 
-class DemoRoutingContext(DemoSchema):
+class PlanRoutingContext(PlanSchema):
     scale_basis: Literal['unresolved','measured_page','ved_paper_ratio_draft','paper_ruler_draft','pdf_page_ratio','full_sheet_ratio','estimated_paper'] = 'unresolved'
     scale_approved: bool = False
     scale_reason: str | None = None
@@ -407,22 +407,22 @@ class DemoRoutingContext(DemoSchema):
     floor_elevation_meters: Annotated[float, Field(ge=-10000, le=10000, allow_inf_nan=False)] | None = None
 
 
-class DemoInterpretationResponse(DemoSchema):
+class PlanInterpretationResponse(PlanSchema):
     candidate_run_id: str
     processing_job_id: int
     floor_plan_id: int
     floor_plan_page_id: int
     candidate: FloorPlanInterpretationCandidate
-    review: DemoReviewResponse | None
-    observed_wiring: list[DemoObservedWiringReview] = []
-    generated_wiring: list[DemoGeneratedWiringReview] = []
+    review: PlanReviewResponse | None
+    observed_wiring: list[PlanObservedWiringReview] = []
+    generated_wiring: list[PlanGeneratedWiringReview] = []
     draft_wiring_limitations: list[str] = []
-    draft_walls: list[DemoWallReview] | None = None
+    draft_walls: list[PlanWallReview] | None = None
     draft_review: dict | None = None
-    routing_context: DemoRoutingContext = DemoRoutingContext()
+    routing_context: PlanRoutingContext = PlanRoutingContext()
 
 
-class DemoLayoutSaveRequest(DemoSchema):
+class PlanLayoutSaveRequest(PlanSchema):
     candidate_run_id: Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]
     review_revision_number: Annotated[StrictInt, Field(gt=0)]
     expected_layout_version_number: Annotated[StrictInt, Field(gt=0)] | None

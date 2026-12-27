@@ -18,10 +18,10 @@ from app.ai.floor_plan_interpretation.corpus_intake import (
     QualityReviewDecision,
     build_private_corpus_manifest,
 )
-from app.ai.floor_plan_interpretation.demo_cv import (
-    DemoCVError,
-    DemoCVParameters,
-    interpret_floor_plan_demo,
+from app.ai.floor_plan_interpretation.baseline_cv import (
+    BaselineCVError,
+    BaselineCVParameters,
+    interpret_floor_plan_baseline,
 )
 from app.ai.floor_plan_interpretation.legend_reference_pack import (
     CatalogLegendSnapshot,
@@ -83,9 +83,9 @@ __all__ = [
     "PermissionRecord",
     "QualityReviewDecision",
     "build_private_corpus_manifest",
-    "DemoCVError",
-    "DemoCVParameters",
-    "interpret_floor_plan_demo",
+    "BaselineCVError",
+    "BaselineCVParameters",
+    "interpret_floor_plan_baseline",
     "CatalogLegendSnapshot",
     "DrawingLegendMapping",
     "GlyphReference",
