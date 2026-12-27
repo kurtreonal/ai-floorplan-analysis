@@ -107,7 +107,7 @@ describe('register (U3)', () => {
     await openCodeStep()
     press('Use another email')
     await heading('Create your account')
-    expect(document.activeElement).toBe(screen.getByLabelText('Email'))
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Email')))
     expect(screen.getByLabelText('City or town').value).toBe('Imus, Cavite')
     expect(screen.getByLabelText('Password').value).toBe('test-only-value')
   })

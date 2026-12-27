@@ -88,7 +88,7 @@ it('asks in the page before it removes the client’s prices, and shows a proble
   fireEvent.click(screen.getByRole('button',{name:'Remove the list'}))
   await waitFor(()=>expect(screen.queryByRole('alertdialog')).toBeNull())
   expect(screen.queryByText('The client’s price list is in use.')).toBeNull()
-  expect(document.activeElement.textContent).toBe('Add the client’s prices')
+  await waitFor(() => expect(document.activeElement.textContent).toBe('Add the client’s prices'))
 })
 
 it('keeps the problem of an upload on the page, not in the question about removing', async () => {

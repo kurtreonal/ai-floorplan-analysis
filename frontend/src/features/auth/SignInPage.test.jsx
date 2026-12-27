@@ -56,7 +56,7 @@ describe('sign in', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('Email, username or password is incorrect.Check them and try again, or reset your password.')
     expect(screen.getByLabelText(NAME).value).toBe('liza@example.test')
     expect(screen.getByLabelText('Password').getAttribute('aria-invalid')).toBe('true')
-    expect(document.activeElement).toBe(screen.getByLabelText('Password'))
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Password')))
     expect(window.location.hash).toBe('#/signin')
   })
 
@@ -168,7 +168,7 @@ describe('forgot password', () => {
   it('sends a code, then saves the new password with it', async () => {
     await reachCode()
     expect(workflowRequest).toHaveBeenLastCalledWith('/auth/recover', { method: 'POST', body: { identifier: 'liza@example.test' } })
-    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Choose a new password' }))
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Choose a new password' })))
     expect(document.body.textContent).toMatch(/If the account exists/)
     workflowRequest.mockResolvedValue({})
     type('Code', '12345'); type('New password', NEW); press('Save the new password')

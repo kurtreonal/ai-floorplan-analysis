@@ -41,7 +41,7 @@ it('opens a project that only has a quotation, and keeps the answer on the page'
   expect(tabs()).toEqual(['Messages', 'Visits', 'History'])
   fireEvent.click(screen.getByRole('button', { name: 'Approve' })); fireEvent.click(screen.getByRole('button', { name: 'Yes, approve' }))
   const done = await screen.findByRole('heading', { name: 'You approved the quotation' })
-  expect(document.activeElement).toBe(done)
+  await waitFor(() => expect(document.activeElement).toBe(done))
   expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull()
 })
 
@@ -112,7 +112,7 @@ it('shows what was sent, and what came of the step before', async () => {
   serve({ '/client/projects': [{ ...PROJECT, workflow_stage: 'submitted' }], '/client/projects/5/files': [{ id: 1, name: 'Pending floor 1', plans: [{ id: 2, display_name: null, name: 'Pending floor 1 – Power layout', original_filename: 'ground.pdf' }] }] })
   open()
   expect((await screen.findByText('ground.pdf')).textContent).toBe('ground.pdfFloor 1, Power layout')
-  expect(document.activeElement.textContent).toBe('Your request was sent to VED.')
+  await waitFor(() => expect(document.activeElement.textContent).toBe('Your request was sent to VED.'))
   expect(screen.queryByRole('button', { name: 'Change these details' })).toBeNull()
 })
 
