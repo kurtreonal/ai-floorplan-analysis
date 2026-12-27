@@ -21,6 +21,7 @@ from PIL import Image, ImageDraw, ImageFont
 from app.ai.floor_plan_interpretation import experimental_symbol_detector as shared
 from app.ai.floor_plan_interpretation import multiclass_symbol_detector as multiclass
 from app.ai.floor_plan_interpretation.legend_equivalence import model_class_groups
+from app.ai.floor_plan_interpretation.orientation_consensus import restore_prediction
 
 
 def digest(path):
@@ -143,23 +144,43 @@ def run_scope(rgb, region, model, classes, dataset_hash, pdf_index=None, *, revi
     from app.services.interpretation_page_reading import _interpret_cv_scope
     trace = {}
     serving_locate, primitive_locate = multiclass.locate, shared.locate
+    serving_context = multiclass._locate_context
 
     def locate(image):
         passes = []
+        views = []
+        scale = multiclass.envelope()["detector_scale"]
+
+        def capture_view(pixels, *args):
+            # The serving detector reads the page once for each quarter turn.
+            views.append(pixels.shape[:2])
+            return serving_context(pixels, *args)
 
         def capture_pass(pixels, *, catalog):
             fused, truncated, raw, complete = locate_with_trace(pixels, model, classes,
                 catalog=catalog, locate_impl=primitive_locate)
-            passes.append(dict(raw=raw, fused=list(fused), uncapped_fused_count=len(complete),
-                truncated=truncated, tile_size=catalog.get("tile_size", shared.TILE_SIZE),
+            turn = len(views) - 1
+            height, width = views[-1][::-1] if turn % 2 else views[-1]
+
+            def to_source(row):
+                row = restore_prediction(row, width, height, turn)
+                return row if scale == 1.0 else multiclass._rescale_row(row, scale)
+
+            passes.append(dict(raw=[to_source(r) for r in raw], fused=[to_source(r) for r in fused],
+                uncapped_fused_count=len(complete), truncated=truncated, turn=turn,
+                tile_size=catalog.get("tile_size", shared.TILE_SIZE),
                 tile_stride=catalog.get("tile_stride", shared.TILE_STRIDE)))
             return fused, truncated
 
-        with patch.object(shared, "locate", side_effect=capture_pass):
+        with patch.object(shared, "locate", side_effect=capture_pass), \
+                patch.object(multiclass, "_locate_context", side_effect=capture_view):
             fused, truncated = serving_locate(image)
-        if not passes:
+        # Only rows carry the chosen turn. Without rows it is 0: another turn is chosen only for what it found.
+        chosen = next((r["orientation_assessment"]["selected_turn"] for r in fused if r.get("orientation_assessment")), 0)
+        used = [p for p in passes if p["turn"] == chosen]
+        if not used:
             raise ValueError("Serving localization policy produced no captured inference pass")
-        trace.update(**passes[-1], localization_passes=passes)
+        trace.update(**used[-1], localization_passes=passes)
         return fused, truncated
 
     with patch.object(multiclass, "locate", side_effect=locate), \
@@ -458,7 +479,8 @@ def evaluate(dataset, baseline, candidate, output, *, pdf_paths=(), skip_retenti
                 sheet_report["views"].append(dict(view=view_name, raw=len(trace["raw"]), fused=len(trace["fused"]),
                     retained=len(trace["retained"]), rejected=len(trace["rejected"]), truncated=trace["truncated"],
                     elapsed_seconds=trace["elapsed_seconds"], matches=trace["matches"],
-                    localization_passes=[dict(tile_size=p["tile_size"], tile_stride=p["tile_stride"],
+                    chosen_turn=trace["turn"],
+                    localization_passes=[dict(turn=p["turn"], tile_size=p["tile_size"], tile_stride=p["tile_stride"],
                         raw=len(p["raw"]), fused=len(p["fused"])) for p in trace["localization_passes"]]))
                 sheet_report["views"][-1].update(walls=trace["walls_count"], observed_paths=trace["wire_paths_count"],
                                                device_connections=trace["device_connections_count"])

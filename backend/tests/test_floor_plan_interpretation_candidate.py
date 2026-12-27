@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from app.ai.floor_plan_interpretation import (
+from app.ai.floor_plan_interpretation.candidate import (
     CandidateContractError,
     CandidateHostProvenance,
     build_candidate_envelope,

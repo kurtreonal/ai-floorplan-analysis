@@ -10,7 +10,7 @@ from PIL import Image
 from pydantic import ValidationError
 from pypdf import PdfWriter
 
-from app.ai.floor_plan_interpretation import (
+from app.ai.floor_plan_interpretation.corpus_intake import (
     CorpusIntakeError,
     CorpusIntakeRequest,
     PageIntakeMetadata,

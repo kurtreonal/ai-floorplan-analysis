@@ -4,7 +4,7 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from app.ai.floor_plan_interpretation import (
+from app.ai.floor_plan_interpretation.baseline_cv import (
     BaselineCVError,
     BaselineCVParameters,
     interpret_floor_plan_baseline,

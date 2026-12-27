@@ -360,8 +360,9 @@ Git history.
   dump (§3.3) is the supported path.
 - **Production hosting:** Vercel serves the frontend only. There is no hosted
   FastAPI backend.
-- **Large frontend chunks:** the Vite build warns about chunk size. Optimization
-  hasn't been done yet.
+- **Large frontend chunks:** pages are downloaded when someone opens them (27 December 2026,
+  `docs/AUDIT.md` §5). The Vite build still warns about Three.js and React-PDF, which cannot
+  be split usefully.
 - **Brand reference prices:** prices in `docs/catalog/device-brand-quotes-*.json`
   are dated public reference quotes, not negotiated VED prices. Admin must
   confirm them.

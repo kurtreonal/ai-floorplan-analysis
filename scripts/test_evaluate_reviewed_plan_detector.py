@@ -134,6 +134,51 @@ def test_evaluation_captures_real_dense_policy_and_correct_training_provenance(m
     monkeypatch.setattr(evaluator.multiclass, "PROFILE", "power80")
     result = run_scope(np.zeros((640, 640, 3), dtype=np.uint8), None, object(),
         {0: ("LED downlight", "approved:L1")}, "b" * 64)
-    assert observed == [256, 320]
-    assert [p["tile_size"] for p in result["localization_passes"]] == [256, 320]
+    # The detector reads the page in four quarter turns, each with both tile sizes.
+    assert observed == [256, 320] * 4
+    assert [(p["turn"], p["tile_size"]) for p in result["localization_passes"]] == [
+        (turn, size) for turn in range(4) for size in (256, 320)]
     assert result["tile_size"] == 320
+
+
+@pytest.mark.parametrize("chosen", [0, 1, 2, 3])
+@pytest.mark.parametrize("scale", [1.0, 2.0])
+def test_trace_uses_the_chosen_turn_in_the_coordinates_of_the_page(monkeypatch, chosen, scale):
+    from types import SimpleNamespace
+    import numpy as np
+    from app.ai.floor_plan_interpretation.candidate import ObservedRoutes
+    from app.ai.floor_plan_interpretation.orientation_consensus import restore_box
+    from app.services import interpretation_page_reading as worker
+    import evaluate_reviewed_plan_detector as evaluator
+
+    width, height = 400, 300
+    page = [[40, 60, 70, 80], [200, 90, 240, 110]]
+    calls = []
+
+    def capture(pixels, *_args, **_kwargs):
+        turn = len(calls)
+        calls.append(pixels.shape[:2])
+        # Turning the page box the other way round gives the box that this view would show.
+        boxes = [restore_box([v * scale for v in box], pixels.shape[1], pixels.shape[0], (4 - turn) % 4) for box in page]
+        rows = [dict(prediction(list(box), 0), score=.9 if turn == chosen else .6) for box in boxes]
+        return rows, False, rows, rows
+
+    def interpret(image, **_kwargs):
+        worker.multiclass.locate(image)
+        return SimpleNamespace(symbols=SimpleNamespace(items=()), walls=SimpleNamespace(items=()),
+            regions=(), observed_routes=ObservedRoutes(state="empty"), model_dump=lambda **_kwargs: {})
+
+    monkeypatch.setattr(worker, "_interpret_cv_scope", interpret)
+    monkeypatch.setattr(evaluator, "locate_with_trace", capture)
+    monkeypatch.setattr(evaluator.multiclass, "PROFILE", "power80")
+    options = {**evaluator.multiclass.ENVELOPE_DEFAULTS, "detector_scale": scale}
+    monkeypatch.setattr(evaluator.multiclass, "envelope", lambda _overrides=None: options)
+    result = run_scope(np.zeros((height, width, 3), dtype=np.uint8), None, object(),
+        {0: ("Duplex outlet", "approved:L1")}, "b" * 64)
+    assert len(calls) == 4
+    assert result["turn"] == chosen
+    for stage in ("raw", "fused"):
+        assert [r["bbox"] for r in result[stage]] == [pytest.approx(box) for box in page]
+        assert {r["score"] for r in result[stage]} == {.9}
+    assert all([r["bbox"] for r in p["raw"]] == [pytest.approx(box) for box in page]
+               for p in result["localization_passes"])

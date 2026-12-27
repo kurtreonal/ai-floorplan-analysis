@@ -11,7 +11,7 @@ from pathlib import Path
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPOSITORY_ROOT / "backend"))
 
-from app.ai.floor_plan_interpretation import (  # noqa: E402
+from app.ai.floor_plan_interpretation.corpus_intake import (  # noqa: E402
     CorpusIntakeError,
     CorpusIntakeRequest,
     build_private_corpus_manifest,
