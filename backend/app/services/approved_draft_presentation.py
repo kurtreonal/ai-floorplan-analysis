@@ -7,7 +7,7 @@ from app.services.draft_approval_service import latest_action, latest_plan_decis
 
 FIELDS = {
     'walls': {'id','disposition','start','end','thickness_meters','height_meters','estimated_thickness_pixels'},
-    'rooms': {'id','disposition','name','boundary'},
+    'rooms': {'id','disposition','name','boundary','floor_finish'},
     'symbols': {'id','disposition','center','class_name','class_id','symbol_legend_id','mounting_height_meters',
         'mounting_wall_id','mounting_reference','mounting_height_source','terminal_offset_meters'},
     'openings': {'id','disposition','kind','points','sill_height_meters','top_height_meters','swing'},
@@ -36,14 +36,24 @@ def geometry_document(saved):
     return result
 
 
-def drawing(db, review, run):
+def current_sizes(db, run):
+    from app.services.interpretation_records import _routing_context
+    sizes = _routing_context(db, run)
+    return {key: sizes.get(key) for key in SIZE_FIELDS}
+
+
+def drawing(db, review, run, project_id):
     """One saved revision for a read-only plan view: its page size, geometry and sizes, nothing else.
 
+    An approved revision keeps the sizes its published materials were measured with. One that waits for a decision,
+    or was approved before sizes were captured, has today's.
     Never includes candidate diagnostics, storage paths or a newer revision."""
-    from app.services.interpretation_records import _candidate, _review_document, _routing_context
-    plane, sizes = _candidate(run).payload.source_plane, _routing_context(db, run)
+    from app.services.approved_bom_publication import latest
+    from app.services.interpretation_records import _candidate, _review_document
+    plane = _candidate(run).payload.source_plane
+    captured = next((plan.get('sizes') for plan in (latest(db, project_id) or {}).get('plans', []) if plan['review_id'] == review.id), None)
     return dict(width=plane.width_pixels, height=plane.height_pixels, draft=geometry_document(_review_document(review)),
-                sizes={key: sizes.get(key) for key in SIZE_FIELDS})
+                sizes=captured or current_sizes(db, run))
 
 
 def approved_drafts(db, project_id, *, documents=False):
@@ -69,6 +79,6 @@ def approved_drafts(db, project_id, *, documents=False):
             version=review.revision_number, approved_at=action.created_at, kind='approved_draft')
         if documents:
             # Pricing remains a separate captured publication.
-            item.update(drawing(db, review, run))
+            item.update(drawing(db, review, run, project_id))
         result.append(item)
     return result

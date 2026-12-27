@@ -218,6 +218,7 @@ def save_approved_interpretation_layout(
                     {axis: round(float(point[axis]) / scale, 9) for axis in ("x", "y")}
                     for point in room["boundary"]
                 ],
+                **({"floor_finish": room["floor_finish"]} if room.get("floor_finish") else {}),
             }
             for index, room in enumerate(
                 (item for item in document["rooms"] if item["disposition"] in ("accepted", "corrected", "added")),

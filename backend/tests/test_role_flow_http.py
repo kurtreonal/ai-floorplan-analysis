@@ -24,7 +24,7 @@ from app.core.database import get_db, get_engine
 from app.main import create_app
 from app.models import Role, User
 from app.models.account_security import AdminActivity
-from app.models.client_workflow import LocalCredential
+from app.models.client_workflow import DraftBomPublication, LocalCredential
 from app.models.client_decision import ClientDecision
 from app.models.site_visit import SiteVisit
 from app.services import local_accounts
@@ -185,9 +185,12 @@ def test_client_admin_designer_role_flow_over_http(flow):
                 completeness='complete', elevation_meters=None, height_above_floor_meters=2.6, path_origin='manual',
                 device_attachments=[dict(symbol_id='manual-symbol-0001', point_index=0),
                                     dict(symbol_id='manual-symbol-0002', point_index=1)])
+    # The look of a floor (V5) is kept, sent and published with the plan; it is never on a list or priced.
+    hall = dict(id='manual-room-0001', disposition='added', name='Hall', floor_finish='carpet',
+                boundary=[dict(x=x, y=y) for x, y in ((300.0, 500.0), (1300.0, 500.0), (1300.0, 800.0), (300.0, 800.0))])
     review = dict(candidate_run_id=run_id, expected_revision_number=None, review_complete=False,
                   approved_for_layout=False, wall_thickness_meters=None, wall_height_meters=None,
-                  evidence_notes='Designer-drawn blank plan for the role-flow test.', walls=[], rooms=[],
+                  evidence_notes='Designer-drawn blank plan for the role-flow test.', walls=[], rooms=[hall],
                   symbols=outlets, observed_wiring=[wire])
     saved = ok(designer.post(f'/api/floor-plans/{plan_id}/interpretation/reviews', json=review), 201)
     revision = saved['review']['revision_number']
@@ -273,6 +276,26 @@ def test_client_admin_designer_role_flow_over_http(flow):
     view = ok(client.get(f'/api/client/projects/{project_id}/publication'))
     assert view['project']['id'] == project_id
     assert view['layouts'][0]['sizes'] == sizes
+    # The Designer raises the ceiling after the approval: the workspace follows, the approved plan does not.
+    measuring = f'/api/projects/{project_id}/floor-plans/{plan_id}/measurement-settings'
+    job = ok(designer.get(f'/api/floor-plans/{plan_id}/interpretation'))['processing_job_id']
+    now = ok(designer.get(measuring, params={'processing_job_id': job}))
+    ok(designer.put(measuring, json={**now['settings'], 'height_mode': 'custom', 'floor_to_ceiling_height_meters': 4.5,
+                                     'expected_revision': now['revision'], 'request_id': str(uuid4()), 'processing_job_id': job}))
+    assert ok(designer.get(f'/api/floor-plans/{plan_id}/interpretation'))['routing_context']['ceiling_height_meters'] == 4.5
+    for reader, path in ((client, f'/api/client/projects/{project_id}/publication'), (admin, f'/api/admin/draft-submissions/{review_id}/plan')):
+        assert ok(reader.get(path))['layouts'][0]['sizes'] == sizes
+    assert sizes['ceiling_height_meters'] != 4.5
+    # A plan that was approved before sizes were captured keeps reading today's.
+    stored_bom = flow['db'].scalar(select(DraftBomPublication).where(DraftBomPublication.project_id == project_id).order_by(DraftBomPublication.id.desc()).limit(1))
+    captured_document = stored_bom.document
+    stored_bom.document = {**captured_document, 'plans': [{k: v for k, v in plan.items() if k != 'sizes'} for plan in captured_document['plans']]}
+    flow['db'].flush()
+    assert ok(client.get(f'/api/client/projects/{project_id}/publication'))['layouts'][0]['sizes']['ceiling_height_meters'] == 4.5
+    stored_bom.document = captured_document
+    flow['db'].flush()
+    assert sent_plan['layouts'][0]['draft']['rooms'] == view['layouts'][0]['draft']['rooms'] == [hall]
+    assert 'carpet' not in str(view['estimate'])
     # The Client's copy adds only the comparison with the allocated budget.
     comparison = view['estimate'].pop('budget_comparison')
     # The Client approves this version once; the Admin sees it and the stage moves (T4.1).

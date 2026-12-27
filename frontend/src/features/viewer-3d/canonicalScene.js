@@ -1,3 +1,4 @@
+import { floorOf } from './floorLook.js'
 import { normalizeCanonicalGeometry } from '../../geometry/canonicalGeometry.js'
 import { normalizeCanonicalExtension } from '../../geometry/canonicalExtension.js'
 import { devicePlacement,deviceConnector } from './devicePlacement.js'
@@ -62,7 +63,7 @@ export function buildCanonicalScene(document, extension = null) {
       .map(item => ({ ...item, kind: item.opening_type, wallId: item.associated_wall_id, points: [item.start, item.end] })), 1),
     routeSegments, omittedRouteSegmentCount,
     omittedWallCount: geometry.walls.length - walls.length,
-    rooms: geometry.rooms.map((room) => ({ id: room.id, boundary: room.boundary })),
+    rooms: geometry.rooms.map((room) => ({ id: room.id, floor: floorOf(room), boundary: room.boundary })),
     symbols: geometry.symbols.map((symbol) => ({
       id: symbol.id, classification: symbol.class, status: symbol.status,
       position: canonicalPointToWorld(symbol.position, elevation),

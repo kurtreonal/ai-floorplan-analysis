@@ -1,7 +1,8 @@
 import { useEffect, useMemo } from 'react'
-import { DoubleSide, Shape, ShapeGeometry } from 'three'
+import { BufferGeometry, DoubleSide, Float32BufferAttribute, Shape, ShapeGeometry } from 'three'
 import { canonicalRoomShapePoints } from './canonicalScene.js'
 import { DeviceMesh } from './DeviceMesh.jsx'
+import { roomOutline } from './roomOutline.js'
 import { roofPreview } from './roofPreview.js'
 import { ROUTE_DISPLAY_RADIUS } from '../routing/routeMesh.js'
 import { wiringDesign } from '../routing/wiringDesign.js'
@@ -12,7 +13,8 @@ import {JoinedWallMesh} from './JoinedWallMesh.jsx'
 import { RoomNames } from './PlanMarks3D.jsx'
 import { FloorShade3D } from './FloorShade3D.jsx'
 import { isLamp, isLit } from './lamps.js'
-import { floorFor, floorPicture, floorSide } from './floorFinish.js'
+import { floorPicture } from './floorFinish.js'
+import { floorRoughness, floorSide } from './floorLook.js'
 import { PIPE } from './look3d.js'
 import { OpenWalls3D } from './OpenWalls3D.jsx'
 import { FloorBetween3D, PlanGround3D } from './PlanGround3D.jsx'
@@ -21,8 +23,10 @@ import { sweptRuns } from '../routing/pipes.js'
 import { lowWall } from './wallGeometry.js'
 import {StudioWallMaterial} from './StudioWallMaterial.jsx'
 
-function RoomSurface({ room, elevation, roof = false, unit = 1, selected = false, onClick }) {
-  const floor = floorFor(room.name)
+const nothing = () => null
+
+function RoomSurface({ room, elevation, roof = false, unit = 1, onClick }) {
+  const { floor = 'wood' } = room
   const geometry = useMemo(() => {
     const result = new Shape()
     canonicalRoomShapePoints(room.boundary).forEach(([x, y], index) => {
@@ -37,8 +41,15 @@ function RoomSurface({ room, elevation, roof = false, unit = 1, selected = false
   }, [room, floor, unit])
   useEffect(() => () => geometry.dispose(), [geometry])
   return <mesh receiveShadow castShadow={roof} name={roof ? 'roof-preview' : 'room-floor'} rotation={[-Math.PI / 2, 0, 0]} position={[0, elevation, 0]} onClick={onClick} geometry={geometry}>
-    <meshStandardMaterial color={roof ? '#e2e1dc' : selected ? '#a9c3ff' : '#fff'} emissive={selected ? '#1d4ed8' : '#000'} emissiveIntensity={.3} map={roof ? null : floorPicture(floor)} roughness={roof ? .82 : .62} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} />
+    <meshStandardMaterial color={roof ? '#e2e1dc' : '#fff'} map={roof ? null : floorPicture(floor)} roughness={roof ? .82 : floorRoughness(floor)} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} />
   </mesh>
+}
+
+/** Shows which room is selected. The floor itself stays as it is, so that its look can be judged. */
+function RoomOutline({ room, elevation, unit }) {
+  const geometry = useMemo(() => new BufferGeometry().setAttribute('position', new Float32BufferAttribute(roomOutline(room.boundary, .11 * unit, .19 * unit).flatMap(([x, y]) => [x, 0, y]), 3)), [room, unit])
+  useEffect(() => () => geometry.dispose(), [geometry])
+  return <mesh name="room-outline" geometry={geometry} position={[0, elevation + .015 * unit, 0]} raycast={nothing}><meshBasicMaterial color="#4b86ff" side={DoubleSide} toneMapped={false}/></mesh>
 }
 
 export function CanonicalScene({ scene, showRoof = false, selectedItems=[], selectedSymbolId, selectedWallId, onSelectSymbol, onSelectWall, onMoveSymbol, movingId=null, onPressSymbol, onSymbolMenu, onDraggingChange,
@@ -66,7 +77,7 @@ export function CanonicalScene({ scene, showRoof = false, selectedItems=[], sele
       <PlanGround3D bounds={bounds ?? {target:[scene.width/2,0,scene.depth/2],width:scene.width,depth:scene.depth}} elevation={scene.elevation} unit={unit} night={night}/>
       {showArchitecture && <FloorBetween3D pieces={between} elevation={scene.elevation} unit={unit}/>}
     </group>
-    {showArchitecture && scene.rooms.map((room) => <RoomSurface key={room.id} room={room} elevation={scene.elevation} unit={unit} selected={selectedItems.some(item=>item.kind==='room' && item.id===room.id)}
+    {showArchitecture && scene.rooms.map((room) => <RoomSurface key={room.id} room={room} elevation={scene.elevation} unit={unit}
       onClick={onSelectRoom ? event=>{event.stopPropagation();onSelectRoom(room.id,event)} : undefined} />)}
     {signs && showArchitecture && bounds && <FloorShade3D walls={scene.walls} bounds={bounds} elevation={scene.elevation} unit={unit}/>}
     {showArchitecture && showRoof && roofPreview(scene).map((room) => <RoomSurface key={`roof-${room.id}`} room={room} elevation={room.elevation} roof />)}
@@ -93,5 +104,6 @@ export function CanonicalScene({ scene, showRoof = false, selectedItems=[], sele
       product={products[symbol.id]} lit={isLamp(symbol) ? isLit(lights,symbol.id) : undefined} sign={signs ? asks?.has(symbol.id) ? 'ask' : 'plain' : null}
       selected={(selectedSymbolId === symbol.id || selectedItems.some(item=>item.kind==='symbol' && item.id===symbol.id))} onSelect={onSelectSymbol} onMove={symbol.id===movingId ? onMoveSymbol : undefined} onPress={onPressSymbol} onMenu={onSymbolMenu} onDraggingChange={onDraggingChange} />)}
     {signs && showArchitecture && <RoomNames rooms={scene.rooms} elevation={scene.elevation} onSelect={onSelectRoom}/>}
+    {showArchitecture && scene.rooms.filter(room => chosen('room', room.id)).map(room => <RoomOutline key={room.id} room={room} elevation={scene.elevation} unit={unit}/>)}
   </group>
 }

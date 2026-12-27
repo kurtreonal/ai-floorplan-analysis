@@ -42,6 +42,13 @@ describe('normalizeCanonicalGeometry', () => {
     expect(() => normalizeCanonicalGeometry(future)).toThrow('The canonical geometry document is invalid.')
   })
 
+  it('keeps the look of a floor when there is one, and takes only a known one', () => {
+    expect(normalizeCanonicalGeometry(fixture).rooms[0]).not.toHaveProperty('floor_finish')
+    const chosen = clone(fixture); chosen.rooms[0].floor_finish = 'dark_tile'
+    expect(normalizeCanonicalGeometry(chosen)).toEqual(chosen)
+    for (const wrong of ['marble', null, 1]) { chosen.rooms[0].floor_finish = wrong; expect(() => normalizeCanonicalGeometry(chosen)).toThrow('The canonical geometry document is invalid.') }
+  })
+
   it('accepts empty geometry collections', () => {
     const empty = clone(fixture)
     for (const key of ['walls', 'rooms', 'symbols', 'routes']) empty[key] = []

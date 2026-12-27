@@ -2,6 +2,7 @@
 // Its relative units and boundary extrusions must never enter canonical saves.
 import { draftWiringScene } from './draftWiringScene.js'
 import { openingWall } from '../../geometry/openings.js'
+import { floorOf } from '../viewer-3d/floorLook.js'
 import { withOpenings } from '../viewer-3d/wallCuts.js'
 import {sceneWallTopology} from '../../geometry/wallTopology.js'
 import {withMountingDefaults} from './deviceMounting.js'
@@ -43,7 +44,7 @@ export function buildDraftRoomScene(draft, width, height, relativeHeight = 0.8, 
     }
     if (!isSimpleBoundary(room.boundary)) throw new Error('A room boundary crosses itself or has no area. Correct its corners in 2D first.')
     const middle = roomMeasurements(room.boundary).center
-    return { id: room.id, name: room.name || null, middle: middle ? { x: middle.x * scale, y: middle.y * scale } : null, boundary: room.boundary.map(({ x, y }) => ({ x: x * scale, y: y * scale })) }
+    return { id: room.id, name: room.name || null, floor: floorOf(room), middle: middle ? { x: middle.x * scale, y: middle.y * scale } : null, boundary: room.boundary.map(({ x, y }) => ({ x: x * scale, y: y * scale })) }
   })
   const acceptedWalls = (draft.walls || []).filter((wall) => wall.disposition !== 'rejected')
   const wallBoxes = acceptedWalls.length > 0

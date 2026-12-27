@@ -122,14 +122,21 @@ class CanonicalDocumentWall:
         }
 
 
+# How a floor looks in 3D. Only a look: never a material, a quantity or a price.
+FLOOR_FINISHES = ("light_wood", "dark_wood", "light_tile", "dark_tile", "concrete", "carpet")
+
+
 @dataclass(frozen=True)
 class CanonicalRoom:
     id: int
     name: str | None
     boundary: tuple[CanonicalPoint, ...]
+    # Absent unless the designer chose one.
+    floor_finish: str | None = None
 
     def to_dict(self) -> dict[str, object]:
-        return {"id": self.id, "name": self.name, "boundary": [point.to_dict() for point in self.boundary]}
+        return {"id": self.id, "name": self.name, "boundary": [point.to_dict() for point in self.boundary],
+                **({"floor_finish": self.floor_finish} if self.floor_finish else {})}
 
 
 @dataclass(frozen=True)
@@ -256,8 +263,9 @@ def _wall(value: object, cs: CanonicalCoordinateSystem) -> CanonicalDocumentWall
 
 
 def _room(value: object, cs: CanonicalCoordinateSystem) -> CanonicalRoom:
-    data = _exact_keys(value, {"id", "name", "boundary"}, "INVALID_ROOM")
-    if type(data["boundary"]) is not list or len(data["boundary"]) < 3:
+    chosen = type(value) is dict and "floor_finish" in value
+    data = _exact_keys(value, {"id", "name", "boundary"} | ({"floor_finish"} if chosen else set()), "INVALID_ROOM")
+    if type(data["boundary"]) is not list or len(data["boundary"]) < 3 or (chosen and data["floor_finish"] not in FLOOR_FINISHES):
         _fail("INVALID_ROOM")
     points = tuple(_point(item, cs, "INVALID_ROOM") for item in data["boundary"])
     if any(
@@ -266,7 +274,7 @@ def _room(value: object, cs: CanonicalCoordinateSystem) -> CanonicalRoom:
         for index in range(len(points))
     ):
         _fail("INVALID_ROOM")
-    return CanonicalRoom(_identifier(data["id"]), _name(data["name"], "INVALID_ROOM", nullable=True), points)
+    return CanonicalRoom(_identifier(data["id"]), _name(data["name"], "INVALID_ROOM", nullable=True), points, data.get("floor_finish"))
 
 
 def _symbol(value: object, cs: CanonicalCoordinateSystem) -> CanonicalSymbol:

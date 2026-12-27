@@ -9,7 +9,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { chanceFrom, drawPlanks, drawTiles } from '../viewer-3d/floorFinish.js'
+import { chanceFrom, drawPlanks, drawTiles } from '../viewer-3d/floorLook.js'
 import { LENS, PIPE, SURFACE } from '../viewer-3d/look3d.js'
 import { CUT, HOUSE, WALL_PARTS, conduit, heightOf, onWall } from './house.js'
 

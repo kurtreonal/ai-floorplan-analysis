@@ -220,7 +220,7 @@ def plan_view(db, user, review_id):
     project = db.get(Project, floor.project_id)
     try:
         layout = dict(id=f'review-{review.id}', floor_id=floor.id, floor_name=floor.name,
-                      version=review.revision_number, kind='sent_draft', **drawing(db, review, run))
+                      version=review.revision_number, kind='sent_draft', **drawing(db, review, run, project.id))
         scores = detector_scores(_candidate(run).payload.warnings, layout['draft']['symbols'])
     except PlanInterpretationError:
         raise HTTPException(422, 'This saved plan cannot be shown. Open it in its workspace and save it again.') from None
