@@ -287,7 +287,7 @@ def test_scope_roles_unpriced_material_and_no_implicit_catalog_fallback(estimate
 
 
 def test_project_quotes_preserve_zero_draft_overrides_and_missing_measurement_gates():
-    from app.services.draft_bom_service import price_rows
+    from app.services.draft_prices import price_rows
     catalog = [dict(id=1, name='Lamp', unit='piece', unit_price=Decimal(125), currency='PHP',
         price_revision_id=None, price_source='project', project_price_version_id=7, project_price_row_id='BOM:2')]
     rows = [dict(kind='device', name='Lamp', class_id=1, quantity=2, unit='piece', basis='Test', custom_unit_price=0)]

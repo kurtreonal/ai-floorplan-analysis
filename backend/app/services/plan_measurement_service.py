@@ -202,7 +202,7 @@ def _response(session,plan,row,run=None):
     if run is not None:
         from app.services.measurement_bindings import settings_for_run
         from app.services.draft_scale_service import source_scale
-        from app.services.demo_interpretation_service import _candidate
+        from app.services.interpretation_records import _candidate
         from app.repositories.analysis_settings_repository import latest_scales
         values,context=settings_for_run(document,run)
         from app.services.application_defaults_service import effective as shared_defaults

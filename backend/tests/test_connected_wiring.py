@@ -6,9 +6,9 @@ from app.geometry.wire_network import wire_networks, takeoff_path_groups
 from app.geometry.path_lengths import unique_paths_length
 from app.geometry.canonical_extension import canonical_extension_from_dict
 from app.geometry.canonical import CanonicalGeometryError
-from app.schemas.demo_interpretation import DemoObservedWiringReview
+from app.schemas.plan_interpretation import PlanObservedWiringReview
 from tests.test_canonical_device_connection_contract import fixture
-from tests.test_demo_interpretation_api import DemoInterpretationApiTests
+from tests.test_plan_interpretation_api import PlanInterpretationApiTests
 
 
 def wire(identity, points, terminal=None, circuit=None):
@@ -68,11 +68,11 @@ def test_v6_terminal_vertex_lineage_roundtrip_and_old_version_rejects_new_fields
 def test_loop_references_and_history_are_serializable_without_guessed_scale_or_assignment():
     value=wire('manual-wiring-0001',[(0,0),(10,0),(10,10),(0,0)])
     value['vertex_ids']=['a','b','c','a']
-    doc=DemoObservedWiringReview.model_validate(value).model_dump(mode='json')
-    assert DemoObservedWiringReview.model_validate_json(json.dumps(doc)).model_dump(mode='json')==doc
+    doc=PlanObservedWiringReview.model_validate(value).model_dump(mode='json')
+    assert PlanObservedWiringReview.model_validate_json(json.dumps(doc)).model_dump(mode='json')==doc
     assert 'circuit_id' not in doc and doc['elevation_meters'] is None
     value['points'][-1]['x']=1
-    with pytest.raises(ValueError):DemoObservedWiringReview.model_validate(value)
+    with pytest.raises(ValueError):PlanObservedWiringReview.model_validate(value)
 
 
 def test_canonical_terminal_rejects_conflicting_circuit_references():
@@ -118,7 +118,7 @@ def test_manual_continuation_does_not_double_count_an_explicitly_shared_canonica
     assert rows[0]['path_ids']==[1,2]
 
 
-class ConnectedWiringApiTests(DemoInterpretationApiTests):
+class ConnectedWiringApiTests(PlanInterpretationApiTests):
     def test_work_plane_stroke_and_physical_wall_dimensions_survive_review_without_approval(self):
         self._login()
         url=f"/api/floor-plans/{self.ids['floor_plan']}/interpretation"

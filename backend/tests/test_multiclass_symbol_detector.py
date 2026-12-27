@@ -12,7 +12,7 @@ import numpy as np
 
 from app.ai.floor_plan_interpretation import multiclass_symbol_detector as detector
 from app.ai.floor_plan_interpretation import experimental_symbol_detector as shared
-from app.ai.floor_plan_interpretation.demo_cv import interpret_floor_plan_demo
+from app.ai.floor_plan_interpretation.baseline_cv import interpret_floor_plan_baseline
 from app.services.interpretation_job_configuration_service import pin_job_configuration, InterpretationConfigurationError
 from app.services.processing_job_service import start_floor_plan_processing
 
@@ -43,7 +43,7 @@ class MulticlassDetectorTests(TestCase):
                 assert locate.call_count==1
 
     def test_overview_symbols_outside_selected_drawing_do_not_enter_editor(self):
-        value=interpret_floor_plan_demo(np.full((200,200,3),255,np.uint8)).model_dump()
+        value=interpret_floor_plan_baseline(np.full((200,200,3),255,np.uint8)).model_dump()
         value['regions'][0]['bounds']={'x':50,'y':50,'width':100,'height':100}
         from app.ai.floor_plan_interpretation.candidate import FloorPlanInterpretationPayload
         payload=FloorPlanInterpretationPayload.model_validate(value)
@@ -119,7 +119,7 @@ class MulticlassDetectorTests(TestCase):
                 patch.object(detector, 'DATASET_SHA256', 'a'*64), \
                 patch.object(detector, 'TRAINING_DATASET_SHA256', 'b'*64), \
                 patch.object(detector, 'verify_artifacts', return_value=mapping):
-            payload = detector.with_proposals(interpret_floor_plan_demo(np.full((100,100,3),255,dtype=np.uint8)), proposals)
+            payload = detector.with_proposals(interpret_floor_plan_baseline(np.full((100,100,3),255,dtype=np.uint8)), proposals)
         symbol = payload.symbols.items[0]
         self.assertEqual(symbol.training_legend.dataset_sha256, 'b'*64)
         self.assertNotEqual(symbol.training_legend.dataset_sha256, 'a'*64)
@@ -149,7 +149,7 @@ class MulticlassDetectorTests(TestCase):
         with patch.object(detector,'verify_artifacts',return_value=mapping), \
              patch.object(detector,'_model',return_value=SimpleNamespace(predict=predict)):
             predictions,truncated=detector.locate(rgb)
-            payload=detector.with_proposals(interpret_floor_plan_demo(rgb),predictions,truncated)
+            payload=detector.with_proposals(interpret_floor_plan_baseline(rgb),predictions,truncated)
         self.assertEqual(calls[0]['classes'],list(range(80)))
         symbols={s.training_legend.model_class_id:s for s in payload.symbols.items}
         self.assertEqual(set(symbols),set(range(80)))
@@ -196,12 +196,12 @@ class MulticlassDetectorTests(TestCase):
         predictions=[{'class_id':20,'bbox':(10,10,30,30),'score':.7,'tile_origin':(0,0)}]
         mapping=classes();mapping[20]=('Smoke detector (new)','drawing:L20')
         with patch.object(detector,'verify_artifacts',return_value=mapping):
-            payload=detector.with_proposals(interpret_floor_plan_demo(image),predictions)
+            payload=detector.with_proposals(interpret_floor_plan_baseline(image),predictions)
         self.assertEqual(payload.symbols.items[0].observed_label,'Smoke detector (new)')
         self.assertTrue(any(w.code=='fluorescent_lamp_classes_unavailable' for w in payload.warnings))
         mapping.update({56+i:entry for i,entry in enumerate(detector.EXTENSION_IDENTITIES)})
         with patch.object(detector,'verify_artifacts',return_value=mapping):
-            payload=detector.with_proposals(interpret_floor_plan_demo(image),predictions)
+            payload=detector.with_proposals(interpret_floor_plan_baseline(image),predictions)
         self.assertFalse(any(w.code=='fluorescent_lamp_classes_unavailable' for w in payload.warnings))
 
     def test_nested_tile_duplicates_fuse_but_adjacent_and_different_class_marks_remain(self):
@@ -233,7 +233,7 @@ class MulticlassDetectorTests(TestCase):
         self.assertEqual(fused[0]['equivalent_observations'], (rows[1],))
         self.assertEqual(rows, before)
         with patch.object(detector, 'verify_artifacts', return_value=mapping):
-            payload = detector.with_proposals(interpret_floor_plan_demo(np.full((100, 100, 3), 255, dtype=np.uint8)), fused)
+            payload = detector.with_proposals(interpret_floor_plan_baseline(np.full((100, 100, 3), 255, dtype=np.uint8)), fused)
         alias = next(w for w in payload.warnings if w.code == 'equivalent_legend_observations')
         score = next(w for w in payload.warnings if w.code == 'experimental_detector_score'
                      and w.entity_refs == ('symbol:symbol-0001',))
@@ -250,7 +250,7 @@ class MulticlassDetectorTests(TestCase):
                     'score':.8,'tile_origin':(0,0)},)} for i in range(200)]
         with patch.object(detector,'verify_artifacts',return_value=mapping),patch.object(detector,'PROFILE','power80'):
             payload=detector.with_proposals(
-                interpret_floor_plan_demo(np.full((450,850,3),255,dtype=np.uint8)),rows)
+                interpret_floor_plan_baseline(np.full((450,850,3),255,dtype=np.uint8)),rows)
         markers=[w for w in payload.warnings if w.code=='equivalent_legend_observations']
         scores=[w for w in payload.warnings if w.code=='experimental_detector_score']
         self.assertEqual(len(markers),4)
@@ -304,7 +304,7 @@ class MulticlassDetectorTests(TestCase):
         predictions=[{'class_id':56+i,'bbox':(10+40*i,10,35+40*i,35),'score':.7,'tile_origin':(0,0)}
                      for i in range(4)]
         with patch.object(detector,'verify_artifacts',return_value=mapping):
-            payload=detector.with_proposals(interpret_floor_plan_demo(np.full((220,220,3),255,dtype=np.uint8)),predictions)
+            payload=detector.with_proposals(interpret_floor_plan_baseline(np.full((220,220,3),255,dtype=np.uint8)),predictions)
         self.assertEqual([s.training_legend.model_class_id for s in payload.symbols.items],[56,57,58,59])
         self.assertEqual([s.training_legend.name for s in payload.symbols.items],[name for name,_ in detector.EXTENSION_IDENTITIES])
         self.assertTrue(all(s.mapping_state=='unknown' and s.catalog_class_id is None for s in payload.symbols.items))
@@ -320,7 +320,7 @@ class MulticlassDetectorTests(TestCase):
         with patch.object(detector, "verify_artifacts", return_value=classes()), \
              patch.object(detector, "_model", return_value=SimpleNamespace(predict=predict)):
             predictions, truncated = detector.locate(rgb)
-            payload = detector.with_proposals(interpret_floor_plan_demo(rgb), predictions, truncated)
+            payload = detector.with_proposals(interpret_floor_plan_baseline(rgb), predictions, truncated)
         self.assertTrue(truncated)
         self.assertEqual(len(predictions), 200)
         self.assertEqual(payload.symbols.state, "partial")
@@ -393,7 +393,7 @@ class MulticlassDetectorTests(TestCase):
         with patch.object(detector, "verify_artifacts", return_value=classes()), \
              patch.object(detector, "_model", return_value=SimpleNamespace(predict=predict)):
             predictions, truncated = detector.locate(rgb)
-            payload = detector.with_proposals(interpret_floor_plan_demo(rgb), predictions, truncated)
+            payload = detector.with_proposals(interpret_floor_plan_baseline(rgb), predictions, truncated)
         self.assertEqual(calls[0]["classes"], list(range(56)))
         self.assertEqual(calls[0]["conf"], .5)
         self.assertEqual({p["class_id"] for p in predictions}, set(range(56)))

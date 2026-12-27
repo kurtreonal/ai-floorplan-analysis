@@ -1,11 +1,11 @@
 import numpy as np
-from app.ai.floor_plan_interpretation.demo_cv import interpret_floor_plan_demo
+from app.ai.floor_plan_interpretation.baseline_cv import interpret_floor_plan_baseline
 from app.ai.floor_plan_interpretation.candidate import FloorPlanInterpretationPayload
 from app.ai.floor_plan_interpretation.switch_semantics import with_switch_gang_proposals
 
 
 def payload(name,text=None):
-    value=interpret_floor_plan_demo(np.full((200,200,3),255,np.uint8),selected_drawing=True).model_dump()
+    value=interpret_floor_plan_baseline(np.full((200,200,3),255,np.uint8),selected_drawing=True).model_dump()
     value['document_state']='partial'
     value['symbols']=dict(state='partial',truncated=False,items=[dict(id='symbol-0001',
         observed_label=name,mapping_state='unknown',catalog_class_id=None,center=dict(x=80,y=80),

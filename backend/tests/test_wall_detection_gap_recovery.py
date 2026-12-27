@@ -5,10 +5,9 @@ import pytest
 from unittest.mock import patch
 
 from app.ai.wall_detection.config import WallDetectionParameters
-from app.ai.wall_detection.detector import (
-    _bracketed_pair_hypotheses, _outlined_wall_evidence,
-    _recover_bracketed_paired_gaps, detect_wall_lines,
-)
+from app.ai.wall_detection.paired_bands import _bracketed_pair_hypotheses, _recover_bracketed_paired_gaps
+from app.ai.wall_detection.outlines import _outlined_wall_evidence
+from app.ai.wall_detection.detector import detect_wall_lines
 
 
 def fixture(scale=1, angle=0, opening=None):

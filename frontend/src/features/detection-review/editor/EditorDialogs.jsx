@@ -17,6 +17,7 @@ import { WiringRecoveryStatus } from '../WiringRecoveryStatus.jsx'
 import { adminOf } from './editorWords.js'
 import { KindPicture } from './KindPicture.jsx'
 import { deviceTitles, live, namedDevices } from './planTodo.js'
+import { SuggestDialog } from './SuggestDialog.jsx'
 
 const HELP = {
   help: ['Help with this screen', [['Height', 'From the finished floor to the middle of the device.'], ['Route', 'The path a wire follows, with every drop down the wall.'], ['Separate wires', 'How many single wires follow the route. A 10 m route with 3 wires needs 30 m of wire.'], ['Conduit', 'The pipe around the wires.'], ['Score', 'How sure the software is about a device, from 0 to 1. Compare a low one with the drawing.']]],
@@ -65,6 +66,7 @@ function SendDialog({ editor, admin, version, onSend, returnTo, onClose }) {
       submission.submission?.status === 'returned' && submission.submission.message && [`What ${submission.submission.decided_by_name || 'the Admin'} asked for`, submission.submission.message],
       ['On the plan', listed([count(devices.length, 'device', 'devices'), count(draft.wirings.filter(live).length, 'wire', 'wires'), count(draft.rooms.filter(live).length, 'room', 'rooms')])],
       changes && ['Devices you worked on', changes], toCheck.length > 0 && ['Still open', count(toCheck.length, 'device to check', 'devices to check')],
+      draft.proposals?.length > 0 && ['Suggested devices', `${draft.proposals.length} without your answer. They are not part of what you send.`],
       ['Total materials', totals.length ? <b>{totals.join(' and ')}</b> : 'Not known yet'],
     ].filter(Boolean)}/>
     <FormField id={`${id}-note`} label={`Note for ${admin}`} optional>{field => <Textarea {...field} rows={3} maxLength={500} value={note} onChange={event => setNote(event.target.value)}/>}</FormField>
@@ -92,6 +94,7 @@ export function EditorDialogs({ open, setOpen, editor, choices, others, version,
   if (HELP[open]) return <InfoDialog title={HELP[open][0]} {...dialog}><DetailsList items={HELP[open][1]}/></InfoDialog>
   if (open === 'about') return <AboutDialog editor={editor} {...dialog}/>
   if (open === 'find') return <FindDialog editor={editor} choices={choices} others={others} onChoose={onChoose} {...dialog} returnTo="find-device"/>
+  if (open === 'suggest') return <SuggestDialog editor={editor} {...dialog} returnTo={['suggest-devices', 'lists']}/>
   if (open === 'missing') return <MissingDialog editor={editor} admin={admin} onShow={() => { setOpen(null); onShowOpen() }} onAnyway={() => setOpen('send')} {...dialog} returnTo="plan-send"/>
   if (open === 'send') return <SendDialog editor={editor} admin={admin} version={version} onSend={onSend} {...dialog} returnTo="plan-send"/>
   if (open === 'instructions') return <InfoDialog title={`Instructions from ${admin}`} {...dialog}><p className="m-0 whitespace-pre-wrap">{state.project?.designer_instructions || 'There are no instructions for this project yet.'}</p></InfoDialog>

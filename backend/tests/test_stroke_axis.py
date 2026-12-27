@@ -9,7 +9,7 @@ from app.ai.floor_plan_interpretation.stroke_axis import refine_axis_trace, chai
 from app.ai.floor_plan_interpretation.automatic_wiring import with_automatic_wiring
 from tests.test_fixture_wiring import fixtures
 from app.routing.endpoint_connections import apply_source_contacts
-from app.schemas.demo_interpretation import DemoObservedWiringReview
+from app.schemas.plan_interpretation import PlanObservedWiringReview
 from app.geometry.observed_connections import observed_connection_routes
 
 
@@ -84,8 +84,8 @@ def test_three_supported_devices_form_one_logical_path_with_inline_contact():
         observed_wiring=[dict(id=path.id,points=[p.model_dump() for p in path.points],
                              disposition='unresolved',completeness='partial',elevation_meters=3)])
     adapted=apply_source_contacts(candidate,document)
-    wire=DemoObservedWiringReview.model_validate(adapted['observed_wiring'][0])
-    assert DemoObservedWiringReview.model_validate_json(wire.model_dump_json())==wire
+    wire=PlanObservedWiringReview.model_validate(adapted['observed_wiring'][0])
+    assert PlanObservedWiringReview.model_validate_json(wire.model_dump_json())==wire
     assert len(wire.device_attachments)==3
     center_index=next(a.point_index for a in wire.device_attachments if a.symbol_id=='symbol-0002')
     # Only the small interval inside the glyph moves off the source axis.

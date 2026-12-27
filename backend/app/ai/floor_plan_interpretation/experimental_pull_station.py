@@ -129,7 +129,7 @@ def locate(rgb: np.ndarray, template_source_path: Path) -> tuple[dict, ...]:
 
 
 def with_pull_station_proposals(payload, matches):
-    """Replace generic demo symbols while retaining existing wall/room proposals."""
+    """Replace generic baseline symbols while retaining existing wall/room proposals."""
     symbols = tuple(
         SymbolCandidate(
             id=f"symbol-{index:04d}", mapping_state="unknown", catalog_class_id=None,

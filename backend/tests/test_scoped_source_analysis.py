@@ -9,14 +9,14 @@ from app.ai.floor_plan_interpretation.device_contact_evidence import with_device
 from app.ai.floor_plan_interpretation.drawing_region import DrawingRegion, restore_region_payload
 from app.ai.floor_plan_interpretation.pdf_views import propose_pdf_views
 from app.ai.floor_plan_interpretation.scoped_analysis import merge_view_payloads
-from app.services import interpretation_processing_service as worker
+from app.services import interpretation_page_reading as worker
 from app.services.wiring_legend_service import annotate_wiring
 from tests.test_device_contact_evidence import source
 from tests.test_wiring_legend_service import catalog
 
 
 def test_all_cv_provider_fingerprints_pin_raster_geometry_and_contact_revisions(monkeypatch):
-    from app.ai.floor_plan_interpretation import automatic_wiring, demo_cv, device_contact_evidence
+    from app.ai.floor_plan_interpretation import automatic_wiring, baseline_cv, device_contact_evidence
     from app.ai.floor_plan_interpretation import multiclass_symbol_detector, experimental_symbol_detector, experimental_pull_station
     from app.services.interpretation_job_configuration_service import requested_configuration
     fingerprints = [multiclass_symbol_detector.configuration_sha256,
@@ -24,7 +24,7 @@ def test_all_cv_provider_fingerprints_pin_raster_geometry_and_contact_revisions(
         experimental_symbol_detector.linked_configuration_sha256,
         experimental_pull_station.configuration_sha256,
         lambda: requested_configuration(NS())[2]]
-    for module in (automatic_wiring, demo_cv, device_contact_evidence):
+    for module in (automatic_wiring, baseline_cv, device_contact_evidence):
         before = [fn() for fn in fingerprints]
         assert before == [fn() for fn in fingerprints]
         with monkeypatch.context() as scoped:
@@ -97,7 +97,7 @@ def test_scope_is_shared_by_geometry_symbols_and_postprocessing(monkeypatch):
     image,local=source()
     rgb[100:300,400:720]=image
     regions=[]
-    monkeypatch.setattr(worker,'interpret_floor_plan_demo',lambda image,**kw: local)
+    monkeypatch.setattr(worker,'interpret_floor_plan_baseline',lambda image,**kw: local)
     monkeypatch.setattr(worker.multiclass,'locate',lambda image: (regions.append(image.shape) or (),False))
     monkeypatch.setattr(worker.multiclass,'with_proposals',lambda p,*_:p)
     stages=[]
@@ -123,7 +123,7 @@ def test_native_recognition_uses_restored_source_frame_and_preserves_reviewable_
     rgb[100:300,400:720]=image
     original=local.model_dump_json()
     index=object(); stages=[]
-    monkeypatch.setattr(worker,'interpret_floor_plan_demo',lambda *_a,**_kw:local)
+    monkeypatch.setattr(worker,'interpret_floor_plan_baseline',lambda *_a,**_kw:local)
     for name in ('with_switch_gang_proposals','with_chromatic_wall_evidence','with_fixture_wall_conflicts'):
         monkeypatch.setattr(worker,name,lambda p,*_:p)
     for name in ('with_pdf_wall_evidence','with_pdf_wall_recognition','with_automatic_wiring','with_pdf_observed_wiring'):
@@ -201,9 +201,9 @@ def test_missing_native_caption_or_visual_anchor_does_not_invent_regions():
 
 
 def test_geometry_failure_stays_visible_while_independent_layers_continue(monkeypatch):
-    from app.ai.floor_plan_interpretation.demo_cv import DemoCVError
+    from app.ai.floor_plan_interpretation.baseline_cv import BaselineCVError
     image,_=source()
-    monkeypatch.setattr(worker,'interpret_floor_plan_demo',lambda *_a,**_kw: (_ for _ in ()).throw(DemoCVError('INFERENCE_FAILED')))
+    monkeypatch.setattr(worker,'interpret_floor_plan_baseline',lambda *_a,**_kw: (_ for _ in ()).throw(BaselineCVError('INFERENCE_FAILED')))
     result=worker._interpret_cv_scope(image,region=None,experimental=False,trained=False,general=False,linked=False)
     assert result.walls.state=='failed' and result.rooms.state=='failed'
     assert result.document_state=='partial'
@@ -212,7 +212,7 @@ def test_geometry_failure_stays_visible_while_independent_layers_continue(monkey
 
 def test_wiring_failure_does_not_erase_geometry_or_claim_complete_success(monkeypatch):
     image,initial=source()
-    monkeypatch.setattr(worker,'interpret_floor_plan_demo',lambda *_a,**_kw: initial)
+    monkeypatch.setattr(worker,'interpret_floor_plan_baseline',lambda *_a,**_kw: initial)
     monkeypatch.setattr(worker,'with_automatic_wiring',lambda *_a: (_ for _ in ()).throw(RuntimeError('private internal detail')))
     result=worker._interpret_cv_scope(image,region=None,experimental=False,trained=False,general=False,linked=False)
     assert result.symbols==initial.symbols
@@ -231,9 +231,9 @@ def test_all_failed_wiring_views_keep_failed_layer_status_on_merge():
 
 
 def test_multiview_publication_guard_is_public_conflict_not_an_unsaved_draft_rejection():
-    from app.api.routes.demo_interpretation import _error
-    from app.services.demo_interpretation_service import DemoInterpretationError
-    error=_error(DemoInterpretationError('SOURCE_VIEW_ASSIGNMENT_REQUIRED'))
+    from app.api.routes.plan_interpretation import _error
+    from app.services.interpretation_records import PlanInterpretationError
+    error=_error(PlanInterpretationError('SOURCE_VIEW_ASSIGNMENT_REQUIRED'))
     assert error.status_code==409
     assert error.detail['error']['code']=='SOURCE_VIEW_ASSIGNMENT_REQUIRED'
     assert 'draft can still be saved' in error.detail['error']['message']

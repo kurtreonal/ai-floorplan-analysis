@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import vedLogo from '../assets/ved-logo.png'
+import vedLogo from '../assets/ved-logo.webp'
 import vedLogoDark from '../assets/ved-logo-dark.png'
 import { useUserPreferences } from '../features/settings/useUserPreferences.js'
 import { cn } from '../lib/utils.js'
@@ -77,7 +77,7 @@ export function WorkspaceSidebar({ projectRoute, session, navigationBlocked = fa
   const menu = { role, route: projectRoute, counts, onNavigate: handleNavigate }
 
   // The plan editor fills the window. Its menu opens from the plan's own menu, or with Tab from the top of the page.
-  if (projectRoute.view === 'demo-interpretation') return <Sheet open={open} onOpenChange={setOpen}>
+  if (projectRoute.view === 'plan-editor') return <Sheet open={open} onOpenChange={setOpen}>
     <SheetTrigger asChild><Button data-main-menu variant="outline" className="fixed top-3.5 left-3.5 z-30 not-focus-visible:sr-only"><Icon name="menu"/>Main menu</Button></SheetTrigger>
     <SheetContent onOpenAutoFocus={event => { event.preventDefault(); event.currentTarget.focus() }}><SheetTitle className="sr-only">Menu</SheetTitle><SheetDescription className="sr-only">Go to another part of VED.</SheetDescription>
       <Brand onNavigate={handleNavigate}/><MenuItems {...menu}/>{notice}<Profile session={session} onNavigate={handleNavigate} className="mt-auto"/>

@@ -9,7 +9,7 @@ import { Loading } from '../../components/ui/loading.jsx'
 import { PageHeading } from '../../components/ui/page-heading.jsx'
 import { Skeleton } from '../../components/ui/skeleton.jsx'
 import { useLoaded } from '../../lib/useLoaded.js'
-import { getAdminHref, getDemoInterpretationHref, getProjectHref, getReviewsHref } from '../../routes/projectRoutes.js'
+import { getAdminHref, getPlanEditorHref, getProjectHref, getReviewsHref } from '../../routes/projectRoutes.js'
 import { MaterialTable } from '../projects/ClientCosts.jsx'
 import { ClientPlan, DeviceKey } from '../projects/ClientPlan.jsx'
 import { devicesOf } from '../projects/clientPlan.js'
@@ -84,7 +84,7 @@ function Review({ row, project, workflow, kept, onDecided }) {
       {plan.state === 'loading' ? <Loading label="Loading the drawing…"><Skeleton className="h-8 w-60 max-w-full"/><Skeleton className="h-100"/></Loading>
         : plan.state === 'error' ? <Empty role="alert"><EmptyTitle>The drawing did not load</EmptyTitle><EmptyDescription>Look at it before you decide.</EmptyDescription><Button variant="outline" onClick={plan.retry}>Try again</Button></Empty>
           : <ClientPlan publication={plan.data} title="The plan" flags={drawing.flags} marks={false} problem="The drawing of this version can’t be shown here. Open the full plan to see it.">
-            <Button asChild variant="outline"><a href={getDemoInterpretationHref(projectId, row.floor_id, row.floor_plan_id, row.processing_job_id)}>Open the full plan</a></Button></ClientPlan>}
+            <Button asChild variant="outline"><a href={getPlanEditorHref(projectId, row.floor_id, row.floor_plan_id, row.processing_job_id)}>Open the full plan</a></Button></ClientPlan>}
       <div className="flex min-w-0 flex-col gap-7">
         {row.latest_revision_number > row.revision_number && <Alert variant="default" icon="edit">{starting(designer)} is working on version {row.latest_revision_number}. “Open the full plan” shows that one.</Alert>}
         {drawing && <section aria-labelledby="devices-title"><div className="flex min-h-11 items-center"><h2 id="devices-title" className={H2}>Devices</h2></div><DeviceKey devices={drawing.devices} lines/><p className="mt-3 mb-0 leading-normal text-muted-foreground">{drawing.origin}</p></section>}

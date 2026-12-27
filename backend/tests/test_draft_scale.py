@@ -3,7 +3,8 @@ from decimal import Decimal
 from types import SimpleNamespace as NS
 import pytest
 from app.geometry.draft_scale import resolve_draft_scale
-from app.services.draft_bom_service import document_takeoff, price_rows
+from app.services.draft_takeoff import document_takeoff
+from app.services.draft_prices import price_rows
 from app.services.bom_display import cost_summary, grouped_rows
 
 

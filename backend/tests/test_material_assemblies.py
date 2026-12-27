@@ -16,7 +16,7 @@ from app.schemas.material_price import MaterialPriceWrite
 from app.schemas.material_assembly import AssemblyWrite
 from app.services import material_assembly_service as service
 from app.services.material_price_service import update_material_price,MaterialPriceError
-from app.services.draft_bom_service import price_rows
+from app.services.draft_prices import price_rows
 from sqlalchemy.orm import Session
 
 

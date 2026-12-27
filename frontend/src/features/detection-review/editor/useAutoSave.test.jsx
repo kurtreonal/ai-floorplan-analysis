@@ -2,8 +2,8 @@
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-vi.mock('../../../api/demoInterpretation.js', () => ({ saveWorkingCopy: vi.fn(), discardWorkingCopy: vi.fn() }))
-import { discardWorkingCopy, saveWorkingCopy } from '../../../api/demoInterpretation.js'
+vi.mock('../../../api/planInterpretation.js', () => ({ saveWorkingCopy: vi.fn(), discardWorkingCopy: vi.fn() }))
+import { discardWorkingCopy, saveWorkingCopy } from '../../../api/planInterpretation.js'
 import { usableCopy, useAutoSave } from './useAutoSave.js'
 
 const plan = name => ({ walls: [], rooms: [], symbols: [{ id: name }], wirings: [], openings: [] })

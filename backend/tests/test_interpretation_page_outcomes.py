@@ -17,7 +17,7 @@ from app.services.interpretation_page_outcome_service import (
     next_selected_page,
     requeue_retryable_pages,
 )
-from app.services.interpretation_processing_service import page_outcome_failure_status
+from app.services.interpretation_job_storage import page_outcome_failure_status
 
 
 @compiles(BigInteger, "sqlite")

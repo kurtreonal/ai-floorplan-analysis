@@ -23,7 +23,7 @@ def snapshot(db,layout):
 def apply_layout_wires(items,choice,materials,defaults):
     """Mixed sheets choose by connected load family, never one wire for every view."""
     if choice.get('wire') or len(layout_values(choice.get('layoutType')))<2:return
-    from app.services.draft_bom_service import apply_wire_choice
+    from app.services.wire_conduit_choices import apply_wire_choice
     pinned=(choice.get('automaticDefaults') or {}).get('wire_material_ids',{})
     for category in layout_values(choice.get('layoutType')):
         group=[row for row in items if row.get('kind')=='path' and row.get('layout_category')==category and not row.get('saved_route_version_id')]

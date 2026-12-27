@@ -1,12 +1,12 @@
 """Synthetic machine wiring follows the real append-only review/save API."""
-from tests import test_demo_interpretation_api as fixture
+from tests import test_plan_interpretation_api as fixture
 from app.ai.floor_plan_interpretation.candidate import (
     FloorPlanInterpretationPayload, ObservedRoutes, ObservedRouteSegment, PixelPoint,
 )
-from app.schemas.demo_interpretation import DemoGeneratedWiringReview
+from app.schemas.plan_interpretation import PlanGeneratedWiringReview
 
 
-class ObservedWiringReviewApiTests(fixture.DemoInterpretationApiTests):
+class ObservedWiringReviewApiTests(fixture.PlanInterpretationApiTests):
     def test_automatic_source_junction_is_proposed_saved_and_published_without_form_submission(self):
         from hashlib import sha256
         from copy import deepcopy
@@ -430,7 +430,7 @@ class ObservedWiringReviewApiTests(fixture.DemoInterpretationApiTests):
         payload["generated_wiring"]=[]
         saved=self.client.post(path,json=payload)
         self.assertEqual(saved.status_code,201,saved.text)
-        self.assertEqual(saved.json()["review"]["generated_wiring"],[DemoGeneratedWiringReview.model_validate(w).model_dump() for w in payload["generated_wiring"]])
+        self.assertEqual(saved.json()["review"]["generated_wiring"],[PlanGeneratedWiringReview.model_validate(w).model_dump() for w in payload["generated_wiring"]])
 
     def test_generated_paths_save_without_confirmation_and_never_become_observed_quantities(self):
         self._login()
@@ -446,7 +446,7 @@ class ObservedWiringReviewApiTests(fixture.DemoInterpretationApiTests):
         self.assertEqual(saved.status_code,201,saved.text)
         loaded = self.client.get(f"/api/floor-plans/{self.ids['floor_plan']}/interpretation")
         self.assertEqual(loaded.status_code,200,loaded.text)
-        self.assertEqual(loaded.json()["review"]["generated_wiring"],[DemoGeneratedWiringReview.model_validate(w).model_dump() for w in payload["generated_wiring"]])
+        self.assertEqual(loaded.json()["review"]["generated_wiring"],[PlanGeneratedWiringReview.model_validate(w).model_dump() for w in payload["generated_wiring"]])
         self.assertFalse(loaded.json()["review"]["review_complete"])
         self.assertEqual(len(loaded.json()["candidate"]["payload"]["observed_routes"]["segments"]),1)
         # Even a client marking generated geometry complete cannot launder it
@@ -479,7 +479,7 @@ class ObservedWiringReviewApiTests(fixture.DemoInterpretationApiTests):
 
     @staticmethod
     def candidate_payload():
-        base = fixture.DemoInterpretationApiTests.candidate_payload()
+        base = fixture.PlanInterpretationApiTests.candidate_payload()
         routes = ObservedRoutes(state="partial", segments=(ObservedRouteSegment(
             id="segment-0001", points=(PixelPoint(x=20, y=30), PixelPoint(x=80, y=90)),
             evidence_refs=("region:region-0001",), ambiguity="ambiguous",

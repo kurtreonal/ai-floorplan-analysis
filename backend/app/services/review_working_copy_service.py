@@ -9,7 +9,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from app.models import User
 from app.repositories import review_working_copy_repository as copies
 from app.repositories.floor_plan_interpretation_repository import find_latest_review
-from app.services.demo_interpretation_service import DemoInterpretationError, _authorized_run
+from app.services.interpretation_records import PlanInterpretationError, _authorized_run
 
 # A large plan is a few hundred kilobytes.
 MAXIMUM_CHARACTERS = 4_000_000
@@ -30,39 +30,39 @@ def read(session, *, current_user: User, floor_plan_id: int, processing_job_id: 
         return {'version': copy.version, 'updated_at': copy.updated_at, 'draft': json.loads(copy.draft_json)}
     except SQLAlchemyError:
         session.rollback()
-        raise DemoInterpretationError('INTERPRETATION_RETRIEVAL_FAILED') from None
+        raise PlanInterpretationError('INTERPRETATION_RETRIEVAL_FAILED') from None
 
 
 def write(session, *, current_user: User, floor_plan_id: int, payload):
     try:
         run = _authorized_run(session, current_user=current_user, floor_plan_id=floor_plan_id, write=True)
         if payload.candidate_run_id != run.candidate_run_id:
-            raise DemoInterpretationError('STALE_INTERPRETATION_RUN')
+            raise PlanInterpretationError('STALE_INTERPRETATION_RUN')
         if payload.base_revision_number != _saved_version(session, run):
-            raise DemoInterpretationError('STALE_REVIEW_REVISION')
+            raise PlanInterpretationError('STALE_REVIEW_REVISION')
         text = json.dumps(payload.draft.model_dump(), separators=(',', ':'), allow_nan=False)
         if len(text) > MAXIMUM_CHARACTERS:
-            raise DemoInterpretationError('WORKING_COPY_TOO_LARGE')
+            raise PlanInterpretationError('WORKING_COPY_TOO_LARGE')
         copy = copies.find(session, run_id=run.id, user_id=current_user.id, lock=True)
         current = copy.version if copy is not None and copy.base_revision_number == payload.base_revision_number else 0
         # Another window of the same Designer has newer changes. Neither may silently replace the other.
         if payload.expected_version != current:
-            raise DemoInterpretationError('WORKING_COPY_ELSEWHERE')
+            raise PlanInterpretationError('WORKING_COPY_ELSEWHERE')
         if copy is None:
             copy = copies.add(session, interpretation_run_id=run.id, user_id=current_user.id, base_revision_number=payload.base_revision_number, version=1, draft_json=text)
         else:
             copy.base_revision_number, copy.version, copy.draft_json = payload.base_revision_number, copy.version + 1, text
         session.commit()
         return {'version': copy.version, 'updated_at': copy.updated_at}
-    except DemoInterpretationError:
+    except PlanInterpretationError:
         session.rollback()
         raise
     except IntegrityError:
         session.rollback()
-        raise DemoInterpretationError('WORKING_COPY_ELSEWHERE') from None
+        raise PlanInterpretationError('WORKING_COPY_ELSEWHERE') from None
     except (SQLAlchemyError, ValueError):
         session.rollback()
-        raise DemoInterpretationError('REVIEW_SAVE_FAILED') from None
+        raise PlanInterpretationError('REVIEW_SAVE_FAILED') from None
 
 
 def discard(session, *, current_user: User, floor_plan_id: int, processing_job_id: int, version: int):
@@ -73,4 +73,4 @@ def discard(session, *, current_user: User, floor_plan_id: int, processing_job_i
         session.commit()
     except SQLAlchemyError:
         session.rollback()
-        raise DemoInterpretationError('REVIEW_SAVE_FAILED') from None
+        raise PlanInterpretationError('REVIEW_SAVE_FAILED') from None

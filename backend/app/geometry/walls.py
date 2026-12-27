@@ -14,11 +14,11 @@ from app.geometry.coordinates import (
 )
 
 if TYPE_CHECKING:
-    from app.ai.wall_detection.detector import WallDetectionResult
+    from app.ai.wall_detection.results import WallDetectionResult
 
 
 _MISSING_SCALE = object()
-H1_MODULE = "app.ai.wall_detection.detector"
+H1_MODULE = "app.ai.wall_detection.results"
 MAXIMUM_IMAGE_EDGE = 4096
 
 

@@ -3,9 +3,9 @@
 The thesis panel's revision list has 23 manuscript items (M1–M23) and 27 system items
 (S1–S27). This document turns every item into a ticket.
 
-**Status on 23 December 2026:** Phases 0 to 5 are done: T0.1–T0.4, T1.1–T1.4, T2.1–T2.4,
-T3.1–T3.4, T4.1–T4.2 and T5.1–T5.2. Not started: T6.1–T6.3 (VED still has to confirm the
-rule values for T6.1). Each ticket below says when it was done.
+**Status on 27 December 2026:** Phases 0 to 6 are done: T0.1–T0.4, T1.1–T1.4, T2.1–T2.4,
+T3.1–T3.4, T4.1–T4.2, T5.1–T5.2 and T6.1–T6.3. VED still has to enter and confirm the
+placement rules (Q1). Each ticket below says when it was done.
 
 The source list is the panel's Revisions List Form (kept locally as
 `docs/VED-Revisions-List.pdf`, not committed because it names the team and adviser).
@@ -81,7 +81,7 @@ labor; R2 updates it.
   (`backend/app/services/draft_bom_service.py`), the captured estimate
   (`backend/app/services/estimate_service.py`) and the PDF/CSV/XLSX exports.
 - Confirm S26: Designers can already place devices manually
-  (`frontend/src/features/detection-review/DemoInterpretationPage.jsx`).
+  (`frontend/src/features/detection-review/PlanEditorPage.jsx`).
 - Output: `docs/audits/PANEL_REVISION_AUDIT.md` with steps, pass/fail, repro, severity,
   owning file and proposed fix ticket.
 - Acceptance: every role's flow covered; cost comparison recorded; every defect mapped to
@@ -437,22 +437,32 @@ labor; R2 updates it.
 
 ### Phase 6 — AI placement proposals
 
-**T6.1 Placement-rule editor** (S25) — depends on T1.4; Q1 is answered (§5), VED confirms the rule values
-- Admin UI for `placement_rule_sets` with schema-validated rules.
+**T6.1 Placement-rule editor** (S25) — depends on T1.4; Q1 is answered (§5), VED confirms the rule values; **done 27 December 2026**
+- Settings → Placement rules: list, add, change and remove rules, with the source and
+  "reference" or "confirmed", and every earlier version to read.
+- Four kinds of rule, checked on the server (`placement_rule_kinds.py`): a number per room, one
+  per so many square meters, along the walls at a set distance, and beside each door.
+- Nothing is seeded and no number is suggested. VED has to enter the rules.
 - Acceptance: activating a new version leaves earlier proposals unchanged.
 
-**T6.2 Placement proposal service** (S25) — depends on T6.1
+**T6.2 Placement proposal service** (S25) — depends on T6.1; **done 27 December 2026**
 - New `backend/app/services/placement_proposals.py`, following
   `backend/app/routing/draft_wiring.py`: returns `proposed_symbols` with `manual-` ids and
   disposition `unresolved`. Accepting turns a proposal into a manual symbol; rejecting
   removes it.
 - Acceptance: unresolved proposals block completing review (`REVIEW_HAS_UNRESOLVED_TARGETS`);
   each proposal names the rule that produced it; no walls or rooms → 422.
+- Proposals are kept in their own list, `proposed_symbols`, beside `symbols`. The material list,
+  the wiring, the 3D view and the Client's plan read `symbols` only, so none of them can count a
+  proposal. An Admin does not receive them.
+- Q1 also names room templates. No ticket covers them and they are not built.
 
-**T6.3 Suggestion when a device is placed** (S26, S27) — depends on T6.1
-- After `onPlaceDevice` in `DemoInterpretationPage.jsx`, show a non-blocking hint from a
+**T6.3 Suggestion when a device is placed** (S26, S27) — depends on T6.1; **done 27 December 2026**
+- After `onPlaceDevice` in `PlanEditorPage.jsx`, show a non-blocking hint from a
   read-only suggestion endpoint.
 - Acceptance: hints only show rule text from the database.
+- The hint is in the placed device's card, in 2D and in 3D. It shows the active rules about that
+  device in the room it is in, and nothing when there are none or the server does not answer.
 
 ### Phase 7 — Manuscript and diagrams
 

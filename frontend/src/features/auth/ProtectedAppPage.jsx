@@ -1,5 +1,6 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
+import { PagePart } from '../../components/PagePart.jsx'
 import { WorkspaceSidebar } from '../../components/WorkspaceSidebar.jsx'
 import { getProtectedRouteRedirect } from '../../routes/authRoutes.js'
 import { parseProjectRoute } from '../../routes/projectRoutes.js'
@@ -7,27 +8,31 @@ import { AdminHome, DesignerHome } from '../projects/HomePage.jsx'
 import { NewProjectPage } from '../projects/NewProjectPage.jsx'
 import { ProjectsPage } from '../projects/ProjectsPage.jsx'
 import { ProjectDetailPage } from '../projects/ProjectDetailPage.jsx'
-import { DetectionReviewPage } from '../detection-review/DetectionReviewPage.jsx'
-import { DemoInterpretationPage } from '../detection-review/DemoInterpretationPage.jsx'
-import { LayoutEditorPage } from '../editor-2d/LayoutEditorPage.jsx'
-import { EstimatePage } from '../estimation/EstimatePage.jsx'
 import { Viewer3DErrorBoundary } from '../viewer-3d/Viewer3DErrorBoundary.jsx'
 import '../../components/workspace.css'
 import { UserPreferencesProvider } from '../settings/UserPreferences.jsx'
 import { AccountPage } from '../settings/AccountPage.jsx'
-import { AdminSymbolLabelling } from '../admin/AdminSymbolLabelling.jsx'
 import { AuthRecoveryScreen } from './AuthRecoveryScreen.jsx'
-import { ClientPortal } from '../projects/ClientPortal.jsx'
 import { MutationNotifications } from '../../components/MutationNotifications.jsx'
 import { ProjectMessagesProvider } from '../messages/ProjectMessagesProvider.jsx'
 import { MessagesPage } from '../messages/MessagesPage.jsx'
-import { AdminSettings } from '../admin/AdminSettings.jsx'
-import { AdminWorkspace } from '../admin/AdminWorkspace.jsx'
 import { Alert } from '../../components/ui/alert.jsx'
 import { PageLoading } from '../../components/ui/loading.jsx'
+import { lazyPart } from '../../lib/lazyPart.js'
 import { cn } from '../../lib/utils.js'
 
-const Viewer3DPage = lazy(() => import('../viewer-3d/Viewer3DPage.jsx'))
+// The everyday pages come with the app. A plan, a 3D view and the pages of one role are downloaded when opened.
+const PlanEditorPage = lazyPart(() => import('../detection-review/PlanEditorPage.jsx'), 'PlanEditorPage')
+const DetectionReviewPage = lazyPart(() => import('../detection-review/DetectionReviewPage.jsx'), 'DetectionReviewPage')
+const LayoutEditorPage = lazyPart(() => import('../editor-2d/LayoutEditorPage.jsx'), 'LayoutEditorPage')
+const Viewer3DPage = lazyPart(() => import('../viewer-3d/Viewer3DPage.jsx'), 'default')
+const EstimatePage = lazyPart(() => import('../estimation/EstimatePage.jsx'), 'EstimatePage')
+const ClientPortal = lazyPart(() => import('../projects/ClientPortal.jsx'), 'ClientPortal')
+const AdminSettings = lazyPart(() => import('../admin/AdminSettings.jsx'), 'AdminSettings')
+const AdminWorkspace = lazyPart(() => import('../admin/AdminWorkspace.jsx'), 'AdminWorkspace')
+const AdminSymbolLabelling = lazyPart(() => import('../admin/AdminSymbolLabelling.jsx'), 'AdminSymbolLabelling')
+
+const OPENING = { 'plan-editor': 'Opening the plan…', 'detection-review': 'Opening the plan…', layout: 'Opening the layout…', 'viewer-3d': 'Loading the 3D viewer…' }
 
 export function ProtectedAppPage({ route, session }) {
   const [navigationBlocked, setNavigationBlocked] = useState(false)
@@ -57,7 +62,7 @@ export function ProtectedAppPage({ route, session }) {
   const admin = user.role === 'ADMIN'
   // The settings hold what is shared by everyone, so only an Admin has them.
   const settings = admin && (view === 'settings' ? projectRoute.settingsSection : view === 'administration' && ['labelling', 'activity'].includes(projectRoute.adminSection) && projectRoute.adminSection)
-  const editor = view === 'demo-interpretation'
+  const editor = view === 'plan-editor'
   const shared = view === 'account' || (view === 'settings' && !admin) ? <AccountPage user={user}/>
     : view === 'messages' ? <MessagesPage user={user} conversation={projectRoute.conversation} compose={projectRoute.compose}/>
       : settings ? <AdminSettings section={settings} userId={user.id}/>
@@ -74,6 +79,7 @@ export function ProtectedAppPage({ route, session }) {
       <WorkspaceSidebar projectRoute={projectRoute} session={session} navigationBlocked={navigationBlocked} />
       <main ref={content} id="content" tabIndex={-1} className={cn('min-w-0 outline-none', !editor && 'mx-auto w-full max-w-[1900px] px-11 pt-8.5 pb-14 max-[1350px]:px-7 max-[1350px]:pt-7 max-[1350px]:pb-12.5 phone:px-5 phone:pt-5 phone:pb-10')}>
         {session.error && <Alert variant="destructive" className="mb-5">{session.error}</Alert>}
+        <PagePart place={view} label={OPENING[view] || 'Opening the page…'}>
         {shared || <>
         {view === 'dashboard' && (projectRoute.section ? <ProjectsPage key={projectRoute.clientFilter || ''} role={user.role} clientFilter={projectRoute.clientFilter}/> : admin ? <AdminHome/> : <DesignerHome/>)}
         {view === 'new-project' && (admin ? <NewProjectPage/> : <p role="alert">Only an admin can open this page.</p>)}
@@ -92,8 +98,8 @@ export function ProtectedAppPage({ route, session }) {
             processingJobId={projectRoute.processingJobId}
           />
         )}
-        {view === 'demo-interpretation' && (
-          <DemoInterpretationPage
+        {view === 'plan-editor' && (
+          <PlanEditorPage
             key={`${projectRoute.projectId}-${projectRoute.projectFloorId}-${projectRoute.floorPlanId}-${projectRoute.processingJobId}`}
             projectId={projectRoute.projectId}
             projectFloorId={projectRoute.projectFloorId}
@@ -120,18 +126,17 @@ export function ProtectedAppPage({ route, session }) {
             projectId={projectRoute.projectId}
             title="3D viewer unavailable"
           >
-            <Suspense fallback={<PageLoading label="Loading the 3D viewer…"/>}>
-              <Viewer3DPage
-                projectId={projectRoute.projectId}
-                projectFloorId={projectRoute.projectFloorId}
-              />
-            </Suspense>
+            <Viewer3DPage
+              projectId={projectRoute.projectId}
+              projectFloorId={projectRoute.projectFloorId}
+            />
           </Viewer3DErrorBoundary>
         )}
         {view === 'invalid' && (
           <ProjectDetailPage projectId={null} session={session} />
         )}
         </>}
+        </PagePart>
       </main>
     </div>
     </ProjectMessagesProvider>

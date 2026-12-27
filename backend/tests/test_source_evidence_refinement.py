@@ -5,12 +5,12 @@ import numpy as np
 from app.ai.floor_plan_interpretation.candidate import FloorPlanInterpretationPayload
 from app.ai.floor_plan_interpretation.chromatic_walls import with_chromatic_wall_evidence, _suppress_same_band_duplicates
 from app.ai.floor_plan_interpretation.automatic_wiring import with_automatic_wiring
-from app.ai.floor_plan_interpretation.demo_cv import interpret_floor_plan_demo, preprocessing_configuration
+from app.ai.floor_plan_interpretation.baseline_cv import interpret_floor_plan_baseline, preprocessing_configuration
 
 
 def fixture_scene():
     image = np.full((400, 600, 3), 255, np.uint8)
-    value = interpret_floor_plan_demo(image, selected_drawing=True).model_dump(mode='json')
+    value = interpret_floor_plan_baseline(image, selected_drawing=True).model_dump(mode='json')
     value['document_state'] = 'partial'
     for i, (x, y) in enumerate(((80, 100), (280, 100), (480, 100), (280, 300)), 1):
         cv2.rectangle(image, (x - 10, y - 25), (x + 10, y + 25), (0, 0, 0), 2)
@@ -71,7 +71,7 @@ def test_rich_fixture_scene_still_keeps_regular_dashed_evidence():
 
 def wall_scene():
     image = np.full((600, 600, 3), 255, np.uint8)
-    value = interpret_floor_plan_demo(image, selected_drawing=True).model_dump()
+    value = interpret_floor_plan_baseline(image, selected_drawing=True).model_dump()
     # Faint structural fills with black edges; black one-pixel ceiling grid.
     for y in range(90, 520, 40):
         cv2.line(image, (60, y), (540, y), (0, 0, 0), 1)

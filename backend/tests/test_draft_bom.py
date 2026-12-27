@@ -1,10 +1,13 @@
 from copy import deepcopy
 from decimal import Decimal
 import pytest
-from app.services.draft_bom_service import decimal_quantities, document_takeoff, price_rows
+from app.services.draft_prices import decimal_quantities, price_rows
+from app.services.draft_takeoff import document_takeoff
 from types import SimpleNamespace as NS
-from app.services.draft_bom_service import name_draft_symbols, plan_order
-from app.services.draft_bom_service import paper_scale, apply_conduit_choice, apply_wire_choice
+from app.services.draft_takeoff import name_draft_symbols
+from app.services.draft_bom_service import plan_order
+from app.services.paper_scale import paper_scale
+from app.services.wire_conduit_choices import apply_conduit_choice, apply_wire_choice
 
 
 def document():
@@ -303,7 +306,7 @@ def test_wire_roll_conversion_custom_price_and_no_extra_allowance():
 
 
 def test_only_explicit_wire_purchase_length_is_read_from_product_label():
-    from app.services.draft_bom_service import wire_unit_length
+    from app.services.wire_conduit_choices import wire_unit_length
     wire={**material('CAT6 cable (305M)','roll','30500',10),'category':'CABLE'}
     assert wire_unit_length(wire)==305
     rows=document_takeoff(document(),scale=10)

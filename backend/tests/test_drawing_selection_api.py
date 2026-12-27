@@ -21,9 +21,9 @@ from app.models import (FloorPlan, FloorPlanSource, FloorPlanPage, ProcessingArt
     ProcessingJob, InterpretationPageOutcome, FloorPlanInterpretationRun,
     FloorPlanInterpretationReview, LayoutVersion, Project, ProjectFloor, Role, User)
 from app.models.processing_drawing_selection import ProcessingDrawingSelection
-from tests.test_demo_interpretation_api import synthetic_plan
-from tests.test_demo_processing_worker import floor_plan_png
-from app.ai.floor_plan_interpretation import interpret_floor_plan_demo
+from tests.test_plan_interpretation_api import synthetic_plan
+from tests.test_baseline_processing_worker import floor_plan_png
+from app.ai.floor_plan_interpretation import interpret_floor_plan_baseline
 
 
 @pytest.fixture
@@ -61,7 +61,7 @@ def drawing_context(tmp_path,monkeypatch):
         artifact_kind='normalized_image',relative_path=f'normalized/{marker}.png',mime_type='image/png',
         byte_size=len(content),sha256=sha256(content).hexdigest(),pixel_width=400,pixel_height=300)
     session.add(artifact); session.flush()
-    candidate = build_candidate_envelope(interpret_floor_plan_demo(synthetic_plan()),CandidateHostProvenance(
+    candidate = build_candidate_envelope(interpret_floor_plan_baseline(synthetic_plan()),CandidateHostProvenance(
         candidate_run_id=marker,processing_job_id=prior.id,floor_plan_source_id=source.id,
         floor_plan_page_id=pages[1].id,source_artifact_id=artifact.id,source_page_number=2,
         source_sha256=source.original_sha256,source_artifact_sha256=artifact.sha256,

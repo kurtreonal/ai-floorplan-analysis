@@ -144,7 +144,7 @@ What this means for the plan:
 | Stage | Behavior | Where |
 |---|---|---|
 | Normalization | Shrinks to at most **4096 px** on the longest edge (Lanczos) | `backend/app/services/image_normalization.py` (`DEFAULT_MAXIMUM_DIMENSION`) |
-| Call site | Detector runs on the normalized image, cropped to the drawing region when one is selected | `backend/app/services/interpretation_processing_service.py` (`_interpret_cv_scope`) |
+| Call site | Detector runs on the normalized image, cropped to the drawing region when one is selected | `backend/app/services/interpretation_page_reading.py` (`_interpret_cv_scope`) |
 | Tiling | **256 px** tiles, stride **192** (64 px overlap), each enlarged to model input **320**. A second grid offset by 128 px is added only if both grids fit within **500** tiles. Over 500 tiles → `EXPERIMENTAL_TILE_LIMIT` (job fails). Pages over 10,000 px or 60 MP are refused | `backend/app/ai/floor_plan_interpretation/experimental_symbol_detector.py` |
 | Inference | Ultralytics YOLO on **CPU**, batch 8, `max_det=100` per tile | same file |
 | Rotation | `power80` runs the page at four quarter turns, then picks one view by cross-view agreement (4× the tile inferences) | `backend/app/ai/floor_plan_interpretation/orientation_consensus.py` |

@@ -3,7 +3,9 @@ import cv2
 import numpy as np
 
 from app.ai.wall_detection.config import WallDetectionParameters
-from app.ai.wall_detection.detector import _axis_boundary_segments, _has_repeated_band_ties, _has_tied_axis_band, detect_wall_lines
+from app.ai.wall_detection.outlines import _axis_boundary_segments
+from app.ai.wall_detection.paired_bands import _has_repeated_band_ties, _has_tied_axis_band
+from app.ai.wall_detection.detector import detect_wall_lines
 
 
 def hollow_plan(scale):

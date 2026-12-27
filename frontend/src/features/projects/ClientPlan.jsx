@@ -1,13 +1,15 @@
-import { lazy, Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { PagePart } from '../../components/PagePart.jsx'
 import { Button } from '../../components/ui/button.jsx'
 import { PageLoading } from '../../components/ui/loading.jsx'
 import { NativeSelect } from '../../components/ui/native-select.jsx'
+import { lazyPart } from '../../lib/lazyPart.js'
 import { cn } from '../../lib/utils.js'
-import { DemoInterpretationCanvas as PlanCanvas } from '../detection-review/DemoInterpretationCanvas.jsx'
 import { Viewer3DErrorBoundary } from '../viewer-3d/Viewer3DErrorBoundary.jsx'
 import { layoutName, planOf } from './clientPlan.js'
 
-const Solid = lazy(() => import('../viewer-3d/PlanView3D.jsx').then(module => ({ default: module.PlanView3D })))
+const PlanCanvas = lazyPart(() => import('../detection-review/PlanCanvas.jsx'), 'PlanCanvas')
+const Solid = lazyPart(() => import('../viewer-3d/PlanView3D.jsx'), 'PlanView3D')
 const LAYERS = { source: false, walls: true, openings: true, rooms: false, symbols: true, wirings: true, dimensions: false, names: false }
 const BOX = 'max-h-[78dvh] w-full rounded-lg border border-border'
 /** The box has the shape of the plan, within reason, in 2D and in 3D. */
@@ -21,7 +23,7 @@ function Drawing({ layout, plan, large, flags }) {
     view.scrollLeft = (view.scrollWidth - view.clientWidth) / 2; view.scrollTop = (view.scrollHeight - view.clientHeight) / 2
   }, [large])
   return <div ref={box} style={shape(plan)} tabIndex={0} role="region" aria-label="Drawing of the plan" className={cn(BOX, 'overflow-auto overscroll-contain bg-white focus-visible:outline-3 focus-visible:outline-ring')}>
-    <div className={cn('pointer-events-none', large ? 'size-[200%]' : 'size-full')}><PlanCanvas readOnlyPresentation active={false} tool="select" width={layout.width} height={layout.height} draft={plan.draft} layers={LAYERS} presentations={plan.presentations} flags={flags}/></div>
+    <div className={cn('pointer-events-none', large ? 'size-[200%]' : 'size-full')}><PagePart label="Opening the plan…" className="min-h-full"><PlanCanvas readOnlyPresentation active={false} tool="select" width={layout.width} height={layout.height} draft={plan.draft} layers={LAYERS} presentations={plan.presentations} flags={flags}/></PagePart></div>
   </div>
 }
 

@@ -14,18 +14,19 @@ from app.models import ProcessingJob, ProcessingJobAttempt, InterpretationPageOu
 from app.services.processing_execution_service import claim_processing_job
 from app.services.interpretation_page_outcome_service import configure_page_outcomes
 from app.services.interpretation_processing_service import process_interpretation_job
-from tests.test_demo_processing_worker import DemoProcessingWorkerTests
+from tests.test_baseline_processing_worker import BaselineProcessingWorkerTests
 
 
-class MulticlassWorkerDatabaseTests(DemoProcessingWorkerTests):
+class MulticlassWorkerDatabaseTests(BaselineProcessingWorkerTests):
     expected_provider = detector.PROVIDER
     assert_page_outcome = True
 
     def process(self, session, **kwargs):
+        from app.services import interpretation_page_reading as page_reading
         from app.services import interpretation_processing_service as service
         decoded = {}
         decode_source = service._decode_rgb
-        detect_wiring = service.with_automatic_wiring
+        detect_wiring = page_reading.with_automatic_wiring
 
         def record_pre_annotation(content):
             rgb = decode_source(content)
@@ -55,7 +56,7 @@ class MulticlassWorkerDatabaseTests(DemoProcessingWorkerTests):
         with patch.object(detector, "verify_artifacts", return_value=classes), \
              patch.object(detector, "locate", return_value=(proposals, False)), \
              patch.object(service, '_decode_rgb', side_effect=record_pre_annotation), \
-             patch.object(service, 'with_automatic_wiring', side_effect=check_wiring_source) as wiring_source:
+             patch.object(page_reading, 'with_automatic_wiring', side_effect=check_wiring_source) as wiring_source:
             run = process_interpretation_job(session, **kwargs)
         wiring_source.assert_called_once()
         candidate = FloorPlanInterpretationCandidate.model_validate_json(run.candidate_json)
@@ -222,6 +223,7 @@ class MulticlassCurrentOwnerTimeoutDatabaseTests(MulticlassCurrentOwnerFailureDa
 
 class MulticlassCooperativeCancellationTests(TestCase):
     def test_owned_cancellation_updates_page_and_acknowledges_attempt_atomically(self):
+        from app.services import interpretation_job_storage as job_storage
         from app.services import interpretation_processing_service as service
 
         session = MagicMock()
@@ -240,11 +242,11 @@ class MulticlassCooperativeCancellationTests(TestCase):
                                          failure_code=None, complete_job=True))
             session.commit.assert_not_called()
 
-        with patch.object(service, 'lock_processing_job', return_value=job), \
-                patch.object(service, 'lock_attempt', return_value=attempt), \
-                patch.object(service, 'find_cancellation', return_value=object()), \
-                patch.object(service, 'has_open_selected_pages', return_value=False), \
-                patch.object(service, 'finish_processing_attempt', side_effect=acknowledge) as finish:
+        with patch.object(job_storage, 'lock_processing_job', return_value=job), \
+                patch.object(job_storage, 'lock_attempt', return_value=attempt), \
+                patch.object(job_storage, 'find_cancellation', return_value=object()), \
+                patch.object(job_storage, 'has_open_selected_pages', return_value=False), \
+                patch.object(job_storage, 'finish_processing_attempt', side_effect=acknowledge) as finish:
             service._finish_fenced_failure(session, claim=claim, worker_identity='current-worker',
                                            page_outcome=page, failure_code='MODEL_TIMEOUT')
         finish.assert_called_once()
@@ -253,10 +255,11 @@ class MulticlassCooperativeCancellationTests(TestCase):
         session.commit.assert_not_called()
 
     def test_cooperative_heartbeat_leaves_terminal_acknowledgment_to_fenced_failure(self):
+        from app.services import interpretation_job_storage as job_storage
         from app.services import interpretation_processing_service as service
 
-        with patch.object(service, 'heartbeat_processing_attempt', return_value=True), \
-                patch.object(service, 'finish_processing_attempt') as finish:
+        with patch.object(job_storage, 'heartbeat_processing_attempt', return_value=True), \
+                patch.object(job_storage, 'finish_processing_attempt') as finish:
             with self.assertRaises(service.InterpretationProcessingError) as error:
                 service._heartbeat(MagicMock(), attempt_id=9, worker_identity='current-worker',
                                    stage='symbol_evidence')

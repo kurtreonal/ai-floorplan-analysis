@@ -9,12 +9,12 @@ from app.api.dependencies import require_roles
 from app.core.database import get_db
 from app.models import User
 from app.schemas.estimate import EstimateOptions, EstimateResponse, EstimateWrite
-from app.schemas.demo_interpretation import DemoReviewRequest
+from app.schemas.plan_interpretation import PlanReviewRequest
 from app.services import estimate_service as service
 from app.services.layout_service import LayoutServiceError
 from app.services.project_service import ProjectNotFoundError
 from app.services.bom_service import reviewed_bom, estimate_csv, planning_csv
-from app.services.demo_interpretation_service import DemoInterpretationError
+from app.services.interpretation_records import PlanInterpretationError
 from app.services.bom_spreadsheet import MIME as XLSX_MIME
 
 router = APIRouter(prefix="/api/projects", tags=["estimates"])
@@ -35,7 +35,7 @@ class BOMResponse(BaseModel):
 def execute(session, action):
     try:
         return action()
-    except (service.EstimateError, LayoutServiceError, DemoInterpretationError, ProjectNotFoundError, SQLAlchemyError, ValueError, LookupError) as error:
+    except (service.EstimateError, LayoutServiceError, PlanInterpretationError, ProjectNotFoundError, SQLAlchemyError, ValueError, LookupError) as error:
         session.rollback()
         if isinstance(error, SQLAlchemyError):
             code, status = "ESTIMATE_STORAGE_UNAVAILABLE", 503
@@ -43,7 +43,7 @@ def execute(session, action):
             code, status = "PROJECT_NOT_FOUND", 404
         elif isinstance(error, LookupError):
             code, status = 'PROJECT_PRICING_NOT_FOUND', 404
-        elif isinstance(error, (service.EstimateError, LayoutServiceError, DemoInterpretationError)):
+        elif isinstance(error, (service.EstimateError, LayoutServiceError, PlanInterpretationError)):
             code = error.code
             status = 403 if code == "AUTHORIZATION_DENIED" else 404 if code.endswith("NOT_FOUND") else 409 if code in {"STALE_ROUTE", "ESTIMATE_RETRY_CONFLICT"} else 422
         else:
@@ -113,7 +113,7 @@ def export_draft_bom(project_id: ProjectId, format: Literal['csv', 'xlsx'] = 'cs
 
 
 @router.post('/{project_id}/bom/preview', response_model=BOMResponse)
-def preview_bom(project_id: ProjectId, payload: DemoReviewRequest,
+def preview_bom(project_id: ProjectId, payload: PlanReviewRequest,
         floor_plan_id: Annotated[int, Query(gt=0)], processing_job_id: Annotated[int, Query(gt=0)],
         purchase_pricing: Annotated[str | None, Query(max_length=4000)] = None,
         device_materials: Annotated[str | None, Query(max_length=12000)] = None,

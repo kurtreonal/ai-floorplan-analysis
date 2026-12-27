@@ -5,7 +5,7 @@ import { FieldError } from '../../components/ui/field.jsx'
 import { FormField } from '../../components/ui/form-field.jsx'
 import { Input } from '../../components/ui/input.jsx'
 import { NativeSelect } from '../../components/ui/native-select.jsx'
-import { getDemoInterpretationHref } from '../../routes/projectRoutes.js'
+import { getPlanEditorHref } from '../../routes/projectRoutes.js'
 import { LayoutTypeChoices } from './LayoutTypeChoices.jsx'
 
 const SIDES = [['width', 'Width in meters', '20'], ['length', 'Length in meters', '15']]
@@ -29,7 +29,7 @@ export function ManualFloorPlanForm({ projectId, floors, floorId, onFloorChange,
     try {
       const result = await workflowRequest(`/projects/${projectId}/manual-floor-plans`, { method: 'POST', body: pending.current })
       pending.current = null
-      window.location.assign(getDemoInterpretationHref(projectId, result.project_floor_id, result.id, result.processing_job_id))
+      window.location.assign(getPlanEditorHref(projectId, result.project_floor_id, result.id, result.processing_job_id))
     } catch (failure) {
       // Without an answer, the same request is sent again, so it never makes two plans.
       const unknown = !failure.status || failure.status >= 500

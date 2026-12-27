@@ -6,8 +6,9 @@ import cv2
 import numpy as np
 
 from app.ai.wall_detection.config import WallDetectionParameters
-from app.ai.wall_detection.detector import detect_wall_lines, _has_compact_parallel_bars
-from app.ai.wall_detection import detector
+from app.ai.wall_detection.detector import detect_wall_lines
+from app.ai.wall_detection.strokes import _has_compact_parallel_bars
+from app.ai.wall_detection import outlines, paired_bands, strokes
 
 
 def outlined_ceiling_plan(*, troffer_bars=False, scale=1):
@@ -37,12 +38,12 @@ class CeilingGridEvidenceTests(unittest.TestCase):
         stub = (((40, 40), (40, 75)), 7.)
         for pending in ([top, left], [left, top]):
             with self.subTest(order=pending[0]):
-                self.assertEqual(detector._recover_junction_backed_bands(
+                self.assertEqual(paired_bands._recover_junction_backed_bands(
                     pending, [right, bottom], 80, 24), [],
                     'Mutually unsupported corner bands cannot approve each other.')
-                self.assertEqual(detector._recover_junction_backed_bands(
+                self.assertEqual(paired_bands._recover_junction_backed_bands(
                     pending, [right, bottom, stub], 80, 24), [top, left])
-        self.assertEqual(detector._recover_junction_backed_bands(
+        self.assertEqual(paired_bands._recover_junction_backed_bands(
             [top, left], [right, bottom, stub]*172, 80, 24), [])
 
     def test_annotated_fluorescent_boxes_do_not_seed_walls_in_outline_pipeline(self):
@@ -78,7 +79,7 @@ class CeilingGridEvidenceTests(unittest.TestCase):
                 endpoints = [rotation @ np.array([250, y, 1]) * scale for y in (160, 208)]
                 segment = (*endpoints[0], *endpoints[1], 12*scale)
                 before = image.copy()
-                self.assertTrue(detector._has_compact_annotated_outline(segment, image))
+                self.assertTrue(strokes._has_compact_annotated_outline(segment, image))
                 np.testing.assert_array_equal(image, before)
 
     def test_boxed_glyph_guard_preserves_unannotated_and_crossed_hollow_walls(self):
@@ -102,7 +103,7 @@ class CeilingGridEvidenceTests(unittest.TestCase):
                     image = cv2.resize(image, None, fx=scale, fy=scale, interpolation=cv2.INTER_NEAREST)
                     endpoints = [rotation @ np.array([250, y, 1])*scale for y in (160, end)]
                     before = image.copy()
-                    self.assertFalse(detector._has_compact_annotated_outline(
+                    self.assertFalse(strokes._has_compact_annotated_outline(
                         (*endpoints[0], *endpoints[1], 12*scale), image))
                     np.testing.assert_array_equal(image, before)
 
@@ -113,12 +114,12 @@ class CeilingGridEvidenceTests(unittest.TestCase):
         unrelated = (280, 140, 280, 173, 3.)
         segments = [fragment, parallel, transverse, unrelated]
         band = (((43, 40), (43, 360)), 7.)
-        recovered = detector._add_verified_outline_bands(segments, [band])
+        recovered = outlines._add_verified_outline_bands(segments, [band])
         self.assertEqual(recovered, [parallel, transverse, unrelated, (43, 40, 43, 360, 7.)])
         self.assertEqual(segments, [fragment, parallel, transverse, unrelated])
-        self.assertEqual(detector._add_verified_outline_bands(recovered, [band]), recovered)
+        self.assertEqual(outlines._add_verified_outline_bands(recovered, [band]), recovered)
         reverse = (((43, 360), (43, 40)), 7.)
-        self.assertEqual(detector._add_verified_outline_bands(recovered, [reverse]), recovered)
+        self.assertEqual(outlines._add_verified_outline_bands(recovered, [reverse]), recovered)
 
     def test_junction_recovery_does_not_change_mask_width_or_original_votes(self):
         image = np.full((400, 500), 255, dtype=np.uint8)
@@ -130,9 +131,9 @@ class CeilingGridEvidenceTests(unittest.TestCase):
         before = ink.copy()
         parameters = WallDetectionParameters(
             structural_mode=True, minimum_line_length=24, maximum_line_gap=6)
-        with patch.object(detector, '_has_two_observed_wall_junctions', return_value=False):
-            without = detector._outlined_wall_evidence(ink, parameters)
-        with_recovery = detector._outlined_wall_evidence(ink, parameters)
+        with patch.object(paired_bands, '_has_two_observed_wall_junctions', return_value=False):
+            without = outlines._outlined_wall_evidence(ink, parameters)
+        with_recovery = outlines._outlined_wall_evidence(ink, parameters)
         self.assertTrue(with_recovery[4])
         self.assertFalse(without[4])
         np.testing.assert_array_equal(with_recovery[0], without[0])
@@ -147,7 +148,7 @@ class CeilingGridEvidenceTests(unittest.TestCase):
             cv2.line(image,(x,140),(x,173),0,1)
         cv2.line(image,(283,140),(283,160),0,1)
         before=image.copy()
-        with patch.object(detector,'_extend_observed_pair',wraps=detector._extend_observed_pair) as grow:
+        with patch.object(outlines,'_extend_observed_pair',wraps=paired_bands._extend_observed_pair) as grow:
             self.detect(image,1)
         for call in grow.call_args_list:
             (start,end),_=call.args[0]
@@ -161,15 +162,15 @@ class CeilingGridEvidenceTests(unittest.TestCase):
         bottom=(((40,360),(460,360)),7)
         middle=(((40,200),(460,200)),7)
         parallel=(((46,40),(46,360)),7)
-        self.assertTrue(detector._has_two_observed_wall_junctions(pair,[top,bottom],80))
+        self.assertTrue(paired_bands._has_two_observed_wall_junctions(pair,[top,bottom],80))
         for supports in ([],[top],[bottom],[middle],[top,middle],[top,parallel], [top,bottom]*257):
             with self.subTest(supports=len(supports)):
-                self.assertFalse(detector._has_two_observed_wall_junctions(pair,supports,80))
-        self.assertFalse(detector._has_two_observed_wall_junctions(pair,[top,bottom],400))
+                self.assertFalse(paired_bands._has_two_observed_wall_junctions(pair,supports,80))
+        self.assertFalse(paired_bands._has_two_observed_wall_junctions(pair,[top,bottom],400))
         short_top=(((30,40),(70,40)),7)
         short_bottom=(((30,360),(70,360)),7)
-        self.assertFalse(detector._has_two_observed_wall_junctions(pair,[short_top,short_bottom],80))
-        self.assertTrue(detector._has_two_observed_wall_junctions(
+        self.assertFalse(paired_bands._has_two_observed_wall_junctions(pair,[short_top,short_bottom],80))
+        self.assertTrue(paired_bands._has_two_observed_wall_junctions(
             pair,[short_top,short_bottom],80,minimum_support_span=24))
 
     def test_observed_pair_extension_stops_at_opening_without_changing_pixels(self):
@@ -183,7 +184,7 @@ class CeilingGridEvidenceTests(unittest.TestCase):
                 before=ink.copy()
                 nearby=cv2.dilate(ink,np.ones((3,3),dtype=np.uint8))
                 pair=(((103*scale,100*scale),(103*scale,160*scale)),6*scale+1)
-                (start,end),width=detector._extend_observed_pair(pair,nearby)
+                (start,end),width=paired_bands._extend_observed_pair(pair,nearby)
                 self.assertLessEqual(end[1]/scale,181)
                 self.assertGreaterEqual(end[1]/scale,178)
                 self.assertLessEqual(start[1]/scale,61)
@@ -268,7 +269,7 @@ class CeilingGridEvidenceTests(unittest.TestCase):
         ink = cv2.bitwise_not(outlined_ceiling_plan())
         before = ink.copy()
         with patch.object(cv2, 'HoughLinesP', wraps=cv2.HoughLinesP) as vote:
-            evidence = detector._outlined_wall_evidence(ink, WallDetectionParameters(
+            evidence = outlines._outlined_wall_evidence(ink, WallDetectionParameters(
                 structural_mode=True,minimum_line_length=24,maximum_line_gap=6))
         self.assertIsNotNone(evidence)
         self.assertEqual(vote.call_count, 1)
@@ -287,7 +288,7 @@ class CeilingGridEvidenceTests(unittest.TestCase):
                                  for i in range(260)],dtype=np.int32)
             return hough(raster,*args,**kwargs)
         with patch.object(cv2, 'HoughLinesP', side_effect=dense_votes):
-            evidence = detector._outlined_wall_evidence(ink, WallDetectionParameters(
+            evidence = outlines._outlined_wall_evidence(ink, WallDetectionParameters(
                 structural_mode=True,minimum_line_length=24,maximum_line_gap=6))
         self.assertIsNotNone(evidence)
         self.assertEqual(len(calls), 2)

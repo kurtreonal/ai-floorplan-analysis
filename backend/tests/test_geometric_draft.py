@@ -4,7 +4,8 @@ import pytest
 from tests.test_draft_wiring import candidate
 from app.ai.floor_plan_interpretation.candidate import FloorPlanInterpretationPayload
 from app.routing.draft_wiring import generate_draft_wiring
-from app.services.draft_bom_service import document_takeoff,price_rows
+from app.services.draft_takeoff import document_takeoff
+from app.services.draft_prices import price_rows
 
 
 def source():

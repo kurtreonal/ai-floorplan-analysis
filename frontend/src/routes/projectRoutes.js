@@ -1,4 +1,4 @@
-const SETTINGS_SECTIONS = ['rates', 'defaults', 'process-terms', 'workspace-data']
+const SETTINGS_SECTIONS = ['rates', 'defaults', 'process-terms', 'placement-rules', 'workspace-data']
 const PEOPLE_TABS = ['clients', 'designers', 'new']
 // The tabs of a project's page. The plain address opens the first one, Overview.
 const PROJECT_TABS = ['plans', 'costs', 'visits', 'history', 'messages']
@@ -79,7 +79,7 @@ export function parseProjectRoute(route) {
       return { view: 'invalid', projectId: null }
     }
     return {
-      view: 'demo-interpretation', projectId, projectFloorId, floorPlanId, processingJobId,
+      view: 'plan-editor', projectId, projectFloorId, floorPlanId, processingJobId,
       ...(measurementAction ? {measurementAction}:{}),
       ...(measurementTarget ? {measurementTarget}:{}),
       ...(measurementTargets.length ? {measurementTargets}:{}),
@@ -175,9 +175,9 @@ export function getViewer3dHref(projectId, projectFloorId) {
   return `#/app/projects/${projectId}/floors/${projectFloorId}/viewer-3d`
 }
 
-export function getDemoInterpretationHref(projectId, projectFloorId, floorPlanId, processingJobId) {
+export function getPlanEditorHref(projectId, projectFloorId, floorPlanId, processingJobId) {
   if (![projectId, projectFloorId, floorPlanId, processingJobId].every(
     (value) => Number.isSafeInteger(value) && value > 0,
-  )) throw new Error('Invalid demo interpretation route identifiers.')
+  )) throw new Error('Invalid plan editor route identifiers.')
   return `#/app/projects/${projectId}/floors/${projectFloorId}/floor-plans/${floorPlanId}/interpretation/${processingJobId}`
 }

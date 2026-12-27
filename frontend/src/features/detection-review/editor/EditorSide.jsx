@@ -15,12 +15,13 @@ import { MaterialsList } from './MaterialsList.jsx'
 import { live, namedDevices } from './planTodo.js'
 import { floating, LinkButton } from './pills.jsx'
 import { OpeningCard } from './OpeningCard.jsx'
+import { ProposalCard } from './ProposalCard.jsx'
 import { RoomCard } from './RoomCard.jsx'
 import { SeveralCard } from './SeveralCard.jsx'
 import { WallCard } from './WallCard.jsx'
 import { WireCard } from './WireCard.jsx'
 
-const CARDS = { symbol: ['Device', DeviceCard], wiring: ['Wire', WireCard], wall: ['Wall', WallCard], opening: ['Door or window', OpeningCard], room: ['Room', RoomCard] }
+const CARDS = { symbol: ['Device', DeviceCard], proposal: ['Suggested device', ProposalCard], wiring: ['Wire', WireCard], wall: ['Wall', WallCard], opening: ['Door or window', OpeningCard], room: ['Room', RoomCard] }
 
 /** The brand and product of what is chosen. */
 function ProductCard({ editor, projectId, floorPlanId }) {
@@ -42,7 +43,7 @@ function MaterialsCard({ editor, projectId, floorPlanId }) {
 }
 
 /** The right side of the editor. Nothing is open until something is chosen or the lists are asked for. */
-export function EditorSide({ editor, moving, onMove, onLookInside, onPrices, onDownload, onUpload, onLayoutTypes, ...plan }) {
+export function EditorSide({ editor, moving, onMove, onLookInside, onPrices, onDownload, onUpload, onLayoutTypes, onSuggest, ...plan }) {
   const { canEdit, lists, setLists, scalePanel, selected, setSelected, selectedEntity, multiple, productItem, materialField } = editor
   const [find, setFind] = useState(''), [kind, setKind] = useState('symbol'), last = useRef(null), side = useRef(null)
   const listed = lists && lists !== 'materials' ? lists : kind, item = multiple ? 'several' : selectedEntity ? `${selected.kind}:${selected.id}` : null
@@ -68,7 +69,7 @@ export function EditorSide({ editor, moving, onMove, onLookInside, onPrices, onD
   return <div ref={side} className="contents"><Tabs className="contents" value={lists === 'materials' ? 'materials' : 'items'} onValueChange={next => setLists(next === 'materials' ? next : kind)}>
     <EditorCard label="Lists" onClose={shut} header={<TabsList aria-label="Lists" className="shrink-0 gap-3.5 pr-11 pl-4.5 *:text-[15px] *:whitespace-nowrap"><TabsTrigger value="items">{LISTS.find(([value]) => value === listed)[1]}</TabsTrigger><TabsTrigger value="materials">Material list</TabsTrigger></TabsList>}>
       {lists === 'materials' ? <MaterialsList editor={editor} onPrices={onPrices} onDownload={onDownload} onUpload={onUpload} onLayoutTypes={onLayoutTypes}/>
-        : <ItemsList editor={editor} kind={listed} onKind={next => { setKind(next); setLists(next) }} find={find} onFind={setFind}/>}
+        : <ItemsList editor={editor} kind={listed} onKind={next => { setKind(next); setLists(next) }} find={find} onFind={setFind} onSuggest={onSuggest}/>}
     </EditorCard>
   </Tabs></div>
 }

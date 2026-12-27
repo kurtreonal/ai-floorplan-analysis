@@ -90,7 +90,7 @@ def test_scope_report_uses_shared_observed_route_schema(monkeypatch):
     from types import SimpleNamespace
     import numpy as np
     from app.ai.floor_plan_interpretation.candidate import ObservedRoutes
-    from app.services import interpretation_processing_service as worker
+    from app.services import interpretation_page_reading as worker
     import evaluate_reviewed_plan_detector as evaluator
 
     def interpret(image, **_kwargs):
@@ -114,7 +114,7 @@ def test_evaluation_captures_real_dense_policy_and_correct_training_provenance(m
     from types import SimpleNamespace
     import numpy as np
     from app.ai.floor_plan_interpretation.candidate import ObservedRoutes
-    from app.services import interpretation_processing_service as worker
+    from app.services import interpretation_page_reading as worker
     import evaluate_reviewed_plan_detector as evaluator
 
     rows = [prediction([20+i*20, 20, 30+i*20, 30], 0) for i in range(8)]

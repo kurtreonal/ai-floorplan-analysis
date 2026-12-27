@@ -28,7 +28,10 @@ modules, never in a route function.
 - React 19 with JavaScript/JSX and Vite. Tests use Vitest, Testing Library and jsdom.
 - Navigation is a small hash router (`src/routes/`). API calls are Fetch-based modules in
   `src/api/`; components never call `fetch` themselves.
-- 2D uses Konva / React-Konva. 3D uses Three.js / React Three Fiber and is lazy-loaded.
+- 2D uses Konva / React-Konva. 3D uses Three.js / React Three Fiber.
+- The everyday pages come with the app. The plan editor, every 3D view and the pages of one role are
+  downloaded when opened: `lib/lazyPart.js` with `components/PagePart.jsx` around it, which shows the
+  loading wire and says when a download failed.
 - Shared UI parts are in `components/ui`: shadcn/ui adapted to JSX, on Radix, CVA and
   clsx/tailwind-merge. Theme colors for light and dark are in `src/index.css`. Icons come
   from `components/ui/icon.jsx` (Material Symbols). `components/workspace.css` styles only the
@@ -85,13 +88,14 @@ safe error message, never internals.
 
 ### Analysis stages
 
-`app/services/interpretation_processing_service.py` orchestrates them:
+`app/services/interpretation_processing_service.py` orchestrates them, and
+`interpretation_page_reading.py` runs steps 2 to 4:
 
 1. **Render and normalize.** PDF pages render at 150 DPI by default. Pillow applies
    orientation, RGB conversion and bounded resizing without upscaling. Each output is
    registered in `processing_artifacts` with its hash, size and dimensions, and is
    re-verified before it is served.
-2. **Walls and rooms.** `demo_cv` and `chromatic_walls` find walls and rooms in pixels;
+2. **Walls and rooms.** `baseline_cv` and `chromatic_walls` find walls and rooms in pixels;
    `pdf_wall_evidence` and `pdf_wall_recognition` add vector evidence when the PDF has it.
 3. **Symbols.** `multiclass_symbol_detector` runs the trained YOLO model chosen by
    `DEVELOPMENT_SYMBOL_PROFILE` (`power80`; rollbacks `lamps80` and `original56`). Its
@@ -132,7 +136,7 @@ Enterprise license, so commercial deployment needs a licensing review.
 `ai/preprocessing`, `ai/symbol_detection` (configured with `YOLO_MODEL_PATH` and
 `YOLO_CONFIDENCE_THRESHOLD`), `detected_symbols`, `walls`, and the detection-review and
 manual-symbol endpoints belong to the first pipeline. They still read stored results from
-older jobs. `python -m app.workers.demo_worker` is the matching rollback command.
+older jobs. `python -m app.workers.baseline_worker` is the matching rollback command.
 
 ## 4. Routing, quantities and cost
 
@@ -185,7 +189,7 @@ until a client request is assigned). Roles and ownership always come from the da
 
 ## 7. Database
 
-The models in `backend/app/models/` are the full list: 67 tables on 24 December 2026.
+The models in `backend/app/models/` are the full list: 68 tables on 27 December 2026.
 `python -m app.core.schema` creates missing tables and prints the list. It never alters or
 drops anything, and there are no migrations.
 
@@ -206,7 +210,7 @@ seeds `ADMIN` and `DESIGNER`; `scripts/provision_client_workflow.py` adds `CLIEN
 
 ## 8. API
 
-187 operations on 25 December 2026. The live list is at `/docs` while the API runs.
+193 operations on 27 December 2026. The live list is at `/docs` while the API runs.
 
 | Prefix | Covers |
 |---|---|

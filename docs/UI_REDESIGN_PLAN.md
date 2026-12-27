@@ -287,7 +287,7 @@ link to whatever is still missing. On a phone the numbers of an item stand under
 Found on the way: "Retry" on the older pages was white on cream, because an old color name had
 changed its meaning. It is readable again.
 
-The editor is `DemoInterpretationPage.jsx` with its parts in `features/detection-review/editor/`:
+The editor is `PlanEditorPage.jsx` with its parts in `features/detection-review/editor/`:
 `usePlanEditor.js` holds the draft and every change to it, and the cards, lists, bars and dialogs
 only show it. The 3D view of the editor is `DraftRoomPreview.jsx`, on the shared parts in
 `features/viewer-3d/`. The server did not change.

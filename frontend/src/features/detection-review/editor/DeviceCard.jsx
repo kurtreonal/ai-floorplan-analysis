@@ -9,6 +9,7 @@ import { relatedSymbolIds } from '../devicePresentation.js'
 import { acceptRoutes, choosePanel, isHomerun, marksWithoutPanel, powerPanels } from '../homerunRoutes.js'
 import { roomAt } from '../deviceScores.js'
 import { CardMore, CardTitle, Facts, Note, NumberField, Pair, PointFields, Question, SmallButton } from './CardParts.jsx'
+import { PlacementHint } from './PlacementHint.jsx'
 import { deviceNote, deviceTitles, live, routeToPanel } from './planTodo.js'
 
 const REFERENCES = [['device_center', 'The middle of the device'], ['box_bottom', 'The bottom of the box'], ['connection_terminal', 'The point where the wire joins'], ['legacy_unspecified', 'Not recorded']]
@@ -63,6 +64,7 @@ export function DeviceCard({ editor, moving, onMove }) {
         {about?.family !== 'panel' && <div className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">To the panel</span><p className="m-0 flex min-h-11 items-center">{way}</p></div>}
       </Pair>
       {canEdit && <div className="flex flex-wrap gap-2"><SmallButton aria-pressed={moving} variant={moving ? 'secondary' : 'outline'} onClick={onMove}>{moving ? 'Stop moving' : 'Move'}</SmallButton><SmallButton onClick={() => openProduct(selected)}>Brand and product</SmallButton><SmallButton variant="destructive" onClick={() => removeSymbol(device.id)}>Remove</SmallButton></div>}
+      {canEdit && device.disposition === 'added' && device.symbol_legend_id && <PlacementHint key={`${device.symbol_legend_id}:${place}`} floorPlanId={state.record.floor_plan_id} legendId={device.symbol_legend_id} room={place}/>}
       <CardMore open={focusDeviceHeight}>
         <Facts items={[['Found by', device.disposition === 'added' || !(device.id in scores) && !about.trainingLegend ? 'Placed by hand' : `The software${device.id in scores ? `, score ${scores[device.id].toFixed(2)}` : ''}`], ['On the drawing', about.trainingLegend && `${about.trainingLegend.name}, entry ${about.trainingLegend.legend_entry}`], ['Circuit', run?.circuit_id]]}/>
         {!homerun && <><FormField id={`${id}-reference`} label="Measure the height to">{field => <NativeSelect {...field} value={device.mounting_reference || 'legacy_unspecified'} onChange={event => updateSymbol({ ...device, mounting_reference: event.target.value, mounting_height_source: 'designer' })}>{REFERENCES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</NativeSelect>}</FormField>

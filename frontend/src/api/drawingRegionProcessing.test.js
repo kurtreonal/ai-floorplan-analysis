@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ProcessingJobApiError, startDrawingRegionProcessing } from './processingJobs.js'
-import { fetchDemoInterpretation } from './demoInterpretation.js'
+import { fetchPlanInterpretation } from './planInterpretation.js'
 import { API_BASE_URL } from './auth.js'
 
 const selection = { intent: 'process_drawing_region', candidate_run_id: 'a'.repeat(32),
@@ -27,8 +27,8 @@ describe('drawing-region job contract', () => {
   })
   it('loads the exact historical job rather than replacing it with the latest run', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}'))
-    await fetchDemoInterpretation(7, { processingJobId: 31 })
+    await fetchPlanInterpretation(7, { processingJobId: 31 })
     expect(fetchMock.mock.calls[0][0]).toBe(`${API_BASE_URL}/api/floor-plans/7/interpretation?processing_job_id=31`)
-    await expect(fetchDemoInterpretation(7, { processingJobId: 0 })).rejects.toBeInstanceOf(Error)
+    await expect(fetchPlanInterpretation(7, { processingJobId: 0 })).rejects.toBeInstanceOf(Error)
   })
 })

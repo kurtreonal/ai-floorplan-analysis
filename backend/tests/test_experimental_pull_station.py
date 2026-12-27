@@ -9,7 +9,7 @@ import cv2
 import numpy as np
 
 from app.ai.floor_plan_interpretation.candidate import FloorPlanInterpretationPayload
-from app.ai.floor_plan_interpretation.demo_cv import interpret_floor_plan_demo
+from app.ai.floor_plan_interpretation.baseline_cv import interpret_floor_plan_baseline
 from app.ai.floor_plan_interpretation.experimental_pull_station import (
     ExperimentalLocatorUnavailable, SCALES, SOURCE_SHA256, THRESHOLD, TEMPLATES,
     configuration_sha256, locate, source_digest, with_pull_station_proposals,
@@ -46,7 +46,7 @@ class ExperimentalPullStationTests(TestCase):
             matches = locate(target, Path("synthetic.jpg"))
         self.assertTrue(any(item["bbox"] == (41, 61, 69, 89) for item in matches))
         np.testing.assert_array_equal(target, original)
-        payload = with_pull_station_proposals(interpret_floor_plan_demo(target), matches)
+        payload = with_pull_station_proposals(interpret_floor_plan_baseline(target), matches)
         self.assertIsInstance(payload, FloorPlanInterpretationPayload)
         self.assertEqual(len(payload.symbols.items), len(matches))
         self.assertTrue(all(item.mapping_state == "unknown" and item.catalog_class_id is None

@@ -9,7 +9,7 @@ import { BOMPanel } from '../estimation/BOMPanel.jsx'
 import { useProjectMessages } from '../messages/projectMessagesContext.js'
 import { AddLayoutDialog, PlanLayoutDialog, RenameDialog } from '../projects/PlanDialogs.jsx'
 import { planName } from '../projects/planDetails.js'
-import { DemoInterpretationCanvas } from './DemoInterpretationCanvas.jsx'
+import { PlanCanvas } from './PlanCanvas.jsx'
 import { describeReviewSymbol } from './devicePresentation.js'
 import { EditorDialogs } from './editor/EditorDialogs.jsx'
 import { EditorSide } from './editor/EditorSide.jsx'
@@ -17,7 +17,6 @@ import { DeviceFlyout, EditorToolBar, LayersFlyout, OpeningFlyout, WireFlyout } 
 import { EditorTopBar } from './editor/EditorTopBar.jsx'
 import { leftOut, placeable, quickChoices } from './editor/deviceChoices.js'
 import { adminOf, whatNow } from './editor/editorWords.js'
-import { nextManualId } from './editor/planDraft.js'
 import { routeToPanel } from './editor/planTodo.js'
 import { usePlanEditor } from './editor/usePlanEditor.js'
 import { ScalePanel } from './ScalePanel.jsx'
@@ -46,11 +45,13 @@ function PlanEditor({ editor, projectId, projectFloorId, floorPlanId, session })
   if (view === '3d' && !opened3d) setOpened3d(true)
 
   const busy = saveState.status === 'saving', review = record.review?.revision_number || 0, sent = submission.submission, answered = ['submitted', 'approved'].includes(sent?.status)
-  const choices = placeable(state.legends, editor.availableLegendIds), asks = new Set(toCheck.map(symbol => symbol.id)), at = toCheck.findIndex(symbol => symbol.id === selectedEntity?.id)
+  const choices = placeable(state.legends, editor.availableLegendIds), asks = new Set(toCheck.map(symbol => symbol.id))
+  // Everything that waits for an answer, in the order the bar at the top goes through it.
+  const open = [...toCheck.map(({ id }) => ({ kind: 'symbol', id })), ...(draft.proposals || []).map(({ id }) => ({ kind: 'proposal', id }))], at = open.findIndex(item => item.id === selectedEntity?.id)
   const from = selected?.kind === 'symbol' && selectedEntity && !editor.multiple ? selectedEntity.id : null, route = useMemo(() => from ? routeToPanel({ draft, presentations, id: from }) : null, [draft, presentations, from])
   // The saved version is sent as it is, unless it was already sent or something changed since.
   const saveFirst = unsaved || !review || sent?.revision_number === review && sent.status !== 'not_submitted'
-  const showOpen = () => editor.locateItem({ kind: 'symbol', id: toCheck[(at + 1) % toCheck.length].id })
+  const showOpen = () => editor.locateItem(open[(at + 1) % open.length])
   const warning = editor.staleRoomsWarning && canEdit ? { text: 'You moved a wall, so the rooms the software found may not fit any more.', action: { label: 'Remove those rooms', onClick: editor.excludeStaleRooms } } : null
 
   const others = project && plan ? leftOut(state.legends, editor.otherLegendLayouts) : [], kinds = quickChoices({ choices, others, draft, picked }), ready = kinds.find(item => !item.layout)
@@ -68,7 +69,7 @@ function PlanEditor({ editor, projectId, projectFloorId, floorPlanId, session })
   const placement = placing ? describeReviewSymbol({ id: 'placement', symbol_legend_id: Number(placing), center: { x: 0, y: 0 } }, record, state.legends) : null
   function placeDevice(center) {
     if (!canEdit || busy || !placing) return
-    const id = nextManualId(draft.symbols, 'manual-symbol')
+    const id = editor.nextDeviceId()
     editor.pushDraft({ ...draft, symbols: [...draft.symbols, { id, center, disposition: 'added', symbol_legend_id: Number(placing) }] })
     editor.setSelected({ kind: 'symbol', id })
   }
@@ -97,7 +98,7 @@ function PlanEditor({ editor, projectId, projectFloorId, floorPlanId, session })
 
   return <div data-theme="light" className="plan-editor @container/ed relative h-dvh min-h-155 overflow-hidden bg-[#fafbfc] text-base text-foreground [container-type:size]">
     <div inert={bill || undefined} className="contents">
-      <div hidden={view !== '2d'} className="absolute inset-0"><DemoInterpretationCanvas active={view === '2d'} image={state.image} width={plane.width_pixels} height={plane.height_pixels} draft={draft}
+      <div hidden={view !== '2d'} className="absolute inset-0"><PlanCanvas active={view === '2d'} image={state.image} width={plane.width_pixels} height={plane.height_pixels} draft={draft}
         selected={editor.focusWiring && !editor.repairPlacement ? { ...editor.effectiveSelection, repairPointIndex: editor.repairEndpoint } : editor.effectiveSelection} focusRequest={editor.viewportFocus} onSelect={select}
         layers={layers} tool={tool} editingSession={editor.editingSession} notice={notice} warning={warning} asks={asks} route={route} onToolChange={setTool} presentations={presentations} blueprintOpacity={editor.blueprintOpacity}
         analysisRegion={editor.analysisRegion} onAnalysisRegionChange={region => { editor.setAnalysisRegion(region); if (region && tool === 'region') { setTool('select'); setScalePanel('view') } }}
@@ -117,16 +118,16 @@ function PlanEditor({ editor, projectId, projectFloorId, floorPlanId, session })
       </Suspense></div>}
 
       <EditorTopBar drawing={editor.drawingPending} project={{ name: project?.name || 'Project', href: getProjectHref(projectId) }} planName={plan ? planName(plan) : 'Plan'} menu={menu} bell={<NotificationCenter role={session?.user?.role}/>}
-        now={whatNow({ submission: sent, unsaved, toCheck: toCheck.length, devices: draft.symbols.filter(symbol => symbol.disposition !== 'rejected').length, instructions: project?.designer_instructions, canEdit })} next={at >= 0} onNext={showOpen} onAbout={setDialog}
+        now={whatNow({ submission: sent, unsaved, toCheck: toCheck.length, suggested: draft.proposals?.length, devices: draft.symbols.filter(symbol => symbol.disposition !== 'rejected').length, instructions: project?.designer_instructions, canEdit })} next={at >= 0} onNext={showOpen} onAbout={setDialog}
         view={view} onView={changeView} canUndo={canEdit && editor.historyIndex > 0} canRedo={canEdit && editor.historyIndex < editor.history.length - 1} onUndo={editor.handleUndo} onRedo={editor.handleRedo}
         canEdit={canEdit} saved={Boolean(record.review) && !unsaved} saving={busy} kept={editor.autoSaved} onSave={editor.saveReview} canSend={canEdit && (unsaved || !answered)} onSend={() => setDialog(toCheck.length ? 'missing' : 'send')}/>
       <EditorToolBar view={view} tool={tool} onTool={choose} layersOpen={flyout === 'layers'} onLayers={() => setFlyout(flyout === 'layers' ? null : 'layers')} canEdit={canEdit} disabled={busy || editor.drawingPending}/>
       {flyout === 'layers' ? <LayersFlyout view={view} layers={layers} onLayers={editor.setLayers} solid={solid} onSolid={setSolid} strength={editor.blueprintOpacity} onStrength={editor.setBlueprintOpacity} onClose={() => setFlyout(null)}/>
-        : flyout === 'devices' && tool === 'place-device' ? <DeviceFlyout kinds={kinds} value={placing} onChoose={chooseKind} onFind={() => setDialog('find')} onClose={() => setFlyout(null)}/>
+        : flyout === 'devices' && tool === 'place-device' ? <DeviceFlyout kinds={kinds} value={placing} onChoose={chooseKind} onFind={() => setDialog('find')} onSuggest={() => { choose('select'); setDialog('suggest') }} onClose={() => setFlyout(null)}/>
           : flyout === 'opening' && tool === 'opening' ? <OpeningFlyout kind={editor.openingKind} sizes={sizes} onKind={editor.setOpeningKind} onClose={() => setFlyout(null)}/>
           : flyout === 'wire' && tool === 'wire' && <WireFlyout place={editor.drawingWireMethod} onPlace={editor.setDrawingWireMethod} onClose={() => setFlyout(null)}/>}
       <EditorSide editor={editor} projectId={projectId} floorPlanId={floorPlanId} moving={tool === 'move'} onMove={() => setTool(tool === 'move' ? 'select' : 'move')} onLookInside={room => { setInside({ id: room.id }); changeView('3d') }}
-        onPrices={() => setBill(true)} onDownload={() => prices.current?.download()} onUpload={() => { setBill(true); prices.current?.upload() }} onLayoutTypes={() => setDialog('layout')}/>
+        onPrices={() => setBill(true)} onDownload={() => prices.current?.download()} onUpload={() => { setBill(true); prices.current?.upload() }} onLayoutTypes={() => setDialog('layout')} onSuggest={() => setDialog('suggest')}/>
       <ScalePanel key={record.candidate_run_id} open={Boolean(scalePanel)} section={scalePanel} draft={draft} onOpenChange={open => setScalePanel(open ? 'scale' : null)} model={editor.sheetModel} context={context} canSave={designer && !busy} onUseRuler={editor.openRuler} onSelectArea={editor.selectPlanArea}
         record={record} region={editor.analysisRegion} onRegionChange={editor.setAnalysisRegion} onFreezeRegion={() => setTool('select')} projectId={projectId} projectFloorId={projectFloorId} floorPlanId={floorPlanId} unsaved={unsaved} onSaveDraft={editor.saveReview}/>
     </div>
@@ -145,7 +146,7 @@ function PlanEditor({ editor, projectId, projectFloorId, floorPlanId, session })
   </div>
 }
 
-export function DemoInterpretationPage(props) {
+export function PlanEditorPage(props) {
   const editor = usePlanEditor(props), { status, error } = editor.state
   if (status === 'loading') return <PageLoading label="Opening the plan…" className="min-h-dvh"/>
   if (status === 'error') return <section className="grid min-h-dvh place-content-center gap-4 p-6 text-center"><h1 className="m-0 text-2xl font-semibold">The plan could not be opened</h1><p role="alert" className="m-0">{error}</p><Button asChild variant="outline" className="justify-self-center"><a href={getProjectHref(props.projectId)}>Back to the project</a></Button></section>

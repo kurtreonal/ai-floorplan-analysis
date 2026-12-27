@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.geometry.device_mounting import resolved_mounting,connection_height
 from app.geometry.observed_connections import observed_connection_routes
 from app.geometry.route_measurement import measure_metric_network
-from app.services.draft_bom_service import document_takeoff
+from app.services.draft_takeoff import document_takeoff
 
 
 @pytest.mark.parametrize('name,height',[('Convenience outlet',.3),('Wall switch',1.2)])
@@ -58,9 +58,9 @@ def test_shared_v7_reference_fixture_round_trips_and_rejects_inconsistent_offset
 
 @pytest.mark.parametrize('override',[None,.8])
 def test_default_reference_and_offset_survive_review_canonical_save_reload(override):
-    import tests.test_demo_interpretation_api as fixtures
+    import tests.test_plan_interpretation_api as fixtures
     from app.models import SymbolLegend
-    fixture=fixtures.DemoInterpretationApiTests
+    fixture=fixtures.PlanInterpretationApiTests
     fixture.setUpClass()
     try:
         case=fixture();case.setUp();case._login()

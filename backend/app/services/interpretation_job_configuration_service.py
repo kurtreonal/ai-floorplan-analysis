@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.models import InterpretationPageOutcome, ProcessingJob
 
 
-DEMO_PROVIDER = "demo_cv_baseline"
+BASELINE_PROVIDER = "demo_cv_baseline"
 
 
 class InterpretationConfigurationError(RuntimeError):
@@ -19,8 +19,8 @@ class InterpretationConfigurationError(RuntimeError):
 
 
 def requested_configuration(settings) -> tuple[str, str, str]:
-    provider = DEMO_PROVIDER
-    release = DEMO_PROVIDER
+    provider = BASELINE_PROVIDER
+    release = BASELINE_PROVIDER
     from app.ai.floor_plan_interpretation.pdf_evidence import VERSION as pdf_version
     from app.ai.floor_plan_interpretation.pdf_views import VERSION as view_version
     from app.ai.floor_plan_interpretation.pdf_wall_evidence import VERSION as wall_version

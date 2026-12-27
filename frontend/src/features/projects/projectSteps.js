@@ -1,7 +1,7 @@
 // Where a project is and whose turn it is, for the project page (U6) and the lists (U7, workRows.js).
 // The backend owns the stages; this only puts them into five steps and plain words. It never
 // decides what someone may do.
-import { getAdminHref, getDemoInterpretationHref, getEstimateHref, getProjectHref } from '../../routes/projectRoutes.js'
+import { getAdminHref, getPlanEditorHref, getEstimateHref, getProjectHref } from '../../routes/projectRoutes.js'
 import { messageDay } from '../messages/messageDate.js'
 
 export const STEPS = ['Request', 'Design', 'Approval', 'Final bid', 'Work']
@@ -88,7 +88,7 @@ function admin(view, client, designer) {
 const finished = history => wait('finished', 'Finished', 'This project is finished', `It was completed ${onDay(history.findLast(event => event.stage === 'completed')?.created_at)}.`)
 
 const planName = plan => plan.name || plan.display_name || plan.original_filename
-const editor = (project, plan) => plan.latest_job?.status === 'completed' ? getDemoInterpretationHref(project.id, plan.project_floor_id, plan.id, plan.latest_job.job_id) : null
+const editor = (project, plan) => plan.latest_job?.status === 'completed' ? getPlanEditorHref(project.id, plan.project_floor_id, plan.id, plan.latest_job.job_id) : null
 
 function designerPlans({ project, plans, stage, costs }, client) {
   const toPlans = getProjectHref(project.id, 'plans')

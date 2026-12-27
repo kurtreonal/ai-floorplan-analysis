@@ -1,6 +1,6 @@
 # Audit: open issues and test status
 
-Updated 26 December 2026. This is the one list of known bugs, open issues and
+Updated 27 December 2026. This is the one list of known bugs, open issues and
 simplification work. Finished items are removed; their full notes are in Git history
 (`git log -p -- docs/AUDIT.md`).
 
@@ -9,16 +9,15 @@ simplification work. Finished items are removed; their full notes are in Git his
 | Item | Where |
 |---|---|
 | Older pages without data | §5 |
-| Very large files and "Demo" names | §5 |
 | Package barrel imports | §5 |
 
-## 2. Test status (26 December 2026)
+## 2. Test status (27 December 2026)
 
 | Suite | Result |
 |---|---|
-| Frontend (`npm.cmd test`) | **1514 passed, 0 failed**; all 176 test files load |
+| Frontend (`npm.cmd test`) | **1663 passed, 0 failed**; all 192 test files load |
 | Frontend lint and build | PASS |
-| Backend (isolated DB) | **2060 passed**, 4 skipped, 0 failed |
+| Backend (isolated DB) | **2167 passed**, 4 skipped, 0 failed |
 | `compileall` (app, tests, scripts) | PASS |
 
 ## 3. Bugs
@@ -54,14 +53,18 @@ order), and `test_bill_order_never_depends_on_plan_ids` covers it.
 
 Each as its own change:
 
-- [ ] **Very large files and "Demo" names.** Split by responsibility and rename
-  `DemoInterpretation*` / `demo_interpretation_service`:
-  `backend/app/ai/wall_detection/detector.py` (1,789 lines),
-  `frontend/src/features/detection-review/DemoInterpretationCanvas.jsx` (1,016),
-  `backend/app/services/demo_interpretation_service.py` (847),
-  `backend/app/services/draft_bom_service.py` (773),
-  `backend/app/services/interpretation_processing_service.py` (756).
-  Rebuild the knowledge graph afterwards (`REPOSITORY_REFERENCE.md` §8).
+- [x] **Very large files** (27 December 2026). The five largest are split by responsibility and
+  nothing they do changed. `REPOSITORY_REFERENCE.md` §3 names the new files.
+- [x] **"Demo" names** (27 December 2026). Files, components and classes say what they are:
+  `PlanEditorPage`, `PlanCanvas`, `plan_interpretation`, `baseline_cv`, `baseline_worker`. Kept as
+  they were: API paths, error codes, the stored provider `demo_cv_baseline`, saved identities
+  and the `AUTO_START_DEMO_WORKER` setting. `PlanDemo.jsx` is the demo on the landing page.
+- [x] **Large downloads** (27 December 2026). Pages are downloaded when someone opens them
+  (`lazyPart` and `PagePart`). Everyone used to get one script of 1,654 kB (507 kB compressed)
+  and a logo of 624 kB. Compressed, scripts and styles are now 134 kB for the public page, 216 kB
+  for a Designer's start page, 432 kB for the plan editor, and 14 kB for the logo. The build still
+  warns about two libraries that cannot be split usefully: Three.js (956 kB, only with a 3D view)
+  and React-PDF (1,202 kB, only when someone downloads a PDF).
 - [ ] **Older pages without data.** Found devices, saved 2D layout, saved 3D view, their
   routing panels, saved estimates and `frontend/src/components/workspace.css`. Nothing in
   today's app can fill them (panel audit A-02). Removing them waits for the owner's decision.

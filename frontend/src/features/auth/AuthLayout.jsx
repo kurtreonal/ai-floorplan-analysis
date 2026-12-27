@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-import vedLogo from '../../assets/ved-logo.png'
+import vedLogo from '../../assets/ved-logo.webp'
 import { HousePicture } from '../landing/House3D.jsx'
 
 /** The page around sign-in, registration and password recovery: the form, and a picture beside it. */

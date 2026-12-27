@@ -5,9 +5,9 @@ import cv2
 import numpy as np
 
 from app.ai.floor_plan_interpretation import (
-    DemoCVError,
-    DemoCVParameters,
-    interpret_floor_plan_demo,
+    BaselineCVError,
+    BaselineCVParameters,
+    interpret_floor_plan_baseline,
 )
 
 
@@ -20,9 +20,9 @@ def synthetic_plan(width=400, height=300):
     return image
 
 
-class DemoCVInterpretationTests(unittest.TestCase):
+class BaselineCVInterpretationTests(unittest.TestCase):
     def test_column_frame_excludes_dimension_and_title_rules_without_page_specific_coordinates(self):
-        from app.ai.floor_plan_interpretation.demo_cv import _plan_bounds
+        from app.ai.floor_plan_interpretation.baseline_cv import _plan_bounds
         for scale in (1,2):
             ink=np.zeros((1100,700),np.uint8)
             for y,xs in ((180,(100,200,300,400,500,600)),(900,(100,600))):
@@ -40,7 +40,7 @@ class DemoCVInterpretationTests(unittest.TestCase):
             if scale==1: np.testing.assert_array_equal(ink,original)
 
     def test_automatic_scope_does_not_pull_in_detached_nearby_annotations(self):
-        from app.ai.floor_plan_interpretation.demo_cv import _plan_bounds
+        from app.ai.floor_plan_interpretation.baseline_cv import _plan_bounds
         ink = np.zeros((500, 700), np.uint8)
         cv2.rectangle(ink, (70, 70), (630, 430), 255, 3)
         # This detached stroke is inside the regressed 3% scope, not the plan.
@@ -62,7 +62,7 @@ class DemoCVInterpretationTests(unittest.TestCase):
             for x in (280, 355, 425):
                 cv2.rectangle(image, (x - 4, y - 12), (x + 4, y + 12), (0, 0, 0), 1)
         original = image.copy()
-        result = interpret_floor_plan_demo(image)
+        result = interpret_floor_plan_baseline(image)
         self.assertEqual(len(result.rooms.items), 2)
         self.assertGreaterEqual(len(result.walls.items), 5)
         self.assertFalse(any(abs(w.start.y - y) < 5 and abs(w.end.y - y) < 5
@@ -81,7 +81,7 @@ class DemoCVInterpretationTests(unittest.TestCase):
         image = cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)
         before = image.copy()
 
-        result = interpret_floor_plan_demo(image)
+        result = interpret_floor_plan_baseline(image)
 
         self.assertEqual(len(result.rooms.items), 2)
         self.assertGreaterEqual(len(result.walls.items), 5)
@@ -94,27 +94,27 @@ class DemoCVInterpretationTests(unittest.TestCase):
             cv2.line(image, (x, 50), (x, 250), (0, 0, 0), 1)
         for y in range(60, 250, 20):
             cv2.line(image, (60, y), (190, y), (0, 0, 0), 1)
-        result = interpret_floor_plan_demo(image)
+        result = interpret_floor_plan_baseline(image)
         self.assertEqual(len(result.rooms.items), 2)
 
     def test_room_proposals_ignore_short_wiring_dashes_and_keep_lower_page(self):
         image = synthetic_plan()
         for x in range(60, 330, 18):
             cv2.line(image, (x, 125), (x + 8, 125), (0, 0, 0), 1)
-        result = interpret_floor_plan_demo(image)
+        result = interpret_floor_plan_baseline(image)
         self.assertEqual(len(result.rooms.items), 2)
         self.assertGreater(max(p.y for room in result.rooms.items for p in room.boundary), 250)
 
     def test_room_gap_bridging_is_advisory_and_does_not_create_wiring(self):
         image = synthetic_plan()
         cv2.line(image, (200, 125), (200, 140), (255, 255, 255), 9)
-        result = interpret_floor_plan_demo(image)
+        result = interpret_floor_plan_baseline(image)
         self.assertGreaterEqual(len(result.rooms.items), 2)
         self.assertTrue(all(room.ambiguity == 'ambiguous' for room in result.rooms.items))
         self.assertEqual(result.observed_routes.state, 'unavailable')
 
     def test_real_pixels_produce_strict_review_only_candidates(self):
-        result = interpret_floor_plan_demo(synthetic_plan())
+        result = interpret_floor_plan_baseline(synthetic_plan())
 
         self.assertEqual(result.schema_version, 1)
         self.assertEqual(result.source_plane.width_pixels, 400)
@@ -129,7 +129,7 @@ class DemoCVInterpretationTests(unittest.TestCase):
         self.assertLess(len(result.model_dump_json().encode("utf-8")), 256 * 1024)
 
     def test_empty_page_is_honestly_empty_or_unknown(self):
-        result = interpret_floor_plan_demo(
+        result = interpret_floor_plan_baseline(
             np.full((240, 320, 3), 255, dtype=np.uint8)
         )
 
@@ -142,8 +142,8 @@ class DemoCVInterpretationTests(unittest.TestCase):
         image = synthetic_plan()
         before = image.tobytes()
 
-        first = interpret_floor_plan_demo(image).model_dump_json()
-        second = interpret_floor_plan_demo(image).model_dump_json()
+        first = interpret_floor_plan_baseline(image).model_dump_json()
+        second = interpret_floor_plan_baseline(image).model_dump_json()
 
         self.assertEqual(first, second)
         self.assertEqual(image.tobytes(), before)
@@ -159,8 +159,8 @@ class DemoCVInterpretationTests(unittest.TestCase):
         )
         scaled = cv2.resize(original, (600, 450), interpolation=cv2.INTER_AREA)
 
-        rotated_result = interpret_floor_plan_demo(rotated)
-        scaled_result = interpret_floor_plan_demo(scaled)
+        rotated_result = interpret_floor_plan_baseline(rotated)
+        scaled_result = interpret_floor_plan_baseline(scaled)
 
         self.assertGreater(len(rotated_result.walls.items), 0)
         self.assertGreater(len(rotated_result.symbols.items), 0)
@@ -168,13 +168,13 @@ class DemoCVInterpretationTests(unittest.TestCase):
         self.assertGreater(len(scaled_result.symbols.items), 0)
         self.assertNotEqual(
             scaled_result.regions[0].bounds.width,
-            interpret_floor_plan_demo(original).regions[0].bounds.width,
+            interpret_floor_plan_baseline(original).regions[0].bounds.width,
         )
 
     def test_limits_are_explicit_and_report_partial_results(self):
-        result = interpret_floor_plan_demo(
+        result = interpret_floor_plan_baseline(
             synthetic_plan(),
-            parameters=DemoCVParameters(
+            parameters=BaselineCVParameters(
                 maximum_walls=1,
                 maximum_rooms=1,
                 maximum_symbols=1,
@@ -201,24 +201,24 @@ class DemoCVInterpretationTests(unittest.TestCase):
         )
         for value in invalid:
             with self.subTest(shape=getattr(value, "shape", None)):
-                with self.assertRaises(DemoCVError) as caught:
-                    interpret_floor_plan_demo(value)
+                with self.assertRaises(BaselineCVError) as caught:
+                    interpret_floor_plan_baseline(value)
                 self.assertNotIn("4097", str(caught.exception))
-        with self.assertRaises(DemoCVError):
-            DemoCVParameters(maximum_symbols=0)
+        with self.assertRaises(BaselineCVError):
+            BaselineCVParameters(maximum_symbols=0)
 
     def test_opencv_failures_do_not_expose_pixel_or_path_details(self):
         with patch(
-            "app.ai.floor_plan_interpretation.demo_cv.cv2.cvtColor",
+            "app.ai.floor_plan_interpretation.baseline_cv.cv2.cvtColor",
             side_effect=RuntimeError("C:/private/source.png"),
         ):
-            with self.assertRaises(DemoCVError) as caught:
-                interpret_floor_plan_demo(synthetic_plan())
+            with self.assertRaises(BaselineCVError) as caught:
+                interpret_floor_plan_baseline(synthetic_plan())
         self.assertEqual(caught.exception.code, "INFERENCE_FAILED")
         self.assertNotIn("private", str(caught.exception))
 
     def test_detector_has_no_filesystem_http_database_or_job_dependency(self):
-        import app.ai.floor_plan_interpretation.demo_cv as module
+        import app.ai.floor_plan_interpretation.baseline_cv as module
 
         self.assertNotIn("Path", module.__dict__)
         self.assertNotIn("Session", module.__dict__)

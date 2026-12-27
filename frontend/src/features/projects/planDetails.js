@@ -1,10 +1,10 @@
-import { getDemoInterpretationHref } from '../../routes/projectRoutes.js'
+import { getPlanEditorHref } from '../../routes/projectRoutes.js'
 
 export const planName = plan => plan.name || plan.display_name || plan.original_filename
 export const isBlankPlan = plan => plan.latest_job?.type === 'manual_drawing'
 
 /** The plan editor, once the software has read the plan. Null before that. */
-export const planHref = (projectId, plan, job = plan.latest_job) => job?.status === 'completed' ? getDemoInterpretationHref(projectId, plan.project_floor_id, plan.id, job.job_id) : null
+export const planHref = (projectId, plan, job = plan.latest_job) => job?.status === 'completed' ? getPlanEditorHref(projectId, plan.project_floor_id, plan.id, job.job_id) : null
 
 const FILE_TYPES = { 'application/pdf': 'PDF', 'image/jpeg': 'JPG picture', 'image/png': 'PNG picture' }
 export const fileType = plan => FILE_TYPES[plan.mime_type] || plan.mime_type

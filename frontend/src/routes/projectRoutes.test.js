@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { getProtectedRouteRedirect } from './authRoutes.js'
 import {
-  getDemoInterpretationHref, getLayoutHref, getProjectHref,
+  getPlanEditorHref, getLayoutHref, getProjectHref,
   getMessagesHref, getPeopleHref, getReviewHref, getReviewsHref, getViewer3dHref, getEstimateHref, parseProjectRoute,
 } from './projectRoutes.js'
 
@@ -30,7 +30,7 @@ describe('project hash routes', () => {
   it('keeps old settings links and the way back from Google working', () => {
     for (const route of ['/app/account', '/app/settings', '/app/settings?section=account', '/app/settings?section=preferences', '/app/settings?section=other']) expect(parseProjectRoute(route)).toEqual({ view: 'account', projectId: null })
     expect(parseProjectRoute('/app/settings?section=users')).toEqual({ view: 'administration', projectId: null, adminSection: 'users' })
-    for (const section of ['rates', 'defaults', 'process-terms', 'workspace-data']) expect(parseProjectRoute(`/app/settings?section=${section}`)).toEqual({ view: 'settings', projectId: null, settingsSection: section })
+    for (const section of ['rates', 'defaults', 'process-terms', 'placement-rules', 'workspace-data']) expect(parseProjectRoute(`/app/settings?section=${section}`)).toEqual({ view: 'settings', projectId: null, settingsSection: section })
     expect(parseProjectRoute('/app/admin')).toEqual({ view: 'administration', projectId: null, adminSection: 'users' })
   })
 
@@ -73,10 +73,10 @@ describe('project hash routes', () => {
 
   it('parses and builds an exact unified interpretation route', () => {
     expect(parseProjectRoute('/app/projects/15/floors/9/floor-plans/81/interpretation/103')).toEqual({
-      view: 'demo-interpretation', projectId: 15, projectFloorId: 9,
+      view: 'plan-editor', projectId: 15, projectFloorId: 9,
       floorPlanId: 81, processingJobId: 103,
     })
-    expect(getDemoInterpretationHref(15, 9, 81, 103)).toBe(
+    expect(getPlanEditorHref(15, 9, 81, 103)).toBe(
       '#/app/projects/15/floors/9/floor-plans/81/interpretation/103',
     )
   })

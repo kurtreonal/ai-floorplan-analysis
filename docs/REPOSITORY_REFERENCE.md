@@ -53,7 +53,7 @@ FastAPI  app.main:create_app()  (http://localhost:8000)
    ├─ geometry/ + routing/   canonical geometry, A* routing, measurements
    ├─ ai/            preprocessing, wall_detection, symbol_detection (YOLO power80),
    │                 floor_plan_interpretation, ocr
-   └─ workers/       interpretation_worker (AUTO_START_INTERPRETATION_WORKER), demo_worker
+   └─ workers/       interpretation_worker (AUTO_START_INTERPRETATION_WORKER), baseline_worker
    ▼
 MySQL / MariaDB  ved_electrical  (XAMPP, 127.0.0.1:3306, user ved_app)
 Files            UPLOAD/PROCESSED/DETECTION/PREVIEW/REPORT_DIR  (originals are never overwritten)
@@ -68,6 +68,16 @@ The core data contract is **canonical geometry**: verified walls, rooms, symbols
 2. Processing job (`queued → processing → completed/failed/cancelled`), run by the interpretation worker: normalization, page and legend views, wall detection, symbol detection, candidate validation and fusion.
 3. Designer review: confirm, reject, reclassify, move or add symbols, and review observed wiring.
 4. The Designer edits the saved draft in the 2D/3D workspace (devices, walls, wiring) with its planning BOM, then submits it. Admin approval publishes the plan and its captured BOM, the Client's only cost (panel audit D1, 18 December 2026).
+
+### Where the plan code lives
+
+| Work | Files |
+|---|---|
+| Running a plan-reading job | `services/interpretation_processing_service.py` runs it; `interpretation_job_storage.py` keeps its claim, pictures and result; `interpretation_page_reading.py` reads one page or marked area |
+| Finding walls | `ai/wall_detection/`: `detector.py` runs it; `strokes.py`, `paired_bands.py` and `outlines.py` hold the rules; `results.py` holds the result and its errors |
+| Reviewing a plan | `services/interpretation_records.py` reads it, `interpretation_review_service.py` saves a review, `approved_layout_service.py` makes the canonical layout |
+| Planning BOM | `services/draft_bom_service.py` puts it together from `draft_takeoff.py` (counts and lengths), `wire_conduit_choices.py`, `draft_prices.py` and `paper_scale.py` |
+| 2D plan canvas | `frontend/src/features/detection-review/canvas/`: one file per layer (paper, rooms, walls, wires, devices, tools), `useCanvasView.js` for zoom and `useCanvasKeys.js` for the keyboard |
 
 ## 4. Frontend map
 
@@ -138,7 +148,7 @@ D:\Tools\graphify-venv\Scripts\graphify.exe explain "resolve_current_user" --gra
 D:\Tools\graphify-venv\Scripts\graphify.exe path "SignInPage" "get_current_user" --graph D:\VED-graphify\graphify-out\graph.json
 ```
 
-What the graph shows: the most-connected project abstractions are `User`, `FloorPlan`, `ProcessingJob`, `Settings` and `get_engine()`. (`ha()` and `ja()` are the vendored minified Draco decoder in `frontend/public/studio-devices/draco/`; ignore them.) There is one import cycle, between `connectedWiring.js` and `wireJunctions.js` in `features/detection-review/`. The weakest-cohesion areas are the shared UI kit (`Button`), the 3D/test community and `DemoInterpretationPage.jsx`, which are the candidates for splitting later.
+What the graph shows: the most-connected project abstractions are `User`, `FloorPlan`, `ProcessingJob`, `Settings` and `get_engine()`. (`ha()` and `ja()` are the vendored minified Draco decoder in `frontend/public/studio-devices/draco/`; ignore them.) There is one import cycle, between `connectedWiring.js` and `wireJunctions.js` in `features/detection-review/`. The weakest-cohesion areas are the shared UI kit (`Button`), the 3D/test community and `PlanEditorPage.jsx`, which are the candidates for splitting later.
 
 ## 9. Exact lists: where to get them
 

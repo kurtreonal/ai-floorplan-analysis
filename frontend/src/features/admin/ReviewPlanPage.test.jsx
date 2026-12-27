@@ -13,7 +13,7 @@ vi.mock('../../api/clientWorkflow.js', () => ({ workflowRequest: vi.fn() }))
 vi.mock('../../api/projects.js', async original => ({ ...await original(), fetchProject: vi.fn() }))
 vi.mock('../../components/useMenuCounts.js', () => ({ refreshMenuCounts: vi.fn() }))
 vi.mock('../viewer-3d/PlanView3D.jsx', () => ({ PlanView3D: () => null }))
-vi.mock('../detection-review/DemoInterpretationCanvas.jsx', () => ({ DemoInterpretationCanvas: props => { drawn.props = props; return null } }))
+vi.mock('../detection-review/PlanCanvas.jsx', () => ({ PlanCanvas: props => { drawn.props = props; return null } }))
 
 const ROW = { review_id: 31, revision_number: 2, latest_revision_number: 2, status: 'submitted', project_id: 5, project_name: 'Synthetic house', client_name: 'Carla Cruz', designer_name: 'Dan Reyes',
   floor_id: 6, floor_name: 'Ground floor', floor_plan_id: 7, floor_plan_name: 'Ground floor, power', processing_job_id: 8, message: null, note: null, action_id: 90, decided_at: new Date().toISOString() }
@@ -50,7 +50,7 @@ it('shows the plan that was sent, its cost, then the decision', async () => {
   expect(screen.getByRole('list', { name: 'Marks on the drawing' }).textContent).toContain('Duplex outlet')
   expect(screen.getByRole('link', { name: 'Open the full plan' }).getAttribute('href')).toContain('#/app/projects/5/')
   // The number on the drawing and the one in the list belong together.
-  expect(drawn.props.flags).toEqual({ 'symbol-0001': 1 })
+  await waitFor(() => expect(drawn.props?.flags).toEqual({ 'symbol-0001': 1 }))
   expect(screen.getByText('Score 0.58. Dan Reyes confirmed it.')).toBeTruthy()
   fireEvent.click(button('Go to the decision'))
   expect(document.activeElement).toBe(parts.at(-1))

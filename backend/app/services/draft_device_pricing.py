@@ -73,7 +73,7 @@ def apply_choices(rows,materials,chosen):
 
 
 def groups(rows,materials):
-    from app.services.draft_bom_service import product_brand
+    from app.services.wire_conduit_choices import product_brand
     result={}
     by_id={m['id']:m for m in materials}
     for row in rows:

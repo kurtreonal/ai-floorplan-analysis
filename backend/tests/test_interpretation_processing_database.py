@@ -1,10 +1,10 @@
 """Run the actual interpretation worker through the isolated MySQL fixture."""
 from hashlib import sha256
-from tests import test_demo_processing_worker as fixture
+from tests import test_baseline_processing_worker as fixture
 from app.services.interpretation_processing_service import process_interpretation_job
 
 
-class InterpretationProcessingDatabaseTests(fixture.DemoProcessingWorkerTests):
+class InterpretationProcessingDatabaseTests(fixture.BaselineProcessingWorkerTests):
     process = staticmethod(process_interpretation_job)
     assert_page_outcome = True
 
@@ -87,6 +87,7 @@ def test_pdf_preparation_preserves_orphans_page_identity_and_registered_reuse(tm
     from app.core.database import get_engine
     from app.models import (FloorPlan, FloorPlanSource, FloorPlanPage,
                             ProcessingArtifact, ProcessingJob, Project, ProjectFloor, Role, User)
+    from app.services import interpretation_job_storage as job_storage
     from app.services import interpretation_processing_service as service
 
     uploads, processed = tmp_path / 'uploads', tmp_path / 'processed'
@@ -138,8 +139,8 @@ def test_pdf_preparation_preserves_orphans_page_identity_and_registered_reuse(tm
                     assert image.width > image.height
                 with Image.open(artifacts[1].absolute_path) as image:
                     assert image.height > image.width
-                with patch.object(service, 'convert_pdf_page', side_effect=AssertionError('must reuse')), \
-                     patch.object(service, 'normalize_image', side_effect=AssertionError('must reuse')):
+                with patch.object(job_storage, 'convert_pdf_page', side_effect=AssertionError('must reuse')), \
+                     patch.object(job_storage, 'normalize_image', side_effect=AssertionError('must reuse')):
                     reused = service._registered_artifact(session, job=job, floor_plan=plan,
                              source_manifest=source, settings=settings, page=source.pages[1])
                 assert reused.absolute_path == artifacts[1].absolute_path
@@ -149,7 +150,7 @@ def test_pdf_preparation_preserves_orphans_page_identity_and_registered_reuse(tm
             outer.rollback()
 
 
-class MulticlassFluorescentWorkerDatabaseTests(fixture.DemoProcessingWorkerTests):
+class MulticlassFluorescentWorkerDatabaseTests(fixture.BaselineProcessingWorkerTests):
     """Real worker/persistence; fake inference is not detection-accuracy evidence."""
     expected_provider = 'development_multiclass56_yolo'
     assert_page_outcome = True
@@ -200,7 +201,7 @@ class MulticlassSwitchWorkerDatabaseTests(MulticlassFluorescentWorkerDatabaseTes
     expected_labels = ('One gang device switch','Two gang device switch','Three gang device switch')
 
 
-class ExperimentalPullStationWorkerDatabaseTests(fixture.DemoProcessingWorkerTests):
+class ExperimentalPullStationWorkerDatabaseTests(fixture.BaselineProcessingWorkerTests):
     expected_provider = "experimental_pull_station_template"
     assert_page_outcome = True
 
@@ -221,7 +222,7 @@ class ExperimentalPullStationWorkerDatabaseTests(fixture.DemoProcessingWorkerTes
         match = {"bbox": (100, 120, 128, 148), "score": 0.81, "scale": 1.0,
                  "template_id": "1421451ddf2e1217c0833e17"}
         with patch("app.ai.floor_plan_interpretation.experimental_pull_station.source_digest", return_value=SOURCE_SHA256), \
-             patch("app.services.interpretation_processing_service.locate", return_value=(match,)):
+             patch("app.services.interpretation_page_reading.locate", return_value=(match,)):
             run = process_interpretation_job(session, **kwargs)
         candidate = FloorPlanInterpretationCandidate.model_validate_json(run.candidate_json)
         self.assertEqual(candidate.provenance.model_release_id, PROVIDER)
@@ -231,7 +232,7 @@ class ExperimentalPullStationWorkerDatabaseTests(fixture.DemoProcessingWorkerTes
         return run
 
 
-class ExperimentalTrainedSymbolWorkerDatabaseTests(fixture.DemoProcessingWorkerTests):
+class ExperimentalTrainedSymbolWorkerDatabaseTests(fixture.BaselineProcessingWorkerTests):
     expected_provider = "experimental_reviewed_symbol_yolo"
     assert_page_outcome = True
 
@@ -252,7 +253,7 @@ class ExperimentalTrainedSymbolWorkerDatabaseTests(fixture.DemoProcessingWorkerT
         proposal = {"bbox": (100, 120, 128, 148), "score": 0.81,
                     "class_id": 3, "tile_origin": (0, 0)}
         with patch("app.ai.floor_plan_interpretation.experimental_symbol_detector.verify_artifacts"), \
-             patch("app.services.interpretation_processing_service.locate_trained_symbols",
+             patch("app.services.interpretation_page_reading.locate_trained_symbols",
                    return_value=((proposal,), False)):
             run = process_interpretation_job(session, **kwargs)
         candidate = FloorPlanInterpretationCandidate.model_validate_json(run.candidate_json)
@@ -265,7 +266,7 @@ class ExperimentalTrainedSymbolWorkerDatabaseTests(fixture.DemoProcessingWorkerT
         return run
 
 
-class ExperimentalLinkedLegendWorkerDatabaseTests(fixture.DemoProcessingWorkerTests):
+class ExperimentalLinkedLegendWorkerDatabaseTests(fixture.BaselineProcessingWorkerTests):
     expected_provider = "experimental_linked_legend_yolo"
     assert_page_outcome = True
 
@@ -286,7 +287,7 @@ class ExperimentalLinkedLegendWorkerDatabaseTests(fixture.DemoProcessingWorkerTe
         proposal = {"bbox": (100, 120, 128, 148), "score": 0.81,
                     "class_id": 4, "tile_origin": (0, 0)}
         with patch("app.ai.floor_plan_interpretation.experimental_symbol_detector.verify_linked_artifacts"), \
-             patch("app.services.interpretation_processing_service.locate_trained_symbols",
+             patch("app.services.interpretation_page_reading.locate_trained_symbols",
                    return_value=((proposal,), False)) as locator:
             run = process_interpretation_job(session, **kwargs)
         locator.assert_called_once()
@@ -301,7 +302,7 @@ class ExperimentalLinkedLegendWorkerDatabaseTests(fixture.DemoProcessingWorkerTe
         return run
 
 
-class InterpretationPageUniquenessDatabaseTests(fixture.DemoProcessingWorkerTests):
+class InterpretationPageUniquenessDatabaseTests(fixture.BaselineProcessingWorkerTests):
     def process(self, session, **kwargs):
         from uuid import uuid4
         from sqlalchemy.exc import IntegrityError, MultipleResultsFound
@@ -335,7 +336,7 @@ class InterpretationPageUniquenessDatabaseTests(fixture.DemoProcessingWorkerTest
         return run
 
 
-class InterpretationExpiredLeaseDatabaseTests(fixture.DemoProcessingWorkerTests):
+class InterpretationExpiredLeaseDatabaseTests(fixture.BaselineProcessingWorkerTests):
     expected_attempts = 2
 
     def process(self, session, **kwargs):
@@ -372,7 +373,7 @@ class InterpretationExpiredLeaseDatabaseTests(fixture.DemoProcessingWorkerTests)
         return service.process_interpretation_job(session, **kwargs)
 
 
-class InterpretationOpeningFailureDatabaseTests(fixture.DemoProcessingWorkerTests):
+class InterpretationOpeningFailureDatabaseTests(fixture.BaselineProcessingWorkerTests):
     def process(self, session, **kwargs):
         from unittest.mock import patch
         from app.ai.floor_plan_interpretation.candidate import FloorPlanInterpretationCandidate
@@ -389,7 +390,7 @@ class InterpretationOpeningFailureDatabaseTests(fixture.DemoProcessingWorkerTest
         return run
 
 
-class InterpretationWiringFailureDatabaseTests(fixture.DemoProcessingWorkerTests):
+class InterpretationWiringFailureDatabaseTests(fixture.BaselineProcessingWorkerTests):
     def process(self, session, **kwargs):
         from unittest.mock import patch
         from app.services import interpretation_processing_service as service
@@ -403,16 +404,17 @@ class InterpretationWiringFailureDatabaseTests(fixture.DemoProcessingWorkerTests
         return run
 
 
-class InterpretationMemoryFailureDatabaseTests(fixture.DemoProcessingWorkerTests):
+class InterpretationMemoryFailureDatabaseTests(fixture.BaselineProcessingWorkerTests):
     expected_attempts = 2
 
     def process(self, session, **kwargs):
         from unittest.mock import patch
         from sqlalchemy import select, func
         from app.models import FloorPlanInterpretationRun
+        from app.services import interpretation_page_reading as page_reading
         from app.services import interpretation_processing_service as service
 
-        with patch.object(service, "interpret_floor_plan_demo", side_effect=MemoryError("synthetic failure")):
+        with patch.object(page_reading, "interpret_floor_plan_baseline", side_effect=MemoryError("synthetic failure")):
             with self.assertRaises(service.InterpretationProcessingError) as error:
                 service.process_interpretation_job(session, **kwargs)
         # Memory exhaustion has its own actionable code (check processing resources).
@@ -424,7 +426,7 @@ class InterpretationMemoryFailureDatabaseTests(fixture.DemoProcessingWorkerTests
         return service.process_interpretation_job(session, **kwargs)
 
 
-class InterpretationCrashRecoveryDatabaseTests(fixture.DemoProcessingWorkerTests):
+class InterpretationCrashRecoveryDatabaseTests(fixture.BaselineProcessingWorkerTests):
     expected_attempts = 2
 
     def process(self, session, **kwargs):

@@ -4,10 +4,10 @@ import { API_BASE_URL } from './auth.js'
 const GENERIC_ERROR = 'VED could not complete this plan request. Please try again.'
 
 
-export class DemoInterpretationApiError extends Error {
+export class PlanInterpretationApiError extends Error {
   constructor(message = GENERIC_ERROR, status = 0, code = null) {
     super(message)
-    this.name = 'DemoInterpretationApiError'
+    this.name = 'PlanInterpretationApiError'
     this.status = status
     this.code = code
   }
@@ -29,7 +29,7 @@ async function request(path, { method = 'GET', body, signal } = {}) {
     })
   } catch (error) {
     if (error.name === 'AbortError') throw error
-    throw new DemoInterpretationApiError('Could not reach VED. Keep this page open and try again.')
+    throw new PlanInterpretationApiError('Could not reach VED. Keep this page open and try again.')
   }
   if (!response.ok) {
     let error = null, validation = null
@@ -45,7 +45,7 @@ async function request(path, { method = 'GET', body, signal } = {}) {
       ? invalidWire ? 'A wiring point or connection is invalid. Check the edited path and reconnect its endpoints before saving.'
         : 'A draft setting is invalid. Check the edited item before saving.'
       : response.status === 401 ? 'Your session expired. Sign in again to continue.' : GENERIC_ERROR
-    throw new DemoInterpretationApiError(
+    throw new PlanInterpretationApiError(
       typeof error?.message === 'string' ? error.message.slice(0,500) : fallback,
       response.status,
       typeof error?.code === 'string' ? error.code : null,
@@ -55,27 +55,39 @@ async function request(path, { method = 'GET', body, signal } = {}) {
   try {
     return await response.json()
   } catch {
-    throw new DemoInterpretationApiError()
+    throw new PlanInterpretationApiError()
   }
 }
 
 
-export function fetchDemoInterpretation(floorPlanId, options = {}) {
+export function fetchPlanInterpretation(floorPlanId, options = {}) {
   const { processingJobId, ...requestOptions } = options
   if (processingJobId !== undefined && (!Number.isInteger(processingJobId) || processingJobId <= 0)) {
-    return Promise.reject(new DemoInterpretationApiError())
+    return Promise.reject(new PlanInterpretationApiError())
   }
   const query = processingJobId === undefined ? '' : `?processing_job_id=${processingJobId}`
   return request(`/api/floor-plans/${floorPlanId}/interpretation${query}`, requestOptions)
 }
 
 
-export function saveDemoReview(floorPlanId, body, options = {}) {
+export function savePlanReview(floorPlanId, body, options = {}) {
   return request(`/api/floor-plans/${floorPlanId}/interpretation/reviews`, {
     ...options,
     method: 'POST',
     body,
   })
+}
+
+
+/** The devices VED's placement rules suggest for the plan on screen. Nothing is saved. */
+export function suggestPlacement(floorPlanId, body, options = {}) {
+  return request(`/api/floor-plans/${floorPlanId}/interpretation/placement-proposals`, { ...options, method: 'POST', body })
+}
+
+
+/** What VED's placement rules say about a device in the room with this name. */
+export function fetchPlacementHints(floorPlanId, body, options = {}) {
+  return request(`/api/floor-plans/${floorPlanId}/interpretation/placement-hints`, { ...options, method: 'POST', body })
 }
 
 
@@ -91,7 +103,7 @@ export function discardWorkingCopy(floorPlanId, { processingJobId, version }) {
 }
 
 
-export function saveDemoLayout(projectId, floorId, floorPlanId, body, options = {}) {
+export function savePlanLayout(projectId, floorId, floorPlanId, body, options = {}) {
   return request(
     `/api/projects/${projectId}/floors/${floorId}/floor-plans/${floorPlanId}/interpretation/layout`,
     { ...options, method: 'POST', body },

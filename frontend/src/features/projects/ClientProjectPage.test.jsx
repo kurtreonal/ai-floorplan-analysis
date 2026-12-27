@@ -8,7 +8,7 @@ import { money } from './projectSteps.js'
 
 vi.mock('../../api/clientWorkflow.js', () => ({ workflowRequest: vi.fn() }))
 vi.mock('../viewer-3d/PlanView3D.jsx', () => ({ PlanView3D: () => null }))
-vi.mock('../detection-review/DemoInterpretationCanvas.jsx', () => ({ DemoInterpretationCanvas: () => null }))
+vi.mock('../detection-review/PlanCanvas.jsx', () => ({ PlanCanvas: () => null }))
 vi.mock('../estimation/PDFExportButton.jsx', () => ({ PDFExportButton: ({ decision }) => <span>PDF decision: {decision?.decision || 'none'}</span> }))
 vi.mock('../messages/ProjectMessagesPanel.jsx', () => ({ ProjectMessagesPanel: ({ focus }) => <p>Messages panel, {focus ? 'writing' : 'reading'}</p> }))
 beforeEach(() => { Element.prototype.scrollIntoView = vi.fn() })

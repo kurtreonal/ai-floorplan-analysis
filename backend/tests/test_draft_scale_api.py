@@ -8,8 +8,8 @@ from app.models import FloorPlanInterpretationRun, PageScaleSetting, ProcessingA
 
 def test_a1_draft_scale_is_shared_by_editor_and_bom_without_review_approval():
     # Fresh isolated synthetic source. It is not an accuracy claim on a real plan.
-    from tests.test_demo_interpretation_api import DemoInterpretationApiTests
-    class Fixture(DemoInterpretationApiTests):
+    from tests.test_plan_interpretation_api import PlanInterpretationApiTests
+    class Fixture(PlanInterpretationApiTests):
         pass
     Fixture.setUpClass()
     try:

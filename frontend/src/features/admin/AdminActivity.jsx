@@ -14,7 +14,7 @@ import { count } from './catalogWords.js'
 import { SettingsHeading } from './SettingsHeading.jsx'
 
 const PAGE = 40, NEWEST = 200 // The server gives the newest 200.
-const PLACES = { user: 'People', legend: 'Symbol legends', contact: 'Messages', workspace_reset: 'Workspace data', process_terms: 'Process and terms', placement_rules: 'Shared defaults', review: 'Reviews', labelling_set: 'Symbol labelling', labelling_page: 'Symbol labelling', floor_plan: 'Floor plans' }
+const PLACES = { user: 'People', legend: 'Symbol legends', contact: 'Messages', workspace_reset: 'Workspace data', process_terms: 'Process and terms', placement_rules: 'Placement rules', review: 'Reviews', labelling_set: 'Symbol labelling', labelling_page: 'Symbol labelling', floor_plan: 'Floor plans' }
 const load = async signal => {
   const [rows, projects] = await Promise.all([workflowRequest('/admin/activity', { signal }), listProjects({ signal }).catch(() => [])])
   const names = new Map(projects.map(project => [project.id, project.name])), words = text => text.replaceAll('_', ' ').toLowerCase().replace(/^./, first => first.toUpperCase()).replace(/\b(bom|cctv)\b/gi, word => word.toUpperCase())

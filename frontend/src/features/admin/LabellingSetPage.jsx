@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import { exportLabellingSet, getLabellingSet, PROJECT_GROUP_PATTERN, uploadLabellingPage } from '../../api/symbolLabelling.js'
+import { PagePart } from '../../components/PagePart.jsx'
 import { Alert } from '../../components/ui/alert.jsx'
 import { Button } from '../../components/ui/button.jsx'
 import { ConfirmDialog } from '../../components/ui/confirm-dialog.jsx'
@@ -12,12 +13,14 @@ import { Loading } from '../../components/ui/loading.jsx'
 import { NativeSelect } from '../../components/ui/native-select.jsx'
 import { PageHeading } from '../../components/ui/page-heading.jsx'
 import { SidePanel } from '../../components/ui/side-panel.jsx'
+import { lazyPart } from '../../lib/lazyPart.js'
 import { cn } from '../../lib/utils.js'
 import { saveFile } from '../../lib/saveFile.js'
 import { useLoaded } from '../../lib/useLoaded.js'
 import { useSend } from '../../lib/useSend.js'
 import { count } from './catalogWords.js'
-import { LabellingSheet } from './LabellingSheet.jsx'
+
+const LabellingSheet = lazyPart(() => import('./LabellingSheet.jsx'), 'LabellingSheet')
 
 const ABOUT = {
   training: 'These sheets teach the software. Dashed boxes are its suggestions.',
@@ -107,7 +110,7 @@ function OpenSet({ data, reload, capabilities, userId, legends, onClose }) {
     {!open ? <Empty><EmptyTitle>No floor plans yet</EmptyTitle><EmptyDescription className="mb-0">{capabilities.can_label ? 'Add floor plans, and their legend sheet so that you can read it beside them.' : 'Someone still has to add them.'}{legendSheets > 0 && ` ${count(legendSheets, 'legend sheet is', 'legend sheets are')} already here.`}</EmptyDescription></Empty>
       : <div className="@container"><div className="grid grid-cols-[220px_minmax(0,1fr)] items-start gap-x-8 gap-y-5 @max-[900px]:grid-cols-1">
         <SheetList parts={parts} openId={open.id} onOpen={go}/>
-        <LabellingSheet key={open.id} pageId={open.id} name={open.name} capabilities={capabilities} userId={userId} legends={legends} onChanged={reload} onDirty={setDirty} onNext={next ? () => go(next.id) : null}/>
+        <PagePart place={open.id} label="Opening the sheet…"><LabellingSheet key={open.id} pageId={open.id} name={open.name} capabilities={capabilities} userId={userId} legends={legends} onChanged={reload} onDirty={setDirty} onNext={next ? () => go(next.id) : null}/></PagePart>
       </div></div>}
     {adding && <AddSheets setId={data.id} groups={[...new Set(data.pages.map(page => page.project_group))]} returnTo="add-sheets" onAdded={text => { setSaid(text); reload() }} onClose={() => setAdding(false)}/>}
     {leaving && <ConfirmDialog title="Leave without saving?" description={`Your changes on ${open.name} will be lost.`} confirm="Leave" keep="Keep labelling" variant="destructive" onClose={() => setLeaving(null)} onConfirm={() => move(leaving.to)}/>}

@@ -72,11 +72,11 @@ def test_with_several_panels_only_the_designers_choice_decides_and_a_new_choice_
 
 
 def test_a_chosen_panel_is_saved_only_when_it_is_set():
-    from app.schemas.demo_interpretation import DemoSymbolReview
+    from app.schemas.plan_interpretation import PlanSymbolReview
     row = dict(id='manual-symbol-0001', disposition='added', center=dict(x=1, y=1))
-    assert 'homerun_panel_id' not in DemoSymbolReview.model_validate(row).model_dump()
+    assert 'homerun_panel_id' not in PlanSymbolReview.model_validate(row).model_dump()
     row['homerun_panel_id'] = 'manual-symbol-0002'
-    assert DemoSymbolReview.model_validate(row).model_dump()['homerun_panel_id'] == 'manual-symbol-0002'
+    assert PlanSymbolReview.model_validate(row).model_dump()['homerun_panel_id'] == 'manual-symbol-0002'
 
 
 def test_every_homerun_gets_its_route_however_many_there_are():

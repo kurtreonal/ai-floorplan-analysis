@@ -34,7 +34,7 @@ All outputs are planning and estimation results, not approved electrical designs
 - The button with the person's name opens Your account, the dark theme and Sign out. It is
   the same for every role.
 - Settings (Admin only) holds what everyone shares: bid rates, shared defaults, process and
-  terms, symbol labelling, the activity log and workspace data.
+  terms, placement rules, symbol labelling, the activity log and workspace data.
 - Old addresses still open the right page: `#/app/settings` opens Your account, and
   `#/app/settings?section=users` opens People.
 - The parts of People and Settings have their own addresses, so refresh and Back keep the open one.
@@ -226,10 +226,17 @@ All outputs are planning and estimation results, not approved electrical designs
   `process_terms` table is new: run `python -m app.core.schema` on an existing database.
 - The History tab also shows the Client's agreement to the process
   and terms: the version, who agreed, when, and the exact text.
-- Placement rules for AI device placement are stored as versions; saving creates a new
-  active version and keeps earlier ones unchanged (`/api/admin/placement-rules`, Admin
-  only). Each rule names its source and is marked reference until VED confirms it. The
-  editor is ticket T6.1.
+- Settings → Placement rules (Admin only): the rules that suggest devices for the rooms of a
+  plan. An Admin adds, changes and removes them. Each names a device from the symbol legends,
+  the sentence Designers read, its source, and whether it is a reference or confirmed by VED.
+  - There are four kinds: a number in each room, one for every so many square meters, along the
+    walls at a set distance, and beside each door. A rule covers every room, or only the rooms
+    whose name has one of its words.
+  - The app comes with no rules and suggests no numbers. The server checks each value and says
+    which rule is wrong (`backend/app/services/placement_rule_kinds.py`).
+  - Each save is a new version (`/api/admin/placement-rules`). Earlier ones never change and can
+    be read on the same page. If another Admin saved first, nothing is lost: the page keeps what
+    was typed and asks to save again.
 - The preferred start date must be today or later, for Admin and for Client requests.
   An older date already saved on a project still loads, and it can be kept when
   other details are edited.
@@ -352,6 +359,21 @@ All outputs are planning and estimation results, not approved electrical designs
   orange, and each counts only after a Designer confirms it. They are building parts: no symbol class,
   no price. In 3D the wall is cut open for them (`docs/DOORS_AND_WINDOWS_PLAN.md`).
 - Editing works in 2D and in 3D on the same draft, with undo and redo, and by keyboard.
+- A placed device's card shows what VED's placement rules say about it in that room: the text, its
+  source, and whether VED confirmed it. It asks nothing and stops nothing. Without a rule about the
+  device it is not there.
+- Suggest devices (Add a device, or the device list): the server follows VED's placement rules
+  for the rooms on screen and shows what each rule gives, with its source and whether VED
+  confirmed it. A rule that gives nothing says why, for example that no room has its word.
+  - The suggestions then wait on the plan with a question mark. The designer adds or removes
+    each one, all of one rule, or all of them, and Undo brings them back. An added one becomes a
+    placed device that can be moved and changed.
+  - A suggestion is not in the material list, the wiring, the 3D view or what the Admin and the
+    Client see until it is added. A review cannot be marked complete while one waits.
+  - Devices of the same type that a room already has count for a rule, so asking again adds
+    nothing twice. Suggestions stay with auto save, a saved draft and a new reading of the plan.
+  - With no rules, or no walls and rooms, the app says so and suggests nothing.
+    (`backend/app/services/placement_proposals.py`, `backend/app/geometry/placement.py`)
 - Auto save: changes are kept on the server about a second after each one, and "Auto saved" shows
   under the Save button. After a reload, a closed tab or a new sign-in they are back when the plan opens;
   Undo returns to the saved plan. They are private to the Designer and are never counted, sent or shown

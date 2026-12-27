@@ -30,7 +30,7 @@ def provisional_pairs(materials):
     """
     import re
     from app.services.product_compatibility import inch_sizes
-    from app.services.draft_bom_service import wire_choices, conduit_choices, wire_unit_length
+    from app.services.wire_conduit_choices import wire_choices, conduit_choices, wire_unit_length
     conduits = conduit_choices(materials)
     result = []
     for wire in wire_choices(materials):
@@ -116,7 +116,7 @@ def pair_rows(rows, rules, *, wire_id=None, conduit_id=None, materials=()):
         row['pair_specification'] = rule['specification']
         if rule.get('assumed'):
             row.update(estimated=True, pair_assumed=True)
-        from app.services.draft_bom_service import wire_unit_length
+        from app.services.wire_conduit_choices import wire_unit_length
         product=catalog.get(selected)
         factor=rule.get('conduit_meters_per_unit') if selected==rule['conduit_material_id'] else rule.get('under_floor_meters_per_unit') if selected==rule.get('under_floor_conduit_material_id') else None
         row['purchase_meters_per_unit'] = (wire_unit_length(product) if product else None) or factor

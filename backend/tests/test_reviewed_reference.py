@@ -127,3 +127,25 @@ def test_reanalysis_keeps_doors_and_windows_with_their_wall():
     document['openings'][1]['disposition']='unresolved'
     assert len(inherit_review_draft(old,old,document)['openings'])==1
     assert 'openings' not in inherit_review_draft(old,old,{**document,'openings':[]})
+
+
+def test_reanalysis_keeps_suggested_devices_under_numbers_of_their_own():
+    import json
+    from pathlib import Path
+    from app.ai.floor_plan_interpretation.candidate import FloorPlanInterpretationPayload
+    from app.ai.floor_plan_interpretation.reviewed_reference import inherit_review_draft
+    raw=json.loads((Path(__file__).resolve().parents[2]/'fixtures/floor_plan_interpretation_candidate_v1.json').read_text())
+    old=NS(provenance=NS(source_sha256='same'),payload=FloorPlanInterpretationPayload.model_validate(raw))
+    found=raw['symbols']['items'][0]
+    def suggested(number): return dict(id=f'manual-symbol-{number:04d}',disposition='unresolved',center=dict(x=30,y=40),
+        symbol_legend_id=3,rule=dict(version=1,id='made-up',description='Made up',source='Test',status='reference'))
+    document=dict(walls=[],rooms=[],observed_wiring=[],proposed_symbols=[suggested(3),suggested(5)],symbols=[
+        dict(id='manual-symbol-0002',disposition='added',center=dict(x=20,y=20),symbol_legend_id=3),
+        # The new scan shows nothing where this one was moved to, so it gets the next number of the manual ones.
+        dict(id=found['id'],disposition='corrected',center=dict(x=1,y=1),symbol_legend_id=3)])
+    new=NS(provenance=NS(source_sha256='same'),payload=NS(**{**old.payload.__dict__,'symbols':NS(items=[
+        item for item in old.payload.symbols.items if item.id!=found['id']])}))
+    carried=inherit_review_draft(new,old,document)
+    ids=[row['id'] for row in carried['symbols']+carried['proposed_symbols']]
+    assert len(ids)==len(set(ids)) and 'manual-symbol-0003' in {row['id'] for row in carried['symbols']}
+    assert [{**row,'id':None} for row in carried['proposed_symbols']]==[{**row,'id':None} for row in document['proposed_symbols']]

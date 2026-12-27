@@ -32,14 +32,14 @@ def latest(db,project_id,*,verify_approvals=False):
 
 
 def preview(review,run):
-    from app.schemas import demo_interpretation as schema
-    from app.services.demo_interpretation_service import _review_document
+    from app.schemas import plan_interpretation as schema
+    from app.services.interpretation_records import _review_document
     saved=_review_document(review)
-    data={key:value for key,value in saved.items() if key in schema.DemoReviewRequest.model_fields}
-    for key,model in [('walls',schema.DemoWallReview),('rooms',schema.DemoRoomReview),('symbols',schema.DemoSymbolReview),('observed_wiring',schema.DemoObservedWiringReview),('generated_wiring',schema.DemoGeneratedWiringReview)]:
+    data={key:value for key,value in saved.items() if key in schema.PlanReviewRequest.model_fields}
+    for key,model in [('walls',schema.PlanWallReview),('rooms',schema.PlanRoomReview),('symbols',schema.PlanSymbolReview),('observed_wiring',schema.PlanObservedWiringReview),('generated_wiring',schema.PlanGeneratedWiringReview)]:
         data[key]=[{k:v for k,v in item.items() if k in model.model_fields} for item in saved.get(key,[])]
     data.update(candidate_run_id=run.candidate_run_id,expected_revision_number=review.revision_number,review_complete=False,approved_for_layout=False,dataset_approval=None,evidence_notes='BOM captured from an Admin-approved saved draft.')
-    return schema.DemoReviewRequest.model_validate(data)
+    return schema.PlanReviewRequest.model_validate(data)
 
 
 def shown_quantity(quantity,unit):
@@ -82,14 +82,14 @@ CAPTURED_FIELDS={'kind','name','material_kind','material_id','material_name','ma
 def capture_plan(db,admin,project_id,review_id):
     """The BOM rows captured for one saved draft revision, as publishing stores them."""
     from app.services.draft_bom_service import planning_bom
-    from app.services.demo_interpretation_service import DemoInterpretationError
+    from app.services.interpretation_records import PlanInterpretationError
     review=db.get(Review,review_id)
     run=db.get(Run,review.interpretation_run_id)
     try:
         # Use this saved draft directly. Canonical-layout lookup is unrelated
         # and its legacy failure handler can roll back an approval transaction.
         planning=planning_bom(db,admin,project_id,components=[],layouts=[],floor_plan_id=run.floor_plan_id,processing_job_id=run.processing_job_id,draft_preview=preview(review,run))
-    except (ValueError,DemoInterpretationError):
+    except (ValueError,PlanInterpretationError):
         raise HTTPException(422,'Open the saved proposal in its workspace and save its current revision before publishing the BOM.') from None
     return dict(review_id=review_id,floor_plan_id=run.floor_plan_id,source_items=[{k:v for k,v in item.items() if k in CAPTURED_FIELDS} for item in planning['items']])
 

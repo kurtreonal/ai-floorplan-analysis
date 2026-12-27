@@ -15,7 +15,7 @@ from app.ai.floor_plan_interpretation import (
     CandidateHostProvenance,
     InferenceParameter,
     build_candidate_envelope,
-    interpret_floor_plan_demo,
+    interpret_floor_plan_baseline,
 )
 from app.core.config import (
     Settings,
@@ -54,10 +54,10 @@ from app.services.source_identity import resolve_stored_original
 
 PROVIDER = "demo_cv_baseline"
 LEASE_SECONDS = 300
-SAFE_ERROR_MESSAGE = "The demo processing job could not be completed."
+SAFE_ERROR_MESSAGE = "The baseline processing job could not be completed."
 
 
-class DemoProcessingError(RuntimeError):
+class BaselineProcessingError(RuntimeError):
     def __init__(self, code: str) -> None:
         self.code = code
         super().__init__(SAFE_ERROR_MESSAGE)
@@ -76,7 +76,7 @@ def _context(session: Session, job_id: int):
         )
     ).one_or_none()
     if row is None:
-        raise DemoProcessingError("PROCESSING_CONTEXT_NOT_FOUND")
+        raise BaselineProcessingError("PROCESSING_CONTEXT_NOT_FOUND")
     return row
 
 
@@ -101,7 +101,7 @@ def _heartbeat(
             worker_identity=worker_identity,
             outcome="cancelled",
         )
-        raise DemoProcessingError("PROCESSING_CANCELLED")
+        raise BaselineProcessingError("PROCESSING_CANCELLED")
 
 
 def _registered_artifact(
@@ -132,13 +132,13 @@ def _registered_artifact(
         or size <= 0
         or size > get_max_upload_size_bytes(settings)
     ):
-        raise DemoProcessingError("ORIGINAL_INTEGRITY_FAILED")
+        raise BaselineProcessingError("ORIGINAL_INTEGRITY_FAILED")
     digest = sha256()
     with original.open("rb") as source_file:
         for chunk in iter(lambda: source_file.read(1024 * 1024), b""):
             digest.update(chunk)
     if digest.hexdigest() != source_manifest.original_sha256:
-        raise DemoProcessingError("ORIGINAL_INTEGRITY_FAILED")
+        raise BaselineProcessingError("ORIGINAL_INTEGRITY_FAILED")
     if floor_plan.mime_type == "application/pdf":
         try:
             rendered = resolve_trusted_processing_artifact(
@@ -209,11 +209,11 @@ def _decode_rgb(content: bytes) -> np.ndarray:
                 raise ValueError
             rgb = np.asarray(image.convert("RGB"), dtype=np.uint8)
     except Exception:
-        raise DemoProcessingError("NORMALIZED_IMAGE_INVALID") from None
+        raise BaselineProcessingError("NORMALIZED_IMAGE_INVALID") from None
     return rgb
 
 
-def process_demo_job(
+def process_baseline_job(
     session: Session,
     *,
     job_id: int,
@@ -228,7 +228,7 @@ def process_demo_job(
             lease_seconds=LEASE_SECONDS,
         )
     except ProcessingExecutionError as error:
-        raise DemoProcessingError(error.code) from None
+        raise BaselineProcessingError(error.code) from None
     try:
         job, floor_plan, source_manifest, page = _context(session, job_id)
         existing = find_by_processing_job(session, processing_job_id=job_id,
@@ -267,7 +267,7 @@ def process_demo_job(
             worker_identity=worker_identity,
             stage="geometry_evidence",
         )
-        payload = with_automatic_wiring(interpret_floor_plan_demo(rgb), rgb)
+        payload = with_automatic_wiring(interpret_floor_plan_baseline(rgb), rgb)
         _heartbeat(
             session,
             attempt_id=claim.attempt_id,
@@ -319,10 +319,10 @@ def process_demo_job(
             stage="persistence",
         )
         # Reuse the production publication fence, not a pre-fence candidate commit.
-        from app.services.interpretation_processing_service import _persist_fenced_run
+        from app.services.interpretation_job_storage import _persist_fenced_run
         return _persist_fenced_run(session, claim=claim, worker_identity=worker_identity,
                                    run=run, provider=PROVIDER)
-    except DemoProcessingError as error:
+    except BaselineProcessingError as error:
         if error.code != "PROCESSING_CANCELLED":
             finish_processing_attempt(
                 session,
@@ -344,4 +344,4 @@ def process_demo_job(
             )
         except Exception:
             pass
-        raise DemoProcessingError("DEMO_PROCESSING_FAILED") from None
+        raise BaselineProcessingError("DEMO_PROCESSING_FAILED") from None

@@ -44,10 +44,11 @@ function KindRow({ item, chosen, onChoose }) {
   </button>
 }
 /** The types of device used most, one click away; the rest is behind the last row. A type with a `layout` needs the plan to show that too. */
-export function DeviceFlyout({ kinds, value, onChoose, onFind, onClose }) {
+export function DeviceFlyout({ kinds, value, onChoose, onFind, onSuggest, onClose }) {
   return <Flyout title="Devices" onClose={onClose} className="w-72">
     {kinds.map(item => <KindRow key={item.id} item={item} chosen={String(item.id) === String(value)} onChoose={onChoose}/>)}
     <button type="button" id="find-device" className={cn(row, kinds.length && 'mt-1 rounded-t-none border-t border-border')} onClick={onFind}>Find another device</button>
+    <button type="button" className={row} onClick={onSuggest}>Suggest devices for the rooms</button>
   </Flyout>
 }
 

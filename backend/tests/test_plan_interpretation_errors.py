@@ -4,16 +4,17 @@ from pathlib import Path
 
 import pytest
 
-from app.api.routes.demo_interpretation import GENERIC_MESSAGE, MESSAGES, _error
-from app.services.demo_interpretation_service import DemoInterpretationError
+from app.api.routes.plan_interpretation import GENERIC_MESSAGE, MESSAGES, _error
+from app.services.interpretation_records import PlanInterpretationError
 
 SERVICES = Path(__file__).resolve().parents[1] / 'app/services'
 # The workspace service re-raises analysis-settings errors under the same code.
-SOURCES = ('demo_interpretation_service.py', 'analysis_settings_service.py')
+SOURCES = ('interpretation_records.py', 'interpretation_review_service.py', 'approved_layout_service.py',
+           'analysis_settings_service.py')
 
 
 def _detail(code):
-    return _error(DemoInterpretationError(code)).detail['error']
+    return _error(PlanInterpretationError(code)).detail['error']
 
 
 def _raised_codes():

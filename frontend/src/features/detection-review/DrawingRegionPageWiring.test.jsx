@@ -1,19 +1,19 @@
 /* @vitest-environment jsdom */
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { fetchDemoInterpretation } from '../../api/demoInterpretation.js'
+import { fetchPlanInterpretation } from '../../api/planInterpretation.js'
 import { fetchReviewImage } from '../../api/reviewImages.js'
 import { fetchSymbolLegends } from '../../api/symbolLegends.js'
 import { startDrawingRegionProcessing } from '../../api/processingJobs.js'
-import { DemoInterpretationPage } from './DemoInterpretationPage.jsx'
+import { PlanEditorPage } from './PlanEditorPage.jsx'
 
 const canvas = vi.hoisted(() => ({ props: null }))
-vi.mock('./DemoInterpretationCanvas.jsx', () => ({ DemoInterpretationCanvas: (props) => {
+vi.mock('./PlanCanvas.jsx', () => ({ PlanCanvas: (props) => {
   canvas.props = props
   return <div data-testid="drawing-wiring-canvas" />
 } }))
-vi.mock('../../api/demoInterpretation.js', async () => ({
-  ...(await vi.importActual('../../api/demoInterpretation.js')), fetchDemoInterpretation: vi.fn(),
+vi.mock('../../api/planInterpretation.js', async () => ({
+  ...(await vi.importActual('../../api/planInterpretation.js')), fetchPlanInterpretation: vi.fn(),
 }))
 vi.mock('../../api/reviewImages.js', () => ({ fetchReviewImage: vi.fn() }))
 vi.mock('../../api/symbolLegends.js', async () => ({
@@ -33,7 +33,7 @@ it('automates drawing scope without exposing region reprocessing or gap-repair c
         walls: { items: [], truncated: false }, rooms: { items: [], truncated: false },
         symbols: { items: [], truncated: false } },
     } }
-  fetchDemoInterpretation.mockResolvedValue(record)
+  fetchPlanInterpretation.mockResolvedValue(record)
   fetchReviewImage.mockResolvedValue(new Blob(['png'], { type: 'image/png' }))
   fetchSymbolLegends.mockResolvedValue([])
   startDrawingRegionProcessing.mockResolvedValue({ job_id: 99, status: 'completed' })
@@ -45,7 +45,7 @@ it('automates drawing scope without exposing region reprocessing or gap-repair c
   vi.stubGlobal('Image', LoadedImage)
   URL.createObjectURL = vi.fn(() => 'blob:drawing-wiring')
   URL.revokeObjectURL = vi.fn()
-  render(<DemoInterpretationPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} session={{ user: { role: 'DESIGNER' } }} />)
+  render(<PlanEditorPage projectId={1} projectFloorId={2} floorPlanId={3} processingJobId={4} session={{ user: { role: 'DESIGNER' } }} />)
   await screen.findByTestId('drawing-wiring-canvas')
   // A canvas region only chooses the plan view for measurements; nothing starts reprocessing.
   expect(typeof canvas.props.onAnalysisRegionChange).toBe('function')

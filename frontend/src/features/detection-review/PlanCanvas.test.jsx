@@ -23,25 +23,37 @@ vi.mock('react-konva', () => {
   }
 })
 
-import { DemoInterpretationCanvas } from './DemoInterpretationCanvas.jsx'
+import { PlanCanvas } from './PlanCanvas.jsx'
 
-describe('DemoInterpretationCanvas', () => {
+describe('PlanCanvas', () => {
   it('does not render or leave hit targets for deleted walls, even with stale selection',()=>{
     const before=structuredClone(mockDraft)
-    const {container}=render(<DemoInterpretationCanvas width={400} height={300} draft={mockDraft}
+    const {container}=render(<PlanCanvas width={400} height={300} draft={mockDraft}
       layers={{walls:true,symbols:false,rooms:false,source:false}} selected={{kind:'wall',id:'wall-0002'}} tool="select" />)
     expect(container.querySelector('[name="wall-centerline-wall-0001"]')).not.toBeNull()
     expect(container.querySelector('[name="wall-centerline-wall-0002"]')).toBeNull()
     expect(container.querySelector('[name="wall-description-wall-0002"]')).toBeNull()
     expect(mockDraft).toEqual(before)
   })
+  it('draws suggested devices as something to answer, and Delete removes the chosen one',()=>{
+    const choose=vi.fn(),remove=vi.fn(),draft={...mockDraft,proposals:[{id:'manual-symbol-0009',center:{x:40,y:50}}]}
+    const {container,rerender}=render(<PlanCanvas width={400} height={300} draft={draft} layers={{symbols:true}} tool="select" onSelect={choose} onUpdateSymbol={vi.fn()}/>)
+    const mark=container.querySelector('[data-name="proposal-manual-symbol-0009"]')
+    expect(mark.querySelector('[data-name="device-question"]')).not.toBeNull()
+    expect(mark.konvaProps.draggable).toBeUndefined()
+    act(()=>mark.konvaProps.onClick({}))
+    expect(choose.mock.calls[0][0]).toEqual({kind:'proposal',id:'manual-symbol-0009'})
+    rerender(<PlanCanvas width={400} height={300} draft={draft} layers={{symbols:true}} tool="select" selected={{kind:'proposal',id:'manual-symbol-0009'}} onDeleteSymbol={remove}/>)
+    fireEvent.keyDown(window,{key:'Delete'})
+    expect(remove).toHaveBeenCalledWith('manual-symbol-0009')
+  })
   it('does not consume editing shortcuts while the 3D view owns keyboard input',()=>{
     const remove=vi.fn(),change=vi.fn()
-    const {rerender}=render(<DemoInterpretationCanvas active={false} width={400} height={300} draft={mockDraft}
+    const {rerender}=render(<PlanCanvas active={false} width={400} height={300} draft={mockDraft}
       selected={{kind:'wall',id:'wall-0001'}} tool="draw" onDeleteWall={remove} onToolChange={change} />)
     fireEvent.keyDown(window,{key:'Delete'});fireEvent.keyDown(window,{key:'Escape'})
     expect(remove).not.toHaveBeenCalled();expect(change).not.toHaveBeenCalled()
-    rerender(<DemoInterpretationCanvas active width={400} height={300} draft={mockDraft}
+    rerender(<PlanCanvas active width={400} height={300} draft={mockDraft}
       selected={{kind:'wall',id:'wall-0001'}} tool="select" onDeleteWall={remove} />)
     fireEvent.keyDown(window,{key:'Delete'})
     expect(remove).toHaveBeenCalledWith('wall-0001')
@@ -92,7 +104,7 @@ describe('DemoInterpretationCanvas', () => {
   it('previews and places in inverse-transformed source coordinates, ignores toolbar and cancels from chooser', () => {
     const place = vi.fn(), change = vi.fn()
     const {container,rerender} = render(<><select aria-label="chooser"><option>Device</option></select>
-      <DemoInterpretationCanvas width={400} height={300} draft={mockDraft} tool="place-device"
+      <PlanCanvas width={400} height={300} draft={mockDraft} tool="place-device"
         placementPresentation={{family:'switch',label:'Switch'}} onPlaceDevice={place} onToolChange={change} /></>)
     let pointer = {x:180,y:160}
     const stageModel = {getPointerPosition:()=>pointer,
@@ -113,14 +125,14 @@ describe('DemoInterpretationCanvas', () => {
     expect(place).toHaveBeenCalledWith({x:40,y:60})
     fireEvent.keyDown(screen.getByLabelText('chooser'),{key:'Escape'})
     expect(change).toHaveBeenCalledWith('select')
-    rerender(<DemoInterpretationCanvas width={400} height={300} draft={mockDraft} tool="move" layers={{symbols:true}} />)
+    rerender(<PlanCanvas width={400} height={300} draft={mockDraft} tool="move" layers={{symbols:true}} />)
     expect(container.querySelector('[data-name="device-sym-0001"]').konvaProps.draggable).toBe(false)
   })
 
   it('commits exact magnetized symbol and wire anchors from slightly offset clicks', () => {
     const onAddWire = vi.fn()
     const source = {...mockDraft,wirings:[{id:'w',points:[{x:200,y:100},{x:200,y:200}]}]}
-    const { container } = render(<DemoInterpretationCanvas width={400} height={300} draft={source} tool="wire" onAddWire={onAddWire} />)
+    const { container } = render(<PlanCanvas width={400} height={300} draft={source} tool="wire" onAddWire={onAddWire} />)
     const stage = container.querySelector('[data-konva="Stage"]')
     let point = {x:104,y:99}
     const realStage = {getPointerPosition:() => point,getAbsoluteTransform:() => ({copy:() => ({invert:() => ({point:p => p})})})}
@@ -134,7 +146,7 @@ describe('DemoInterpretationCanvas', () => {
   })
   it('continues for multiple clicks, previews, backspaces and finishes only committed vertices on Escape',()=>{
     const add=vi.fn(), change=vi.fn()
-    const {container}=render(<DemoInterpretationCanvas width={400} height={300} draft={{...mockDraft,symbols:[],wirings:[]}} tool="wire" onAddWire={add} onToolChange={change} />)
+    const {container}=render(<PlanCanvas width={400} height={300} draft={{...mockDraft,symbols:[],wirings:[]}} tool="wire" onAddWire={add} onToolChange={change} />)
     const stage=container.querySelector('[data-konva="Stage"]')
     let point={x:20,y:20}
     const real={getPointerPosition:()=>point,getAbsoluteTransform:()=>({copy:()=>({invert:()=>({point:p=>p})})})}
@@ -151,7 +163,7 @@ describe('DemoInterpretationCanvas', () => {
   it('magnetizes an existing endpoint in zoomed source space, previews and commits without moving the device', () => {
     const onMove = vi.fn()
     const source = {...mockDraft,wirings:[{id:'w',points:[{x:40,y:100},{x:200,y:100}]}]}
-    const {container} = render(<DemoInterpretationCanvas width={400} height={300} draft={source}
+    const {container} = render(<PlanCanvas width={400} height={300} draft={source}
       selected={{kind:'wiring',id:'w'}} tool="select" layers={{wirings:true,symbols:true}} onMoveWirePoint={onMove} />)
     const handle = container.querySelector('[name="wiring-point-0"]').konvaProps
     let pos = {x:97,y:101}
@@ -168,7 +180,7 @@ describe('DemoInterpretationCanvas', () => {
   it('cancels an endpoint magnet on Escape without committing', () => {
     const onMove = vi.fn()
     const source = {...mockDraft,wirings:[{id:'w',points:[{x:40,y:100},{x:200,y:100}]}]}
-    const {container} = render(<DemoInterpretationCanvas width={400} height={300} draft={source}
+    const {container} = render(<PlanCanvas width={400} height={300} draft={source}
       selected={{kind:'wiring',id:'w'}} tool="select" layers={{wirings:true}} onMoveWirePoint={onMove} />)
     const handle = container.querySelector('[name="wiring-point-0"]').konvaProps
     let pos = {x:99,y:100}
@@ -185,7 +197,7 @@ describe('DemoInterpretationCanvas', () => {
     const source={...mockDraft,symbols:[...mockDraft.symbols,{...mockDraft.symbols[0],id:'sym-0002'}],
       wirings:[{id:'w',points:[{x:40,y:100},{x:200,y:100}]}]}
     const before=structuredClone(source)
-    const {container,rerender}=render(<DemoInterpretationCanvas width={400} height={300} draft={source}
+    const {container,rerender}=render(<PlanCanvas width={400} height={300} draft={source}
       selected={{kind:'wiring',id:'w'}} layers={{wirings:true,symbols:true}} onMoveWirePoint={onMove} />)
     const release=()=>{
       const handle=container.querySelector('[name="wiring-point-0"]').konvaProps
@@ -209,13 +221,13 @@ describe('DemoInterpretationCanvas', () => {
     expect(onMove).not.toHaveBeenCalled()
     release()
     // A changed document invalidates the pending chooser instead of committing a stale target.
-    rerender(<DemoInterpretationCanvas width={400} height={300} draft={{...source,symbols:source.symbols.slice(0,1)}}
+    rerender(<PlanCanvas width={400} height={300} draft={{...source,symbols:source.symbols.slice(0,1)}}
       selected={{kind:'wiring',id:'w'}} layers={{wirings:true,symbols:true}} onMoveWirePoint={onMove} />)
     expect(screen.queryByRole('group',{name:'Choose connection target'})).toBeNull()
   })
   it('keeps a top wall-drawing hit surface over devices and existing walls without double dispatch', () => {
     const onAddWall=vi.fn()
-    const {container,rerender}=render(<DemoInterpretationCanvas width={400} height={300}
+    const {container,rerender}=render(<PlanCanvas width={400} height={300}
       draft={mockDraft} tool="draw" onAddWall={onAddWall} />)
     const hit=container.querySelector('[name="wall-draw-hit"]')
     expect(hit.getAttribute('width')).toBe('400')
@@ -231,12 +243,12 @@ describe('DemoInterpretationCanvas', () => {
     }
     // Joining an existing corner ends the chain, matching the reference.
     expect(onAddWall).toHaveBeenCalledTimes(1)
-    rerender(<DemoInterpretationCanvas width={400} height={300} draft={mockDraft} tool="move" />)
+    rerender(<PlanCanvas width={400} height={300} draft={mockDraft} tool="move" />)
     expect(container.querySelector('[name="wall-draw-hit"]')).toBeNull()
   })
   it('puts the ruler from the first click to the second one and leaves it there, also when someone drags', () => {
     const drawing = { width: 400, height: 300 }
-    const { container } = render(<DemoInterpretationCanvas width={400} height={300} draft={mockDraft} image={drawing} tool="ruler"/>)
+    const { container } = render(<PlanCanvas width={400} height={300} draft={mockDraft} image={drawing} tool="ruler"/>)
     const stage = container.querySelector('[data-konva="Stage"]')
     let point
     const target = { getStage: () => ({ getPointerPosition: () => point, getAbsoluteTransform: () => ({ copy: () => ({ invert: () => ({ point: p => p }) }) }) }) }
@@ -262,13 +274,13 @@ describe('DemoInterpretationCanvas', () => {
       { id: 'manual-wiring-0001', disposition: 'unresolved', points: [{ x: 10, y: 20 }, { x: 50, y: 30 }] },
       { id: 'manual-wiring-0002', disposition: 'rejected', points: [{ x: 20, y: 20 }, { x: 30, y: 30 }] },
     ]
-    const { container, rerender } = render(<DemoInterpretationCanvas width={400} height={300}
+    const { container, rerender } = render(<PlanCanvas width={400} height={300}
       draft={{ ...mockDraft, wirings: wires }} layers={{ wirings: true }} />)
     const line = container.querySelector('[name="observed-wiring-manual-wiring-0001"]')
     expect(line.getAttribute('points')).toBe('10,20,50,30')
     expect(line.getAttribute('stroke')).toBe('#8a5a00')
     expect(container.querySelector('[name="observed-wiring-manual-wiring-0002"]')).toBeNull()
-    rerender(<DemoInterpretationCanvas width={400} height={300} draft={{ ...mockDraft, wirings: wires }} layers={{ wirings: false }} />)
+    rerender(<PlanCanvas width={400} height={300} draft={{ ...mockDraft, wirings: wires }} layers={{ wirings: false }} />)
     expect(container.querySelector('[name="observed-wiring-manual-wiring-0001"]')).toBeNull()
   })
 
@@ -276,7 +288,7 @@ describe('DemoInterpretationCanvas', () => {
     const wires = ['manual-wiring-0001', 'generated'].map((id, i) => ({ id,
       origin: i ? 'generated' : undefined, installation_method: 'concealed_in_ceiling', line_style: 'solid',
       points: [{ x: 10, y: 20 }, { x: 50, y: 30 }] }))
-    const { container, rerender } = render(<DemoInterpretationCanvas width={400} height={300}
+    const { container, rerender } = render(<PlanCanvas width={400} height={300}
       draft={{ ...mockDraft, wirings: wires }} layers={{ wirings: true }} tool="wire" drawingWireMethod="concealed_in_ceiling" />)
     for (const wire of wires) expect(container.querySelector(`[name="observed-wiring-${wire.id}"]`).getAttribute('stroke')).toBe('#f05a28')
     const stage = container.querySelector('[data-konva="Stage"]')
@@ -284,7 +296,7 @@ describe('DemoInterpretationCanvas', () => {
       getAbsoluteTransform: () => ({ copy: () => ({ invert: () => ({ point: p => p }) }) }) }
     act(() => stage.konvaProps.onClick({ target: { getStage: () => realStage } }))
     expect(container.querySelector('[name="wiring-draw-preview"]').getAttribute('stroke')).toBe('#f05a28')
-    rerender(<DemoInterpretationCanvas width={400} height={300} draft={{ ...mockDraft, wirings: wires }}
+    rerender(<PlanCanvas width={400} height={300} draft={{ ...mockDraft, wirings: wires }}
       layers={{ wirings: true }} tool="wire" drawingWireMethod="concealed_under_floor" />)
     expect(container.querySelector('[name="wiring-draw-preview"]').getAttribute('stroke')).toBe('#2563eb')
     expect(container.querySelector('[name="wiring-draw-preview"]').getAttribute('dash')).toBeTruthy()
@@ -293,7 +305,7 @@ describe('DemoInterpretationCanvas', () => {
   it('moves named devices in source coordinates, clamps bounds and hides rejected devices', () => {
     const onUpdateSymbol = vi.fn()
     const draft = { ...mockDraft, symbols: [...mockDraft.symbols, { id: 'sym-0002', disposition: 'rejected', center: { x: 10, y: 10 } }] }
-    const { container, rerender } = render(<DemoInterpretationCanvas width={400} height={300} draft={draft} tool="select"
+    const { container, rerender } = render(<PlanCanvas width={400} height={300} draft={draft} tool="select"
       layers={{ walls: false, rooms: false, symbols: true, source: false }} onUpdateSymbol={onUpdateSymbol}
       presentations={{ 'sym-0001': { label: 'Reviewed troffer light', family: 'troffer', mapped: true } }} />)
     expect(screen.getByText('Reviewed troffer light')).toBeTruthy()
@@ -304,14 +316,14 @@ describe('DemoInterpretationCanvas', () => {
     group.konvaProps.onDragEnd({ target })
     expect(onUpdateSymbol).toHaveBeenCalledWith(expect.objectContaining({ id: 'sym-0001', center: { x: 400, y: 0 } }), null)
     expect(draft.symbols[0].center).toEqual({ x: 100, y: 100 })
-    rerender(<DemoInterpretationCanvas width={400} height={300} draft={draft} tool="pan" layers={{ symbols: true }} onUpdateSymbol={onUpdateSymbol} />)
+    rerender(<PlanCanvas width={400} height={300} draft={draft} tool="pan" layers={{ symbols: true }} onUpdateSymbol={onUpdateSymbol} />)
     expect(container.querySelector('[data-name="device-sym-0001"]').konvaProps.draggable).toBe(false)
     expect(container.querySelector('[data-konva="Stage"]').konvaProps.draggable).toBe(true)
   })
 
   it('removes a selected device via keyboard without stealing Delete from coordinate input', () => {
     const onDeleteSymbol = vi.fn()
-    render(<><input aria-label="coordinate" /><DemoInterpretationCanvas width={400} height={300} draft={mockDraft}
+    render(<><input aria-label="coordinate" /><PlanCanvas width={400} height={300} draft={mockDraft}
       selected={{ kind: 'symbol', id: 'sym-0001' }} tool="select" onDeleteSymbol={onDeleteSymbol} layers={{ symbols: true }} /></>)
     fireEvent.keyDown(screen.getByLabelText('coordinate'), { key: 'Delete' })
     expect(onDeleteSymbol).not.toHaveBeenCalled()
@@ -321,7 +333,7 @@ describe('DemoInterpretationCanvas', () => {
 
   it('renders canvas with viewport zoom controls and light-grid container', () => {
     render(
-      <DemoInterpretationCanvas
+      <PlanCanvas
         width={400}
         height={300}
         draft={mockDraft}
@@ -340,7 +352,7 @@ describe('DemoInterpretationCanvas', () => {
   it('uses thin editing centerlines independent of source thickness, with optional footprints',()=>{
     const draft={...mockDraft,walls:[{...mockDraft.walls[0],estimated_thickness_pixels:80}]}
     const before=structuredClone(draft)
-    const {container,rerender}=render(<DemoInterpretationCanvas width={400} height={300} draft={draft}
+    const {container,rerender}=render(<PlanCanvas width={400} height={300} draft={draft}
       layers={{walls:true}} tool="move" selected={{kind:'wall',id:'wall-0001'}} />)
     const line=container.querySelector('[name="wall-centerline-wall-0001"]')
     // Selected: 7 screen pixels wide, never the 80 pixels of the wall itself.
@@ -348,11 +360,11 @@ describe('DemoInterpretationCanvas', () => {
     expect(line.konvaProps.hitStrokeWidth).toBeGreaterThan(line.konvaProps.strokeWidth)
     expect(container.querySelector('[data-konva="Line"][closed]')).toBeNull()
     expect(container.querySelectorAll('[data-konva="Circle"]').length).toBeGreaterThanOrEqual(2)
-    rerender(<DemoInterpretationCanvas width={400} height={300} draft={draft} layers={{walls:true}}
+    rerender(<PlanCanvas width={400} height={300} draft={draft} layers={{walls:true}}
       tool="select" selected={{kind:'wall',id:'wall-0001'}} />)
     expect(container.querySelectorAll('[data-konva="Circle"]').length).toBeGreaterThanOrEqual(2)
     expect([...container.querySelectorAll('[data-konva="Circle"]')].every(n=>!n.konvaProps.draggable)).toBe(true)
-    rerender(<DemoInterpretationCanvas width={400} height={300} draft={draft} layers={{walls:true,wallFootprints:true}} />)
+    rerender(<PlanCanvas width={400} height={300} draft={draft} layers={{walls:true,wallFootprints:true}} />)
     expect(container.querySelector('[name="wall-centerline-wall-0001"]').konvaProps.stroke).toBe('#0f172a')
     expect([...container.querySelectorAll('[data-konva="Line"]')].some(n=>n.konvaProps.closed&&n.konvaProps.fill)).toBe(true)
     expect(draft).toEqual(before)
@@ -362,28 +374,28 @@ describe('DemoInterpretationCanvas', () => {
     const draft={...mockDraft,walls:mockDraft.walls.map(wall=>({...wall,disposition:'accepted'}))}
     const before=structuredClone(draft),onSelect=vi.fn()
     const props={width:400,height:300,draft,layers:{walls:true,dimensions:true},onSelect}
-    const {container,rerender}=render(<DemoInterpretationCanvas {...props} tool="move" />)
+    const {container,rerender}=render(<PlanCanvas {...props} tool="move" />)
     const descriptions=()=>container.querySelectorAll('[name^="wall-description-"]')
     for(const tool of ['select','move','draw','delete']) {
-      rerender(<DemoInterpretationCanvas {...props} tool={tool} />)
+      rerender(<PlanCanvas {...props} tool={tool} />)
       expect(descriptions()).toHaveLength(0)
       expect(container.querySelectorAll('[name^="wall-centerline-"]')).toHaveLength(2)
     }
-    rerender(<DemoInterpretationCanvas {...props} tool="move" />)
+    rerender(<PlanCanvas {...props} tool="move" />)
     const wallGroup=container.querySelector('[name="wall-centerline-wall-0001"]').parentElement
     act(()=>wallGroup.konvaProps.onMouseEnter())
     expect(descriptions()).toHaveLength(0)
     const click={cancelBubble:false}
     act(()=>wallGroup.konvaProps.onClick(click))
     expect(onSelect).toHaveBeenCalledWith({kind:'wall',id:'wall-0001'},click)
-    rerender(<DemoInterpretationCanvas {...props} tool="move" selected={{kind:'wall',id:'wall-0001'}} />)
+    rerender(<PlanCanvas {...props} tool="move" selected={{kind:'wall',id:'wall-0001'}} />)
     expect(descriptions()).toHaveLength(1)
     expect(descriptions()[0].textContent).toBe('200 px (unscaled)')
     expect(descriptions()[0].textContent).not.toMatch(/centerline/)
-    rerender(<DemoInterpretationCanvas {...props} tool="move" selected={{kind:'wall',id:'wall-0002'}} />)
+    rerender(<PlanCanvas {...props} tool="move" selected={{kind:'wall',id:'wall-0002'}} />)
     expect(descriptions()).toHaveLength(1)
     expect(descriptions()[0].getAttribute('name')).toBe('wall-description-wall-0002')
-    rerender(<DemoInterpretationCanvas {...props} tool="move" selected={null} />)
+    rerender(<PlanCanvas {...props} tool="move" selected={null} />)
     expect(descriptions()).toHaveLength(0)
     expect(draft).toEqual(before)
   })
@@ -391,7 +403,7 @@ describe('DemoInterpretationCanvas', () => {
   it('says what to do next while drawing walls, and stops on request', () => {
     const change = vi.fn()
     render(
-      <DemoInterpretationCanvas
+      <PlanCanvas
         width={400}
         height={300}
         draft={mockDraft}
@@ -411,7 +423,7 @@ describe('DemoInterpretationCanvas', () => {
   it('handles Delete key to trigger onDeleteWall for selected wall', () => {
     const onDeleteWall = vi.fn()
     render(
-      <DemoInterpretationCanvas
+      <PlanCanvas
         width={400}
         height={300}
         draft={mockDraft}
@@ -430,7 +442,7 @@ describe('DemoInterpretationCanvas', () => {
   it('handles Escape key to return to the select tool', () => {
     const onToolChange = vi.fn()
     render(
-      <DemoInterpretationCanvas
+      <PlanCanvas
         width={400}
         height={300}
         draft={mockDraft}
@@ -447,7 +459,7 @@ describe('DemoInterpretationCanvas', () => {
   })
   it('does not commit a wall after a pointer drag, and Escape also cancels from an input',()=>{
     const add=vi.fn(),change=vi.fn()
-    const {container}=render(<><input aria-label="drawing length"/><DemoInterpretationCanvas width={400} height={300}
+    const {container}=render(<><input aria-label="drawing length"/><PlanCanvas width={400} height={300}
       draft={{walls:[],symbols:[],rooms:[],wirings:[]}} tool="draw" onAddWall={add} onToolChange={change}/></>)
     let point={x:30,y:30}
     const model={getPointerPosition:()=>point,getAbsoluteTransform:()=>({copy:()=>({invert:()=>({point:p=>p})})})}
