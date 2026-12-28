@@ -1,4 +1,5 @@
 """The planning bill of materials of a project: takeoff, products and prices together."""
+from copy import deepcopy
 from datetime import datetime, timezone
 from decimal import Decimal
 from sqlalchemy import func, select
@@ -160,7 +161,9 @@ def planning_bom(session, user, project_id, *, components, layouts, floor_plan_i
     legends = {l.id:l for l in session.scalars(select(SymbolLegend).where(SymbolLegend.is_active.is_(True)))}
     missing_inputs = []
     from app.services.shared_conduits import fill_table, share_conduits
+    from app.services.homerun_fittings import add_fittings, as_accepted, difference
     live_table, saved_tables = fill_table(pair_rules), {}
+    live_style, saved_styles, waiting_paths = defaults['emt_fitting_style'], {}, set()
     for run, floor_id, filename in runs:
         from app.services.plan_naming_service import shown_name
         plan_label = shown_name(session, session.get(FloorPlan, run.floor_plan_id))  # never the database id (A-14)
@@ -179,6 +182,7 @@ def planning_bom(session, user, project_id, *, components, layouts, floor_plan_i
         saved = saved_version if draft_preview is not None else document if review else None
         if saved is not None:
             saved_tables[run.floor_plan_id] = saved.get('conduit_fill') or {}
+            saved_styles[run.floor_plan_id] = saved.get('homerun_fittings')
         name_draft_symbols(document, candidate, legends)
         if draft_preview is None:
             document = annotate_wiring(session, candidate, document, drawing_name=filename)
@@ -203,10 +207,22 @@ def planning_bom(session, user, project_id, *, components, layouts, floor_plan_i
         elevation = latest_elevation(session, floor_id)
         from app.services.application_defaults_service import mounting_defaults, saved_mounting_defaults
         usual_heights = saved_mounting_defaults if saved is not None else mounting_defaults
-        items = document_takeoff(document, scale=ppm, mounting_defaults={**usual_heights(session),**metric.get('mounting_defaults',{})},
+        measure = lambda plan: document_takeoff(plan, scale=ppm, mounting_defaults={**usual_heights(session),**metric.get('mounting_defaults',{})},
                                 service_height_above_floor=metric.get('service_height_above_floor_meters'),automatic_heights=metric.get('height_mode')=='automatic',floor_elevation=float(elevation.elevation_meters)
                                   if elevation and elevation.elevation_meters is not None else None,
                                   assume_connections=bool(context_for(run.floor_plan_id).get('assumeConnections')))
+        items = measure(document)
+        if draft_preview is not None and saved_version is None:
+            # What the homeruns nobody accepted yet would cost. They stay out of every amount below.
+            accepted_plan, waiting = as_accepted(document)
+            waiting -= {identity for item in items for identity in item.get('path_ids') or []}
+            pending = [dict(item, waiting_homerun=True) for item in measure(accepted_plan)
+                       if item['kind'] == 'path' and waiting & set(item['path_ids'])] if waiting else []
+            waiting_paths |= waiting
+            for item in pending:
+                item.update(scale_basis=scale_basis, scale_approved=metric['scale_approved'],measurement_state=metric['measurement_state'],estimated=True)
+        else:
+            pending = []
         for item in items:
             if item['kind'] == 'path':
                 item.update(scale_basis=scale_basis, scale_approved=metric['scale_approved'],measurement_state=metric['measurement_state'],estimated=metric['estimated'] or item.get('height_assumed',False) or item.get('place_assumed',False))
@@ -215,7 +231,7 @@ def planning_bom(session, user, project_id, *, components, layouts, floor_plan_i
             missing_inputs.append(f'{plan_label}: {len(missing_drops)} attached devices have unmeasured drops/rises. '
                 'Subtotal excludes these lengths. Save floor elevation, wire elevation and device mounting heights; a scale is required.')
         rows.extend(dict(row, floor_id=floor_id, floor_plan_id=run.floor_plan_id, page_id=run.floor_plan_page_id,
-            candidate_run_id=run.candidate_run_id) for row in items)
+            candidate_run_id=run.candidate_run_id) for row in [*items, *pending])
         sources.append(dict(floor_id=floor_id, floor_plan_id=run.floor_plan_id, floor_plan_name=plan_label, page_id=run.floor_plan_page_id,
             processing_job_id=run.processing_job_id,candidate_run_id=run.candidate_run_id, review_revision=review.revision_number if review else None,
             state='canvas_preview' if draft_preview is not None else 'saved_draft' if review else 'detected_draft', pixels_per_meter=ppm,
@@ -358,13 +374,19 @@ def planning_bom(session, user, project_id, *, components, layouts, floor_plan_i
             if row.get('conductor_count') is None and is_single_conductor(*row_product_text(row)):
                 row.update(conductor_count=row['default_conductor_count'],conductor_count_assumed=True,estimated=True)
         apply_conductor_quantity(row)
-    result['items'],homerun_conduits=share_conduits(result['items'],pair_rules,lambda plan_id:scoped_catalog(scopes[plan_id]),
-        lambda plan_id:saved_tables.get(plan_id,live_table))
-    purchase_quantities(result['items'],materials,{},overrides_by_plan={key:purchase_prices(value.get('purchasePricing')) for key,value in scopes.items()},
-        catalogs_by_plan={key:{m['id']:m for m in scoped_catalog(value)} for key,value in scopes.items()})
-    for row in result['items']:
-        if row.get('compatible_pair_missing'):
-            row.update(line_total=None,pricing_state='compatible_conduit_required')
+    def purchase(rows):
+        """Shared conduits, whole pieces for each floor and fittings: what depends on all the wires together."""
+        rows,conduits=share_conduits(rows,pair_rules,lambda plan_id:scoped_catalog(scopes[plan_id]),lambda plan_id:saved_tables.get(plan_id,live_table))
+        purchase_quantities(rows,materials,{},overrides_by_plan={key:purchase_prices(value.get('purchasePricing')) for key,value in scopes.items()},
+            catalogs_by_plan={key:{m['id']:m for m in scoped_catalog(value)} for key,value in scopes.items()})
+        for row in rows:
+            if row.get('compatible_pair_missing'):
+                row.update(line_total=None,pricing_state='compatible_conduit_required')
+        rows,bends=add_fittings(rows,lambda plan_id:scoped_catalog(scopes[plan_id]),lambda plan_id:saved_styles.get(plan_id,live_style))
+        return rows,conduits,bends
+    everything=deepcopy(result['items']) if waiting_paths else []
+    result['items'],homerun_conduits,homerun_bends=purchase([row for row in result['items'] if not row.pop('waiting_homerun',False)])
+    waiting_homeruns=difference(result['items'],purchase(everything)[0],waiting_paths) if waiting_paths else None
     for row in result['items']:
         if row['line_total'] is not None:
             currency=row['currency']
@@ -403,7 +425,7 @@ def planning_bom(session, user, project_id, *, components, layouts, floor_plan_i
                 conduit_materials=choices, selected_conduit_material_id=conduit_material_id, requested_paper_size=paper_size,
                 device_groups=device_groups,selected_device_materials=selected_devices,
                 wire_materials=[dict({k: m[k] for k in ('id','code','name','unit','unit_price','currency')},brand=product_brand(m),meters_per_unit=wire_unit_length(m)) for m in wire_choices(approved_materials) if wire_allowed(m,effective_choice.get('layoutType'))],
-                wire_conduit_pairs=pair_rules,homerun_conduits=homerun_conduits,
+                wire_conduit_pairs=pair_rules,homerun_conduits=homerun_conduits,homerun_bends=homerun_bends,waiting_homeruns=waiting_homeruns,
                 selected_wire_material_id=wire_material_id,
                 wire_meters_per_unit=wire_meters_per_unit, wire_price_per_meter=wire_price_per_meter,
                 custom_width_mm=custom_width_mm, custom_height_mm=custom_height_mm,

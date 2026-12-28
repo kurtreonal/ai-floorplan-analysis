@@ -38,6 +38,8 @@ class Defaults(BaseModel):
     power_wire_material_id:int|None=Field(default=None,gt=0)
     data_wire_material_id:int|None=Field(default=None,gt=0)
     planning_conductor_count:int=Field(default=3,ge=1,le=1000,strict=True)
+    # EMT couplings and connectors come in two kinds. Homeruns count this one.
+    emt_fitting_style:Literal['set_screw','compression']='set_screw'
     # Bid rates (panel items S22-S24, ticket T1.4). Admin-only; unset until an Admin
     # enters them (no hard-coded rates). Labor = rate x floor area (owner decision Q7);
     # extra charges = a percentage of materials (Q4); markup applies to materials + labor.

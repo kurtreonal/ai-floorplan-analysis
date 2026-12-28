@@ -19,7 +19,7 @@ def clean(value):
 
 # Fallback names of a wiring path with no product chosen. They carry an internal path id or
 # say nothing a supplier can buy, so purchase lists name what is missing (panel audit A-14).
-INTERNAL_PATH_NAME = re.compile(r'^(?:(?:Wire/cable|Conduit) \u2014 wiring path .+|Wiring path \u2014 type not specified)$')
+INTERNAL_PATH_NAME = re.compile(r'^(?:(?:Wire/cable|Conduit|Shared conduit) \u2014 wiring path .+|Wiring path \u2014 type not specified)$')
 
 
 def purchase_name(row):
@@ -42,6 +42,8 @@ def category(row):
         return 'Wire / cable'
     if row.get('material_kind') == 'conduit':
         return 'Conduit'
+    if row.get('material_kind') == 'fitting':
+        return 'Conduit fittings'
     from app.services.product_compatibility import family
     return {'light': 'Lighting', 'switch': 'Switches', 'outlet': 'Outlets', 'data': 'Data outlets',
         'panel': 'Panelboards', 'cctv': 'CCTV'}.get(family(row.get('name', '')), clean(row.get('material_category')) or 'Devices')

@@ -6,9 +6,11 @@ It says nothing about the current that wires in one conduit may carry.
 """
 from decimal import ROUND_HALF_UP, Decimal
 from itertools import combinations
+import math
 import re
 
 from app.geometry.path_lengths import common_tail_length
+from app.services.homerun_fittings import conduit_parts
 from app.services.product_compatibility import inch_sizes
 from app.services.wire_conduit_choices import conduit_choices, wire_unit_length
 from app.services.wiring_bom_components import is_single_conductor, path_scope, row_product_text
@@ -52,14 +54,14 @@ def _fitting(own, wires, limits, conduits, allowed):
 
 
 def _stretches(members, together):
-    """(the homeruns inside, metres) for each part of the way that two or more of them share."""
+    """(the homeruns inside, (near, far)) for each part of the way that two or more of them share, in metres from the panel."""
     found = {}
     for one in members:
         ends = sorted({together.get((one, other), 0.0) for other in members if other != one})
         for near, far in zip([0.0, *ends], ends):
             inside = tuple(sorted(other for other in members if other == one or together.get((one, other), 0.0) >= far))
             if far > near:
-                found[inside] = far-near
+                found[inside] = near, far
     return sorted(found.items())
 
 
@@ -110,6 +112,8 @@ def share_conduits(rows, pairs, catalog_for, table_for):
             continue
         runs[index] = dict(run, row=row, product=wire.get('material_id'),
             wires=wire.get('conductor_count') if is_single_conductor(*row_product_text(wire)) else 1)
+        runs[index]['total'] = sum(math.dist((a['x'], a['y']), (b['x'], b['y'])) for a, b in zip(run['points'], run['points'][1:]))/run['scale']
+        row['fitting_parts'] = conduit_parts(runs[index], 0.0, runs[index]['total'], run['drop_meters'])
         # Only for homeruns with the same wire, conduit, panel and height is there one number to look up.
         groups.setdefault((row.get('floor_plan_id'), row.get('page_id'), run['panel_id'], row.get('installation_method'), run['height'],
             wire.get('material_id'), row.get('material_id'), row.get('price_source')), []).append(index)
@@ -152,8 +156,11 @@ def share_conduits(rows, pairs, catalog_for, table_for):
                 if left <= 1e-6:
                     used_up.add(index)
                 run['before'] = dict(row)
+                run['left'] = left
+                row['fitting_parts'] = conduit_parts(run, shared, run['total'], 0.0) if left > 1e-6 else None
                 _shorter(row, max(left, 0.0), row['vertical_meters']-run['drop_meters'])
-            for inside, metres in _stretches(members, together):
+            stretches = _stretches(members, together)
+            for inside, (near, far) in stretches:
                 first = runs[inside[0]]
                 row = dict(first['before'], path_ids=sorted(identity for index in inside for identity in runs[index]['before']['path_ids']),
                     path_measurements=[m for index in inside for m in runs[index]['before'].get('path_measurements', [])],
@@ -163,8 +170,12 @@ def share_conduits(rows, pairs, catalog_for, table_for):
                     row[key] = any(runs[index]['before'].get(key) for index in inside)
                 row['name'] = f'Shared conduit — wiring path {row["path_ids"][0]}'
                 # The last part before the panel also goes up or down to it, once.
-                _shorter(row, metres, first['drop_meters'] if inside == members else 0.0)
+                _shorter(row, far-near, first['drop_meters'] if near == 0 else 0.0)
                 chosen = conduit_for(inside)
+                row['fitting_parts'] = conduit_parts(first, near, far, first['drop_meters'])
+                if any(runs[index]['total'] > far+1e-6 for index in inside):
+                    # Where they meet: their own conduits, the shared ones from further away, and this one.
+                    row['fitting_parts']['boxes'].append({_size(own), *(_size(conduit_for(part)) for part, (start, _) in stretches if set(part) < set(inside) and start >= far-1e-6)})
                 if chosen['id'] != row.get('material_id'):
                     _use(row, chosen)
                 extra.append(row)

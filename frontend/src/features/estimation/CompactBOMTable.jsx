@@ -32,7 +32,7 @@ export function CompactBOMTable({planning,onUseRuler,onEditScale,onEditMaterials
       <tbody className="@max-xl:block">{groups.map((group,groupIndex)=>{
         const members=group.members ?? group.components.flatMap(row=>(row.symbol_ids || row.path_ids || [row.path_id]).filter(Boolean).map(id=>({id,floor_plan_id:row.floor_plan_id,page_id:row.page_id})))
         const selectedMember = selection[group.key] == null ? null : members[Number(selection[group.key])]
-        const wires=group.kind==='path',kind=wires?'wires':'devices',name=legendDescription(group.name).replace(/^(Wiring paths|Shared conduit)(?: — (\w))?/,(_,what,place)=>`${what==='Shared conduit' ? what:'Wires'}${place ? `, ${place.toLowerCase()}`:''}`)
+        const wires=group.kind==='path',fitting=group.kind==='fitting',kind=wires || fitting?'wires':'devices',name=legendDescription(group.name).replace(/^(Wiring paths|Shared conduit)(?: — (\w))?/,(_,what,place)=>`${what==='Shared conduit' ? what:'Wires'}${place ? `, ${place.toLowerCase()}`:''}`)
         const parts=group.components.map((row,index)=>({row,
           product:(row.client_product_name || row.material_name) && `${!row.client_product_name && row.brand && !row.material_name?.toLowerCase().includes(row.brand.toLowerCase()) ? row.brand+' ':''}${row.client_product_name || row.material_name}`,
           fixes:<div className="flex flex-wrap gap-x-5 empty:hidden">{row.unit==='source pixel' && <MeasurementLinks row={row} planning={planning} members={members} selected={selectedMember} onEditScale={onEditScale} onUseRuler={onUseRuler} action={row.electrical_assignment_required?'wiring':needsView(row)?'view':'scale'}/>}
@@ -51,13 +51,14 @@ export function CompactBOMTable({planning,onUseRuler,onEditScale,onEditMaterials
           <tr className={wires ? ROW:`${ROW} border-b border-border`}>
             <td className={ITEM}><strong className="text-base font-semibold">{name}</strong>
               {only?.product && <small className={SMALL}>{only.product}</small>}
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 not-empty:mt-1.5">{members.length>1 && <span className="w-64 max-w-full"><NativeSelect className="h-9 min-h-9 text-[15px]" aria-label={`Which ${kind}, ${name}`} value={selection[group.key] ?? ''} onChange={e => setSelection(current => ({ ...current, [group.key]: e.target.value || null }))}>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 not-empty:mt-1.5">{members.length>1 && !fitting && <span className="w-64 max-w-full"><NativeSelect className="h-9 min-h-9 text-[15px]" aria-label={`Which ${kind}, ${name}`} value={selection[group.key] ?? ''} onChange={e => setSelection(current => ({ ...current, [group.key]: e.target.value || null }))}>
                 <option value="">All {members.length} {kind}</option>
-                {members.map((member,index)=><option key={index} value={String(index)}>{`${wires ? 'Wire':'Device'} ${index + 1}`}{member.measurement?.total_meters != null ? `, ${Number(member.measurement.total_meters).toFixed(2)} m` : ''}{member.floor_plan_id ? `, ${planLabel(planning,member.floor_plan_id)}`:''}</option>)}
+                {members.map((member,index)=><option key={index} value={String(index)}>{`${wires || fitting ? 'Wire':'Device'} ${index + 1}`}{member.measurement?.total_meters != null ? `, ${Number(member.measurement.total_meters).toFixed(2)} m` : ''}{member.floor_plan_id ? `, ${planLabel(planning,member.floor_plan_id)}`:''}</option>)}
               </NativeSelect></span>}
-              {onEditMaterials && !group.components[0]?.shared_conduit && <WorkspaceProductLink group={group} planning={planning} member={selectedMember || members[0]} onEdit={onEditProduct} planScope={planScope}/>}</div>
+              {onEditMaterials && !fitting && !group.components[0]?.shared_conduit && <WorkspaceProductLink group={group} planning={planning} member={selectedMember || members[0]} onEdit={onEditProduct} planScope={planScope}/>}</div>
               {wires && selectedMember && <small className={SMALL}>{selectedMember.measurement?.total_meters != null ? `This wire is ${Number(selectedMember.measurement.total_meters).toFixed(2)} m long${selectedMember.measurement.incomplete ? ', without the parts that have no height yet' : ''}.` : 'This wire has no measured length yet.'}{members.length > 1 && ' Parts that wires share are counted once.'}</small>}
               {group.components.some(row=>row.connection_assumed) && <small className={SMALL}>Uses the drawn route and the usual heights.</small>}
+              {fitting && <small className={SMALL}>Counted from the homerun route</small>}
               {only?.fixes}
             </td>
             <td className={AMOUNT}>{!wires && parts.map((part,index)=><div key={index}>{part.quantity}</div>)}</td>
@@ -127,7 +128,7 @@ function Total({name,main=false,children}) {
 }
 function TotalRows({currency,amounts,partial,estimated}) {
   return <>
-    {[['devices','Devices'],['conduit','Conduit'],['wire','Wire']].map(([key,name])=><Total key={key} name={name}>{money(amounts[key],currency)}</Total>)}
+    {[['devices','Devices'],['conduit','Conduit'],['fittings','Conduit fittings'],['wire','Wire']].filter(([key])=>key!=='fittings' || amounts[key]!=null).map(([key,name])=><Total key={key} name={name}>{money(amounts[key],currency)}</Total>)}
     <Total main name={<>{estimated ? 'Estimated total':'Total so far'}{partial && ', not complete'}</>}>{money(amounts.total,currency)}</Total>
   </>
 }

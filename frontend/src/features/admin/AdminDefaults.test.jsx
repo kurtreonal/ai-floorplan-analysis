@@ -93,6 +93,17 @@ describe('shared defaults', () => {
     await waitFor(() => expect(sent()).toEqual([{ expected_revision: 4, door_width_meters: 0.9, door_height_meters: 2.1, window_width_meters: 1.2, window_sill_height_meters: 0.9, window_top_height_meters: 2 }]))
   })
 
+  it('counts set-screw EMT fittings until an Admin chooses compression', async () => {
+    applicationDefaults.mockResolvedValue(RECORD)
+    render(<AdminDefaults/>)
+    expect(await screen.findByText(/EMT fittings: set-screw\./)).toBeTruthy()
+    fireEvent.click(button('Change standard wires and fittings'))
+    expect(screen.getByLabelText('Set-screw').checked).toBe(true)
+    fireEvent.click(screen.getByLabelText('Compression')); fireEvent.click(button('Save'))
+    await waitFor(() => expect(sent()).toHaveLength(1))
+    expect(sent()[0]).toMatchObject({ expected_revision: 4, emt_fitting_style: 'compression' })
+  })
+
   it('shows the saved site-visit rule and sends it when changed (T3.2b)', async () => {
     applicationDefaults.mockResolvedValue(RECORD)
     render(<AdminDefaults/>)

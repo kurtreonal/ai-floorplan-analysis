@@ -27,7 +27,7 @@ function lines(planning) {
     return group.components.map((part, index) => {
       const product = part.client_product_name || part.material_name, name = kind === 'symbol' ? legendDescription(group.name) : part.shared_conduit ? 'Shared conduit' : PART[part.material_kind] || legendDescription(group.name)
       return { key: `${group.key}:${index}`, kind, items, name, product: product && product !== name ? product : '', quantity: Number(part.quantity), unit: part.unit, place: kind === 'wiring' ? placeOf(group) : '', price: part.unit_price, currency: part.currency, total: part.line_total,
-        unscaled: part.unit === 'source pixel', shared: Boolean(part.shared_purchase) && Number(part.quantity) === 0, heights: index === 0 && part.missing_vertical_inputs?.length > 0, meters: part.material_kind === 'conduit' ? Number(part.measured_meters ?? (part.unit === 'meter' ? part.quantity : 0)) : 0 }
+        unscaled: part.unit === 'source pixel', fitting: group.kind === 'fitting', shared: Boolean(part.shared_purchase) && Number(part.quantity) === 0, heights: index === 0 && part.missing_vertical_inputs?.length > 0, meters: part.material_kind === 'conduit' ? Number(part.measured_meters ?? (part.unit === 'meter' ? part.quantity : 0)) : 0 }
     })
   })
 }
@@ -49,6 +49,17 @@ function UncountedHomeruns({ editor, onPlacePanel }) {
   </>
 }
 
+/** What the homeruns nobody accepted yet would add. It stands beside the total and is never part of it. */
+function NotAccepted({ waiting, scaled, onScale, onChoose }) {
+  if (!waiting) return null
+  const sums = Object.entries(waiting.totals)
+  return <div className="flex items-start justify-between gap-3 pt-2">
+    <dt className="min-w-0 font-normal">Homeruns not accepted yet<span className="block text-[15px] text-muted-foreground">{!scaled ? 'No price without a scale' : !sums.length ? 'No price yet' : waiting.incomplete ? 'Not in the total. Some of it has no price yet' : 'Not in the total'}</span>
+      {!scaled ? <LinkButton className="-ml-1.5 min-h-7 text-[15px]" onClick={onScale}>Set the scale</LinkButton> : !sums.length && onChoose && <LinkButton className="-ml-1.5 min-h-7 text-[15px]" onClick={onChoose}>Choose the wire</LinkButton>}</dt>
+    <dd className="m-0 whitespace-nowrap tabular-nums">{sums.map(([currency, sum]) => <span key={currency} className="block">{money(sum, currency)}</span>)}</dd>
+  </div>
+}
+
 /** What was decided about the homeruns that run beside each other. */
 function SharedConduits({ entries = [] }) {
   const alone = reason => entries.filter(entry => !entry.shared && entry.reason === reason).length, own = number => `${count(number, 'homerun runs', 'homeruns run')} beside another but ${number === 1 ? 'keeps its' : 'keep their'} own conduit`
@@ -68,7 +79,7 @@ export function MaterialsList({ editor, onPrices, onDownload, onUpload, onLayout
   const show = ({ kind, items }) => { setLayers(current => ({ ...current, [`${kind}s`]: true })); setSelected(items.length > 1 ? { ...items.at(-1), items } : items[0]) }
   return <>
     <UncountedHomeruns editor={editor} onPlacePanel={onPlacePanel}/>
-    {rows.length > 0 && <dl className="m-0">
+    {(rows.length > 0 || planning.waiting_homeruns) && <dl className="m-0">
       {rows.map(row => <div key={row.key} className="flex items-start justify-between gap-3 border-b border-border py-2">
         <dt className="min-w-0 font-normal">
           {row.items.length ? <button type="button" title="Show on the plan" onClick={() => show(row)} className="cursor-pointer border-0 bg-transparent p-0 text-left text-base leading-snug text-foreground underline-offset-3 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring">{row.name}</button> : row.name}
@@ -76,15 +87,18 @@ export function MaterialsList({ editor, onPrices, onDownload, onUpload, onLayout
           <span className="block text-[15px] text-muted-foreground">{row.unscaled ? 'No length without a scale' : row.shared ? 'Part of the same purchase' : `${amount(row.quantity)} ${displayUnit(row.unit)}${row.place}${row.price == null ? '' : ` × ${price(row.price, row.currency)}`}`}</span>
           {row.unscaled ? <LinkButton className="-ml-1.5 min-h-7 text-[15px]" onClick={() => openScale('scale')}>Set the scale</LinkButton>
             : row.heights ? <LinkButton className="-ml-1.5 min-h-7 text-[15px]" onClick={() => openScale('heights')}>Add the heights</LinkButton>
+              : row.fitting ? row.price == null && <span className="block text-[15px] text-muted-foreground">No product or price in VED’s list yet</span>
               : row.price == null && !row.shared && canEdit && row.items.length > 0 && <LinkButton className="-ml-1.5 min-h-7 text-[15px]" onClick={() => openProduct(row.items[0])}>Choose its price</LinkButton>}
         </dt>
         <dd className="m-0 whitespace-nowrap tabular-nums">{row.total == null ? '' : money(row.total, row.currency || 'PHP')}</dd>
       </div>)}
       {totals.map(([currency, total]) => <div key={currency} className="flex justify-between gap-3 pt-3 text-[17px] font-bold"><dt>{open ? 'Total so far' : 'Total materials'}</dt><dd className="m-0 tabular-nums">{money(total, currency)}</dd></div>)}
+      <NotAccepted waiting={planning.waiting_homeruns} scaled={editor.state?.record.routing_context?.pixels_per_meter > 0} onScale={() => openScale('scale')} onChoose={canEdit ? () => openMaterialDefaults() : null}/>
     </dl>}
     {!rows.length && <Note>Nothing to count yet. Devices and wires on the plan show here with their price.</Note>}
     <Note>{open && rows.length > 0 && 'Some lines have no price or length yet. '}{route > 0 && `${planning.homerun_conduits?.some(entry => entry.shared) ? 'The conduits are' : 'The wiring route is'} ${amount(route)} m long. `}Amounts are estimates for planning.</Note>
     <SharedConduits entries={planning.homerun_conduits}/>
+    {planning.homerun_bends > 0 && <Note>{count(planning.homerun_bends, 'turn of a homerun is', 'turns of the homeruns are')} not 90 degrees, so no elbow is counted there.</Note>}
     {planning.excluded_device_groups > 0 && <Note>This plan counts only devices of its own layout type, so {count(planning.excluded_device_groups, 'type of device is', 'types of device are')} left out. <LinkButton className="-ml-1.5 min-h-7 text-[15px]" onClick={onLayoutTypes}>Layout types</LinkButton></Note>}
     <div className="flex flex-wrap gap-2">
       <SmallButton className="min-h-10.5" onClick={onPrices}>{canEdit ? 'Change the prices' : 'Open the full list'}</SmallButton>

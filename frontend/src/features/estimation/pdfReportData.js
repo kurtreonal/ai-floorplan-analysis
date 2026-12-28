@@ -9,7 +9,7 @@ export function pdfReportData({ planning, estimate, project, subject, bid = null
   const snapshot = Boolean(estimate)
   const raw = snapshot ? estimate.items : planning.display_groups?.flatMap(group => group.components) ?? planning.items
   const rows = raw.map(row => ({
-    category: layouts[row.layout_category] || row.category || (row.material_kind === 'wire' ? 'Wire / cable' : row.material_kind === 'conduit' ? 'Conduit' : 'Devices'),
+    category: layouts[row.layout_category] || row.category || (row.material_kind === 'wire' ? 'Wire / cable' : row.material_kind === 'conduit' ? 'Conduit' : row.material_kind === 'fitting' ? 'Conduit fittings' : 'Devices'),
     name: clean(row.client_product_name || row.material_name || row.name),
     brand: clean(row.client_product_brand || row.brand || row.product_identity?.brand),
     code: clean(row.client_product_code || row.material_code || row.item_number),

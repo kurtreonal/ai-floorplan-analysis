@@ -143,7 +143,8 @@ def inventory(session, user, project_id):
     pricing._access(session, user, project_id, write=True)
     from app.services.bom_service import reviewed_bom
     planning = reviewed_bom(session, user, project_id)['planning']
-    rows = expand_items(planning['items'])
+    # Fittings always take their price from the price list, so they have no price of their own to set.
+    rows = expand_items([row for row in planning['items'] if row['kind'] != 'fitting'])
     planning['items'] = rows
     if len(rows) > 10000:
         raise WorkbookError('More than 10,000 saved BOM items. Split this project before applying item prices.')

@@ -417,6 +417,12 @@ All outputs are planning and estimation results, not approved electrical designs
   and let it share again. Circuits and wires stay separate. The app does not check how much current the
   wires may carry, so the list says that an electrician must confirm it. Saving a plan with counted
   homeruns stores the numbers it used, so a later change in the table leaves saved and approved plans alone.
+  The conduits of accepted homeruns also count their fittings: an elbow for each 90-degree turn (also down
+  to the panel), a coupling for each joint on a straight part, one fitting where a conduit enters the panel,
+  and a junction box where homeruns meet. The products come from the price list, in the brand and size of the
+  conduit; a fitting that is not in it shows without a price. The Admin chooses set-screw or compression EMT
+  fittings in Settings → Shared defaults. What the homeruns nobody accepted yet would add stands beside the
+  total as "Homeruns not accepted yet". It is not in the total, the downloads or the Client's cost.
   Above the amounts, the material list says how many homerun wires are not counted yet, how long they
   are, and which homeruns have no wire.
 - A new scan of the same drawing keeps the saved devices and walls. Positions that differ only by a

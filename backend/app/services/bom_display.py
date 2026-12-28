@@ -26,7 +26,7 @@ def grouped_rows(rows):
     # similar purchases. Do NOT union spans, circuits, terminals or saved paths.
     entries, paths = [], {}
     for index, row in enumerate(rows):
-        if row['kind'] == 'device':
+        if row['kind'] in ('device','fitting'):
             entries.append([row])
         else:
             identity = (row.get('floor_id'),row.get('floor_plan_id'),row.get('page_id'),
@@ -51,7 +51,7 @@ def grouped_rows(rows):
                     **({'measured_meters':Decimal(0)} if row.get('measured_meters') is not None else {}),
                     line_total=Decimal(0) if row.get('line_total') is not None else None))
             method = {'concealed_in_ceiling':'Ceiling','concealed_under_floor':'Under floor'}.get(entry[0].get('installation_method'))
-            name = entry[0]['name'] if entry[0]['kind']=='device' else 'Wiring paths'+(' — '+method if method else '')
+            name = entry[0]['name'] if entry[0]['kind'] in ('device','fitting') else 'Wiring paths'+(' — '+method if method else '')
             if entry[0].get('shared_conduit'):name='Shared conduit'+(' — '+method if method else '')
             if entry[0].get('connection_assumed'):name='Estimated connections'+(' — '+method if method else '')
             groups[key] = dict(key=key,kind=entry[0]['kind'],name=name,layout_category=entry[0].get('layout_category'),components=components,members=[],costs={})
@@ -96,6 +96,7 @@ def cost_summary(rows):
         value=Decimal(str(row['line_total']))
         kind='devices' if row['kind']=='device' else row.get('material_kind')
         total=totals[row['currency']]
+        if kind=='fitting':total['fittings']=total.get('fittings',Decimal(0))+value
         if kind in ('devices','conduit','wire'):
             total[kind]+=value
         total['total']+=value
