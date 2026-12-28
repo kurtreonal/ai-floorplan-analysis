@@ -144,3 +144,49 @@ def test_homeruns_that_use_one_path_stay_separate_circuits_also_when_accepted():
     # An accepted way stays as it is, and the next one can follow it.
     again, _ = propose(plan, review, [deepcopy(accepted[0])])
     assert again[0] == accepted[0] and again[1]['points'] == wires[1]['points']
+
+
+def test_a_suggestion_whose_mark_or_panel_is_gone_goes_too_but_a_decided_route_stays():
+    plan = source()
+    first, _ = propose(plan, reviewed(plan, []), [])
+    for gone in (0, 1):   # the panel, then the mark
+        review = reviewed(plan, first)
+        review['symbols'][gone]['disposition'] = 'rejected'
+        assert propose(plan, review, deepcopy(first))[0] == []
+        for decided in ('accepted', 'corrected', 'rejected'):
+            kept = [dict(deepcopy(first[0]), disposition=decided)]
+            assert propose(plan, review, deepcopy(kept))[0] == kept
+
+
+def test_a_suggestion_that_starts_at_the_drawn_arrow_of_its_mark_still_follows_the_panel():
+    plan = source()
+    mark = plan.payload.symbols.items[1]
+    tip = dict(x=mark.center.x - 3, y=mark.center.y)
+    contact = SimpleNamespace(from_ref='segment:segment-0001', to_ref=f'symbol:{mark.id}', route_node_id='node-1',
+                              ambiguity='unambiguous', path_anchor=SimpleNamespace(model_dump=lambda: dict(tip)))
+    plan = SimpleNamespace(payload=SimpleNamespace(**{**dict(plan.payload), 'observed_routes': SimpleNamespace(connections=[contact])}))
+    arrow = dict(id='segment-0001', disposition='unresolved', points=[dict(x=tip['x'] - 9, y=tip['y']), dict(tip)])
+    review = dict(reviewed(plan, []), observed_wiring=[arrow])
+    first, _ = propose(plan, review, [])
+    assert first[0]['points'][0] == tip and first[0]['junction_attachments'][0]['point_index'] == 0
+    moved = dict(reviewed(plan, first, move=6), observed_wiring=[arrow])
+    again, _ = propose(plan, moved, deepcopy(first))
+    assert again[0]['points'][-1] == moved['symbols'][0]['center']
+    assert again[0]['junction_attachments'] == first[0]['junction_attachments']
+    # A designer's own wire on that point makes the route the designer's too.
+    own = dict(id='manual-wiring-0001', disposition='added', points=[dict(tip), dict(x=tip['x'], y=tip['y'] + 5)],
+               junction_attachments=[dict(first[0]['junction_attachments'][0])])
+    assert propose(plan, dict(moved, observed_wiring=[arrow, own]), deepcopy(first))[0] == first
+
+
+def test_older_suggestions_that_are_no_homerun_are_never_taken_away():
+    plan = source()
+    lamp = plan.payload.symbols.items[2].id if len(plan.payload.symbols.items) > 2 else 'manual-symbol-0800'
+    line = dict(id='manual-route-0007', disposition='unresolved', algorithm='astar', source_device_id=lamp, target_id='segment-0001',
+                target_kind='visible_trace', points=[dict(x=20, y=20), dict(x=20, y=30)])
+    device = dict(line, id='manual-route-0008', source_device_id='manual-symbol-0801', target_id='manual-symbol-0802', target_kind='device')
+    # A way from a panel to a device has no known circuit either, but it is another module's.
+    panel = dict(device, id='manual-route-0009', source_device_id='manual-symbol-0803', assignment_state='unresolved')
+    for symbols in ([], reviewed(plan, [])['symbols']):
+        review = dict(reviewed(plan, []), symbols=symbols)
+        assert propose(plan, review, deepcopy([line, device, panel]))[0][:3] == [line, device, panel]

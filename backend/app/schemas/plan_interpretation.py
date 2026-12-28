@@ -480,6 +480,29 @@ class PlacementHintRequest(PlanSchema):
     room_name: Annotated[str, Field(min_length=1, max_length=255)] | None = None
 
 
+class HomerunRouteRequest(PlanSchema):
+    """The plan as it is on screen, saved or not."""
+    candidate_run_id: Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]
+    walls: Annotated[list[PlanWallReview], Field(max_length=2048)]
+    rooms: Annotated[list[PlanRoomReview], Field(max_length=2048)]
+    symbols: Annotated[list[PlanSymbolReview], Field(max_length=2048)]
+    observed_wiring: Annotated[list[PlanObservedWiringReview], Field(max_length=2048)] = []
+    generated_wiring: Annotated[list[PlanGeneratedWiringReview], Field(max_length=2048)] = []
+
+
+class HomerunJoin(PlanSchema):
+    """An arrow on the drawing that a suggested route now starts from."""
+    wire_id: str
+    junction_attachments: list[dict[str, object]]
+
+
+class HomerunRouteResponse(PlanSchema):
+    routes: list[dict[str, object]]
+    dropped: list[str]
+    joined: list[HomerunJoin]
+    notes: list[str]
+
+
 class PlanLayoutSaveRequest(PlanSchema):
     candidate_run_id: Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]
     review_revision_number: Annotated[StrictInt, Field(gt=0)]

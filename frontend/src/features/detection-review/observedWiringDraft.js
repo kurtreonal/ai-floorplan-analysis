@@ -1,3 +1,7 @@
+import { isSuggestedRoute, isUntouched } from './homerunRoutes.js'
+
+const generatedAs = (test, wire) => test({ ...wire, origin: 'generated' })
+
 // Observations stay in source pixels; they are not generated circuits or heights.
 export function initialWiringDraft(record) {
   const saved = structuredClone(record.observed_wiring ?? record.review?.observed_wiring ?? [])
@@ -13,9 +17,7 @@ export function initialWiringDraft(record) {
   const persisted = new Map((record.review?.generated_wiring ?? []).map(wire => [wire.id,wire]))
   const generated = (record.generated_wiring ?? record.review?.generated_wiring ?? []).map(wire => {
     const saved = persisted.get(wire.id)
-    if (saved?.algorithm === 'astar' && saved.disposition === 'unresolved' && !saved.suppression_reason
-      && !saved.junction_attachments?.length && !saved.auto_connect_disabled_endpoints?.length
-      && (saved.device_attachments || []).every(contact => contact.point_index === 0 && contact.symbol_id === saved.source_device_id && contact.terminal_id === 'design-anchor')) return wire
+    if (saved && generatedAs(isUntouched, saved)) return wire
     if (wire.suppression_reason === 'redundant_observed_connection' && saved?.disposition === 'unresolved') return wire
     if (saved && wire.installation_method && wire.installation_method !== 'unknown'
       && (!saved.installation_method || saved.installation_method === 'unknown')) {
@@ -24,7 +26,8 @@ export function initialWiringDraft(record) {
     }
     return saved ?? wire
   })
-  for (const [id,wire] of persisted) if (!generated.some(item => item.id===id)) generated.push(wire)
+  // A suggestion the service left out has lost its mark or its panel.
+  for (const [id,wire] of persisted) if (!generatedAs(isSuggestedRoute, wire) && !generated.some(item => item.id===id)) generated.push(wire)
   return [...saved, ...missing, ...structuredClone(generated).map(wire => ({ ...wire, origin: 'generated' }))]
 }
 

@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import { workflowRequest } from '../../api/clientWorkflow.js'
-import { PlanInterpretationApiError, fetchPlanInterpretation, fetchWorkingCopy, savePlanLayout, savePlanReview, saveWorkingCopy, suggestPlacement, fetchPlacementHints } from '../../api/planInterpretation.js'
+import { PlanInterpretationApiError, fetchPlanInterpretation, fetchWorkingCopy, savePlanLayout, savePlanReview, saveWorkingCopy, suggestPlacement, fetchHomerunRoutes, fetchPlacementHints } from '../../api/planInterpretation.js'
 import { listFloorPlans } from '../../api/floorPlans.js'
 import { fetchProject } from '../../api/projects.js'
 import { fetchReviewImage } from '../../api/reviewImages.js'
@@ -17,7 +17,7 @@ const shown = vi.hoisted(() => ({ flat: null, solid: null }))
 vi.mock('./PlanCanvas.jsx', () => ({ PlanCanvas: props => { shown.flat = props; return <div data-testid="flat-plan"/> } }))
 vi.mock('./DraftRoomPreview.jsx', () => ({ DraftRoomPreview: props => { shown.solid = props; return <div data-testid="solid-plan"/> } }))
 vi.mock('../estimation/BOMPanel.jsx', () => ({ BOMPanel: vi.fn(() => <div>Full price table</div>) }))
-vi.mock('../../api/planInterpretation.js', async () => ({ ...(await vi.importActual('../../api/planInterpretation.js')), fetchPlanInterpretation: vi.fn(), fetchWorkingCopy: vi.fn(), saveWorkingCopy: vi.fn(), suggestPlacement: vi.fn(), fetchPlacementHints: vi.fn(async () => []), discardWorkingCopy: vi.fn(async () => null), savePlanReview: vi.fn(), savePlanLayout: vi.fn() }))
+vi.mock('../../api/planInterpretation.js', async () => ({ ...(await vi.importActual('../../api/planInterpretation.js')), fetchPlanInterpretation: vi.fn(), fetchWorkingCopy: vi.fn(), saveWorkingCopy: vi.fn(), suggestPlacement: vi.fn(), fetchHomerunRoutes: vi.fn(), fetchPlacementHints: vi.fn(async () => []), discardWorkingCopy: vi.fn(async () => null), savePlanReview: vi.fn(), savePlanLayout: vi.fn() }))
 vi.mock('../../api/clientWorkflow.js', async () => ({ ...(await vi.importActual('../../api/clientWorkflow.js')), workflowRequest: vi.fn() }))
 vi.mock('../../api/projects.js', async () => ({ ...(await vi.importActual('../../api/projects.js')), fetchProject: vi.fn() }))
 vi.mock('../../api/floorPlans.js', async () => ({ ...(await vi.importActual('../../api/floorPlans.js')), listFloorPlans: vi.fn() }))
@@ -895,5 +895,60 @@ describe('saving and sending', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(submission).toMatchObject({ status: 'submitted', revision_number: 1 })
     expect(savePlanReview).toHaveBeenCalledOnce()
+  })
+})
+
+describe('the way from a homerun to its panel', () => {
+  const device = (id, symbol_legend_id, x) => ({ id, disposition: 'added', center: { x, y: 200 }, symbol_legend_id })
+  const route = (from, to) => ({ id: 'manual-route-0001', disposition: 'unresolved', assignment_state: 'unresolved', algorithm: 'astar', source_device_id: 'manual-symbol-0002', target_id: 'manual-symbol-0001', target_kind: 'device',
+    installation_method: 'unknown', line_style: 'unknown', completeness: 'partial', elevation_meters: null, points: [{ x: from, y: 200 }, { x: to, y: 200 }], device_attachments: [{ symbol_id: 'manual-symbol-0002', point_index: 0, terminal_id: 'design-anchor' }] })
+  const shownWay = () => shown.flat.draft.wirings.find(wire => wire.id === 'manual-route-0001')?.points.map(point => point.x)
+  const movePanel = x => act(() => shown.flat.onUpdateSymbol({ ...shown.flat.draft.symbols.find(symbol => symbol.id === 'manual-symbol-0001'), center: { x, y: 200 } }))
+  let answers
+  beforeEach(() => {
+    fetchSymbolLegends.mockResolvedValue([{ id: 21, class_id: 21, name: 'Panelboard' }, { id: 22, class_id: 22, name: 'Homerun direct to panelboard' }])
+    plan((payload, copy) => { copy.draft_review = { symbols: [device('manual-symbol-0001', 21, 300), device('manual-symbol-0002', 22, 100)] }; copy.generated_wiring = [route(100, 300)] })
+    answers = []
+    fetchHomerunRoutes.mockReset().mockImplementation((_id, body, { signal }) => new Promise((resolve, reject) => answers.push({ body, signal, resolve, reject })))
+  })
+  const asked = count => waitFor(() => expect(answers).toHaveLength(count))
+  const settle = (index, ...ends) => act(async () => answers[index].resolve({ routes: [route(...ends)], dropped: [], joined: [], notes: [] }))
+
+  it('follows a moved panel without a save, never takes a late answer, and goes back with one Undo', async () => {
+    await open()
+    expect(shownWay()).toEqual([100, 300])
+    expect(answers).toHaveLength(0) // The server worked it out when the plan was opened.
+    movePanel(350)
+    await asked(1)
+    expect(answers[0].body).toMatchObject({ candidate_run_id: record.candidate_run_id, symbols: [{ center: { x: 350 } }, {}] })
+    movePanel(380)
+    expect(answers[0].signal.aborted).toBe(true)
+    await asked(2)
+    await settle(1, 100, 380)
+    await settle(0, 100, 350)
+    expect(shownWay()).toEqual([100, 380])
+    press('Undo'); expect(shownWay()).toEqual([100, 350])
+    press('Undo'); expect(shownWay()).toEqual([100, 300])
+    expect(savePlanReview).not.toHaveBeenCalled()
+  })
+  it('redraws once for one change, and says so when the server cannot be reached', async () => {
+    await open()
+    movePanel(350)
+    await asked(1)
+    act(() => shown.flat.onSelect({ kind: 'symbol', id: 'manual-symbol-0002' }))
+    expect(screen.getByText('Working it out…')).toBeTruthy()
+    await act(async () => answers[0].reject(new PlanInterpretationApiError('No connection')))
+    press('Try again')
+    await asked(2)
+    await settle(1, 100, 350)
+    expect(screen.queryByText('Working it out…')).toBeNull()
+    await act(() => new Promise(resolve => setTimeout(resolve, 400)))
+    expect(answers).toHaveLength(2)
+  })
+  it('goes away with its panel', async () => {
+    await open()
+    act(() => shown.flat.onDeleteSymbol('manual-symbol-0001'))
+    expect(shownWay()).toBeUndefined()
+    press('Undo'); expect(shownWay()).toEqual([100, 300])
   })
 })

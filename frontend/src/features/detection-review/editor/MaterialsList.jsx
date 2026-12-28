@@ -33,7 +33,7 @@ function lines(planning) {
 
 /** The homerun wires that are not in the amounts, so that the total never looks complete without them. */
 function UncountedHomeruns({ editor }) {
-  const { canEdit, unsaved, draft, state, presentations, locateItem, editWireNetwork } = editor
+  const { canEdit, homeruns: live, draft, state, presentations, locateItem, editWireNetwork } = editor
   if (!draft) return null
   const { waiting, ready, meters, without, aimless, panels } = uncountedHomeruns({ draft, presentations, scale: state.record.routing_context?.pixels_per_meter })
   const homeruns = count(without.length, 'homerun has', 'homeruns have')
@@ -42,7 +42,7 @@ function UncountedHomeruns({ editor }) {
       {canEdit && ready.length > 0 && <Small aria-label={`Count ${count(ready.length, 'wire', 'wires')} to the panel`} onClick={() => editWireNetwork(current => acceptRoutes(current, ready.map(wire => wire.id), presentations))}>Count {ready.length < waiting.length ? ready.length : waiting.length === 1 ? 'it' : 'all'}</Small>}</>}>
       {count(waiting.length, 'wire', 'wires')} to the panel{meters > 0 && `, about ${amount(meters)} m on the plan,`} not counted yet{ready.length < waiting.length && `. Choose the ceiling or under the floor for ${ready.length ? `${waiting.length - ready.length} of them` : waiting.length === 1 ? 'it' : 'them'} first`}</ProblemRow>}
     {without.length > 0 && <ProblemRow actions={<Small aria-label="Show a homerun without a wire" onClick={() => locateItem({ kind: 'symbol', id: (aimless[0] || without[0]).id })}>Show</Small>}>
-      {homeruns} no wire yet. {panels === 0 ? 'Add the panel to the plan.' : aimless.length ? 'Choose the panel.' : unsaved ? 'Save the plan to see the wire.' : 'Draw the wire to the panel.'}</ProblemRow>}
+      {homeruns} no wire yet. {panels === 0 ? 'Add the panel to the plan.' : aimless.length ? 'Choose the panel.' : live?.status === 'working' ? 'Working out the wire…' : 'Draw the wire to the panel.'}</ProblemRow>}
   </>
 }
 

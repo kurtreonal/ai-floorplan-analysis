@@ -3,7 +3,7 @@
 import { moveDraftWirePoint } from './draftWiringScene.js'
 import { joinWireJunction, moveJunctionVertex, inheritWireAssignments } from './wireJunctions.js'
 import { mergedWireAssignments, wireAssignmentSignature } from './wireAssignments.js'
-import { suggestedEnds } from './homerunRoutes.js'
+import { isSuggestedRoute, suggestedEnds } from './homerunRoutes.js'
 
 // A homerun is a routing anchor, not a mounted electrical product. Designers
 // can explicitly snap a wire to it without enabling magnets on other notes.
@@ -213,16 +213,18 @@ export function moveConnectedDevice(draft, symbol, snap = null, presentations = 
     for (const join of wire.junction_attachments || []) if (movedJunctions.has(join.junction_id)) indices.add(join.point_index)
     if (attachments.some(a => indices.has(a.point_index) && a.symbol_id !== symbol.id)) return wire
     if (!indices.size) return wire
-    // A suggestion keeps following its panel, and stays a suggestion.
-    const suggested = !connected && !snap && !movedVertices.size && !movedJunctions.size
+    // A suggestion keeps following its mark and its panel, and stays a suggestion.
+    const untouched = isSuggestedRoute(wire), suggested = (untouched || !connected) && !snap && !movedVertices.size && !movedJunctions.size
     const identities=new Set([...indices].map(i=>wire.vertex_ids?.[i]).filter(Boolean))
     wire.vertex_ids?.forEach((id,i)=>{if(identities.has(id))indices.add(i)})
+    const points = wire.points.map((p,i) => indices.has(i) ? {...center} : p)
     return {...wire, device_attachments: attachments,
-      points: wire.points.map((p,i) => indices.has(i) ? {...center} : p),
+      // A corner it was moved onto is no corner any more.
+      points: untouched && !wire.vertex_ids ? points.filter((p,i) => !i || p.x !== points[i-1].x || p.y !== points[i-1].y) : points,
       disposition: suggested ? wire.disposition : wire.disposition === 'added' ? 'added' : 'corrected'}
   })
-  if (wirings.some((w, index) => w !== draft.wirings[index] && w.disposition !== 'rejected' && w.points.some((p,i) =>
-    i > 0 && p.x === w.points[i-1].x && p.y === w.points[i-1].y))) return draft
+  if (wirings.some((w, index) => w !== draft.wirings[index] && w.disposition !== 'rejected' && (w.points.length < 2 || w.points.some((p,i) =>
+    i > 0 && p.x === w.points[i-1].x && p.y === w.points[i-1].y)))) return draft
   return {...draft, wirings, symbols: draft.symbols.map(s => s.id === symbol.id ? {...symbol, center,
     disposition: s.disposition === 'added' ? 'added' : 'corrected'} : s)}
 }

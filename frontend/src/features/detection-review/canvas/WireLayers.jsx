@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { Circle, Group, Layer, Line, Rect } from 'react-konva'
 import { CanvasLabel } from '../CanvasLabel.jsx'
 import { wirePlanMeasure } from '../wireLength.js'
@@ -6,12 +7,18 @@ import { WIRING_COLORS, wiringAppearance } from '../wiringAppearance.js'
 import { wiringCheck } from '../wiringCheck.js'
 import { isSelected } from '../workspaceSelection.js'
 import { roomPoints } from './canvasPoints.js'
+import { homerunLanes, homerunWires, labelPlace, lanePoints } from './homerunLanes.js'
 
 /** The wires. They sit above the room fills so they stay easy to click. */
 export function WireLayer({
   checkWiring, sourceSegments, scale, tool, isSpaceHeld, layers, draft, selected, selectedNetwork, onSelect,
-  presentations,
+  presentations, scaleMeters, route,
 }) {
+  const homeruns = useMemo(() => homerunWires({ symbols: draft.symbols || [], wirings: draft.wirings || [] }, presentations), [draft.symbols, draft.wirings, presentations])
+  const lanes = useMemo(() => homerunLanes(homeruns), [homeruns])
+  // A chosen wire lies on its real points, where its handles are, and so does the way of a chosen device.
+  const inPlace = wire => isSelected(selected,'wiring',wire.id) || Boolean(route?.steps.some(step => step.wire === wire.id))
+  const pointsOf = wire => roomPoints(lanes.has(wire.id) && !inPlace(wire) ? lanePoints(wire, lanes.get(wire.id), scale) : wire.points)
   return (
     <>
       <Layer listening={false}>
@@ -20,10 +27,10 @@ export function WireLayer({
       <Layer listening={tool === 'select' && !isSpaceHeld}>
         {(layers.wirings || checkWiring) && (draft.wirings || []).filter((wire) => wire.disposition !== 'rejected' && !wire.suppression_reason).map((wire) => (
           <Group key={wire.id} listening={tool === 'select' && !isSpaceHeld}>
-          <Line points={roomPoints(wire.points)} stroke="#fffdf8" strokeWidth={5 / scale} opacity={.8} listening={false} lineCap="round" lineJoin="round" />
-          <Line name={`observed-wiring-${wire.id}`} points={roomPoints(wire.points)}
+          <Line points={pointsOf(wire)} stroke="#fffdf8" strokeWidth={(lanes.has(wire.id) ? 6 : 5) / scale} opacity={.8} listening={false} lineCap="round" lineJoin="round" />
+          <Line name={`observed-wiring-${wire.id}`} points={pointsOf(wire)}
             stroke={isSelected(selected,'wiring',wire.id) ? WIRING_COLORS.selected : selectedNetwork.has(wire.id) ? WIRING_COLORS.connected : wiringAppearance(wire).color}
-            strokeWidth={(isSelected(selected,'wiring',wire.id) ? 3.2 : 1.8) / scale}
+            strokeWidth={(isSelected(selected,'wiring',wire.id) ? 3.6 : lanes.has(wire.id) ? 3 : 1.8) / scale}
             hitStrokeWidth={12 / scale}
             lineCap="round" lineJoin="round"
             onClick={(event) => { event.cancelBubble = true; onSelect?.({ kind: 'wiring', id: wire.id },event) }}
@@ -36,6 +43,8 @@ export function WireLayer({
           .flatMap(w=>(w.junction_attachments || []).map(a=>[a.junction_id,w.points[a.point_index]]))).entries()].map(([id,point])=>
           <Circle key={id} name={`wire-junction-${id}`} x={point.x} y={point.y} radius={3.5/scale}
             fill="#2563eb" stroke="white" strokeWidth={1/scale} listening={false} />)}
+        {layers.wirings && layers.dimensions && scaleMeters > 0 && homeruns.filter(wire => !isSelected(selected,'wiring',wire.id)).map(wire => <CanvasLabel key={wire.id} name={`homerun-length-${wire.id}`}
+          {...labelPlace(wire, lanes.get(wire.id))} right={6} up={18} scale={scale} text={`${wirePlanMeasure(wire, scaleMeters).length.toFixed(1)} m`} size={13} color={wiringAppearance(wire).color}/>)}
       </Layer>
     </>
   )

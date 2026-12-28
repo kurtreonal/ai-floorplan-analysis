@@ -15,7 +15,7 @@ import { deviceNote, deviceTitles, live, routeToPanel } from './planTodo.js'
 const REFERENCES = [['device_center', 'The middle of the device'], ['box_bottom', 'The bottom of the box'], ['connection_terminal', 'The point where the wire joins'], ['legacy_unspecified', 'Not recorded']]
 
 export function DeviceCard({ editor, moving, onMove }) {
-  const { canEdit, draft, state, scores, presentations, toCheck, selectedEntity: device, focusDeviceHeight, updateSymbol, updateDeviceType, removeSymbol, pushDraft, saveReview, openProduct, selected, editWireNetwork } = editor
+  const { canEdit, draft, state, scores, presentations, toCheck, selectedEntity: device, focusDeviceHeight, updateSymbol, updateDeviceType, removeSymbol, pushDraft, homeruns, openProduct, selected, editWireNetwork } = editor
   const id = useId(), type = useRef(null), about = presentations[device.id]
   const asked = toCheck.some(symbol => symbol.id === device.id), others = relatedSymbolIds(draft.symbols, device.id, state.record).length - 1
   // An answer about one doubtful device is not an answer about the others like it.
@@ -28,14 +28,15 @@ export function DeviceCard({ editor, moving, onMove }) {
   const panels = homerun ? powerPanels(draft.symbols, presentations) : [], open = run ? run.assignment_state === 'unresolved' : true, meant = device.homerun_panel_id || run?.target_id || ''
   const undecided = marksWithoutPanel(draft, presentations), aimless = undecided.some(mark => mark.id === device.id), rest = undecided.filter(mark => mark.id !== device.id)
   const choice = panels.length > 1 && open && canEdit
-  const saved = state.record.review?.symbols?.find(symbol => symbol.id === device.id)?.homerun_panel_id ?? null, unsaved = saved !== (device.homerun_panel_id ?? null)
-  const waiting = choice && unsaved && panels.some(panel => panel.id === device.homerun_panel_id) && run?.target_id !== device.homerun_panel_id
+  // The route follows every change on the plan. Until the server answers, the one on screen can be out of date.
+  const working = homerun && homeruns?.status === 'working', failed = homerun && homeruns?.status === 'failed' && open, settled = homerun && !run && !working && !failed
+  const notes = homeruns?.notes || state.record.draft_wiring_limitations || []
   // The server's notes: no way was found at all, or the way crosses walls because they close the room off.
-  const closed = homerun && !run && !unsaved && state.record.draft_wiring_limitations?.some(note => note.startsWith(`${device.id}: no permitted`))
-  const lone = homerun && !run && !unsaved && state.record.draft_wiring_limitations?.some(note => note.startsWith(`${device.id}: select a plan containing`))
-  const crossed = run && Number(state.record.draft_wiring_limitations?.map(note => note.startsWith(`${device.id}: `) && note.match(/crosses (\d+) wall/)?.[1]).find(Boolean) || 0)
+  const closed = settled && notes.some(note => note.startsWith(`${device.id}: no permitted`))
+  const lone = settled && notes.some(note => note.startsWith(`${device.id}: select a plan containing`))
+  const crossed = run && Number(notes.map(note => note.startsWith(`${device.id}: `) && note.match(/crosses (\d+) wall/)?.[1]).find(Boolean) || 0)
   const titles = homerun ? deviceTitles({ draft, presentations }) : {}, [alike, setAlike] = useState(false)
-  const way = !route ? 'No route' : `${scale > 0 ? `${(route.length / scale).toFixed(1)} m on the plan` : 'Shown in blue'}${route.suggested ? ', suggested' : ''}`
+  const way = working ? 'Working it out…' : !route ? 'No route' : `${scale > 0 ? `${(route.length / scale).toFixed(1)} m on the plan` : 'Shown in blue'}${route.suggested ? ', suggested' : ''}`
   const place = roomAt(device.center, draft.rooms), note = [place && `In ${place}`, deviceNote(device, scores)].filter(Boolean).join('. ')
   return <>
     <CardTitle note={note}>{about.name}</CardTitle>
@@ -43,10 +44,10 @@ export function DeviceCard({ editor, moving, onMove }) {
       : <Question title="What is this?">The software found a mark here but no type that fits. Choose its type, or remove it.</Question>)}
     {!asked && !wired && about.family !== 'annotation' && about.family !== 'panel' && draft.wirings.length > 0 && <Question title="No wire reaches this device yet">Draw a wire to it, or drag the end of a wire onto it.</Question>}
     {choice && aimless && <Question title="Which panel does this go to?">The drawing has {panels.length} panels. Read the letters on the mark, then choose the panel below.</Question>}
-    {waiting && <Question title="Save to see the route" actions={<SmallButton variant="secondary" onClick={saveReview}>Save draft</SmallButton>}>The way to {titles[device.homerun_panel_id]} is suggested when the plan is saved.</Question>}
-    {lone && <Question title="No panel on this plan">The wire needs a panel to go to. Add the panel where it stands, then save to see the wire.</Question>}
+    {failed && <Question title="The way to the panel is not up to date" actions={<SmallButton variant="secondary" onClick={homeruns.retry}>Try again</SmallButton>}>The server did not answer. Your changes are still here.</Question>}
+    {lone && <Question title="No panel on this plan">The wire needs a panel to go to. Add the panel where it stands, and the wire appears.</Question>}
     {closed && <Question title="No way to the panel was found">The software could not work out a way inside this plan. Draw the wire to the panel yourself.</Question>}
-    {homerun && run && route?.suggested && canEdit && !waiting && <Question title="Is this way to the panel right?" actions={run.installation_method && run.installation_method !== 'unknown' && <SmallButton variant="secondary" onClick={() => editWireNetwork(current => acceptRoutes(current, [run.id], presentations))}>Accept this route</SmallButton>}>The software suggested it.{crossed > 0 && ` It crosses ${crossed === 1 ? 'a wall' : `${crossed} walls`}, above the ceiling or under the floor.`} Compare it with the drawing. You can also change the wire itself.</Question>}
+    {homerun && run && route?.suggested && canEdit && !working && !failed && <Question title="Is this way to the panel right?" actions={run.installation_method && run.installation_method !== 'unknown' && <SmallButton variant="secondary" onClick={() => editWireNetwork(current => acceptRoutes(current, [run.id], presentations))}>Accept this route</SmallButton>}>The software suggested it.{crossed > 0 && ` It crosses ${crossed === 1 ? 'a wall' : `${crossed} walls`}, above the ceiling or under the floor.`} Compare it with the drawing. You can also change the wire itself.</Question>}
     {provisional && !device.gang_count_confirmed && <Question title="Is this a one-gang switch?" actions={canEdit && <SmallButton variant="secondary" disabled={!device.symbol_legend_id} onClick={() => updateDeviceType({ symbol_legend_id: device.symbol_legend_id, gang_count_confirmed: true })}>Yes, it is</SmallButton>}>The drawing does not say how many switches share the box. Choose another type if it is not one.</Question>}
     <fieldset disabled={!canEdit} className="m-0 flex min-w-0 flex-col gap-3.5 border-0 p-0">
       <div ref={type}><FormField id={`${id}-type`} label="Type">{field => <NativeSelect {...field} value={device.symbol_legend_id || ''} onChange={event => change({ symbol_legend_id: event.target.value ? Number(event.target.value) : null, custom_unit_price: null, ...(provisional ? { gang_count_confirmed: Boolean(event.target.value) } : {}) })}>
