@@ -263,9 +263,14 @@ def append_interpretation_review(
         # The wires-per-conduit numbers this version was counted with, so that its amounts stay when VED changes them.
         from app.services.application_defaults_service import effective
         from app.services.shared_conduits import rules_to_keep
-        kept_rules = rules_to_keep(document, effective(session)['wire_conduit_pairs'])
+        from app.services.homerun_fittings import style_to_keep
+        shared_defaults = effective(session)
+        kept_rules = rules_to_keep(document, shared_defaults['wire_conduit_pairs'])
         if kept_rules:
             document['conduit_fill'] = kept_rules
+        style = style_to_keep(document, shared_defaults['emt_fitting_style'])
+        if style:
+            document['homerun_fittings'] = style
         from app.geometry.wire_network import wire_networks
         try:
             wire_networks(document.get('observed_wiring', []) + [dict(w,origin='generated') for w in generated])

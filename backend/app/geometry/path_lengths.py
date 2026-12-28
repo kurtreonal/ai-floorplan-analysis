@@ -72,28 +72,41 @@ def unique_metric_edges(edges):
     return h, v
 
 
+def _legs(points):
+    """[direction, length] of each straight part, from the last point back to the first."""
+    result = []
+    for a, b in zip(points[::-1], points[-2::-1]):
+        dx, dy = b['x']-a['x'], b['y']-a['y']
+        length = math.hypot(dx, dy)
+        if not length:
+            continue
+        step = dx/length, dy/length
+        if result and math.dist(result[-1][0], step) <= 1e-9:
+            result[-1][1] += length
+        else:
+            result.append([step, length])
+    return result
+
+
+def turns_from_end(points):
+    """(distance from the last point, angle in degrees) of every turn in a path."""
+    result, distance, legs = [], 0.0, _legs(points)
+    for (step, length), (following, _) in zip(legs, legs[1:]):
+        distance += length
+        cosine = max(-1.0, min(1.0, step[0]*following[0]+step[1]*following[1]))
+        result.append((distance, math.degrees(math.acos(cosine))))
+    return result
+
+
 def common_tail_length(first, second):
     """How far two paths run together, measured back from the point where both end.
 
     Zero when they end at different points or leave that point in different directions.
     """
-    def legs(points):
-        result = []
-        for a, b in zip(points[::-1], points[-2::-1]):
-            dx, dy = b['x']-a['x'], b['y']-a['y']
-            length = math.hypot(dx, dy)
-            if not length:
-                continue
-            step = dx/length, dy/length
-            if result and math.dist(result[-1][0], step) <= 1e-9:
-                result[-1][1] += length
-            else:
-                result.append([step, length])
-        return result
     if math.dist((first[-1]['x'], first[-1]['y']), (second[-1]['x'], second[-1]['y'])) > 1e-6:
         return 0.0
     total = 0.0
-    for (step, length), (other, reach) in zip(legs(first), legs(second)):
+    for (step, length), (other, reach) in zip(_legs(first), _legs(second)):
         if math.dist(step, other) > 1e-9:
             break
         total += min(length, reach)

@@ -33,5 +33,5 @@ def height_context(settings):
         mounts['fixture_connection']=ceiling
     return dict(height_mode='automatic' if automatic else 'custom',ceiling_height_meters=ceiling,
         height_basis='assumed' if automatic else 'custom',applied_defaults_revision=settings.get('applied_defaults_revision'),
-        service_height_above_floor_meters=settings.get('service_height_above_floor_meters') if settings.get('service_height_above_floor_meters') is not None else ceiling if automatic else None,
+        service_height_above_floor_meters=settings.get('service_height_above_floor_meters') if settings.get('service_height_above_floor_meters') is not None else ceiling,  # "As the ceiling"
         mounting_defaults=mounts)

@@ -156,6 +156,7 @@ def _review(record: PlanInterpretationRecord) -> PlanReviewResponse | None:
         raise PlanInterpretationError("REVIEW_INTEGRITY_FAILED")
     document.pop("opening_defaults", None)  # The editor uses today's sizes, in routing_context.
     document.pop("conduit_fill", None)  # And today's wires-per-conduit numbers.
+    document.pop("homerun_fittings", None)
     return PlanReviewResponse(
         id=record.review.id,
         candidate_run_id=record.run.candidate_run_id,

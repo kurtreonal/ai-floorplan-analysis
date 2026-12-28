@@ -11,7 +11,7 @@ import { Loading } from '../../components/ui/loading.jsx'
 import { NativeSelect } from '../../components/ui/native-select.jsx'
 import { useSend } from '../../lib/useSend.js'
 import { materialOptions } from './materialOptions.js'
-import { defaultsInWords, FIRST_VIEW, HEIGHTS, numberError, OPENINGS, SCALE, upsideDown, WIRES, wiresFor } from './planDefaults.js'
+import { defaultsInWords, EMT_FITTINGS, FIRST_VIEW, HEIGHTS, numberError, OPENINGS, SCALE, upsideDown, WIRES, wiresFor } from './planDefaults.js'
 import { SettingsHeading } from './SettingsHeading.jsx'
 import { useSharedSettings } from './useSharedSettings.js'
 
@@ -27,11 +27,11 @@ const [heightsOf, heightsBody, heightsWrong] = numbers(HEIGHTS), [openingsOf, op
 const GROUPS = [
   { id: 'heights', title: 'Heights and wires', start: heightsOf, body: heightsBody, wrong: heightsWrong, Fields: props => <div className={GRID}>{HEIGHTS.map(field => <NumberField key={field.key} field={field} {...props}/>)}</div> },
   { id: 'openings', title: 'Doors and windows', start: openingsOf, body: openingsBody, wrong: form => openingsWrong(form) || upsideDown(form), Fields: props => <div className={GRID}>{OPENINGS.map(field => <NumberField key={field.key} field={field} wrong={field.key === 'window_top_height_meters' && upsideDown(props.form) ? 'The top must be above the bottom.' : ''} {...props}/>)}</div> },
-  { id: 'wires', title: 'Standard wires', start: picked(WIRES.map(([key]) => key)), body: form => form, Fields: ({ form, put, materials }) => <div className="flex max-w-155 flex-col gap-4.5">{WIRES.map(([key, label]) => {
+  { id: 'wires', title: 'Standard wires and fittings', start: settings => ({ ...picked(WIRES.map(([key]) => key))(settings), emt_fitting_style: settings.emt_fitting_style || 'set_screw' }), body: form => form, Fields: ({ form, put, materials }) => <div className="flex max-w-155 flex-col gap-4.5">{WIRES.map(([key, label]) => {
     const options = materialOptions(wiresFor(key, materials)), kept = form[key] != null && !options.some(option => option.id === form[key])
     return <div key={key} className="flex items-end gap-2.5"><FormField label={label} className="min-w-0 flex-1">{props => <Combobox options={kept ? [{ id: form[key], label: materials?.find(item => item.id === form[key])?.name || 'The product you have now' }, ...options] : options} value={form[key]} onChange={id => put({ [key]: id })} placeholder="No standard" {...props}/>}</FormField>
       {form[key] != null && <Button variant="ghost" className="px-2 underline underline-offset-3" aria-label={`Use no standard for ${label.toLowerCase()}`} onClick={() => put({ [key]: null })}>Clear</Button>}</div>
-  })}</div> },
+  })}<ChoiceGroup legend="EMT couplings and connectors" hint="Counted for homeruns in EMT conduit. A plan you already have changes only when it is saved again." inline options={EMT_FITTINGS} value={form.emt_fitting_style} onChange={emt_fitting_style => put({ emt_fitting_style })}/></div> },
   { id: 'paper', title: 'Paper and scale', start: settings => ({ ...picked(['paper_size', 'display_units'])(settings), ...scaleOf(settings) }), body: form => ({ paper_size: form.paper_size, display_units: form.display_units, ...scaleBody(form) }), wrong: scaleWrong, Fields: ({ form, put, tried }) => <div className={GRID}>
     <FormField label="Paper size">{props => <NativeSelect value={form.paper_size} onChange={event => put({ paper_size: event.target.value })} {...props}>{['A1', 'A2', 'A3', 'A4', 'A5'].map(size => <option key={size}>{size}</option>)}</NativeSelect>}</FormField>
     <NumberField field={SCALE} form={form} put={put} tried={tried}/>

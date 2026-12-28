@@ -1,6 +1,6 @@
 # Homerun to panelboard: automatic route and cost
 
-Status: **approved by the owner, being built** (28 December 2026). R1 to R5 are done; R6 is next. The owner's answers
+Status: **approved by the owner, being built** (28 December 2026). R1 to R6 are done; R7 is next. The owner's answers
 are in section 5.
 
 ## 1. Why no path shows today
@@ -104,7 +104,7 @@ cost     = quantity × price from the database
 |---|---|
 | Elbow | 1 for each 90-degree turn, also where the conduit turns down to the panel |
 | Coupling | 1 for each joint between two pieces on a straight part |
-| Threaded adaptor | 1 where a conduit enters the panel |
+| Threaded adaptor (EMT: connector; IMC: locknut and bushing) | 1 where a conduit enters the panel |
 | Junction box | 1 at each point where homeruns meet and continue in one conduit |
 
 - The Moldex elbows, couplings and adaptors for every conduit size are already in the price list. For a
@@ -204,8 +204,21 @@ One at a time, in this order. Each one ends with the full checks and a handover 
   separate a shared run; saved and approved plans keep their amounts.
 - Tests: fits, needs a bigger size, no size fits, empty table, separated by the Designer.
 
-**R6. Cost of the homeruns, with fittings**
-- Files: `draft_takeoff.py`, `draft_bom_service.py`, `bom_display.py`, `editor/MaterialsList.jsx`.
+**R6. Cost of the homeruns, with fittings** (done 28 December 2026)
+- Files: `homerun_fittings.py` (new), `path_lengths.py`, `shared_conduits.py`, `draft_bom_service.py`,
+  `bom_display.py`, `bom_export.py`, `item_pricing_service.py`, `application_defaults_service.py`
+  (`emt_fitting_style`), `automatic_plan_setup.py`, `interpretation_review_service.py`,
+  `backend/app/api/routes/plan_interpretation.py`, `editor/MaterialsList.jsx`, `CompactBOMTable.jsx`,
+  `bomPricingRows.js`, `pdfReportData.js`, `planDefaults.js`, `AdminDefaults.jsx`.
+- A fitting is found in the price list by brand, kind of conduit, exact size and name. Exactly one match is
+  used. With none, or more than one, the fitting is listed without a price and the total says "not complete".
+- IMC pipe is sold with its coupling, so no couplings are added. RSC pipe, flexible conduit and the IMC of one
+  brand have no panel fitting in the price list.
+- A turn at a junction box needs no elbow. Turns that are not 90 degrees get none either; the list says how many.
+- "Homeruns not accepted yet" is what the total would rise by. It is calculated only in the editor.
+- A saved plan remembers its kind of EMT fittings. A version from before R6 counts no fittings.
+- "Wires on the ceiling" now really follows the ceiling height, as the field always said. A plan with its own
+  ceiling height and that field left empty counts its drops from now on, also when it was saved before.
 - Done when: the worked example gives 771.00 to the centavo; the amount before acceptance is apart from the
   total, the exports and the Client's cost; screen, CSV and Excel agree after acceptance; nothing is counted
   twice with wiring read from the drawing; a later price change leaves approved amounts alone.
@@ -231,6 +244,9 @@ stored with the other Admin settings.
 | 6 | Conduit | Shared when the wires fit. The app decides from a table that VED fills in |
 | 7 | Fittings | Counted from the route: elbows, couplings, adaptors, and a junction box where homeruns join |
 | 8 | Panel on another floor | Last (R7) |
+| 9 | EMT fittings (28 December) | An Admin setting, set-screw to begin with, or compression |
+| 10 | Junction box (28 December) | Metal: the combination box and one cover. PVC: the Moldex box. No price for conduits bigger than 3/4" |
+| 11 | IMC at the panel (28 December) | VED's own "IMC L&B" price, which is a locknut plus a bushing |
 
 Still needed from VED, but not before building:
 
