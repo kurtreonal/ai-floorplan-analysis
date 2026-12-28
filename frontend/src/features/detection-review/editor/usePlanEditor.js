@@ -25,12 +25,16 @@ import { pastedDevice, useDeviceClipboard } from '../useDeviceClipboard.js'
 import {saveMaterialSelection} from '../../../api/materialSelection.js'
 import { updateWireNetwork } from '../wireJunctions.js'
 import { commitWiringPath } from '../connectedWiring.js'
+import { routeKey, withoutSuggestions, withRoutes } from '../homerunRoutes.js'
 
 import { decodeImage, EXPERIMENTAL_SYMBOL_PROVIDERS, errorMessage, initialDraft, nextManualId } from './planDraft.js'
 import { detectorScores } from '../deviceScores.js'
 import { devicesToCheck } from './planTodo.js'
 import { usableCopy, useAutoSave } from './useAutoSave.js'
+import { useHomerunRoutes } from './useHomerunRoutes.js'
 import { usePlanSubmission } from './usePlanSubmission.js'
+
+const presentationsOf = (symbols, record, legends) => Object.fromEntries(symbols.map(symbol => [symbol.id, describeReviewSymbol(symbol, record, legends)]))
 
 export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processingJobId, session,measurementAction,measurementTarget,measurementTargets=[] }) {
   const canEdit = session?.user?.role === 'DESIGNER'
@@ -234,6 +238,11 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
     }catch(error){setSaveState({status:'error',message:error.message})}
   }
 
+  const presentations = useMemo(() => draft && state.record
+    ? presentationsOf([...draft.symbols, ...(draft.proposals || [])], state.record, state.legends) : {},
+  [draft, state.record, state.legends])
+  // While the plan is being saved the server works the routes out itself.
+  const { begin: beginRoutes, ...homeruns } = useHomerunRoutes({ enabled: canEdit && state.status === 'ready' && saveState.status !== 'saving', floorPlanId, runId: state.record?.candidate_run_id, draft, presentations, onAnswer: showRoutes })
   const savedBaseline = useMemo(() => state.record ? JSON.stringify(initialDraft(state.record,state.legends)) : '',[state.record,state.legends])
   const unsaved = useMemo(() => Boolean(draft && JSON.stringify(draft) !== savedBaseline),[draft,savedBaseline])
   const { kept: autoSaved, begin: beginAutoSave, hold: holdAutoSave, release: releaseAutoSave } = useAutoSave({ floorPlanId, processingJobId, runId: state.record?.candidate_run_id, base: state.record?.review?.revision_number ?? 0, draft, unsaved, enabled: canEdit && state.status === 'ready' })
@@ -268,6 +277,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
       setHistory(kept ? [initial, kept] : [initial])
       setHistoryIndex(kept ? 1 : 0)
       beginAutoSave(shown, kept ? copy.version : 0)
+      beginRoutes(routeKey(initial, presentationsOf(initial.symbols, record, legends)))
       setSaveState(kept ? {status:'success',message:'Your changes are back. Press Save draft to make them a version, or Undo to go back to the saved plan.'} : {status:'idle',message:null})
       if (EXPERIMENTAL_SYMBOL_PROVIDERS.has(record.candidate.provenance?.model_release_id)) {
         setLayers((current) => ({ ...current, symbols: true }))
@@ -282,7 +292,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
       controller.abort()
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
-  }, [floorPlanId, processingJobId,projectId,projectFloorId,canEdit,beginAutoSave])
+  }, [floorPlanId, processingJobId,projectId,projectFloorId,canEdit,beginAutoSave,beginRoutes])
 
   const onShortcut = useEffectEvent(event => {
     if (productItem || materialField) {
@@ -327,9 +337,6 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
   const occupiedWireEnds=new Set([...(selectedEntity?.device_attachments || []).filter(a=>draft?.symbols.some(s=>s.id===a.symbol_id && s.disposition!=='rejected')),...(selectedEntity?.junction_attachments || [])].map(a=>a.point_index))
   const repairEndpoint=selected?.kind==='wiring' && selectedEntity ? [0,selectedEntity.points.length-1].find(index=>!occupiedWireEnds.has(index)):null
   const repairPlacement=focusWiring && (!selectedEntity.installation_method || selectedEntity.installation_method==='unknown')
-  const presentations = useMemo(() => draft && state.record
-    ? Object.fromEntries([...draft.symbols, ...(draft.proposals || [])].map((symbol) => [symbol.id, describeReviewSymbol(symbol, state.record, state.legends)])) : {},
-  [draft, state.record, state.legends])
   const bomPreview = useMemo(() => draft && state.record ? {
     candidate_run_id:state.record.candidate_run_id,expected_revision_number:state.record.review?.revision_number ?? null,
     review_complete:false,approved_for_layout:false,wall_thickness_meters:null,wall_height_meters:null,
@@ -360,12 +367,21 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
     if (!canEdit) return
     if (saveState.status === 'saving' || nextDraft === draft) return
     setSelected(current=>liveSelection(current,nextDraft))
-    const nextPresentations = Object.fromEntries(nextDraft.symbols.map(s => [s.id, describeReviewSymbol(s,state.record,state.legends)]))
-    if (autoConnect) nextDraft = connectTouchingWireEndpoints(nextDraft,nextPresentations)
+    if (autoConnect) nextDraft = connectTouchingWireEndpoints(nextDraft,presentationsOf(nextDraft.symbols, state.record, state.legends))
     setHistory((prev) => [...prev.slice(0, historyIndex + 1), nextDraft])
     setHistoryIndex((prev) => prev + 1)
     setDraft(nextDraft)
     setSaveState({ status: 'idle', message: null })
+  }
+
+  /** The suggested ways to the panel belong to the change they follow from, so Undo takes both back in one step. */
+  function showRoutes(answer) {
+    const next = withRoutes(draft, answer)
+    if (next === draft) return draft
+    setDraft(next)
+    setHistory(entries => entries.map((entry, index) => index === historyIndex ? next : entry))
+    setSelected(current => liveSelection(current, next))
+    return next
   }
 
   /** One step back (-1) or forward (1) through the changes. */
@@ -508,7 +524,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
 
   function removeSymbol(id) {
     if (draft.proposals?.some(item => item.id === id)) { removeSuggestedDevices([id]); return }
-    pushDraft({ ...detachDevice(draft, id), symbols: draft.symbols.map((item) => item.id === id ? { ...item, disposition: 'rejected' } : item) })
+    pushDraft({ ...detachDevice(withoutSuggestions(draft, id), id), symbols: draft.symbols.map((item) => item.id === id ? { ...item, disposition: 'rejected' } : item) })
   }
 
   function moveWirePoint(id, index, point, snap = null) {
@@ -593,6 +609,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
       const savedDraft = initialDraft(record,state.legends)
       setDraft(savedDraft)
       beginAutoSave(savedDraft)
+      beginRoutes(routeKey(savedDraft, presentationsOf(savedDraft.symbols, record, state.legends)))
       setHistory((previous) => [...previous.slice(0, historyIndex), savedDraft, ...previous.slice(historyIndex + 1)])
       setSaveState({ status: 'success', message: `Saved as version ${record.review.revision_number}.` })
       submission.reload()
@@ -617,6 +634,6 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
     pushDraft, handleUndo, handleRedo, handleAddWall, handleUpdateWall, handleDeleteWall, excludeStaleRooms, updateSelected, updateDeviceType, updateRoom,
     updateSymbol, removeSymbol, moveWirePoint, handleAddWire, editWireNetwork, addEntity, saveReview, lists, setLists, submission, scores, toCheck,
     addRoom, openingKind, setOpeningKind, addOpening, updateOpening, removeOpening, acceptSuggestions, nextDeviceId, showSuggestedDevices, acceptSuggestedDevices, removeSuggestedDevices,
-    placementQuestion: () => placementQuestion(draft, state.record.candidate_run_id, Number(nextDeviceId().slice(-4))), setScaleRevision, productPreview,
+    homeruns, placementQuestion: () => placementQuestion(draft, state.record.candidate_run_id, Number(nextDeviceId().slice(-4))), setScaleRevision, productPreview,
   }
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { moveConnectedDevice } from './deviceConnections.js'
 import { routeToPanel, wiringProblems } from './editor/planTodo.js'
-import { acceptRoutes, choosePanel, marksWithoutPanel, powerPanels, suggestedEnds } from './homerunRoutes.js'
+import { acceptRoutes, choosePanel, isSuggestedRoute, marksWithoutPanel, powerPanels, routeKey, suggestedEnds, withoutSuggestions, withRoutes } from './homerunRoutes.js'
 import { initialWiringDraft } from './observedWiringDraft.js'
 import { wiringCheck } from './wiringCheck.js'
 import { wiringComponents } from './connectedWiring.js'
@@ -82,5 +82,53 @@ describe('a plan with several panels', () => {
     expect(wiringProblems({ draft: { ...chosen, wirings: [{ ...arrow, device_attachments: [...arrow.device_attachments, { symbol_id: 'mark', point_index: 1 }] }] }, presentations: names }).map(problem => problem.key)).not.toContain('way')
     expect(marksWithoutPanel({ ...chosen, symbols: chosen.symbols.map(symbol => symbol.id === 'panel-2' ? { ...symbol, disposition: 'rejected' } : symbol) }, names)).toEqual([])
     expect(chosen.symbols.find(symbol => symbol.id === 'outlet')).not.toHaveProperty('homerun_panel_id')
+  })
+})
+
+describe('suggested routes that follow the plan on screen', () => {
+  const start = { symbol_id: 'mark', point_index: 0, terminal_id: 'design-anchor' }
+  const own = { ...run, junction_attachments: [], device_attachments: [start], points: [{ x: 100, y: 140 }, { x: 10, y: 140 }, { x: 10, y: 40 }] }
+  const draft = { ...plan(), wirings: [arrow, own] }, key = more => routeKey({ ...draft, ...more }, presentations)
+
+  it('knows a route nobody answered or changed yet', () => {
+    expect([own, { ...own, disposition: 'accepted' }, { ...own, disposition: 'corrected' }, { ...own, disposition: 'rejected' }, { ...own, auto_connect_disabled_endpoints: [2] },
+      { ...own, device_attachments: [start, { symbol_id: 'panel', point_index: 2 }] }, arrow].map(isSuggestedRoute)).toEqual([true, false, false, false, false, false, false])
+  })
+  it('is out of date when a mark, a panel, a wall, a room or a decided route changes, and not for anything else', () => {
+    const moved = id => symbols.map(symbol => symbol.id === id ? { ...symbol, center: { x: 5, y: 5 } } : symbol), wall = { id: 'w', start: { x: 0, y: 0 }, end: { x: 9, y: 0 } }
+    for (const change of [{ symbols: moved('mark') }, { symbols: moved('panel') }, { symbols: choosePanel(draft, ['mark'], 'panel').symbols }, { walls: [wall] }, { rooms: [{ id: 'r', boundary: [{ x: 0, y: 0 }] }] }, { wirings: [arrow, { ...own, disposition: 'accepted' }] }]) expect(key(change)).not.toBe(key())
+    for (const change of [{ symbols: moved('outlet') }, { walls: [{ ...wall, disposition: 'rejected' }] }, { wirings: [arrow, { ...own, points: own.points.slice(1) }] }, { wirings: [arrow] }]) expect(key(change)).toBe(key())
+    expect(routeKey({ ...draft, symbols: symbols.slice(0, 1) }, presentations)).toBeNull()
+  })
+  it('takes the new routes over and leaves decided ones and an unchanged plan alone', () => {
+    const fresh = { ...own, origin: undefined, points: [own.points[0], { x: 100, y: 40 }, { x: 10, y: 40 }] }, added = { ...fresh, id: 'manual-route-0002' }
+    const next = withRoutes(draft, { routes: [fresh, added], joined: [{ wire_id: arrow.id, junction_attachments: [{ junction_id: 'j2', point_index: 1 }] }] })
+    expect(next.wirings.map(wire => [wire.id, wire.origin, wire.points.length])).toEqual([[arrow.id, undefined, 2], [own.id, 'generated', 3], [added.id, 'generated', 3]])
+    expect(at(next, own.id).points[1]).toEqual({ x: 100, y: 40 })
+    expect(at(next, arrow.id).junction_attachments[0].junction_id).toBe('j2')
+    expect(withRoutes(draft, { routes: [{ ...own, origin: undefined }] })).toBe(draft)
+    expect(withRoutes(draft, { routes: [], dropped: [own.id] }).wirings).toEqual([arrow])
+    const kept = { ...draft, wirings: [arrow, { ...own, disposition: 'accepted' }] }
+    expect(withRoutes(kept, { routes: [fresh], dropped: [own.id] })).toBe(kept)
+  })
+  it('stays a suggestion when its mark is moved, also onto one of its corners', () => {
+    const move = center => at(moveConnectedDevice(draft, { ...symbols[1], center }, null, presentations), own.id)
+    expect(move({ x: 100, y: 160 })).toMatchObject({ disposition: 'unresolved', points: [{ x: 100, y: 160 }, own.points[1], own.points[2]] })
+    expect(move({ x: 10, y: 140 })).toMatchObject({ disposition: 'unresolved', points: [{ x: 10, y: 140 }, { x: 10, y: 40 }] })
+    expect(at(moveConnectedDevice({ ...draft, wirings: [{ ...own, disposition: 'accepted' }] }, { ...symbols[1], center: { x: 100, y: 160 } }, null, presentations), own.id).disposition).toBe('corrected')
+  })
+  it('goes with the mark or the panel that is taken off the plan', () => {
+    expect(withoutSuggestions(draft, 'mark').wirings).toEqual([arrow])
+    expect(withoutSuggestions(draft, 'panel').wirings).toEqual([arrow])
+    expect(withoutSuggestions(draft, 'outlet').wirings).toEqual(draft.wirings)
+    expect(initialWiringDraft({ observed_wiring: [], generated_wiring: [], review: { generated_wiring: [own] } })).toEqual([])
+  })
+  it('never takes away an older suggestion that is no way to a panel', () => {
+    for (const older of [{ ...own, device_attachments: [], source_device_id: 'outlet', assignment_state: undefined }, { ...own, device_attachments: [], source_device_id: 'outlet', target_id: arrow.id, target_kind: 'visible_trace', assignment_state: undefined }]) {
+      expect(isSuggestedRoute(older)).toBe(false)
+      expect(withoutSuggestions({ ...draft, wirings: [older] }, 'outlet').wirings).toEqual([older])
+      expect(withRoutes({ ...draft, wirings: [older] }, { routes: [], dropped: [older.id] }).wirings).toEqual([older])
+      expect(initialWiringDraft({ observed_wiring: [], generated_wiring: [], review: { generated_wiring: [older] } })).toEqual([older])
+    }
   })
 })

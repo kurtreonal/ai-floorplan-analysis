@@ -11,10 +11,12 @@ const near = (one, other) => Math.hypot(one.x - other.x, one.y - other.y) <= .5
 export const powerPanels = (symbols, presentations = {}) => symbols.filter(symbol => live(symbol) && /\bpanel\s*board\b/i.test(nameOf(symbol, presentations))
   && !/home.?run|fire|alarm|security|data|cctv/i.test(nameOf(symbol, presentations)))
 
+const powerMarks = (symbols, presentations) => symbols.filter(symbol => live(symbol) && isHomerun(symbol, presentations) && !/cctv|security|datacom|telephone|monitor/i.test(nameOf(symbol, presentations)))
+
 /** Homerun marks of power circuits that no suggested route leaves and no wire reaches. */
 export function marksWithoutRoute({ symbols, wirings }, presentations = {}) {
   const reached = new Set(wirings.filter(live).flatMap(wire => [...(wire.origin === 'generated' ? [wire.source_device_id] : []), ...(wire.device_attachments || []).map(contact => contact.symbol_id)]))
-  return symbols.filter(symbol => live(symbol) && isHomerun(symbol, presentations) && !/cctv|security|datacom|telephone|monitor/i.test(nameOf(symbol, presentations)) && !reached.has(symbol.id))
+  return powerMarks(symbols, presentations).filter(symbol => !reached.has(symbol.id))
 }
 
 /** Those on a plan with several panels that still have no chosen panel. The software does not guess. */
@@ -53,4 +55,40 @@ export function acceptRoutes(draft, ids, presentations) {
     const wire = next.wirings.find(item => item.id === id)
     return live(wire) ? updateWireNetwork(next, { ...withSuggestedEnds(wire, next.symbols, presentations), disposition: 'accepted', assignment_state: null }) : next
   }, draft)
+}
+
+/** A wire of the software that nobody changed or answered yet. Its start on a mark is its own. */
+export const isUntouched = wire => Boolean(live(wire)) && wire.origin === 'generated' && wire.algorithm === 'astar' && wire.disposition === 'unresolved' && !wire.auto_connect_disabled_endpoints?.length
+  && (wire.device_attachments || []).every(contact => contact.point_index === 0 && contact.symbol_id === wire.source_device_id && contact.terminal_id === 'design-anchor')
+/** The same for a way to a panel, which the software may still redraw or take away. Older suggestions, such as a wire from a device to a line on the drawing, stay. */
+export const isSuggestedRoute = wire => isUntouched(wire) && wire.target_kind === 'device' && wire.assignment_state === 'unresolved'
+
+/** Without the suggestions that start or end at a device that is taken off the plan. */
+export const withoutSuggestions = (draft, id) => ({ ...draft, wirings: draft.wirings.filter(wire => !(isSuggestedRoute(wire) && (wire.source_device_id === id || wire.target_id === id))) })
+
+/** Everything the suggested routes depend on, as text, or null without a homerun mark. The routes are out of date once it changes. */
+export function routeKey(draft, presentations) {
+  const marks = powerMarks(draft.symbols, presentations), homes = new Set(marks.map(symbol => symbol.id))
+  if (!marks.length) return null
+  return JSON.stringify([
+    [...marks, ...powerPanels(draft.symbols, presentations)].map(symbol => [symbol.id, symbol.center, symbol.homerun_panel_id || null, nameOf(symbol, presentations)]),
+    draft.walls.filter(live).map(wall => [wall.start, wall.end, wall.estimated_thickness_pixels]),
+    draft.rooms.filter(live).map(room => room.boundary),
+    draft.wirings.filter(wire => !isSuggestedRoute(wire) && (wire.origin !== 'generated' || homes.has(wire.source_device_id)))
+      .map(wire => [wire.id, wire.disposition, wire.suppression_reason || null, wire.points, wire.installation_method, wire.device_attachments, wire.junction_attachments, wire.auto_connect_disabled_endpoints]),
+  ])
+}
+
+/** The plan with the server's suggestions in it. The same plan when they are already there. */
+export function withRoutes(draft, { routes, dropped = [], joined = [] }) {
+  const fresh = new Map(routes.map(route => [route.id, { ...route, origin: 'generated' }])), gone = new Set(dropped), joins = new Map(joined.map(join => [join.wire_id, join.junction_attachments]))
+  const told = wire => JSON.stringify([wire.points, wire.target_id, wire.installation_method, wire.line_style])
+  const wirings = draft.wirings.filter(wire => !(gone.has(wire.id) && isSuggestedRoute(wire))).map(wire => {
+    const route = fresh.get(wire.id)
+    fresh.delete(wire.id)
+    if (route) return isSuggestedRoute(wire) && told(wire) !== told(route) ? route : wire
+    return joins.has(wire.id) ? { ...wire, junction_attachments: joins.get(wire.id) } : wire
+  })
+  const next = [...wirings, ...fresh.values()]
+  return next.length === draft.wirings.length && next.every((wire, index) => wire === draft.wirings[index]) ? draft : { ...draft, wirings: next }
 }

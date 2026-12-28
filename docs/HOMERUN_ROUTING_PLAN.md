@@ -1,6 +1,6 @@
 # Homerun to panelboard: automatic route and cost
 
-Status: **approved by the owner, being built** (28 December 2026). R1 is done; R2 is next. The owner's answers
+Status: **approved by the owner, being built** (28 December 2026). R1 and R2 are done; R3 is next. The owner's answers
 are in section 5.
 
 ## 1. Why no path shows today
@@ -146,13 +146,16 @@ One at a time, in this order. Each one ends with the full checks and a handover 
 - Files: `backend/app/routing/homerun_paths.py` (new), `homerun_proposals.py`.
 - Done when: the order in section 2 holds on hand-drawn test plans; a route stays inside when an inside
   way exists; changed, accepted and removed routes stay as they are; 20 marks with 130 walls take under
-  1 second; the same plan always gives the same routes.
+  1 second (measured: 0.11 s; the test allows 5 s on a slow computer); the same plan always gives the same routes.
 - Tests: `test_homerun_paths.py` (new), `test_homerun_proposals.py`.
 
-**R2. Routes without Save, and easy to see**
-- Files: a read-only address in `backend/app/api/routes/plan_interpretation.py` with its service;
-  `frontend/src/api/planInterpretation.js`, `homerunRoutes.js`, `editor/usePlanEditor.js`,
-  `editor/DeviceCard.jsx`, `canvas/WireLayers.jsx`, `routing/wiringDesign.js`.
+**R2. Routes without Save, and easy to see** (done 28 December 2026)
+- Files: `POST /api/floor-plans/{id}/interpretation/homerun-routes` with
+  `backend/app/services/homerun_route_service.py`; `homerun_proposals.py`;
+  `frontend/src/api/planInterpretation.js`, `homerunRoutes.js`, `deviceConnections.js`,
+  `observedWiringDraft.js`, `editor/useHomerunRoutes.js` (new), `editor/usePlanEditor.js`,
+  `editor/DeviceCard.jsx`, `canvas/homerunLanes.js` (new), `canvas/WireLayers.jsx`,
+  `routing/wiringDesign.js`.
 - Done when: choosing a panel or moving a mark, panel or wall redraws the route without Save; late answers
   never replace newer ones; Undo works; nothing is stored until Save; only the project's Designer can ask;
   lines are thicker, show their length and stay apart where they overlap (on screen only); 3D shows the

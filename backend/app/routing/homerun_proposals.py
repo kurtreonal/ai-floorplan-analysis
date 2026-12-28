@@ -13,19 +13,19 @@ from app.routing.homerun_paths import HomerunPaths
 def _ways(ready, bands, rooms, existing, protected, deadline):
     """The points and wall crossings of every homerun, or None for a point outside its plan.
 
-    Homeruns to one panel in the same place (ceiling or floor) are routed together, the
-    nearest first, so that the farther ones can follow a path that is already there.
+    Homeruns to one panel are routed together, the nearest first, so that the farther ones
+    can follow a path that is already there. Whether they lie in the ceiling or under the
+    floor makes no difference here: often that is only known after this step.
     Marks that are missing from the answer did not fit in the time.
     """
     groups={}
     for item in ready:
-        groups.setdefault((item['panel_id'],item['bounds'],item['metadata'].get('installation_method')),[]).append(item)
+        groups.setdefault((item['panel_id'],item['bounds']),[]).append(item)
     ways={}
-    for (panel_id,bounds,method),items in groups.items():
+    for (panel_id,bounds),items in groups.items():
         if monotonic()>deadline: break
         kept=[[(p['x'],p['y']) for p in w['points']] for w in existing if w.get('source_device_id') in protected
-            and w.get('target_id')==panel_id and w.get('disposition')!='rejected' and not w.get('suppression_reason')
-            and w.get('installation_method','unknown')==(method or 'unknown')][:32]
+            and w.get('target_id')==panel_id and w.get('disposition')!='rejected' and not w.get('suppression_reason')][:32]
         paths=HomerunPaths(items[0]['end'],bounds,bands,rooms=rooms,marks=[i['start'] for i in items],shared=kept,reach=(12,40))
         far=lambda i:abs(i['start'][0]-i['end'][0])+abs(i['start'][1]-i['end'][1])
         for item in sorted(items,key=lambda i:(far(i),i['identity'])):
@@ -54,20 +54,40 @@ def propose(candidate, review, existing, *, budget_seconds=1):
     rooms = (review or {}).get('rooms',[r.model_dump() for r in payload.rooms.items])
     rooms = [[(p['x'],p['y']) for p in r['boundary']] for r in rooms if r.get('disposition')!='rejected']
     result,notes = list(existing),[]
+    observed=(review or {}).get('observed_wiring', [])
+    # The drawn arrows that leave each homerun mark. A proposal can start at the tip of one.
+    leaders={}
+    for contact in payload.observed_routes.connections:
+        if contact.route_node_id and contact.ambiguity=='unambiguous':
+            leaders.setdefault(contact.to_ref,set()).add(contact.from_ref)
+    def joins_its_leader(wire,join):
+        members=[w for w in [*observed,*existing] if w is not wire
+            and any(a['junction_id']==join['junction_id'] for a in w.get('junction_attachments') or [])]
+        return join['point_index']==0 and bool(members) and all(
+            f"segment:{w['id']}" in leaders.get(f"symbol:{wire.get('source_device_id')}",()) and w.get('disposition','unresolved')=='unresolved'
+            and not w.get('suppression_reason') and not w.get('auto_connect_disabled_endpoints') for w in members)
     def pristine(wire):
-        # The start on the homerun mark is this module's own, not a designer's
-        # connection. A saved but untouched proposal can still be refreshed.
+        # The start on the homerun mark, or on its arrow, is this module's own, not a
+        # designer's connection. A saved but untouched proposal can still be refreshed.
         own=all(a.get('point_index')==0 and a.get('symbol_id')==wire.get('source_device_id')
             and a.get('terminal_id')=='design-anchor' for a in wire.get('device_attachments') or [])
         return (wire.get('algorithm')=='astar' and wire.get('disposition')=='unresolved' and own
             and not wire.get('auto_connect_disabled_endpoints')
-            and not wire.get('junction_attachments') and not wire.get('suppression_reason'))
+            and all(joins_its_leader(wire,a) for a in wire.get('junction_attachments') or []) and not wire.get('suppression_reason'))
     protected={w.get('source_device_id') for w in existing if not pristine(w)}
     replaceable={w.get('source_device_id'):i for i,w in enumerate(existing)
         if pristine(w) and w.get('source_device_id') not in protected}
     counter=max((int(w['id'].rsplit('-',1)[-1]) for w in existing if re.fullmatch(r'manual-route-\d+',w['id'])),default=0)
     deadline=monotonic()+budget_seconds
     ready=[]
+    # Untouched proposals of this module whose mark or panel is gone. They would point at
+    # nothing. Other saved suggestions, such as a wire from a device to a trace, are not ours.
+    def ours(wire):
+        source=saved.get(wire.get('source_device_id'),{})
+        return wire.get('target_kind')=='device' and wire.get('assignment_state')=='unresolved' and (
+            bool(re.search(r'home.?run',source.get('class_name') or '',re.I))
+            or any(a.get('terminal_id')=='design-anchor' for a in wire.get('device_attachments') or []))
+    gone=set(replaceable)-{identity for identity,_,_ in homes}
     for identity,name,point in homes:
         if identity in protected: continue
         # Every homerun counts, so one that is left out is named, never dropped silently.
@@ -78,6 +98,7 @@ def propose(candidate, review, existing, *, budget_seconds=1):
         # With several panels, only a designer's choice decides. Nearness never does.
         chosen=[p for p in choices if p[0]==saved.get(identity,{}).get('homerun_panel_id')]
         choices=chosen or choices
+        if len(choices)!=1: gone.add(identity)
         if len(choices)>1:
             notes.append(f'{identity}: several power panels are on this plan. Choose the one this homerun goes to.');continue
         if not choices:
@@ -86,7 +107,6 @@ def propose(candidate, review, existing, *, budget_seconds=1):
         # Prefer the existing explicit homerun contact, not its glyph centre.
         # This aligns a generated continuation without claiming newly observed
         # copper or merging circuits merely because lines are nearby.
-        observed=(review or {}).get('observed_wiring', [])
         contacts=[(wire,wire['points'][a['point_index']]) for wire in observed
             if wire.get('disposition')!='rejected' and not wire.get('suppression_reason')
             for a in wire.get('device_attachments', []) if a['symbol_id']==identity
@@ -125,6 +145,7 @@ def propose(candidate, review, existing, *, budget_seconds=1):
             notes.append(f'{identity}: there was no time left to route this homerun.');continue
         points,crossed=way
         if points is None:
+            gone.add(identity)
             notes.append(f'{identity}: no permitted orthogonal route to the panel.');continue
         if crossed: notes.append(f'{identity}: this homerun crosses {crossed} wall(s), above the ceiling or under the floor.')
         counter+=1
@@ -147,5 +168,6 @@ def propose(candidate, review, existing, *, budget_seconds=1):
             proposal['device_attachments']=[dict(symbol_id=identity,point_index=0,terminal_id='design-anchor')]
         if replacement is not None: result[replacement]=proposal
         else: result.append(proposal)
+    stale={replaceable[identity] for identity in gone if identity in replaceable and ours(existing[replaceable[identity]])}
     if len(result)>len(existing): notes.append('Homerun A* proposals stay inside the building where they can, then take the shortest orthogonal path. Review circuit, terminals and service level; proposals remain separate from observed quantities.')
-    return result,notes
+    return [w for i,w in enumerate(result) if i not in stale],notes

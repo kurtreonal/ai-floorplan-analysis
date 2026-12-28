@@ -7,6 +7,8 @@ from app.api.dependencies import require_roles
 from app.core.database import get_db
 from app.models import User
 from app.schemas.plan_interpretation import (
+    HomerunRouteRequest,
+    HomerunRouteResponse,
     PlacementHintRequest,
     PlacementProposalRequest,
     PlacementProposalResponse,
@@ -20,7 +22,7 @@ from app.schemas.plan_interpretation import (
     WorkingCopySaved,
 )
 from app.schemas.layout import LayoutResponse
-from app.services import placement_proposals, review_working_copy_service
+from app.services import homerun_route_service, placement_proposals, review_working_copy_service
 from app.services.interpretation_records import (
     PlanInterpretationError, PlanInterpretationRecord, retrieve_interpretation,
 )
@@ -256,6 +258,20 @@ def post_placement_proposals(
     """The devices VED's placement rules suggest for the plan on screen. Nothing is saved (T6.2)."""
     try:
         return placement_proposals.propose(session, current_user=current_user, floor_plan_id=floor_plan_id, payload=payload)
+    except PlanInterpretationError as error:
+        raise _error(error) from None
+
+
+@router.post("/api/floor-plans/{floor_plan_id}/interpretation/homerun-routes", response_model=HomerunRouteResponse)
+def post_homerun_routes(
+    payload: HomerunRouteRequest,
+    floor_plan_id: Annotated[int, Path(gt=0)],
+    current_user: User = Depends(require_roles("DESIGNER")),
+    session: Session = Depends(get_db),
+):
+    """The suggested ways from the homerun marks on screen to their panels. Nothing is saved."""
+    try:
+        return homerun_route_service.suggest(session, current_user=current_user, floor_plan_id=floor_plan_id, payload=payload)
     except PlanInterpretationError as error:
         raise _error(error) from None
 

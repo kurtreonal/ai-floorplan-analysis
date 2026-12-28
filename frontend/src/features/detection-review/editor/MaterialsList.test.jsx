@@ -61,9 +61,9 @@ it.each([[[], 'Add the panel to the plan.'], [[board, { ...board, id: 'p2' }], '
   list(undefined, plan([mark('h1', 0), mark('h2', 50), ...panels], []))
   expect(screen.getByText(new RegExp(`2 homeruns have no wire yet. ${what}`))).toBeTruthy()
 })
-it('asks to save once the panel is chosen, and to draw the wire when the way is blocked', () => {
+it('says that the wire is being worked out once the panel is chosen, and to draw the wire when the way is blocked', () => {
   const chosen = plan([{ ...mark('h1', 0), homerun_panel_id: 'p1' }, board, { ...board, id: 'p2' }], [])
-  list(undefined, { ...chosen, unsaved: true }); expect(screen.getByText(/1 homerun has no wire yet. Save the plan to see the wire/)).toBeTruthy()
+  list(undefined, { ...chosen, homeruns: { status: 'working' } }); expect(screen.getByText(/1 homerun has no wire yet. Working out the wire/)).toBeTruthy()
   cleanup(); list(undefined, chosen); expect(screen.getByText(/1 homerun has no wire yet. Draw the wire to the panel/)).toBeTruthy()
 })
 it('asks where a wire runs before it can be counted, and shows that wire', () => {

@@ -931,6 +931,59 @@ class PlanInterpretationApiTests(unittest.TestCase):
         with Session(self.engine) as session:
             self.assertEqual(session.scalar(select(func.count()).select_from(ManualSymbol).where(ManualSymbol.floor_plan_id == self.ids['floor_plan'])), 0)
 
+    def test_homerun_routes_of_the_plan_on_screen_are_answered_without_saving_and_saving_gives_the_same(self):
+        base = f"/api/floor-plans/{self.ids['floor_plan']}/interpretation"
+        with Session(self.engine) as session:
+            legends = [SymbolLegend(class_id=number, name=name, is_active=True) for number, name in ((902, "Panelboard"), (903, "Homerun direct to panelboard"))]
+            session.add_all(legends)
+            session.commit()
+            panel_type, mark_type = (legend.id for legend in legends)
+        try:
+            region = next(r.bounds for r in self.candidate.payload.regions if r.kind == "plan_region")
+            at = lambda across, down: {"x": round(region.x + region.width * across, 2), "y": round(region.y + region.height * down, 2)}
+            device = lambda number, kind, place, **more: {"id": f"manual-symbol-{number:04d}", "disposition": "added", "symbol_legend_id": kind, "center": place, **more}
+            plan = self._review_payload(complete=False, approved=False)
+            plan["symbols"] += [device(901, panel_type, at(.9, .1)), device(902, mark_type, at(.2, .8))]
+            keys = ("candidate_run_id", "walls", "rooms", "symbols")
+            ask = lambda **change: self.client.post(f"{base}/homerun-routes", json={**{key: plan[key] for key in keys}, **change})
+            self._login()
+            before = self._counts()
+            first = ask()
+            self.assertEqual(first.status_code, 200, first.text)
+            [route] = first.json()["routes"]
+            self.assertEqual((route["source_device_id"], route["target_id"]), ("manual-symbol-0902", "manual-symbol-0901"))
+            self.assertEqual((route["points"][0], route["points"][-1]), (at(.2, .8), at(.9, .1)))
+            self.assertEqual((route["disposition"], route["assignment_state"]), ("unresolved", "unresolved"))
+
+            # A moved panel moves the same route. A removed one takes it away.
+            moved = [*plan["symbols"][:-2], device(901, panel_type, at(.9, .5)), plan["symbols"][-1]]
+            [again] = ask(symbols=moved, generated_wiring=[route]).json()["routes"]
+            self.assertEqual((again["id"], again["points"][-1]), (route["id"], at(.9, .5)))
+            gone = ask(symbols=[*moved[:-2], {**moved[-2], "disposition": "rejected"}, moved[-1]], generated_wiring=[again]).json()
+            self.assertEqual((gone["routes"], gone["dropped"]), ([], [route["id"]]))
+            self.assertTrue(gone["notes"][0].startswith("manual-symbol-0902: select a plan containing"))
+            # What a designer decided about a route is not suggested again.
+            self.assertEqual(ask(generated_wiring=[{**route, "disposition": "rejected"}]).json()["routes"], [])
+            self.assertEqual(self._counts(), before)
+
+            stale = ask(candidate_run_id="f" * 32)
+            self.assertEqual((stale.status_code, stale.json()["detail"]["error"]["code"]), (409, "STALE_INTERPRETATION_RUN"))
+            for user, expected in (("other", 404), ("admin", 403)):
+                self._login(user)
+                self.assertEqual(ask().status_code, expected)
+            self.client.cookies.clear()
+            self.assertEqual(ask().status_code, 401)
+
+            self._login()
+            saved = self.client.post(f"{base}/reviews", json={**plan, "generated_wiring": [route]})
+            self.assertEqual(saved.status_code, 201, saved.text)
+            told = lambda wire: [wire[key] for key in ("id", "points", "source_device_id", "target_id", "installation_method", "line_style", "disposition", "assignment_state")]
+            self.assertEqual([told(wire) for wire in saved.json()["generated_wiring"]], [told(route)])
+        finally:
+            with Session(self.engine) as session:
+                session.execute(delete(SymbolLegend).where(SymbolLegend.id.in_((panel_type, mark_type))))
+                session.commit()
+
     def test_unfinished_visible_wiring_draft_preserves_uncertainty_and_removed_history(self):
         self._login()
         review_path = f"/api/floor-plans/{self.ids['floor_plan']}/interpretation/reviews"

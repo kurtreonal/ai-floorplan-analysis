@@ -30,11 +30,17 @@ it('can answer for the other homeruns without a panel at the same time', () => {
   expect(chosen(editor)).toEqual(['p1', 'p1', null, null])
 })
 
-it('offers to save once a panel is chosen, and never asks with one panel', () => {
-  const editor = card({ ...plan, symbols: [{ ...plan.symbols[0], homerun_panel_id: 'p2' }, ...plan.symbols.slice(1)] })
-  expect(screen.queryByRole('heading', { name: 'Which panel does this go to?' })).toBeNull()
-  fireEvent.click(screen.getByRole('button', { name: 'Save draft' }))
-  expect(editor.saveReview).toHaveBeenCalledOnce()
+it('works the way out once a panel is chosen, without saving, and never asks with one panel', () => {
+  const chosen = { ...plan, symbols: [{ ...plan.symbols[0], homerun_panel_id: 'p2' }, ...plan.symbols.slice(1)] }
+  card(chosen, { homeruns: { status: 'working', notes: ['m1: no permitted orthogonal route to the panel.'] } })
+  expect(screen.queryByRole('heading')?.textContent).not.toBe('Which panel does this go to?')
+  expect(screen.getByText('Working it out…')).toBeTruthy()
+  expect(screen.queryByRole('heading', { name: 'No way to the panel was found' })).toBeNull()
+  cleanup()
+  const retry = vi.fn()
+  card(chosen, { homeruns: { status: 'failed', notes: null, retry } })
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+  expect(retry).toHaveBeenCalledOnce()
   cleanup()
   card({ ...plan, symbols: plan.symbols.slice(0, 3) })
   expect(screen.queryByRole('combobox', { name: 'Goes to' })).toBeNull()

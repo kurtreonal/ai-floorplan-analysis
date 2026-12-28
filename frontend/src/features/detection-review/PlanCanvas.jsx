@@ -362,7 +362,7 @@ export function PlanCanvas({
           <WallPreview tool={tool} snap={snap} effectivePoint={effectivePoint} scale={scale} drawingStart={drawingStart} scaleMeters={scaleMeters}
             wallUnit={wallUnit}/>
           <WireLayer checkWiring={checkWiring} sourceSegments={sourceSegments} scale={scale} tool={tool} isSpaceHeld={isSpaceHeld} layers={layers} draft={draft}
-            selected={selected} selectedNetwork={selectedNetwork} onSelect={onSelect} presentations={presentations}/>
+            selected={selected} selectedNetwork={selectedNetwork} onSelect={onSelect} presentations={presentations} scaleMeters={scaleMeters} route={route}/>
           <DeviceLayer layers={layers} draft={draft} selected={selected} onUpdateSymbol={onUpdateSymbol} multiple={multiple} isShiftHeld={isShiftHeld}
             tool={tool} isSpaceHeld={isSpaceHeld} onSelect={onSelect} preferences={preferences} presentations={presentations} scale={scale}
             setDeviceSnap={setDeviceSnap} dropDevice={dropDevice} asks={asks} image={image} flags={flags}/>

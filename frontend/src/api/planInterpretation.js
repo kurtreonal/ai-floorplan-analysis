@@ -85,6 +85,12 @@ export function suggestPlacement(floorPlanId, body, options = {}) {
 }
 
 
+/** The suggested ways from the homerun marks on screen to their panels. Nothing is saved. */
+export function fetchHomerunRoutes(floorPlanId, body, options = {}) {
+  return request(`/api/floor-plans/${floorPlanId}/interpretation/homerun-routes`, { ...options, method: 'POST', body })
+}
+
+
 /** What VED's placement rules say about a device in the room with this name. */
 export function fetchPlacementHints(floorPlanId, body, options = {}) {
   return request(`/api/floor-plans/${floorPlanId}/interpretation/placement-hints`, { ...options, method: 'POST', body })

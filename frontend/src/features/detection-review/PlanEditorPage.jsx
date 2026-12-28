@@ -48,7 +48,8 @@ function PlanEditor({ editor, projectId, projectFloorId, floorPlanId, session })
   const choices = placeable(state.legends, editor.availableLegendIds), asks = new Set(toCheck.map(symbol => symbol.id))
   // Everything that waits for an answer, in the order the bar at the top goes through it.
   const open = [...toCheck.map(({ id }) => ({ kind: 'symbol', id })), ...(draft.proposals || []).map(({ id }) => ({ kind: 'proposal', id }))], at = open.findIndex(item => item.id === selectedEntity?.id)
-  const from = selected?.kind === 'symbol' && selectedEntity && !editor.multiple ? selectedEntity.id : null, route = useMemo(() => from ? routeToPanel({ draft, presentations, id: from }) : null, [draft, presentations, from])
+  // Many ways lead to a panel, so none of them is the way of the panel itself.
+  const from = selected?.kind === 'symbol' && selectedEntity && !editor.multiple && presentations[selectedEntity.id]?.family !== 'panel' ? selectedEntity.id : null, route = useMemo(() => from ? routeToPanel({ draft, presentations, id: from }) : null, [draft, presentations, from])
   // The saved version is sent as it is, unless it was already sent or something changed since.
   const saveFirst = unsaved || !review || sent?.revision_number === review && sent.status !== 'not_submitted'
   const showOpen = () => editor.locateItem(open[(at + 1) % open.length])
