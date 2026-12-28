@@ -4,7 +4,14 @@ import math
 import re
 from typing import Annotated
 from decimal import Decimal, ROUND_CEILING,ROUND_DOWN
-from pydantic import BaseModel, ConfigDict, Field, StrictBool
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator
+
+
+class ConduitLimit(BaseModel):
+    """The most wires of the pair's product that VED puts in one conduit of this size."""
+    model_config = ConfigDict(extra='forbid')
+    nominal_inches: float = Field(gt=0, le=12, allow_inf_nan=False)
+    max_wires: int = Field(ge=1, le=1000, strict=True)
 
 
 class MaterialPair(BaseModel):
@@ -17,8 +24,21 @@ class MaterialPair(BaseModel):
     under_floor_meters_per_unit: float | None = Field(default=None, gt=0, le=100000, allow_inf_nan=False)
     conduit_options: list[Annotated[int, Field(gt=0)]] = Field(default_factory=list,max_length=256)
     conductor_count: int | None = Field(default=None, ge=1, le=1000)
+    # Homeruns share a conduit only when these numbers say that their wires fit. Empty until VED fills it in.
+    conduit_fill: list[ConduitLimit] = Field(default_factory=list, max_length=32)
     specification: str = Field(min_length=1, max_length=500)
     assumed: StrictBool = False
+
+    @field_validator('conduit_fill')
+    @classmethod
+    def sizes_in_order(cls, value):
+        value = sorted(value, key=lambda limit: limit.nominal_inches)
+        for smaller, bigger in zip(value, value[1:]):
+            if smaller.nominal_inches == bigger.nominal_inches:
+                raise ValueError('Give each conduit size once.')
+            if smaller.max_wires > bigger.max_wires:
+                raise ValueError('A bigger conduit cannot hold fewer wires than a smaller one.')
+        return value
 
 
 def provisional_pairs(materials):

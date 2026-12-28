@@ -3,7 +3,7 @@ import { FormField } from '../../../components/ui/form-field.jsx'
 import { Input } from '../../../components/ui/input.jsx'
 import { NativeSelect } from '../../../components/ui/native-select.jsx'
 import { cn } from '../../../lib/utils.js'
-import { acceptRoutes, isGuess, withSuggestedEnds } from '../homerunRoutes.js'
+import { acceptRoutes, isGuess, isHomerun, isPlaceAssumed, withSuggestedEnds } from '../homerunRoutes.js'
 import { wiringCheck } from '../wiringCheck.js'
 import { WireDeviceConnections } from '../WireDeviceConnections.jsx'
 import { withWiringMethod } from '../wireDrawing.js'
@@ -17,12 +17,12 @@ import { deviceTitles } from './planTodo.js'
 const ORIGIN = wire => wire.origin === 'generated' ? 'Suggested by the software' : wire.path_origin === 'manual' ? 'Drawn by hand' : 'Read from the drawing'
 
 /** The one thing about a wire that waits for an answer, or null. */
-function wireQuestion({ row, placed, estimated, panel }) {
-  if (!placed) return { title: 'Where does this wire run?', text: 'Choose the ceiling or the floor below. Its length and price depend on it.' }
+function wireQuestion({ row, placed, estimated, panel, assumed }) {
+  if (!placed && !assumed) return { title: 'Where does this wire run?', text: 'Choose the ceiling or the floor below. Its length and price depend on it.' }
   if (row.broken) return { title: 'This wire leads to a device that is gone', text: 'Choose another device for its end, or remove the wire.', repair: true }
   if (row.open.length) return { title: row.open.length > 1 ? 'Both ends of this wire are loose' : `The ${row.open[0] === 0 ? 'start' : 'end'} of this wire is loose`, text: 'Drag the loose end onto a device or another wire, or choose the device below.', repair: true }
   if (panel) return { title: `Does this wire go to ${panel}?`, text: 'Our guess: its way is the shortest. Accept it, or choose another panel on the card of the homerun.', accept: true, guess: true }
-  if (row.proposal || row.wire.assignment_state === 'unresolved') return { title: 'Is this route right?', text: estimated ? 'The software suggested it, and the material list already counts it.' : 'The software suggested it. Accept it, or move its corners first.', accept: true }
+  if (row.proposal || row.wire.assignment_state === 'unresolved') return { title: 'Is this route right?', text: assumed ? 'The software suggested it. The drawing does not say where it runs, so it counts in the ceiling, as an estimate. You can choose the place below.' : estimated ? 'The software suggested it, and the material list already counts it.' : 'The software suggested it. Accept it, or move its corners first.', accept: true }
   return null
 }
 
@@ -31,13 +31,14 @@ export function WireCard({ editor }) {
   const id = useId(), titles = useMemo(() => deviceTitles({ draft, presentations }), [draft, presentations])
   const context = state.record.routing_context, measure = wirePlanMeasure(wire, context?.pixels_per_meter), scaled = context?.pixels_per_meter > 0
   const placed = Boolean(wire.installation_method && wire.installation_method !== 'unknown'), estimated = Boolean(studioBOM?.planning?.material_selection?.assumeConnections)
-  const question = canEdit && wireQuestion({ row: wiringCheck([wire], [], draft.symbols, presentations)[0] || { open: [], wire }, placed, estimated, panel: isGuess(wire) && titles[wire.target_id] }), busy = saveState.status === 'saving'
+  const homerun = isHomerun(draft.symbols.find(symbol => symbol.id === wire.source_device_id), presentations), assumed = isPlaceAssumed(wire) && (homerun || wire.place_assumed)
+  const question = canEdit && wireQuestion({ row: wiringCheck([wire], [], draft.symbols, presentations)[0] || { open: [], wire }, placed, estimated, assumed, panel: isGuess(wire) && titles[wire.target_id] }), busy = saveState.status === 'saving'
   const unclear = (state.record.candidate.payload.observed_routes?.connections || []).filter(contact => contact.from_ref === `segment:${wire.id}` && contact.ambiguity === 'ambiguous')
   const targets = measurementFocus.targets || measurementTargets
   return <>
     <CardTitle note={ORIGIN(wire)}>{measure && scaled ? `Wire, ${measure.length.toFixed(1)} m long` : 'Wire'}</CardTitle>
     {question && <Question title={question.title} actions={(question.accept || question.repair && !estimated) && <>
-      {question.accept && <SmallButton variant="secondary" onClick={() => question.guess ? editWireNetwork(current => acceptRoutes(current, [wire.id], presentations)) : updateSelected({ ...withSuggestedEnds(wire, draft.symbols, presentations), disposition: 'accepted', assignment_state: null })}>Accept this wire</SmallButton>}
+      {question.accept && <SmallButton variant="secondary" onClick={() => question.guess || homerun ? editWireNetwork(current => acceptRoutes(current, [wire.id], presentations)) : updateSelected({ ...withSuggestedEnds(wire, draft.symbols, presentations), disposition: 'accepted', assignment_state: null })}>Accept this wire</SmallButton>}
       {!estimated && !question.guess && studioBOM?.planning && <SmallButton data-connection-defaults disabled={saveState.status === 'assuming'} onClick={useConnectionDefaults}>Count it as an estimate</SmallButton>}
     </>}>{question.text}</Question>}
     {unclear.length > 0 && <Note role="note">The drawing does not show clearly which device this wire touches. Choose it below instead of guessing.</Note>}
@@ -45,7 +46,7 @@ export function WireCard({ editor }) {
       <WireDeviceConnections wire={wire} draft={draft} presentations={presentations} titles={titles} disabled={busy} focusEndpoint={focusWiring && !repairPlacement ? repairEndpoint : null}
         onConnect={(index, snap) => moveWirePoint(wire.id, index, snap.point, snap)}
         onDetach={index => updateSelected({ ...wire, auto_connect_disabled_endpoints: [...new Set([...(wire.auto_connect_disabled_endpoints || []), index])], device_attachments: (wire.device_attachments || []).filter(contact => contact.point_index !== index) })}/>
-      <FormField id={`${id}-place`} label="Runs along">{field => <NativeSelect {...field} data-wire-placement autoFocus={repairPlacement} className={cn(repairPlacement && 'border-2 border-[#c94e28]')} value={wire.installation_method || 'unknown'} onChange={event => updateSelected(withWiringMethod(wire, event.target.value))}><PlaceOptions/></NativeSelect>}</FormField>
+      <FormField id={`${id}-place`} label="Runs along">{field => <NativeSelect {...field} data-wire-placement autoFocus={repairPlacement} className={cn(repairPlacement && 'border-2 border-[#c94e28]')} value={assumed ? 'unknown' : wire.installation_method || 'unknown'} onChange={event => updateSelected(withWiringMethod(wire, event.target.value))}><PlaceOptions unknown={assumed ? 'In the ceiling, estimated' : undefined}/></NativeSelect>}</FormField>
       {canEdit && <div className="flex flex-wrap gap-2"><SmallButton onClick={() => openProduct(selected)}>Brand and product</SmallButton><SmallButton variant="destructive" onClick={() => updateSelected({ ...wire, disposition: 'rejected' })}>Remove</SmallButton></div>}
       <div>
         <CardMore title="Separate wires and circuit">

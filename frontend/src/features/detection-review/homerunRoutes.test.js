@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { moveConnectedDevice } from './deviceConnections.js'
 import { deviceTitles, routeToPanel, uncountedHomeruns, wiringProblems } from './editor/planTodo.js'
-import { acceptRoutes, choosePanel, confirmPanels, isGuess, isSuggestedRoute, marksWithoutPanel, powerPanels, routeKey, suggestedEnds, whyNoRoute, withoutSuggestions, withRoutes } from './homerunRoutes.js'
+import { acceptRoutes, choosePanel, confirmPanels, isGuess, isPlaceAssumed, isSuggestedRoute, marksWithoutPanel, powerPanels, routeKey, suggestedEnds, whyNoRoute, withoutSuggestions, withRoutes } from './homerunRoutes.js'
 import { initialWiringDraft } from './observedWiringDraft.js'
 import { wiringCheck } from './wiringCheck.js'
 import { wiringComponents } from './connectedWiring.js'
-import { applyWireEdits } from './wireJunctions.js'
+import { withWiringMethod } from './wireDrawing.js'
+import { applyWireEdits, updateWireNetwork } from './wireJunctions.js'
 
 // A made-up plan: an outlet, the arrow that leaves it, the homerun mark beside the arrow, and the panel.
 const presentations = { outlet: { name: 'Duplex outlet', family: 'outlet', mapped: true }, mark: { name: 'Homerun direct to panelboard', family: 'annotation', mapped: true }, panel: { name: 'Panelboard', family: 'panel', mapped: true } }
@@ -37,6 +38,23 @@ describe('a homerun route that the software suggested', () => {
     const next = acceptRoutes(plan(), [run.id], presentations), wire = at(next, run.id)
     expect(wire).toMatchObject({ disposition: 'accepted', assignment_state: null, device_attachments: [{ symbol_id: 'panel', point_index: 2 }] })
     expect(routeToPanel({ draft: next, presentations, id: 'mark' })).toMatchObject({ length: 230, end: 'panel', suggested: false })
+  })
+  it('goes in the ceiling, as an estimate, when the drawing does not say where it runs, and so does the wire it continues', () => {
+    const open = { ...plan({ installation_method: 'unknown' }) }
+    open.wirings = open.wirings.map(wire => ({ ...wire, installation_method: 'unknown' }))
+    expect(isPlaceAssumed(at(open, run.id))).toBe(true)
+    const next = acceptRoutes(open, [run.id], presentations)
+    for (const id of [arrow.id, run.id]) expect(at(next, id)).toMatchObject({ installation_method: 'concealed_in_ceiling', place_assumed: true })
+    // The designer's own answer ends the estimate, for all of the wire.
+    const told = updateWireNetwork(next, withWiringMethod(at(next, run.id), 'concealed_under_floor'))
+    for (const id of [arrow.id, run.id]) { expect(at(told, id)).toMatchObject({ installation_method: 'concealed_under_floor', place_assumed: false }); expect(isPlaceAssumed(at(told, id))).toBe(false) }
+    expect(withWiringMethod({ id: 'w' }, 'concealed_in_ceiling')).not.toHaveProperty('place_assumed')
+  })
+  it('keeps the place that the drawing gives', () => {
+    const known = plan({ installation_method: 'concealed_under_floor' })
+    known.wirings = known.wirings.map(wire => ({ ...wire, installation_method: 'concealed_under_floor' }))
+    expect(at(acceptRoutes(known, [run.id], presentations), run.id)).toMatchObject({ installation_method: 'concealed_under_floor' })
+    expect(at(acceptRoutes(known, [run.id], presentations), run.id)).not.toHaveProperty('place_assumed')
   })
   it('keeps homeruns of different circuits apart at the panel', () => {
     const other = { ...run, id: 'manual-route-0002', source_device_id: 'mark-2', circuit_id: '2', junction_attachments: [], points: [{ x: 60, y: 40 }, { x: 10, y: 40 }] }

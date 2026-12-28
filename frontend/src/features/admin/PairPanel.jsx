@@ -2,13 +2,14 @@ import { useMemo, useRef, useState } from 'react'
 import { Button } from '../../components/ui/button.jsx'
 import { Checkbox } from '../../components/ui/checkbox.jsx'
 import { Combobox } from '../../components/ui/combobox.jsx'
+import { FieldError } from '../../components/ui/field.jsx'
 import { ChoiceGroup, FormField } from '../../components/ui/form-field.jsx'
 import { Input } from '../../components/ui/input.jsx'
 import { PanelPart, SidePanel } from '../../components/ui/side-panel.jsx'
 import { Textarea } from '../../components/ui/textarea.jsx'
 import { matches } from '../../lib/matches.js'
 import { useSend } from '../../lib/useSend.js'
-import { pairErrors, pairForm, pairFromForm } from './wirePairs.js'
+import { conduitSizes, pairErrors, pairForm, pairFromForm } from './wirePairs.js'
 
 const UNIT = { roll: 'roll', length: 'length' }
 
@@ -52,7 +53,7 @@ function OtherConduits({ conduits, always, value, onChange }) {
 export function PairPanel({ pair, wires, conduits, wireName, returnTo, onSave, onClose }) {
   const start = useMemo(() => pairForm(pair), [pair])
   const [form, setForm] = useState(start), [tried, setTried] = useState(false)
-  const fields = useRef(null)
+  const fields = useRef(null), sizes = useMemo(() => conduitSizes(conduits, pair), [conduits, pair])
   const { busy, error, run } = useSend()
   const put = change => setForm(current => ({ ...current, ...change }))
   const wrong = pairErrors(form), shown = tried ? wrong : {}
@@ -60,7 +61,7 @@ export function PairPanel({ pair, wires, conduits, wireName, returnTo, onSave, o
 
   async function save() {
     setTried(true)
-    const [first] = ['wire', 'wireLength', 'conduit', 'conduitLength', 'floorConduit', 'floorConduitLength', 'count', 'basis'].filter(name => wrong[name === 'floorConduitLength' ? 'floorLength' : name])
+    const [first] = ['wire', 'wireLength', 'conduit', 'conduitLength', 'floorConduit', 'floorConduitLength', 'count', 'fill', 'basis'].filter(name => wrong[name === 'floorConduitLength' ? 'floorLength' : name])
     if (first) { fields.current?.querySelector(`[data-field="${first}"]`)?.focus(); return }
     if (await run(() => onSave(pairFromForm(form)))) onClose()
   }
@@ -78,6 +79,15 @@ export function PairPanel({ pair, wires, conduits, wireName, returnTo, onSave, o
       <PanelPart title="Other conduits designers can pick" intro="A designer sees only the conduits you allow for this wire."><OtherConduits conduits={conduits} always={always} value={form.options} onChange={options => put({ options })}/></PanelPart>
       <PanelPart title="In a route">
         <FormField label="Number of wires" optional hint="Empty means the number on the plan. For a data cable, leave it empty." error={shown.count}>{props => <Input inputMode="numeric" autoComplete="off" className="max-w-40" data-field="count" value={form.count} onChange={event => put({ count: event.target.value })} {...props}/>}</FormField>
+      </PanelPart>
+      <PanelPart title="Homeruns in one conduit" intro="The most wires of this product that fit in each size. Homeruns on the same path share a conduit when they fit. Leave a size empty if VED has not checked it.">
+        <div role="group" aria-label="The most wires in each size" className="grid grid-cols-3 gap-x-3 gap-y-3.5">
+          {sizes.map(({ inches, label }) => <FormField key={inches} label={label}>{props => <Input inputMode="numeric" autoComplete="off" data-field={shown.fillSize === inches ? 'fill' : undefined} value={form.fill[inches] || ''} onChange={event => put({ fill: { ...form.fill, [inches]: event.target.value } })} {...props} aria-invalid={shown.fillSize === inches || undefined}/>}</FormField>)}
+        </div>
+        <FieldError>{shown.fill}</FieldError>
+        <p className="m-0 text-[15px] text-muted-foreground">An electrician must confirm how much current wires in one conduit may carry. VED’s app does not check that.</p>
+      </PanelPart>
+      <PanelPart title="Notes">
         <FormField label="Based on" hint="The product and how it is installed." error={shown.basis}>{props => <Textarea rows={3} maxLength={500} data-field="basis" value={form.basis} onChange={event => put({ basis: event.target.value })} {...props}/>}</FormField>
         <label className="flex min-h-11 w-fit cursor-pointer items-start gap-3 py-1"><Checkbox checked={form.guess} onChange={event => put({ guess: event.target.checked })}/><span>This is a planning guess<span className="block text-[15px] text-muted-foreground">Costs that use it are marked as estimated. Clear this when VED has checked the pair.</span></span></label>
       </PanelPart>

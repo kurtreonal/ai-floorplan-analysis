@@ -1,6 +1,6 @@
 # Homerun to panelboard: automatic route and cost
 
-Status: **approved by the owner, being built** (28 December 2026). R1 to R3 are done; R4 is next. The owner's answers
+Status: **approved by the owner, being built** (28 December 2026). R1 to R5 are done; R6 is next. The owner's answers
 are in section 5.
 
 ## 1. Why no path shows today
@@ -84,7 +84,8 @@ list can say "LP" instead of "Panelboard 1".
   size. VED fills it in. The app does not suggest numbers.
 - If the wires do not fit, the app takes the next bigger size that does. If no size fits, or the table has
   no number for it, each homerun keeps its own conduit and the list says why.
-- The card says "Shares a conduit with 2 homeruns". The Designer can separate them.
+- When only some of them fit together, the homeruns with the longest common path are put together first.
+- The card says "Shared with 2 homeruns". The Designer can separate them.
 - The homeruns stay separate circuits. Only the conduit is shared.
 - Many wires in one conduit can also limit the current they may carry. The app does not check this, so
   the list says that an electrician must confirm it.
@@ -173,16 +174,31 @@ One at a time, in this order. Each one ends with the full checks and a handover 
   shows its reason.
 - Tests: one, several and no panels, two drawings on one sheet, a panel that is removed.
 
-**R4. Heights and place**
-- Files: `application_defaults_service.py`, `device_mounting.py`, `connection_estimates.py`,
-  `frontend/src/features/admin/planDefaults.js`.
+**R4. Heights and place** (done 28 December 2026)
+- Files: `application_defaults_service.py` (`panel_center_height_meters`), `device_mounting.py`,
+  `connection_estimates.py`, `draft_takeoff.py`, `draft_bom_service.py`, `bom_display.py`,
+  `approved_layout_service.py`, `backend/app/schemas/plan_interpretation.py` (`place_assumed` on a wire),
+  `frontend/src/features/admin/planDefaults.js`, `homerunRoutes.js`, `deviceMounting.js`, `wireDrawing.js`,
+  `wireJunctions.js`, `editor/DeviceCard.jsx`, `editor/WireCard.jsx`, `editor/ListsCard.jsx`,
+  `editor/MaterialsList.jsx`, `editor/planTodo.js`.
+- The place is assumed when a route is accepted, not before. A homerun can continue a wire on the drawing,
+  and joined wires need one place, so both get it in the same step.
 - Done when: the panel height is an Admin setting instead of a number in the code; a height the Designer
   typed wins; an assumed height or place is marked "estimated"; saved and approved plans keep their amounts.
 - Tests: `backend/tests` for heights and takeoff, `planDefaults` tests.
 
-**R5. Shared conduits**
-- Files: `application_defaults_service.py`, `homerun_proposals.py`, `wire_network.py`, `wiring_material_pairing.py`,
-  `frontend/src/features/admin/` for the table, `editor/DeviceCard.jsx`.
+**R5. Shared conduits** (done 28 December 2026)
+- Files: `shared_conduits.py` (new), `path_lengths.py`, `draft_takeoff.py`, `draft_bom_service.py`,
+  `wiring_material_pairing.py` (`conduit_fill` on a wire and conduit pair), `interpretation_review_service.py`,
+  `approved_bom_publication.py`, `bom_display.py`, `bom_service.py`,
+  `backend/app/api/routes/plan_interpretation.py`, `backend/app/schemas/plan_interpretation.py`
+  (`conduit_separate` on a wire), `frontend/src/features/admin/` (`AdminWiringPairs.jsx`, `PairPanel.jsx`,
+  `wirePairs.js`), `homerunRoutes.js`, `editor/DeviceCard.jsx`, `editor/MaterialsList.jsx`, `CompactBOMTable.jsx`.
+- The table is part of each wire and conduit pair, not a new screen.
+- Saving a plan writes the panel height on the panel itself. A version from before R4 has no such height.
+  R4 used today's Admin height when such a version was approved; now it counts as it did before R4.
+- A conduit sold per length whose product states no length counts as 3 m, as for all other conduits. The
+  line is then marked "estimated".
 - Done when: the Admin can fill in the table; homeruns share only when the table says they fit; a bigger size is
   chosen when needed; an empty table keeps every conduit separate; circuits stay separate; the Designer can
   separate a shared run; saved and approved plans keep their amounts.

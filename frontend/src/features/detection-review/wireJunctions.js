@@ -193,7 +193,7 @@ export function updateWireNetwork(draft, replacement) {
     return { ...next, wirings: next.wirings.map(w => w.id === replacement.id ? {...w,disposition:'rejected'} : w) }
   }
   const ids = connectedWireIds(draft, replacement.id)
-  const keys = ['circuit_id','elevation_meters','height_above_floor_meters','installation_method','line_style','wiring_legend_id','wiring_legend_name','conductor_count']
+  const keys = ['circuit_id','elevation_meters','height_above_floor_meters','installation_method','line_style','wiring_legend_id','wiring_legend_name','conductor_count','place_assumed']
     .filter(key => replacement[key] !== original[key])
   const patch = Object.fromEntries(keys.map(key => [key,replacement[key]]))
   return validateResult({ ...draft, wirings: draft.wirings.map(w => w.id === replacement.id ? replacement

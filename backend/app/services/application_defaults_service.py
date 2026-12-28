@@ -5,6 +5,7 @@ from sqlalchemy import inspect,select
 from pydantic import BaseModel,ConfigDict,Field,StrictBool
 from decimal import Decimal
 from typing import Literal
+from app.geometry.device_mounting import VED_CENTER_HEIGHTS
 from app.models.application_defaults import ApplicationDefaults
 from app.services.wiring_material_pairing import MaterialPair
 
@@ -18,6 +19,8 @@ class Defaults(BaseModel):
     ceiling_height_meters:float=Field(default=3,gt=0,le=100,allow_inf_nan=False)
     outlet_center_height_meters:float=Field(default=.3,ge=0,le=100,allow_inf_nan=False)
     switch_center_height_meters:float=Field(default=1.2,ge=0,le=100,allow_inf_nan=False)
+    # Used for a panelboard until a Designer types its height. An estimate only.
+    panel_center_height_meters:float=Field(default=VED_CENTER_HEIGHTS['panel'],ge=0,le=100,allow_inf_nan=False)
     # Usual sizes for doors and windows, used until a Designer measures one. Estimates only.
     door_width_meters:float=Field(default=.9,gt=0,le=20,allow_inf_nan=False)
     door_height_meters:float=Field(default=2.1,gt=0,le=100,allow_inf_nan=False)
@@ -90,7 +93,14 @@ def effective(session):
 
 def mounting_defaults(session):
     values=effective(session)
-    return dict(outlet=values['outlet_center_height_meters'],switch=values['switch_center_height_meters'])
+    return dict(outlet=values['outlet_center_height_meters'],switch=values['switch_center_height_meters'],
+        panel=values['panel_center_height_meters'])
+
+
+def saved_mounting_defaults(session):
+    """For a saved version. Saving writes the panel height into it. A version from before that was
+    counted without one, so it keeps its amounts."""
+    return {family:height for family,height in mounting_defaults(session).items() if family!='panel'}
 
 
 OPENING_FIELDS=('door_width_meters','door_height_meters','window_width_meters','window_sill_height_meters','window_top_height_meters')

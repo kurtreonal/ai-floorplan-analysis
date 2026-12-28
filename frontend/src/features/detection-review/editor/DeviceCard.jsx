@@ -7,7 +7,7 @@ import { Input } from '../../../components/ui/input.jsx'
 import { NativeSelect } from '../../../components/ui/native-select.jsx'
 import { detachDevice } from '../deviceConnections.js'
 import { relatedSymbolIds } from '../devicePresentation.js'
-import { acceptRoutes, choosePanel, confirmPanels, isGuess, isHomerun, marksWithoutPanel, marksWithoutRoute, powerMarks, powerPanels, whyNoRoute } from '../homerunRoutes.js'
+import { acceptRoutes, choosePanel, confirmPanels, isGuess, isHomerun, isPlaceAssumed, isPowerPanelName, keepApart, marksWithoutPanel, marksWithoutRoute, powerMarks, powerPanels, whyNoRoute } from '../homerunRoutes.js'
 import { roomAt } from '../deviceScores.js'
 import { CardMore, CardTitle, Facts, Note, NumberField, Pair, PointFields, Question, SmallButton } from './CardParts.jsx'
 import { PlacementHint } from './PlacementHint.jsx'
@@ -25,8 +25,18 @@ const NO_ROUTE = {
   none: ['No wire to the panel yet', 'Draw the wire from this mark to its panel.'],
 }
 
+/** Which conduit an accepted homerun runs in, when others run beside it. The server decides with VED's table. */
+function ConduitOf({ run, sharing, canEdit, onKeepApart }) {
+  if (!sharing && !run.conduit_separate) return null
+  const others = sharing?.shared ? sharing.path_ids.length - 1 : 0
+  const why = { no_wire: 'Its own, until the wire is chosen', too_many: 'Its own. The wires do not fit in one conduit' }
+  const said = run.conduit_separate ? 'Its own, as you chose' : others ? `Shared with ${others === 1 ? 'another homerun' : `${others} homeruns`}` : why[sharing.reason] || 'Its own. VED has not set how many wires fit in one conduit'
+  return <div className="flex flex-col items-start gap-1.5"><span className="text-[15px] font-semibold">Conduit</span><p className="m-0">{said}</p>
+    {canEdit && (run.conduit_separate || others > 0) && <SmallButton onClick={() => onKeepApart(!run.conduit_separate)}>{run.conduit_separate ? 'Let it share' : 'Give it its own'}</SmallButton>}</div>
+}
+
 export function DeviceCard({ editor, moving, onMove, onPlacePanel }) {
-  const { canEdit, draft, state, scores, presentations, toCheck, selectedEntity: device, focusDeviceHeight, updateSymbol, updateDeviceType, removeSymbol, pushDraft, homeruns, openProduct, selected, editWireNetwork } = editor
+  const { canEdit, draft, state, scores, presentations, toCheck, selectedEntity: device, focusDeviceHeight, updateSymbol, updateDeviceType, removeSymbol, pushDraft, homeruns, openProduct, selected, editWireNetwork, studioBOM } = editor
   const id = useId(), type = useRef(null), about = presentations[device.id]
   const asked = toCheck.some(symbol => symbol.id === device.id), others = relatedSymbolIds(draft.symbols, device.id, state.record).length - 1
   // An answer about one doubtful device is not an answer about the others like it.
@@ -49,7 +59,9 @@ export function DeviceCard({ editor, moving, onMove, onPlacePanel }) {
   const missing = settled && !lone && (why || !(choice && aimless)) && (power ? marksWithoutRoute({ symbols: [device], wirings: draft.wirings }, presentations).length > 0 && (NO_ROUTE[why] || NO_ROUTE.none) : !wired && NO_ROUTE.other)
   const crossed = run && Number(notes.map(note => note.startsWith(`${device.id}: `) && note.match(/crosses (\d+) wall/)?.[1]).find(Boolean) || 0)
   const titles = homerun ? deviceTitles({ draft, presentations }) : {}, [alike, setAlike] = useState(false)
-  const way = working ? 'Working it out…' : !route ? 'No route' : `${scale > 0 ? `${(route.length / scale).toFixed(1)} m on the plan` : 'Shown in blue'}${route.suggested ? ', suggested' : ''}`
+  const way = working ? 'Working it out…' : !route ? 'No route' : `${scale > 0 ? `${(route.length / scale).toFixed(1)} m on the plan` : 'Shown in blue'}${route.suggested ? ', suggested' : ''}${isPlaceAssumed(run) && !route.suggested ? ', in the ceiling, estimated' : ''}`
+  // Nobody typed the height of this panel, so the usual one of VED's settings counts.
+  const usual = isPowerPanelName(about.name) && state.record.routing_context?.mounting_defaults?.panel, untyped = Number.isFinite(usual) && (device.mounting_height_meters == null ? !device.mounting_reference || device.mounting_reference === 'device_center' : device.mounting_height_source === 'ved_default')
   const place = roomAt(device.center, draft.rooms), note = [place && `In ${place}`, deviceNote(device, scores)].filter(Boolean).join('. ')
   return <>
     <CardTitle note={note}>{about.name}</CardTitle>
@@ -61,7 +73,7 @@ export function DeviceCard({ editor, moving, onMove, onPlacePanel }) {
     {lone && <Question title="No panel on this plan" actions={canEdit && onPlacePanel && <SmallButton variant="secondary" onClick={onPlacePanel}>Place the panel</SmallButton>}>The wire needs a panel to go to. Place it where it stands, and the wire appears.</Question>}
     {missing && <Question title={missing[0]} actions={canEdit && why === 'late' && homeruns && <SmallButton variant="secondary" onClick={homeruns.again}>Try again</SmallButton>}>{missing[1]}</Question>}
     {guess && !working && !failed && <Question title={`Does this go to ${titles[run.target_id]}?`} actions={canEdit && <SmallButton variant="secondary" onClick={() => pushDraft(confirmPanels(draft, [device.id]))}>Yes, it does</SmallButton>}>Our guess: its way is the shortest. Read the letters on the mark, or choose another panel below. It is not counted before you answer.</Question>}
-    {homerun && run && !guess && route?.suggested && canEdit && !working && !failed && <Question title="Is this way to the panel right?" actions={run.installation_method && run.installation_method !== 'unknown' && <SmallButton variant="secondary" onClick={() => editWireNetwork(current => acceptRoutes(current, [run.id], presentations))}>Accept this route</SmallButton>}>The software suggested it.{crossed > 0 && ` It crosses ${crossed === 1 ? 'a wall' : `${crossed} walls`}, above the ceiling or under the floor.`} Compare it with the drawing. You can also change the wire itself.</Question>}
+    {homerun && run && !guess && route?.suggested && canEdit && !working && !failed && <Question title="Is this way to the panel right?" actions={<SmallButton variant="secondary" onClick={() => editWireNetwork(current => acceptRoutes(current, [run.id], presentations))}>Accept this route</SmallButton>}>The software suggested it.{crossed > 0 && ` It crosses ${crossed === 1 ? 'a wall' : `${crossed} walls`}, above the ceiling or under the floor.`} {isPlaceAssumed(run) && 'The drawing does not say where it runs, so it counts in the ceiling, as an estimate. '}Compare it with the drawing. You can also change the wire itself.</Question>}
     {provisional && !device.gang_count_confirmed && <Question title="Is this a one-gang switch?" actions={canEdit && <SmallButton variant="secondary" disabled={!device.symbol_legend_id} onClick={() => updateDeviceType({ symbol_legend_id: device.symbol_legend_id, gang_count_confirmed: true })}>Yes, it is</SmallButton>}>The drawing does not say how many switches share the box. Choose another type if it is not one.</Question>}
     <fieldset disabled={!canEdit} className="m-0 flex min-w-0 flex-col gap-3.5 border-0 p-0">
       <div ref={type}><FormField id={`${id}-type`} label="Type">{field => <NativeSelect {...field} value={device.symbol_legend_id || ''} onChange={event => change({ symbol_legend_id: event.target.value ? Number(event.target.value) : null, custom_unit_price: null, ...(provisional ? { gang_count_confirmed: Boolean(event.target.value) } : {}) })}>
@@ -76,9 +88,10 @@ export function DeviceCard({ editor, moving, onMove, onPlacePanel }) {
       {about.family === 'panel' && <FormField id={`${id}-name`} label="Name" hint="The letters on the drawing, such as LP. The lists use this name.">{field => <Input {...field} maxLength={40} autoComplete="off" value={device.panel_name || ''} onChange={event => updateSymbol({ ...device, panel_name: event.target.value.trim() ? event.target.value : null })}/>}</FormField>}
       <Pair>
         {homerun && !choice ? <div className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">Goes to</span><p className="m-0 flex min-h-11 items-center">{route && titles[route.end] || 'No panel yet'}</p></div>
-          : !homerun && <NumberField id={`${id}-height`} data-device-height autoFocus={focusDeviceHeight} label="Height, m" max={100} step="0.01" value={device.mounting_height_meters} onChange={value => updateSymbol({ ...device, mounting_height_meters: value, mounting_reference: device.mounting_reference || (device.mounting_height_meters == null ? 'device_center' : 'legacy_unspecified'), mounting_height_source: 'designer' })}/>}
+          : !homerun && <NumberField id={`${id}-height`} data-device-height autoFocus={focusDeviceHeight} label="Height, m" max={100} step="0.01" placeholder={untyped ? String(usual) : undefined} hint={untyped ? 'Estimated. Type the real height.' : undefined} value={device.mounting_height_meters} onChange={value => updateSymbol({ ...device, mounting_height_meters: value, mounting_reference: device.mounting_reference || (device.mounting_height_meters == null ? 'device_center' : 'legacy_unspecified'), mounting_height_source: 'designer' })}/>}
         {about?.family !== 'panel' && <div className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">To the panel</span><p className="m-0 flex min-h-11 items-center">{way}</p></div>}
       </Pair>
+      {homerun && run && !open && <ConduitOf run={run} canEdit={canEdit} sharing={studioBOM?.planning?.homerun_conduits?.find(entry => entry.path_ids.includes(run.id))} onKeepApart={apart => editWireNetwork(current => keepApart(current, run.id, apart))}/>}
       {canEdit && <div className="flex flex-wrap gap-2"><SmallButton aria-pressed={moving} variant={moving ? 'secondary' : 'outline'} onClick={onMove}>{moving ? 'Stop moving' : 'Move'}</SmallButton><SmallButton onClick={() => openProduct(selected)}>Brand and product</SmallButton><SmallButton variant="destructive" onClick={() => removeSymbol(device.id)}>Remove</SmallButton></div>}
       {canEdit && device.disposition === 'added' && device.symbol_legend_id && <PlacementHint key={`${device.symbol_legend_id}:${place}`} floorPlanId={state.record.floor_plan_id} legendId={device.symbol_legend_id} room={place}/>}
       <CardMore open={focusDeviceHeight}>

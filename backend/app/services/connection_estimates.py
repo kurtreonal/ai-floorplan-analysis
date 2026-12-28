@@ -6,7 +6,7 @@ import re
 from app.geometry.wire_network import wire_networks
 
 
-def apply_connection_estimates(document,*,ceiling_height):
+def apply_connection_estimates(document,*,ceiling_height,panel_height):
     prepared=deepcopy(document)
     proposals=[w for w in prepared.get('generated_wiring',[]) if w.get('assignment_state')=='unresolved'
         and not w.get('panel_guess')  # Never counted before a designer confirms the panel.
@@ -46,7 +46,7 @@ def apply_connection_estimates(document,*,ceiling_height):
             # where the designer has supplied no individual mounting height.
             if re.search(r'\bpanel\s*board\b|\bpanelboard\b',name,re.I):
                 if symbol.get('mounting_height_meters') is None:
-                    symbol.update(mounting_height_meters=1.8,mounting_height_source='ved_default')
+                    symbol.update(mounting_height_meters=panel_height,mounting_height_source='ved_default')
                 if symbol.get('mounting_reference') not in ('device_center','box_bottom','connection_terminal'):
                     symbol['mounting_reference']='device_center'
         wire['device_attachments']=attachments

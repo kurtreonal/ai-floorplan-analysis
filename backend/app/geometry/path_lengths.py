@@ -70,3 +70,33 @@ def unique_metric_edges(edges):
     h = math.fsum(unique_paths_length(paths) for paths in horizontal.values())
     v = math.fsum(unique_paths_length(paths) for paths in vertical.values())
     return h, v
+
+
+def common_tail_length(first, second):
+    """How far two paths run together, measured back from the point where both end.
+
+    Zero when they end at different points or leave that point in different directions.
+    """
+    def legs(points):
+        result = []
+        for a, b in zip(points[::-1], points[-2::-1]):
+            dx, dy = b['x']-a['x'], b['y']-a['y']
+            length = math.hypot(dx, dy)
+            if not length:
+                continue
+            step = dx/length, dy/length
+            if result and math.dist(result[-1][0], step) <= 1e-9:
+                result[-1][1] += length
+            else:
+                result.append([step, length])
+        return result
+    if math.dist((first[-1]['x'], first[-1]['y']), (second[-1]['x'], second[-1]['y'])) > 1e-6:
+        return 0.0
+    total = 0.0
+    for (step, length), (other, reach) in zip(legs(first), legs(second)):
+        if math.dist(step, other) > 1e-9:
+            break
+        total += min(length, reach)
+        if abs(length-reach) > 1e-6:
+            break
+    return total

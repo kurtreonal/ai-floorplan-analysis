@@ -249,8 +249,8 @@ def save_approved_interpretation_layout(
             _fail("SYMBOL_MAPPING_REQUIRED")
 
         symbols = []
-        from app.services.application_defaults_service import mounting_defaults
-        accepted_symbols=mounting_document({'symbols':accepted_symbols},legends,{**mounting_defaults(session),**metric.get('mounting_defaults',{})})['symbols']
+        from app.services.application_defaults_service import saved_mounting_defaults
+        accepted_symbols=mounting_document({'symbols':accepted_symbols},legends,{**saved_mounting_defaults(session),**metric.get('mounting_defaults',{})})['symbols']
         symbol_id_map = {}
         for symbol in accepted_symbols:
             # K1 remains frozen: an accepted interpretation proposal is persisted as

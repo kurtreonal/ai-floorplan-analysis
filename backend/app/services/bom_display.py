@@ -52,6 +52,7 @@ def grouped_rows(rows):
                     line_total=Decimal(0) if row.get('line_total') is not None else None))
             method = {'concealed_in_ceiling':'Ceiling','concealed_under_floor':'Under floor'}.get(entry[0].get('installation_method'))
             name = entry[0]['name'] if entry[0]['kind']=='device' else 'Wiring paths'+(' — '+method if method else '')
+            if entry[0].get('shared_conduit'):name='Shared conduit'+(' — '+method if method else '')
             if entry[0].get('connection_assumed'):name='Estimated connections'+(' — '+method if method else '')
             groups[key] = dict(key=key,kind=entry[0]['kind'],name=name,layout_category=entry[0].get('layout_category'),components=components,members=[],costs={})
         group = groups[key]
@@ -60,6 +61,8 @@ def grouped_rows(rows):
             if unresolved:component['unresolved_path_ids']=sorted(unresolved)
             issues={json.dumps(issue,sort_keys=True):issue for issue in [*component.get('measurement_issues',[]),*row.get('measurement_issues',[])]}
             if issues:component['measurement_issues']=list(issues.values())
+            for key in ('place_assumed','panel_height_assumed'):
+                if row.get(key):component[key]=True
             component['trace_incomplete']=bool(component.get('trace_incomplete') or row.get('trace_incomplete'))
             component['quantity'] += Decimal(str(row['quantity']))
             if row.get('measured_meters') is not None:

@@ -98,3 +98,33 @@ it('gives a panel a name, and takes an empty one away', () => {
   fireEvent.change(name, { target: { value: 'LP' } }); fireEvent.change(name, { target: { value: ' ' } })
   expect(updateSymbol.mock.calls.map(([symbol]) => symbol.panel_name)).toEqual(['LP', null])
 })
+
+it('says that the usual panel height is an estimate until a height is typed', () => {
+  const show = more => { cleanup(); const panel = { ...plan.symbols[2], ...more }; card(plan, { selectedEntity: panel, state: { legends: [], record: { candidate: { payload: { symbols: { items: [] } } }, routing_context: { mounting_defaults: { panel: 1.8 } } } } }) }
+  show(); expect(screen.getByLabelText(/^Height, m/).placeholder).toBe('1.8'); expect(screen.getByText('Estimated. Type the real height.')).toBeTruthy()
+  show({ mounting_height_meters: 1.8, mounting_reference: 'device_center', mounting_height_source: 'ved_default' }); expect(screen.getByText('Estimated. Type the real height.')).toBeTruthy()
+  show({ mounting_height_meters: 1.5, mounting_height_source: 'designer' }); expect(screen.queryByText('Estimated. Type the real height.')).toBeNull()
+})
+
+it('lets a route be accepted when the drawing does not say where it runs', () => {
+  const wire = { id: 'manual-route-0001', origin: 'generated', algorithm: 'astar', disposition: 'unresolved', assignment_state: 'unresolved', installation_method: 'unknown', source_device_id: 'm1', target_id: 'p1', target_kind: 'device', points: [{ x: 10, y: 50 }, { x: 200, y: 50 }] }
+  const editor = card({ ...plan, symbols: plan.symbols.slice(0, 3), wirings: [wire] }, { editWireNetwork: vi.fn() })
+  expect(screen.getByText(/counts in the ceiling, as an estimate/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Accept this route' }))
+  expect(editor.editWireNetwork.mock.lastCall[0](editor.draft).wirings[0]).toMatchObject({ disposition: 'accepted', installation_method: 'concealed_in_ceiling', place_assumed: true })
+})
+
+it.each([
+  [{ shared: true, path_ids: ['r1', 'r2', 'r3'] }, {}, 'Shared with 2 homeruns', 'Give it its own', true],
+  [null, { conduit_separate: true }, 'Its own, as you chose', 'Let it share', false],
+  [{ shared: false, reason: 'too_many', path_ids: ['r1'] }, {}, 'Its own. The wires do not fit in one conduit', null],
+  [{ shared: false, reason: 'no_wire', path_ids: ['r1'] }, {}, 'Its own, until the wire is chosen', null],
+  [{ shared: false, reason: 'no_number', path_ids: ['r1'] }, {}, 'Its own. VED has not set how many wires fit in one conduit', null],
+])('says which conduit an accepted homerun runs in (%#)', (entry, more, words, answer, apart) => {
+  const wire = { id: 'r1', origin: 'generated', algorithm: 'astar', disposition: 'accepted', installation_method: 'concealed_in_ceiling', source_device_id: 'm1', target_id: 'p1', target_kind: 'device', points: [{ x: 10, y: 50 }, { x: 200, y: 50 }], ...more }
+  const draft = { ...plan, symbols: plan.symbols.slice(0, 3), wirings: [wire] }, editor = card(draft, { studioBOM: { planning: { homerun_conduits: entry ? [entry] : [] } } })
+  expect(screen.getByText('Conduit').nextElementSibling.textContent).toBe(words)
+  if (!answer) return expect(screen.queryByRole('button', { name: /share|its own/ })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: answer }))
+  expect(editor.editWireNetwork.mock.lastCall[0](draft).wirings[0].conduit_separate).toBe(apart)
+})

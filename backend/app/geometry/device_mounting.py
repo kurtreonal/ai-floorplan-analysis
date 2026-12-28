@@ -2,10 +2,17 @@
 from copy import deepcopy
 import re
 
-VED_CENTER_HEIGHTS={'outlet':0.30,'switch':1.20}
+VED_CENTER_HEIGHTS={'outlet':0.30,'switch':1.20,'panel':1.80}
+
+
+def is_power_panel(name):
+    """The same words as in homerun_proposals.py. A homerun mark or an alarm panel is not one."""
+    return bool(re.search(r'\bpanel\s*board\b',name or '',re.I)
+        and not re.search(r'home.?run|fire|alarm|security|data|cctv',name,re.I))
 
 
 def default_family(name):
+    if is_power_panel(name):return 'panel'
     if re.search(r'\b(?:data|telephone|network|panel|switchboard|home.?run|notation)\b',name,re.I):
         return None
     if re.search(r'\b(?:outlet|receptacle|socket)\b',name,re.I):return 'outlet'
@@ -20,13 +27,15 @@ def resolved_mounting(symbol, name=None, defaults=None):
     if re.search(r'\b(?:lamp|luminaire|lighting fixture|fluorescent|troffer|linear light|strip light|downlight|light point|lighting point|recessed light|pendant|ceiling light)\b',label,re.I) and not re.search(r'\b(?:data|telephone|network|panel|home.?run|notation)\b',label,re.I):
         if (defaults or {}).get('fixture_connection') is not None:family='fixture_connection'
         elif (defaults or {}).get('fixture') is not None:family='fixture'
+    heights=defaults or VED_CENTER_HEIGHTS
+    if family not in heights:family=None
     height=symbol.get('mounting_height_meters')
     reference=symbol.get('mounting_reference')
     if (symbol.get('disposition')!='rejected' and family and
         (name is not None or symbol.get('symbol_legend_id') or symbol.get('class_id') is not None) and
         height is None and
         reference in (None,'device_center')):
-        result.update(mounting_height_meters=(defaults or VED_CENTER_HEIGHTS)[family],
+        result.update(mounting_height_meters=heights[family],
             mounting_reference='connection_terminal' if family=='fixture_connection' else 'device_center',
             mounting_height_source='ved_automatic' if family=='fixture_connection' else 'ved_default')
     return result

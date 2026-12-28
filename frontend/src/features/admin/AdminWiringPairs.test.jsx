@@ -16,7 +16,7 @@ const materials = [
   item(1, 'Copper wire 3.5 mm2', 'WIRES', 'roll'), item(2, 'Copper wire 5.5 mm2', 'WIRES', 'meter'), item(3, 'Cable tie', 'WIRES', 'roll'), item(4, 'Old wire', 'WIRES', 'roll', { is_active: false }),
   item(10, 'EMT pipe 1-1/2"', 'CONDUIT', 'length'), item(11, 'EMT pipe 1"', 'CONDUIT', 'length'), item(12, 'EMT pipe 1/2"', 'CONDUIT', 'length'), item(13, 'PVC pipe 1/2"', 'CONDUIT', 'meter'), item(14, 'Conduit strap', 'CONDUIT', 'piece'),
 ]
-const pair = (wire, more) => ({ wire_material_id: wire, conduit_material_id: 10, specification: 'Checked on site', wire_meters_per_unit: 150, conduit_meters_per_unit: 3, conductor_count: null, assumed: true, under_floor_conduit_material_id: 13, under_floor_meters_per_unit: null, conduit_options: [10, 11, 13], ...more })
+const pair = (wire, more) => ({ wire_material_id: wire, conduit_material_id: 10, specification: 'Checked on site', wire_meters_per_unit: 150, conduit_meters_per_unit: 3, conductor_count: null, assumed: true, under_floor_conduit_material_id: 13, under_floor_meters_per_unit: null, conduit_options: [10, 11, 13], conduit_fill: [], ...more })
 const record = (pairs, more) => ({ revision: 7, writable: true, settings: { labor: 1, wire_conduit_pairs: pairs }, ...more })
 
 const button = name => screen.queryByRole('button', { name })
@@ -117,7 +117,7 @@ describe('changing a pair', () => {
     type('Based on', ' Local practice ')
     applicationDefaults.mockImplementationOnce(async sent => ({ ...record(sent.wire_conduit_pairs), revision: 8 }))
     await click(button('Save pair'))
-    expect(applicationDefaults.mock.lastCall[0].wire_conduit_pairs[1]).toEqual({ wire_material_id: 2, conduit_material_id: 13, specification: 'Local practice', wire_meters_per_unit: null, conduit_meters_per_unit: null, conductor_count: null, assumed: true, under_floor_conduit_material_id: null, under_floor_meters_per_unit: null, conduit_options: [13, 12, 11, 10] })
+    expect(applicationDefaults.mock.lastCall[0].wire_conduit_pairs[1]).toEqual({ wire_material_id: 2, conduit_material_id: 13, specification: 'Local practice', wire_meters_per_unit: null, conduit_meters_per_unit: null, conductor_count: null, assumed: true, under_floor_conduit_material_id: null, under_floor_meters_per_unit: null, conduit_options: [13, 12, 11, 10], conduit_fill: [] })
   })
 
   it('says what is missing and goes there', async () => {
@@ -140,6 +140,22 @@ describe('changing a pair', () => {
     applicationDefaults.mockImplementationOnce(async sent => ({ ...record(sent.wire_conduit_pairs), revision: 10 }))
     await click(button('Save pair'))
     expect(applicationDefaults.mock.lastCall[0]).toMatchObject({ expected_revision: 9, wire_conduit_pairs: [pair(2), pair(1, { specification: 'My note', conduit_options: [10, 13, 11] })] })
+  })
+
+  it('keeps how many wires fit in each size of conduit', async () => {
+    await show([pair(1, { conduit_fill: [{ nominal_inches: 1, max_wires: 6 }] }), pair(2)])
+    expect(screen.getByRole('row', { name: /Copper wire 3\.5/ }).textContent).toContain('Shared by homeruns: 6 wires in 1"')
+    await click(button('Edit Copper wire 3.5 mm2'))
+    const sizes = within(screen.getByRole('group', { name: 'The most wires in each size' }))
+    expect(sizes.getAllByRole('textbox').map(field => [document.querySelector(`label[for="${field.id}"]`).textContent, field.value])).toEqual([['1/2"', ''], ['1"', '6'], ['1-1/2"', '']])
+    type('1/2"', '7')
+    await click(button('Save pair'))
+    expect(screen.getByText('A bigger conduit cannot hold fewer wires than a smaller one.')).toBeTruthy()
+    expect(document.activeElement).toBe(sizes.getByLabelText('1"'))
+    type('1/2"', '3')
+    applicationDefaults.mockImplementationOnce(async sent => ({ ...record(sent.wire_conduit_pairs), revision: 8 }))
+    await click(button('Save pair'))
+    expect(applicationDefaults.mock.lastCall[0].wire_conduit_pairs[1].conduit_fill).toEqual([{ nominal_inches: .5, max_wires: 3 }, { nominal_inches: 1, max_wires: 6 }])
   })
 
   it('asks before it drops changes', async () => {

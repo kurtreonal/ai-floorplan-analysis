@@ -32,7 +32,7 @@ export function CompactBOMTable({planning,onUseRuler,onEditScale,onEditMaterials
       <tbody className="@max-xl:block">{groups.map((group,groupIndex)=>{
         const members=group.members ?? group.components.flatMap(row=>(row.symbol_ids || row.path_ids || [row.path_id]).filter(Boolean).map(id=>({id,floor_plan_id:row.floor_plan_id,page_id:row.page_id})))
         const selectedMember = selection[group.key] == null ? null : members[Number(selection[group.key])]
-        const wires=group.kind==='path',kind=wires?'wires':'devices',name=legendDescription(group.name).replace(/^Wiring paths(?: — (\w))?/,(_,place)=>place ? `Wires, ${place.toLowerCase()}`:'Wires')
+        const wires=group.kind==='path',kind=wires?'wires':'devices',name=legendDescription(group.name).replace(/^(Wiring paths|Shared conduit)(?: — (\w))?/,(_,what,place)=>`${what==='Shared conduit' ? what:'Wires'}${place ? `, ${place.toLowerCase()}`:''}`)
         const parts=group.components.map((row,index)=>({row,
           product:(row.client_product_name || row.material_name) && `${!row.client_product_name && row.brand && !row.material_name?.toLowerCase().includes(row.brand.toLowerCase()) ? row.brand+' ':''}${row.client_product_name || row.material_name}`,
           fixes:<div className="flex flex-wrap gap-x-5 empty:hidden">{row.unit==='source pixel' && <MeasurementLinks row={row} planning={planning} members={members} selected={selectedMember} onEditScale={onEditScale} onUseRuler={onUseRuler} action={row.electrical_assignment_required?'wiring':needsView(row)?'view':'scale'}/>}
@@ -55,7 +55,7 @@ export function CompactBOMTable({planning,onUseRuler,onEditScale,onEditMaterials
                 <option value="">All {members.length} {kind}</option>
                 {members.map((member,index)=><option key={index} value={String(index)}>{`${wires ? 'Wire':'Device'} ${index + 1}`}{member.measurement?.total_meters != null ? `, ${Number(member.measurement.total_meters).toFixed(2)} m` : ''}{member.floor_plan_id ? `, ${planLabel(planning,member.floor_plan_id)}`:''}</option>)}
               </NativeSelect></span>}
-              {onEditMaterials && <WorkspaceProductLink group={group} planning={planning} member={selectedMember || members[0]} onEdit={onEditProduct} planScope={planScope}/>}</div>
+              {onEditMaterials && !group.components[0]?.shared_conduit && <WorkspaceProductLink group={group} planning={planning} member={selectedMember || members[0]} onEdit={onEditProduct} planScope={planScope}/>}</div>
               {wires && selectedMember && <small className={SMALL}>{selectedMember.measurement?.total_meters != null ? `This wire is ${Number(selectedMember.measurement.total_meters).toFixed(2)} m long${selectedMember.measurement.incomplete ? ', without the parts that have no height yet' : ''}.` : 'This wire has no measured length yet.'}{members.length > 1 && ' Parts that wires share are counted once.'}</small>}
               {group.components.some(row=>row.connection_assumed) && <small className={SMALL}>Uses the drawn route and the usual heights.</small>}
               {only?.fixes}
