@@ -123,3 +123,24 @@ def test_a_closed_off_homerun_crosses_as_few_walls_as_possible_and_says_so():
     review['walls'] = [middle, *(dict(short, id=f'manual-wall-{n:04d}') for n in range(2, 202))]
     wires, notes = propose(plan, review, [])
     assert len(wires) == 1 and any('crosses 1 wall(s)' in note for note in notes)
+
+
+def test_homeruns_that_use_one_path_stay_separate_circuits_also_when_accepted():
+    from app.geometry.wire_network import wire_networks
+    plan = source()
+    region = next(r.bounds for r in plan.payload.regions if r.kind == 'plan_region')
+    review = reviewed(plan, [])
+    panel, mark = review['symbols'][:2]
+    at = lambda across, down: dict(x=region.x + region.width * across, y=region.y + region.height * down)
+    panel['center'], mark['center'] = at(.9, .5), at(.5, .5)
+    # The second mark lies behind the first one, so its way passes right through it.
+    review['symbols'] = [panel, mark, dict(mark, id='manual-symbol-0900', center=at(.1, .5))]
+    wires, _ = propose(plan, review, [])
+    assert [len(w['points']) for w in wires] == [2, 2] and wires[0]['points'][-1] == wires[1]['points'][-1]
+    assert len(set(wire_networks(wires).values())) == 2
+    accepted = [dict(w, disposition='accepted', assignment_state=None,
+                     device_attachments=[*w['device_attachments'], dict(symbol_id=panel['id'], point_index=1)]) for w in wires]
+    assert len(set(wire_networks(accepted).values())) == 2
+    # An accepted way stays as it is, and the next one can follow it.
+    again, _ = propose(plan, review, [deepcopy(accepted[0])])
+    assert again[0] == accepted[0] and again[1]['points'] == wires[1]['points']

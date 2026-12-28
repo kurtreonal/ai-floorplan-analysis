@@ -391,10 +391,11 @@ All outputs are planning and estimation results, not approved electrical designs
 - Homeruns: with one panel on the drawing, each homerun mark gets a suggested route to it. With several
   panels the software does not guess: the mark's card asks "Which panel does this go to?", for that mark
   or for all marks without a panel, and the route is suggested when the plan is saved. The circuit number
-  and panel letters inside a mark are not read automatically. A route goes around walls where it can.
-  Where walls close a room off it crosses as few as possible, above the ceiling or under the floor, and
-  the mark's card says so. The card shows the panel and the route length, marked "suggested". Accept one
-  there, or all of them in the wiring list or the material list. Only accepted routes count in the
+  and panel letters inside a mark are not read automatically. A route stays inside the building where
+  it can and is as short as possible. Among equally short ways it follows another homerun to the same
+  panel, then crosses the fewest walls, then has the fewest bends. It passes a wall above the ceiling or
+  under the floor, and the mark's card says so. Homeruns on one path stay separate circuits.
+  The card shows the panel and the route length, marked "suggested". Accept one there, or all of them in the wiring list or the material list. Only accepted routes count in the
   material list; each one ends at the panel as its own circuit, with its own rise to the panel's height.
   Above the amounts, the material list says how many homerun wires are not counted yet, how long they
   are, and which homeruns have no wire.

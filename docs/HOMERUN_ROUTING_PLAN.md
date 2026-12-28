@@ -1,0 +1,216 @@
+# Homerun to panelboard: automatic route and cost
+
+Status: **approved by the owner, being built** (28 December 2026). R1 is done; R2 is next. The owner's answers
+are in section 5.
+
+## 1. Why no path shows today
+
+An A* route already exists in the code. It was measured on all 48 saved plans (read only, 27 December
+2026). 28 of them have power homerun marks, 153 marks in total. Many are the same few drawings
+uploaded again, so the numbers show how often each case happens in use, not on different buildings.
+
+| What happens to the mark | Marks |
+|---|---|
+| No panelboard on that plan, so there is nowhere to go | 65 |
+| Several panelboards, and nobody chose one | 17 |
+| The plan's wiring was replaced by hand, so nothing is suggested (this plan has no panel either) | 7 |
+| A Designer removed the route | 1 |
+| Has a route, but only as a suggestion | 63 |
+| Has an accepted route that counts in the cost | **0** |
+
+No mark failed because of time, too many walls or a blocked path.
+
+Checked in the app on two plans:
+
+- **Two panels:** no line is drawn. The mark's card shows only the "Goes to" list, and the route appears
+  only after Save. This matches the owner's report.
+- **One panel:** the routes are there, but as thin dotted lines that are easy to miss. Routes that share
+  a line look like one. Two of the three run outside the building, because only length was compared.
+
+The cost has gaps too:
+
+- On one plan with a scale, the material list measures 47.3 m of wiring. With its three homeruns it is
+  75.5 m, so more than a third is missing from the total.
+- The rise or drop at the panel is left out until someone types the panel's height. The "count it as an
+  estimate" option uses 1.8 m, written in the code instead of the settings.
+- 22 of the 63 suggestions cannot be accepted yet, because nothing says ceiling or under the floor.
+- 15 of the 28 plans have no scale, so they can have a route but no meters or price.
+
+## 2. How it will work
+
+1. The plan opens, or a mark, panel or wall changes. The routes are drawn again in about a second,
+   without Save.
+2. Every mark has either a clear line to its panel or a short reason with a button that solves it.
+3. The material list shows what the homeruns would cost, apart from the total.
+4. The Designer accepts one route or all of them. Only then do they join the total, the Admin's review
+   and the Client's cost.
+
+### Choosing the route
+
+A* works on lines through the marks, the panel, and the edges of walls and rooms, not on today's fixed
+24 by 24 grid. That grid made some routes up to 8% longer than needed. The best route is chosen in this order:
+
+1. Least length outside the building.
+2. Shortest total length.
+3. Most length shared with another homerun to the same panel.
+4. Fewest walls crossed.
+5. Fewest bends.
+
+This order needs no invented weights. A run in the ceiling or under the floor may pass over or under a
+wall, as in the main router. Today a route goes around walls even when that doubles its length.
+Routes are never diagonal.
+
+- A route that a Designer changed, accepted or removed is never redrawn by itself. If its mark or panel
+  moves, the card offers "Draw it again".
+- The server calculates the route. The editor asks for it with the unsaved plan, and Save uses the same code.
+- 2D, 3D, the material list and the Admin's review read the same saved points.
+
+### Choosing the panel
+
+| Plan | What the software does |
+|---|---|
+| One panel | Uses it |
+| Several panels | Suggests the one with the shortest route, marked "Our guess", and asks. One answer can cover all marks |
+| No panel | Says "7 homeruns have no panel" with "Place the panel". The routes appear as soon as it is placed |
+| Panel on another floor | The Designer picks the floor and the place where the wires go up or down (ticket R7) |
+
+The letters inside a mark (such as LP) are not read by the software. A panel gets a name field, so the
+list can say "LP" instead of "Panelboard 1".
+
+### Sharing a conduit
+
+- Homeruns that run along the same path to the same panel share a conduit when all their wires fit.
+- What fits comes from a table in the Admin settings: the most wires for each wire product and conduit
+  size. VED fills it in. The app does not suggest numbers.
+- If the wires do not fit, the app takes the next bigger size that does. If no size fits, or the table has
+  no number for it, each homerun keeps its own conduit and the list says why.
+- The card says "Shares a conduit with 2 homeruns". The Designer can separate them.
+- The homeruns stay separate circuits. Only the conduit is shared.
+- Many wires in one conduit can also limit the current they may carry. The app does not check this, so
+  the list says that an electrician must confirm it.
+
+## 3. Cost
+
+```text
+length   = distance on the plan + rise or drop at the panel
+wire     = length of each homerun × its number of wires
+conduit  = each shared part once, by size, bought in whole pieces for the floor
+fittings = counted from the route, in the size of the conduit
+cost     = quantity × price from the database
+```
+
+| Fitting | How many |
+|---|---|
+| Elbow | 1 for each 90-degree turn, also where the conduit turns down to the panel |
+| Coupling | 1 for each joint between two pieces on a straight part |
+| Threaded adaptor | 1 where a conduit enters the panel |
+| Junction box | 1 at each point where homeruns meet and continue in one conduit |
+
+- The Moldex elbows, couplings and adaptors for every conduit size are already in the price list. For a
+  conduit without matching fittings, the list says that its fittings have no product or price yet.
+- These rules cover homerun conduits only. Fittings for the other wiring are not part of this plan.
+- The route starts where the wire on the drawing ends, so no part is counted twice.
+- A mark that no wire reaches is reported, because the piece to the last device is still missing.
+- Without a scale there is no price, only a "Set the scale" button.
+
+### Worked example (a test will check it)
+
+These numbers are only for the test. They are not VED prices or electrical rules.
+
+- Ceiling 3.0 m, panel 1.5 m, 3 wires for each homerun, pieces of 3 m. Small conduit fits 3 wires, big fits 6.
+- Homerun A runs 6.0 m, turns, and runs 3.0 m to the panel. Homerun B joins it 1.0 m after the turn.
+- Alone: A for 6.0 + 1.0 = 7.0 m, small conduit. Shared: 2.0 + 1.5 m drop = 3.5 m, big conduit.
+
+| Item | Quantity | Test price | Amount |
+|---|---|---|---|
+| Wire A, 3 × 10.5 m | 31.5 m | 10.00 | 315.00 |
+| Wire B, 3 × 3.5 m | 10.5 m | 10.00 | 105.00 |
+| Small conduit, 7.0 m | 3 pieces | 50.00 | 150.00 |
+| Big conduit, 3.5 m | 2 pieces | 80.00 | 160.00 |
+| Small elbow, the turn of A | 1 | 5.00 | 5.00 |
+| Big elbow, down to the panel | 1 | 8.00 | 8.00 |
+| Small coupling, on the 6.0 m part | 1 | 2.00 | 2.00 |
+| Big adaptor, at the panel | 1 | 6.00 | 6.00 |
+| Junction box, where B joins A | 1 | 20.00 | 20.00 |
+| **Total** | | | **771.00** |
+
+Before acceptance, 771.00 shows as "Homeruns not accepted yet" and the total does not change. After
+acceptance the total rises by exactly 771.00 when no other conduit is on the floor. Otherwise the pieces
+are rounded once for the whole floor.
+
+## 4. Tickets
+
+One at a time, in this order. Each one ends with the full checks and a handover to Git.
+
+**R1. Better routes (server)** (done 28 December 2026)
+- Files: `backend/app/routing/homerun_paths.py` (new), `homerun_proposals.py`.
+- Done when: the order in section 2 holds on hand-drawn test plans; a route stays inside when an inside
+  way exists; changed, accepted and removed routes stay as they are; 20 marks with 130 walls take under
+  1 second; the same plan always gives the same routes.
+- Tests: `test_homerun_paths.py` (new), `test_homerun_proposals.py`.
+
+**R2. Routes without Save, and easy to see**
+- Files: a read-only address in `backend/app/api/routes/plan_interpretation.py` with its service;
+  `frontend/src/api/planInterpretation.js`, `homerunRoutes.js`, `editor/usePlanEditor.js`,
+  `editor/DeviceCard.jsx`, `canvas/WireLayers.jsx`, `routing/wiringDesign.js`.
+- Done when: choosing a panel or moving a mark, panel or wall redraws the route without Save; late answers
+  never replace newer ones; Undo works; nothing is stored until Save; only the project's Designer can ask;
+  lines are thicker, show their length and stay apart where they overlap (on screen only); 3D shows the
+  same points.
+- Tests: the new address with its access rules, `homerunRoutes.test.js`, `DeviceCard.test.jsx`,
+  `PlanEditorPage.test.jsx`.
+
+**R3. Panels: guess, name and missing panel**
+- Files: `homerun_proposals.py`, `backend/app/schemas/plan_interpretation.py`, `homerunRoutes.js`,
+  `editor/DeviceCard.jsx`, `editor/planTodo.js`, `editor/ListsCard.jsx`.
+- Done when: a guess is marked and never counted until confirmed; one answer can cover all marks; a plan
+  without a panel offers "Place the panel"; a panel's name shows in the lists; every mark without a route
+  shows its reason.
+- Tests: one, several and no panels, two drawings on one sheet, a panel that is removed.
+
+**R4. Heights and place**
+- Files: `application_defaults_service.py`, `device_mounting.py`, `connection_estimates.py`,
+  `frontend/src/features/admin/planDefaults.js`.
+- Done when: the panel height is an Admin setting instead of a number in the code; a height the Designer
+  typed wins; an assumed height or place is marked "estimated"; saved and approved plans keep their amounts.
+- Tests: `backend/tests` for heights and takeoff, `planDefaults` tests.
+
+**R5. Shared conduits**
+- Files: `application_defaults_service.py`, `homerun_proposals.py`, `wire_network.py`, `wiring_material_pairing.py`,
+  `frontend/src/features/admin/` for the table, `editor/DeviceCard.jsx`.
+- Done when: the Admin can fill in the table; homeruns share only when the table says they fit; a bigger size is
+  chosen when needed; an empty table keeps every conduit separate; circuits stay separate; the Designer can
+  separate a shared run; saved and approved plans keep their amounts.
+- Tests: fits, needs a bigger size, no size fits, empty table, separated by the Designer.
+
+**R6. Cost of the homeruns, with fittings**
+- Files: `draft_takeoff.py`, `draft_bom_service.py`, `bom_display.py`, `editor/MaterialsList.jsx`.
+- Done when: the worked example gives 771.00 to the centavo; the amount before acceptance is apart from the
+  total, the exports and the Client's cost; screen, CSV and Excel agree after acceptance; nothing is counted
+  twice with wiring read from the drawing; a later price change leaves approved amounts alone.
+- Tests: the worked example, a missing scale, a missing price, a conduit without matching fittings.
+
+**R7. Panel on another floor**
+- Files: decided at the start of the ticket, because it needs a new link between two plans.
+- Done when: a route to another floor needs a chosen vertical point on both floors (`AGENTS.md` section 18);
+  the height between floors is counted once; without floor heights the app asks and gives no price.
+
+No new package, database migration, model download or training is needed for R1 to R6. The conduit table is
+stored with the other Admin settings.
+
+## 5. The owner's answers (27 December 2026)
+
+| | Question | Answer |
+|---|---|---|
+| 1 | Several panels | The app suggests the one with the shortest route, marked as a guess |
+| 2 | A wall in the way | Pass above it in the ceiling or below it under the floor |
+| 3 | Cost before acceptance | Its own amount beside the total |
+| 4 | Panel height when nobody typed one | 1.8 m, editable by the Admin, marked "estimated" |
+| 5 | Ceiling or floor when the drawing does not say | Ceiling, marked "estimated" |
+| 6 | Conduit | Shared when the wires fit. The app decides from a table that VED fills in |
+| 7 | Fittings | Counted from the route: elbows, couplings, adaptors, and a junction box where homeruns join |
+| 8 | Panel on another floor | Last (R7) |
+
+Still needed from VED, but not before building:
+
+- **The table.** VED has to fill in how many wires fit. Until then every homerun keeps its own conduit.
