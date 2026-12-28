@@ -35,6 +35,30 @@ def _ways(ready, bands, rooms, existing, protected, deadline):
     return ways
 
 
+def _shortest(undecided, bands, rooms, deadline):
+    """The panel with the shortest way, for every homerun on a plan with several panels.
+
+    It is only a guess: a designer confirms it. None means that no panel can be reached, and
+    a homerun that is missing from the answer did not fit in the time.
+    """
+    paths,guesses={},{}
+    for item in undecided:
+        (x,y),best=item['start'],None
+        for direct,panel_id,end in sorted((abs(x-c['x'])+abs(y-c['y']),identity,(c['x'],c['y'])) for identity,_,c in item['options']):
+            if best and direct>=best[0]: break  # No way is shorter than the direct one.
+            if monotonic()>deadline: return guesses
+            key=(panel_id,item['bounds'])
+            if key not in paths:
+                paths[key]=HomerunPaths(end,item['bounds'],bands,rooms=rooms,reach=(12,40),
+                    marks=[i['start'] for i in undecided if i['bounds']==item['bounds']])
+            try: way,_=paths[key].find(item['start'])
+            except RoutingError: continue
+            length=sum(abs(a[0]-b[0])+abs(a[1]-b[1]) for a,b in zip(way,way[1:]))
+            if best is None or length<best[0]: best=(length,panel_id,end)
+        guesses[item['identity']]=best
+    return guesses
+
+
 def propose(candidate, review, existing, *, budget_seconds=1):
     payload = candidate.payload
     saved = {s['id']:s for s in (review or {}).get('symbols',[])}
@@ -47,6 +71,7 @@ def propose(candidate, review, existing, *, budget_seconds=1):
         center = s.get('center') or (p.center.model_dump() if p else None)
         if center: symbols.append((identity,name,center))
     panels = [s for s in symbols if re.search(r'\bpanel\s*board\b',s[1],re.I) and not re.search(r'home.?run|fire|alarm|security|data|cctv',s[1],re.I)]
+    called = {identity:f"{name} {saved.get(identity,{}).get('panel_name') or ''}" for identity,name,_ in panels}
     homes = [s for s in symbols if re.search(r'home.?run',s[1],re.I) and not re.search(r'cctv|security|datacom|telephone|monitor',s[1],re.I)]
     walls = (review or {}).get('walls',[w.model_dump() for w in payload.walls.items])
     walls = [w for w in walls if w.get('disposition')!='rejected']
@@ -95,15 +120,20 @@ def propose(candidate, review, existing, *, budget_seconds=1):
             notes.append(f'{identity}: there was no time left to route this homerun.');continue
         region=next((r.bounds for r in payload.regions if r.kind=='plan_region' and r.bounds.x<=point['x']<=r.bounds.x+r.bounds.width and r.bounds.y<=point['y']<=r.bounds.y+r.bounds.height),None)
         choices=[p for p in panels if region and region.x<=p[2]['x']<=region.x+region.width and region.y<=p[2]['y']<=region.y+region.height]
-        # With several panels, only a designer's choice decides. Nearness never does.
-        chosen=[p for p in choices if p[0]==saved.get(identity,{}).get('homerun_panel_id')]
-        choices=chosen or choices
-        if len(choices)!=1: gone.add(identity)
-        if len(choices)>1:
-            notes.append(f'{identity}: several power panels are on this plan. Choose the one this homerun goes to.');continue
         if not choices:
+            gone.add(identity)
             notes.append(f'{identity}: select a plan containing one compatible power panel before proposing its homerun.');continue
-        panel_id,_,goal=choices[0]
+        # A written panel reference must match the actual panel label, not proximity.
+        reference=re.search(r'\b(?:to|panel)\s*[:#-]?\s*([A-Z]{1,4}[-\d]*)\b',name)
+        reference=reference[1] if reference and reference[1] not in ('HOMERUN','TO') else None
+        written=[p for p in choices if reference and re.search(r'(?<!\w)'+re.escape(reference)+r'(?!\w)',called[p[0]],re.I)]
+        # With several panels, only a designer's choice decides. Until then the panel is marked as a guess.
+        chosen=[p for p in choices if p[0]==saved.get(identity,{}).get('homerun_panel_id')]
+        guessed=len(choices)>1 and not chosen
+        if reference and not written and not chosen:
+            gone.add(identity)
+            notes.append(f'{identity}: written panel identity is not resolved; no panel was guessed.');continue
+        options=chosen or written or choices
         # Prefer the existing explicit homerun contact, not its glyph centre.
         # This aligns a generated continuation without claiming newly observed
         # copper or merging circuits merely because lines are nearby.
@@ -129,13 +159,20 @@ def propose(candidate, review, existing, *, budget_seconds=1):
         for key in ('installation_method','line_style','wiring_legend_id','wiring_legend_name','circuit_id','height_above_floor_meters','elevation_meters'):
             values={w.get(key) for w,_ in contacts if w.get(key) is not None and w.get(key)!='unknown'}
             if len(values)==1: metadata[key]=next(iter(values))
-        # A written panel reference must match the actual panel label, not proximity.
-        reference=re.search(r'\b(?:to|panel)\s*[:#-]?\s*([A-Z]{1,4}[-\d]*)\b',name)
-        if reference and reference[1] not in ('HOMERUN','TO') and not re.search(r'(?<!\w)'+re.escape(reference[1])+r'(?!\w)',choices[0][1]):
-            notes.append(f'{identity}: written panel identity is not resolved; no panel was guessed.');continue
-        end,bounds=(goal['x'],goal['y']),(region.x,region.y,region.x+region.width,region.y+region.height)
-        ready.append(dict(identity=identity,panel_id=panel_id,start=start,end=end,bounds=bounds,
+        panel_id,_,goal=options[0]
+        ready.append(dict(identity=identity,panel_id=panel_id,start=start,end=(goal['x'],goal['y']),options=options,guessed=guessed,
+            bounds=(region.x,region.y,region.x+region.width,region.y+region.height),
             contacts=contacts,source_contacts=source_contacts,metadata=metadata,at_mark=start==(point['x'],point['y'])))
+    undecided=[item for item in ready if len(item['options'])>1]
+    guesses=_shortest(undecided,bands,rooms,deadline)
+    for item in undecided:
+        identity,best=item['identity'],guesses.get(item['identity'])
+        if best: item['panel_id'],item['end']=best[1:]
+        elif identity in guesses:
+            gone.add(identity)
+            notes.append(f'{identity}: no permitted orthogonal route to the panel.')
+        else: notes.append(f'{identity}: there was no time left to route this homerun.')
+    ready=[item for item in ready if len(item['options'])==1 or guesses.get(item['identity'])]
     ways=_ways(ready,bands,rooms,existing,protected,deadline)
     for item in ready:
         identity,panel_id,metadata=item['identity'],item['panel_id'],item['metadata']
@@ -155,6 +192,7 @@ def propose(candidate, review, existing, *, budget_seconds=1):
             completeness='partial',elevation_meters=None,installation_method='unknown',line_style='unknown',
             algorithm='astar',source_device_id=identity,target_id=panel_id,target_kind='device',assignment_state='unresolved')
         proposal.update(metadata)
+        if item['guessed']: proposal['panel_guess']=True
         if source_contacts:
             used={a['junction_id'] for w in observed+result for a in w.get('junction_attachments',[])}
             junction=next((a['junction_id'] for wire,index in source_contacts for a in wire.get('junction_attachments',[]) if a['point_index']==index),None)

@@ -47,15 +47,22 @@ def test_an_untouched_suggestion_follows_a_moved_panel_but_a_changed_one_stays()
         assert propose(plan, moved, deepcopy(kept))[0] == kept
 
 
-def test_with_several_panels_only_the_designers_choice_decides_and_a_new_choice_moves_the_route():
+def test_with_several_panels_the_shortest_way_is_a_guess_and_the_designers_choice_decides():
     plan = source()
     review = reviewed(plan, [])
     panel, mark = review['symbols'][:2]
     other = dict(id='manual-symbol-0900', class_name='Panelboard', disposition='added',
                  center=dict(x=panel['center']['x'] + 20, y=panel['center']['y']))
     review['symbols'].append(other)
-    wires, notes = propose(plan, review, [])
-    assert wires == [] and any('several power panels' in note for note in notes)
+    guess, _ = propose(plan, review, [])
+    lengths = {}
+    for one in (panel, other):
+        mark['homerun_panel_id'] = one['id']
+        [way], _ = propose(plan, review, [])
+        assert 'panel_guess' not in way
+        lengths[one['id']] = sum(abs(a['x'] - b['x']) + abs(a['y'] - b['y']) for a, b in zip(way['points'], way['points'][1:]))
+    assert lengths[panel['id']] != lengths[other['id']]
+    assert [(w['target_id'], w['panel_guess'], w['disposition']) for w in guess] == [(min(lengths, key=lengths.get), True, 'unresolved')]
 
     mark['homerun_panel_id'] = other['id']
     wires, _ = propose(plan, review, [])
@@ -65,10 +72,77 @@ def test_with_several_panels_only_the_designers_choice_decides_and_a_new_choice_
     again, _ = propose(plan, dict(review, generated_wiring=wires), deepcopy(wires))
     assert [(w['id'], w['target_id']) for w in again] == [(wires[0]['id'], panel['id'])]
 
-    # A removed panel is no answer any more: the plan asks again instead of guessing the nearest.
+    # A removed panel is no answer any more: the plan guesses again, and says so.
     review['symbols'].append(dict(other, id='manual-symbol-0901'))
     mark['homerun_panel_id'] = 'manual-symbol-0999'
-    assert propose(plan, review, [])[0] == []
+    [again], _ = propose(plan, dict(review, generated_wiring=again), deepcopy(again))
+    assert again['panel_guess'] and again['id'] == wires[0]['id']
+
+
+def test_a_name_written_on_the_mark_comes_before_the_shortest_way():
+    plan = source()
+    review = reviewed(plan, [])
+    panel, mark = review['symbols'][:2]
+    center = mark['center']
+    near = dict(id='manual-symbol-0900', class_name='Panelboard', disposition='added', panel_name='PP', center=dict(x=center['x'] + 9, y=center['y']))
+    review['symbols'].append(near)
+    [wire], _ = propose(plan, review, [])
+    assert wire['target_id'] == near['id']
+    mark['class_name'], panel['panel_name'] = 'Homerun to LP', 'LP'
+    [wire], _ = propose(plan, review, [])
+    assert wire['target_id'] == panel['id'] and wire['panel_guess']
+    panel['panel_name'] = 'DP'
+    wires, notes = propose(plan, review, [])
+    assert wires == [] and any('written panel identity' in note for note in notes)
+
+
+def test_two_drawings_on_one_sheet_each_use_their_own_panel_without_a_guess():
+    raw = source().payload.model_dump(mode='json')
+    region = next(r for r in raw['regions'] if r['kind'] == 'plan_region')
+    left, top, width, height = (region['bounds'][key] for key in ('x', 'y', 'width', 'height'))
+    region['bounds']['width'] = width / 2
+    raw['regions'].append(dict(deepcopy(region), id='region-0900', bounds=dict(x=left + width / 2, y=top, width=width / 2, height=height)))
+    plan = SimpleNamespace(payload=SimpleNamespace(**{**source().payload.__dict__,
+        'regions': tuple(SimpleNamespace(kind=r['kind'], bounds=SimpleNamespace(**r['bounds'])) for r in raw['regions'])}))
+    at = lambda across, down: dict(x=left + width * across, y=top + height * down)
+    device = lambda number, name, place: dict(id=f'manual-symbol-{number:04d}', class_name=name, disposition='added', center=place)
+    symbols = [device(901, 'Panelboard', at(.1, .2)), device(902, 'Homerun direct to panelboard', at(.4, .8)),
+               device(903, 'Panelboard', at(.9, .2)), device(904, 'Homerun direct to panelboard', at(.6, .8))]
+    review = dict(symbols=symbols, walls=[], rooms=[], observed_wiring=[], generated_wiring=[])
+    wires, _ = propose(plan, review, [])
+    assert [(w['source_device_id'][-3:], w['target_id'][-3:], w.get('panel_guess')) for w in wires] == [('902', '901', None), ('904', '903', None)]
+    # The second drawing has no panel left. Its homerun does not go to the one of the first.
+    wires, notes = propose(plan, dict(review, symbols=[s for s in symbols if s['id'] != 'manual-symbol-0903']), [])
+    assert [w['source_device_id'][-3:] for w in wires] == ['902']
+    assert any(note.startswith('manual-symbol-0904: select a plan containing') for note in notes)
+
+
+def test_a_guess_is_never_counted_and_stops_being_one_when_it_is_accepted():
+    from app.schemas.plan_interpretation import PlanGeneratedWiringReview
+    from app.services.connection_estimates import apply_connection_estimates
+    wire = dict(id='manual-route-0001', disposition='corrected', algorithm='astar', source_device_id='manual-symbol-0002',
+                target_id='manual-symbol-0001', target_kind='device', assignment_state='unresolved', panel_guess=True,
+                points=[dict(x=1, y=1), dict(x=9, y=1)], completeness='partial')
+    counted = lambda **change: apply_connection_estimates(dict(symbols=[], observed_wiring=[], generated_wiring=[dict(wire, **change)]),
+                                                          ceiling_height=3)['generated_wiring'][0].get('assignment_state') is None
+    assert not counted() and counted(panel_guess=False)
+    assert PlanGeneratedWiringReview.model_validate(wire).model_dump()['panel_guess'] is True
+    for change in (dict(assignment_state=None, disposition='accepted'), dict(panel_guess=False)):
+        assert 'panel_guess' not in PlanGeneratedWiringReview.model_validate(dict(wire, **change)).model_dump()
+
+
+def test_thirty_homeruns_and_four_panels_are_quick_and_always_the_same():
+    plan = source()
+    review = reviewed(plan, [])
+    bounds = next(r.bounds for r in plan.payload.regions if r.kind == 'plan_region')
+    at = lambda across, down: dict(x=round(bounds.x + bounds.width * across, 2), y=round(bounds.y + bounds.height * down, 2))
+    review['symbols'] = [dict(id=f'manual-symbol-{800 + n:04d}', class_name='Panelboard', disposition='added', center=at(*place))
+                         for n, place in enumerate([(.05, .05), (.95, .05), (.05, .95), (.95, .95)])]
+    review['symbols'] += [dict(id=f'manual-symbol-{900 + n:04d}', class_name='Homerun', disposition='added', center=at(.13 + n % 6 * .15, .13 + n // 6 * .18))
+                          for n in range(30)]
+    first, _ = propose(plan, review, [])
+    assert len(first) == 30 and all(w['panel_guess'] for w in first) and len({w['target_id'] for w in first}) == 4
+    assert propose(plan, review, [])[0] == first
 
 
 def test_a_chosen_panel_is_saved_only_when_it_is_set():
@@ -77,6 +151,8 @@ def test_a_chosen_panel_is_saved_only_when_it_is_set():
     assert 'homerun_panel_id' not in PlanSymbolReview.model_validate(row).model_dump()
     row['homerun_panel_id'] = 'manual-symbol-0002'
     assert PlanSymbolReview.model_validate(row).model_dump()['homerun_panel_id'] == 'manual-symbol-0002'
+    assert 'panel_name' not in PlanSymbolReview.model_validate(row).model_dump()
+    assert PlanSymbolReview.model_validate(dict(row, panel_name=' LP ')).model_dump()['panel_name'] == 'LP'
 
 
 def test_every_homerun_gets_its_route_however_many_there_are():

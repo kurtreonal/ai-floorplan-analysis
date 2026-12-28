@@ -8,10 +8,10 @@ const nameOf = (symbol, presentations) => symbol.class_name || presentations[sym
 const live = item => item && item.disposition !== 'rejected' && !item.suppression_reason
 const near = (one, other) => Math.hypot(one.x - other.x, one.y - other.y) <= .5
 
-export const powerPanels = (symbols, presentations = {}) => symbols.filter(symbol => live(symbol) && /\bpanel\s*board\b/i.test(nameOf(symbol, presentations))
-  && !/home.?run|fire|alarm|security|data|cctv/i.test(nameOf(symbol, presentations)))
+export const isPowerPanelName = name => /\bpanel\s*board\b/i.test(name) && !/home.?run|fire|alarm|security|data|cctv/i.test(name)
+export const powerPanels = (symbols, presentations = {}) => symbols.filter(symbol => live(symbol) && isPowerPanelName(nameOf(symbol, presentations)))
 
-const powerMarks = (symbols, presentations) => symbols.filter(symbol => live(symbol) && isHomerun(symbol, presentations) && !/cctv|security|datacom|telephone|monitor/i.test(nameOf(symbol, presentations)))
+export const powerMarks = (symbols, presentations) => symbols.filter(symbol => live(symbol) && isHomerun(symbol, presentations) && !/cctv|security|datacom|telephone|monitor/i.test(nameOf(symbol, presentations)))
 
 /** Homerun marks of power circuits that no suggested route leaves and no wire reaches. */
 export function marksWithoutRoute({ symbols, wirings }, presentations = {}) {
@@ -19,15 +19,33 @@ export function marksWithoutRoute({ symbols, wirings }, presentations = {}) {
   return powerMarks(symbols, presentations).filter(symbol => !reached.has(symbol.id))
 }
 
-/** Those on a plan with several panels that still have no chosen panel. The software does not guess. */
+/** Those on a plan with several panels that have no chosen panel, and for which the software could not suggest one. */
 export function marksWithoutPanel({ symbols, wirings }, presentations = {}) {
   const panels = new Set(powerPanels(symbols, presentations).map(panel => panel.id))
   return panels.size < 2 ? [] : marksWithoutRoute({ symbols, wirings }, presentations).filter(symbol => !panels.has(symbol.homerun_panel_id))
 }
 
+/** A route to a panel that the software picked because its way is the shortest. A designer still has to confirm the panel. */
+export const isGuess = wire => Boolean(live(wire) && wire.panel_guess && wire.assignment_state === 'unresolved')
+
+/** The designer's answer. A changed route that ends at another panel goes, so that a new one can be drawn. */
 export function choosePanel(draft, ids, panelId) {
-  const chosen = new Set(ids)
-  return { ...draft, symbols: draft.symbols.map(symbol => chosen.has(symbol.id) ? { ...symbol, homerun_panel_id: panelId || null } : symbol) }
+  const chosen = new Set(ids), open = wire => live(wire) && wire.origin === 'generated' && wire.target_kind === 'device' && wire.assignment_state === 'unresolved' && chosen.has(wire.source_device_id)
+  return { ...draft, symbols: draft.symbols.map(symbol => chosen.has(symbol.id) ? { ...symbol, homerun_panel_id: panelId || null } : symbol),
+    wirings: !panelId ? draft.wirings : draft.wirings.filter(wire => !(open(wire) && wire.target_id !== panelId && !isUntouched(wire))).map(wire => open(wire) && wire.target_id === panelId && wire.panel_guess ? { ...wire, panel_guess: false } : wire) }
+}
+
+/** "Yes, that is the panel", for one mark or for many. The routes still wait to be accepted. */
+export function confirmPanels(draft, ids) {
+  const asked = new Set(ids)
+  return draft.wirings.filter(wire => isGuess(wire) && asked.has(wire.source_device_id)).reduce((next, wire) => choosePanel(next, [wire.source_device_id], wire.target_id), draft)
+}
+
+/** Why a homerun has no route, from what the server says about it. Null when it says nothing. */
+export function whyNoRoute(notes, id) {
+  const said = (notes || []).filter(note => note.startsWith(`${id}: `)).map(note => note.slice(id.length + 2))
+  return [['closed', /^no permitted/], ['panel', /^select a plan containing/], ['late', /no time left/], ['arrows', /^choose the intended homerun terminal/], ['name', /^written panel identity/]]
+    .find(([, words]) => said.some(note => words.test(note)))?.[0] || null
 }
 
 /** The free ends of a suggested homerun route that lie on the mark or the panel they are meant for. */
@@ -53,7 +71,10 @@ export function withSuggestedEnds(wire, symbols, presentations) {
 export function acceptRoutes(draft, ids, presentations) {
   return ids.reduce((next, id) => {
     const wire = next.wirings.find(item => item.id === id)
-    return live(wire) ? updateWireNetwork(next, { ...withSuggestedEnds(wire, next.symbols, presentations), disposition: 'accepted', assignment_state: null }) : next
+    if (!live(wire)) return next
+    // Whoever accepts a route also accepts the panel it goes to.
+    const answered = isGuess(wire) ? confirmPanels(next, [wire.source_device_id]) : next
+    return updateWireNetwork(answered, { ...withSuggestedEnds(wire, answered.symbols, presentations), panel_guess: false, disposition: 'accepted', assignment_state: null })
   }, draft)
 }
 
@@ -71,7 +92,7 @@ export function routeKey(draft, presentations) {
   const marks = powerMarks(draft.symbols, presentations), homes = new Set(marks.map(symbol => symbol.id))
   if (!marks.length) return null
   return JSON.stringify([
-    [...marks, ...powerPanels(draft.symbols, presentations)].map(symbol => [symbol.id, symbol.center, symbol.homerun_panel_id || null, nameOf(symbol, presentations)]),
+    [...marks, ...powerPanels(draft.symbols, presentations)].map(symbol => [symbol.id, symbol.center, symbol.homerun_panel_id || null, symbol.panel_name || null, nameOf(symbol, presentations)]),
     draft.walls.filter(live).map(wall => [wall.start, wall.end, wall.estimated_thickness_pixels]),
     draft.rooms.filter(live).map(room => room.boundary),
     draft.wirings.filter(wire => !isSuggestedRoute(wire) && (wire.origin !== 'generated' || homes.has(wire.source_device_id)))
@@ -82,7 +103,7 @@ export function routeKey(draft, presentations) {
 /** The plan with the server's suggestions in it. The same plan when they are already there. */
 export function withRoutes(draft, { routes, dropped = [], joined = [] }) {
   const fresh = new Map(routes.map(route => [route.id, { ...route, origin: 'generated' }])), gone = new Set(dropped), joins = new Map(joined.map(join => [join.wire_id, join.junction_attachments]))
-  const told = wire => JSON.stringify([wire.points, wire.target_id, wire.installation_method, wire.line_style])
+  const told = wire => JSON.stringify([wire.points, wire.target_id, wire.installation_method, wire.line_style, Boolean(wire.panel_guess)])
   const wirings = draft.wirings.filter(wire => !(gone.has(wire.id) && isSuggestedRoute(wire))).map(wire => {
     const route = fresh.get(wire.id)
     fresh.delete(wire.id)

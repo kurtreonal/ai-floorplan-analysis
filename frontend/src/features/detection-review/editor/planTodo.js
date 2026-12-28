@@ -1,6 +1,6 @@
 // What is still open on a plan, for the line at the top of the editor and its lists. Nothing here changes the plan.
 import { roomAt, UNSURE_BELOW } from '../deviceScores.js'
-import { isHomerun, marksWithoutPanel, marksWithoutRoute, powerPanels, suggestedEnds } from '../homerunRoutes.js'
+import { isGuess, isHomerun, marksWithoutPanel, marksWithoutRoute, powerPanels, suggestedEnds } from '../homerunRoutes.js'
 import { wiringCheck } from '../wiringCheck.js'
 import { wirePlanMeasure } from '../wireLength.js'
 
@@ -21,15 +21,20 @@ export const deviceNote = (symbol, scores = {}) => ({ added: 'Placed', accepted:
 /** What is open in the wiring, for the top of the list. */
 export function wiringProblems({ draft, presentations }) {
   const wires = draft.wirings.filter(live), pick = kind => ({ id }) => ({ kind, id }), aimless = marksWithoutPanel(draft, presentations)
-  const panel = aimless.length ? [{ key: 'panel', one: 'homerun without a panel', many: 'homeruns without a panel', items: aimless.map(pick('symbol')) }] : []
+  const without = marksWithoutRoute(draft, presentations), bare = without.length > 0 && !powerPanels(draft.symbols, presentations).length
+  const panel = bare ? [{ key: 'nopanel', one: 'homerun has no panel', many: 'homeruns have no panel', items: without.map(pick('symbol')) }]
+    : aimless.length ? [{ key: 'panel', one: 'homerun without a panel', many: 'homeruns without a panel', items: aimless.map(pick('symbol')) }] : []
   if (!wires.length) return panel
   const wired = new Set(wires.flatMap(wire => (wire.device_attachments || []).map(contact => contact.symbol_id)))
   const rows = wiringCheck(draft.wirings, [], draft.symbols, presentations)
   const loose = rows.filter(row => row.broken || row.open.length)
-  const suggested = rows.filter(row => !loose.includes(row) && (row.proposal || row.wire.assignment_state === 'unresolved'))
+  const guessed = rows.filter(row => !loose.includes(row) && isGuess(row.wire))
+  const suggested = rows.filter(row => !loose.includes(row) && !guessed.includes(row) && (row.proposal || row.wire.assignment_state === 'unresolved'))
   return [
     ...panel,
-    { key: 'way', one: 'homerun without a route', many: 'homeruns without a route', items: marksWithoutRoute(draft, presentations).filter(mark => !aimless.includes(mark)).map(pick('symbol')) },
+    { key: 'way', one: 'homerun without a route', many: 'homeruns without a route', items: bare ? [] : without.filter(mark => !aimless.includes(mark)).map(pick('symbol')) },
+    // The question about the panel is on the card of the mark. `wire` is the route it is about.
+    { key: 'guess', one: 'homerun goes to a panel we guessed', many: 'homeruns go to a panel we guessed', items: guessed.map(({ wire }) => ({ kind: 'symbol', id: wire.source_device_id, wire: wire.id })) },
     { key: 'unwired', one: 'device without a wire', many: 'devices without a wire', items: draft.symbols.filter(symbol => live(symbol) && !wired.has(symbol.id) && !aimless.includes(symbol) && !['annotation', 'panel'].includes(presentations[symbol.id]?.family)).map(pick('symbol')) },
     { key: 'loose', one: 'wire with a loose end', many: 'wires with a loose end', items: loose.map(row => pick('wiring')(row.wire)) },
     { key: 'suggested', one: 'suggested wire to accept', many: 'suggested wires to accept', items: suggested.map(row => pick('wiring')(row.wire)) },
@@ -37,13 +42,13 @@ export function wiringProblems({ draft, presentations }) {
 }
 
 /** The wires from the homeruns to their panel that the material list leaves out: `waiting` for a designer's yes
- *  (`ready` are those that can be accepted at once, `meters` is their length on the plan), and the marks without a wire,
+ *  (`ready` are those that can be accepted at once, `guessed` those whose panel is only our guess, `meters` is their length on the plan), and the marks without a wire,
  *  `aimless` when their panel still has to be chosen. */
 export function uncountedHomeruns({ draft, presentations, scale }) {
   const symbols = new Map(draft.symbols.map(symbol => [symbol.id, symbol]))
   const waiting = draft.wirings.filter(wire => live(wire) && wire.origin === 'generated' && isHomerun(symbols.get(wire.source_device_id), presentations) && (wire.assignment_state === 'unresolved' || wire.disposition === 'unresolved'))
   return {
-    waiting, ready: waiting.filter(wire => wire.installation_method && wire.installation_method !== 'unknown'),
+    waiting, guessed: waiting.filter(isGuess), ready: waiting.filter(wire => !isGuess(wire) && wire.installation_method && wire.installation_method !== 'unknown'),
     meters: scale > 0 ? waiting.reduce((sum, wire) => sum + (wirePlanMeasure(wire, scale)?.length || 0), 0) : null,
     without: marksWithoutRoute(draft, presentations), aimless: marksWithoutPanel(draft, presentations), panels: powerPanels(draft.symbols, presentations).length,
   }
@@ -93,12 +98,12 @@ export function routeToPanel({ draft, presentations, id }) {
   return null
 }
 
-/** The name and room of every device. A number tells those of one kind apart: "Duplex outlet 3". */
+/** The name and room of every device. A number tells those of one kind apart: "Duplex outlet 3". A panel can have a name of its own. */
 export function namedDevices({ draft, presentations }) {
   const seen = {}
   return Object.fromEntries(draft.symbols.filter(live).map(symbol => {
     const { name } = presentations[symbol.id], number = seen[name] = (seen[name] || 0) + 1
-    return [symbol.id, { name: `${name} ${number}`, room: roomAt(symbol.center, draft.rooms) }]
+    return [symbol.id, { name: symbol.panel_name?.trim() || `${name} ${number}`, room: roomAt(symbol.center, draft.rooms) }]
   }))
 }
 /** The same in one line: "Duplex outlet 3 in Kitchen". */

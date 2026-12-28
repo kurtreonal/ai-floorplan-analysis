@@ -1,6 +1,6 @@
 # Homerun to panelboard: automatic route and cost
 
-Status: **approved by the owner, being built** (28 December 2026). R1 and R2 are done; R3 is next. The owner's answers
+Status: **approved by the owner, being built** (28 December 2026). R1 to R3 are done; R4 is next. The owner's answers
 are in section 5.
 
 ## 1. Why no path shows today
@@ -163,9 +163,11 @@ One at a time, in this order. Each one ends with the full checks and a handover 
 - Tests: the new address with its access rules, `homerunRoutes.test.js`, `DeviceCard.test.jsx`,
   `PlanEditorPage.test.jsx`.
 
-**R3. Panels: guess, name and missing panel**
-- Files: `homerun_proposals.py`, `backend/app/schemas/plan_interpretation.py`, `homerunRoutes.js`,
-  `editor/DeviceCard.jsx`, `editor/planTodo.js`, `editor/ListsCard.jsx`.
+**R3. Panels: guess, name and missing panel** (done 28 December 2026)
+- Files: `homerun_proposals.py`, `backend/app/schemas/plan_interpretation.py` (`panel_guess` on a route,
+  `panel_name` on a panel), `connection_estimates.py`, `homerunRoutes.js`, `editor/DeviceCard.jsx`,
+  `editor/WireCard.jsx`, `editor/planTodo.js`, `editor/ListsCard.jsx`, `editor/MaterialsList.jsx`,
+  `PlanEditorPage.jsx`.
 - Done when: a guess is marked and never counted until confirmed; one answer can cover all marks; a plan
   without a panel offers "Place the panel"; a panel's name shows in the lists; every mark without a route
   shows its reason.
