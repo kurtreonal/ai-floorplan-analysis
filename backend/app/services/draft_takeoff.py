@@ -5,9 +5,13 @@ import re
 
 from app.geometry.path_lengths import unique_paths_length
 from app.geometry.wire_network import takeoff_path_groups
-from app.geometry.device_mounting import resolved_mounting, connection_height
+from app.geometry.device_mounting import VED_CENTER_HEIGHTS, connection_height, is_power_panel, resolved_mounting
 from app.services.layout_materials import route_device_layout
 from app.services.draft_prices import material_key
+
+
+def _assumed_panel(symbol):
+    return symbol.get('mounting_height_source') == 'ved_default' and is_power_panel(symbol.get('class_name') or symbol.get('name'))
 
 
 def _wire_vertical(wire, symbols, scale, floor_elevation, service_height, automatic, seen, *, issues=None):
@@ -42,7 +46,7 @@ def _wire_vertical(wire, symbols, scale, floor_elevation, service_height, automa
                     if needed:issues.append(dict(kind=kind,path_id=wire['id'],symbol_id=symbol['id'],
                         device_name=symbol.get('class_name') or symbol.get('name') or 'Device'))
             continue
-        assumed = assumed or automatic and (inherited or symbol.get('mounting_height_source') in ('ved_default', 'ved_automatic'))
+        assumed = assumed or automatic and (inherited or symbol.get('mounting_height_source') in ('ved_default', 'ved_automatic')) or _assumed_panel(symbol)
         key = (symbol['id'], attachment.get('terminal_id'), relative if relative is not None else service - floor_elevation)
         if key not in seen:
             vertical += abs(relative - height) if relative is not None else abs(service - (floor_elevation + height))
@@ -56,7 +60,8 @@ def document_takeoff(document, *, scale=None, floor_elevation=None, mounting_def
         raise ValueError('Invalid draft scale.')
     if assume_connections:
         from app.services.connection_estimates import apply_connection_estimates
-        prepared=apply_connection_estimates(document,ceiling_height=service_height_above_floor if service_height_above_floor is not None else 3)
+        prepared=apply_connection_estimates(document,ceiling_height=service_height_above_floor if service_height_above_floor is not None else 3,
+            panel_height=(mounting_defaults or {}).get('panel', VED_CENTER_HEIGHTS['panel']))
         arguments=dict(scale=scale,floor_elevation=floor_elevation,mounting_defaults=mounting_defaults,
             service_height_above_floor=service_height_above_floor,automatic_heights=automatic_heights)
         return document_takeoff(prepared,**arguments)
@@ -97,6 +102,9 @@ def document_takeoff(document, *, scale=None, floor_elevation=None, mounting_def
                 total_meters=round(own_horizontal + own_vertical, 4) if measured else None,
                 incomplete=bool(own_missing or member.get('completeness') != 'complete')))
         horizontal = length / scale if measured else None
+        # Nobody said where it runs, or how high the panel is. The list marks its length as estimated.
+        place_assumed = any(w.get('place_assumed') for w in group)
+        panel_assumed = measured and any(_assumed_panel(symbols.get(a['symbol_id'], {})) for w in group for a in w.get('device_attachments', []))
         quantity = Decimal(str(horizontal + vertical if measured else length)).quantize(Decimal('.0001'), rounding=ROUND_HALF_UP)
         rows.append(dict(kind='path', name='Wiring network — conflicting material mappings' if wire.get('takeoff_material_conflict') else wire.get('wiring_legend_name') or 'Wiring path — type not specified',
             connected_layout_categories=sorted({category for member in group for attachment in member.get('device_attachments',[]) if (category:=route_device_layout(symbols.get(attachment['symbol_id'],{}).get('class_name','')))}),
@@ -109,7 +117,8 @@ def document_takeoff(document, *, scale=None, floor_elevation=None, mounting_def
             quantity=quantity, unit='meter' if measured else 'source pixel',
             horizontal_meters=horizontal, vertical_meters=vertical if measured else None,
             conductor_count=wire.get('conductor_count'),
-            height_assumed=height_assumed,estimated=height_assumed or any(w.get('connection_assumed') for w in group),
+            height_assumed=height_assumed,place_assumed=place_assumed,panel_height_assumed=panel_assumed,
+            estimated=height_assumed or place_assumed or any(w.get('connection_assumed') for w in group),
             connection_assumed=any(w.get('connection_assumed') for w in group),
             trace_incomplete=any((w.get('completeness')!='complete' or w.get('source_evidence_required')) and not w.get('connection_assumed') for w in group),
             missing_vertical_inputs=missing,measurement_issues=measurement_issues,

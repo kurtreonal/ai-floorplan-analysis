@@ -13,7 +13,7 @@ afterEach(() => { cleanup(); vi.resetAllMocks() })
 const RECORD = {
   revision: 4, writable: true,
   settings: { paper_size: 'A1', scale_denominator: 100, ceiling_height_meters: 3, outlet_center_height_meters: 0.3,
-    switch_center_height_meters: 1.2, door_width_meters: 0.9, door_height_meters: 2.1, window_width_meters: 1.2, window_sill_height_meters: 0.9, window_top_height_meters: 2.1, display_units: 'metric', planning_conductor_count: 3, editor_snapping: true,
+    switch_center_height_meters: 1.2, panel_center_height_meters: 1.8, door_width_meters: 0.9, door_height_meters: 2.1, window_width_meters: 1.2, window_sill_height_meters: 0.9, window_top_height_meters: 2.1, display_units: 'metric', planning_conductor_count: 3, editor_snapping: true,
     show_blueprint: true, show_walls: true, show_symbols: true, show_wiring: true, require_site_visit_before_publication: true,
     labor_rate_per_square_meter: '450.50', extra_charge_percent: null, markup_percent: null },
 }
@@ -70,11 +70,12 @@ describe('shared defaults', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Change heights and wires' }))
     fireEvent.change(screen.getByLabelText(/^Outlet height/), { target: { value: 'low' } })
     fireEvent.click(button('Save'))
-    expect(await screen.findByText('Enter a number from 0 to 100.')).toBeTruthy()
+    expect((await screen.findAllByText('Enter a number from 0 to 100.')).length).toBeGreaterThan(0)
     expect(sent()).toEqual([])
     fireEvent.change(screen.getByLabelText(/^Outlet height/), { target: { value: '0.4' } })
+    fireEvent.change(screen.getByLabelText(/^Panel height/), { target: { value: '1.6' } })
     fireEvent.click(button('Save'))
-    await waitFor(() => expect(sent()).toEqual([{ expected_revision: 4, ceiling_height_meters: 3, planning_conductor_count: 3, outlet_center_height_meters: 0.4, switch_center_height_meters: 1.2 }]))
+    await waitFor(() => expect(sent()).toEqual([{ expected_revision: 4, ceiling_height_meters: 3, planning_conductor_count: 3, outlet_center_height_meters: 0.4, switch_center_height_meters: 1.2, panel_center_height_meters: 1.6 }]))
     await waitFor(() => expect(document.activeElement).toBe(button('Change heights and wires')))
   })
 

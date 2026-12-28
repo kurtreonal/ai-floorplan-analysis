@@ -227,6 +227,8 @@ class PlanObservedWiringReview(PlanSchema):
     network_lineage: Annotated[list[EntityId], Field(max_length=2048)] | None = None
     path_origin: Literal['manual'] | None = None
     source_evidence_required: StrictBool = False
+    # The drawing does not say where the wire runs, so it is counted in the ceiling, as an estimate.
+    place_assumed: StrictBool = False
     auto_connect_disabled_endpoints: Annotated[list[Annotated[StrictInt, Field(ge=0, le=2047)]], Field(max_length=512)] = []
 
     @model_validator(mode="after")
@@ -256,6 +258,7 @@ class PlanObservedWiringReview(PlanSchema):
         if self.vertex_ids is None: value.pop('vertex_ids', None)
         if self.network_lineage is None: value.pop('network_lineage', None)
         if self.path_origin is None: value.pop('path_origin', None)
+        if not (self.place_assumed and self.installation_method == 'concealed_in_ceiling'): value.pop('place_assumed', None)
         # A route that is accepted has an answer, so its panel is no guess any more.
         if not (value.get('panel_guess') and value.get('assignment_state')): value.pop('panel_guess', None)
         if value.get('assignment_state') is None: value.pop('assignment_state',None)

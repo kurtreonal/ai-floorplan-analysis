@@ -95,3 +95,74 @@ def test_default_reference_and_offset_survive_review_canonical_save_reload(overr
         assert reloaded['geometry']==result['geometry'] and reloaded['extension']==result['extension']
     finally:
         fixture.tearDownClass()
+
+
+def test_a_panel_without_a_typed_height_uses_the_admin_setting_as_an_estimate():
+    panel=dict(id='panel-1',class_name='Lighting panelboard',class_id=1,disposition='accepted')
+    wire=dict(id='segment-0001',disposition='accepted',height_above_floor_meters=3,points=[dict(x=0,y=0),dict(x=100,y=0)],
+        device_attachments=[dict(symbol_id='panel-1',point_index=0)])
+    counted=lambda heights=None,**typed:document_takeoff(dict(symbols=[dict(panel,**typed)],observed_wiring=[wire]),scale=10,mounting_defaults=heights)[1]
+    row=counted(dict(panel=1.5))
+    assert (row['vertical_meters'],row['panel_height_assumed'],row['estimated'])==(1.5,True,True)
+    # The height that a Designer typed wins, and is no estimate.
+    row=counted(dict(panel=1.5),mounting_height_meters=2,mounting_height_source='designer')
+    assert (row['vertical_meters'],row['panel_height_assumed'],row['estimated'])==(1,False,False)
+    # A saved version without a height stays as it was counted: the rise is still missing.
+    row=counted(dict(outlet=.3,switch=1.2))
+    assert row['vertical_meters']==0 and row['missing_vertical_inputs'] and not row['estimated']
+    for name in ('Homerun direct to panelboard','Fire alarm panelboard','Data panelboard'):
+        assert 'mounting_height_meters' not in resolved_mounting(dict(class_name=name,class_id=1),defaults=dict(panel=1.5))
+
+
+def test_the_budget_estimate_uses_the_same_panel_height():
+    route=dict(id='manual-route-0001',disposition='accepted',assignment_state='unresolved',source_device_id='mark',target_id='panel-1',target_kind='device',
+        points=[dict(x=0,y=0),dict(x=100,y=0)],installation_method='concealed_in_ceiling')
+    plan=dict(symbols=[dict(id='mark',class_name='Homerun direct to panelboard'),dict(id='panel-1',class_name='Panelboard')],observed_wiring=[],generated_wiring=[route])
+    counted=lambda heights:next(r for r in document_takeoff(plan,scale=10,service_height_above_floor=3,mounting_defaults=heights,assume_connections=True) if r['kind']=='path')
+    assert counted(dict(panel=1.5))['vertical_meters']==pytest.approx(1.5)
+    # Saved versions from before the setting were counted with 1.8 m.
+    assert counted(dict(outlet=.3))['vertical_meters']==pytest.approx(1.2)
+
+
+def test_an_assumed_place_is_marked_and_ends_with_an_answer():
+    from app.schemas.plan_interpretation import PlanGeneratedWiringReview
+    from app.services.bom_display import grouped_rows
+    wire=dict(id='manual-route-0001',disposition='accepted',algorithm='astar',source_device_id='manual-symbol-0002',target_id='manual-symbol-0001',
+        target_kind='device',points=[dict(x=0,y=0),dict(x=100,y=0)],completeness='partial',installation_method='concealed_in_ceiling')
+    shape=lambda **change:PlanGeneratedWiringReview.model_validate(dict(wire,**change)).model_dump()
+    assert shape(place_assumed=True)['place_assumed'] is True
+    assert 'place_assumed' not in shape() and 'place_assumed' not in shape(place_assumed=True,installation_method='concealed_under_floor')
+    row=lambda **change:document_takeoff(dict(symbols=[],generated_wiring=[shape(**change)]),scale=10)[0]
+    assert (row(place_assumed=True)['place_assumed'],row(place_assumed=True)['estimated'],row()['estimated'])==(True,True,False)
+    sure,guess=(dict(r,estimated=True,material_kind='wire',line_total=None) for r in (row(),row(place_assumed=True)))
+    [group]=grouped_rows([sure,dict(guess,path_id='other',path_ids=['other'])])
+    assert group['components'][0]['place_assumed'] is True
+
+
+def test_saving_writes_the_panel_height_and_an_older_version_keeps_its_amounts(monkeypatch):
+    import tests.test_plan_interpretation_api as fixtures
+    from app.models import SymbolLegend
+    from app.services import draft_bom_service
+    fixture=fixtures.PlanInterpretationApiTests
+    fixture.setUpClass()
+    try:
+        case=fixture();case.setUp();case._login()
+        with Session(fixture.engine) as db:
+            db.get(SymbolLegend,fixture.ids['legend']).name='Synthetic testing only panelboard'
+            db.commit()
+        payload=case._review_payload()
+        root=f'/api/floor-plans/{fixture.ids["floor_plan"]}/interpretation'
+        saved=fixture.client.post(root+'/reviews',json=payload)
+        assert saved.status_code==201,saved.text
+        symbol=saved.json()['review']['symbols'][0]
+        assert (symbol['mounting_height_meters'],symbol['mounting_height_source'])==(1.8,'ved_default')
+        assert saved.json()['routing_context']['mounting_defaults']['panel']==1.8
+        seen=[];count=draft_bom_service.document_takeoff
+        monkeypatch.setattr(draft_bom_service,'document_takeoff',lambda *a,**k:seen.append(k['mounting_defaults']) or count(*a,**k))
+        bom=f'/api/projects/{fixture.ids["project"]}/bom'
+        assert fixture.client.get(bom).status_code==200
+        preview=fixture.client.post(bom+f'/preview?floor_plan_id={fixture.ids["floor_plan"]}&processing_job_id={saved.json()["processing_job_id"]}',json=dict(payload,expected_revision_number=1,review_complete=False,approved_for_layout=False,dataset_approval=None))
+        assert preview.status_code==200,preview.text
+        assert ['panel' in heights for heights in seen]==[False,True]
+    finally:
+        fixture.tearDownClass()

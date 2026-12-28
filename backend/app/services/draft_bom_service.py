@@ -195,14 +195,15 @@ def planning_bom(session, user, project_id, *, components, layouts, floor_plan_i
                 f'{dimensions[0]} × {dimensions[1]} mm does not establish image scale. '
                 'Calibrate a known real-world dimension; paths remain source pixels until then.')
         elevation = latest_elevation(session, floor_id)
-        from app.services.application_defaults_service import mounting_defaults
-        items = document_takeoff(document, scale=ppm, mounting_defaults={**mounting_defaults(session),**metric.get('mounting_defaults',{})},
+        from app.services.application_defaults_service import mounting_defaults, saved_mounting_defaults
+        usual_heights = saved_mounting_defaults if review and draft_preview is None else mounting_defaults
+        items = document_takeoff(document, scale=ppm, mounting_defaults={**usual_heights(session),**metric.get('mounting_defaults',{})},
                                 service_height_above_floor=metric.get('service_height_above_floor_meters'),automatic_heights=metric.get('height_mode')=='automatic',floor_elevation=float(elevation.elevation_meters)
                                   if elevation and elevation.elevation_meters is not None else None,
                                   assume_connections=bool(context_for(run.floor_plan_id).get('assumeConnections')))
         for item in items:
             if item['kind'] == 'path':
-                item.update(scale_basis=scale_basis, scale_approved=metric['scale_approved'],measurement_state=metric['measurement_state'],estimated=metric['estimated'] or item.get('height_assumed',False))
+                item.update(scale_basis=scale_basis, scale_approved=metric['scale_approved'],measurement_state=metric['measurement_state'],estimated=metric['estimated'] or item.get('height_assumed',False) or item.get('place_assumed',False))
         missing_drops = {note for item in items for note in item.get('missing_vertical_inputs', [])}
         if missing_drops:
             missing_inputs.append(f'{plan_label}: {len(missing_drops)} attached devices have unmeasured drops/rises. '

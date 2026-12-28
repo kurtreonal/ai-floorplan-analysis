@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_engine
 from app.models import Role, User
-from app.services.application_defaults_service import DefaultsWrite, opening_defaults, retrieve, save
+from app.services.application_defaults_service import DefaultsWrite, mounting_defaults, opening_defaults, retrieve, save, saved_mounting_defaults
 
 
 def test_partial_save_keeps_fields_the_form_did_not_send(monkeypatch):
@@ -29,6 +29,10 @@ def test_partial_save_keeps_fields_the_form_did_not_send(monkeypatch):
                                                     outlet_center_height_meters=0.4))
         settings = second['settings']
         assert settings['outlet_center_height_meters'] == 0.4
+        assert settings['panel_center_height_meters'] == 1.8
+        changed = save(session, ADMIN, DefaultsWrite(expected_revision=second['revision'], panel_center_height_meters=1.6))
+        assert (mounting_defaults(session)['panel'], 'panel' in saved_mounting_defaults(session)) == (1.6, False)
+        second = dict(second, revision=changed['revision'])
         assert (settings['ceiling_height_meters'], settings['planning_conductor_count'],
                 settings['paper_size'], settings['show_wiring']) == (4.5, 2, 'A3', False)
         # The usual size of doors and windows is kept the same way, and a window can't be upside down.

@@ -66,7 +66,7 @@ export function ItemsList({ editor, kind, onKind, find, onFind, onSuggest, onPla
   const lost = kind === 'wiring' ? draft.wirings.filter(wire => wire.origin === 'generated' && wire.disposition === 'rejected' && isHomerun(draft.symbols.find(symbol => symbol.id === wire.source_device_id), presentations)) : []
   const suggested = kind === 'symbol' ? (draft.proposals || []).map(item => item.id) : []
   const symbols = new Map(draft.symbols.map(symbol => [symbol.id, symbol])), homeruns = (problems.find(({ key }) => key === 'suggested')?.items || []).map(({ id: wire }) => draft.wirings.find(row => row.id === wire))
-    .filter(wire => wire.origin === 'generated' && isHomerun(symbols.get(wire.source_device_id), presentations) && wire.installation_method && wire.installation_method !== 'unknown')
+    .filter(wire => wire.origin === 'generated' && isHomerun(symbols.get(wire.source_device_id), presentations))
   const mark = (wires, disposition) => { const ids = new Set(wires.map(wire => wire.id)); editWireNetwork(current => applyWireEdits(current, current.wirings.map(wire => ids.has(wire.id) ? { ...wire, disposition } : wire))) }
   return <>
     <div className="flex flex-col gap-2">

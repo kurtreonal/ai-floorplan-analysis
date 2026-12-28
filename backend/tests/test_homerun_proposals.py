@@ -124,7 +124,7 @@ def test_a_guess_is_never_counted_and_stops_being_one_when_it_is_accepted():
                 target_id='manual-symbol-0001', target_kind='device', assignment_state='unresolved', panel_guess=True,
                 points=[dict(x=1, y=1), dict(x=9, y=1)], completeness='partial')
     counted = lambda **change: apply_connection_estimates(dict(symbols=[], observed_wiring=[], generated_wiring=[dict(wire, **change)]),
-                                                          ceiling_height=3)['generated_wiring'][0].get('assignment_state') is None
+                                                          ceiling_height=3, panel_height=1.8)['generated_wiring'][0].get('assignment_state') is None
     assert not counted() and counted(panel_guess=False)
     assert PlanGeneratedWiringReview.model_validate(wire).model_dump()['panel_guess'] is True
     for change in (dict(assignment_state=None, disposition='accepted'), dict(panel_guess=False)):

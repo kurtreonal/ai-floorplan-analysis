@@ -403,6 +403,11 @@ All outputs are planning and estimation results, not approved electrical designs
   and lie beside each other where they share a path; that is for the screen only.
   The card shows the panel and the route length, marked "suggested". Accept one there, or all of them in
   the wiring list or the material list. Only accepted routes count in the material list; each one ends at the panel as its own circuit, with its own rise to the panel's height.
+  When the drawing does not say where a homerun runs, it counts in the ceiling. When nobody typed the
+  panel's height, the one in Settings → Shared defaults counts (1.8 m to begin with), and saving the plan
+  stores it. The cards and the material list mark both as "estimated" until the Designer chooses the place
+  or types the height. A saved version from before this keeps its amounts; opening it in the editor shows
+  what saving it again would give.
   Above the amounts, the material list says how many homerun wires are not counted yet, how long they
   are, and which homeruns have no wire.
 - A new scan of the same drawing keeps the saved devices and walls. Positions that differ only by a

@@ -1,6 +1,6 @@
 # Homerun to panelboard: automatic route and cost
 
-Status: **approved by the owner, being built** (28 December 2026). R1 to R3 are done; R4 is next. The owner's answers
+Status: **approved by the owner, being built** (28 December 2026). R1 to R4 are done; R5 is next. The owner's answers
 are in section 5.
 
 ## 1. Why no path shows today
@@ -173,9 +173,15 @@ One at a time, in this order. Each one ends with the full checks and a handover 
   shows its reason.
 - Tests: one, several and no panels, two drawings on one sheet, a panel that is removed.
 
-**R4. Heights and place**
-- Files: `application_defaults_service.py`, `device_mounting.py`, `connection_estimates.py`,
-  `frontend/src/features/admin/planDefaults.js`.
+**R4. Heights and place** (done 28 December 2026)
+- Files: `application_defaults_service.py` (`panel_center_height_meters`), `device_mounting.py`,
+  `connection_estimates.py`, `draft_takeoff.py`, `draft_bom_service.py`, `bom_display.py`,
+  `approved_layout_service.py`, `backend/app/schemas/plan_interpretation.py` (`place_assumed` on a wire),
+  `frontend/src/features/admin/planDefaults.js`, `homerunRoutes.js`, `deviceMounting.js`, `wireDrawing.js`,
+  `wireJunctions.js`, `editor/DeviceCard.jsx`, `editor/WireCard.jsx`, `editor/ListsCard.jsx`,
+  `editor/MaterialsList.jsx`, `editor/planTodo.js`.
+- The place is assumed when a route is accepted, not before. A homerun can continue a wire on the drawing,
+  and joined wires need one place, so both get it in the same step.
 - Done when: the panel height is an Admin setting instead of a number in the code; a height the Designer
   typed wins; an assumed height or place is marked "estimated"; saved and approved plans keep their amounts.
 - Tests: `backend/tests` for heights and takeoff, `planDefaults` tests.

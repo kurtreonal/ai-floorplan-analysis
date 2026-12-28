@@ -3,7 +3,9 @@ export function withWiringMethod(wire, method) {
   if (!['concealed_in_ceiling','concealed_under_floor'].includes(method)) return wire
   return { ...wire, installation_method: method,
     line_style: method === 'concealed_under_floor' ? 'dashed' : 'solid',
-    wiring_legend_id: null, wiring_legend_name: null }
+    wiring_legend_id: null, wiring_legend_name: null,
+    // Whoever chooses the place answers for it.
+    ...(wire.place_assumed ? { place_assumed: false } : {}) }
 }
 
 export function snapWiringPoint(point, draft, presentations = {}, threshold = 12) {

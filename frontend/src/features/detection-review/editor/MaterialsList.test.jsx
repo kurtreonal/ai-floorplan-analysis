@@ -72,9 +72,12 @@ it('does not count a wire to a guessed panel, and shows the homerun to answer fo
   fireEvent.click(screen.getByRole('button', { name: 'Show a wire to the panel' })); expect(editor.locateItem).toHaveBeenCalledWith({ kind: 'symbol', id: 'h2' })
   fireEvent.click(screen.getByRole('button', { name: 'Count 1 wire to the panel' })); expect(editor.editWireNetwork.mock.lastCall[0](editor.draft).wirings.map(wire => wire.disposition)).toEqual(['accepted', 'unresolved'])
 })
-it('asks where a wire runs before it can be counted, and shows that wire', () => {
+it('counts a wire in the ceiling, as an estimate, when the drawing does not say where it runs', () => {
   const editor = list(undefined, plan([mark('h1', 0), mark('h2', 0), board], [way('r1', 'h1'), way('r2', 'h2', { installation_method: 'unknown' })]))
-  expect(screen.getByText(/not counted yet. Choose the ceiling or under the floor for 1 of them first/)).toBeTruthy()
-  fireEvent.click(screen.getByRole('button', { name: 'Show a wire to the panel' })); expect(editor.locateItem).toHaveBeenCalledWith({ kind: 'wiring', id: 'r2' })
-  fireEvent.click(screen.getByRole('button', { name: 'Count 1 wire to the panel' })); expect(editor.editWireNetwork.mock.lastCall[0](editor.draft).wirings.map(wire => wire.disposition)).toEqual(['accepted', 'unresolved'])
+  fireEvent.click(screen.getByRole('button', { name: 'Count 2 wires to the panel' }))
+  expect(editor.editWireNetwork.mock.lastCall[0](editor.draft).wirings.map(wire => [wire.disposition, wire.installation_method, wire.place_assumed])).toEqual([['accepted', 'concealed_under_floor', undefined], ['accepted', 'concealed_in_ceiling', true]])
+})
+it.each([[{ place_assumed: true }, ', estimated'], [{ panel_height_assumed: true }, ', estimated'], [{}, '']])('says that a length is estimated when its place or its panel height was assumed (%o)', (more, words) => {
+  list({ planning: { ...planning, display_groups: [{ key: 'w', kind: 'path', name: 'Wiring paths — Ceiling', members: [{ id: 'c1' }], components: [part({ material_kind: 'wire', unit: 'meter', quantity: 12, ...more })] }] } })
+  expect(screen.getByText(content => content.includes(`in the ceiling${words} ×`))).toBeTruthy()
 })

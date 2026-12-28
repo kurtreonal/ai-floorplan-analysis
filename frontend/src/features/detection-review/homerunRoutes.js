@@ -1,5 +1,6 @@
 // The way from a homerun mark to its panel is not on the drawing: the software suggests it. Until a designer
 // accepts it, its end is only meant for the panel. It is not a connection, and nothing here says it is one.
+import { withWiringMethod } from './wireDrawing.js'
 import { updateWireNetwork } from './wireJunctions.js'
 
 export const isHomerun = (symbol, presentations = {}) => Boolean(symbol) && /home.?run/i.test(symbol.class_name || presentations[symbol.id]?.name || '')
@@ -68,13 +69,19 @@ export function withSuggestedEnds(wire, symbols, presentations) {
     device_attachments: [...(wire.device_attachments || []), ...ends.map(({ index, symbol }) => ({ symbol_id: symbol.id, point_index: index }))] }
 }
 
+/** The drawing does not say where this wire runs. VED counts such a way to a panel in the ceiling, as an estimate. */
+export const isPlaceAssumed = wire => Boolean(wire?.place_assumed || isSuggestedWay(wire) && !hasPlace(wire))
+const hasPlace = wire => Boolean(wire.installation_method && wire.installation_method !== 'unknown')
+const isSuggestedWay = wire => Boolean(wire) && live(wire) && wire.origin === 'generated' && wire.target_kind === 'device' && wire.assignment_state === 'unresolved'
+
 export function acceptRoutes(draft, ids, presentations) {
   return ids.reduce((next, id) => {
     const wire = next.wirings.find(item => item.id === id)
     if (!live(wire)) return next
     // Whoever accepts a route also accepts the panel it goes to.
     const answered = isGuess(wire) ? confirmPanels(next, [wire.source_device_id]) : next
-    return updateWireNetwork(answered, { ...withSuggestedEnds(wire, answered.symbols, presentations), panel_guess: false, disposition: 'accepted', assignment_state: null })
+    const placed = hasPlace(wire) ? wire : { ...withWiringMethod(wire, 'concealed_in_ceiling'), place_assumed: true }
+    return updateWireNetwork(answered, { ...withSuggestedEnds(placed, answered.symbols, presentations), panel_guess: false, disposition: 'accepted', assignment_state: null })
   }, draft)
 }
 

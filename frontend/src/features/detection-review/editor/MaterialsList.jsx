@@ -15,9 +15,10 @@ import { LinkButton } from './pills.jsx'
 
 const amount = value => new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(Number(value))
 const PART = { wire: 'Wire', conduit: 'Conduit' }
-/** The server names a group of wires after the place they run along: “Wiring paths — Ceiling”. */
+/** The server names a group of wires after the place they run along: “Wiring paths — Ceiling”.
+ *  It is estimated when nobody said where the wire runs, or how high its panel is. */
 const PLACE = { Ceiling: 'in the ceiling', 'Under floor': 'under the floor' }
-const placeOf = ({ name }) => [PLACE[name.split(' — ')[1]], name.startsWith('Estimated connections') && 'estimated'].filter(Boolean).map(word => `, ${word}`).join('')
+const placeOf = ({ name, components }) => [PLACE[name.split(' — ')[1]], (name.startsWith('Estimated connections') || components.some(part => part.place_assumed || part.panel_height_assumed)) && 'estimated'].filter(Boolean).map(word => `, ${word}`).join('')
 
 /** One line for every material: what it is, how much of it, and what it costs. */
 function lines(planning) {
@@ -37,12 +38,12 @@ function UncountedHomeruns({ editor, onPlacePanel }) {
   if (!draft) return null
   const { waiting, ready, guessed, meters, without, aimless, panels } = uncountedHomeruns({ draft, presentations, scale: state.record.routing_context?.pixels_per_meter })
   const homeruns = count(without.length, 'homerun has', 'homeruns have')
-  const unplaced = waiting.filter(wire => !ready.includes(wire) && !guessed.includes(wire)), some = wires => wires.length < waiting.length ? `${wires.length} of them` : waiting.length === 1 ? 'it' : 'them'
-  const first = guessed.length ? { kind: 'symbol', id: guessed[0].source_device_id } : { kind: 'wiring', id: (unplaced[0] || waiting[0])?.id }
+  const some = wires => wires.length < waiting.length ? `${wires.length} of them` : waiting.length === 1 ? 'it' : 'them'
+  const first = guessed.length ? { kind: 'symbol', id: guessed[0].source_device_id } : { kind: 'wiring', id: waiting[0]?.id }
   return <>
     {waiting.length > 0 && <ProblemRow tall actions={<><Small aria-label="Show a wire to the panel" onClick={() => locateItem(first)}>Show</Small>
       {canEdit && ready.length > 0 && <Small aria-label={`Count ${count(ready.length, 'wire', 'wires')} to the panel`} onClick={() => editWireNetwork(current => acceptRoutes(current, ready.map(wire => wire.id), presentations))}>Count {ready.length < waiting.length ? ready.length : waiting.length === 1 ? 'it' : 'all'}</Small>}</>}>
-      {count(waiting.length, 'wire', 'wires')} to the panel{meters > 0 && `, about ${amount(meters)} m on the plan,`} not counted yet{guessed.length > 0 && `. Confirm the panel for ${some(guessed)} first`}{unplaced.length > 0 && `. Choose the ceiling or under the floor for ${some(unplaced)} first`}</ProblemRow>}
+      {count(waiting.length, 'wire', 'wires')} to the panel{meters > 0 && `, about ${amount(meters)} m on the plan,`} not counted yet{guessed.length > 0 && `. Confirm the panel for ${some(guessed)} first`}</ProblemRow>}
     {without.length > 0 && <ProblemRow tall={panels === 0} actions={<><Small aria-label="Show a homerun without a wire" onClick={() => locateItem({ kind: 'symbol', id: (aimless[0] || without[0]).id })}>Show</Small>{panels === 0 && canEdit && onPlacePanel && <Small onClick={onPlacePanel}>Place the panel</Small>}</>}>
       {homeruns} no wire yet. {panels === 0 ? 'Add the panel to the plan.' : aimless.length ? 'Choose the panel.' : live?.status === 'working' ? 'Working out the wire…' : 'Draw the wire to the panel.'}</ProblemRow>}
   </>

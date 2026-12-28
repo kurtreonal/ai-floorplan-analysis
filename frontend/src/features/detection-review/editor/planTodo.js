@@ -42,13 +42,13 @@ export function wiringProblems({ draft, presentations }) {
 }
 
 /** The wires from the homeruns to their panel that the material list leaves out: `waiting` for a designer's yes
- *  (`ready` are those that can be accepted at once, `guessed` those whose panel is only our guess, `meters` is their length on the plan), and the marks without a wire,
+ *  (`ready` are those that can be accepted now, `guessed` those whose panel is only our guess, `meters` is their length on the plan), and the marks without a wire,
  *  `aimless` when their panel still has to be chosen. */
 export function uncountedHomeruns({ draft, presentations, scale }) {
   const symbols = new Map(draft.symbols.map(symbol => [symbol.id, symbol]))
   const waiting = draft.wirings.filter(wire => live(wire) && wire.origin === 'generated' && isHomerun(symbols.get(wire.source_device_id), presentations) && (wire.assignment_state === 'unresolved' || wire.disposition === 'unresolved'))
   return {
-    waiting, guessed: waiting.filter(isGuess), ready: waiting.filter(wire => !isGuess(wire) && wire.installation_method && wire.installation_method !== 'unknown'),
+    waiting, guessed: waiting.filter(isGuess), ready: waiting.filter(wire => !isGuess(wire)),
     meters: scale > 0 ? waiting.reduce((sum, wire) => sum + (wirePlanMeasure(wire, scale)?.length || 0), 0) : null,
     without: marksWithoutRoute(draft, presentations), aimless: marksWithoutPanel(draft, presentations), panels: powerPanels(draft.symbols, presentations).length,
   }
