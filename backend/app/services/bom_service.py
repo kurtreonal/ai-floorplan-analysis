@@ -139,6 +139,9 @@ def planning_context(bom):
         notes.append(['CUSTOM WIRE PRICE PER METRE (PHP)', planning['wire_price_per_meter']])
     if planning.get('wire_meters_per_unit') is not None:
         notes.append(['WIRE METRES PER PURCHASE UNIT', planning['wire_meters_per_unit']])
+    if any(entry['shared'] for entry in planning.get('homerun_conduits', [])):
+        notes.append(['SHARED CONDUITS', 'Homeruns share a conduit by the wires-per-conduit table of VED. '
+            'An electrician must confirm the current that the wires in one conduit may carry.'])
     notes.extend(['BASIS', note] for note in planning.get('basis', []))
     notes.extend(['MISSING INPUT', note] for note in planning.get('missing_inputs', []))
     return status, notes

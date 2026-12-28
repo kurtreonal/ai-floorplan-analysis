@@ -14,6 +14,24 @@ def _assumed_panel(symbol):
     return symbol.get('mounting_height_source') == 'ved_default' and is_power_panel(symbol.get('class_name') or symbol.get('name'))
 
 
+def _homerun(group, symbols, vertical_of):
+    """What the shared conduits need to know about a counted homerun that ends at its panel, or None."""
+    wire = group[0]
+    if len(group) != 1 or wire['origin'] != 'generated' or wire.get('target_kind') != 'device':
+        return None
+    mark = symbols.get(wire.get('source_device_id'), {})
+    if not re.search(r'home.?run', mark.get('class_name') or mark.get('name') or '', re.I):
+        return None
+    last = len(wire['points'])-1
+    ends = [a for a in wire.get('device_attachments', []) if a['point_index'] in (0, last)
+            and is_power_panel((panel := symbols.get(a['symbol_id'], {})).get('class_name') or panel.get('name'))]
+    if len(ends) != 1:
+        return None
+    return dict(panel_id=ends[0]['symbol_id'], points=wire['points'] if ends[0]['point_index'] else wire['points'][::-1],
+        drop_meters=vertical_of(dict(wire, device_attachments=ends)), separate=bool(wire.get('conduit_separate')),
+        height=(wire.get('height_above_floor_meters'), wire.get('elevation_meters')))
+
+
 def _wire_vertical(wire, symbols, scale, floor_elevation, service_height, automatic, seen, *, issues=None):
     vertical, missing, assumed = 0, [], bool(wire.get('connection_height_assumed'))
     for attachment in wire.get('device_attachments', []):
@@ -106,6 +124,8 @@ def document_takeoff(document, *, scale=None, floor_elevation=None, mounting_def
         place_assumed = any(w.get('place_assumed') for w in group)
         panel_assumed = measured and any(_assumed_panel(symbols.get(a['symbol_id'], {})) for w in group for a in w.get('device_attachments', []))
         quantity = Decimal(str(horizontal + vertical if measured else length)).quantize(Decimal('.0001'), rounding=ROUND_HALF_UP)
+        homerun = _homerun(group, symbols, lambda part: _wire_vertical(part, symbols, scale, floor_elevation,
+            service_height_above_floor, automatic_heights, set())[0]) if measured else None
         rows.append(dict(kind='path', name='Wiring network — conflicting material mappings' if wire.get('takeoff_material_conflict') else wire.get('wiring_legend_name') or 'Wiring path — type not specified',
             connected_layout_categories=sorted({category for member in group for attachment in member.get('device_attachments',[]) if (category:=route_device_layout(symbols.get(attachment['symbol_id'],{}).get('class_name','')))}),
             material_conflict=bool(wire.get('takeoff_material_conflict')),
@@ -117,6 +137,7 @@ def document_takeoff(document, *, scale=None, floor_elevation=None, mounting_def
             quantity=quantity, unit='meter' if measured else 'source pixel',
             horizontal_meters=horizontal, vertical_meters=vertical if measured else None,
             conductor_count=wire.get('conductor_count'),
+            **({'homerun': dict(homerun, scale=scale)} if homerun else {}),
             height_assumed=height_assumed,place_assumed=place_assumed,panel_height_assumed=panel_assumed,
             estimated=height_assumed or place_assumed or any(w.get('connection_assumed') for w in group),
             connection_assumed=any(w.get('connection_assumed') for w in group),

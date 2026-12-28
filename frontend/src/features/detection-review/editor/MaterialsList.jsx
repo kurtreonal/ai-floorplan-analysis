@@ -25,7 +25,7 @@ function lines(planning) {
   return orderNamed(planning.display_groups || []).flatMap(group => {
     const kind = group.kind === 'device' ? 'symbol' : 'wiring', items = (group.members || []).map(member => ({ kind, id: member.id }))
     return group.components.map((part, index) => {
-      const product = part.client_product_name || part.material_name, name = kind === 'symbol' ? legendDescription(group.name) : PART[part.material_kind] || legendDescription(group.name)
+      const product = part.client_product_name || part.material_name, name = kind === 'symbol' ? legendDescription(group.name) : part.shared_conduit ? 'Shared conduit' : PART[part.material_kind] || legendDescription(group.name)
       return { key: `${group.key}:${index}`, kind, items, name, product: product && product !== name ? product : '', quantity: Number(part.quantity), unit: part.unit, place: kind === 'wiring' ? placeOf(group) : '', price: part.unit_price, currency: part.currency, total: part.line_total,
         unscaled: part.unit === 'source pixel', shared: Boolean(part.shared_purchase) && Number(part.quantity) === 0, heights: index === 0 && part.missing_vertical_inputs?.length > 0, meters: part.material_kind === 'conduit' ? Number(part.measured_meters ?? (part.unit === 'meter' ? part.quantity : 0)) : 0 }
     })
@@ -46,6 +46,17 @@ function UncountedHomeruns({ editor, onPlacePanel }) {
       {count(waiting.length, 'wire', 'wires')} to the panel{meters > 0 && `, about ${amount(meters)} m on the plan,`} not counted yet{guessed.length > 0 && `. Confirm the panel for ${some(guessed)} first`}</ProblemRow>}
     {without.length > 0 && <ProblemRow tall={panels === 0} actions={<><Small aria-label="Show a homerun without a wire" onClick={() => locateItem({ kind: 'symbol', id: (aimless[0] || without[0]).id })}>Show</Small>{panels === 0 && canEdit && onPlacePanel && <Small onClick={onPlacePanel}>Place the panel</Small>}</>}>
       {homeruns} no wire yet. {panels === 0 ? 'Add the panel to the plan.' : aimless.length ? 'Choose the panel.' : live?.status === 'working' ? 'Working out the wire…' : 'Draw the wire to the panel.'}</ProblemRow>}
+  </>
+}
+
+/** What was decided about the homeruns that run beside each other. */
+function SharedConduits({ entries = [] }) {
+  const alone = reason => entries.filter(entry => !entry.shared && entry.reason === reason).length, own = number => `${count(number, 'homerun runs', 'homeruns run')} beside another but ${number === 1 ? 'keeps its' : 'keep their'} own conduit`
+  return <>
+    {entries.some(entry => entry.shared) && <Note>Homeruns share a conduit where VED’s table says the wires fit. An electrician must confirm how much current they may carry.</Note>}
+    {alone('too_many') > 0 && <Note>{own(alone('too_many'))}, because the wires do not fit in one.</Note>}
+    {alone('no_wire') > 0 && <Note>{own(alone('no_wire'))}. Choose the wire to see if they can share one.</Note>}
+    {alone('no_number') > 0 && <Note>{own(alone('no_number'))}. VED has not set how many wires fit in one.</Note>}
   </>
 }
 
@@ -72,7 +83,8 @@ export function MaterialsList({ editor, onPrices, onDownload, onUpload, onLayout
       {totals.map(([currency, total]) => <div key={currency} className="flex justify-between gap-3 pt-3 text-[17px] font-bold"><dt>{open ? 'Total so far' : 'Total materials'}</dt><dd className="m-0 tabular-nums">{money(total, currency)}</dd></div>)}
     </dl>}
     {!rows.length && <Note>Nothing to count yet. Devices and wires on the plan show here with their price.</Note>}
-    <Note>{open && rows.length > 0 && 'Some lines have no price or length yet. '}{route > 0 && `The wiring route is ${amount(route)} m long. `}Amounts are estimates for planning.</Note>
+    <Note>{open && rows.length > 0 && 'Some lines have no price or length yet. '}{route > 0 && `${planning.homerun_conduits?.some(entry => entry.shared) ? 'The conduits are' : 'The wiring route is'} ${amount(route)} m long. `}Amounts are estimates for planning.</Note>
+    <SharedConduits entries={planning.homerun_conduits}/>
     {planning.excluded_device_groups > 0 && <Note>This plan counts only devices of its own layout type, so {count(planning.excluded_device_groups, 'type of device is', 'types of device are')} left out. <LinkButton className="-ml-1.5 min-h-7 text-[15px]" onClick={onLayoutTypes}>Layout types</LinkButton></Note>}
     <div className="flex flex-wrap gap-2">
       <SmallButton className="min-h-10.5" onClick={onPrices}>{canEdit ? 'Change the prices' : 'Open the full list'}</SmallButton>

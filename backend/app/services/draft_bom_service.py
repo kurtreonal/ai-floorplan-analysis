@@ -60,7 +60,8 @@ def planning_bom(session, user, project_id, *, components, layouts, floor_plan_i
                  conduit_material_id=None, wire_material_id=None, paper_size=None,
                  custom_width_mm=None, custom_height_mm=None, wire_meters_per_unit=None, wire_price_per_meter=None,
                  conduit_price_per_meter=None, scale_denominator=None,
-                 draft_preview=None, device_materials=None, purchase_pricing=None):
+                 draft_preview=None, device_materials=None, purchase_pricing=None, saved_version=None):
+    """`saved_version` is the saved plan that `draft_preview` was made from, when it is no plan on screen."""
     dimensions = paper_dimensions(paper_size, custom_width_mm, custom_height_mm) if paper_size else None
     now = datetime.now(timezone.utc).replace(tzinfo=None)
     materials = []
@@ -158,6 +159,8 @@ def planning_bom(session, user, project_id, *, components, layouts, floor_plan_i
     scales = latest_scales(session, [r.floor_plan_page_id for r,_,_ in runs])
     legends = {l.id:l for l in session.scalars(select(SymbolLegend).where(SymbolLegend.is_active.is_(True)))}
     missing_inputs = []
+    from app.services.shared_conduits import fill_table, share_conduits
+    live_table, saved_tables = fill_table(pair_rules), {}
     for run, floor_id, filename in runs:
         from app.services.plan_naming_service import shown_name
         plan_label = shown_name(session, session.get(FloorPlan, run.floor_plan_id))  # never the database id (A-14)
@@ -173,6 +176,9 @@ def planning_bom(session, user, project_id, *, components, layouts, floor_plan_i
         if 'symbols' not in document:
             document['symbols'] = [dict(id=s.id, disposition='unresolved', symbol_legend_id=None)
                                    for s in candidate.payload.symbols.items]
+        saved = saved_version if draft_preview is not None else document if review else None
+        if saved is not None:
+            saved_tables[run.floor_plan_id] = saved.get('conduit_fill') or {}
         name_draft_symbols(document, candidate, legends)
         if draft_preview is None:
             document = annotate_wiring(session, candidate, document, drawing_name=filename)
@@ -196,7 +202,7 @@ def planning_bom(session, user, project_id, *, components, layouts, floor_plan_i
                 'Calibrate a known real-world dimension; paths remain source pixels until then.')
         elevation = latest_elevation(session, floor_id)
         from app.services.application_defaults_service import mounting_defaults, saved_mounting_defaults
-        usual_heights = saved_mounting_defaults if review and draft_preview is None else mounting_defaults
+        usual_heights = saved_mounting_defaults if saved is not None else mounting_defaults
         items = document_takeoff(document, scale=ppm, mounting_defaults={**usual_heights(session),**metric.get('mounting_defaults',{})},
                                 service_height_above_floor=metric.get('service_height_above_floor_meters'),automatic_heights=metric.get('height_mode')=='automatic',floor_elevation=float(elevation.elevation_meters)
                                   if elevation and elevation.elevation_meters is not None else None,
@@ -352,6 +358,8 @@ def planning_bom(session, user, project_id, *, components, layouts, floor_plan_i
             if row.get('conductor_count') is None and is_single_conductor(*row_product_text(row)):
                 row.update(conductor_count=row['default_conductor_count'],conductor_count_assumed=True,estimated=True)
         apply_conductor_quantity(row)
+    result['items'],homerun_conduits=share_conduits(result['items'],pair_rules,lambda plan_id:scoped_catalog(scopes[plan_id]),
+        lambda plan_id:saved_tables.get(plan_id,live_table))
     purchase_quantities(result['items'],materials,{},overrides_by_plan={key:purchase_prices(value.get('purchasePricing')) for key,value in scopes.items()},
         catalogs_by_plan={key:{m['id']:m for m in scoped_catalog(value)} for key,value in scopes.items()})
     for row in result['items']:
@@ -395,7 +403,7 @@ def planning_bom(session, user, project_id, *, components, layouts, floor_plan_i
                 conduit_materials=choices, selected_conduit_material_id=conduit_material_id, requested_paper_size=paper_size,
                 device_groups=device_groups,selected_device_materials=selected_devices,
                 wire_materials=[dict({k: m[k] for k in ('id','code','name','unit','unit_price','currency')},brand=product_brand(m),meters_per_unit=wire_unit_length(m)) for m in wire_choices(approved_materials) if wire_allowed(m,effective_choice.get('layoutType'))],
-                wire_conduit_pairs=pair_rules,
+                wire_conduit_pairs=pair_rules,homerun_conduits=homerun_conduits,
                 selected_wire_material_id=wire_material_id,
                 wire_meters_per_unit=wire_meters_per_unit, wire_price_per_meter=wire_price_per_meter,
                 custom_width_mm=custom_width_mm, custom_height_mm=custom_height_mm,

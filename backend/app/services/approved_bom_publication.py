@@ -82,13 +82,13 @@ CAPTURED_FIELDS={'kind','name','material_kind','material_id','material_name','ma
 def capture_plan(db,admin,project_id,review_id):
     """The BOM rows captured for one saved draft revision, as publishing stores them."""
     from app.services.draft_bom_service import planning_bom
-    from app.services.interpretation_records import PlanInterpretationError
+    from app.services.interpretation_records import PlanInterpretationError,_review_document
     review=db.get(Review,review_id)
     run=db.get(Run,review.interpretation_run_id)
     try:
         # Use this saved draft directly. Canonical-layout lookup is unrelated
         # and its legacy failure handler can roll back an approval transaction.
-        planning=planning_bom(db,admin,project_id,components=[],layouts=[],floor_plan_id=run.floor_plan_id,processing_job_id=run.processing_job_id,draft_preview=preview(review,run))
+        planning=planning_bom(db,admin,project_id,components=[],layouts=[],floor_plan_id=run.floor_plan_id,processing_job_id=run.processing_job_id,draft_preview=preview(review,run),saved_version=_review_document(review))
     except (ValueError,PlanInterpretationError):
         raise HTTPException(422,'Open the saved proposal in its workspace and save its current revision before publishing the BOM.') from None
     from app.services.approved_draft_presentation import current_sizes

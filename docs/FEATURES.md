@@ -408,6 +408,15 @@ All outputs are planning and estimation results, not approved electrical designs
   stores it. The cards and the material list mark both as "estimated" until the Designer chooses the place
   or types the height. A saved version from before this keeps its amounts; opening it in the editor shows
   what saving it again would give.
+  Homeruns that run along the same path to the same panel share a conduit when their wires fit. How many
+  fit comes from "Homeruns in one conduit" on the Admin's page Prices and materials → Wire and conduit: the
+  most wires of that product in each conduit size. The app suggests no numbers. It takes the next bigger
+  size of the same kind of conduit when needed. Without a number, or when nothing fits, each homerun keeps
+  its own conduit and the material list says why. The homeruns with the longest common path are put
+  together first. The mark's card says "Shared with 2 homeruns"; the Designer can give one its own conduit
+  and let it share again. Circuits and wires stay separate. The app does not check how much current the
+  wires may carry, so the list says that an electrician must confirm it. Saving a plan with counted
+  homeruns stores the numbers it used, so a later change in the table leaves saved and approved plans alone.
   Above the amounts, the material list says how many homerun wires are not counted yet, how long they
   are, and which homeruns have no wire.
 - A new scan of the same drawing keeps the saved devices and walls. Positions that differ only by a

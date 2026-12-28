@@ -7,7 +7,7 @@ import { Input } from '../../../components/ui/input.jsx'
 import { NativeSelect } from '../../../components/ui/native-select.jsx'
 import { detachDevice } from '../deviceConnections.js'
 import { relatedSymbolIds } from '../devicePresentation.js'
-import { acceptRoutes, choosePanel, confirmPanels, isGuess, isHomerun, isPlaceAssumed, isPowerPanelName, marksWithoutPanel, marksWithoutRoute, powerMarks, powerPanels, whyNoRoute } from '../homerunRoutes.js'
+import { acceptRoutes, choosePanel, confirmPanels, isGuess, isHomerun, isPlaceAssumed, isPowerPanelName, keepApart, marksWithoutPanel, marksWithoutRoute, powerMarks, powerPanels, whyNoRoute } from '../homerunRoutes.js'
 import { roomAt } from '../deviceScores.js'
 import { CardMore, CardTitle, Facts, Note, NumberField, Pair, PointFields, Question, SmallButton } from './CardParts.jsx'
 import { PlacementHint } from './PlacementHint.jsx'
@@ -25,8 +25,18 @@ const NO_ROUTE = {
   none: ['No wire to the panel yet', 'Draw the wire from this mark to its panel.'],
 }
 
+/** Which conduit an accepted homerun runs in, when others run beside it. The server decides with VED's table. */
+function ConduitOf({ run, sharing, canEdit, onKeepApart }) {
+  if (!sharing && !run.conduit_separate) return null
+  const others = sharing?.shared ? sharing.path_ids.length - 1 : 0
+  const why = { no_wire: 'Its own, until the wire is chosen', too_many: 'Its own. The wires do not fit in one conduit' }
+  const said = run.conduit_separate ? 'Its own, as you chose' : others ? `Shared with ${others === 1 ? 'another homerun' : `${others} homeruns`}` : why[sharing.reason] || 'Its own. VED has not set how many wires fit in one conduit'
+  return <div className="flex flex-col items-start gap-1.5"><span className="text-[15px] font-semibold">Conduit</span><p className="m-0">{said}</p>
+    {canEdit && (run.conduit_separate || others > 0) && <SmallButton onClick={() => onKeepApart(!run.conduit_separate)}>{run.conduit_separate ? 'Let it share' : 'Give it its own'}</SmallButton>}</div>
+}
+
 export function DeviceCard({ editor, moving, onMove, onPlacePanel }) {
-  const { canEdit, draft, state, scores, presentations, toCheck, selectedEntity: device, focusDeviceHeight, updateSymbol, updateDeviceType, removeSymbol, pushDraft, homeruns, openProduct, selected, editWireNetwork } = editor
+  const { canEdit, draft, state, scores, presentations, toCheck, selectedEntity: device, focusDeviceHeight, updateSymbol, updateDeviceType, removeSymbol, pushDraft, homeruns, openProduct, selected, editWireNetwork, studioBOM } = editor
   const id = useId(), type = useRef(null), about = presentations[device.id]
   const asked = toCheck.some(symbol => symbol.id === device.id), others = relatedSymbolIds(draft.symbols, device.id, state.record).length - 1
   // An answer about one doubtful device is not an answer about the others like it.
@@ -81,6 +91,7 @@ export function DeviceCard({ editor, moving, onMove, onPlacePanel }) {
           : !homerun && <NumberField id={`${id}-height`} data-device-height autoFocus={focusDeviceHeight} label="Height, m" max={100} step="0.01" placeholder={untyped ? String(usual) : undefined} hint={untyped ? 'Estimated. Type the real height.' : undefined} value={device.mounting_height_meters} onChange={value => updateSymbol({ ...device, mounting_height_meters: value, mounting_reference: device.mounting_reference || (device.mounting_height_meters == null ? 'device_center' : 'legacy_unspecified'), mounting_height_source: 'designer' })}/>}
         {about?.family !== 'panel' && <div className="flex flex-col gap-1.5"><span className="text-[15px] font-semibold">To the panel</span><p className="m-0 flex min-h-11 items-center">{way}</p></div>}
       </Pair>
+      {homerun && run && !open && <ConduitOf run={run} canEdit={canEdit} sharing={studioBOM?.planning?.homerun_conduits?.find(entry => entry.path_ids.includes(run.id))} onKeepApart={apart => editWireNetwork(current => keepApart(current, run.id, apart))}/>}
       {canEdit && <div className="flex flex-wrap gap-2"><SmallButton aria-pressed={moving} variant={moving ? 'secondary' : 'outline'} onClick={onMove}>{moving ? 'Stop moving' : 'Move'}</SmallButton><SmallButton onClick={() => openProduct(selected)}>Brand and product</SmallButton><SmallButton variant="destructive" onClick={() => removeSymbol(device.id)}>Remove</SmallButton></div>}
       {canEdit && device.disposition === 'added' && device.symbol_legend_id && <PlacementHint key={`${device.symbol_legend_id}:${place}`} floorPlanId={state.record.floor_plan_id} legendId={device.symbol_legend_id} room={place}/>}
       <CardMore open={focusDeviceHeight}>

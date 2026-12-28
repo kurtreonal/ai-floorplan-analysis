@@ -260,6 +260,12 @@ def append_interpretation_review(
         document=annotate_wiring(session,candidate,document,drawing_name=drawing_name)
         document = connect_touching_endpoints(candidate, document)
         generated = document['generated_wiring']
+        # The wires-per-conduit numbers this version was counted with, so that its amounts stay when VED changes them.
+        from app.services.application_defaults_service import effective
+        from app.services.shared_conduits import rules_to_keep
+        kept_rules = rules_to_keep(document, effective(session)['wire_conduit_pairs'])
+        if kept_rules:
+            document['conduit_fill'] = kept_rules
         from app.geometry.wire_network import wire_networks
         try:
             wire_networks(document.get('observed_wiring', []) + [dict(w,origin='generated') for w in generated])

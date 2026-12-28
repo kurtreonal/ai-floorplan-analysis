@@ -18,7 +18,7 @@ import { useLoaded } from '../../lib/useLoaded.js'
 import { useSend } from '../../lib/useSend.js'
 import { orderList } from '../../utils/listOrder.js'
 import { PairPanel } from './PairPanel.jsx'
-import { allowedConduits, brokenPairs, pairProducts } from './wirePairs.js'
+import { allowedConduits, brokenPairs, conduitSizes, pairProducts } from './wirePairs.js'
 
 const PAGE = 15
 const GONE = 'No longer in the catalog'
@@ -42,7 +42,7 @@ export function AdminWiringPairs() {
   const { wires, conduits, byId } = products
   const pairs = record.settings.wire_conduit_pairs || []
   const paired = new Set(pairs.map(pair => pair.wire_material_id)), lone = wires.filter(wire => !paired.has(wire.id))
-  const broken = brokenPairs(pairs, byId)
+  const broken = brokenPairs(pairs, byId), sizeName = new Map(conduitSizes(conduits, { conduit_fill: pairs.flatMap(pair => pair.conduit_fill || []) }).map(size => [size.inches, size.label]))
   const nameOf = id => byId.get(id)?.name || GONE
   const rows = orderList(pairs.map(pair => ({ id: pair.wire_material_id, pair, name: nameOf(pair.wire_material_id), code: byId.get(pair.wire_material_id)?.code, conduit: nameOf(pair.conduit_material_id) })), row => row.name)
   const found = rows.filter(row => matches({ label: `${row.name} ${row.conduit}`, description: row.code }, typed)), shown = found.slice(0, limit)
@@ -95,7 +95,7 @@ export function AdminWiringPairs() {
         </TableRow></TableHeader>
         <TableBody>{shown.map(({ id, pair, name, code, conduit }) => <TableRow key={id} className={note?.id === id ? 'animate-lit' : undefined}>
           <th scope="row" className="py-3 pr-4 text-left align-top font-normal wrap-anywhere"><span className="font-semibold">{name}</span><span className="block text-[15px] text-muted-foreground">{code}</span><span className="mt-1 hidden @max-[760px]:block">{conduit}</span></th>
-          <TableCell className="pr-4 align-top wrap-anywhere @max-[760px]:hidden">{conduit}{pair.under_floor_conduit_material_id && pair.under_floor_conduit_material_id !== pair.conduit_material_id && <span className="mt-0.5 block text-[15px] text-muted-foreground">Under the floor: {nameOf(pair.under_floor_conduit_material_id)}</span>}</TableCell>
+          <TableCell className="pr-4 align-top wrap-anywhere @max-[760px]:hidden">{conduit}{pair.under_floor_conduit_material_id && pair.under_floor_conduit_material_id !== pair.conduit_material_id && <span className="mt-0.5 block text-[15px] text-muted-foreground">Under the floor: {nameOf(pair.under_floor_conduit_material_id)}</span>}{pair.conduit_fill?.length > 0 && <span className="mt-0.5 block text-[15px] text-muted-foreground">Shared by homeruns: {pair.conduit_fill.map(limit => `${limit.max_wires} wires in ${sizeName.get(limit.nominal_inches)}`).join(', ')}</span>}</TableCell>
           <TableCell className="align-top @max-[980px]:hidden">{allowedConduits(pair).filter(option => byId.has(option)).length} of {conduits.length}</TableCell>
           <TableCell className="align-top @max-[1180px]:hidden">{pair.conductor_count ?? <span className="text-muted-foreground">As planned</span>}</TableCell>
           <TableCell className="pr-4 align-top @max-[980px]:hidden"><Badge variant={pair.assumed ? 'warning' : 'success'}>{pair.assumed ? 'Planning guess' : 'Checked by VED'}</Badge><span className="mt-1 line-clamp-2 text-[15px] text-muted-foreground">{pair.specification}</span></TableCell>

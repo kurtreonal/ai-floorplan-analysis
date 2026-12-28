@@ -261,6 +261,7 @@ class PlanObservedWiringReview(PlanSchema):
         if not (self.place_assumed and self.installation_method == 'concealed_in_ceiling'): value.pop('place_assumed', None)
         # A route that is accepted has an answer, so its panel is no guess any more.
         if not (value.get('panel_guess') and value.get('assignment_state')): value.pop('panel_guess', None)
+        if not value.get('conduit_separate'): value.pop('conduit_separate', None)
         if value.get('assignment_state') is None: value.pop('assignment_state',None)
         if self.height_above_floor_meters is None:value.pop('height_above_floor_meters',None)
         if self.conductor_count is None:value.pop('conductor_count',None)
@@ -277,6 +278,8 @@ class PlanGeneratedWiringReview(PlanObservedWiringReview):
     assignment_state: Literal['unresolved'] | None = None
     # The plan has several panels and the software picked this one. A designer still has to confirm it.
     panel_guess: StrictBool = False
+    # A designer's choice: this homerun keeps its own conduit, also where it could share one.
+    conduit_separate: StrictBool = False
 
     @model_validator(mode="after")
     def generated_identity(self):

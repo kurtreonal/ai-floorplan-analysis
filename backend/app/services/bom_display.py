@@ -52,6 +52,7 @@ def grouped_rows(rows):
                     line_total=Decimal(0) if row.get('line_total') is not None else None))
             method = {'concealed_in_ceiling':'Ceiling','concealed_under_floor':'Under floor'}.get(entry[0].get('installation_method'))
             name = entry[0]['name'] if entry[0]['kind']=='device' else 'Wiring paths'+(' — '+method if method else '')
+            if entry[0].get('shared_conduit'):name='Shared conduit'+(' — '+method if method else '')
             if entry[0].get('connection_assumed'):name='Estimated connections'+(' — '+method if method else '')
             groups[key] = dict(key=key,kind=entry[0]['kind'],name=name,layout_category=entry[0].get('layout_category'),components=components,members=[],costs={})
         group = groups[key]

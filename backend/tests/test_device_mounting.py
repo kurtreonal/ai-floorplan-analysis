@@ -142,7 +142,11 @@ def test_an_assumed_place_is_marked_and_ends_with_an_answer():
 def test_saving_writes_the_panel_height_and_an_older_version_keeps_its_amounts(monkeypatch):
     import tests.test_plan_interpretation_api as fixtures
     from app.models import SymbolLegend
-    from app.services import draft_bom_service
+    from app.models import FloorPlanInterpretationReview,User
+    from app.services import draft_bom_service,shared_conduits
+    from app.services.approved_bom_publication import capture_plan
+    kept={'1':[dict(nominal_inches=.5,max_wires=3)]}
+    monkeypatch.setattr(shared_conduits,'rules_to_keep',lambda document,pairs:kept)
     fixture=fixtures.PlanInterpretationApiTests
     fixture.setUpClass()
     try:
@@ -157,12 +161,20 @@ def test_saving_writes_the_panel_height_and_an_older_version_keeps_its_amounts(m
         symbol=saved.json()['review']['symbols'][0]
         assert (symbol['mounting_height_meters'],symbol['mounting_height_source'])==(1.8,'ved_default')
         assert saved.json()['routing_context']['mounting_defaults']['panel']==1.8
+        tables=[];share=shared_conduits.share_conduits
+        monkeypatch.setattr(shared_conduits,'share_conduits',lambda rows,pairs,catalog,table:tables.append(table(fixture.ids['floor_plan'])) or share(rows,pairs,catalog,table))
         seen=[];count=draft_bom_service.document_takeoff
         monkeypatch.setattr(draft_bom_service,'document_takeoff',lambda *a,**k:seen.append(k['mounting_defaults']) or count(*a,**k))
         bom=f'/api/projects/{fixture.ids["project"]}/bom'
         assert fixture.client.get(bom).status_code==200
         preview=fixture.client.post(bom+f'/preview?floor_plan_id={fixture.ids["floor_plan"]}&processing_job_id={saved.json()["processing_job_id"]}',json=dict(payload,expected_revision_number=1,review_complete=False,approved_for_layout=False,dataset_approval=None))
         assert preview.status_code==200,preview.text
-        assert ['panel' in heights for heights in seen]==[False,True]
+        # The Admin approves the saved version, so the Client's cost is counted like that version, not like a new one.
+        with Session(fixture.engine) as db:
+            review=db.query(FloorPlanInterpretationReview).order_by(FloorPlanInterpretationReview.id.desc()).first()
+            assert json.loads(review.review_json)['conduit_fill']==kept
+            capture_plan(db,db.get(User,fixture.ids['admin']),fixture.ids['project'],review.id)
+        assert ['panel' in heights for heights in seen]==[False,True,False]
+        assert tables==[kept,{},kept]
     finally:
         fixture.tearDownClass()

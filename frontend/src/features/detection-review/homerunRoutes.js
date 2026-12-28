@@ -85,6 +85,9 @@ export function acceptRoutes(draft, ids, presentations) {
   }, draft)
 }
 
+/** Homeruns share a conduit where VED's table says that their wires fit. The designer can keep one apart, or let it share again. */
+export const keepApart = (draft, id, apart) => ({ ...draft, wirings: draft.wirings.map(wire => wire.id === id ? { ...wire, conduit_separate: apart } : wire) })
+
 /** A wire of the software that nobody changed or answered yet. Its start on a mark is its own. */
 export const isUntouched = wire => Boolean(live(wire)) && wire.origin === 'generated' && wire.algorithm === 'astar' && wire.disposition === 'unresolved' && !wire.auto_connect_disabled_endpoints?.length
   && (wire.device_attachments || []).every(contact => contact.point_index === 0 && contact.symbol_id === wire.source_device_id && contact.terminal_id === 'design-anchor')
