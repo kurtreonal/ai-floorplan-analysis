@@ -43,7 +43,7 @@ function MaterialsCard({ editor, projectId, floorPlanId }) {
 }
 
 /** The right side of the editor. Nothing is open until something is chosen or the lists are asked for. */
-export function EditorSide({ editor, moving, onMove, onLookInside, onPrices, onDownload, onUpload, onLayoutTypes, onSuggest, ...plan }) {
+export function EditorSide({ editor, moving, onMove, onLookInside, onPrices, onDownload, onUpload, onLayoutTypes, onSuggest, onPlacePanel, ...plan }) {
   const { canEdit, lists, setLists, scalePanel, selected, setSelected, selectedEntity, multiple, productItem, materialField } = editor
   const [find, setFind] = useState(''), [kind, setKind] = useState('symbol'), last = useRef(null), side = useRef(null)
   const listed = lists && lists !== 'materials' ? lists : kind, item = multiple ? 'several' : selectedEntity ? `${selected.kind}:${selected.id}` : null
@@ -62,14 +62,14 @@ export function EditorSide({ editor, moving, onMove, onLookInside, onPrices, onD
     const [label, Card] = multiple ? ['What you chose', SeveralCard] : CARDS[selected.kind]
     return <div ref={side} className="contents"><EditorCard label={label} onClose={shut}>
       {lists && <LinkButton data-back onClick={back} className="-mt-2 -mb-2 -ml-2 flex items-center gap-1 self-start no-underline"><Icon name="back" className="size-4.5"/>{lists === 'materials' ? 'Material list' : `All ${LISTS.find(([value]) => value === listed)[1].toLowerCase()}`}</LinkButton>}
-      <Card key={item} editor={editor} moving={moving} onMove={onMove} onLookInside={onLookInside}/>
+      <Card key={item} editor={editor} moving={moving} onMove={onMove} onLookInside={onLookInside} onPlacePanel={onPlacePanel}/>
     </EditorCard></div>
   }
   if (!lists) return <button type="button" id="lists" onClick={() => setLists(kind)} className={cn(floating, 'absolute top-19.5 right-3.5 z-5 flex min-h-11 cursor-pointer items-center gap-2 rounded-3xl px-4 font-semibold transition-colors duration-150 hover:bg-accent focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring @max-[1050px]/ed:top-31 @max-[900px]/ed:top-auto @max-[900px]/ed:right-2 @max-[900px]/ed:bottom-3 @max-[900px]/ed:size-11.5 @max-[900px]/ed:justify-center @max-[900px]/ed:p-0')}><Icon name="list"/><span className="@max-[900px]/ed:sr-only">Lists</span></button>
   return <div ref={side} className="contents"><Tabs className="contents" value={lists === 'materials' ? 'materials' : 'items'} onValueChange={next => setLists(next === 'materials' ? next : kind)}>
     <EditorCard label="Lists" onClose={shut} header={<TabsList aria-label="Lists" className="shrink-0 gap-3.5 pr-11 pl-4.5 *:text-[15px] *:whitespace-nowrap"><TabsTrigger value="items">{LISTS.find(([value]) => value === listed)[1]}</TabsTrigger><TabsTrigger value="materials">Material list</TabsTrigger></TabsList>}>
-      {lists === 'materials' ? <MaterialsList editor={editor} onPrices={onPrices} onDownload={onDownload} onUpload={onUpload} onLayoutTypes={onLayoutTypes}/>
-        : <ItemsList editor={editor} kind={listed} onKind={next => { setKind(next); setLists(next) }} find={find} onFind={setFind} onSuggest={onSuggest}/>}
+      {lists === 'materials' ? <MaterialsList editor={editor} onPrices={onPrices} onDownload={onDownload} onUpload={onUpload} onLayoutTypes={onLayoutTypes} onPlacePanel={onPlacePanel}/>
+        : <ItemsList editor={editor} kind={listed} onKind={next => { setKind(next); setLists(next) }} find={find} onFind={setFind} onSuggest={onSuggest} onPlacePanel={onPlacePanel}/>}
     </EditorCard>
   </Tabs></div>
 }

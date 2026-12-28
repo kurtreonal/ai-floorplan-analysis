@@ -33,6 +33,8 @@ export function useHomerunRoutes({ enabled, floorPlanId, runId, draft, presentat
     /** The server worked out the routes of this plan itself, when it was opened or saved. */
     begin: known => setState({ known, failed: null, notes: null }),
     retry: () => setState(current => ({ ...current, failed: null })),
+    /** Asks once more, also when the plan did not change. */
+    again: () => setState(current => ({ ...current, known: null, failed: null })),
   }))
   return { status: asking ? 'working' : failed ? 'failed' : 'ready', notes: state.notes, ...actions }
 }

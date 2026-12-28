@@ -3,7 +3,7 @@ import { FormField } from '../../../components/ui/form-field.jsx'
 import { Input } from '../../../components/ui/input.jsx'
 import { NativeSelect } from '../../../components/ui/native-select.jsx'
 import { cn } from '../../../lib/utils.js'
-import { withSuggestedEnds } from '../homerunRoutes.js'
+import { acceptRoutes, isGuess, withSuggestedEnds } from '../homerunRoutes.js'
 import { wiringCheck } from '../wiringCheck.js'
 import { WireDeviceConnections } from '../WireDeviceConnections.jsx'
 import { withWiringMethod } from '../wireDrawing.js'
@@ -17,10 +17,11 @@ import { deviceTitles } from './planTodo.js'
 const ORIGIN = wire => wire.origin === 'generated' ? 'Suggested by the software' : wire.path_origin === 'manual' ? 'Drawn by hand' : 'Read from the drawing'
 
 /** The one thing about a wire that waits for an answer, or null. */
-function wireQuestion({ row, placed, estimated }) {
+function wireQuestion({ row, placed, estimated, panel }) {
   if (!placed) return { title: 'Where does this wire run?', text: 'Choose the ceiling or the floor below. Its length and price depend on it.' }
   if (row.broken) return { title: 'This wire leads to a device that is gone', text: 'Choose another device for its end, or remove the wire.', repair: true }
   if (row.open.length) return { title: row.open.length > 1 ? 'Both ends of this wire are loose' : `The ${row.open[0] === 0 ? 'start' : 'end'} of this wire is loose`, text: 'Drag the loose end onto a device or another wire, or choose the device below.', repair: true }
+  if (panel) return { title: `Does this wire go to ${panel}?`, text: 'Our guess: its way is the shortest. Accept it, or choose another panel on the card of the homerun.', accept: true, guess: true }
   if (row.proposal || row.wire.assignment_state === 'unresolved') return { title: 'Is this route right?', text: estimated ? 'The software suggested it, and the material list already counts it.' : 'The software suggested it. Accept it, or move its corners first.', accept: true }
   return null
 }
@@ -30,14 +31,14 @@ export function WireCard({ editor }) {
   const id = useId(), titles = useMemo(() => deviceTitles({ draft, presentations }), [draft, presentations])
   const context = state.record.routing_context, measure = wirePlanMeasure(wire, context?.pixels_per_meter), scaled = context?.pixels_per_meter > 0
   const placed = Boolean(wire.installation_method && wire.installation_method !== 'unknown'), estimated = Boolean(studioBOM?.planning?.material_selection?.assumeConnections)
-  const question = canEdit && wireQuestion({ row: wiringCheck([wire], [], draft.symbols, presentations)[0] || { open: [], wire }, placed, estimated }), busy = saveState.status === 'saving'
+  const question = canEdit && wireQuestion({ row: wiringCheck([wire], [], draft.symbols, presentations)[0] || { open: [], wire }, placed, estimated, panel: isGuess(wire) && titles[wire.target_id] }), busy = saveState.status === 'saving'
   const unclear = (state.record.candidate.payload.observed_routes?.connections || []).filter(contact => contact.from_ref === `segment:${wire.id}` && contact.ambiguity === 'ambiguous')
   const targets = measurementFocus.targets || measurementTargets
   return <>
     <CardTitle note={ORIGIN(wire)}>{measure && scaled ? `Wire, ${measure.length.toFixed(1)} m long` : 'Wire'}</CardTitle>
     {question && <Question title={question.title} actions={(question.accept || question.repair && !estimated) && <>
-      {question.accept && <SmallButton variant="secondary" onClick={() => updateSelected({ ...withSuggestedEnds(wire, draft.symbols, presentations), disposition: 'accepted', assignment_state: null })}>Accept this wire</SmallButton>}
-      {!estimated && studioBOM?.planning && <SmallButton data-connection-defaults disabled={saveState.status === 'assuming'} onClick={useConnectionDefaults}>Count it as an estimate</SmallButton>}
+      {question.accept && <SmallButton variant="secondary" onClick={() => question.guess ? editWireNetwork(current => acceptRoutes(current, [wire.id], presentations)) : updateSelected({ ...withSuggestedEnds(wire, draft.symbols, presentations), disposition: 'accepted', assignment_state: null })}>Accept this wire</SmallButton>}
+      {!estimated && !question.guess && studioBOM?.planning && <SmallButton data-connection-defaults disabled={saveState.status === 'assuming'} onClick={useConnectionDefaults}>Count it as an estimate</SmallButton>}
     </>}>{question.text}</Question>}
     {unclear.length > 0 && <Note role="note">The drawing does not show clearly which device this wire touches. Choose it below instead of guessing.</Note>}
     <fieldset disabled={!canEdit} className="m-0 flex min-w-0 flex-col gap-3.5 border-0 p-0">

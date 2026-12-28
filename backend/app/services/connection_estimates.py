@@ -9,6 +9,7 @@ from app.geometry.wire_network import wire_networks
 def apply_connection_estimates(document,*,ceiling_height):
     prepared=deepcopy(document)
     proposals=[w for w in prepared.get('generated_wiring',[]) if w.get('assignment_state')=='unresolved'
+        and not w.get('panel_guess')  # Never counted before a designer confirms the panel.
         and w.get('disposition') in ('accepted','corrected','added') and not w.get('suppression_reason')]
     if not proposals:return prepared
     active=[w for w in prepared.get('observed_wiring',[]) if w.get('disposition')!='rejected' and not w.get('suppression_reason')]

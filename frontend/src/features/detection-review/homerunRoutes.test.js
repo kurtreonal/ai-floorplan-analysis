@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { moveConnectedDevice } from './deviceConnections.js'
-import { routeToPanel, wiringProblems } from './editor/planTodo.js'
-import { acceptRoutes, choosePanel, isSuggestedRoute, marksWithoutPanel, powerPanels, routeKey, suggestedEnds, withoutSuggestions, withRoutes } from './homerunRoutes.js'
+import { deviceTitles, routeToPanel, uncountedHomeruns, wiringProblems } from './editor/planTodo.js'
+import { acceptRoutes, choosePanel, confirmPanels, isGuess, isSuggestedRoute, marksWithoutPanel, powerPanels, routeKey, suggestedEnds, whyNoRoute, withoutSuggestions, withRoutes } from './homerunRoutes.js'
 import { initialWiringDraft } from './observedWiringDraft.js'
 import { wiringCheck } from './wiringCheck.js'
 import { wiringComponents } from './connectedWiring.js'
@@ -82,6 +82,55 @@ describe('a plan with several panels', () => {
     expect(wiringProblems({ draft: { ...chosen, wirings: [{ ...arrow, device_attachments: [...arrow.device_attachments, { symbol_id: 'mark', point_index: 1 }] }] }, presentations: names }).map(problem => problem.key)).not.toContain('way')
     expect(marksWithoutPanel({ ...chosen, symbols: chosen.symbols.map(symbol => symbol.id === 'panel-2' ? { ...symbol, disposition: 'rejected' } : symbol) }, names)).toEqual([])
     expect(chosen.symbols.find(symbol => symbol.id === 'outlet')).not.toHaveProperty('homerun_panel_id')
+  })
+})
+
+describe('a panel that the software guessed', () => {
+  const second = { id: 'panel-2', center: { x: 300, y: 40 }, disposition: 'added' }, names = { ...presentations, 'panel-2': presentations.panel }
+  const guess = { ...run, panel_guess: true }, two = { ...plan(), symbols: [...symbols, second], wirings: [arrow, guess] }
+  const answer = draft => draft.symbols.find(symbol => symbol.id === 'mark').homerun_panel_id
+
+  it('is asked about on its own and cannot be counted before the answer', () => {
+    expect(isGuess(guess)).toBe(true)
+    expect(wiringProblems({ draft: two, presentations: names }).filter(({ key }) => ['guess', 'suggested', 'panel'].includes(key))).toMatchObject([{ key: 'guess', items: [{ kind: 'symbol', id: 'mark', wire: run.id }] }])
+    expect(uncountedHomeruns({ draft: two, presentations: names, scale: 10 })).toMatchObject({ waiting: [guess], guessed: [guess], ready: [] })
+  })
+  it('is confirmed for one mark or for all, and the route still waits', () => {
+    const next = confirmPanels(two, ['mark'])
+    expect(answer(next)).toBe('panel')
+    expect(at(next, run.id)).toMatchObject({ panel_guess: false, disposition: 'unresolved', assignment_state: 'unresolved' })
+    expect(uncountedHomeruns({ draft: next, presentations: names, scale: 10 })).toMatchObject({ guessed: [], ready: [{ id: run.id }] })
+    expect(answer(confirmPanels(two, ['outlet']))).toBeUndefined()
+  })
+  it('is confirmed by accepting its route', () => {
+    const next = acceptRoutes(two, [run.id], names)
+    expect(answer(next)).toBe('panel')
+    expect(at(next, run.id)).toMatchObject({ panel_guess: false, disposition: 'accepted', assignment_state: null })
+  })
+  it('makes room for a new route when a changed one ends at the wrong panel', () => {
+    const changed = { ...guess, disposition: 'corrected' }
+    expect(choosePanel({ ...two, wirings: [changed] }, ['mark'], 'panel-2').wirings).toEqual([])
+    expect(choosePanel({ ...two, wirings: [changed] }, ['mark'], 'panel').wirings).toEqual([{ ...changed, panel_guess: false }])
+    const accepted = { ...changed, assignment_state: null }
+    expect(choosePanel({ ...two, wirings: [accepted] }, ['mark'], 'panel-2').wirings).toEqual([accepted])
+  })
+  it('takes over the server\'s new answer about the panel, also when the way is the same', () => {
+    const own = { ...guess, device_attachments: [{ symbol_id: 'mark', point_index: 0, terminal_id: 'design-anchor' }] }
+    expect(at(withRoutes({ ...two, wirings: [{ ...own, panel_guess: false }] }, { routes: [own] }), run.id).panel_guess).toBe(true)
+  })
+})
+
+describe('homeruns without a route', () => {
+  it('counts them together when the plan has no panel', () => {
+    for (const wirings of [[], [arrow]]) expect(wiringProblems({ draft: { ...plan(), symbols: symbols.slice(0, 2), wirings }, presentations }).filter(({ key }) => ['nopanel', 'panel', 'way'].includes(key))).toMatchObject([{ key: 'nopanel', items: [{ kind: 'symbol', id: 'mark' }] }])
+  })
+  it.each([['no permitted orthogonal route to the panel.', 'closed'], ['select a plan containing one compatible power panel before proposing its homerun.', 'panel'], ['there was no time left to route this homerun.', 'late'],
+    ['choose the intended homerun terminal before routing.', 'arrows'], ['written panel identity is not resolved; no panel was guessed.', 'name'], ['this homerun crosses 2 wall(s), above the ceiling or under the floor.', null]])('knows the reason: %s', (said, why) => {
+    expect(whyNoRoute(['mark-2: no permitted', `mark: ${said}`], 'mark')).toBe(why)
+  })
+  it('calls a panel by its own name', () => {
+    const named = symbols.map(symbol => symbol.id === 'panel' ? { ...symbol, panel_name: 'LP' } : symbol)
+    expect(deviceTitles({ draft: { ...plan(), symbols: named }, presentations })).toMatchObject({ panel: 'LP', outlet: 'Duplex outlet 1' })
   })
 })
 

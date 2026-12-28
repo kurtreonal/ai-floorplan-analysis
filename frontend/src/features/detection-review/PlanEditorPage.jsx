@@ -18,6 +18,7 @@ import { EditorTopBar } from './editor/EditorTopBar.jsx'
 import { leftOut, placeable, quickChoices } from './editor/deviceChoices.js'
 import { adminOf, whatNow } from './editor/editorWords.js'
 import { routeToPanel } from './editor/planTodo.js'
+import { isPowerPanelName } from './homerunRoutes.js'
 import { usePlanEditor } from './editor/usePlanEditor.js'
 import { ScalePanel } from './ScalePanel.jsx'
 import { LAMPS_ON } from '../viewer-3d/lamps.js'
@@ -64,6 +65,13 @@ function PlanEditor({ editor, projectId, projectFloorId, floorPlanId, session })
   function placeKind(id) { editor.setPlacementLegendId(id); if (!FLYOUTS[tool]) choose('place-device') }
   // A type the plan leaves out asks first: adding its layout type also changes what the material list counts.
   function chooseKind(item) { if (item.layout) setJoining(item); else placeKind(String(item.id)) }
+  // The homeruns wait for a panel: the next click on the plan places it.
+  function placePanel() {
+    const item = [...choices, ...others].find(kind => isPowerPanelName(kind.name))
+    if (!item) setDialog('find')
+    else if (item.layout) setJoining(item)
+    else { lookedUp(String(item.id)); editor.setPlacementLegendId(String(item.id)); setTool('place-device'); setFlyout(FLYOUTS['place-device']) }
+  }
   function lookedUp(id) { setPicked(current => [...current.filter(item => item !== id), id]) }
   // The types arrive with the material list, which can be later than the click on the tool.
   const placing = editor.placementLegendId || (tool === 'place-device' && ready ? String(ready.id) : '')
@@ -128,7 +136,7 @@ function PlanEditor({ editor, projectId, projectFloorId, floorPlanId, session })
           : flyout === 'opening' && tool === 'opening' ? <OpeningFlyout kind={editor.openingKind} sizes={sizes} onKind={editor.setOpeningKind} onClose={() => setFlyout(null)}/>
           : flyout === 'wire' && tool === 'wire' && <WireFlyout place={editor.drawingWireMethod} onPlace={editor.setDrawingWireMethod} onClose={() => setFlyout(null)}/>}
       <EditorSide editor={editor} projectId={projectId} floorPlanId={floorPlanId} moving={tool === 'move'} onMove={() => setTool(tool === 'move' ? 'select' : 'move')} onLookInside={room => { setInside({ id: room.id }); changeView('3d') }}
-        onPrices={() => setBill(true)} onDownload={() => prices.current?.download()} onUpload={() => { setBill(true); prices.current?.upload() }} onLayoutTypes={() => setDialog('layout')} onSuggest={() => setDialog('suggest')}/>
+        onPrices={() => setBill(true)} onDownload={() => prices.current?.download()} onUpload={() => { setBill(true); prices.current?.upload() }} onLayoutTypes={() => setDialog('layout')} onSuggest={() => setDialog('suggest')} onPlacePanel={placePanel}/>
       <ScalePanel key={record.candidate_run_id} open={Boolean(scalePanel)} section={scalePanel} draft={draft} onOpenChange={open => setScalePanel(open ? 'scale' : null)} model={editor.sheetModel} context={context} canSave={designer && !busy} onUseRuler={editor.openRuler} onSelectArea={editor.selectPlanArea}
         record={record} region={editor.analysisRegion} onRegionChange={editor.setAnalysisRegion} onFreezeRegion={() => setTool('select')} projectId={projectId} projectFloorId={projectFloorId} floorPlanId={floorPlanId} unsaved={unsaved} onSaveDraft={editor.saveReview}/>
     </div>

@@ -945,6 +945,17 @@ describe('the way from a homerun to its panel', () => {
     await act(() => new Promise(resolve => setTimeout(resolve, 400)))
     expect(answers).toHaveLength(2)
   })
+  it('is asked for as soon as a missing panel is placed from the card of the homerun', async () => {
+    withBOM({ planning: { allowed_symbol_legend_ids: [21, 22] } })
+    plan((payload, copy) => { copy.draft_review = { symbols: [device('manual-symbol-0002', 22, 100)] } })
+    await open()
+    pick('symbol', 'manual-symbol-0002')
+    press('Place the panel')
+    expect(shown.flat).toMatchObject({ tool: 'place-device', placementPresentation: { name: 'Panelboard' } })
+    act(() => shown.flat.onPlaceDevice({ x: 300, y: 200 }))
+    await asked(1)
+    expect(answers[0].body.symbols.at(-1)).toMatchObject({ symbol_legend_id: 21, center: { x: 300, y: 200 } })
+  })
   it('goes away with its panel', async () => {
     await open()
     act(() => shown.flat.onDeleteSymbol('manual-symbol-0001'))

@@ -389,9 +389,12 @@ All outputs are planning and estimation results, not approved electrical designs
   circuit and height settings; grouped height editing; A* homerun and panel-route
   proposals stay unresolved until a Designer accepts them.
 - Homeruns: with one panel on the drawing, each homerun mark gets a suggested route to it. With several
-  panels the software does not guess: the mark's card asks "Which panel does this go to?", for that mark
-  or for all marks without a panel, and the route appears at once. The circuit number
-  and panel letters inside a mark are not read automatically. A route stays inside the building where
+  panels the software suggests the one with the shortest way and marks it "our guess". The mark's card
+  asks "Does this go to …?". The Designer confirms it there, confirms all guesses at once in the wiring
+  list, or chooses another panel for one mark or for all marks not confirmed yet. A route to a guessed
+  panel is never counted. A plan without a panel says so and offers "Place the panel". A homerun without
+  a route says why on its card. The circuit number and panel letters inside a mark are not read
+  automatically; a panel can be given its letters as a name, such as LP, and the lists use it. A route stays inside the building where
   it can and is as short as possible. Among equally short ways it follows another homerun to the same
   panel, then crosses the fewest walls, then has the fewest bends. It passes a wall above the ceiling or
   under the floor, and the mark's card says so. Homeruns on one path stay separate circuits.

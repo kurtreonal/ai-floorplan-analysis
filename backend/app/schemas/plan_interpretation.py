@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, model_validator, model_serializer
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StringConstraints, model_validator, model_serializer
 
 from app.ai.floor_plan_interpretation.candidate import FloorPlanInterpretationCandidate
 from app.geometry.canonical import FLOOR_FINISHES
@@ -85,12 +85,14 @@ class PlanSymbolReview(PlanSchema):
     gang_count_confirmed: StrictBool = False
     # Homerun marks only: the panelboard symbol a designer chose when the drawing has several.
     homerun_panel_id: EntityId | None = None
+    # Panels only: the letters a designer gives a panel, such as LP. Nothing reads them from the drawing.
+    panel_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)] | None = None
 
     @model_serializer(mode='wrap')
     def omit_unset_gang_confirmation(self, handler):
         value=handler(self)
         if not self.gang_count_confirmed:value.pop('gang_count_confirmed',None)
-        for key in ('mounting_reference','mounting_height_source','terminal_offset_meters','homerun_panel_id'):
+        for key in ('mounting_reference','mounting_height_source','terminal_offset_meters','homerun_panel_id','panel_name'):
             if getattr(self,key) is None:value.pop(key,None)
         return value
 
@@ -254,6 +256,8 @@ class PlanObservedWiringReview(PlanSchema):
         if self.vertex_ids is None: value.pop('vertex_ids', None)
         if self.network_lineage is None: value.pop('network_lineage', None)
         if self.path_origin is None: value.pop('path_origin', None)
+        # A route that is accepted has an answer, so its panel is no guess any more.
+        if not (value.get('panel_guess') and value.get('assignment_state')): value.pop('panel_guess', None)
         if value.get('assignment_state') is None: value.pop('assignment_state',None)
         if self.height_above_floor_meters is None:value.pop('height_above_floor_meters',None)
         if self.conductor_count is None:value.pop('conductor_count',None)
@@ -268,6 +272,8 @@ class PlanGeneratedWiringReview(PlanObservedWiringReview):
     target_kind: Literal["visible_trace", "device"]
     suppression_reason: Literal["redundant_observed_connection"] | None = None
     assignment_state: Literal['unresolved'] | None = None
+    # The plan has several panels and the software picked this one. A designer still has to confirm it.
+    panel_guess: StrictBool = False
 
     @model_validator(mode="after")
     def generated_identity(self):

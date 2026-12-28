@@ -11,10 +11,10 @@ const device = (id, x, y, disposition = 'accepted') => ({ id, center: { x, y }, 
 const draft = { symbols: [device('o1', 10, 10), device('o2', 10, 10, 'unresolved'), device('gone', 10, 10, 'rejected'), device('l1', 500, 500), device('p1', 60, 60)],
   wirings: [{ id: 'w1', points: [{ x: 10, y: 10 }, { x: 60, y: 60 }], disposition: 'accepted', circuit_id: 'C-7', device_attachments: [{ symbol_id: 'o1', point_index: 0 }, { symbol_id: 'p1', point_index: 1 }] }, { id: 'w2', points: [{ x: 10, y: 10 }, { x: 90, y: 90 }], disposition: 'accepted', device_attachments: [{ symbol_id: 'o2', point_index: 0 }] }, { id: 'old', points: [{ x: 0, y: 0 }, { x: 1, y: 1 }], disposition: 'rejected' }],
   walls: [{ id: 'wall-1', start: { x: 0, y: 0 }, end: { x: 300, y: 0 }, disposition: 'accepted' }], rooms: [{ id: 'r1', name: 'Kitchen', disposition: 'accepted', boundary: [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }, { x: 0, y: 100 }] }, { id: 'r2', name: null, disposition: 'accepted', boundary: [{ x: 200, y: 0 }, { x: 300, y: 0 }, { x: 300, y: 100 }] }] }
-function list(kind = 'symbol', more) {
+function list(kind = 'symbol', more, props) {
   const editor = { canEdit: true, draft, state: { record: { routing_context: { pixels_per_meter: 100 } } }, presentations: { o1: kinds.outlet, o2: kinds.outlet, gone: kinds.outlet, l1: kinds.light, p1: kinds.panel }, scores: { o2: .58 }, toCheck: [draft.symbols[1]], preferences: {}, selected: null,
     setSelected: vi.fn(), locateItem: vi.fn(), addEntity: vi.fn(), editWireNetwork: vi.fn(), ...more }
-  function List() { const [shown, setShown] = useState(kind), [find, setFind] = useState(''); return <ItemsList editor={editor} kind={shown} onKind={setShown} find={find} onFind={setFind}/> }
+  function List() { const [shown, setShown] = useState(kind), [find, setFind] = useState(''); return <ItemsList editor={editor} kind={shown} onKind={setShown} find={find} onFind={setFind} {...props}/> }
   render(<List/>)
   return editor
 }
@@ -88,6 +88,25 @@ it('accepts every suggested homerun route at once', () => {
   expect(row('run').textContent).toMatch(/Homerun 1.*Panel board 1/)
   fireEvent.click(screen.getByRole('button', { name: 'Accept it' }))
   expect(editor.editWireNetwork.mock.calls[0][0](plan).wirings[0]).toMatchObject({ disposition: 'accepted', device_attachments: [{ symbol_id: 'mark' }, { symbol_id: 'p1' }] })
+})
+it('asks about guessed panels before their routes can be accepted, and takes one answer for all', () => {
+  const homerun = { name: 'Homerun', family: 'annotation', mapped: true }, board = { ...device('p1', 60, 60), panel_name: 'LP' }
+  const run = (id, from) => ({ id, origin: 'generated', algorithm: 'astar', disposition: 'unresolved', assignment_state: 'unresolved', panel_guess: true, installation_method: 'concealed_under_floor', source_device_id: from, target_id: 'p1', target_kind: 'device', points: [{ x: 5, y: from === 'm1' ? 60 : 20 }, { x: 60, y: 60 }] })
+  const plan = { ...draft, wirings: [run('r1', 'm1'), run('r2', 'm2')], symbols: [board, device('p2', 300, 60), device('m1', 5, 60), device('m2', 5, 20)] }, pushDraft = vi.fn()
+  const editor = list('wiring', { draft: plan, pushDraft, toCheck: [], presentations: { p1: kinds.panel, p2: kinds.panel, m1: homerun, m2: homerun } })
+  expect(row('r1').textContent).toMatch(/Homerun 1.*LP.*Our guess/)
+  expect(screen.queryByRole('button', { name: /^Accept/ })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Show the first homerun with a guessed panel' }))
+  expect(editor.locateItem).toHaveBeenCalledWith({ kind: 'symbol', id: 'm1' })
+  fireEvent.click(screen.getByRole('button', { name: 'They are all right' }))
+  expect(pushDraft.mock.calls[0][0].symbols.map(symbol => symbol.homerun_panel_id ?? null)).toEqual([null, null, 'p1', 'p1'])
+})
+it('offers to place the panel when the homeruns have none', () => {
+  const place = vi.fn(), homerun = { name: 'Homerun', family: 'annotation', mapped: true }
+  list('wiring', { draft: { ...draft, wirings: [], symbols: [device('m1', 5, 60), device('m2', 5, 20)] }, toCheck: [], presentations: { m1: homerun, m2: homerun } }, { onPlacePanel: place })
+  expect(screen.getByText(/homeruns have no panel/).textContent).toBe('2 homeruns have no panel')
+  fireEvent.click(screen.getByRole('button', { name: 'Place the panel' }))
+  expect(place).toHaveBeenCalledOnce()
 })
 it('shows what the scan suggests, and takes over all but the unsure ones', () => {
   const at = x => [{ x, y: 0 }, { x: x + 90, y: 0 }]
