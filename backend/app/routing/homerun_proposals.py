@@ -25,7 +25,7 @@ def _ways(ready, bands, rooms, existing, protected, deadline):
     for (panel_id,bounds),items in groups.items():
         if monotonic()>deadline: break
         kept=[[(p['x'],p['y']) for p in w['points']] for w in existing if w.get('source_device_id') in protected
-            and w.get('target_id')==panel_id and w.get('disposition')!='rejected' and not w.get('suppression_reason')][:32]
+            and (w['points'][-1]==dict(x=items[0]['end'][0],y=items[0]['end'][1]) if w.get('target_kind')=='other_floor' else w.get('target_id')==panel_id) and w.get('disposition')!='rejected' and not w.get('suppression_reason')][:32]
         paths=HomerunPaths(items[0]['end'],bounds,bands,rooms=rooms,marks=[i['start'] for i in items],shared=kept,reach=(12,40))
         far=lambda i:abs(i['start'][0]-i['end'][0])+abs(i['start'][1]-i['end'][1])
         for item in sorted(items,key=lambda i:(far(i),i['identity'])):
@@ -109,7 +109,7 @@ def propose(candidate, review, existing, *, budget_seconds=1):
     # nothing. Other saved suggestions, such as a wire from a device to a trace, are not ours.
     def ours(wire):
         source=saved.get(wire.get('source_device_id'),{})
-        return wire.get('target_kind')=='device' and wire.get('assignment_state')=='unresolved' and (
+        return wire.get('target_kind') in ('device','other_floor') and wire.get('assignment_state')=='unresolved' and (
             bool(re.search(r'home.?run',source.get('class_name') or '',re.I))
             or any(a.get('terminal_id')=='design-anchor' for a in wire.get('device_attachments') or []))
     gone=set(replaceable)-{identity for identity,_,_ in homes}
@@ -120,6 +120,13 @@ def propose(candidate, review, existing, *, budget_seconds=1):
             notes.append(f'{identity}: there was no time left to route this homerun.');continue
         region=next((r.bounds for r in payload.regions if r.kind=='plan_region' and r.bounds.x<=point['x']<=r.bounds.x+r.bounds.width and r.bounds.y<=point['y']<=r.bounds.y+r.bounds.height),None)
         choices=[p for p in panels if region and region.x<=p[2]['x']<=region.x+region.width and region.y<=p[2]['y']<=region.y+region.height]
+        # Only a designer chooses a panel on another floor. On this plan the way ends where the wires go through.
+        passage=(saved.get(identity,{}).get('homerun_other_floor') or {}).get('center')
+        if passage:
+            if not (region and region.x<=passage['x']<=region.x+region.width and region.y<=passage['y']<=region.y+region.height):
+                gone.add(identity)
+                notes.append(f'{identity}: the place where the wires go through is not on the drawing of this homerun.');continue
+            choices=[(f"through {passage['x']} {passage['y']}",'',passage)]
         if not choices:
             gone.add(identity)
             notes.append(f'{identity}: select a plan containing one compatible power panel before proposing its homerun.');continue
@@ -128,7 +135,7 @@ def propose(candidate, review, existing, *, budget_seconds=1):
         reference=reference[1] if reference and reference[1] not in ('HOMERUN','TO') else None
         written=[p for p in choices if reference and re.search(r'(?<!\w)'+re.escape(reference)+r'(?!\w)',called[p[0]],re.I)]
         # With several panels, only a designer's choice decides. Until then the panel is marked as a guess.
-        chosen=[p for p in choices if p[0]==saved.get(identity,{}).get('homerun_panel_id')]
+        chosen=[p for p in choices if passage or p[0]==saved.get(identity,{}).get('homerun_panel_id')]
         guessed=len(choices)>1 and not chosen
         if reference and not written and not chosen:
             gone.add(identity)
@@ -162,7 +169,7 @@ def propose(candidate, review, existing, *, budget_seconds=1):
         panel_id,_,goal=options[0]
         ready.append(dict(identity=identity,panel_id=panel_id,start=start,end=(goal['x'],goal['y']),options=options,guessed=guessed,
             bounds=(region.x,region.y,region.x+region.width,region.y+region.height),
-            contacts=contacts,source_contacts=source_contacts,metadata=metadata,at_mark=start==(point['x'],point['y'])))
+            passage=bool(passage),contacts=contacts,source_contacts=source_contacts,metadata=metadata,at_mark=start==(point['x'],point['y'])))
     undecided=[item for item in ready if len(item['options'])>1]
     guesses=_shortest(undecided,bands,rooms,deadline)
     for item in undecided:
@@ -190,7 +197,7 @@ def propose(candidate, review, existing, *, budget_seconds=1):
         replacement=replaceable.get(identity)
         proposal=dict(id=existing[replacement]['id'] if replacement is not None else f'manual-route-{counter:04d}',disposition='unresolved',points=[dict(x=x,y=y) for x,y in points],
             completeness='partial',elevation_meters=None,installation_method='unknown',line_style='unknown',
-            algorithm='astar',source_device_id=identity,target_id=panel_id,target_kind='device',assignment_state='unresolved')
+            algorithm='astar',source_device_id=identity,target_id=identity if item['passage'] else panel_id,target_kind='other_floor' if item['passage'] else 'device',assignment_state='unresolved')
         proposal.update(metadata)
         if item['guessed']: proposal['panel_guess']=True
         if source_contacts:

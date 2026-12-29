@@ -50,12 +50,12 @@ function UncountedHomeruns({ editor, onPlacePanel }) {
 }
 
 /** What the homeruns nobody accepted yet would add. It stands beside the total and is never part of it. */
-function NotAccepted({ waiting, scaled, onScale, onChoose }) {
+function NotAccepted({ waiting, scaled, onScale, onMissing, onChoose }) {
   if (!waiting) return null
   const sums = Object.entries(waiting.totals)
   return <div className="flex items-start justify-between gap-3 pt-2">
     <dt className="min-w-0 font-normal">Homeruns not accepted yet<span className="block text-[15px] text-muted-foreground">{!scaled ? 'No price without a scale' : !sums.length ? 'No price yet' : waiting.incomplete ? 'Not in the total. Some of it has no price yet' : 'Not in the total'}</span>
-      {!scaled ? <LinkButton className="-ml-1.5 min-h-7 text-[15px]" onClick={onScale}>Set the scale</LinkButton> : !sums.length && onChoose && <LinkButton className="-ml-1.5 min-h-7 text-[15px]" onClick={onChoose}>Choose the wire</LinkButton>}</dt>
+      {!scaled ? <LinkButton className="-ml-1.5 min-h-7 text-[15px]" onClick={onScale}>Set the scale</LinkButton> : onMissing && waiting.incomplete ? <LinkButton className="-ml-1.5 min-h-7 text-[15px]" onClick={onMissing}>See what is missing</LinkButton> : !sums.length && onChoose && <LinkButton className="-ml-1.5 min-h-7 text-[15px]" onClick={onChoose}>Choose the wire</LinkButton>}</dt>
     <dd className="m-0 whitespace-nowrap tabular-nums">{sums.map(([currency, sum]) => <span key={currency} className="block">{money(sum, currency)}</span>)}</dd>
   </div>
 }
@@ -76,6 +76,9 @@ export function MaterialsList({ editor, onPrices, onDownload, onUpload, onLayout
   if (!planning) return studioBOM ? <Note role="status">The material list can’t be worked out yet. Set the scale of the plan first.</Note> : <Loading label="Working out the material list…" rows={4}/>
   const rows = lines(planning), sums = Object.entries(planning.cost_summary?.currencies || {}).map(([currency, costs]) => [currency, costs.total])
   const totals = sums.length ? sums : Object.entries(planning.priced_subtotals || {}), open = Boolean(planning.cost_summary?.incomplete || planning.unpriced_items), route = rows.reduce((sum, row) => sum + row.meters, 0)
+  // With a scale, only a homerun to another floor can still lack its length: something about that floor is missing.
+  const scaled = editor.state?.record.routing_context?.pixels_per_meter > 0, stuck = scaled && planning.other_floors?.find(part => part.state !== 'ok')
+  const answer = stuck && (() => editor.locateItem({ kind: 'symbol', id: stuck.mark_id }))
   const show = ({ kind, items }) => { setLayers(current => ({ ...current, [`${kind}s`]: true })); setSelected(items.length > 1 ? { ...items.at(-1), items } : items[0]) }
   return <>
     <UncountedHomeruns editor={editor} onPlacePanel={onPlacePanel}/>
@@ -84,8 +87,8 @@ export function MaterialsList({ editor, onPrices, onDownload, onUpload, onLayout
         <dt className="min-w-0 font-normal">
           {row.items.length ? <button type="button" title="Show on the plan" onClick={() => show(row)} className="cursor-pointer border-0 bg-transparent p-0 text-left text-base leading-snug text-foreground underline-offset-3 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring">{row.name}</button> : row.name}
           {row.product && <span className="block text-[15px] wrap-anywhere text-muted-foreground">{row.product}</span>}
-          <span className="block text-[15px] text-muted-foreground">{row.unscaled ? 'No length without a scale' : row.shared ? 'Part of the same purchase' : `${amount(row.quantity)} ${displayUnit(row.unit)}${row.place}${row.price == null ? '' : ` × ${price(row.price, row.currency)}`}`}</span>
-          {row.unscaled ? <LinkButton className="-ml-1.5 min-h-7 text-[15px]" onClick={() => openScale('scale')}>Set the scale</LinkButton>
+          <span className="block text-[15px] text-muted-foreground">{row.unscaled ? stuck ? 'No length yet. The panel is on another floor' : 'No length without a scale' : row.shared ? 'Part of the same purchase' : `${amount(row.quantity)} ${displayUnit(row.unit)}${row.place}${row.price == null ? '' : ` × ${price(row.price, row.currency)}`}`}</span>
+          {row.unscaled && stuck ? <LinkButton className="-ml-1.5 min-h-7 text-[15px]" onClick={answer}>See what is missing</LinkButton> : row.unscaled ? <LinkButton className="-ml-1.5 min-h-7 text-[15px]" onClick={() => openScale('scale')}>Set the scale</LinkButton>
             : row.heights ? <LinkButton className="-ml-1.5 min-h-7 text-[15px]" onClick={() => openScale('heights')}>Add the heights</LinkButton>
               : row.fitting ? row.price == null && <span className="block text-[15px] text-muted-foreground">No product or price in VED’s list yet</span>
               : row.price == null && !row.shared && canEdit && row.items.length > 0 && <LinkButton className="-ml-1.5 min-h-7 text-[15px]" onClick={() => openProduct(row.items[0])}>Choose its price</LinkButton>}
@@ -93,7 +96,7 @@ export function MaterialsList({ editor, onPrices, onDownload, onUpload, onLayout
         <dd className="m-0 whitespace-nowrap tabular-nums">{row.total == null ? '' : money(row.total, row.currency || 'PHP')}</dd>
       </div>)}
       {totals.map(([currency, total]) => <div key={currency} className="flex justify-between gap-3 pt-3 text-[17px] font-bold"><dt>{open ? 'Total so far' : 'Total materials'}</dt><dd className="m-0 tabular-nums">{money(total, currency)}</dd></div>)}
-      <NotAccepted waiting={planning.waiting_homeruns} scaled={editor.state?.record.routing_context?.pixels_per_meter > 0} onScale={() => openScale('scale')} onChoose={canEdit ? () => openMaterialDefaults() : null}/>
+      <NotAccepted waiting={planning.waiting_homeruns} scaled={scaled} onMissing={answer} onScale={() => openScale('scale')} onChoose={canEdit ? () => openMaterialDefaults() : null}/>
     </dl>}
     {!rows.length && <Note>Nothing to count yet. Devices and wires on the plan show here with their price.</Note>}
     <Note>{open && rows.length > 0 && 'Some lines have no price or length yet. '}{route > 0 && `${planning.homerun_conduits?.some(entry => entry.shared) ? 'The conduits are' : 'The wiring route is'} ${amount(route)} m long. `}Amounts are estimates for planning.</Note>

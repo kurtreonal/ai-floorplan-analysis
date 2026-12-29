@@ -91,6 +91,16 @@ export function fetchHomerunRoutes(floorPlanId, body, options = {}) {
 }
 
 
+/** The plans of the project's other floors, with the panels a homerun can go to. */
+export function fetchOtherFloors(floorPlanId, options = {}) {
+  return request(`/api/floor-plans/${floorPlanId}/interpretation/other-floors`, options)
+}
+/** How much higher the floor of this plan is than the floor of the other one. */
+export function saveFloorHeight(floorPlanId, { otherFloorPlanId, differenceMeters }) {
+  return request(`/api/floor-plans/${floorPlanId}/interpretation/floor-height`, { method: 'PUT', body: { other_floor_plan_id: otherFloorPlanId, difference_meters: differenceMeters } })
+}
+
+
 /** What VED's placement rules say about a device in the room with this name. */
 export function fetchPlacementHints(floorPlanId, body, options = {}) {
   return request(`/api/floor-plans/${floorPlanId}/interpretation/placement-hints`, { ...options, method: 'POST', body })

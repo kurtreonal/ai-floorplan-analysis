@@ -7,6 +7,8 @@ export const isHomerun = (symbol, presentations = {}) => Boolean(symbol) && /hom
 /** Marks and panels of power circuits. The same words decide on the server (homerun_proposals.py). */
 const nameOf = (symbol, presentations) => symbol.class_name || presentations[symbol.id]?.name || ''
 const live = item => item && item.disposition !== 'rejected' && !item.suppression_reason
+/** A route goes to a panel of this plan, or to the place where the wires go through to the floor with the panel. */
+const TO_A_PANEL = ['device', 'other_floor']
 const near = (one, other) => Math.hypot(one.x - other.x, one.y - other.y) <= .5
 
 export const isPowerPanelName = name => /\bpanel\s*board\b/i.test(name) && !/home.?run|fire|alarm|security|data|cctv/i.test(name)
@@ -23,16 +25,31 @@ export function marksWithoutRoute({ symbols, wirings }, presentations = {}) {
 /** Those on a plan with several panels that have no chosen panel, and for which the software could not suggest one. */
 export function marksWithoutPanel({ symbols, wirings }, presentations = {}) {
   const panels = new Set(powerPanels(symbols, presentations).map(panel => panel.id))
-  return panels.size < 2 ? [] : marksWithoutRoute({ symbols, wirings }, presentations).filter(symbol => !panels.has(symbol.homerun_panel_id))
+  return panels.size < 2 ? [] : marksWithoutRoute({ symbols, wirings }, presentations).filter(symbol => !panels.has(symbol.homerun_panel_id) && !symbol.homerun_other_floor)
+}
+
+/** The mark of a homerun whose wire ends where it goes through to another floor. That end is not a loose one. */
+export function goesThrough(wire, symbols) {
+  if (wire?.target_kind !== 'other_floor') return null
+  const mark = symbols?.find(symbol => symbol.id === wire.source_device_id && live(symbol)), place = mark?.homerun_other_floor?.center
+  return place && near(wire.points.at(-1), place) ? mark : null
 }
 
 /** A route to a panel that the software picked because its way is the shortest. A designer still has to confirm the panel. */
 export const isGuess = wire => Boolean(live(wire) && wire.panel_guess && wire.assignment_state === 'unresolved')
 
+/** A panel on another floor, and where the wires go through on both plans. A route that ends at another place goes, so that a new one can be drawn. */
+export function chooseOtherFloor(draft, ids, place) {
+  const chosen = new Set(ids), stays = wire => wire.target_kind === 'other_floor' && near(wire.points.at(-1), place.center)
+  return { ...draft, symbols: draft.symbols.map(symbol => chosen.has(symbol.id) ? { ...symbol, homerun_panel_id: null, homerun_other_floor: place } : symbol),
+    // The software redraws its own untouched suggestions. An accepted way to a panel of this plan is not asked about here.
+    wirings: draft.wirings.filter(wire => !(live(wire) && wire.origin === 'generated' && TO_A_PANEL.includes(wire.target_kind) && chosen.has(wire.source_device_id) && !stays(wire) && !isUntouched(wire))) }
+}
+
 /** The designer's answer. A changed route that ends at another panel goes, so that a new one can be drawn. */
 export function choosePanel(draft, ids, panelId) {
-  const chosen = new Set(ids), open = wire => live(wire) && wire.origin === 'generated' && wire.target_kind === 'device' && wire.assignment_state === 'unresolved' && chosen.has(wire.source_device_id)
-  return { ...draft, symbols: draft.symbols.map(symbol => chosen.has(symbol.id) ? { ...symbol, homerun_panel_id: panelId || null } : symbol),
+  const chosen = new Set(ids), open = wire => live(wire) && wire.origin === 'generated' && TO_A_PANEL.includes(wire.target_kind) && wire.assignment_state === 'unresolved' && chosen.has(wire.source_device_id)
+  return { ...draft, symbols: draft.symbols.map(symbol => chosen.has(symbol.id) ? { ...symbol, homerun_panel_id: panelId || null, ...(symbol.homerun_other_floor && { homerun_other_floor: null }) } : symbol),
     wirings: !panelId ? draft.wirings : draft.wirings.filter(wire => !(open(wire) && wire.target_id !== panelId && !isUntouched(wire))).map(wire => open(wire) && wire.target_id === panelId && wire.panel_guess ? { ...wire, panel_guess: false } : wire) }
 }
 
@@ -51,11 +68,11 @@ export function whyNoRoute(notes, id) {
 
 /** The free ends of a suggested homerun route that lie on the mark or the panel they are meant for. */
 export function suggestedEnds(wire, symbols, presentations) {
-  if (!live(wire) || wire.algorithm !== 'astar' || wire.assignment_state !== 'unresolved' || wire.target_kind !== 'device') return []
+  if (!live(wire) || wire.algorithm !== 'astar' || wire.assignment_state !== 'unresolved' || !TO_A_PANEL.includes(wire.target_kind)) return []
   const find = id => symbols.find(symbol => symbol.id === id && live(symbol)), mark = find(wire.source_device_id)
   if (!isHomerun(mark, presentations)) return []
   const taken = new Set([...(wire.device_attachments || []), ...(wire.junction_attachments || [])].map(contact => contact.point_index).concat(wire.auto_connect_disabled_endpoints || []))
-  return [[0, mark], [wire.points.length - 1, find(wire.target_id)]]
+  return [[0, mark], [wire.points.length - 1, wire.target_kind === 'device' && find(wire.target_id)]]
     .filter(([index, symbol]) => symbol && !taken.has(index) && near(wire.points[index], symbol.center)).map(([index, symbol]) => ({ index, symbol }))
 }
 
@@ -72,7 +89,7 @@ export function withSuggestedEnds(wire, symbols, presentations) {
 /** The drawing does not say where this wire runs. VED counts such a way to a panel in the ceiling, as an estimate. */
 export const isPlaceAssumed = wire => Boolean(wire?.place_assumed || isSuggestedWay(wire) && !hasPlace(wire))
 const hasPlace = wire => Boolean(wire.installation_method && wire.installation_method !== 'unknown')
-const isSuggestedWay = wire => Boolean(wire) && live(wire) && wire.origin === 'generated' && wire.target_kind === 'device' && wire.assignment_state === 'unresolved'
+const isSuggestedWay = wire => Boolean(wire) && live(wire) && wire.origin === 'generated' && TO_A_PANEL.includes(wire.target_kind) && wire.assignment_state === 'unresolved'
 
 export function acceptRoutes(draft, ids, presentations) {
   return ids.reduce((next, id) => {
@@ -92,7 +109,7 @@ export const keepApart = (draft, id, apart) => ({ ...draft, wirings: draft.wirin
 export const isUntouched = wire => Boolean(live(wire)) && wire.origin === 'generated' && wire.algorithm === 'astar' && wire.disposition === 'unresolved' && !wire.auto_connect_disabled_endpoints?.length
   && (wire.device_attachments || []).every(contact => contact.point_index === 0 && contact.symbol_id === wire.source_device_id && contact.terminal_id === 'design-anchor')
 /** The same for a way to a panel, which the software may still redraw or take away. Older suggestions, such as a wire from a device to a line on the drawing, stay. */
-export const isSuggestedRoute = wire => isUntouched(wire) && wire.target_kind === 'device' && wire.assignment_state === 'unresolved'
+export const isSuggestedRoute = wire => isUntouched(wire) && TO_A_PANEL.includes(wire.target_kind) && wire.assignment_state === 'unresolved'
 
 /** Without the suggestions that start or end at a device that is taken off the plan. */
 export const withoutSuggestions = (draft, id) => ({ ...draft, wirings: draft.wirings.filter(wire => !(isSuggestedRoute(wire) && (wire.source_device_id === id || wire.target_id === id))) })
@@ -102,7 +119,7 @@ export function routeKey(draft, presentations) {
   const marks = powerMarks(draft.symbols, presentations), homes = new Set(marks.map(symbol => symbol.id))
   if (!marks.length) return null
   return JSON.stringify([
-    [...marks, ...powerPanels(draft.symbols, presentations)].map(symbol => [symbol.id, symbol.center, symbol.homerun_panel_id || null, symbol.panel_name || null, nameOf(symbol, presentations)]),
+    [...marks, ...powerPanels(draft.symbols, presentations)].map(symbol => [symbol.id, symbol.center, symbol.homerun_panel_id || null, symbol.homerun_other_floor?.center || null, symbol.panel_name || null, nameOf(symbol, presentations)]),
     draft.walls.filter(live).map(wall => [wall.start, wall.end, wall.estimated_thickness_pixels]),
     draft.rooms.filter(live).map(room => room.boundary),
     draft.wirings.filter(wire => !isSuggestedRoute(wire) && (wire.origin !== 'generated' || homes.has(wire.source_device_id)))
@@ -113,7 +130,7 @@ export function routeKey(draft, presentations) {
 /** The plan with the server's suggestions in it. The same plan when they are already there. */
 export function withRoutes(draft, { routes, dropped = [], joined = [] }) {
   const fresh = new Map(routes.map(route => [route.id, { ...route, origin: 'generated' }])), gone = new Set(dropped), joins = new Map(joined.map(join => [join.wire_id, join.junction_attachments]))
-  const told = wire => JSON.stringify([wire.points, wire.target_id, wire.installation_method, wire.line_style, Boolean(wire.panel_guess)])
+  const told = wire => JSON.stringify([wire.points, wire.target_kind, wire.target_id, wire.installation_method, wire.line_style, Boolean(wire.panel_guess)])
   const wirings = draft.wirings.filter(wire => !(gone.has(wire.id) && isSuggestedRoute(wire))).map(wire => {
     const route = fresh.get(wire.id)
     fresh.delete(wire.id)

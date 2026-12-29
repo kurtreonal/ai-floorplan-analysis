@@ -3,7 +3,7 @@
 import { moveDraftWirePoint } from './draftWiringScene.js'
 import { joinWireJunction, moveJunctionVertex, inheritWireAssignments } from './wireJunctions.js'
 import { mergedWireAssignments, wireAssignmentSignature } from './wireAssignments.js'
-import { isSuggestedRoute, suggestedEnds } from './homerunRoutes.js'
+import { goesThrough, isSuggestedRoute, suggestedEnds } from './homerunRoutes.js'
 
 // A homerun is a routing anchor, not a mounted electrical product. Designers
 // can explicitly snap a wire to it without enabling magnets on other notes.
@@ -20,7 +20,9 @@ export function connectTouchingWireEndpoints(draft, presentations = {}) {
     for (const index of [0,wire.points.length-1]) {
       if (wire.device_attachments.some(a => a.point_index === index)
         || wire.junction_attachments?.some(a => a.point_index === index)
-        || wire.auto_connect_disabled_endpoints?.includes(index)) continue
+        || wire.auto_connect_disabled_endpoints?.includes(index)
+        // It goes on to another floor there. A device beside that place is not its end.
+        || index && goesThrough(wire,draft.symbols)) continue
       const point = wire.points[index], neighbor = wire.points[index === 0 ? 1 : index-1]
       const length = Math.hypot(point.x-neighbor.x,point.y-neighbor.y)
       if (!length) continue
@@ -135,7 +137,8 @@ export function moveConnectedWirePoint(draft, wireId, pointIndex, point, width, 
       || valid.point.y < 0 || valid.point.y > height) return draft
     updated = {...wire, points: wire.points.map((p,i) => i === pointIndex ? valid.point : p),
       disposition: wire.disposition === 'added' ? 'added' : 'corrected',
-      ...(wire.origin === 'generated' ? {suppression_reason:null} : {})}
+      ...(wire.origin === 'generated' ? {suppression_reason:null} : {}),
+      ...(wire.target_kind === 'other_floor' && pointIndex ? {target_kind:'device',target_id:snap.symbolId} : {})}
   } else {
     updated = moveDraftWirePoint(wire, pointIndex, point, width, height)
     if (!updated) return draft
@@ -167,7 +170,7 @@ export function findDeviceWireSnap(point, symbolId, wires, threshold) {
     // independent circuits through a moved device.
     if (connected.some(w => w.id !== wire.id)) continue
     for (const index of [0, wire.points.length - 1]) {
-      if (wire.junction_attachments?.some(a => a.point_index === index)) continue
+      if (wire.junction_attachments?.some(a => a.point_index === index) || index && wire.target_kind === 'other_floor') continue
       if ((wire.device_attachments || []).some(a => a.symbol_id === symbolId && a.point_index !== index)) continue
       if ((wire.device_attachments || []).some(a => a.point_index === index && a.symbol_id !== symbolId)) continue
       const p = wire.points[index]

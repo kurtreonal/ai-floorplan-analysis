@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.models import FloorPlan, FloorPlanInterpretationReview, FloorPlanInterpretationRun, SymbolLegend, User
+from app.models import FloorPlan, FloorPlanInterpretationReview, FloorPlanInterpretationRun, ProjectFloor, SymbolLegend, User
 from app.repositories import review_working_copy_repository
 from app.repositories.floor_plan_interpretation_repository import add_review, find_latest_review, next_review_revision
 from app.schemas.plan_interpretation import PlanReviewRequest
@@ -95,6 +95,8 @@ def append_interpretation_review(
                 _validate_bounds(point, width=width, height=height)
         for symbol in [*payload.symbols, *payload.proposed_symbols]:
             _validate_bounds(symbol.center, width=width, height=height)
+            if getattr(symbol, 'homerun_other_floor', None):
+                _validate_bounds(symbol.homerun_other_floor.center, width=width, height=height)
         for wire in payload.observed_wiring:
             for point in wire.points:
                 _validate_bounds(point, width=width, height=height)
@@ -153,7 +155,7 @@ def append_interpretation_review(
         trace_ids = {w.id for w in payload.observed_wiring}
         for wire in payload.generated_wiring:
             if wire.source_device_id not in symbol_ids or wire.target_id not in (
-                    symbol_ids if wire.target_kind == "device" else trace_ids):
+                    trace_ids if wire.target_kind == "visible_trace" else symbol_ids):
                 _fail("UNKNOWN_CANDIDATE_IDENTITY")
             for point in wire.points:
                 _validate_bounds(point, width=width, height=height)
@@ -271,6 +273,11 @@ def append_interpretation_review(
         style = style_to_keep(document, shared_defaults['emt_fitting_style'])
         if style:
             document['homerun_fittings'] = style
+        from app.services.other_floor_wiring import ways_to_keep
+        floor = session.get(ProjectFloor, session.get(FloorPlan, run.floor_plan_id).project_floor_id)
+        other_ways = ways_to_keep(session, project_id=floor.project_id, floor_id=floor.id, document=document)
+        if other_ways:
+            document['other_floor_ways'] = other_ways
         from app.geometry.wire_network import wire_networks
         try:
             wire_networks(document.get('observed_wiring', []) + [dict(w,origin='generated') for w in generated])

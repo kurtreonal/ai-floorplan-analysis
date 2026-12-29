@@ -1,6 +1,6 @@
 # Homerun to panelboard: automatic route and cost
 
-Status: **approved by the owner, being built** (28 December 2026). R1 to R6 are done; R7 is next. The owner's answers
+Status: **approved by the owner and built** (28 December 2026). R1 to R7 are done. The owner's answers
 are in section 5.
 
 ## 1. Why no path shows today
@@ -224,12 +224,31 @@ One at a time, in this order. Each one ends with the full checks and a handover 
   twice with wiring read from the drawing; a later price change leaves approved amounts alone.
 - Tests: the worked example, a missing scale, a missing price, a conduit without matching fittings.
 
-**R7. Panel on another floor**
-- Files: decided at the start of the ticket, because it needs a new link between two plans.
+**R7. Panel on another floor** (done 28 December 2026)
+- Files: `other_floor_wiring.py` (new), `homerun_proposals.py`, `endpoint_connections.py`, `draft_takeoff.py`,
+  `shared_conduits.py`, `homerun_fittings.py`, `draft_bom_service.py`, `interpretation_review_service.py`,
+  `backend/app/schemas/plan_interpretation.py`, `backend/app/api/routes/plan_interpretation.py`,
+  `homerunRoutes.js`, `deviceConnections.js`, `wiringCheck.js`, `editor/OtherFloor.jsx` (new),
+  `editor/PlacePicker.jsx` (new), `editor/DeviceCard.jsx`, `editor/WireCard.jsx`, `editor/planTodo.js`,
+  `editor/MaterialsList.jsx`, `editor/ListsCard.jsx`, `canvas/WireLayers.jsx`, `CompactBOMTable.jsx`.
+- The mark remembers the panel on the other plan and one place on each plan (`homerun_other_floor`). Its route on
+  this plan ends at that place (`target_kind` is `other_floor`). Only a Designer sets this; it is never guessed.
+- The way on the other plan uses the same A* router, in the ceiling there. When the wires come through at the
+  panel itself, they go straight to it.
+- Height between the floors = the difference between the two floor heights. The app asks for it, and whether this
+  floor is above or below, and saves it for both floors.
+- Without a scale, a ceiling height, the floor height or a way on the other plan, the whole homerun has no length
+  and no price. The card says which one is missing.
+- The whole way counts in the plan with the homerun, and nowhere else. A saved plan keeps the way on the other
+  plan as it was. The scale and the heights of the other plan stay live, like those of the plan itself.
+- Homeruns share a conduit over both floors only when they go through at the same place to the same panel.
+- Not covered: two floors drawn on one sheet; the plan with the panel does not show the homeruns that come in
+  from other floors; the 3D view shows only the part on its own floor.
 - Done when: a route to another floor needs a chosen vertical point on both floors (`AGENTS.md` section 18);
   the height between floors is counted once; without floor heights the app asks and gives no price.
+- Tests: the lengths, up and down; everything that can be missing; fittings and sharing over two floors; access; saving.
 
-No new package, database migration, model download or training is needed for R1 to R6. The conduit table is
+No new package, database migration, model download or training is needed for R1 to R7. The conduit table is
 stored with the other Admin settings.
 
 ## 5. The owner's answers (27 December 2026)
@@ -247,6 +266,8 @@ stored with the other Admin settings.
 | 9 | EMT fittings (28 December) | An Admin setting, set-screw to begin with, or compression |
 | 10 | Junction box (28 December) | Metal: the combination box and one cover. PVC: the Moldex box. No price for conduits bigger than 3/4" |
 | 11 | IMC at the panel (28 December) | VED's own "IMC L&B" price, which is a locknut plus a bushing |
+| 12 | Cost of a homerun to another floor (28 December) | All of it in the plan with the homerun |
+| 13 | Height between the floors (28 December) | Asked when it is needed. No price until it is typed |
 
 Still needed from VED, but not before building:
 

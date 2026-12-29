@@ -14,14 +14,34 @@ def _assumed_panel(symbol):
     return symbol.get('mounting_height_source') == 'ved_default' and is_power_panel(symbol.get('class_name') or symbol.get('name'))
 
 
-def _homerun(group, symbols, vertical_of):
+def reach_other_floor(wire, others, floor_elevation, service_height):
+    """What the panel's floor adds to a homerun: (its part, metres between the floors, metres to the panel), or None."""
+    from app.services.other_floor_wiring import between_floors
+    part = (others or {}).get(wire.get('source_device_id'), {})
+    end, spot = wire['points'][-1], part.get('center')
+    if spot and math.dist((end['x'], end['y']), (spot['x'], spot['y'])) > .5:
+        return None  # It does not reach the place where it goes through.
+    height = wire.get('height_above_floor_meters')
+    if height is None and wire.get('elevation_meters') is not None:
+        height = None if floor_elevation is None else wire['elevation_meters']-floor_elevation
+    elif height is None:
+        height = 0 if wire.get('installation_method') == 'concealed_under_floor' else service_height
+    return None if part.get('state') != 'ok' or height is None else (part, *between_floors(part, height))
+
+
+def _homerun(group, symbols, vertical_of, beyond):
     """What the shared conduits need to know about a counted homerun that ends at its panel, or None."""
     wire = group[0]
-    if len(group) != 1 or wire['origin'] != 'generated' or wire.get('target_kind') != 'device':
+    if len(group) != 1 or wire['origin'] != 'generated' or wire.get('target_kind') not in ('device', 'other_floor'):
         return None
     mark = symbols.get(wire.get('source_device_id'), {})
     if not re.search(r'home.?run', mark.get('class_name') or mark.get('name') or '', re.I):
         return None
+    if wire['target_kind'] == 'other_floor':
+        part, rise, drop = beyond[wire['id']]
+        return dict(panel_id=(part['key'], wire['points'][-1]['x'], wire['points'][-1]['y']), points=wire['points'], drop_meters=drop,
+            tail=dict(horizontal=part['horizontal_meters'], rise=rise, turns=part['turns']), separate=bool(wire.get('conduit_separate')),
+            height=(wire.get('height_above_floor_meters'), wire.get('elevation_meters')))
     last = len(wire['points'])-1
     ends = [a for a in wire.get('device_attachments', []) if a['point_index'] in (0, last)
             and is_power_panel((panel := symbols.get(a['symbol_id'], {})).get('class_name') or panel.get('name'))]
@@ -72,7 +92,7 @@ def _wire_vertical(wire, symbols, scale, floor_elevation, service_height, automa
     return vertical, missing, assumed
 
 
-def document_takeoff(document, *, scale=None, floor_elevation=None, mounting_defaults=None,service_height_above_floor=None,automatic_heights=False,assume_connections=False):
+def document_takeoff(document, *, scale=None, floor_elevation=None, mounting_defaults=None,service_height_above_floor=None,automatic_heights=False,assume_connections=False,other_floors=None):
     """Count unresolved as draft, exclude deletions/notations; measure source paths."""
     if scale is not None and (not math.isfinite(scale) or scale <= 0):
         raise ValueError('Invalid draft scale.')
@@ -81,7 +101,7 @@ def document_takeoff(document, *, scale=None, floor_elevation=None, mounting_def
         prepared=apply_connection_estimates(document,ceiling_height=service_height_above_floor if service_height_above_floor is not None else 3,
             panel_height=(mounting_defaults or {}).get('panel', VED_CENTER_HEIGHTS['panel']))
         arguments=dict(scale=scale,floor_elevation=floor_elevation,mounting_defaults=mounting_defaults,
-            service_height_above_floor=service_height_above_floor,automatic_heights=automatic_heights)
+            service_height_above_floor=service_height_above_floor,automatic_heights=automatic_heights,other_floors=other_floors)
         return document_takeoff(prepared,**arguments)
     groups, seen = {}, set()
     for symbol in document.get('symbols', []):
@@ -107,25 +127,33 @@ def document_takeoff(document, *, scale=None, floor_elevation=None, mounting_def
         if not math.isfinite(length) or length <= 0:
             raise ValueError('Invalid draft path length.')
         unassigned = any(w.get('assignment_state')=='unresolved' for w in group)
-        measured = scale is not None and not unassigned
+        # A homerun to another floor is measured as a whole, or not at all: a part of it would look like a price.
+        beyond = {w['id']:reach_other_floor(w, other_floors, floor_elevation, service_height_above_floor) for w in group if w.get('target_kind')=='other_floor'}
+        measured = scale is not None and not unassigned and None not in beyond.values()
         vertical, missing, height_assumed = 0, [], False
         path_measurements,measurement_issues = [],[]
+        if None in beyond.values():
+            measurement_issues += [dict(kind='other-floor',path_id=w['id'],symbol_id=w['source_device_id'],device_name='Homerun') for w in group if w['id'] in beyond and not beyond[w['id']]]
         for member in group:
             value, absent, assumed = _wire_vertical(member, symbols, scale, floor_elevation, service_height_above_floor, automatic_heights, drops,issues=measurement_issues)
             vertical += value; missing.extend(absent); height_assumed = height_assumed or assumed
             own_vertical, own_missing, _ = _wire_vertical(member, symbols, scale, floor_elevation, service_height_above_floor, automatic_heights, set())
             own_horizontal = unique_paths_length([member['points']]) / scale if measured else None
+            if measured and member['id'] in beyond:
+                part, rise, drop = beyond[member['id']]
+                own_horizontal += part['horizontal_meters']; own_vertical += rise+drop; vertical += rise+drop
             path_measurements.append(dict(id=member['id'], horizontal_meters=own_horizontal,
                 vertical_meters=own_vertical if measured else None,
                 total_meters=round(own_horizontal + own_vertical, 4) if measured else None,
                 incomplete=bool(own_missing or member.get('completeness') != 'complete')))
-        horizontal = length / scale if measured else None
+        horizontal = length / scale + sum(part['horizontal_meters'] for part, *_ in beyond.values()) if measured else None
         # Nobody said where it runs, or how high the panel is. The list marks its length as estimated.
-        place_assumed = any(w.get('place_assumed') for w in group)
-        panel_assumed = measured and any(_assumed_panel(symbols.get(a['symbol_id'], {})) for w in group for a in w.get('device_attachments', []))
+        place_assumed = any(w.get('place_assumed') for w in group) or bool(beyond) and measured
+        panel_assumed = measured and (any(_assumed_panel(symbols.get(a['symbol_id'], {})) for w in group for a in w.get('device_attachments', []))
+            or any(part['panel_height_assumed'] for part, *_ in beyond.values()))
         quantity = Decimal(str(horizontal + vertical if measured else length)).quantize(Decimal('.0001'), rounding=ROUND_HALF_UP)
         homerun = _homerun(group, symbols, lambda part: _wire_vertical(part, symbols, scale, floor_elevation,
-            service_height_above_floor, automatic_heights, set())[0]) if measured else None
+            service_height_above_floor, automatic_heights, set())[0], beyond) if measured else None
         rows.append(dict(kind='path', name='Wiring network — conflicting material mappings' if wire.get('takeoff_material_conflict') else wire.get('wiring_legend_name') or 'Wiring path — type not specified',
             connected_layout_categories=sorted({category for member in group for attachment in member.get('device_attachments',[]) if (category:=route_device_layout(symbols.get(attachment['symbol_id'],{}).get('class_name','')))}),
             material_conflict=bool(wire.get('takeoff_material_conflict')),
@@ -138,6 +166,7 @@ def document_takeoff(document, *, scale=None, floor_elevation=None, mounting_def
             horizontal_meters=horizontal, vertical_meters=vertical if measured else None,
             conductor_count=wire.get('conductor_count'),
             **({'homerun': dict(homerun, scale=scale)} if homerun else {}),
+            **({'other_floor':True} if beyond else {}),
             height_assumed=height_assumed,place_assumed=place_assumed,panel_height_assumed=panel_assumed,
             estimated=height_assumed or place_assumed or any(w.get('connection_assumed') for w in group),
             connection_assumed=any(w.get('connection_assumed') for w in group),

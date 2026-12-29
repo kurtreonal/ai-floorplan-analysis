@@ -425,6 +425,10 @@ All outputs are planning and estimation results, not approved electrical designs
   total as "Homeruns not accepted yet". It is not in the total, the downloads or the Client's cost.
   Above the amounts, the material list says how many homerun wires are not counted yet, how long they
   are, and which homeruns have no wire.
+  A homerun can also go to a panel on another floor. The Designer chooses the panel and clicks where the
+  wires go through on both plans. The route on the other plan is worked out too, and the whole way counts in
+  the plan with the homerun. The app asks for the height between the two floors and saves it for both. Until it
+  is typed, or while the other plan has no scale or ceiling height, that homerun has no length and no price.
 - A new scan of the same drawing keeps the saved devices and walls. Positions that differ only by a
   fraction of a pixel are the same device, so nothing is doubled.
 - 3D view: the camera glides from the plan into 3D. Drag with the left button turns, with the right

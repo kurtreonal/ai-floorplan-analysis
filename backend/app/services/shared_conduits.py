@@ -10,7 +10,7 @@ import math
 import re
 
 from app.geometry.path_lengths import common_tail_length
-from app.services.homerun_fittings import conduit_parts
+from app.services.homerun_fittings import TO_A_PANEL, conduit_parts, path_from_panel
 from app.services.product_compatibility import inch_sizes
 from app.services.wire_conduit_choices import conduit_choices, wire_unit_length
 from app.services.wiring_bom_components import is_single_conductor, path_scope, row_product_text
@@ -26,7 +26,7 @@ def fill_table(pairs):
 
 def rules_to_keep(document, pairs):
     """What a saved plan remembers, so that its amounts stay when VED fills in or changes the table."""
-    counted = any(wire.get('target_kind') == 'device' and wire.get('disposition') in COUNTED
+    counted = any(wire.get('target_kind') in TO_A_PANEL and wire.get('disposition') in COUNTED
                   for wire in document.get('generated_wiring', []))
     return fill_table(pairs) if counted else {}
 
@@ -63,6 +63,15 @@ def _stretches(members, together):
             if far > near:
                 found[inside] = near, far
     return sorted(found.items())
+
+
+def _together(one, other):
+    """How far two homeruns to one panel run together, in metres from it."""
+    ends = [(run['points'][-1]['x'], run['points'][-1]['y']) for run in (one, other)]
+    if one['separate'] or other['separate'] or math.dist(*ends) > 1e-6:
+        return 0.0
+    tail = one.get('tail')  # The same for both: they go through to the panel's floor at one place.
+    return round(common_tail_length(one['points'], other['points'])/one['scale']+(tail['horizontal']+tail['rise'] if tail else 0.0), 6)
 
 
 def _metres(value):
@@ -112,7 +121,7 @@ def share_conduits(rows, pairs, catalog_for, table_for):
             continue
         runs[index] = dict(run, row=row, product=wire.get('material_id'),
             wires=wire.get('conductor_count') if is_single_conductor(*row_product_text(wire)) else 1)
-        runs[index]['total'] = sum(math.dist((a['x'], a['y']), (b['x'], b['y'])) for a, b in zip(run['points'], run['points'][1:]))/run['scale']
+        runs[index].update(total=path_from_panel(run)[0], rise=(run.get('tail') or {}).get('rise', 0.0))
         row['fitting_parts'] = conduit_parts(runs[index], 0.0, runs[index]['total'], run['drop_meters'])
         # Only for homeruns with the same wire, conduit, panel and height is there one number to look up.
         groups.setdefault((row.get('floor_plan_id'), row.get('page_id'), run['panel_id'], row.get('installation_method'), run['height'],
@@ -121,7 +130,7 @@ def share_conduits(rows, pairs, catalog_for, table_for):
     for (plan_id, *_), members in groups.items():
         together = {}
         for a, b in combinations(members, 2):
-            metres = 0.0 if runs[a]['separate'] or runs[b]['separate'] else round(common_tail_length(runs[a]['points'], runs[b]['points'])/runs[a]['scale'], 6)
+            metres = _together(runs[a], runs[b])
             if metres:
                 together[a, b] = together[b, a] = metres
         close = [index for index in members if any((index, other) in together for other in members)]
@@ -152,13 +161,13 @@ def share_conduits(rows, pairs, catalog_for, table_for):
             for index in members:
                 run, row = runs[index], runs[index]['row']
                 shared = max(together.get((index, other), 0.0) for other in members if other != index)
-                left = row['horizontal_meters']-shared
+                left = row['horizontal_meters']-(shared-run['rise'])
                 if left <= 1e-6:
                     used_up.add(index)
                 run['before'] = dict(row)
                 run['left'] = left
                 row['fitting_parts'] = conduit_parts(run, shared, run['total'], 0.0) if left > 1e-6 else None
-                _shorter(row, max(left, 0.0), row['vertical_meters']-run['drop_meters'])
+                _shorter(row, max(left, 0.0), row['vertical_meters']-run['drop_meters']-run['rise'])
             stretches = _stretches(members, together)
             for inside, (near, far) in stretches:
                 first = runs[inside[0]]
@@ -169,8 +178,9 @@ def share_conduits(rows, pairs, catalog_for, table_for):
                 for key in ('place_assumed', 'panel_height_assumed', 'height_assumed', 'estimated', 'trace_incomplete'):
                     row[key] = any(runs[index]['before'].get(key) for index in inside)
                 row['name'] = f'Shared conduit — wiring path {row["path_ids"][0]}'
-                # The last part before the panel also goes up or down to it, once.
-                _shorter(row, far-near, first['drop_meters'] if near == 0 else 0.0)
+                # The last part before the panel also goes up or down to it, and between floors, once.
+                rise = first['rise'] if near == 0 else 0.0
+                _shorter(row, far-near-rise, first['drop_meters']+rise if near == 0 else 0.0)
                 chosen = conduit_for(inside)
                 row['fitting_parts'] = conduit_parts(first, near, far, first['drop_meters'])
                 if any(runs[index]['total'] > far+1e-6 for index in inside):

@@ -7,8 +7,10 @@ from app.api.dependencies import require_roles
 from app.core.database import get_db
 from app.models import User
 from app.schemas.plan_interpretation import (
+    FloorHeightRequest,
     HomerunRouteRequest,
     HomerunRouteResponse,
+    OtherFloorsResponse,
     PlacementHintRequest,
     PlacementProposalRequest,
     PlacementProposalResponse,
@@ -22,7 +24,7 @@ from app.schemas.plan_interpretation import (
     WorkingCopySaved,
 )
 from app.schemas.layout import LayoutResponse
-from app.services import homerun_route_service, placement_proposals, review_working_copy_service
+from app.services import homerun_route_service, other_floor_wiring, placement_proposals, review_working_copy_service
 from app.services.interpretation_records import (
     PlanInterpretationError, PlanInterpretationRecord, retrieve_interpretation,
 )
@@ -157,6 +159,7 @@ def _review(record: PlanInterpretationRecord) -> PlanReviewResponse | None:
     document.pop("opening_defaults", None)  # The editor uses today's sizes, in routing_context.
     document.pop("conduit_fill", None)  # And today's wires-per-conduit numbers.
     document.pop("homerun_fittings", None)
+    document.pop("other_floor_ways", None)
     return PlanReviewResponse(
         id=record.review.id,
         candidate_run_id=record.run.candidate_run_id,
@@ -274,6 +277,34 @@ def post_homerun_routes(
     """The suggested ways from the homerun marks on screen to their panels. Nothing is saved."""
     try:
         return homerun_route_service.suggest(session, current_user=current_user, floor_plan_id=floor_plan_id, payload=payload)
+    except PlanInterpretationError as error:
+        raise _error(error) from None
+
+
+@router.get("/api/floor-plans/{floor_plan_id}/interpretation/other-floors", response_model=OtherFloorsResponse)
+def get_other_floors(
+    floor_plan_id: Annotated[int, Path(gt=0)],
+    current_user: User = Depends(require_roles("DESIGNER")),
+    session: Session = Depends(get_db),
+):
+    """The plans of the project's other floors, with the panels a homerun can go to."""
+    try:
+        return other_floor_wiring.other_floors(session, current_user=current_user, floor_plan_id=floor_plan_id)
+    except PlanInterpretationError as error:
+        raise _error(error) from None
+
+
+@router.put("/api/floor-plans/{floor_plan_id}/interpretation/floor-height", status_code=status.HTTP_204_NO_CONTENT)
+def put_floor_height(
+    payload: FloorHeightRequest,
+    floor_plan_id: Annotated[int, Path(gt=0)],
+    current_user: User = Depends(require_roles("DESIGNER")),
+    session: Session = Depends(get_db),
+):
+    """How much higher this floor is than the floor of the other plan."""
+    try:
+        other_floor_wiring.save_height(session, current_user=current_user, floor_plan_id=floor_plan_id,
+            other_floor_plan_id=payload.other_floor_plan_id, difference_meters=payload.difference_meters)
     except PlanInterpretationError as error:
         raise _error(error) from None
 

@@ -71,6 +71,15 @@ class PlanRoomReview(PlanSchema):
         return value
 
 
+class HomerunOtherFloor(PlanSchema):
+    """A panel on another floor, and the place where the wires go through, on this plan and on the panel's plan."""
+    center: PlanPoint
+    floor_plan_id: Annotated[StrictInt, Field(gt=0)]
+    floor_plan_page_id: Annotated[StrictInt, Field(gt=0)]
+    panel_id: EntityId
+    other_center: PlanPoint
+
+
 class PlanSymbolReview(PlanSchema):
     id: EntityId
     disposition: ReviewDisposition
@@ -85,6 +94,7 @@ class PlanSymbolReview(PlanSchema):
     gang_count_confirmed: StrictBool = False
     # Homerun marks only: the panelboard symbol a designer chose when the drawing has several.
     homerun_panel_id: EntityId | None = None
+    homerun_other_floor: HomerunOtherFloor | None = None
     # Panels only: the letters a designer gives a panel, such as LP. Nothing reads them from the drawing.
     panel_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)] | None = None
 
@@ -92,7 +102,7 @@ class PlanSymbolReview(PlanSchema):
     def omit_unset_gang_confirmation(self, handler):
         value=handler(self)
         if not self.gang_count_confirmed:value.pop('gang_count_confirmed',None)
-        for key in ('mounting_reference','mounting_height_source','terminal_offset_meters','homerun_panel_id','panel_name'):
+        for key in ('mounting_reference','mounting_height_source','terminal_offset_meters','homerun_panel_id','homerun_other_floor','panel_name'):
             if getattr(self,key) is None:value.pop(key,None)
         return value
 
@@ -273,7 +283,8 @@ class PlanGeneratedWiringReview(PlanObservedWiringReview):
     algorithm: Literal["astar"]
     source_device_id: EntityId
     target_id: EntityId
-    target_kind: Literal["visible_trace", "device"]
+    # "other_floor" ends where the wires go through to the panel's floor. Its target is the mark itself, which says where that is.
+    target_kind: Literal["visible_trace", "device", "other_floor"]
     suppression_reason: Literal["redundant_observed_connection"] | None = None
     assignment_state: Literal['unresolved'] | None = None
     # The plan has several panels and the software picked this one. A designer still has to confirm it.
@@ -500,6 +511,42 @@ class HomerunRouteRequest(PlanSchema):
     symbols: Annotated[list[PlanSymbolReview], Field(max_length=2048)]
     observed_wiring: Annotated[list[PlanObservedWiringReview], Field(max_length=2048)] = []
     generated_wiring: Annotated[list[PlanGeneratedWiringReview], Field(max_length=2048)] = []
+
+
+class OtherFloorPanel(PlanSchema):
+    id: str
+    name: str
+    center: PlanPoint
+
+
+class OtherFloorPlan(PlanSchema):
+    floor_plan_id: int
+    floor_plan_page_id: int
+    processing_job_id: int
+    floor_name: str
+    plan_name: str
+    # How much higher this plan's floor is than that one. None until a Designer types it.
+    height_difference_meters: float | None
+    width: int
+    height: int
+    panels: list[OtherFloorPanel]
+
+
+class OtherFloorsResponse(PlanSchema):
+    floor_name: str
+    plans: list[OtherFloorPlan]
+
+
+class FloorHeightRequest(PlanSchema):
+    other_floor_plan_id: Annotated[StrictInt, Field(gt=0)]
+    # Below zero when the panel's floor is the higher one. Never zero: these are two floors.
+    difference_meters: Annotated[StrictInt | StrictFloat, Field(ge=-1000, le=1000, allow_inf_nan=False)]
+
+    @model_validator(mode='after')
+    def two_floors(self):
+        if abs(self.difference_meters) < .1:
+            raise ValueError('Two floors are not at the same height.')
+        return self
 
 
 class HomerunJoin(PlanSchema):

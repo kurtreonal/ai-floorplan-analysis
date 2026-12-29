@@ -17,7 +17,7 @@ import { DeviceFlyout, EditorToolBar, LayersFlyout, OpeningFlyout, WireFlyout } 
 import { EditorTopBar } from './editor/EditorTopBar.jsx'
 import { leftOut, placeable, quickChoices } from './editor/deviceChoices.js'
 import { adminOf, whatNow } from './editor/editorWords.js'
-import { routeToPanel } from './editor/planTodo.js'
+import { passagesOf, routeToPanel } from './editor/planTodo.js'
 import { isPowerPanelName } from './homerunRoutes.js'
 import { usePlanEditor } from './editor/usePlanEditor.js'
 import { ScalePanel } from './ScalePanel.jsx'
@@ -51,6 +51,7 @@ function PlanEditor({ editor, projectId, projectFloorId, floorPlanId, session })
   const open = [...toCheck.map(({ id }) => ({ kind: 'symbol', id })), ...(draft.proposals || []).map(({ id }) => ({ kind: 'proposal', id }))], at = open.findIndex(item => item.id === selectedEntity?.id)
   // Many ways lead to a panel, so none of them is the way of the panel itself.
   const from = selected?.kind === 'symbol' && selectedEntity && !editor.multiple && presentations[selectedEntity.id]?.family !== 'panel' ? selectedEntity.id : null, route = useMemo(() => from ? routeToPanel({ draft, presentations, id: from }) : null, [draft, presentations, from])
+  const otherFloors = editor.studioBOM?.planning?.other_floors, passages = useMemo(() => passagesOf(draft, presentations, otherFloors), [draft, presentations, otherFloors])
   // The saved version is sent as it is, unless it was already sent or something changed since.
   const saveFirst = unsaved || !review || sent?.revision_number === review && sent.status !== 'not_submitted'
   const showOpen = () => editor.locateItem(open[(at + 1) % open.length])
@@ -109,7 +110,7 @@ function PlanEditor({ editor, projectId, projectFloorId, floorPlanId, session })
     <div inert={bill || undefined} className="contents">
       <div hidden={view !== '2d'} className="absolute inset-0"><PlanCanvas active={view === '2d'} image={state.image} width={plane.width_pixels} height={plane.height_pixels} draft={draft}
         selected={editor.focusWiring && !editor.repairPlacement ? { ...editor.effectiveSelection, repairPointIndex: editor.repairEndpoint } : editor.effectiveSelection} focusRequest={editor.viewportFocus} onSelect={select}
-        layers={layers} tool={tool} editingSession={editor.editingSession} notice={notice} warning={warning} asks={asks} route={route} onToolChange={setTool} presentations={presentations} blueprintOpacity={editor.blueprintOpacity}
+        layers={layers} tool={tool} editingSession={editor.editingSession} notice={notice} warning={warning} asks={asks} route={route} passages={passages} onToolChange={setTool} presentations={presentations} blueprintOpacity={editor.blueprintOpacity}
         analysisRegion={editor.analysisRegion} onAnalysisRegionChange={region => { editor.setAnalysisRegion(region); if (region && tool === 'region') { setTool('select'); setScalePanel('view') } }}
         onAddWall={canEdit ? editor.handleAddWall : undefined} onUpdateWall={canEdit ? editor.handleUpdateWall : undefined} onDeleteWall={canEdit ? editor.handleDeleteWall : undefined} onAddRoom={canEdit ? editor.addRoom : undefined} onUpdateRoom={canEdit ? editor.updateRoom : undefined}
         newOpening={{ kind: editor.openingKind, width: usualWidth(editor.openingKind, sizes) }} onAddOpening={canEdit ? editor.addOpening : undefined} onUpdateOpening={canEdit ? editor.updateOpening : undefined} onDeleteOpening={canEdit ? editor.removeOpening : undefined}
