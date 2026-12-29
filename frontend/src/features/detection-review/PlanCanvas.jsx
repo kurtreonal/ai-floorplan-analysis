@@ -10,7 +10,7 @@ import { ToolLayers } from './canvas/ToolLayers.jsx'
 import { useCanvasKeys } from './canvas/useCanvasKeys.js'
 import { useCanvasView } from './canvas/useCanvasView.js'
 import { WallHandles, WallLayer, WallPreview } from './canvas/WallLayers.jsx'
-import { WireLayer, WirePoints } from './canvas/WireLayers.jsx'
+import { FloorPassages, WireLayer, WirePoints } from './canvas/WireLayers.jsx'
 import { appendDrawingVertex } from './connectedWiring.js'
 import { findDeviceWireSnap } from './deviceConnections.js'
 import { clampDevicePoint } from './devicePresentation.js'
@@ -362,10 +362,11 @@ export function PlanCanvas({
           <WallPreview tool={tool} snap={snap} effectivePoint={effectivePoint} scale={scale} drawingStart={drawingStart} scaleMeters={scaleMeters}
             wallUnit={wallUnit}/>
           <WireLayer checkWiring={checkWiring} sourceSegments={sourceSegments} scale={scale} tool={tool} isSpaceHeld={isSpaceHeld} layers={layers} draft={draft}
-            selected={selected} selectedNetwork={selectedNetwork} onSelect={onSelect} presentations={presentations} scaleMeters={scaleMeters} route={route} passages={passages}/>
+            selected={selected} selectedNetwork={selectedNetwork} onSelect={onSelect} presentations={presentations} scaleMeters={scaleMeters} route={route}/>
           <DeviceLayer layers={layers} draft={draft} selected={selected} onUpdateSymbol={onUpdateSymbol} multiple={multiple} isShiftHeld={isShiftHeld}
             tool={tool} isSpaceHeld={isSpaceHeld} onSelect={onSelect} preferences={preferences} presentations={presentations} scale={scale}
             setDeviceSnap={setDeviceSnap} dropDevice={dropDevice} asks={asks} image={image} flags={flags}/>
+          {passages?.length > 0 && <FloorPassages passages={passages} layers={layers} draft={draft} scale={scale} width={width} height={height}/>}
           <WirePoints tool={tool} isSpaceHeld={isSpaceHeld} layers={layers} multiple={multiple} selected={selected} draft={draft}
             selectedNetwork={selectedNetwork} scale={scale} onMoveWirePoint={onMoveWirePoint} setPendingWireTarget={setPendingWireTarget} wireDrag={wireDrag}
             preferences={preferences} presentations={presentations} snapThreshold={snapThreshold} setWireDeviceSnap={setWireDeviceSnap}

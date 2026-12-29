@@ -25,6 +25,9 @@ export function devicesOf(draft, artwork) {
   return { presentations, devices: [...devices.values()].filter(device => device.count) }
 }
 
+/** Where wires leave for another floor, and the name of that floor. */
+export const leavingOf = layout => (layout.passages || []).map(({ x, y, floor_name: name }) => { const floor = name || 'another floor'; return { x, y, floor, text: `To ${floor}` } })
+
 /** `draft` is null for an older layout, which has only a 3D view; `scene` is null when neither can be shown. */
 export function planOf(layout, artwork) {
   try {
@@ -32,7 +35,7 @@ export function planOf(layout, artwork) {
     const draft = { ...layout.draft, wirings: [...layout.draft.observed_wiring, ...layout.draft.generated_wiring.map(wire => ({ ...wire, origin: 'generated' }))] }
     const { presentations, devices } = devicesOf(draft, artwork)
     const { width, height } = drawingBounds(draft, layout.width, layout.height)
-    return { draft, shape: width / height, presentations, devices, estimated: sizesEstimated(layout.sizes), scene: buildPlanScene(draft, layout.width, layout.height, presentations, layout.sizes) }
+    return { draft, passages: leavingOf(layout), shape: width / height, presentations, devices, estimated: sizesEstimated(layout.sizes), scene: buildPlanScene(draft, layout.width, layout.height, presentations, layout.sizes) }
   } catch {
     // A malformed old layout must not open another version instead.
     return { draft: null, presentations: {}, devices: [], scene: null }

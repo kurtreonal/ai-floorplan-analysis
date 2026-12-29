@@ -242,6 +242,8 @@ One at a time, in this order. Each one ends with the full checks and a handover 
 - The whole way counts in the plan with the homerun, and nowhere else. A saved plan keeps the way on the other
   plan as it was. The scale and the heights of the other plan stay live, like those of the plan itself.
 - Homeruns share a conduit over both floors only when they go through at the same place to the same panel.
+- The Admin's review and the Client's plan mark where the wires leave the floor (`passages` in
+  `approved_draft_presentation.py`). They get the place and the floor's name, not the panel or the other plan.
 - Not covered: two floors drawn on one sheet; the plan with the panel does not show the homeruns that come in
   from other floors; the 3D view shows only the part on its own floor.
 - Done when: a route to another floor needs a chosen vertical point on both floors (`AGENTS.md` section 18);

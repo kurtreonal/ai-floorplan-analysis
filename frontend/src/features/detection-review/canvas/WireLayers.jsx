@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { Circle, Group, Layer, Line, Rect } from 'react-konva'
 import { CanvasLabel } from '../CanvasLabel.jsx'
+import { drawingBounds } from '../detectionCanvasGeometry.js'
 import { wirePlanMeasure } from '../wireLength.js'
 import { findWireEndpointSnap, findWireEndpointTargets } from '../wirePathSnap.js'
 import { WIRING_COLORS, wiringAppearance } from '../wiringAppearance.js'
@@ -12,7 +13,7 @@ import { homerunLanes, homerunWires, labelPlace, lanePoints } from './homerunLan
 /** The wires. They sit above the room fills so they stay easy to click. */
 export function WireLayer({
   checkWiring, sourceSegments, scale, tool, isSpaceHeld, layers, draft, selected, selectedNetwork, onSelect,
-  presentations, scaleMeters, route, passages = [],
+  presentations, scaleMeters, route,
 }) {
   const homeruns = useMemo(() => homerunWires({ symbols: draft.symbols || [], wirings: draft.wirings || [] }, presentations), [draft.symbols, draft.wirings, presentations])
   const lanes = useMemo(() => homerunLanes(homeruns), [homeruns])
@@ -43,14 +44,22 @@ export function WireLayer({
           .flatMap(w=>(w.junction_attachments || []).map(a=>[a.junction_id,w.points[a.point_index]]))).entries()].map(([id,point])=>
           <Circle key={id} name={`wire-junction-${id}`} x={point.x} y={point.y} radius={3.5/scale}
             fill="#2563eb" stroke="white" strokeWidth={1/scale} listening={false} />)}
-        {layers.wirings && passages.map(({ x, y, text }) => <Group key={`${x}:${y}`} name="floor-passage" x={x} y={y} listening={false}>
-          <Circle radius={9/scale} fill="#ffffff" stroke="#c94e28" strokeWidth={2.5/scale}/><Circle radius={3.5/scale} fill="#c94e28"/>
-          <CanvasLabel x={0} y={0} right={13} up={7} scale={scale} text={text} color="#9c3512"/></Group>)}
         {layers.wirings && layers.dimensions && scaleMeters > 0 && homeruns.filter(wire => !isSelected(selected,'wiring',wire.id)).map(wire => <CanvasLabel key={wire.id} name={`homerun-length-${wire.id}`}
           {...labelPlace(wire, lanes.get(wire.id))} right={6} up={18} scale={scale} text={`${wirePlanMeasure(wire, scaleMeters).length.toFixed(1)} m`} size={13} color={wiringAppearance(wire).color}/>)}
       </Layer>
     </>
   )
+}
+
+/** Where wires go through to other floors. On top of the devices, so that the names stay readable. */
+export function FloorPassages({ passages = [], layers, draft, scale, width, height }) {
+  // Near the right edge of the drawing, the name stands left of its mark.
+  const edge = useMemo(() => { const { x, width: wide } = drawingBounds(draft, width, height); return x + wide * .65 }, [draft, width, height])
+  return <Layer listening={false}>
+    {layers.wirings && passages.map(({ x, y, text }) => <Group key={`${x}:${y}`} name="floor-passage" x={x} y={y}>
+      <Circle radius={9/scale} fill="#ffffff" stroke="#c94e28" strokeWidth={2.5/scale}/><Circle radius={3.5/scale} fill="#c94e28"/>
+      <CanvasLabel x={0} y={0} right={13} up={7} before={x > edge} scale={scale} text={text} color="#9c3512"/></Group>)}
+  </Layer>
 }
 
 /** The points of the chosen wire and of the wires joined to it, with its length and the route of a device. */
