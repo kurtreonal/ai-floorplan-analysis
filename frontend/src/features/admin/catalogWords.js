@@ -11,3 +11,6 @@ export function readPrice(typed) {
   return /^\d{1,12}(\.\d{1,4})?$/.test(text) ? text : null
 }
 export const PRICE_ERROR = 'Enter the price in numbers, for example 185.00.'
+
+/** Said wherever a wire count is used that no electrician has checked. */
+export const WIRE_COUNT_CHECK = 'An electrician must check how many wires may go in one conduit.'

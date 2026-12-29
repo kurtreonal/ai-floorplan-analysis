@@ -2,7 +2,8 @@
 
 The table is the `conduit_fill` of each wire and conduit pair. Only an Admin fills it in. Without a
 number nothing is shared. Circuits and wires stay as they are: only the conduit is counted once.
-It says nothing about the current that wires in one conduit may carry.
+It says nothing about the current that wires in one conduit may carry. The numbers of a pair that is
+marked as a planning guess are estimates, and every decision made with them says so.
 """
 from decimal import ROUND_HALF_UP, Decimal
 from itertools import combinations
@@ -139,6 +140,7 @@ def share_conduits(rows, pairs, catalog_for, table_for):
         rule, catalog = rules.get(runs[close[0]]['product'], {}), catalog_for(plan_id)
         own = next((m for m in catalog if m['id'] == runs[close[0]]['row'].get('material_id')), None)
         limits = {float(entry['nominal_inches']): entry['max_wires'] for entry in table_for(plan_id).get(str(runs[close[0]]['product']), [])}
+        guessed = bool(limits and rule.get('assumed'))
         conduits, allowed = conduit_choices(catalog), allowed_conduits(rule) if rule else set()
 
         def conduit_for(inside):
@@ -154,7 +156,7 @@ def share_conduits(rows, pairs, catalog_for, table_for):
         for members in sorted(set(sets.values())):
             if len(members) < 2:
                 row = runs[members[0]]['row']
-                decisions.append(dict(floor_plan_id=plan_id, path_ids=list(row['path_ids']), shared=False,
+                decisions.append(dict(floor_plan_id=plan_id, path_ids=list(row['path_ids']), shared=False, estimated=guessed,
                     reason='no_wire' if runs[members[0]]['product'] is None else 'too_many' if limits else 'no_number'))
                 continue
             conduits_used = []
@@ -174,7 +176,8 @@ def share_conduits(rows, pairs, catalog_for, table_for):
                 row = dict(first['before'], path_ids=sorted(identity for index in inside for identity in runs[index]['before']['path_ids']),
                     path_measurements=[m for index in inside for m in runs[index]['before'].get('path_measurements', [])],
                     missing_vertical_inputs=sorted({note for index in inside for note in runs[index]['before'].get('missing_vertical_inputs') or []}),
-                    circuit_id=None, conductor_count=None, shared_conduit=True, conduit_wires=sum(runs[index]['wires'] for index in inside))
+                    circuit_id=None, conductor_count=None, shared_conduit=True, conduit_fill_estimated=guessed,
+                    conduit_wires=sum(runs[index]['wires'] for index in inside))
                 for key in ('place_assumed', 'panel_height_assumed', 'height_assumed', 'estimated', 'trace_incomplete'):
                     row[key] = any(runs[index]['before'].get(key) for index in inside)
                 row['name'] = f'Shared conduit — wiring path {row["path_ids"][0]}'
@@ -190,7 +193,7 @@ def share_conduits(rows, pairs, catalog_for, table_for):
                     _use(row, chosen)
                 extra.append(row)
                 conduits_used.append(dict(material_id=chosen['id'], nominal_inches=_size(chosen), wires=row['conduit_wires'], meters=float(row['quantity'])))
-            decisions.append(dict(floor_plan_id=plan_id, shared=True, conduits=conduits_used,
+            decisions.append(dict(floor_plan_id=plan_id, shared=True, estimated=guessed, conduits=conduits_used,
                 path_ids=sorted(identity for index in members for identity in runs[index]['before']['path_ids'])))
     kept = {row.get('material_id') for index, row in enumerate(rows) if index not in used_up}
     # A price that was typed for a product needs a line with that product, also when nothing of it is left.

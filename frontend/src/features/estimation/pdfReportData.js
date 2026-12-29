@@ -1,3 +1,4 @@
+import { WIRE_COUNT_CHECK } from '../admin/catalogWords.js'
 import { decisionLine } from '../projects/clientDecision.js'
 
 const clean = value => String(value ?? '').replace(/\s*\[(?:pdf-[^\]]+|sheet[- :][^\]]+|u:[^\]]+)\]/gi, '').trim()
@@ -23,7 +24,9 @@ export function pdfReportData({ planning, estimate, project, subject, bid = null
   const incomplete = snapshot ? Boolean(estimate.incomplete) : Boolean(planning.cost_summary?.incomplete || planning.unpriced_items || planning.missing_inputs?.length)
   // What the Client decided on this BOM and on the final bid shown with it (T4.2).
   const decisions = [decisionLine('Plan and costs', decision), bid?.binding ? decisionLine('Final bid', bid.decision) : null].filter(Boolean)
+  const guessed = snapshot ? estimate.conduit_fill_estimated : planning.homerun_conduits?.some(entry => entry.estimated)
   return { project, subject, rows, totals, incomplete, bid, decisions,
+    wireCount: guessed ? `Estimated wire count: ${WIRE_COUNT_CHECK}` : null,
     status: snapshot ? estimate.kind === 'approved_bom' ? 'Admin-published BOM' : `Saved estimate${estimate.version_number || estimate.version ? ` · Version ${estimate.version_number || estimate.version}` : ''}` : 'Draft bill of materials',
     createdAt: new Date().toISOString(),
     basis: snapshot ? 'Captured quantities and prices from the selected published or saved version.' : 'Calculated quantities and current prices from the displayed BOM.',

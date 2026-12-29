@@ -79,6 +79,13 @@ it('says that nothing is left of the budget only when every price is known', asy
   expect((await screen.findByRole('rowheader', { name: 'Over your budget' })).closest('tr').textContent).toContain(money(50))
 })
 
+it('tells the Client when the number of wires in one conduit is an estimate', async () => {
+  const estimate = { ...plan(90).estimate, conduit_fill_estimated: true }
+  serve({ '/client/projects': [{ ...PROJECT, intake_status: 'assigned', workflow_stage: 'for_approval', plan_can_decide: true }], '/client/projects/5/publication': plan(90, { estimate }) })
+  open()
+  expect(await screen.findByText(/^The number of wires in one conduit is an estimate\./)).toBeTruthy()
+})
+
 it('shows the final bid beside the price agreed before', async () => {
   const bid = { ...QUOTE, id: 7, version: 2, amount: '1200.00', final_bid: true }, agreed = { ...QUOTE, can_decide: false, agreed_price: true, decision: YES }
   serve({ '/client/projects': [{ ...PROJECT, intake_status: 'assigned', workflow_stage: 'bid_finalized', latest_quotation: bid }], '/client/projects/5/publication': plan(90, { can_decide: false, decision: YES }), '/client/projects/5/quotations': [bid, agreed] })

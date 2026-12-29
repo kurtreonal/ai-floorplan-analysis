@@ -5,6 +5,7 @@ import { Checkbox } from '../../../components/ui/checkbox.jsx'
 import { FormField } from '../../../components/ui/form-field.jsx'
 import { Input } from '../../../components/ui/input.jsx'
 import { NativeSelect } from '../../../components/ui/native-select.jsx'
+import { WIRE_COUNT_CHECK } from '../../admin/catalogWords.js'
 import { detachDevice } from '../deviceConnections.js'
 import { relatedSymbolIds } from '../devicePresentation.js'
 import { acceptRoutes, choosePanel, confirmPanels, isGuess, isHomerun, isPlaceAssumed, isPowerPanelName, keepApart, marksWithoutPanel, marksWithoutRoute, powerMarks, powerPanels, whyNoRoute } from '../homerunRoutes.js'
@@ -36,6 +37,7 @@ function ConduitOf({ run, sharing, canEdit, onKeepApart }) {
   const why = { no_wire: 'Its own, until the wire is chosen', too_many: 'Its own. The wires do not fit in one conduit' }
   const said = run.conduit_separate ? 'Its own, as you chose' : others ? `Shared with ${others === 1 ? 'another homerun' : `${others} homeruns`}` : why[sharing.reason] || 'Its own. VED has not set how many wires fit in one conduit'
   return <div className="flex flex-col items-start gap-1.5"><span className="text-[15px] font-semibold">Conduit</span><p className="m-0">{said}</p>
+    {!run.conduit_separate && sharing?.estimated && <p className="m-0 text-[15px] text-muted-foreground">Estimated. {WIRE_COUNT_CHECK}</p>}
     {canEdit && (run.conduit_separate || others > 0) && <SmallButton onClick={() => onKeepApart(!run.conduit_separate)}>{run.conduit_separate ? 'Let it share' : 'Give it its own'}</SmallButton>}</div>
 }
 

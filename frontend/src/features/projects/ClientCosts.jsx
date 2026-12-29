@@ -5,6 +5,7 @@ import { messageDay } from '../messages/messageDate.js'
 import { quotationTitle } from './clientSteps.js'
 import { DetailsList } from './DetailsList.jsx'
 import { dayInText, money, onDay } from './projectSteps.js'
+import { WIRE_COUNT_CHECK } from '../admin/catalogWords.js'
 
 const H2 = 'm-0 text-[22px] leading-tight font-semibold tracking-[-.01em] wrap-anywhere'
 const MUTED = 'block text-[15px] leading-snug font-normal text-muted-foreground'
@@ -53,6 +54,7 @@ export function MaterialCosts({ publication, project }) {
       budget?.remaining != null && (!estimate.incomplete || Number(budget.remaining) < 0) && { name: budgetWords(budget.remaining), value: money(Math.abs(Number(budget.remaining)), budget.currency || 'PHP'), strong: true },
     ]}/>
     {estimate.incomplete && <p className="mt-3.5 mb-0 leading-normal">Some items still need measurements or prices, so the total can change. If it does, VED asks for your decision again.</p>}
+    {estimate.conduit_fill_estimated && <p className="mt-3.5 mb-0 leading-normal">The number of wires in one conduit is an estimate. {WIRE_COUNT_CHECK}</p>}
     <p className="mt-3.5 mb-3.5 leading-normal">The final bid adds labor and other charges.</p>
     <PDFExportButton project={project} estimate={estimate} decision={decision} subject="Approved project bill of materials" label="Download the list as PDF"/>
   </section>

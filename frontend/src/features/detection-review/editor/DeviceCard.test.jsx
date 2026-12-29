@@ -116,6 +116,7 @@ it('lets a route be accepted when the drawing does not say where it runs', () =>
 
 it.each([
   [{ shared: true, path_ids: ['r1', 'r2', 'r3'] }, {}, 'Shared with 2 homeruns', 'Give it its own', true],
+  [{ shared: true, estimated: true, path_ids: ['r1', 'r2'] }, {}, 'Shared with another homerun', 'Give it its own', true],
   [null, { conduit_separate: true }, 'Its own, as you chose', 'Let it share', false],
   [{ shared: false, reason: 'too_many', path_ids: ['r1'] }, {}, 'Its own. The wires do not fit in one conduit', null],
   [{ shared: false, reason: 'no_wire', path_ids: ['r1'] }, {}, 'Its own, until the wire is chosen', null],
@@ -124,6 +125,7 @@ it.each([
   const wire = { id: 'r1', origin: 'generated', algorithm: 'astar', disposition: 'accepted', installation_method: 'concealed_in_ceiling', source_device_id: 'm1', target_id: 'p1', target_kind: 'device', points: [{ x: 10, y: 50 }, { x: 200, y: 50 }], ...more }
   const draft = { ...plan, symbols: plan.symbols.slice(0, 3), wirings: [wire] }, editor = card(draft, { studioBOM: { planning: { homerun_conduits: entry ? [entry] : [] } } })
   expect(screen.getByText('Conduit').nextElementSibling.textContent).toBe(words)
+  expect(Boolean(screen.queryByText('Estimated. An electrician must check how many wires may go in one conduit.'))).toBe(Boolean(entry?.estimated))
   if (!answer) return expect(screen.queryByRole('button', { name: /share|its own/ })).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: answer }))
   expect(editor.editWireNetwork.mock.lastCall[0](draft).wirings[0].conduit_separate).toBe(apart)

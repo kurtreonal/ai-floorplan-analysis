@@ -5,7 +5,7 @@ import { Button } from '../../../components/ui/button.jsx'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../../../components/ui/dropdown-menu.jsx'
 import { Icon } from '../../../components/ui/icon.jsx'
 import { Loading } from '../../../components/ui/loading.jsx'
-import { count, price } from '../../admin/catalogWords.js'
+import { count, price, WIRE_COUNT_CHECK } from '../../admin/catalogWords.js'
 import { money } from '../../projects/projectSteps.js'
 import { acceptRoutes } from '../homerunRoutes.js'
 import { Note, SmallButton } from './CardParts.jsx'
@@ -65,6 +65,7 @@ function SharedConduits({ entries = [] }) {
   const alone = reason => entries.filter(entry => !entry.shared && entry.reason === reason).length, own = number => `${count(number, 'homerun runs', 'homeruns run')} beside another but ${number === 1 ? 'keeps its' : 'keep their'} own conduit`
   return <>
     {entries.some(entry => entry.shared) && <Note>Homeruns share a conduit where VED’s table says the wires fit. An electrician must confirm how much current they may carry.</Note>}
+    {entries.some(entry => entry.estimated) && <Note><strong className="font-semibold text-foreground">Estimated wire count.</strong> {WIRE_COUNT_CHECK}</Note>}
     {alone('too_many') > 0 && <Note>{own(alone('too_many'))}, because the wires do not fit in one.</Note>}
     {alone('no_wire') > 0 && <Note>{own(alone('no_wire'))}. Choose the wire to see if they can share one.</Note>}
     {alone('no_number') > 0 && <Note>{own(alone('no_number'))}. VED has not set how many wires fit in one.</Note>}

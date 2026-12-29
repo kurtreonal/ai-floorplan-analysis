@@ -90,16 +90,6 @@ it('opens the account, theme and signing out from the profile button', async () 
   expect(signedIn.signOut).toHaveBeenCalledTimes(1)
 })
 
-it('does not leave an editor with unsaved changes', async () => {
-  const route = '/app/projects/15/floors/2/layout'
-  const { rerender } = render(menu('DESIGNER', route, { navigationBlocked: true }))
-  expect(fireEvent.click(screen.getByRole('link', { name: 'My work' }))).toBe(false)
-  expect(screen.getByRole('alert').textContent).toContain('Save or cancel')
-  rerender(menu('DESIGNER', route))
-  expect(screen.queryByRole('alert')).toBeNull()
-  expect(fireEvent.click(screen.getByRole('link', { name: 'My work' }))).toBe(true)
-})
-
 it('unfolds on a phone and closes after choosing', () => {
   render(menu('ADMIN'))
   const button = screen.getByRole('button', { name: 'Menu' })

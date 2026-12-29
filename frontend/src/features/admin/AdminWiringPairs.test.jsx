@@ -158,6 +158,14 @@ describe('changing a pair', () => {
     expect(applicationDefaults.mock.lastCall[0].wire_conduit_pairs[1].conduit_fill).toEqual([{ nominal_inches: .5, max_wires: 3 }, { nominal_inches: 1, max_wires: 6 }])
   })
 
+  it('says that the counts are estimates while the pair is a planning guess', async () => {
+    await show([pair(1, { assumed: true, conduit_fill: [{ nominal_inches: 1, max_wires: 6 }] })])
+    await click(button('Edit Copper wire 3.5 mm2'))
+    expect(screen.getByText('These counts are estimates.')).toBeTruthy()
+    await click(screen.getByRole('checkbox', { name: /This is a planning guess/ }))
+    expect(screen.queryByText('These counts are estimates.')).toBeNull()
+  })
+
   it('asks before it drops changes', async () => {
     await show([pair(1)])
     await click(button('Edit Copper wire 3.5 mm2'))
