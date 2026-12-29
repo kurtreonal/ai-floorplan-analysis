@@ -38,6 +38,13 @@ const button = name => screen.getByRole('button', { name })
 const write = text => fireEvent.change(screen.getByLabelText('Comment for Dan Reyes'), { target: { value: text } })
 const sent = () => workflowRequest.mock.calls.filter(([, options]) => options?.method === 'POST')
 
+it('says where wires leave for another floor, on the drawing and below it', async () => {
+  answers['/admin/draft-submissions/31/plan'] = { ...PLAN, layouts: [{ ...PLAN.layouts[0], passages: [{ x: 5, y: 5, floor_name: 'Basement' }] }] }
+  open()
+  await screen.findByRole('heading', { name: 'Devices' })
+  expect(screen.getByRole('list', { name: 'Marks on the drawing' }).textContent).toContain('Wires go on to Basement')
+  await waitFor(() => expect(drawn.props?.passages).toEqual([{ x: 5, y: 5, floor: 'Basement', text: 'To Basement' }]))
+})
 it('shows the plan that was sent, its cost, then the decision', async () => {
   document.documentElement.scrollTop = 900 // A long list, scrolled down.
   open()

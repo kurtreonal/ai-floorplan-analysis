@@ -12,7 +12,7 @@ import { useLoaded } from '../../lib/useLoaded.js'
 import { getAdminHref, getPlanEditorHref, getProjectHref, getReviewsHref } from '../../routes/projectRoutes.js'
 import { MaterialTable } from '../projects/ClientCosts.jsx'
 import { ClientPlan, DeviceKey } from '../projects/ClientPlan.jsx'
-import { devicesOf } from '../projects/clientPlan.js'
+import { devicesOf, leavingOf } from '../projects/clientPlan.js'
 import { PLAN_GRID } from '../projects/ClientTabs.jsx'
 import { NextStepCard, ProjectProgress } from '../projects/ProjectProgress.jsx'
 import { onDay } from '../projects/projectSteps.js'
@@ -87,7 +87,7 @@ function Review({ row, project, workflow, kept, onDecided }) {
             <Button asChild variant="outline"><a href={getPlanEditorHref(projectId, row.floor_id, row.floor_plan_id, row.processing_job_id)}>Open the full plan</a></Button></ClientPlan>}
       <div className="flex min-w-0 flex-col gap-7">
         {row.latest_revision_number > row.revision_number && <Alert variant="default" icon="edit">{starting(designer)} is working on version {row.latest_revision_number}. “Open the full plan” shows that one.</Alert>}
-        {drawing && <section aria-labelledby="devices-title"><div className="flex min-h-11 items-center"><h2 id="devices-title" className={H2}>Devices</h2></div><DeviceKey devices={drawing.devices} lines/><p className="mt-3 mb-0 leading-normal text-muted-foreground">{drawing.origin}</p></section>}
+        {drawing && <section aria-labelledby="devices-title"><div className="flex min-h-11 items-center"><h2 id="devices-title" className={H2}>Devices</h2></div><DeviceKey devices={drawing.devices} passages={leavingOf(plan.data.layouts[0])} lines/><p className="mt-3 mb-0 leading-normal text-muted-foreground">{drawing.origin}</p></section>}
         {drawing?.unsure.length > 0 && <section aria-labelledby="unsure-title"><h2 id="unsure-title" className={H2}>The software was unsure</h2>
           <ol className="mt-3 mb-0 flex list-none flex-col gap-3.5 p-0">{drawing.unsure.slice(0, LISTED).map(({ id: device, number, name, text }) => <li key={device} className="flex gap-3"><span className="grid size-6.5 shrink-0 place-items-center rounded-full bg-secondary text-[15px] font-semibold text-secondary-foreground"><span className="sr-only">Mark </span>{number}</span><div className="min-w-0"><p className="m-0 font-semibold wrap-anywhere">{name}</p><p className="m-0 text-muted-foreground">{text}</p></div></li>)}</ol>
           {drawing.unsure.length > LISTED && <p className="mt-3 mb-0 text-muted-foreground">{count(drawing.unsure.length - LISTED, 'more is', 'more are')} marked on the drawing.</p>}</section>}

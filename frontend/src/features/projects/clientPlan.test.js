@@ -17,3 +17,9 @@ it('says that sizes are estimates when they are, or when there is no scale', () 
   expect([{ estimated: true }, { height_basis: 'assumed' }, { pixels_per_meter: null }, undefined].map(estimated)).toEqual([true, true, true, true])
   expect(planOf({ width: 1000, height: 800, draft }).scene.unitsPerMeter).toBe(.25)
 })
+it('says where wires leave for another floor', () => {
+  const passages = change => planOf({ width: 1000, height: 800, draft, sizes, ...change }).passages
+  expect(passages({ passages: [{ x: 40, y: 100, floor_name: 'Basement' }, { x: 60, y: 100, floor_name: null }] }))
+    .toEqual([{ x: 40, y: 100, floor: 'Basement', text: 'To Basement' }, { x: 60, y: 100, floor: 'another floor', text: 'To another floor' }])
+  expect(passages()).toEqual([]) // A plan without such wires.
+})

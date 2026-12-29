@@ -36,6 +36,18 @@ def geometry_document(saved):
     return result
 
 
+def passages(db, saved, project_id):
+    """Where homeruns go through to a panel on another floor: the places, and only the name of that floor."""
+    going = {wire.get('source_device_id') for wire in saved.get('generated_wiring',[]) if wire.get('target_kind') == 'other_floor'
+        and wire.get('disposition') != 'rejected' and not wire.get('suppression_reason')}
+    found = [mark['homerun_other_floor'] for mark in saved.get('symbols',[])
+        if mark['id'] in going and mark.get('disposition') != 'rejected' and mark.get('homerun_other_floor')]
+    names = dict(db.execute(select(FloorPlan.id, ProjectFloor.name).join(ProjectFloor, FloorPlan.project_floor_id == ProjectFloor.id)
+        .where(ProjectFloor.project_id == project_id, FloorPlan.id.in_({way['floor_plan_id'] for way in found}))).all()) if found else {}
+    return list({(way['center']['x'], way['center']['y']): dict(x=way['center']['x'], y=way['center']['y'],
+        floor_name=names.get(way['floor_plan_id'])) for way in found}.values())
+
+
 def current_sizes(db, run):
     from app.services.interpretation_records import _routing_context
     sizes = _routing_context(db, run)
@@ -52,8 +64,9 @@ def drawing(db, review, run, project_id):
     from app.services.interpretation_records import _candidate, _review_document
     plane = _candidate(run).payload.source_plane
     captured = next((plan.get('sizes') for plan in (latest(db, project_id) or {}).get('plans', []) if plan['review_id'] == review.id), None)
-    return dict(width=plane.width_pixels, height=plane.height_pixels, draft=geometry_document(_review_document(review)),
-                sizes=captured or current_sizes(db, run))
+    saved = _review_document(review)
+    return dict(width=plane.width_pixels, height=plane.height_pixels, draft=geometry_document(saved),
+                passages=passages(db, saved, project_id), sizes=captured or current_sizes(db, run))
 
 
 def approved_drafts(db, project_id, *, documents=False):

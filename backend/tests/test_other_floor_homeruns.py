@@ -10,6 +10,7 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from app.schemas.plan_interpretation import FloorHeightRequest, PlanSymbolReview
+from app.services.approved_draft_presentation import geometry_document, passages
 from app.services.draft_takeoff import document_takeoff
 from app.services.other_floor_wiring import between_floors
 from tests.test_homerun_fittings import fittings
@@ -220,6 +221,12 @@ def test_a_homerun_to_another_floor_from_choosing_the_panel_to_the_saved_plan():
                 review = db.scalars(select(Review).where(Review.interpretation_run_id == fixture.ids['run']).order_by(Review.revision_number.desc())).first()
                 way, = json.loads(review.review_json)['other_floor_ways']
                 assert way['points'] == [dict(x=100, y=200), dict(x=300, y=200)] and way['panel']['panel_name'] == 'LP'
+                # The Admin and the Client see where the wires leave this floor, and only the name of the other one.
+                kept, project_id = json.loads(review.review_json), fixture.ids['project']
+                assert passages(db, kept, project_id) == [dict(x=40, y=100, floor_name='Basement')]
+                assert 'homerun_other_floor' not in json.dumps(geometry_document(kept))
+                assert passages(db, kept, project_id+1)[0]['floor_name'] is None  # Never a name from another project.
+                assert passages(db, dict(kept, generated_wiring=[dict(done, disposition='rejected')]), project_id) == []
                 db.execute(delete(Review).where(Review.interpretation_run_id == below['run'])); db.commit()
             bom = f'/api/projects/{fixture.ids["project"]}/bom?floor_plan_id={fixture.ids["floor_plan"]}&processing_job_id={fixture.ids["job"]}'
             assert conduit(fixture.client.get(bom).json()['planning'])['quantity'] == row['quantity']
