@@ -212,8 +212,11 @@ One at a time, in this order. Each one ends with the full checks and a handover 
   `bomPricingRows.js`, `pdfReportData.js`, `planDefaults.js`, `AdminDefaults.jsx`.
 - A fitting is found in the price list by brand, kind of conduit, exact size and name. Exactly one match is
   used. With none, or more than one, the fitting is listed without a price and the total says "not complete".
-- IMC pipe is sold with its coupling, so no couplings are added. RSC pipe, flexible conduit and the IMC of one
-  brand have no panel fitting in the price list.
+- IMC pipe is sold with its coupling, so no couplings are added.
+- Added on 29 December 2026: a locknut and a bushing that are sold apart count as two products. IMC or RSC of a
+  brand without a fitting takes the cheapest one of another brand; RSC takes the locknut and bushing of IMC,
+  because the thread is the same. Flexible conduit gets one straight connector at the panel, no elbows and no
+  couplings. A conduit bigger than 3/4" gets a square pull box, at least six times as long as the conduit is wide.
 - A turn at a junction box needs no elbow. Turns that are not 90 degrees get none either; the list says how many.
 - "Homeruns not accepted yet" is what the total would rise by. It is calculated only in the editor.
 - A saved plan remembers its kind of EMT fittings. A version from before R6 counts no fittings.
@@ -266,8 +269,8 @@ stored with the other Admin settings.
 | 7 | Fittings | Counted from the route: elbows, couplings, adaptors, and a junction box where homeruns join |
 | 8 | Panel on another floor | Last (R7) |
 | 9 | EMT fittings (28 December) | An Admin setting, set-screw to begin with, or compression |
-| 10 | Junction box (28 December) | Metal: the combination box and one cover. PVC: the Moldex box. No price for conduits bigger than 3/4" |
-| 11 | IMC at the panel (28 December) | VED's own "IMC L&B" price, which is a locknut plus a bushing |
+| 10 | Junction box (28 December) | Metal: the combination box and one cover. PVC: the Moldex box. Since 29 December, a pull box for conduits bigger than 3/4" |
+| 11 | IMC at the panel (28 December) | VED's own "IMC L&B" price, which is a locknut plus a bushing. Where they are sold apart, both |
 | 12 | Cost of a homerun to another floor (28 December) | All of it in the plan with the homerun |
 | 13 | Height between the floors (28 December) | Asked when it is needed. No price until it is typed |
 

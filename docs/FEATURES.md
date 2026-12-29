@@ -420,7 +420,9 @@ All outputs are planning and estimation results, not approved electrical designs
   The conduits of accepted homeruns also count their fittings: an elbow for each 90-degree turn (also down
   to the panel), a coupling for each joint on a straight part, one fitting where a conduit enters the panel,
   and a junction box where homeruns meet. The products come from the price list, in the brand and size of the
-  conduit; a fitting that is not in it shows without a price. The Admin chooses set-screw or compression EMT
+  conduit. IMC and RSC take the cheapest one of another brand when their own brand has none. Flexible conduit
+  needs only its connector. Conduits bigger than 3/4" get a square pull box, six times as long as the conduit
+  is wide or more. A fitting that is not in the list shows without a price. The Admin chooses set-screw or compression EMT
   fittings in Settings → Shared defaults. What the homeruns nobody accepted yet would add stands beside the
   total as "Homeruns not accepted yet". It is not in the total, the downloads or the Client's cost.
   Above the amounts, the material list says how many homerun wires are not counted yet, how long they
