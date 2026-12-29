@@ -36,6 +36,7 @@ def validate_preview(session, user, floor_plan_id, processing_job_id, payload):
             raise ValueError('Duplicate canvas identity.')
     symbols = {symbol.id:symbol for symbol in payload.symbols if symbol.disposition != 'rejected'}
     points = [s.center for s in payload.symbols]
+    points += [s.homerun_other_floor.center for s in payload.symbols if s.homerun_other_floor]
     points += [p for wall in payload.walls for p in (wall.start,wall.end)]
     points += [p for room in payload.rooms for p in room.boundary]
     for wire in [*payload.observed_wiring,*payload.generated_wiring]:
@@ -164,6 +165,8 @@ def planning_bom(session, user, project_id, *, components, layouts, floor_plan_i
     from app.services.homerun_fittings import add_fittings, as_accepted, difference
     live_table, saved_tables = fill_table(pair_rules), {}
     live_style, saved_styles, waiting_paths = defaults['emt_fitting_style'], {}, set()
+    other_floors = []
+    from app.services.other_floor_wiring import parts_for, shown_part
     for run, floor_id, filename in runs:
         from app.services.plan_naming_service import shown_name
         plan_label = shown_name(session, session.get(FloorPlan, run.floor_plan_id))  # never the database id (A-14)
@@ -207,7 +210,13 @@ def planning_bom(session, user, project_id, *, components, layouts, floor_plan_i
         elevation = latest_elevation(session, floor_id)
         from app.services.application_defaults_service import mounting_defaults, saved_mounting_defaults
         usual_heights = saved_mounting_defaults if saved is not None else mounting_defaults
-        measure = lambda plan: document_takeoff(plan, scale=ppm, mounting_defaults={**usual_heights(session),**metric.get('mounting_defaults',{})},
+        # What the panel's floor adds to a homerun that goes there. It counts here and nowhere else.
+        beyond = parts_for(session, project_id=project_id, floor_id=floor_id, document=document, kept=(saved or {}).get('other_floor_ways'))
+        ways_there = {wire.get('source_device_id'):wire for wire in document.get('generated_wiring',[])
+            if wire.get('target_kind')=='other_floor' and wire.get('disposition')!='rejected' and not wire.get('suppression_reason')}
+        other_floors += [shown_part(mark,part,ways_there.get(mark),service_height=metric.get('service_height_above_floor_meters'),
+            floor_elevation=float(elevation.elevation_meters) if elevation and elevation.elevation_meters is not None else None) for mark,part in beyond.items()]
+        measure = lambda plan: document_takeoff(plan, other_floors=beyond, scale=ppm, mounting_defaults={**usual_heights(session),**metric.get('mounting_defaults',{})},
                                 service_height_above_floor=metric.get('service_height_above_floor_meters'),automatic_heights=metric.get('height_mode')=='automatic',floor_elevation=float(elevation.elevation_meters)
                                   if elevation and elevation.elevation_meters is not None else None,
                                   assume_connections=bool(context_for(run.floor_plan_id).get('assumeConnections')))
@@ -425,7 +434,7 @@ def planning_bom(session, user, project_id, *, components, layouts, floor_plan_i
                 conduit_materials=choices, selected_conduit_material_id=conduit_material_id, requested_paper_size=paper_size,
                 device_groups=device_groups,selected_device_materials=selected_devices,
                 wire_materials=[dict({k: m[k] for k in ('id','code','name','unit','unit_price','currency')},brand=product_brand(m),meters_per_unit=wire_unit_length(m)) for m in wire_choices(approved_materials) if wire_allowed(m,effective_choice.get('layoutType'))],
-                wire_conduit_pairs=pair_rules,homerun_conduits=homerun_conduits,homerun_bends=homerun_bends,waiting_homeruns=waiting_homeruns,
+                wire_conduit_pairs=pair_rules,homerun_conduits=homerun_conduits,homerun_bends=homerun_bends,other_floors=other_floors,waiting_homeruns=waiting_homeruns,
                 selected_wire_material_id=wire_material_id,
                 wire_meters_per_unit=wire_meters_per_unit, wire_price_per_meter=wire_price_per_meter,
                 custom_width_mm=custom_width_mm, custom_height_mm=custom_height_mm,

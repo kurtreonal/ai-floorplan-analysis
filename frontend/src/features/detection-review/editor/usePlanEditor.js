@@ -25,7 +25,7 @@ import { pastedDevice, useDeviceClipboard } from '../useDeviceClipboard.js'
 import {saveMaterialSelection} from '../../../api/materialSelection.js'
 import { updateWireNetwork } from '../wireJunctions.js'
 import { commitWiringPath } from '../connectedWiring.js'
-import { routeKey, withoutSuggestions, withRoutes } from '../homerunRoutes.js'
+import { goesThrough, routeKey, withoutSuggestions, withRoutes } from '../homerunRoutes.js'
 
 import { decodeImage, EXPERIMENTAL_SYMBOL_PROVIDERS, errorMessage, initialDraft, nextManualId } from './planDraft.js'
 import { detectorScores } from '../deviceScores.js'
@@ -192,8 +192,8 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
 
   // The name and the layout type are saved outside the drawing, so the drawing in hand stays as it is.
   async function reloadPlan() {
-    const [project,plans]=await Promise.all([fetchProject(projectId).catch(()=>null),listFloorPlans(projectId,{projectFloorId}).catch(()=>[])])
-    setState(current=>({...current,project:project || current.project,plan:plans.find(plan=>plan.id===floorPlanId) || current.plan}))
+    const [project,plans]=await Promise.all([fetchProject(projectId).catch(()=>null),listFloorPlans(projectId).catch(()=>[])])
+    setState(current=>({...current,plansElsewhere:plans.some(plan=>plan.project_floor_id!==projectFloorId),project:project || current.project,plan:plans.find(plan=>plan.id===floorPlanId) || current.plan}))
   }
   function openRuler() {
     if(drawingPending){setSaveState({status:'error',message:'Finish or cancel the wiring path before using the ruler.'});return}
@@ -211,7 +211,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
       const wire=draft?.wirings.find(w=>w.id===target)
       const knownPlacement=wire?.installation_method && wire.installation_method!=='unknown'
       const occupied=new Set([...(wire?.device_attachments || []).filter(a=>draft.symbols.some(s=>s.id===a.symbol_id && s.disposition!=='rejected')),...(wire?.junction_attachments || [])].map(a=>a.point_index))
-      const endpoint=wire ? [0,wire.points.length-1].find(index=>!occupied.has(index)):null
+      const endpoint=wire ? [0,wire.points.length-1].find(index=>!occupied.has(index) && !(index && goesThrough(wire,draft.symbols))):null
       setMeasurementPanel({action:measurementAction,panel:null,focus:{kind:'wiring',target}})
       setView('2d');setTool('select');selectItem({kind:'wiring',id:target})
       requestAnimationFrame(()=>{
@@ -256,7 +256,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
       fetchPlanInterpretation(floorPlanId, { signal: controller.signal, processingJobId }),
       fetchReviewImage(floorPlanId, processingJobId, { signal: controller.signal }),
       fetchSymbolLegends({ signal: controller.signal }),
-      listFloorPlans(projectId,{projectFloorId,signal:controller.signal}).catch(()=>[]),
+      listFloorPlans(projectId,{signal:controller.signal}).catch(()=>[]),
       fetchProject(projectId,{signal:controller.signal}).catch(()=>null),
       canEdit ? fetchWorkingCopy(floorPlanId,{processingJobId,signal:controller.signal}).catch(()=>null) : null,
     ]).then(async ([record, blob, legends,plans,project,copy]) => {
@@ -269,7 +269,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
       }
       if (!active) return
       const initial = initialDraft(record,legends)
-      setState({ status: 'ready', record, image, legends, error: null,project,plan:plans.find(plan=>plan.id===floorPlanId) || null })
+      setState({ status: 'ready', record, image, legends, error: null,project,plan:plans.find(plan=>plan.id===floorPlanId) || null,plansElsewhere:plans.some(plan=>plan.project_floor_id!==projectFloorId) })
       setRulerStatus({status:'idle',message:null})
       // Changes that were not saved yet come back, one step after the saved plan: Undo takes them away again.
       const kept = usableCopy(copy) ? { proposals: [], ...copy.draft } : null, shown = kept || initial
@@ -335,7 +335,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
   const focusDeviceHeight=measurementFocus.kind==='device-height' && selectedEntity?.id===measurementFocus.target
   const focusWiring=measurementFocus.kind==='wiring' && selected?.kind==='wiring' && selectedEntity?.id===measurementFocus.target
   const occupiedWireEnds=new Set([...(selectedEntity?.device_attachments || []).filter(a=>draft?.symbols.some(s=>s.id===a.symbol_id && s.disposition!=='rejected')),...(selectedEntity?.junction_attachments || [])].map(a=>a.point_index))
-  const repairEndpoint=selected?.kind==='wiring' && selectedEntity ? [0,selectedEntity.points.length-1].find(index=>!occupiedWireEnds.has(index)):null
+  const repairEndpoint=selected?.kind==='wiring' && selectedEntity ? [0,selectedEntity.points.length-1].find(index=>!occupiedWireEnds.has(index) && !(index && goesThrough(selectedEntity,draft.symbols))):null
   const repairPlacement=focusWiring && (!selectedEntity.installation_method || selectedEntity.installation_method==='unknown')
   const bomPreview = useMemo(() => draft && state.record ? {
     candidate_run_id:state.record.candidate_run_id,expected_revision_number:state.record.review?.revision_number ?? null,

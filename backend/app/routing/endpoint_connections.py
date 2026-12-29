@@ -204,6 +204,8 @@ def connect_touching_endpoints(candidate, document):
         for index in (0, len(points)-1):
             if index in occupied or index in wire.get('auto_connect_disabled_endpoints', []):
                 continue
+            if index and wire.get('target_kind') == 'other_floor':
+                continue  # It goes on to the panel's floor there. A device beside that place is not its end.
             p, adjacent = points[index], points[1 if index == 0 else index-1]
             length = math.hypot(p['x']-adjacent['x'], p['y']-adjacent['y'])
             if not length:

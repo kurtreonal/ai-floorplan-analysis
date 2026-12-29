@@ -81,7 +81,7 @@ export function PlanCanvas({
   readOnlyPresentation = false,
   flags = null,
   asks = null,
-  route = null,
+  route = null, passages,
   notice = null,
   warning = null,
   onAddRoom,
@@ -362,7 +362,7 @@ export function PlanCanvas({
           <WallPreview tool={tool} snap={snap} effectivePoint={effectivePoint} scale={scale} drawingStart={drawingStart} scaleMeters={scaleMeters}
             wallUnit={wallUnit}/>
           <WireLayer checkWiring={checkWiring} sourceSegments={sourceSegments} scale={scale} tool={tool} isSpaceHeld={isSpaceHeld} layers={layers} draft={draft}
-            selected={selected} selectedNetwork={selectedNetwork} onSelect={onSelect} presentations={presentations} scaleMeters={scaleMeters} route={route}/>
+            selected={selected} selectedNetwork={selectedNetwork} onSelect={onSelect} presentations={presentations} scaleMeters={scaleMeters} route={route} passages={passages}/>
           <DeviceLayer layers={layers} draft={draft} selected={selected} onUpdateSymbol={onUpdateSymbol} multiple={multiple} isShiftHeld={isShiftHeld}
             tool={tool} isSpaceHeld={isSpaceHeld} onSelect={onSelect} preferences={preferences} presentations={presentations} scale={scale}
             setDeviceSnap={setDeviceSnap} dropDevice={dropDevice} asks={asks} image={image} flags={flags}/>

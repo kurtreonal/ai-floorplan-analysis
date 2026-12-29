@@ -128,3 +128,34 @@ it.each([
   fireEvent.click(screen.getByRole('button', { name: answer }))
   expect(editor.editWireNetwork.mock.lastCall[0](draft).wirings[0].conduit_separate).toBe(apart)
 })
+
+const beyond = { floor_plan_id: 9, floor_plan_page_id: 19, panel_id: 'x', center: { x: 200, y: 50 }, other_center: { x: 1, y: 1 } }
+const state = more => ({ record: { floor_plan_id: 3, candidate: { payload: { symbols: { items: [] }, source_plane: { width_pixels: 400, height_pixels: 300 } } } }, legends: [], ...more })
+const alone = { ...plan, symbols: plan.symbols.slice(0, 1) }
+
+it('offers a panel on another floor only when the project has a plan there', () => {
+  card(alone, { state: state({ plansElsewhere: false }) })
+  expect(screen.getByRole('heading', { name: 'No panel on this plan' })).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'It is on another floor' })).toBeNull()
+  cleanup()
+  card(alone, { state: state({ plansElsewhere: true }) })
+  expect(screen.getByRole('button', { name: 'It is on another floor' })).toBeTruthy()
+  expect([...screen.getByRole('combobox', { name: 'Goes to' }).options].map(option => option.text)).toEqual(['Not chosen', 'A panel on another floor…'])
+  cleanup()
+  // One panel here: the software goes to it, and the designer can say that it is another one.
+  card({ ...plan, symbols: plan.symbols.slice(0, 3), wirings: [{ ...guess, panel_guess: false, target_id: 'p1' }] }, { state: state({ plansElsewhere: true }) })
+  expect([...screen.getByRole('combobox', { name: 'Goes to' }).options].map(option => option.text)).toEqual(['Panel board 1', 'A panel on another floor…'])
+})
+
+it('names the panel on the other floor, asks what is missing, and can go back to a panel here', () => {
+  const wire = { ...guess, panel_guess: false, target_kind: 'other_floor', target_id: 'm1', points: [{ x: 10, y: 50 }, { x: 200, y: 50 }] }
+  const draft = { ...plan, symbols: [{ ...plan.symbols[0], homerun_other_floor: beyond }, ...plan.symbols.slice(1)], wirings: [wire] }
+  const editor = card(draft, { state: state({ plansElsewhere: true }), studioBOM: { planning: { other_floors: [{ mark_id: 'm1', state: 'height', floor_name: 'Basement', panel_name: 'LP' }] } } })
+  const goes = screen.getByRole('combobox', { name: 'Goes to' })
+  expect(goes.selectedOptions[0].text).toBe('LP on Basement')
+  expect(screen.getByRole('heading', { name: 'What is the height between this floor and Basement?' })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Is this way to LP on Basement right?' })).toBeTruthy()
+  expect(screen.queryByRole('heading', { name: 'Which panel does this go to?' })).toBeNull()
+  fireEvent.change(goes, { target: { value: 'p2' } })
+  expect(editor.pushDraft.mock.calls[0][0].symbols[0]).toMatchObject({ homerun_panel_id: 'p2', homerun_other_floor: null })
+})

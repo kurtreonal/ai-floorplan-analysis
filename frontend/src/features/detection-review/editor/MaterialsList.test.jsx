@@ -115,3 +115,16 @@ it('names a shared conduit, and says why others keep their own', () => {
   expect(screen.getByText('1 homerun runs beside another but keeps its own conduit, because the wires do not fit in one.')).toBeTruthy()
   expect(screen.queryByText(/has not set how many/)).toBeNull()
 })
+it('leads to the homerun when something about the floor of its panel is missing, not to the scale of this plan', () => {
+  const other_floors = [{ mark_id: 'h0', state: 'ok' }, { mark_id: 'h1', state: 'height' }], locateItem = vi.fn(), scaled = { state: { record: { routing_context: { pixels_per_meter: 20 } } }, locateItem }
+  const row = { key: 'w', kind: 'wiring', name: 'Wiring', members: [{ id: 'c1' }], components: [part({ material_kind: 'wire', unit: 'source pixel' })] }
+  list({ planning: { display_groups: [row], other_floors } }, scaled)
+  expect(screen.getByText('No length yet. The panel is on another floor')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Set the scale' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'See what is missing' }))
+  expect(locateItem).toHaveBeenCalledWith({ kind: 'symbol', id: 'h1' })
+  cleanup()
+  list({ planning: { display_groups: [], other_floors, waiting_homeruns: { path_ids: ['r1'], totals: {}, incomplete: true } } }, scaled)
+  expect(screen.getByRole('button', { name: 'See what is missing' })).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Choose the wire' })).toBeNull()
+})

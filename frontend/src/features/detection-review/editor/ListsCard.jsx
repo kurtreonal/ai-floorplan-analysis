@@ -18,14 +18,15 @@ import { isSuggestion } from '../openingSuggestions.js'
 import { Note, SmallButton } from './CardParts.jsx'
 import { LISTS } from './editorWords.js'
 import { KindPicture } from './KindPicture.jsx'
-import { betweenDevices, deviceNote, live, namedDevices, wiringProblems } from './planTodo.js'
+import { betweenDevices, deviceNote, live, namedDevices, otherFloorName, wiringProblems } from './planTodo.js'
 
 const FAMILY = { outlet: 'Outlets', switch: 'Switches', troffer: 'Lights', 'linear-light': 'Lights', 'round-light': 'Lights', panel: 'Panels', 'pull-station': 'Fire alarm', detector: 'Fire alarm', alarm: 'Fire alarm', annotation: 'Marks on the drawing' }
 const GROUPS = ['Suggested', 'Outlets', 'Switches', 'Lights', 'Panels', 'Fire alarm', 'Other devices', 'Marks on the drawing']
+const NONE = []
 const plain = text => String(text ?? '').normalize('NFKC').toLowerCase()
 
 /** What the open list shows: rows in groups. Only the devices have more than one group. */
-function listRows({ kind, draft, presentations, scores, toCheck, scale, unit }) {
+function listRows({ kind, draft, otherFloors, presentations, scores, toCheck, scale, unit }) {
   if (kind === 'symbol') {
     const names = namedDevices({ draft, presentations }), asked = new Set(toCheck.map(symbol => symbol.id))
     const suggested = (draft.proposals || []).map(({ id, center }) => ({ id, kind: 'proposal', group: 'Suggested', picture: presentations[id].legendId, title: presentations[id].name, place: roomAt(center, draft.rooms) }))
@@ -35,8 +36,9 @@ function listRows({ kind, draft, presentations, scores, toCheck, scale, unit }) 
     const names = namedDevices({ draft, presentations }), waiting = Object.fromEntries(wiringProblems({ draft, presentations }).flatMap(({ key, items }) => key === 'unwired' ? [] : items.map(({ id, wire }) => [wire || id, key === 'loose' ? 'Loose end' : key === 'guess' ? 'Our guess' : 'Suggested'])))
     const marks = new Set(draft.symbols.filter(symbol => isHomerun(symbol, presentations)).map(symbol => symbol.id))
     return draft.wirings.filter(live).map((wire, index) => {
-      const homerun = wire.origin === 'generated' && wire.target_kind === 'device' && marks.has(wire.source_device_id)
-      const ends = (homerun ? [wire.source_device_id, wire.target_id] : [0, wire.points.length - 1].map(point => wire.device_attachments?.find(contact => contact.point_index === point)?.symbol_id)).map(symbol => names[symbol]).filter(Boolean)
+      const homerun = wire.origin === 'generated' && ['device', 'other_floor'].includes(wire.target_kind) && marks.has(wire.source_device_id)
+      const beyond = wire.target_kind === 'other_floor' && { name: otherFloorName(otherFloors.find(part => part.mark_id === wire.source_device_id)) }
+      const ends = (homerun ? [wire.source_device_id, !beyond && wire.target_id] : [0, wire.points.length - 1].map(point => wire.device_attachments?.find(contact => contact.point_index === point)?.symbol_id)).map(symbol => names[symbol]).concat(beyond || []).filter(Boolean)
       return { id: wire.id, title: `Wire ${index + 1}`, place: betweenDevices(ends) || (wire.circuit_id && `Circuit ${wire.circuit_id}`), more: wire.circuit_id, waits: waiting[wire.id] === 'Loose end', note: waiting[wire.id] || (scale > 0 && wirePlanMeasure(wire, scale)?.label) || '' }
     })
   }
@@ -56,12 +58,12 @@ export const Small = props => <SmallButton variant="ghost" className="min-h-9 px
 
 /** Everything on the plan by name. A click shows it on the drawing and opens its card. */
 export function ItemsList({ editor, kind, onKind, find, onFind, onSuggest, onPlacePanel }) {
-  const { canEdit, draft, state, presentations, scores, toCheck, preferences, selected, setSelected, locateItem, addEntity, pushDraft, editWireNetwork, acceptSuggestions, acceptSuggestedDevices, removeSuggestedDevices } = editor
-  const id = useId(), scale = state.record.routing_context?.pixels_per_meter, unit = preferences.units === 'imperial' ? 'ft' : 'm'
-  const rows = useMemo(() => listRows({ kind, draft, presentations, scores, toCheck, scale, unit }), [kind, draft, presentations, scores, toCheck, scale, unit])
+  const { canEdit, draft, state, studioBOM, presentations, scores, toCheck, preferences, selected, setSelected, locateItem, addEntity, pushDraft, editWireNetwork, acceptSuggestions, acceptSuggestedDevices, removeSuggestedDevices } = editor
+  const id = useId(), scale = state.record.routing_context?.pixels_per_meter, unit = preferences.units === 'imperial' ? 'ft' : 'm', otherFloors = studioBOM?.planning?.other_floors || NONE
+  const rows = useMemo(() => listRows({ kind, draft, otherFloors, presentations, scores, toCheck, scale, unit }), [kind, draft, otherFloors, presentations, scores, toCheck, scale, unit])
   const words = plain(find).split(/\s+/).filter(Boolean), matches = rows.filter(row => words.every(word => plain([row.title, row.place, row.group, row.more, row.note].join(' ')).includes(word)))
   const groups = kind === 'symbol' ? GROUPS.map(name => ({ name, rows: matches.filter(row => row.group === name).sort((one, other) => compareLabels(one.title, other.title)) })).filter(group => group.rows.length) : [{ rows: matches }]
-  const problems = kind === 'wiring' ? wiringProblems({ draft, presentations }) : [], twice = kind === 'wiring' ? duplicateSourceTraces(draft.wirings) : []
+  const problems = kind === 'wiring' ? wiringProblems({ draft, presentations, otherFloors }) : [], twice = kind === 'wiring' ? duplicateSourceTraces(draft.wirings) : []
   const found = kind === 'opening' ? (draft.openings || []).filter(isSuggestion) : [], sure = found.filter(item => !item.unsure)
   const lost = kind === 'wiring' ? draft.wirings.filter(wire => wire.origin === 'generated' && wire.disposition === 'rejected' && isHomerun(draft.symbols.find(symbol => symbol.id === wire.source_device_id), presentations)) : []
   const suggested = kind === 'symbol' ? (draft.proposals || []).map(item => item.id) : []
@@ -75,7 +77,7 @@ export function ItemsList({ editor, kind, onKind, find, onFind, onSuggest, onPla
     </div>
     {kind === 'symbol' && toCheck.length > 0 && <ProblemRow actions={<Small onClick={() => locateItem({ kind: 'symbol', id: toCheck[0].id })}>Show</Small>}><b>{toCheck.length}</b> {toCheck.length === 1 ? 'device' : 'devices'} to check</ProblemRow>}
     {suggested.length > 0 && <ProblemRow tall actions={<><Small aria-label="Show the first suggested device" onClick={() => locateItem({ kind: 'proposal', id: suggested[0] })}>Show</Small>{canEdit && <><Small aria-label="Add all suggested devices" onClick={() => acceptSuggestedDevices(suggested)}>Add all</Small><Small aria-label="Remove all suggested devices" onClick={() => removeSuggestedDevices(suggested)}>Remove all</Small></>}</>}><b>{suggested.length}</b> suggested {suggested.length === 1 ? 'device waits' : 'devices wait'} for your answer</ProblemRow>}
-    {problems.filter(({ key, items }) => !(canEdit && key === 'suggested' && items.length === homeruns.length)).map(({ key, one, many, items }) => <ProblemRow key={key} tall={key === 'nopanel' || key === 'guess'} actions={<><Small aria-label={key === 'nopanel' || key === 'guess' ? `Show the first homerun${key === 'guess' ? ' with a guessed panel' : ' without a panel'}` : `Show the ${items.length === 1 ? one : many}`} onClick={() => locateItem({ kind: items[0].kind, id: items[0].id })}>Show</Small>
+    {problems.filter(({ key, items }) => !(canEdit && key === 'suggested' && items.length === homeruns.length)).map(({ key, one, many, items }) => <ProblemRow key={key} tall={['nopanel', 'guess', 'floors'].includes(key)} actions={<><Small aria-label={key === 'nopanel' || key === 'guess' ? `Show the first homerun${key === 'guess' ? ' with a guessed panel' : ' without a panel'}` : `Show the ${items.length === 1 ? one : many}`} onClick={() => locateItem({ kind: items[0].kind, id: items[0].id })}>Show</Small>
       {canEdit && key === 'nopanel' && onPlacePanel && <Small onClick={onPlacePanel}>Place the panel</Small>}
       {canEdit && key === 'guess' && <Small onClick={() => pushDraft(confirmPanels(draft, items.map(item => item.id)))}>{items.length === 1 ? 'That is right' : 'They are all right'}</Small>}</>}><b>{items.length}</b> {items.length === 1 ? one : many}</ProblemRow>)}
     {homeruns.length > 0 && canEdit && <ProblemRow actions={<><Small aria-label="Show the first homerun route" onClick={() => locateItem({ kind: 'wiring', id: homeruns[0].id })}>Show</Small><Small onClick={() => editWireNetwork(current => acceptRoutes(current, homeruns.map(wire => wire.id), presentations))}>Accept {homeruns.length === 1 ? 'it' : 'all'}</Small></>}><b>{homeruns.length}</b> {homeruns.length === 1 ? 'homerun' : 'homeruns'} to accept</ProblemRow>}

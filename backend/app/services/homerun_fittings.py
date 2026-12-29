@@ -15,6 +15,7 @@ from app.services.product_compatibility import inch_sizes
 HOMERUN = re.compile(r'home.?run', re.I)
 OTHER_SYSTEM = re.compile(r'cctv|security|datacom|telephone|monitor', re.I)
 COUNTED = ('accepted', 'corrected', 'added')
+TO_A_PANEL = ('device', 'other_floor')
 STYLES = {'set_screw': r'\bset[- ]screw\b', 'compression': r'\bcompression\b'}
 # The owner's answer: a bigger conduit needs a bigger box, and VED's price list has none.
 LARGEST_CONDUIT_IN_A_BOX = .75
@@ -25,9 +26,24 @@ ENTRY = dict(EMT=r'\bconnector\b', IMC=r'\bL\s?&\s?B\b|\blocknut (?:and|&) bushi
 
 def style_to_keep(document, style):
     """A saved plan remembers its kind of fittings. A version without one was counted before fittings were."""
-    counted = any(wire.get('target_kind') == 'device' and wire.get('disposition') in COUNTED
+    counted = any(wire.get('target_kind') in TO_A_PANEL and wire.get('disposition') in COUNTED
                   for wire in document.get('generated_wiring', []))
     return style if counted else None
+
+
+def path_from_panel(run):
+    """(length in metres, [(metres from the panel, angle)]) of a homerun, without the part up or down to its panel.
+
+    From a panel on another floor it runs over that floor first, then up or down between the floors.
+    """
+    own = sum(math.dist((a['x'], a['y']), (b['x'], b['y'])) for a, b in zip(run['points'], run['points'][1:]))/run['scale']
+    tail, start, turns = run.get('tail'), 0.0, []
+    if tail:
+        start = tail['horizontal']+tail['rise']
+        turns += tail['turns']
+        if tail['rise'] > 1e-6:
+            turns += [(tail['horizontal'], 90.0)]*(tail['horizontal'] > 1e-6)+[(start, 90.0)]
+    return start+own, turns+[(start+distance/run['scale'], angle) for distance, angle in turns_from_end(run['points'])]
 
 
 def conduit_parts(run, near, far, drop):
@@ -35,8 +51,7 @@ def conduit_parts(run, near, far, drop):
 
     A turn at the end of a part is inside a junction box, so it needs no elbow.
     """
-    turns = [(distance/run['scale'], angle) for distance, angle in turns_from_end(run['points'])]
-    turns = [(distance, angle) for distance, angle in turns if near+1e-6 < distance < far-1e-6]
+    turns = [(distance, angle) for distance, angle in path_from_panel(run)[1] if near+1e-6 < distance < far-1e-6]
     stops = [near, *(distance for distance, _ in turns), far]
     square = sum(abs(angle-90) <= 5 for _, angle in turns)
     parts = dict(elbow=square, other_bends=len(turns)-square, entry=0, boxes=[], straights=[b-a for a, b in zip(stops, stops[1:])])

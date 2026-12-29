@@ -11,6 +11,7 @@ import { WireHeightEditor } from '../WireHeightEditor.jsx'
 import { WireJunctionEditor } from '../WireJunctionEditor.jsx'
 import { wirePlanMeasure } from '../wireLength.js'
 import { CardMore, CardTitle, Facts, Note, NumberField, PointFields, Question, SmallButton } from './CardParts.jsx'
+import { OtherFloorWay } from './OtherFloor.jsx'
 import { PlaceOptions } from './EditorToolBar.jsx'
 import { deviceTitles } from './planTodo.js'
 
@@ -41,6 +42,7 @@ export function WireCard({ editor }) {
       {question.accept && <SmallButton variant="secondary" onClick={() => question.guess || homerun ? editWireNetwork(current => acceptRoutes(current, [wire.id], presentations)) : updateSelected({ ...withSuggestedEnds(wire, draft.symbols, presentations), disposition: 'accepted', assignment_state: null })}>Accept this wire</SmallButton>}
       {!estimated && !question.guess && studioBOM?.planning && <SmallButton data-connection-defaults disabled={saveState.status === 'assuming'} onClick={useConnectionDefaults}>Count it as an estimate</SmallButton>}
     </>}>{question.text}</Question>}
+    {homerun && wire.target_kind === 'other_floor' && <OtherFloorWay editor={editor} mark={draft.symbols.find(symbol => symbol.id === wire.source_device_id)}/>}
     {unclear.length > 0 && <Note role="note">The drawing does not show clearly which device this wire touches. Choose it below instead of guessing.</Note>}
     <fieldset disabled={!canEdit} className="m-0 flex min-w-0 flex-col gap-3.5 border-0 p-0">
       <WireDeviceConnections wire={wire} draft={draft} presentations={presentations} titles={titles} disabled={busy} focusEndpoint={focusWiring && !repairPlacement ? repairEndpoint : null}

@@ -86,13 +86,15 @@ function WorkspaceProductLink({group,planning,member,text,field,onEdit,planScope
 function MeasurementLinks({row,planning,members,selected,onEditScale,onUseRuler,action:requestedAction}) {
   const issues=(row.measurement_issues || []).filter(issue=>!selected || issue.path_id===selected.id)
   const repair=requestedAction==='heights' ? issues.find(issue=>issue.kind==='wire-height') || issues.find(issue=>issue.kind==='device-height'):null
-  const action=repair?.kind || (requestedAction==='heights' && selected?'wire-height':requestedAction)
+  const beyond=issues.find(issue=>issue.kind==='other-floor')
+  const action=beyond?'wiring':repair?.kind || (requestedAction==='heights' && selected?'wire-height':requestedAction)
   const unresolved=row.unresolved_path_ids || []
   const connectionTarget=selected && unresolved.includes(selected.id) ? selected.id:unresolved[0] || row.measurement_issues?.find(issue=>issue.kind==='wiring')?.path_id
-  const target=action==='device-height'?repair?.symbol_id:action==='wiring'?connectionTarget || selected?.id || row.path_ids?.[0] || row.path_id:repair?.path_id || selected?.id || row.path_ids?.[0] || row.path_id
+  const target=beyond?beyond.path_id:action==='device-height'?repair?.symbol_id:action==='wiring'?connectionTarget || selected?.id || row.path_ids?.[0] || row.path_id:repair?.path_id || selected?.id || row.path_ids?.[0] || row.path_id
   const labels={view:'Choose the plan to measure',scale:'Set the scale',wiring:'Check this wire’s connections',heights:'Set the heights',
     'wire-height':row.installation_method==='concealed_under_floor'?'Set the wire’s depth':'Set the wire’s height','device-height':'Set the device’s height',
     'material-wire':'Choose the wire','material-wire-length':'Enter the meters in a roll','material-conduit-length':'Enter the meters in a length','material-conductor-count':'Enter the number of wires inside'}
+  if(beyond)labels.wiring='See what this homerun needs'
   const heightTargets=action==='wire-height' ? [...new Set((selected?[selected]:members).map(member=>member.id).filter(Boolean))]:[]
   if(heightTargets.length>1)labels['wire-height']=row.installation_method==='concealed_under_floor'?`Set the depth of ${heightTargets.length} wires`:`Set the height of ${heightTargets.length} wires`
   if(onEditScale)return <button type="button" className={LINK} onClick={()=>onEditScale(action,target,heightTargets)}>{labels[action]}</button>
