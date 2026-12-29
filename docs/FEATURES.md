@@ -256,8 +256,9 @@ All outputs are planning and estimation results, not approved electrical designs
   (panel audit A-05, decision D2, 19 December 2026).
 - "Open the material list" on the Costs tab opens the overall project estimate:
   the approved BOM the Client currently sees (read-only), then the working BOM that
-  combines every floor's saved plan. The older snapshot tools appear only for projects
-  that already have snapshots or a saved canonical layout and route (audit A-02).
+  combines every floor's saved plan. The older snapshot tools, the found devices page and the
+  saved 2D layout and 3D view were removed on 29 December 2026 (audit A-02). An old address opens the
+  project's Plans tab.
 - Prices and materials has four parts: Prices, Assemblies, Wire and conduit, and Symbol legends. Each is
   a table with search; Add and Edit open a panel at the side.
 - Prices: add a material (code, name, category, unit, price, currency, and purchase length for
@@ -410,7 +411,9 @@ All outputs are planning and estimation results, not approved electrical designs
   what saving it again would give.
   Homeruns that run along the same path to the same panel share a conduit when their wires fit. How many
   fit comes from "Homeruns in one conduit" on the Admin's page Prices and materials → Wire and conduit: the
-  most wires of that product in each conduit size. The app suggests no numbers. It takes the next bigger
+  most wires of that product in each conduit size. The app suggests no numbers. While the pair is ticked
+  "This is a planning guess", the mark's card, the material list, the downloads and the Client's costs say that
+  its counts are estimates and that an electrician must check them. It takes the next bigger
   size of the same kind of conduit when needed. Without a number, or when nothing fits, each homerun keeps
   its own conduit and the material list says why. The homeruns with the longest common path are put
   together first. The mark's card says "Shared with 2 homeruns"; the Designer can give one its own conduit

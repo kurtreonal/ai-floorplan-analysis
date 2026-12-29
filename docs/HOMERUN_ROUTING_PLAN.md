@@ -265,7 +265,7 @@ stored with the other Admin settings.
 | 3 | Cost before acceptance | Its own amount beside the total |
 | 4 | Panel height when nobody typed one | 1.8 m, editable by the Admin, marked "estimated" |
 | 5 | Ceiling or floor when the drawing does not say | Ceiling, marked "estimated" |
-| 6 | Conduit | Shared when the wires fit. The app decides from a table that VED fills in |
+| 6 | Conduit | Shared when the wires fit. The app decides from a table that VED fills in. Since 29 December it holds estimates, with a warning |
 | 7 | Fittings | Counted from the route: elbows, couplings, adaptors, and a junction box where homeruns join |
 | 8 | Panel on another floor | Last (R7) |
 | 9 | EMT fittings (28 December) | An Admin setting, set-screw to begin with, or compression |
@@ -276,4 +276,8 @@ stored with the other Admin settings.
 
 Still needed from VED, but not before building:
 
-- **The table.** VED has to fill in how many wires fit. Until then every homerun keeps its own conduit.
+- **The table.** Filled in on 29 December 2026 with estimates for copper building wire from 2 to 250 mm² in conduits
+  from 1/2" to 4": 40% of the inside area of the smallest kind of pipe, never more than the code's own fill tables for
+  a bigger wire, and at most 9 wires. Data cables have no number, so they keep their own conduit. An electrician must
+  check the counts. Until the Admin clears "This is a planning guess" on a wire and conduit pair, the homerun's card,
+  the material list, the downloads and the Client's costs say that its counts are estimates.

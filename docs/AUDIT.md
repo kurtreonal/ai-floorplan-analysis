@@ -1,22 +1,21 @@
 # Audit: open issues and test status
 
-Updated 27 December 2026. This is the one list of known bugs, open issues and
+Updated 29 December 2026. This is the one list of known bugs, open issues and
 simplification work. Finished items are removed; their full notes are in Git history
 (`git log -p -- docs/AUDIT.md`).
 
 ## 1. Open now
 
-| Item | Where |
-|---|---|
-| Older pages without data | §5 |
+No known bug or simplification item is open. An electrician must still check how many wires may
+go in one conduit; the app marks these counts as estimates until then (`HOMERUN_ROUTING_PLAN.md`).
 
-## 2. Test status (27 December 2026)
+## 2. Test status (29 December 2026)
 
 | Suite | Result |
 |---|---|
-| Frontend (`npm.cmd test`) | **1742 passed, 0 failed**; all 203 test files load |
+| Frontend (`npm.cmd test`) | **1581 passed, 0 failed**; all 183 test files load. Fewer than before, because the tests of the removed pages went too |
 | Frontend lint and build | PASS |
-| Backend (isolated DB) | **2172 passed**, 4 skipped, 0 failed |
+| Backend (isolated DB) | **2247 passed**, 4 skipped, 0 failed |
 | Scripts (`backend\.venv\Scripts\python.exe -m pytest scripts`) | **62 passed**, 0 failed |
 | `compileall` (app, tests, scripts) | PASS |
 
@@ -65,9 +64,9 @@ Each as its own change:
   for a Designer's start page, 432 kB for the plan editor, and 14 kB for the logo. The build still
   warns about two libraries that cannot be split usefully: Three.js (956 kB, only with a 3D view)
   and React-PDF (1,202 kB, only when someone downloads a PDF).
-- [ ] **Older pages without data.** Found devices, saved 2D layout, saved 3D view, their
-  routing panels, saved estimates and `frontend/src/components/workspace.css`. Nothing in
-  today's app can fill them (panel audit A-02). Removing them waits for the owner's decision.
+- [x] **Older pages without data** (29 December 2026). Found devices, saved 2D layout, saved 3D
+  view, their routing panels, saved estimates and `workspace.css` are removed. Nothing in today's
+  app could fill them (panel audit A-02). Server routes and tables stay.
 - [x] **Package barrel imports** (27 December 2026).
   `backend/app/ai/floor_plan_interpretation/__init__.py` no longer re-exports the package.
   Each file imports the module that it uses.

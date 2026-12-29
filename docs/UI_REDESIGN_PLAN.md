@@ -311,9 +311,9 @@ only show it. The 3D view of the editor is `DraftRoomPreview.jsx`, on the shared
   now, with a button to the project's plans. A project that still has data of that kind sees the
   older page as before.
 
-What is left of the old look: those three pages, their routing panels and the saved estimates of
-older projects. Only they use `components/workspace.css`. Nothing in today's app can fill them
-(panel audit A-02), so the owner decides whether they go.
+Those three pages, their routing panels, the saved estimates of older projects and
+`components/workspace.css` were removed on 29 December 2026, because nothing in today's app could
+fill them (panel audit A-02). An old link opens the project's plans.
 
 Every page was compared with the version before the move, in light, dark and at phone width. Only
 the parts named above look different.

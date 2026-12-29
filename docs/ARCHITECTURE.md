@@ -34,15 +34,14 @@ modules, never in a route function.
   loading wire and says when a download failed.
 - Shared UI parts are in `components/ui`: shadcn/ui adapted to JSX, on Radix, CVA and
   clsx/tailwind-merge. Theme colors for light and dark are in `src/index.css`. Icons come
-  from `components/ui/icon.jsx` (Material Symbols). `components/workspace.css` styles only the
-  older pages: found devices, saved 2D layout, saved 3D view and saved estimates.
+  from `components/ui/icon.jsx` (Material Symbols).
 
 | Part | How it works |
 |---|---|
 | Review workspace (`features/detection-review`) | The Designer edits one draft in 2D and 3D. Removing a device stores a rejected tombstone, so undo, revision history and the original AI evidence survive. |
 | Device names | `devicePresentation` resolves names from the approved legend or the immutable candidate. It never approves a class. Unknown symbols are not drawn as invented equipment. |
 | Draft 3D | `draftRoomScene` maps draft X/Y to Three.js X/Z. `devicePlacement` gives ceiling/wall mounting and visual sizes. Neither changes the plan coordinates or sets an approved scale. |
-| Saved 2D/3D | `LayoutEditorPage` and `Viewer3DPage` read the same current-layout endpoint. `canonicalScene.js` builds floors, rooms, verified walls and symbol markers from it. |
+| Published 3D | `canonicalScene.js` builds floors, rooms, verified walls and symbol markers from a saved layout that was published to a Client. New projects publish the approved plan instead. The pages that edited a saved layout were removed on 29 December 2026; its server routes and tables stay. |
 | Symbol labelling | `AdminSymbolLabelling.jsx` (the sets), `LabellingSetPage.jsx`, `LabellingSheet.jsx`, `LabellingCanvas.jsx` (source-image pixels) and `labellingGeometry.js` (pure box, history and shortcut rules). Saved labels are backend revisions, not Konva state. |
 
 Konva pan/zoom and Three.js view state are presentation only. The frontend holds no
@@ -257,8 +256,7 @@ standard array, so there is no single error envelope yet.
 
 - Detection accuracy on complex scans is limited until VED's full-page labels are approved
   (SD0 and SD3).
-- Layouts with extension data are read-only in the base 2D editor; edit them in the review
-  workspace. The saved 3D viewer uses their device mounting, wiring connections, doors
+- The 3D view of a published saved layout shows its device mounting, wiring connections, doors
   and windows, but does not draw panels.
 - There is no command that creates the first Admin on an empty database.
 - Vercel hosts the frontend only; there is no hosted FastAPI backend.
