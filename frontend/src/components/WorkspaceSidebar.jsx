@@ -55,32 +55,24 @@ function Profile({ session, onNavigate, avatarOnly = false, className }) {
   </DropdownMenu></div>
 }
 
-export function WorkspaceSidebar({ projectRoute, session, navigationBlocked = false }) {
+export function WorkspaceSidebar({ projectRoute, session }) {
   const { role } = session.user
   const counts = useMenuCounts(role)
   const [open, setOpen] = useState(false)
-  const [showBlockedNotice, setShowBlockedNotice] = useState(false)
   const total = Object.values(counts).reduce((sum, count) => sum + count, 0)
   const client = role === 'CLIENT'
-  function handleNavigate(event) {
-    if (navigationBlocked && event.currentTarget.getAttribute('href') !== window.location.hash) {
-      event.preventDefault()
-      setShowBlockedNotice(true)
-      return
-    }
-    setShowBlockedNotice(false)
+  function handleNavigate() {
     setOpen(false)
     // A new page starts at its top, not where the last one was scrolled to.
     document.documentElement.scrollTop = 0
   }
-  const notice = showBlockedNotice && navigationBlocked && <p role="alert" className="m-0 rounded-md bg-warning-soft px-3 py-2.5 text-[15px] leading-normal text-foreground">Save or cancel your position changes before leaving this editor.</p>
   const menu = { role, route: projectRoute, counts, onNavigate: handleNavigate }
 
   // The plan editor fills the window. Its menu opens from the plan's own menu, or with Tab from the top of the page.
   if (projectRoute.view === 'plan-editor') return <Sheet open={open} onOpenChange={setOpen}>
     <SheetTrigger asChild><Button data-main-menu variant="outline" className="fixed top-3.5 left-3.5 z-30 not-focus-visible:sr-only"><Icon name="menu"/>Main menu</Button></SheetTrigger>
     <SheetContent onOpenAutoFocus={event => { event.preventDefault(); event.currentTarget.focus() }}><SheetTitle className="sr-only">Menu</SheetTitle><SheetDescription className="sr-only">Go to another part of VED.</SheetDescription>
-      <Brand onNavigate={handleNavigate}/><MenuItems {...menu}/>{notice}<Profile session={session} onNavigate={handleNavigate} className="mt-auto"/>
+      <Brand onNavigate={handleNavigate}/><MenuItems {...menu}/><Profile session={session} onNavigate={handleNavigate} className="mt-auto"/>
     </SheetContent>
   </Sheet>
 
@@ -89,7 +81,6 @@ export function WorkspaceSidebar({ projectRoute, session, navigationBlocked = fa
     {!client && <Button variant="outline" className="min-[861px]:hidden" aria-expanded={open} aria-controls="workspace-menu" onClick={() => setOpen(!open)}><Icon name={open ? 'close' : 'menu'}/>Menu<MenuCount value={total}/></Button>}
     <div id="workspace-menu" className={cn('flex min-h-0 flex-1 flex-col gap-3.5 phone:flex-none phone:basis-full', client ? 'phone:order-last' : !open && 'phone:hidden')}>
       <MenuItems {...menu} className={client ? 'phone:[&>ul]:flex-row phone:[&_li]:flex-1' : undefined}/>
-      {notice}
       {!client && <Profile session={session} onNavigate={handleNavigate} className="mt-auto"/>}
     </div>
     {client && <Profile avatarOnly session={session} onNavigate={handleNavigate}/>}

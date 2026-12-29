@@ -51,21 +51,6 @@ export function parseProjectRoute(route) {
     return { view: 'estimates', projectId: Number(estimateMatch[1]) }
   }
 
-  const viewer3dMatch = route.match(
-    /^\/app\/projects\/([^/]+)\/floors\/([^/]+)\/viewer-3d$/,
-  )
-  if (viewer3dMatch) {
-    const identifiers = viewer3dMatch.slice(1)
-    if (!identifiers.every((value) => /^[1-9]\d*$/.test(value))) {
-      return { view: 'invalid', projectId: null }
-    }
-    const [projectId, projectFloorId] = identifiers.map(Number)
-    if (![projectId, projectFloorId].every(Number.isSafeInteger)) {
-      return { view: 'invalid', projectId: null }
-    }
-    return { view: 'viewer-3d', projectId, projectFloorId }
-  }
-
   const interpretationMatch = route.match(
     /^\/app\/projects\/([^/]+)\/floors\/([^/]+)\/floor-plans\/([^/]+)\/interpretation\/([^/]+)$/,
   )
@@ -86,35 +71,9 @@ export function parseProjectRoute(route) {
     }
   }
 
-  const layoutMatch = route.match(
-    /^\/app\/projects\/([^/]+)\/floors\/([^/]+)\/layout$/,
-  )
-  if (layoutMatch) {
-    const identifiers = layoutMatch.slice(1)
-    if (!identifiers.every((value) => /^[1-9]\d*$/.test(value))) {
-      return { view: 'invalid', projectId: null }
-    }
-    const [projectId, projectFloorId] = identifiers.map(Number)
-    if (![projectId, projectFloorId].every(Number.isSafeInteger)) {
-      return { view: 'invalid', projectId: null }
-    }
-    return { view: 'layout', projectId, projectFloorId }
-  }
-
-  const reviewMatch = route.match(
-    /^\/app\/projects\/([^/]+)\/floor-plans\/([^/]+)\/detections\/([^/]+)$/,
-  )
-  if (reviewMatch) {
-    const identifiers = reviewMatch.slice(1)
-    if (!identifiers.every((value) => /^[1-9]\d*$/.test(value))) {
-      return { view: 'invalid', projectId: null }
-    }
-    const [projectId, floorPlanId, processingJobId] = identifiers.map(Number)
-    if (![projectId, floorPlanId, processingJobId].every(Number.isSafeInteger)) {
-      return { view: 'invalid', projectId: null }
-    }
-    return { view: 'detection-review', projectId, floorPlanId, processingJobId }
-  }
+  // Addresses of pages that are gone: the found devices, the saved 2D layout and the saved 3D view.
+  const gone = route.match(/^\/app\/projects\/([1-9]\d*)\/(?:floors\/[1-9]\d*\/(?:layout|viewer-3d)|floor-plans\/[1-9]\d*\/detections\/[1-9]\d*)$/)
+  if (gone && Number.isSafeInteger(Number(gone[1]))) return { view: 'project', projectId: Number(gone[1]), tab: 'plans' }
 
   const match = route.match(/^\/app\/projects\/([^/]+)(?:\/(plans|costs|visits|history|messages))?$/)
   if (!match || !/^[1-9]\d*$/.test(match[1])) {
@@ -159,20 +118,6 @@ export function getProjectHref(projectId, tab) {
 
 export function getEstimateHref(projectId) {
   return `${getProjectHref(projectId)}/estimates`
-}
-
-export function getLayoutHref(projectId, projectFloorId) {
-  if (![projectId, projectFloorId].every(
-    (value) => Number.isSafeInteger(value) && value > 0,
-  )) throw new Error('Invalid layout route identifiers.')
-  return `#/app/projects/${projectId}/floors/${projectFloorId}/layout`
-}
-
-export function getViewer3dHref(projectId, projectFloorId) {
-  if (![projectId, projectFloorId].every(
-    (value) => Number.isSafeInteger(value) && value > 0,
-  )) throw new Error('Invalid 3D viewer route identifiers.')
-  return `#/app/projects/${projectId}/floors/${projectFloorId}/viewer-3d`
 }
 
 export function getPlanEditorHref(projectId, projectFloorId, floorPlanId, processingJobId) {

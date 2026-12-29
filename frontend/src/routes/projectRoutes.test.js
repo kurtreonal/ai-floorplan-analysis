@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import { getProtectedRouteRedirect } from './authRoutes.js'
 import {
-  getPlanEditorHref, getLayoutHref, getProjectHref,
-  getMessagesHref, getPeopleHref, getReviewHref, getReviewsHref, getViewer3dHref, getEstimateHref, parseProjectRoute,
+  getPlanEditorHref, getProjectHref,
+  getMessagesHref, getPeopleHref, getReviewHref, getReviewsHref, getEstimateHref, parseProjectRoute,
 } from './projectRoutes.js'
 
 
@@ -58,10 +58,11 @@ describe('project hash routes', () => {
     expect(getMessagesHref()).toBe('#/app/messages')
   })
 
-  it('still opens an old address of the found devices', () => {
-    expect(parseProjectRoute('/app/projects/15/floor-plans/81/detections/103')).toEqual({
-      view: 'detection-review', projectId: 15, floorPlanId: 81, processingJobId: 103,
-    })
+  it('opens the plans of the project from an address of a page that is gone', () => {
+    const plans = { view: 'project', projectId: 15, tab: 'plans' }
+    for (const route of ['/app/projects/15/floor-plans/81/detections/103', '/app/projects/15/floors/2/layout', '/app/projects/15/floors/2/viewer-3d', '/app/projects/15/floors/2/layout?from=mail']) expect(parseProjectRoute(route)).toEqual(plans)
+    for (const route of ['/app/projects/15/floors/0/layout', '/app/projects/15/floors/%32/viewer-3d', '/app/projects/15/floors/2/layout/extra', '/app/projects/999999999999999999/floors/2/layout',
+      '/app/projects/1/floor-plans/2/detections', '/app/projects/1/floor-plans/2/detections/0', '/app/projects/1/floor-plans/2/detections/3/extra']) expect(parseProjectRoute(route)).toEqual({ view: 'invalid', projectId: null })
   })
 
   it('parses the project-bound estimate workspace and rejects unsafe addresses', () => {
@@ -79,50 +80,6 @@ describe('project hash routes', () => {
     expect(getPlanEditorHref(15, 9, 81, 103)).toBe(
       '#/app/projects/15/floors/9/floor-plans/81/interpretation/103',
     )
-  })
-
-  it('parses and builds the exact current layout route', () => {
-    expect(parseProjectRoute('/app/projects/15/floors/2/layout')).toEqual({
-      view: 'layout', projectId: 15, projectFloorId: 2,
-    })
-    expect(getLayoutHref(15, 2)).toBe('#/app/projects/15/floors/2/layout')
-    for (const route of [
-      '/app/projects/15/floors/0/layout', '/app/projects/15/floors/-2/layout',
-      '/app/projects/15/floors/2.1/layout', '/app/projects/15/floors/%32/layout',
-      '/app/projects/15/floors/2/layout/extra',
-      '/app/projects/999999999999999999/floors/2/layout',
-    ]) expect(parseProjectRoute(route)).toEqual({ view: 'invalid', projectId: null })
-    for (const ids of [[0, 2], [15, -2], [15, 2.1], [15, Number.MAX_SAFE_INTEGER + 1]]) {
-      expect(() => getLayoutHref(...ids)).toThrow()
-    }
-  })
-
-  it('parses and builds the exact 3D viewer route', () => {
-    expect(parseProjectRoute('/app/projects/15/floors/2/viewer-3d')).toEqual({
-      view: 'viewer-3d', projectId: 15, projectFloorId: 2,
-    })
-    expect(getViewer3dHref(15, 2)).toBe('#/app/projects/15/floors/2/viewer-3d')
-    for (const route of [
-      '/app/projects/15/floors/0/viewer-3d', '/app/projects/15/floors/-2/viewer-3d',
-      '/app/projects/15/floors/2.1/viewer-3d', '/app/projects/15/floors/%32/viewer-3d',
-      '/app/projects/15/floors/2/viewer-3d/extra',
-      '/app/projects/999999999999999999/floors/2/viewer-3d',
-    ]) expect(parseProjectRoute(route)).toEqual({ view: 'invalid', projectId: null })
-    for (const ids of [[0, 2], [15, -2], [15, 2.1], [15, Number.MAX_SAFE_INTEGER + 1]]) {
-      expect(() => getViewer3dHref(...ids)).toThrow()
-    }
-  })
-
-  it('rejects malformed detection review segments', () => {
-    for (const route of [
-      '/app/projects/1/floor-plans/2/detections',
-      '/app/projects/1/floor-plans/2/detections/0',
-      '/app/projects/1/floor-plans/-2/detections/3',
-      '/app/projects/1/floor-plans/2/detections/3/extra',
-      '/app/projects/1/floor-plans/2/detections/3.1',
-      '/app/projects/1/floor-plans/2/detections/%33',
-      '/app/projects/999999999999999999/floor-plans/2/detections/3',
-    ]) expect(parseProjectRoute(route)).toEqual({ view: 'invalid', projectId: null })
   })
 
   it('rejects missing, invalid, and unsafe project IDs', () => {

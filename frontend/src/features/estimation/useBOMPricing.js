@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { listProjectPrices, uploadAutomaticPrices, removeProjectPrices } from '../../api/projectPricing.js'
 
 // Upload is the application action. No catalog mapping or user approval stage.
-export function useBOMPricing({projectId,floorId,disabled,onApplied,onVersionsChange}) {
+export function useBOMPricing({projectId,floorId,disabled,onApplied}) {
   const sourceKey=`${projectId}:${floorId || 'project'}`
   const [state,setState]=useState({sourceKey,busy:false,error:'',uncertain:false,result:null})
   const controller=useRef(null),pending=useRef(null),inFlight=useRef(false)
@@ -13,9 +13,9 @@ export function useBOMPricing({projectId,floorId,disabled,onApplied,onVersionsCh
   },[sourceKey])
   useEffect(()=>{
     const request=new AbortController()
-    listProjectPrices(projectId,{signal:request.signal}).then(rows=>{if(!request.signal.aborted){setImports(rows);onVersionsChange?.(rows)}}).catch(()=>{})
+    listProjectPrices(projectId,{signal:request.signal}).then(rows=>{if(!request.signal.aborted)setImports(rows)}).catch(()=>{})
     return ()=>request.abort()
-  },[projectId,onVersionsChange])
+  },[projectId])
   async function execute(attempt) {
     if(inFlight.current || disabled || !attempt)return
     inFlight.current=true
@@ -29,9 +29,6 @@ export function useBOMPricing({projectId,floorId,disabled,onApplied,onVersionsCh
       setState({sourceKey,busy:false,error:'',uncertain:false,result})
       onApplied?.()
       setImports(previous=>[...previous,{id:result.price_version_id,filename:attempt.file.name,project_id:projectId}])
-      // A read failure must not turn a successful atomic upload into a retry.
-      if(onVersionsChange)listProjectPrices(projectId,{signal:request.signal})
-        .then(rows=>{if(!request.signal.aborted)onVersionsChange(rows)}).catch(()=>{})
     } catch(error) {
       if(!request.signal.aborted){
         const uncertain=!error.status || error.status>=500
@@ -52,7 +49,7 @@ export function useBOMPricing({projectId,floorId,disabled,onApplied,onVersionsCh
     try {
       await removeProjectPrices(projectId,{signal:request.signal})
       if(request.signal.aborted)return false
-      setImports([]);onVersionsChange?.([]);onApplied?.()
+      setImports([]);onApplied?.()
       setState({sourceKey,busy:false,error:'',uncertain:false,result:null})
       return true
     } catch(error) {if(!request.signal.aborted)setState({sourceKey,busy:false,removing:true,error:error.message,uncertain:false,result:null});return false}

@@ -9,9 +9,9 @@ beforeEach(()=>{listProjectPrices.mockResolvedValue([])})
 afterEach(()=>{cleanup();vi.resetAllMocks()})
 const result={price_version_id:7,applied:3,skipped:[],skipped_rows:[]}
 it('uploads and applies without a review/selection stage and refreshes once',async()=>{
-  const onApplied=vi.fn(),onVersionsChange=vi.fn()
+  const onApplied=vi.fn()
   uploadAutomaticPrices.mockResolvedValue(result);listProjectPrices.mockResolvedValue([])
-  const hook=renderHook(()=>useBOMPricing({projectId:1,floorId:2,disabled:false,onApplied,onVersionsChange}))
+  const hook=renderHook(()=>useBOMPricing({projectId:1,floorId:2,disabled:false,onApplied}))
   const file=new File(['test'],'client.csv')
   await act(async()=>hook.result.current.uploaded(file))
   await waitFor(()=>expect(hook.result.current.result).toEqual(result))

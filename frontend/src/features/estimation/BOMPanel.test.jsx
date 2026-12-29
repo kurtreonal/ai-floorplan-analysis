@@ -1,10 +1,10 @@
 /* @vitest-environment jsdom */
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { fetchBOM, downloadBOM, downloadDraftBOM } from '../../api/bom.js'
+import { fetchBOM, downloadDraftBOM } from '../../api/bom.js'
 import { BOMPanel } from './BOMPanel.jsx'
 import { listProjectPrices, removeProjectPrices, uploadAutomaticPrices } from '../../api/projectPricing.js'
-vi.mock('../../api/bom.js', () => ({ fetchBOM: vi.fn(), downloadBOM: vi.fn(), downloadDraftBOM:vi.fn() }))
+vi.mock('../../api/bom.js', () => ({ fetchBOM: vi.fn(), downloadDraftBOM:vi.fn() }))
 vi.mock('../../api/projectPricing.js',()=>({uploadAutomaticPrices:vi.fn(),removeProjectPrices:vi.fn(),listProjectPrices:vi.fn().mockResolvedValue([])}))
 vi.mock('../../api/itemPricing.js',()=>({fetchItemPrices:vi.fn(),previewItemPrices:vi.fn(),applyItemPrices:vi.fn()}))
 // resetAllMocks clears the factory default, so restore it before every test.
@@ -124,20 +124,6 @@ it('alphabetizes compact rows without changing the source prices or identities',
   await screen.findByRole('table')
   expect(Array.from(screen.getByRole('table',{name:'Draft bill of materials'}).querySelectorAll('tbody tr:not(.bom-layout-heading)')).map(row=>row.cells[0].textContent)).toEqual(['Lamp','Switch'])
   expect(JSON.stringify(planning)).toBe(before)
-})
-it('downloads the saved estimate only when there is one', async () => {
-  fetchBOM.mockResolvedValue({ planning: { items: [{ kind: 'device', class_id: 1, name: 'Switch', quantity: 3, unit: 'piece', line_total: null, pricing_state: 'price_required' }], priced_subtotals: {}, unpriced_items: 1, basis: [], catalog_materials: 1 } })
-  downloadBOM.mockResolvedValue(new Blob(['saved prices']))
-  URL.createObjectURL = vi.fn(() => 'blob:test'); URL.revokeObjectURL = vi.fn()
-  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
-  const view = render(<BOMPanel projectId={1} estimate={null} />)
-  expect((await screen.findAllByText('Switch')).length).toBeGreaterThan(0)
-  expect(screen.queryByText('Download the saved estimate')).toBeNull()
-  view.rerender(<BOMPanel projectId={1} estimate={{ id: 8, version_number: 2 }} />)
-  fireEvent.click(screen.getByText('Download the saved estimate'))
-  await waitFor(() => expect(click).toHaveBeenCalled())
-  expect(downloadBOM).toHaveBeenCalledWith(1, 8, expect.objectContaining({ signal: expect.any(AbortSignal) }))
-  click.mockRestore()
 })
 it('automatically shows priced draft devices and missing scale without approval controls', async () => {
   fetchBOM.mockResolvedValue({planning:{items:[{kind:'device',class_id:1,name:'Lamp',quantity:2,unit:'piece',unit_price:'10',currency:'PHP',line_total:'20',pricing_state:'priced'},

@@ -1,7 +1,7 @@
 import {ProjectBudgetSummary} from '../projects/ProjectBudgetSummary.jsx'
 import {layoutValues} from '../projects/projectIntake.js'
 import { useEffect, useImperativeHandle, useRef, useState } from 'react'
-import { fetchBOM, downloadBOM, downloadDraftBOM } from '../../api/bom.js'
+import { fetchBOM, downloadDraftBOM } from '../../api/bom.js'
 import { Button } from '../../components/ui/button.jsx'
 import { useBOMPricing } from './useBOMPricing.js'
 import { BOMPricingControls } from './BOMPricingControls.jsx'
@@ -10,7 +10,7 @@ import { Loading } from '../../components/ui/loading.jsx'
 import {LAYOUT_TYPES} from '../projects/projectIntake.js'
 import { PDFExportButton } from './PDFExportButton.jsx'
 
-export function BOMPanel({ projectId, floorPlanId, processingJobId, estimate, refreshKey = 0, draftPreview = null, designer = false, unsaved = false, onPriceVersionsChange, onPricesApplied, onUseRuler, onEditScale,onBOMChange,onEditWorkspaceMaterials,onEditProduct,actions }) {
+export function BOMPanel({ projectId, floorPlanId, processingJobId, refreshKey = 0, draftPreview = null, designer = false, unsaved = false, onPricesApplied, onUseRuler, onEditScale,onBOMChange,onEditWorkspaceMaterials,onEditProduct,actions }) {
   const [loadedBOM, setBOM] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -39,7 +39,7 @@ export function BOMPanel({ projectId, floorPlanId, processingJobId, estimate, re
   useEffect(()=>{onBOMChange?.(bom)},[bom,onBOMChange])
   const planningOptions = loadedBOM?.sourceKey === sourceKey ? loadedBOM.value?.planning : null
   const pricing = useBOMPricing({projectId,floorId:floorPlanId ? planningOptions?.sources?.[0]?.floor_id:undefined,disabled:busy || unsaved || !designer || !planningOptions || Boolean(floorPlanId && !planningOptions?.sources?.[0]?.floor_id),
-    onVersionsChange:onPriceVersionsChange,onApplied:()=>{setPricingRevision(n=>n+1);onPricesApplied?.()}})
+    onApplied:()=>{setPricingRevision(n=>n+1);onPricesApplied?.()}})
   useEffect(() => {
     const controller = new AbortController()
     const options=JSON.parse(calculatorKey)
@@ -56,22 +56,21 @@ export function BOMPanel({ projectId, floorPlanId, processingJobId, estimate, re
     return () => { clearTimeout(timer); controller.abort() }
   }, [projectId, floorPlanId, processingJobId, refreshKey, scopeKey, sourceKey,previewKey,livePreview,calculatorKey])
   useEffect(() => () => download.current?.abort(), [])
-  async function exportSnapshot(draft = false) {
-    if ((!draft && !estimate) || busy) return
+  async function exportList() {
+    if (busy) return
     const controller = new AbortController(); download.current = controller
     setBusy(true)
     try {
-      const blob = draft ? await downloadDraftBOM(projectId, { signal: controller.signal, floorPlanId, processingJobId, draftPreview,...calculatorOptions })
-        : await downloadBOM(projectId, estimate.id, { signal: controller.signal })
+      const blob = await downloadDraftBOM(projectId, { signal: controller.signal, floorPlanId, processingJobId, draftPreview,...calculatorOptions })
       if (controller.signal.aborted) return
       const url = URL.createObjectURL(blob), link = document.createElement('a')
-      link.href = url; link.download = draft ? `VED-Bill-of-Materials-${projectId}.xlsx` : `VED-Bill-of-Materials-${projectId}-v${estimate.version_number}.xlsx`; link.click()
+      link.href = url; link.download = `VED-Bill-of-Materials-${projectId}.xlsx`; link.click()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch (failure) { if (!controller.signal.aborted) setError(failure.message) }
     finally { if (!controller.signal.aborted) setBusy(false) }
   }
   // The plan editor has its own buttons for these two.
-  useImperativeHandle(actions, () => ({ download: () => exportSnapshot(true), upload: () => pricingFile.current?.click() }))
+  useImperativeHandle(actions, () => ({ download: exportList, upload: () => pricingFile.current?.click() }))
   const kinds=layoutValues(planningOptions?.layout_type).map(type=>LAYOUT_TYPES.find(([key])=>key===type)?.[1]).filter(Boolean).join(' and ')
   return <section className="min-w-0" aria-labelledby="bom-title">
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3"><h2 id="bom-title" className="m-0 text-[22px] leading-tight font-semibold tracking-[-.01em]">Material list</h2>
@@ -79,9 +78,8 @@ export function BOMPanel({ projectId, floorPlanId, processingJobId, estimate, re
         <Button id="client-prices-add" variant="outline" disabled={pricing.locked} onClick={()=>pricingFile.current?.click()}>Add the client’s prices</Button>
         <Button variant="outline" disabled={!planningOptions} onClick={()=>openMaterialEditor('wire-product')}>Material choices</Button></>}
       {onEditScale && <Button variant="outline" onClick={()=>onEditScale('scale')}>Check the scale</Button>}
-      <Button variant="outline" disabled={!bom?.planning || busy} onClick={() => exportSnapshot(true)}>Download for Excel</Button>
+      <Button variant="outline" disabled={!bom?.planning || busy} onClick={exportList}>Download for Excel</Button>
       <PDFExportButton projectId={projectId} planning={bom?.planning} disabled={busy} label="Download as PDF" subject={floorPlanId ? `Bill of materials - Plan ${floorPlanId}` : 'Project bill of materials'}/>
-      {!floorPlanId && estimate && <Button variant="outline" disabled={busy} onClick={() => exportSnapshot()}>{busy ? 'Downloading…' : 'Download the saved estimate'}</Button>}
       <Button variant="ghost" disabled={busy} onClick={()=>setPricingRevision(n=>n+1)}>Refresh</Button></div></div>
     {planningOptions && <p className="mt-2 mb-0 text-[15px] leading-normal text-muted-foreground">{!floorPlanId ? 'Each plan lists the materials for its own layout type. ' : kinds ? `${kinds}. The list has the materials for this. ` : 'This plan has no layout type yet, so the list has everything. '}{bom?.planning?.excluded_device_groups > 0 && 'Some devices are of another layout type, so they are left out. '}Change it on the project’s Plans tab, under More, “What the plan shows”.</p>}
     {unsaved && <p role="status" className="mt-2 mb-0 text-[15px]">{draftPreview ? 'This counts the plan as it is on your screen now.' : 'This list shows the last saved plan. Save your changes to update it.'}</p>}
@@ -95,6 +93,5 @@ export function BOMPanel({ projectId, floorPlanId, processingJobId, estimate, re
     <ProjectBudgetSummary comparison={bom?.planning?.budget_comparison}/>
     {error && <p role="alert" className="mt-4 mb-0 text-destructive">{error}</p>}
     {!bom && !error && <Loading label={draftPreview ? 'Counting the plan…' : 'Loading the material list…'} className="mt-4"/>}
-    {estimate && <p className="mt-2 mb-0 text-[15px] text-muted-foreground">The saved estimate is version {estimate.version_number}. It keeps the prices of the day it was made.</p>}
   </section>
 }

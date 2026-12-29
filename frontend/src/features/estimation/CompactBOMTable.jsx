@@ -4,7 +4,7 @@ import { orderNamed } from '../../utils/listOrder.js'
 import { legendDescription } from '../../api/legendChoices.js'
 import { Fragment,useState } from 'react'
 import { NativeSelect } from '../../components/ui/native-select.jsx'
-import {getPlanEditorHref,getProjectHref,getLayoutHref} from '../../routes/projectRoutes.js'
+import {getPlanEditorHref,getProjectHref} from '../../routes/projectRoutes.js'
 
 const money=(value,currency)=>value==null ? '—' : new Intl.NumberFormat(undefined,currency ? {style:'currency',currency}:{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value))
 const label=row=>row.material_kind==='wire' ? 'Wire' : 'Conduit'
@@ -107,7 +107,7 @@ function MeasurementLinks({row,planning,members,selected,onEditScale,onUseRuler,
     const chosen=action==='wire-height'?(scoped.find(ref=>ref.id===target)?.id || scoped[0]?.id || target):target
     return (chosen?'&target='+encodeURIComponent(chosen):'')+(action==='wire-height' && scoped.some(ref=>ref.id)?'&targets='+encodeURIComponent([...new Set(scoped.map(ref=>ref.id).filter(Boolean))].join(',')):'')
   }
-  return <>{unique.map(source=><a key={`${source.floor_plan_id}:${source.processing_job_id}`} className={LINK} href={source.processing_job_id ? getPlanEditorHref(planning.project_id,source.floor_id,source.floor_plan_id,source.processing_job_id)+'?measure='+(action==='scale' && source.scale_reason==='select_one_scaled_plan_view'?'view':action)+sourceTargets(source):getLayoutHref(planning.project_id,source.floor_id)}>{labels[action]}{unique.length>1?` · ${source.floor_plan_name || `Plan ${source.floor_plan_id}`}`:''}</a>)}
+  return <>{unique.map(source=><a key={`${source.floor_plan_id}:${source.processing_job_id}`} className={LINK} href={source.processing_job_id ? getPlanEditorHref(planning.project_id,source.floor_id,source.floor_plan_id,source.processing_job_id)+'?measure='+(action==='scale' && source.scale_reason==='select_one_scaled_plan_view'?'view':action)+sourceTargets(source):getProjectHref(planning.project_id,'plans')}>{labels[action]}{unique.length>1?` · ${source.floor_plan_name || `Plan ${source.floor_plan_id}`}`:''}</a>)}
     {!unique.length && planning.project_id && <a className={LINK} href={getProjectHref(planning.project_id)}>Open the project</a>}</>
 }
 

@@ -68,10 +68,3 @@ export async function downloadDraftBOM(projectId, {signal, floorPlanId, processi
   if (!response.ok) throw new Error('Draft BOM download is unavailable.')
   return response.blob()
 }
-
-export async function downloadBOM(projectId, estimateId, { signal } = {}) {
-  identifier(projectId); identifier(estimateId)
-  const response = await fetch(`${API_BASE_URL}/api/projects/${projectId}/estimates/${estimateId}/bom.csv?format=xlsx`, { credentials: 'include', signal })
-  if (!response.ok) throw new Error('BOM download is unavailable. Check project access and try again.')
-  return response.blob()
-}
