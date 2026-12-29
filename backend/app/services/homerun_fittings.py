@@ -3,7 +3,7 @@
 The owner's rules (28 December 2026): one elbow for each 90-degree turn, also where the conduit turns to the
 panel; one coupling for each joint between two pieces on a straight part; one fitting where a conduit enters
 the panel; one junction box where homeruns meet and continue in one conduit. Other wiring has no fittings.
-Products and prices come from the price list. Without exactly one match a fitting is counted without a price.
+Products and prices come from the price list. Without a match a fitting is counted without a price.
 """
 from decimal import Decimal
 import math
@@ -17,11 +17,17 @@ OTHER_SYSTEM = re.compile(r'cctv|security|datacom|telephone|monitor', re.I)
 COUNTED = ('accepted', 'corrected', 'added')
 TO_A_PANEL = ('device', 'other_floor')
 STYLES = {'set_screw': r'\bset[- ]screw\b', 'compression': r'\bcompression\b'}
-# The owner's answer: a bigger conduit needs a bigger box, and VED's price list has none.
+# A bigger conduit does not fit the knockouts of a junction box. It gets a square pull box.
 LARGEST_CONDUIT_IN_A_BOX = .75
-LABELS = dict(elbow='Elbow', coupling='Coupling', entry='Fitting at the panel', box='Junction box', cover='Junction box cover')
+# The electrical code: where wires turn, a pull box is six times as long as its biggest conduit is wide.
+PULL_BOX_RATIO = 6
+PULL_BOX = re.compile(r'\bpull box\b.*?\b(\d+(?:\.\d+)?) x (\d+(?:\.\d+)?) x \d+(?:\.\d+)? inch\b', re.I)
+LABELS = dict(elbow='Elbow', coupling='Coupling', entry='Fitting at the panel', locknut='Locknut at the panel', bushing='Bushing at the panel',
+    box='Junction box', cover='Junction box cover')
 # What a conduit of each family enters the panel with. In VED's price list "IMC L&B" costs a locknut plus a bushing.
 ENTRY = dict(EMT=r'\bconnector\b', IMC=r'\bL\s?&\s?B\b|\blocknut (?:and|&) bushing\b', RSC=r'\bthreaded adapt[oe]r\b', PVC=r'\bthreaded adapt[oe]r\b')
+# Flexible conduit bends by itself and comes on a roll, so it only needs its connector.
+FLEXIBLE = ((r'\bliquid-?tight flexible conduit\b', r'\bliquid-?tight connector, straight\b'), (r'\bmetal flexible conduit\b', r'\bBX connector, straight\b'))
 
 
 def style_to_keep(document, style):
@@ -76,21 +82,55 @@ def _only(options):
     return options[0] if len(options) == 1 else None
 
 
+def _cheapest(options):
+    priced = [m for m in options if m['unit_price'] is not None]
+    return min(priced, key=lambda m: (Decimal(str(m['unit_price'])), m['id'])) if priced else None
+
+
+def _flexible(conduit):
+    """The words of the connector of a flexible conduit, or None for a rigid one."""
+    return next((connector for pipe, connector in FLEXIBLE if re.search(pipe, conduit['name'], re.I)), None)
+
+
 def _product(kind, conduit, size, catalog, style):
-    """The one fitting of the same brand, family and size, or None."""
-    family = _family(conduit['name'])
-    if family is None or size is None:
+    """The one fitting of the same brand, family and size. A brand without it takes the cheapest of another brand."""
+    family, flexible = _family(conduit['name']), _flexible(conduit)
+    if size is None or (family is None and not (flexible and kind == 'entry')):
         return None
-    words = dict(elbow=r'\belbow\b', coupling=r'\bcoupling\b', entry=ENTRY[family])[kind]
-    return _only([m for m in catalog if m['unit'] == 'piece' and _brand(m) == _brand(conduit) and _family(m['name']) == family
+    if family is None:
+        return _only([m for m in catalog if m['unit'] == 'piece' and re.search(flexible, m['name'], re.I) and inch_sizes(m['name']) == {size}])
+    words = dict(elbow=r'\belbow\b', coupling=r'\bcoupling\b', entry=ENTRY[family], locknut=r'\blocknut\b(?! (?:and|&))', bushing=r'(?<!reducer )\bbushing\b')[kind]
+    # The thread of IMC and RSC is the same, so an RSC pipe takes the locknut and bushing of IMC.
+    families = {'IMC', 'RSC'} if kind in ('locknut', 'bushing') else {family}
+    found = [m for m in catalog if m['unit'] == 'piece' and _family(m['name']) in families
         and re.search(words, m['name'], re.I) and inch_sizes(m['name']) == {size}
-        and (family != 'EMT' or kind == 'elbow' or re.search(STYLES[style], m['name'], re.I))])
+        and (family != 'EMT' or kind == 'elbow' or re.search(STYLES[style], m['name'], re.I))]
+    own = [m for m in found if _brand(m) == _brand(conduit)]
+    return _only(own) if own else _cheapest(found) if family in ('IMC', 'RSC') else None
+
+
+def _entry(conduit, size, catalog, style):
+    """What the conduit enters the panel with: one product, or a locknut and a bushing that are sold apart."""
+    one = _product('entry', conduit, size, catalog, style)
+    if _family(conduit['name']) not in ('IMC', 'RSC') or (one and _brand(one) == _brand(conduit)):
+        return [('entry', one)]
+    both = [(kind, _product(kind, conduit, size, catalog, style)) for kind in ('locknut', 'bushing')]
+    return both if all(product for _, product in both) else [('entry', one)]
+
+
+def _pull_box(size, catalog):
+    """The smallest square pull box that is long enough for its biggest conduit."""
+    boxes = [(float(found[1]), m) for m in catalog if m['unit'] == 'piece' and (found := PULL_BOX.search(m['name'])) and float(found[1]) == float(found[2])]
+    side = min((side for side, _ in boxes if side >= size*PULL_BOX_RATIO), default=None)
+    return _cheapest([m for each, m in boxes if each == side])
 
 
 def _boxes(conduit, sizes, catalog):
-    """PVC has its own box. Metal conduit gets the box with combined knockouts, and its cover."""
-    if None in sizes or max(sizes) > LARGEST_CONDUIT_IN_A_BOX:
+    """PVC has its own box. Metal conduit gets the box with combined knockouts, and its cover. A big conduit gets a pull box."""
+    if None in sizes:
         return [('box', None)]
+    if max(sizes) > LARGEST_CONDUIT_IN_A_BOX:
+        return [('box', _pull_box(max(sizes), catalog))]
     pieces = [m for m in catalog if m['unit'] == 'piece' and re.search(r'\bjunction box\b', m['name'], re.I)]
     if _family(conduit['name']) == 'PVC':
         return [('box', _only([m for m in pieces if _family(m['name']) == 'PVC' and _brand(m) == _brand(conduit)]))]
@@ -103,7 +143,7 @@ def _boxes(conduit, sizes, catalog):
 def _joints(row, conduit, straights):
     """Pieces put end to end on a straight part. Conduit sold with its coupling brings one for each joint."""
     piece = row.get('purchase_increment_meters') or (row.get('purchase_meters_per_unit') if conduit['unit'] != 'meter' else None)
-    if not piece or re.search(r'\bwith (?:\d+ )?coupling\b', conduit['name'], re.I):
+    if not piece or _flexible(conduit) or re.search(r'\bwith (?:\d+ )?coupling\b', conduit['name'], re.I):
         return 0
     return sum(max(0, math.ceil(length/float(piece)-1e-6)-1) for length in straights)
 
@@ -124,7 +164,9 @@ def add_fittings(rows, catalog_for, style_for):
         sizes = inch_sizes(conduit['name'])
         size = next(iter(sizes)) if len(sizes) == 1 else None
         needed = [(kind, _product(kind, conduit, size, catalog, style), number, size) for kind, number in (
-            ('elbow', parts['elbow']), ('coupling', _joints(row, conduit, parts['straights'])), ('entry', parts['entry'])) if number]
+            ('elbow', 0 if _flexible(conduit) else parts['elbow']), ('coupling', _joints(row, conduit, parts['straights']))) if number]
+        if parts['entry']:
+            needed += [(kind, product, parts['entry'], size) for kind, product in _entry(conduit, size, catalog, style)]
         for meeting in parts['boxes']:
             needed += [(kind, product, 1, None) for kind, product in _boxes(conduit, {*meeting, size}, catalog)]
         for kind, product, number, inches in needed:

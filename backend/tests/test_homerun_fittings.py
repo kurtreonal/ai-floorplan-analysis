@@ -249,3 +249,49 @@ def test_the_total_rises_by_exactly_what_was_shown_before_acceptance():
             for identity in legends:
                 connection.exec_driver_sql('DELETE FROM symbol_legends WHERE id=%s', (identity,))
         fixture.tearDownClass()
+
+
+def rigid(name, *others):
+    return [WIRE, product(2, name, 50, 'length', 'NICHI', 'CONDUIT'), *others]
+
+
+ONE = dict(a=([(9, 3), (0, 3), (0, 0)], {}))
+
+
+def test_locknut_and_bushing_sold_apart_are_two_products_of_the_same_brand():
+    parts = [product(5, 'IMC elbow 3/4"', 10, code='NICHI'), product(6, 'IMC steel locknut 3/4"', 3, code='NICHI'), product(7, 'IMC bushing 3/4"', 7, code='NICHI'),
+        product(8, 'IMC reducer bushing 3/4" x 1/2"', 23, code='NICHI'), product(9, 'Zinc locknut 3/4"', 2, code='NICHI'),
+        product(10, 'IMC locknut 3/4"', 1, code='P'), product(11, 'IMC L&B (column label as printed) 3/4"', 1, code='P')]
+    assert fittings(bill(plan(**ONE), rigid('IMC pipe with coupling 3/4", per length', *parts))[0]) == {
+        'IMC elbow 3/4"': (2, 20), 'IMC steel locknut 3/4"': (1, 3), 'IMC bushing 3/4"': (1, 7)}
+
+
+def test_a_brand_without_a_fitting_takes_the_cheapest_of_another_brand():
+    parts = [product(5, 'RSC elbow 20mm (3/4")', 10, code='NICHI'), product(6, 'RSC coupling 20mm (3/4")', 4, code='NICHI'),
+        product(7, 'IMC locknut 3/4"', 9, code='P'), product(8, 'IMC steel locknut 3/4"', 3, code='H'), product(9, 'IMC locknut 3/4"', None, code='Q'),
+        product(10, 'IMC bushing 3/4"', 7, code='H'), product(11, 'IMC bushing 1"', 1, code='H')]
+    counted = fittings(bill(plan(**ONE), rigid('RSC pipe 20mm (3/4"), per length', *parts))[0])
+    assert counted['IMC steel locknut 3/4"'] == (1, 3) and counted['IMC bushing 3/4"'] == (1, 7) and counted['RSC elbow 20mm (3/4")'] == (2, 20)
+    imc = [product(5, 'IMC elbow 3/4"', 30, code='P'), product(6, 'RSC elbow 20mm (3/4")', 1, code='P')]  # An RSC elbow is not an IMC elbow.
+    assert fittings(bill(plan(**ONE), rigid('IMC pipe with coupling 3/4", per length', *imc))[0])['IMC elbow 3/4"'] == (2, 60)
+
+
+@pytest.mark.parametrize('pipe, fits', [('Metal flexible conduit 3/4", per roll (30 m)', 'BX connector, straight 3/4"'),
+    ('Liquid-tight flexible conduit, soft type 3/4", per m', 'Liquid-tight connector, straight 3/4"'),
+    ('Hard liquid-tight flexible conduit (with filler cord) 3/4", per m', 'Liquid-tight connector, straight 3/4"')])
+def test_flexible_conduit_needs_only_its_connector(pipe, fits):
+    parts = [product(5, 'BX connector, straight 3/4"', 5), product(6, 'BX connector, angle 3/4"', 5), product(7, 'Liquid-tight connector, straight 3/4"', 5),
+        product(8, 'Liquid-tight connector, angle 3/4"', 5), product(9, 'BX connector, straight 1"', 5)]
+    assert fittings(bill(plan(**ONE), rigid(pipe, *parts))[0]) == {fits: (1, 5)}
+    assert fittings(bill(plan(**ONE), rigid(pipe))[0]) == {f'Fitting at the panel, {pipe}': (1, None)}
+
+
+@pytest.mark.parametrize('inches, words, box', [(1, '1"', 'Fumaco pull box with cover 6 x 6 x 4 inch gauge 18'), (1.25, '1-1/4"', 'Fumaco pull box with cover 8 x 8 x 4 inch gauge 18'),
+    (2, '2"', 'Fumaco pull box with cover 12 x 12 x 4 inch gauge 18'), (2.5, '2-1/2"', None)])
+def test_a_big_conduit_gets_a_pull_box_six_times_its_size(inches, words, box):
+    boxes = [product(70+side, f'Fumaco pull box with cover {side} x {side} x 4 inch gauge 18', side) for side in (12, 8, 6)]
+    twice = product(90, 'Pull box - Fumaco 6 x 6 x 4 inch gauge 18 with cover', 6)
+    wide = [*PVC, product(4, f'Test PVC conduit {words}, (3m/length)', 90, 'length', category='Conduit'), *boxes, twice, product(91, 'Pull box - Orbit 884-50 steel enclosure', 1)]
+    counted = fittings(bill(plan(**WORKED), wide, limits=((.5, 3), (inches, 6)))[0])
+    assert counted[box or 'Junction box'][0] == 1 and (counted[box or 'Junction box'][1] is None) == (box is None)
+    assert not any('cover' in name.lower() and 'pull box' not in name.lower() for name in counted)
