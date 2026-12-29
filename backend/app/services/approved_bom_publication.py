@@ -73,10 +73,12 @@ def summary(rows):
     incomplete=any(row.get('line_total') is None or row.get('missing_vertical_inputs') or row.get('trace_incomplete') or row.get('assembly_scope_incomplete') or row.get('scale_approved') is False for row in values)
     estimated=any(row.get('estimated') for row in values)
     currency=next(iter(totals)) if len(totals)==1 else None
-    return dict(kind='approved_bom',items=items,totals={key:str(value) for key,value in totals.items()},currency=currency,total=str(totals[currency]) if currency else None,incomplete=incomplete,estimated=estimated)
+    # Said to the Client only when it is so, and never added to a list that was approved before.
+    guessed={'conduit_fill_estimated':True} if any(row.get('conduit_fill_estimated') for row in values) else {}
+    return dict(guessed,kind='approved_bom',items=items,totals={key:str(value) for key,value in totals.items()},currency=currency,total=str(totals[currency]) if currency else None,incomplete=incomplete,estimated=estimated)
 
 
-CAPTURED_FIELDS={'kind','name','material_kind','material_id','material_name','material_code','brand','product_identity','client_product_name','client_product_code','client_product_brand','client_product_specification','material_category','layout_category','quantity','unit','unit_price','currency','line_total','floor_id','floor_plan_id','purchase_meters_per_unit','measured_meters','estimated','scale_approved','trace_incomplete','assembly_scope_incomplete','missing_vertical_inputs','conductor_count','conductor_count_assumed','wire_quantity_basis','route_meters'}
+CAPTURED_FIELDS={'kind','name','material_kind','material_id','material_name','material_code','brand','product_identity','client_product_name','client_product_code','client_product_brand','client_product_specification','material_category','layout_category','quantity','unit','unit_price','currency','line_total','floor_id','floor_plan_id','purchase_meters_per_unit','measured_meters','estimated','conduit_fill_estimated','scale_approved','trace_incomplete','assembly_scope_incomplete','missing_vertical_inputs','conductor_count','conductor_count_assumed','wire_quantity_basis','route_meters'}
 
 
 def capture_plan(db,admin,project_id,review_id):

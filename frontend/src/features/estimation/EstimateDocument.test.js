@@ -25,3 +25,12 @@ it('says nothing about a decision on documents the Client never decides on', () 
   expect(text({})).not.toContain('Client decisions')
   expect(text({ bid: { kind: 'preview', binding: false } })).not.toContain('Client decisions')
 })
+
+it('warns that the wire count of a shared conduit is an estimate, in a draft and in an approved list', () => {
+  const said = 'Estimated wire count: An electrician must check how many wires may go in one conduit.'
+  const draft = estimated => text({ estimate: undefined, planning: { items: [], homerun_conduits: [{ shared: true, estimated }] } })
+  expect(draft(true)).toContain(said)
+  expect(draft(false)).not.toContain('wire count')
+  expect(text({ estimate: { ...estimate, conduit_fill_estimated: true } })).toContain(said)
+  expect(text({})).not.toContain('wire count')
+})

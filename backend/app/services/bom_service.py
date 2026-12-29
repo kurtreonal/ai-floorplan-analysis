@@ -142,6 +142,8 @@ def planning_context(bom):
     if any(entry['shared'] for entry in planning.get('homerun_conduits', [])):
         notes.append(['SHARED CONDUITS', 'Homeruns share a conduit by the wires-per-conduit table of VED. '
             'An electrician must confirm the current that the wires in one conduit may carry.'])
+    if any(entry.get('estimated') for entry in planning.get('homerun_conduits', [])):
+        notes.append(['ESTIMATED WIRE COUNT', 'An electrician must check how many wires may go in one conduit.'])
     notes.extend(['BASIS', note] for note in planning.get('basis', []))
     notes.extend(['MISSING INPUT', note] for note in planning.get('missing_inputs', []))
     return status, notes

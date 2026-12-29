@@ -9,6 +9,7 @@ import { PanelPart, SidePanel } from '../../components/ui/side-panel.jsx'
 import { Textarea } from '../../components/ui/textarea.jsx'
 import { matches } from '../../lib/matches.js'
 import { useSend } from '../../lib/useSend.js'
+import { WIRE_COUNT_CHECK } from './catalogWords.js'
 import { conduitSizes, pairErrors, pairForm, pairFromForm } from './wirePairs.js'
 
 const UNIT = { roll: 'roll', length: 'length' }
@@ -85,6 +86,7 @@ export function PairPanel({ pair, wires, conduits, wireName, returnTo, onSave, o
           {sizes.map(({ inches, label }) => <FormField key={inches} label={label}>{props => <Input inputMode="numeric" autoComplete="off" data-field={shown.fillSize === inches ? 'fill' : undefined} value={form.fill[inches] || ''} onChange={event => put({ fill: { ...form.fill, [inches]: event.target.value } })} {...props} aria-invalid={shown.fillSize === inches || undefined}/>}</FormField>)}
         </div>
         <FieldError>{shown.fill}</FieldError>
+        {form.guess && Object.values(form.fill).some(Boolean) && <p className="m-0 text-[15px]"><strong className="font-semibold">These counts are estimates.</strong> {WIRE_COUNT_CHECK} Then clear “This is a planning guess” below.</p>}
         <p className="m-0 text-[15px] text-muted-foreground">An electrician must confirm how much current wires in one conduit may carry. VED’s app does not check that.</p>
       </PanelPart>
       <PanelPart title="Notes">

@@ -5,7 +5,9 @@ import pytest
 from pydantic import ValidationError
 
 from app.geometry.path_lengths import common_tail_length
+from app.services.approved_bom_publication import CAPTURED_FIELDS, summary as approved_summary
 from app.services.bom_display import grouped_rows
+from app.services.bom_service import planning_context
 from app.services.draft_takeoff import document_takeoff
 from app.services.shared_conduits import fill_table, rules_to_keep, share_conduits
 from app.services.wiring_bom_components import apply_conductor_quantity
@@ -80,7 +82,7 @@ def test_a_bigger_conduit_carries_both_homeruns_and_is_counted_once():
     assert sum(row['line_total'] for row in rows if row['material_kind'] == 'conduit') == 3*50+2*80
     # The wires and the circuits stay as they were: each homerun with its own wires down to the panel.
     assert sorted((row['path_ids'][0], float(row['quantity'])) for row in rows if row['material_kind'] == 'wire') == [('a', 31.5), ('b', 10.5)]
-    assert said == [dict(floor_plan_id=5, shared=True, path_ids=['a', 'b'], conduits=[dict(material_id=3, nominal_inches=.75, wires=6, meters=3.5)])]
+    assert said == [dict(floor_plan_id=5, shared=True, estimated=False, path_ids=['a', 'b'], conduits=[dict(material_id=3, nominal_inches=.75, wires=6, meters=3.5)])]
     assert [(group['name'], [part['material_kind'] for part in group['components']]) for group in grouped_rows(rows) if len(group['members']) == 2] == [('Shared conduit — Ceiling', ['conduit'])]
 
 
@@ -94,6 +96,28 @@ def test_without_a_number_that_fits_every_homerun_keeps_its_own_conduit(limits, 
     rows, said = bill(plan(**WORKED), pair(*limits))
     assert conduits(rows) == [(2, 3.5, ('b',)), (2, 10.5, ('a',))]
     assert [(entry['path_ids'], entry['shared'], entry['reason']) for entry in said] == [(['a'], False, reason), (['b'], False, reason)]
+
+
+@pytest.mark.parametrize('limits, shared', [([(.5, 6)], True), ([(.5, 3)], False)])
+def test_a_number_that_nobody_checked_is_called_an_estimate(limits, shared):
+    rows, said = bill(plan(**WORKED), dict(pair(*limits), assumed=True))
+    assert {(entry['shared'], entry['estimated']) for entry in said} == {(shared, True)}
+    assert any(row.get('conduit_fill_estimated') for row in rows) is shared
+    rows, said = bill(plan(**WORKED), pair(*limits))
+    assert not any(entry['estimated'] for entry in said) and not any(row.get('conduit_fill_estimated') for row in rows)
+    # Without a number nothing was estimated.
+    assert not any(entry['estimated'] for entry in bill(plan(**WORKED), dict(pair(), assumed=True))[1])
+
+
+def test_a_download_says_that_the_wire_count_is_an_estimate():
+    said = lambda estimated: [note[0] for note in planning_context(dict(planning=dict(calculated_at='now', homerun_conduits=[dict(shared=True, estimated=estimated)])))[1]]
+    assert said(True) == ['SHARED CONDUITS', 'ESTIMATED WIRE COUNT'] and said(False) == ['SHARED CONDUITS']
+
+
+def test_an_approved_list_says_it_only_when_it_is_so():
+    row = dict(kind='path', material_kind='conduit', material_name='Tube', unit='length', quantity=1, unit_price=5, currency='PHP', line_total=5)
+    assert approved_summary([dict(row, conduit_fill_estimated=True)])['conduit_fill_estimated'] is True
+    assert 'conduit_fill_estimated' not in approved_summary([row]) and 'conduit_fill_estimated' in CAPTURED_FIELDS
 
 
 def test_without_a_chosen_wire_there_is_no_number_to_look_up():

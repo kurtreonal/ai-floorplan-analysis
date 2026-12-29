@@ -59,5 +59,6 @@ export function EstimateDocument({ report, logo }) {
           ...report.decisions.map(line => h(Text, { key: line, style: styles.decision }, line))),
         h(Text, { style: styles.note }, report.basis),
         report.incomplete && h(Text, { style: styles.note }, 'Partial estimate: some materials still need prices or measurements.'),
+        report.wireCount && h(Text, { style: styles.note }, report.wireCount),
         h(Text, { style: styles.note }, 'For planning and cost estimation. This document does not represent professional electrical approval.'))))
 }

@@ -115,6 +115,15 @@ it('names a shared conduit, and says why others keep their own', () => {
   expect(screen.getByText('1 homerun runs beside another but keeps its own conduit, because the wires do not fit in one.')).toBeTruthy()
   expect(screen.queryByText(/has not set how many/)).toBeNull()
 })
+it('warns that the wire count is an estimate, until an electrician has checked it', () => {
+  const said = /Estimated wire count\.\s*An electrician must check how many wires may go in one conduit\./, entry = { shared: true, path_ids: ['c1', 'c2'] }
+  const note = () => screen.queryAllByText((_, node) => node.tagName === 'P' && said.test(node.textContent)).length
+  list({ planning: { ...planning, homerun_conduits: [{ ...entry, estimated: true }] } })
+  expect(note()).toBe(1)
+  cleanup()
+  list({ planning: { ...planning, homerun_conduits: [{ ...entry, estimated: false }] } })
+  expect(note()).toBe(0)
+})
 it('leads to the homerun when something about the floor of its panel is missing, not to the scale of this plan', () => {
   const other_floors = [{ mark_id: 'h0', state: 'ok' }, { mark_id: 'h1', state: 'height' }], locateItem = vi.fn(), scaled = { state: { record: { routing_context: { pixels_per_meter: 20 } } }, locateItem }
   const row = { key: 'w', kind: 'wiring', name: 'Wiring', members: [{ id: 'c1' }], components: [part({ material_kind: 'wire', unit: 'source pixel' })] }
