@@ -165,7 +165,7 @@ Only the drawings below are copied, unchanged, into
 frontend/src/components/ui/iconPaths.js:
 
 add, architecture, arrow_back, arrow_selector_tool, cable, calendar_today,
-chat, check, chevron_left, close, dark_mode, deployed_code, download, edit,
+chair, chat, check, chevron_left, close, dark_mode, deployed_code, download, edit,
 folder, fullscreen, fullscreen_exit, group, home, keyboard_arrow_down, layers,
 lightbulb, list, logout, mail, menu, more_horiz, notifications,
 notifications_off, person, redo, remove, rotate_left, rotate_right, save, sell,

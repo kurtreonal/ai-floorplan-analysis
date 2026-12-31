@@ -28,6 +28,7 @@ export function initialDraft(record, legends = []) {
   draft.openings=structuredClone(record.review?.openings??record.draft_review?.openings??[])
   if(!record.review?.approved_for_layout)draft.openings.push(...suggestedOpenings(record.candidate.payload.openings?.items??[],draft.openings))
   draft.proposals=structuredClone(record.review?.proposed_symbols??record.draft_review?.proposed_symbols??[])
+  draft.furniture=structuredClone(record.review?.furniture??record.draft_review?.furniture??[])
   if (record.review?.approved_for_layout) return draft
   return connectTouchingWireEndpoints(draft,Object.fromEntries(draft.symbols.map(s =>
     [s.id,describeReviewSymbol(s,record,legends)])))

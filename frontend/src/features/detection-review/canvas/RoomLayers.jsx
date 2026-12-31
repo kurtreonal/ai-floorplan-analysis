@@ -4,10 +4,10 @@ import { roomMeasurementLabels, roomMeasurements } from '../roomMeasurements.js'
 import { formatWallMeasure } from '../wallMeasurements.js'
 import { roomPoints } from './canvasPoints.js'
 
-/** The rooms with their names and sizes. */
+/** The rooms with their names and sizes. What stands in the rooms, the children, goes under the names. */
 export function RoomAreas({
   layers, draft, movingWalls, isSpaceHeld, selected, scale, onSelect, scaleMeters, wallUnit,
-  readOnlyPresentation,
+  readOnlyPresentation, children,
 }) {
   return (
     <>
@@ -34,6 +34,7 @@ export function RoomAreas({
         ))}
       </Layer>
 
+      {children}
       <Layer listening={false}>
         {layers.rooms && draft.rooms.filter(room=>room.disposition!=='rejected').map(room=>{
           const measurement=roomMeasurements(room.boundary,scaleMeters)

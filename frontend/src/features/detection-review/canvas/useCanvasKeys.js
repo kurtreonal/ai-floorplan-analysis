@@ -6,7 +6,7 @@ export function useCanvasKeys({
   active, activeWireTarget, setPendingWireTarget, tool, setWireSession, editingSession, wireVertices,
   onDrawingPendingChange, onAddWire, onToolChange, setDrawingAnchor, setPlacementPointer, setIsShiftHeld,
   setIsSpaceHeld, wireDrag, setWireDeviceSnap, regionAnchor, setRegionStart, drawingStart, setDeviceSnap,
-  onSelect, selected, onDeleteWall, onDeleteSymbol, onDeleteOpening,
+  onSelect, selected, onDeleteWall, onDeleteSymbol, onDeleteOpening, onDeleteFurniture,
 }) {
   useEffect(() => {
     if (!active) return
@@ -72,6 +72,9 @@ export function useCanvasKeys({
         } else if (selected?.kind === 'opening' && onDeleteOpening) {
           event.preventDefault()
           onDeleteOpening(selected.id)
+        } else if (selected?.kind === 'furniture' && onDeleteFurniture) {
+          event.preventDefault()
+          onDeleteFurniture(selected.id)
         }
       }
     }
@@ -85,6 +88,6 @@ export function useCanvasKeys({
       window.removeEventListener('keydown', handleKeyDown)
       window.removeEventListener('keyup', handleKeyUp)
     }
-  }, [active,drawingStart, regionAnchor, tool, selected, onSelect, onDeleteWall, onDeleteSymbol, onDeleteOpening, onToolChange, wireVertices, editingSession,onAddWire,onDrawingPendingChange,activeWireTarget,
+  }, [active,drawingStart, regionAnchor, tool, selected, onSelect, onDeleteWall, onDeleteSymbol, onDeleteOpening, onDeleteFurniture, onToolChange, wireVertices, editingSession,onAddWire,onDrawingPendingChange,activeWireTarget,
     setDeviceSnap, setDrawingAnchor, setIsShiftHeld, setIsSpaceHeld, setPendingWireTarget, setPlacementPointer, setRegionStart, setWireDeviceSnap, setWireSession, wireDrag])
 }

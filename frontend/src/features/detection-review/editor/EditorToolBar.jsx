@@ -16,6 +16,7 @@ const TOOLS = [
   { id: 'place-device', label: 'Add a device', icon: 'device' },
   { id: 'wire', label: 'Draw a wire', icon: 'cable' },
   { id: 'room', label: 'Draw a room', icon: 'room', flat: true },
+  { id: 'furniture', label: 'Add furniture', icon: 'chair' },
   { id: 'ruler', label: 'Measure', icon: 'measure', flat: true, look: true },
 ]
 const bar = `group/tool relative grid size-10.5 cursor-pointer @max-[480px]/ed:size-10 @max-[380px]/ed:size-9 place-items-center rounded-lg border-0 bg-transparent p-0 text-[#365267] transition-colors duration-150 hover:not-disabled:bg-accent aria-pressed:bg-[#f3efe4] aria-pressed:text-[#c94e28] aria-expanded:bg-[#f3efe4] aria-expanded:text-[#c94e28] focus-visible:outline-3 focus-visible:outline-ring disabled:cursor-default disabled:opacity-45`
@@ -72,7 +73,7 @@ export function WireFlyout({ place, onPlace, onClose }) {
   </Flyout>
 }
 
-const LAYERS = [['source', 'Original drawing'], ['walls', 'Walls'], ['openings', 'Doors and windows'], ['rooms', 'Room names and sizes', null, 'Room names'], ['symbols', 'Devices'], ['names', 'Device names', '2d'], ['wirings', 'Wiring'], ['dimensions', 'Measurements', '2d']]
+const LAYERS = [['source', 'Original drawing'], ['walls', 'Walls'], ['openings', 'Doors and windows'], ['rooms', 'Room names and sizes', null, 'Room names'], ['symbols', 'Devices'], ['names', 'Device names', '2d'], ['wirings', 'Wiring'], ['furniture', 'Furniture'], ['dimensions', 'Measurements', '2d']]
 const SOLID = [['fullWalls', 'Full height walls'], ['clearWalls', 'See through the walls'], ['roof', 'Roof'], ['furniture', 'Sample furniture']]
 const check = 'flex min-h-10.5 cursor-pointer items-center gap-3 rounded-md px-2.5 hover:bg-accent'
 const box = 'm-0 size-5 shrink-0 accent-foreground focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring'
