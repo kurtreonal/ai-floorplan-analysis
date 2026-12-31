@@ -24,7 +24,8 @@ function fitting(words) {
 /** All pieces by room, each with the symbol that it has on the plan. `task` is what the plan still needs before furniture has its real size. */
 export function FurnitureFlyout({ value, task, onTask, onChoose, onClose }) {
   const id = useId(), [find, setFind] = useState(''), groups = fitting(plain(find).split(/\s+/).filter(Boolean))
-  return <Flyout title="Furniture" onClose={onClose} className="w-86">
+  // On a phone the button of the lists lies over the lower corner, so there is room for it below the last piece.
+  return <Flyout title="Furniture" onClose={onClose} className="w-86 @max-[480px]/ed:pb-14">
     {task && <div className="px-1 pb-2"><Question title="The plan needs its scale first" actions={onTask && <SmallButton variant="secondary" onClick={onTask}>{task.label}</SmallButton>}>Furniture has its real size. After that, choose a piece here.</Question></div>}
     <div className="sticky -top-2 z-1 bg-popover px-1 py-1.5"><label className="sr-only" htmlFor={`${id}-find`}>Find a piece</label><Input id={`${id}-find`} type="search" autoComplete="off" placeholder="Find a piece, for example bed" value={find} onChange={event => setFind(event.target.value)}/></div>
     {groups.map(({ name, pieces }) => <section key={name} aria-label={name}>
