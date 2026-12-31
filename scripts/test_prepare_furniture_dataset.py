@@ -374,6 +374,13 @@ def test_waiting_for_the_next_tiles_counts_as_rest(stand_in, monkeypatch, readin
     assert len(rested) == 60 and rested[1:] == pytest.approx([sleep] * 59)
 
 
+def test_a_warm_card_rests_longer_before_it_is_too_hot():
+    assert trainer.share_of_work(0.7, None, 75) == trainer.share_of_work(0.7, 60.0, 75) == trainer.share_of_work(0.7, 70.0, 75) == 0.7
+    assert trainer.share_of_work(0.7, 72.5, 75) == pytest.approx(0.45)
+    assert [trainer.share_of_work(0.7, warm, 75) for warm in (75.0, 90.0)] == pytest.approx([0.2, 0.2])
+    assert trainer.share_of_work(0.2, 74.0, 75) == 0.2                          # never more than asked for
+
+
 def test_a_hot_card_ends_the_block_in_the_middle_of_an_epoch(stand_in):
     command, _rested, manifest = stand_in
     StandInModel.heat_at = (1, 7)

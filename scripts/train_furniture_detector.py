@@ -13,7 +13,8 @@ paper and line work; the class and point layers start new. Nothing is downloaded
 
 This PC has gone off by itself under load, so training is gentle:
 - The card rests between two batches, so it works only for the share ``--duty`` of the time.
-  The time that it waits for the next tiles counts as rest.
+  The time that it waits for the next tiles counts as rest. When it comes within 5 degrees of
+  ``--max-celsius``, it rests longer, because a block that ends by heat loses its last epoch.
 - A run is cut in blocks. No new epoch starts when it would not end within ``--minutes``;
   the same command with ``--resume`` goes on. Let the PC rest some minutes in between.
 - ``sensors.csv`` in the run folder gets a line every 5 seconds: temperature, power, card
@@ -179,6 +180,13 @@ class Sensors:
         self._thread.join(timeout=30)
 
 
+def share_of_work(duty, celsius, most):
+    """The share of the time that the card may work: ``duty`` while it is cool, less within 5 degrees of the limit."""
+    if celsius is None or celsius <= most - 5:
+        return duty
+    return min(duty, max(0.2, duty - (duty - 0.2) * (celsius - (most - 5)) / 5))
+
+
 def opens(path: Path) -> bool:
     """Whether a checkpoint is whole. A power cut can leave half a file."""
     import torch
@@ -284,7 +292,7 @@ def main(argv=None) -> int:
             torch.cuda.synchronize()
             sensors.check(args.max_celsius)
         clock["ended"] = time.monotonic()
-        clock["owed"] = (clock["ended"] - clock["batch"]) * (1 / args.duty - 1)
+        clock["owed"] = (clock["ended"] - clock["batch"]) * (1 / share_of_work(args.duty, sensors.celsius if on_card else None, args.max_celsius) - 1)
 
     def epoch_starts(_trainer):
         sensors.doing = "training"
