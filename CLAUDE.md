@@ -42,10 +42,12 @@ One command from the repository root starts everything:
 .\start-dev.cmd
 ```
 
-It starts XAMPP MySQL if it isn't running, opens the API (port 8000) and the
-frontend (port 5173) in their own windows, waits until both answer, then opens
-the app. A server already running on its port is left alone. Close a window to
-stop that server. Options: `-NoBrowser`, `-SkipMySql`, `-XamppDir <path>`.
+It starts XAMPP MySQL if it isn't running, the API (port 8000) and the frontend
+(port 5173) in the background, without windows, then opens the app. A VED icon
+beside the clock has a menu to open, restart, stop and quit, and to show the logs
+(`logs/dev/api.log`, `logs/dev/website.log`). A server of this folder that already
+runs is taken over, not started twice. Options: `-NoBrowser`, `-SkipMySql`,
+`-XamppDir <path>`, and `-Restart`, `-Stop` or `-Quit` for a running stack.
 
 Manual equivalent, in two terminals:
 

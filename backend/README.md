@@ -264,7 +264,8 @@ array, so there is no single error envelope yet.
 
 ## Run
 
-`start-dev.cmd` in the repository root starts MySQL, the API and the frontend. To start only
+`start-dev.cmd` in the repository root starts MySQL, the API and the frontend behind a VED icon
+beside the clock; the API's output is in `logs/dev/api.log`. To start only
 the API, from `backend/`:
 
 ```powershell

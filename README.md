@@ -99,11 +99,14 @@ flowchart LR
 
 Needs Windows 11, Python **3.13**, Node.js **22** and MySQL or MariaDB on `127.0.0.1:3306`
 (XAMPP works). Once installed, one command starts MySQL, the API (port 8000) and the
-frontend (port 5173), then opens the app:
+frontend (port 5173) in the background, then opens the app:
 
 ```powershell
 .\start-dev.cmd
 ```
+
+A VED icon appears beside the clock. Right-click it to open, restart, stop or quit VED, to
+read the logs, or to add a desktop shortcut.
 
 Run the checks (backend tests use only the isolated `ved_electrical_verify` database):
 
@@ -152,7 +155,7 @@ cd ai-floorplan-analysis
 5. **Git hooks** (once per clone): `powershell -File scripts/install_git_hooks.ps1`.
 
 **Start the servers by hand** instead of `start-dev.cmd` (options: `-NoBrowser`,
-`-SkipMySql`, `-XamppDir <path>`): start MySQL, then use two terminals.
+`-SkipMySql`, `-XamppDir <path>`, `-Restart`, `-Stop`, `-Quit`): start MySQL, then use two terminals.
 
 ```powershell
 # Terminal 1, in backend/
