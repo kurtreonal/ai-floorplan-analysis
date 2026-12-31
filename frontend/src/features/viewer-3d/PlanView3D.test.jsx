@@ -74,7 +74,7 @@ it('says when sizes are estimates, on the page and on the saved picture', async 
   await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('The picture could not be saved. Try again.'))
 })
 it('shows sample furniture that can be put away, and says that it is a sample', async () => {
-  const furniture = [{ piece: 'sofa', x: 1, y: 1, turn: 0, room: 'r' }], words = 'The furniture is a sample and is not part of the plan.', note = () => screen.queryByText(new RegExp(words))
+  const furniture = [{ kind: 'sofa', center: { x: 1, y: 1 }, turn_degrees: 0, room: 'r' }], words = 'The furniture is a sample and is not part of the plan.', note = () => screen.queryByText(new RegExp(words))
   open({ scene: { ...scene, furniture } })
   expect(seen.props.furniture).toBe(furniture)
   expect(note()).toBeTruthy()
@@ -95,7 +95,7 @@ it('has no furniture switch when a plan has none', () => {
   expect(screen.queryByRole('button', { name: 'Sample furniture' })).toBeNull()
 })
 it('shows the furniture of the plan too, keeps it when the samples are too much, and puts all of it away with one button', async () => {
-  const placedFurniture = [{ id: 'furniture-0001', kind: 'sofa', center: { x: 1, y: 1 }, turn_degrees: 0 }], both = { ...scene, placedFurniture, furniture: [{ piece: 'bed', x: 1, y: 1, turn: 0, room: 'r' }] }, shown = () => [seen.props.scene.placedFurniture.length, seen.props.furniture.length]
+  const placedFurniture = [{ id: 'furniture-0001', kind: 'sofa', center: { x: 1, y: 1 }, turn_degrees: 0 }], both = { ...scene, placedFurniture, furniture: [{ kind: 'bed_double', center: { x: 1, y: 1 }, turn_degrees: 0, room: 'r' }] }, shown = () => [seen.props.scene.placedFurniture.length, seen.props.furniture.length]
   open({ scene: both })
   expect(shown()).toEqual([1, 1]); expect(seen.props.scene).toBe(both)
   expect(screen.getByText(/The floors and the furniture are only for show. Some of the furniture is a sample and is not part of the plan./)).toBeTruthy()

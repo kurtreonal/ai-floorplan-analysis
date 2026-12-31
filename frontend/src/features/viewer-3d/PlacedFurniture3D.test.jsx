@@ -3,6 +3,7 @@ import { act, createRoot, extend } from '@react-three/fiber'
 import * as THREE from 'three'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { furniturePiece } from '../furniture/catalog.js'
+import { SampleFurniture3D } from './FurnitureModels3D.jsx'
 import { CarriedFurniture3D, PlacedFurniture3D } from './PlacedFurniture3D.jsx'
 
 // Every file holds one box here, as large as its piece.
@@ -71,6 +72,18 @@ describe('the furniture of a plan in 3D', () => {
     expect(find('furniture-turn')).toBeUndefined() // Someone who may only look gets no knob.
     await show(<PlacedFurniture3D scene={scene}/>)
     expect(find('furniture-models').__r3f.eventCount).toBe(0)
+  })
+  it('draws sample furniture the same way, lets every click through it, and leaves it alone when something else changes', async () => {
+    const sample = { kind: 'bed_double', center: { x: 600, y: 400 }, turn_degrees: 0, room: 'r' }, where = new Matrix4()
+    await show(<SampleFurniture3D pieces={[sample]} scene={plan([])}/>)
+    const drawn = meshOf('bed_double')
+    drawn.getMatrixAt(0, where)
+    expect(new Vector3().setFromMatrixPosition(where).toArray()).toEqual([6, 0, 4])
+    expect(find('furniture-models').__r3f.eventCount).toBe(0)
+    await show(<SampleFurniture3D pieces={[{ ...sample }]} scene={plan([bed])}/>)
+    expect(meshOf('bed_double')).toBe(drawn)
+    await show(<SampleFurniture3D pieces={[{ ...sample, center: { x: 500, y: 400 } }]} scene={plan([bed])}/>)
+    expect(meshOf('bed_double')).not.toBe(drawn)
   })
 })
 

@@ -4,8 +4,8 @@ import { BoxGeometry, BufferAttribute, Color, DataTexture, DoubleSide, LinearFil
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { furniturePiece } from '../furniture/catalog.js'
 import { cornersOf, sizeOf, WALL_PULL } from '../furniture/placing.js'
-import { GLASS } from './furniture.js'
 import { readModel } from './loadModel.js'
+import { GLASS } from './look3d.js'
 import { pixel } from './planMarks.js'
 
 /** From shiny to dull, as a picture. With it one material shows wood, cloth and steel: each part says where it is in it. */

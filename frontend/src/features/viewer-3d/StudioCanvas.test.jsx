@@ -40,7 +40,7 @@ describe('the 3D view', () => {
     expect(canvas().camera).toEqual({ position: [10, 8.5, 10], fov: 42, near: .01, far: 300 })
   })
   it('puts the furniture away while something is dragged, placed or drawn', () => {
-    const furniture = [{ piece: 'sofa', x: 1, y: 1, turn: 0 }], slow = vi.fn(), shown = () => [part(CanonicalScene).furniture.length, Boolean(part(StudioQuality).onSlow)]
+    const furniture = [{ kind: 'sofa', center: { x: 1, y: 1 }, turn_degrees: 0 }], slow = vi.fn(), shown = () => [part(CanonicalScene).furniture.length, Boolean(part(StudioQuality).onSlow)]
     const { rerender } = render(<StudioCanvas scene={scene} furniture={furniture} onSlow={slow}/>)
     expect(shown()).toEqual([1, true])
     act(() => part(CanonicalScene).onDraggingChange(true)); expect(shown()).toEqual([0, false])
@@ -49,7 +49,7 @@ describe('the 3D view', () => {
     rerender(<StudioCanvas scene={scene} furniture={furniture} onSlow={slow} drawing={{ enabled: true, vertices: [] }}/>); expect(shown()).toEqual([0, false])
   })
   it('shows the furniture of the plan, and keeps the samples while a piece of it is dragged', () => {
-    const own = { ...scene, placedFurniture: [{ id: 'f1', kind: 'sofa', center: { x: 10, y: 10 }, turn_degrees: 0 }] }, samples = [{ piece: 'sofa', x: 1, y: 1, turn: 0 }], tools = { furniture: own.placedFurniture }, select = vi.fn()
+    const own = { ...scene, placedFurniture: [{ id: 'f1', kind: 'sofa', center: { x: 10, y: 10 }, turn_degrees: 0 }] }, samples = [{ kind: 'sofa', center: { x: 1, y: 1 }, turn_degrees: 0 }], tools = { furniture: own.placedFurniture }, select = vi.fn()
     const props = { scene: own, furniture: samples, furnitureTools: tools, onSelectFurniture: select, selectedFurnitureId: 'f1' }, view = render(<StudioCanvas {...props}/>)
     expect(part(PlacedFurniture3D)).toMatchObject({ scene: own, chosenId: 'f1', tools })
     press(10); part(PlacedFurniture3D).onSelect('f1', { delta: 0, button: 0 })
@@ -65,7 +65,7 @@ describe('the 3D view', () => {
   })
   it('gives the pointer to the piece of furniture in the hand', () => {
     const own = { ...scene, placedFurniture: [{ id: 'f1', kind: 'sofa', center: { x: 10, y: 10 }, turn_degrees: 0 }] }, tools = {}, placing = { piece: own.placedFurniture[0], grip: { current: null }, onPlace: vi.fn() }
-    render(<StudioCanvas scene={own} furniture={[{ piece: 'sofa', x: 1, y: 1, turn: 0 }]} furnitureTools={tools} placing={placing} navigationMode="move"/>)
+    render(<StudioCanvas scene={own} furniture={[{ kind: 'sofa', center: { x: 1, y: 1 }, turn_degrees: 0 }]} furnitureTools={tools} placing={placing} navigationMode="move"/>)
     expect(part(CarriedFurniture3D)).toMatchObject({ piece: placing.piece, tools, grip: placing.grip, onPlace: placing.onPlace })
     expect(part(PlacePlane3D)).toBeUndefined()
     expect(part(PlacedFurniture3D).liftedId).toBe('f1'); expect(part(CanonicalScene)).toMatchObject({ furniture: [], liftedId: 'f1' })

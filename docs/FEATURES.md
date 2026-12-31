@@ -462,11 +462,11 @@ All outputs are planning and estimation results, not approved electrical designs
   shows an unbranded one. Clients and the Admin's review have
   the same view and controls, without Move.
 - Sample furniture in 3D: a room gets the furniture its name asks for (bedroom, living room,
-  kitchen, dining room, bathroom or toilet, office), the same pieces as in the house on the landing
-  page. A room without a name, or with one that does not say clearly what it is for, stays empty, and
-  so does every plan without a confirmed scale. A piece stands only where it fits: within the real
-  shape of the room and clear of doors and their swing, windows, the panel and the devices on the
-  walls. The same plan always gets the same furniture.
+  kitchen, dining room, bathroom or toilet, office), from the same 3D models as the furniture that a
+  Designer places. The house on the landing page has them too. A room without a name, or with one that
+  does not say clearly what it is for, stays empty, and so does every plan without a confirmed scale.
+  A piece stands only where it fits: within the real shape of the room and clear of doors and their
+  swing, windows, the panel and the devices on the walls. The same plan always gets the same furniture.
   It is on at first and can be switched off, in Layers for the Designer and on the picture for the
   Client and the Admin. It goes away by itself while something is placed, moved or drawn, and clicks
   go through it. While it shows, a note says that it is a sample and not part of the plan, and a saved

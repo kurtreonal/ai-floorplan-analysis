@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useThree } from '@react-three/fiber'
 import { InstancedMesh } from 'three'
-import { FURNITURE_LOOK, furnitureNow, loadFurniture } from './furnitureModels.js'
+import { FURNITURE_LOOK, furnitureNow, loadFurniture, matrixOf, standOf } from './furnitureModels.js'
 import { redrawShadows } from './shadows.js'
 
 function useShapes(kind) {
@@ -41,4 +41,11 @@ export function FurnitureModels3D({ pieces, shadows = true, ...handlers }) {
     return [...found]
   }, [pieces])
   return <group name="furniture-models" {...handlers}>{kinds.map(([kind, list]) => <Kind key={kind} kind={kind} pieces={list} shadows={shadows}/>)}</group>
+}
+
+/** Sample furniture, only to look at: a click goes through it, and it is no part of the plan. It is made again only when a
+ *  piece is another one or stands somewhere else, not for every change of the plan. */
+export function SampleFurniture3D({ pieces, scene: { sourceScale, unitsPerMeter, elevation } }) {
+  const key = JSON.stringify(pieces), list = useMemo(() => JSON.parse(key).map(item => ({ kind: item.kind, matrix: matrixOf(standOf(item, { sourceScale, unitsPerMeter, elevation })) })), [key, sourceScale, unitsPerMeter, elevation])
+  return <FurnitureModels3D pieces={list}/>
 }
