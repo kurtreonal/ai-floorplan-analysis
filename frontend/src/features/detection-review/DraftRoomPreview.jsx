@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { furniturePiece } from '../furniture/catalog.js'
 import { sizeOf } from '../furniture/placing.js'
 import { useUserPreferences } from '../settings/useUserPreferences.js'
@@ -130,9 +130,15 @@ export function DraftRoomPreview({ controls, active, draft, layers, solid, onSol
   const furnitureTools = onUpdateFurniture && { walls: draft.walls, snapping, furniture: draft.furniture || NONE, width, height, onUpdate: onUpdateFurniture, onTurn: onTurnFurniture, onDelete: onDeleteFurniture }
   // The piece of furniture in the hand: a new one, or the chosen one that gets another place.
   const carried = !active || !furnitureTools || !measured ? null : step === 'furniture' ? !furnitureTask && newFurniture : step === 'move' && piece
-  const placing = !active ? null : carried ? { piece: carried, grip, onStop: stop, onPlace: place => { if (step === 'furniture') onAddFurniture({ ...carried, ...place }); else { onUpdateFurniture({ ...carried, ...place }); onToolChange?.('select') } } }
+  const placing = !active ? null : carried ? { piece: carried, grip, onPlace: place => { if (step === 'furniture') onAddFurniture({ ...carried, ...place }); else { onUpdateFurniture({ ...carried, ...place }); onToolChange?.('select') } } }
     : step === 'place-device' && placement && onPlaceDevice ? { family: placement.family, onPlace: onPlaceDevice }
       : step === 'move' && chosen && onUpdateSymbol ? { family: presentations[chosen.id]?.family, moves: chosen.id, onPlace: moveDevice } : null
+  const escape = useEffectEvent(event => { if (event.key === 'Escape' && !event.target?.closest?.('input, textarea, select')) stop() }), stops = active && (step === 'furniture' || Boolean(carried))
+  useEffect(() => {
+    if (!stops) return undefined
+    window.addEventListener('keydown', escape)
+    return () => window.removeEventListener('keydown', escape)
+  }, [stops])
   const empty = scene && !scene.symbols.length && !scene.walls.length && !scene.draftWires.length && !scene.rooms.length && !draft.furniture?.length
   const caution = warning || lost && leftOut(lost) || (empty ? { text: 'There is nothing on this plan yet. Draw a wall or add a device.' } : null)
   const words = drawing.active && drawing.reason ? drawing.reason : { 'place-device': placement ? `Click the floor to place: ${placement.name}.` : 'Choose a device first.', move: piece ? 'Click the new place for it.' : 'Drag the device, or click its new place. With Alt, it goes up or down its wall.',

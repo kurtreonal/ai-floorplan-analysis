@@ -6,7 +6,7 @@ export function useCanvasKeys({
   active, activeWireTarget, setPendingWireTarget, tool, setWireSession, editingSession, wireVertices,
   onDrawingPendingChange, onAddWire, onToolChange, setDrawingAnchor, setPlacementPointer, setIsShiftHeld,
   setIsSpaceHeld, wireDrag, setWireDeviceSnap, regionAnchor, setRegionStart, drawingStart, setDeviceSnap,
-  onSelect, selected, onDeleteWall, onDeleteSymbol, onDeleteOpening, onDeleteFurniture,
+  onSelect, selected, onDeleteWall, onDeleteSymbol, onDeleteOpening, onDeleteFurniture, grip,
 }) {
   useEffect(() => {
     if (!active) return
@@ -40,6 +40,7 @@ export function useCanvasKeys({
       if (event.key === 'Shift') setIsShiftHeld(true)
       if (event.code === 'Space') { event.preventDefault(); setIsSpaceHeld(true) }
       if (event.key === 'Escape') {
+        if (grip.current) { grip.current.stop(); return }
         if (wireDrag.current) {
           const drag = wireDrag.current
           drag.cancelled = true
@@ -89,5 +90,5 @@ export function useCanvasKeys({
       window.removeEventListener('keyup', handleKeyUp)
     }
   }, [active,drawingStart, regionAnchor, tool, selected, onSelect, onDeleteWall, onDeleteSymbol, onDeleteOpening, onDeleteFurniture, onToolChange, wireVertices, editingSession,onAddWire,onDrawingPendingChange,activeWireTarget,
-    setDeviceSnap, setDrawingAnchor, setIsShiftHeld, setIsSpaceHeld, setPendingWireTarget, setPlacementPointer, setRegionStart, setWireDeviceSnap, setWireSession, wireDrag])
+    setDeviceSnap, setDrawingAnchor, setIsShiftHeld, setIsSpaceHeld, setPendingWireTarget, setPlacementPointer, setRegionStart, setWireDeviceSnap, setWireSession, wireDrag, grip])
 }

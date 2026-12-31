@@ -144,7 +144,7 @@ export function StudioCanvas({ className, label = '3D viewer', children, control
       {target?.highlighted?.displayPosition && <WiringTargetMarker3D position={target.highlighted.displayPosition}/>}
       {atLamp && <LampMark position={placed(atLamp, scene).position} onPlace={(x, y) => { if (mark.current) mark.current.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)` }}/>}
       {drawing?.enabled && <DrawingPlane3D scene={scene} drawing={drawing} tool={navigationMode}/>}
-      {placing && (placing.piece ? <CarriedFurniture3D scene={scene} piece={placing.piece} tools={furnitureTools} grip={placing.grip} onPlace={placing.onPlace} onStop={placing.onStop}/>
+      {placing && (placing.piece ? <CarriedFurniture3D scene={scene} piece={placing.piece} tools={furnitureTools} grip={placing.grip} onPlace={placing.onPlace}/>
         : <PlacePlane3D scene={scene} family={placing.family} moves={moves} onPlace={placing.onPlace}/>)}
       {grid && <gridHelper position={[bounds.target[0], bounds.floor - .02, bounds.target[2]]} args={[bounds.extent * 2, 20, '#b1b9b9', '#dee1de']}/>}
       <ViewerCameraControls ref={controls} onReady={onControlsReady} onAngle={onAngle} target={steady.target} extent={steady.extent} box={fromTop ? bounds : null}

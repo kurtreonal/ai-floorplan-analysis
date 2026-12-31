@@ -255,6 +255,7 @@ describe('furniture in 3D', () => {
   it('puts a new piece where the floor is clicked, stays ready for another one, and stops', () => {
     const on = handlers(), all = { draft, routingContext: context, navigationMode: 'furniture', ...on }, { rerender } = render(<View {...all}/>)
     expect(screen.getByText('Choose a piece first.')).toBeTruthy(); expect(capture.props.placing).toBeNull()
+    fireEvent.keyDown(window, { key: 'Escape' }); expect(on.onToolChange).toHaveBeenLastCalledWith('select'); on.onToolChange.mockClear()
     rerender(<View {...all} newFurniture={{ kind: 'bed_double_deck' }}/>)
     expect(screen.getByText('Click the floor to place: Double deck bed.')).toBeTruthy(); expect(capture.props.placing.piece).toEqual({ kind: 'bed_double_deck' })
     act(() => capture.props.placing.onPlace({ center: { x: 60, y: 70 }, turn_degrees: 90 }))
@@ -264,7 +265,8 @@ describe('furniture in 3D', () => {
     const scene = screen.getByRole('region', { name: 'The plan in 3D' })
     fireEvent.keyDown(scene, { key: 'ArrowLeft' }); expect(capture.view.turn).not.toHaveBeenCalled() // The arrows move the piece.
     fireEvent.keyDown(scene, { key: '+' }); expect(capture.view.zoom).toHaveBeenCalledOnce()
-    act(() => capture.props.placing.onStop()); expect(on.onToolChange).toHaveBeenLastCalledWith('select')
+    fireEvent.keyDown(document.body.appendChild(document.createElement('input')), { key: 'Escape' }); expect(on.onToolChange).not.toHaveBeenCalled()
+    fireEvent.keyDown(scene, { key: 'Escape' }); expect(on.onToolChange).toHaveBeenLastCalledWith('select')
   })
   it('moves the chosen piece with a click, and asks for the scale before anything else', () => {
     const on = handlers(), scale = vi.fn(), all = { draft, routingContext: context, navigationMode: 'move', selected: { kind: 'furniture', id: sofa.id }, ...on }, { rerender } = render(<View {...all}/>)

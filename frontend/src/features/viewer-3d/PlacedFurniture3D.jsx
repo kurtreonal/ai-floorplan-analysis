@@ -145,7 +145,7 @@ export function PlacedFurniture3D({ scene, chosenId = null, liftedId = null, too
 
 /** The piece in the hand: a new one, or one of the plan that gets another place. It goes along with the pointer or with the
  *  arrow keys, and a click or Enter puts it down. `grip` gets the way to turn it. */
-export function CarriedFurniture3D({ scene, piece, tools, grip, onPlace, onStop }) {
+export function CarriedFurniture3D({ scene, piece, tools, grip, onPlace }) {
   const { walls, snapping, furniture, width, height } = tools, { camera, size } = useThree(), scale = scene.pixelsPerMeter
   const hand = useFurnitureHand(piece, { walls: snapping ? walls : NONE, others: furniture.filter(other => other.id !== piece.id), scale, reach: 0 }), held = hand.hand?.point ? hand.hand : null
   const pull = point => pullAt(point, camera, size.height, scene)
@@ -159,7 +159,6 @@ export function CarriedFurniture3D({ scene, piece, tools, grip, onPlace, onStop 
   }
   const press = useEffectEvent(event => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || typing(event)) return
-    if (event.key === 'Escape') { event.preventDefault(); onStop(); return }
     if (!event.target.matches?.('[data-viewer-3d]')) return
     const way = arrowWay(event.key, camera), from = begin(), step = (event.shiftKey ? .01 : .1) * scale
     if (way) { event.preventDefault(); const next = { x: Math.min(width, Math.max(0, from.x + way.x * step)), y: Math.min(height, Math.max(0, from.y + way.y * step)) }; hand.moveTo(next, pull(next)) }

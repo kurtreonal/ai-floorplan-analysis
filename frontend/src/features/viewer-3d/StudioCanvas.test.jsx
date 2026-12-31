@@ -64,9 +64,9 @@ describe('the 3D view', () => {
     expect(part(PlacedFurniture3D)).toBeUndefined()
   })
   it('gives the pointer to the piece of furniture in the hand', () => {
-    const own = { ...scene, placedFurniture: [{ id: 'f1', kind: 'sofa', center: { x: 10, y: 10 }, turn_degrees: 0 }] }, tools = {}, placing = { piece: own.placedFurniture[0], grip: { current: null }, onPlace: vi.fn(), onStop: vi.fn() }
+    const own = { ...scene, placedFurniture: [{ id: 'f1', kind: 'sofa', center: { x: 10, y: 10 }, turn_degrees: 0 }] }, tools = {}, placing = { piece: own.placedFurniture[0], grip: { current: null }, onPlace: vi.fn() }
     render(<StudioCanvas scene={own} furniture={[{ piece: 'sofa', x: 1, y: 1, turn: 0 }]} furnitureTools={tools} placing={placing} navigationMode="move"/>)
-    expect(part(CarriedFurniture3D)).toMatchObject({ piece: placing.piece, tools, grip: placing.grip, onPlace: placing.onPlace, onStop: placing.onStop })
+    expect(part(CarriedFurniture3D)).toMatchObject({ piece: placing.piece, tools, grip: placing.grip, onPlace: placing.onPlace })
     expect(part(PlacePlane3D)).toBeUndefined()
     expect(part(PlacedFurniture3D).liftedId).toBe('f1'); expect(part(CanonicalScene)).toMatchObject({ furniture: [], liftedId: 'f1' })
   })

@@ -149,11 +149,11 @@ export function PlanCanvas({
   const meter = furnitureScale > 0 ? furnitureScale : null, furniture = draft.furniture || NONE, chosenPiece = selected?.kind === 'furniture' ? furniture.find(item => item.id === selected.id) || null : null
   const movedPiece = tool === 'move' ? chosenPiece : null, carried = !meter ? null : tool === 'furniture' ? !furnitureTask && newFurniture : movedPiece
   const hand = useFurnitureHand(carried || null, { walls: preferences.snapping ? draft.walls : NONE, others: movedPiece ? furniture.filter(item => item !== movedPiece) : furniture, scale: meter, reach: WALL_PULL / scale })
-  const grip = useRef(null) // turns the piece that is being dragged
+  const grip = useRef(null) // the piece that is being dragged: { turn, stop }
   const pointing = ['place-device', 'draw', 'opening', 'wire', 'room', 'region', 'ruler', 'furniture'].includes(tool) || tool === 'move' && Boolean(chosen || movedPiece)
 
   useTurnKey(active && Boolean(onUpdateFurniture), by => {
-    if (grip.current) grip.current(by)
+    if (grip.current) grip.current.turn(by)
     else if (carried) hand.turn(by)
     else if (tool === 'select' && chosenPiece) onTurnFurniture?.(by)
     else return false
@@ -164,7 +164,7 @@ export function PlanCanvas({
     active, activeWireTarget, setPendingWireTarget, tool, setWireSession, editingSession, wireVertices,
     onDrawingPendingChange, onAddWire, onToolChange, setDrawingAnchor, setPlacementPointer, setIsShiftHeld,
     setIsSpaceHeld, wireDrag, setWireDeviceSnap, regionAnchor, setRegionStart, drawingStart, setDeviceSnap,
-    onSelect, selected, onDeleteWall, onDeleteSymbol, onDeleteOpening, onDeleteFurniture,
+    onSelect, selected, onDeleteWall, onDeleteSymbol, onDeleteOpening, onDeleteFurniture, grip,
   })
 
   // Map pointer to source-image pixels via stage inverse transform

@@ -29,12 +29,12 @@ function plan(props) {
 }
 /** Something on the plan that is dragged from one point to the next. */
 function drag(name, points, meanwhile) {
-  let at = points[0]
-  const target = { getStage: () => stage, position: next => next ? at = next : at, rotation: vi.fn() }, tell = what => act(() => named(name).konva[what]({ target }))
+  let at = points[0], over = false
+  const target = { getStage: () => stage, position: next => next ? at = next : at, rotation: vi.fn(), stopDrag: () => { over = true; tell('onDragEnd') } }, tell = what => act(() => named(name).konva[what]({ target }))
   point = at; tell('onDragStart')
   for (const next of points.slice(1)) { point = at = next; tell('onDragMove') }
   meanwhile?.()
-  tell('onDragEnd')
+  if (!over) tell('onDragEnd')
 }
 
 describe('furniture on the plan', () => {
@@ -84,6 +84,16 @@ describe('furniture on the plan', () => {
     expect(onUpdateFurniture).toHaveBeenCalledExactlyOnceWith({ ...bed, center: { x: 200, y: 83 }, turn_degrees: 270 })
     expect(onSelect).not.toHaveBeenCalled()
     expect(named('furniture-angle')).toBeNull()
+  })
+
+  it.each(['furniture-0001', 'furniture-turn'])('puts it back with Escape while %s is dragged, and keeps it chosen', name => {
+    const { onUpdateFurniture, onSelect } = plan({ selected: { kind: 'furniture', id: 'furniture-0001' } })
+    drag(name, [{ x: 200, y: 96.75 }, { x: 230, y: 150 }, { x: 290, y: 150 }], () => { expect(place('furniture-0001')[2]).not.toBe(0); fireEvent.keyDown(window, { key: 'Escape' }) })
+    expect(onUpdateFurniture).not.toHaveBeenCalled()
+    expect(onSelect).not.toHaveBeenCalledWith(null)
+    expect(place('furniture-0001')).toEqual([200, 96.75, 0])
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(onSelect).toHaveBeenLastCalledWith(null)
   })
 
   it('moves to the next click with the tool for it, as a device does', () => {

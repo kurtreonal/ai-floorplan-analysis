@@ -153,9 +153,9 @@ describe('changing the chosen piece', () => {
 
 describe('the piece in the hand', () => {
   const open = async (piece, furniture = [], more) => {
-    const place = vi.fn(), stop = vi.fn(), grip = { current: null }, tools = toolsFor(furniture, more)
-    await show(<CarriedFurniture3D scene={plan(furniture)} piece={piece} tools={tools} grip={grip} onPlace={place} onStop={stop}/>)
-    return { place, stop, grip, floor: find('place-plane') }
+    const place = vi.fn(), grip = { current: null }, tools = toolsFor(furniture, more)
+    await show(<CarriedFurniture3D scene={plan(furniture)} piece={piece} tools={tools} grip={grip} onPlace={place}/>)
+    return { place, grip, floor: find('place-plane') }
   }
   it('goes along with the pointer, and a click puts it down', async () => {
     const { place, floor } = await open({ kind: 'bed_double' })
@@ -174,16 +174,14 @@ describe('the piece in the hand', () => {
     await send(floor, 'onClick', { ...over(500, 500), delta: 0 })
     expect(place).toHaveBeenCalledExactlyOnceWith({ center: { x: 500, y: 500 }, turn_degrees: 180 })
   })
-  it('goes with the arrow keys as the camera sees it, down with Enter, and stops with Escape', async () => {
-    const { place, stop } = await open({ kind: 'armchair' })
+  it('goes with the arrow keys as the camera sees it, and down with Enter', async () => {
+    const { place } = await open({ kind: 'armchair' })
     await press('ArrowUp'); const [x, , y] = spot('furniture-chosen')
     expect(x).toBeCloseTo(5, 1); expect(y).toBeCloseTo(4 - .05, 1) // From the middle of the view, 10 cm away from the camera.
     await press('ArrowRight'); await press('ArrowRight', { shiftKey: true })
     expect(spot('furniture-chosen')[0]).toBeCloseTo(x + .055, 3)
     await press('Enter')
     expect(place).toHaveBeenCalledOnce(); expect(place.mock.calls[0][0].center.x).toBeCloseTo(x * 100 + 5.5, 1)
-    await press('Escape')
-    expect(stop).toHaveBeenCalledOnce()
   })
   it('starts from its own place when it is moved, and nothing else of the plan changes', async () => {
     const other = { ...bed, id: 'furniture-0002', center: { x: 700, y: 400 } }, { place, floor } = await open(bed, [bed, other])

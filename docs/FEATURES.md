@@ -483,11 +483,11 @@ All outputs are planning and estimation results, not approved electrical designs
   switches that off. R turns it a quarter, a click or a tap places it, and Escape stops. With the
   keyboard, the arrow keys move it and Enter places it. The tool needs a scale that someone confirmed.
   Without one it says so and leads to the scale settings.
-- A piece on the plan can be dragged, or moved with "Move" and a click. The round knob in front of it
-  turns it, and so do R and the buttons on its card. The card also changes its type, size and exact
-  turn, copies it and removes it. What stands at a wall stays at it with another size, type or turn.
-  Ctrl + C and Ctrl + V copy a piece, Delete removes it, and Undo and Redo work for all of this, on the
-  flat plan and in 3D.
+- A piece on the plan can be dragged, or moved with "Move" and a click. Escape puts back what is being
+  dragged. The round knob in front of a piece turns it, and so do R and the buttons on its card. The card
+  also changes its type, size and exact turn, copies it and removes it. What stands at a wall stays at it
+  with another size, type or turn. Ctrl + C and Ctrl + V copy a piece, Delete removes it, and Undo and
+  Redo work for all of this, on the flat plan and in 3D.
 - Furniture is saved with the plan, also by auto save, and stays when the plan is analyzed again. The
   server keeps which piece it is, where it stands, how it is turned, and its size if someone changed
   it. It refuses anything else, and more than 1,000 pieces. A plan without furniture is stored exactly as
