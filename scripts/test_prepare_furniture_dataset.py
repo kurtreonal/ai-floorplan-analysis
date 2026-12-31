@@ -1,6 +1,8 @@
 import json
 import sys
+import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -113,18 +115,176 @@ def test_trainer_refuses_missing_weights_other_folders_and_old_runs(storage):
             trainer.main([*common, *extra])
 
 
-@pytest.mark.parametrize(("answer", "celsius"), [("46.20\n", 46), ("71\n", 71), ("[N/A]\n", None), ("", None)])
-def test_the_card_temperature_is_read_in_every_form_or_reported_as_unknown(monkeypatch, answer, celsius):
+@pytest.mark.parametrize(("answer", "celsius"), [("46.20, 16.95, 27, 1365, 840\n", 46.2), ("71, 150.1, 99, 1800, 4200\n", 71.0), ("[N/A], 16.95, 27, 1365, 840\n", None), ("", None)])
+def test_the_state_of_the_card_is_read_in_every_form_or_reported_as_unknown(monkeypatch, answer, celsius):
     monkeypatch.setattr(trainer.subprocess, "run", lambda *_args, **_kwargs: type("Answer", (), {"stdout": answer})())
-    assert trainer.card_celsius() == celsius
+    state = trainer.card_state()
+    assert (state is None) if celsius is None else (state["celsius"] == celsius and state["memory_mb"] in (840, 4200))
 
 
-def test_training_on_the_card_needs_a_temperature(storage, monkeypatch):
+def tiny_tiles(storage):
     assert data.main(["tiles", "--pages", "1", "--val-pages", "1", "--empty-pages", "0", "--tiles-per-page", "1", "--workers", "1",
                       "--output", "storage/training/tiles", "--write"]) == 0
     weights = storage / "start.pt"
     weights.write_bytes(b"weights")
-    monkeypatch.setattr(trainer, "card_celsius", lambda: None)
+    return ["--dataset", "storage/training/tiles", "--output", "storage/training/run", "--weights", str(weights), "--train"]
+
+
+def test_training_on_the_card_needs_a_temperature(storage, monkeypatch):
+    command = tiny_tiles(storage)
+    monkeypatch.setattr(trainer, "card_state", lambda: None)
     with pytest.raises(SystemExit):
-        trainer.main(["--dataset", "storage/training/tiles", "--output", "storage/training/run", "--weights", str(weights), "--train"])
+        trainer.main(command)
     assert not (storage / "run").exists()
+
+
+def test_sensor_lines_are_on_the_disk_at_once_and_heat_or_a_blind_card_ends_the_block(tmp_path, monkeypatch):
+    states = iter([{"celsius": 60.0, "watts": 90.0, "load": 50.0, "mhz": 1500.0, "memory_mb": 900.0}] * 2 + [None] * 500)
+    monkeypatch.setattr(trainer, "card_state", lambda: next(states))
+    path = tmp_path / "sensors.csv"
+    with trainer.Sensors(path, every=0.01) as sensors:
+        for _ in range(500):
+            if sensors.unread >= 6:
+                break
+            time.sleep(0.01)
+        lines = path.read_text(encoding="utf-8").splitlines()               # read while the file is still being written
+        assert lines[0].split(",") == list(sensors.FIELDS) and len(lines) >= 8
+        assert lines[1].split(",")[1:4] == ["starting", "60.0", "90.0"] and lines[-1].split(",")[2] == ""
+        with pytest.raises(trainer.BlockDone, match="no temperature"):
+            sensors.check(75)
+    assert (sensors.hottest, sensors.most_watts) == (60.0, 90.0)
+    sensors.unread, sensors.celsius = 0, 75.0
+    sensors.check(75)
+    sensors.celsius = 75.1
+    with pytest.raises(trainer.BlockDone, match="heat"):
+        sensors.check(75)
+
+
+def test_a_damaged_checkpoint_is_replaced_by_the_copy_kept_before_the_block(tmp_path):
+    folder = tmp_path / "train" / "weights"
+    folder.mkdir(parents=True)
+    whole = lambda path: path.read_bytes().startswith(b"whole")
+    (folder / "last.pt").write_bytes(b"whole 11")
+    assert trainer.whole_checkpoint(tmp_path, whole).read_bytes() == b"whole 11"
+    (folder / "last.pt").write_bytes(b"who")
+    (tmp_path / "before-this-block.pt").write_bytes(b"whole 9")
+    assert trainer.whole_checkpoint(tmp_path, whole).read_bytes() == b"whole 9"
+    assert (tmp_path / "damaged-last.pt").read_bytes() == b"who"
+    (folder / "last.pt").write_bytes(b"")
+    (tmp_path / "before-this-block.pt").write_bytes(b"")
+    with pytest.raises(ValueError, match="No checkpoint"):
+        trainer.whole_checkpoint(tmp_path, whole)
+    assert not trainer.opens(folder / "last.pt")
+
+
+def test_an_epoch_that_is_in_the_table_twice_counts_once(tmp_path):
+    table = tmp_path / "results.csv"
+    assert trainer.epochs_in(table) == 0
+    table.write_text("epoch,loss\n1,0.9\n2,0.8\n2,0.8\n3,0.7\n", encoding="utf-8")
+    assert trainer.epochs_in(table) == 3
+
+
+class StandInModel:
+    """Trains nothing: it walks through epochs and batches on a clock of its own, and calls the same events."""
+
+    clock = [0.0]
+    batch_seconds, batches, heat_at = 1.0, 60, None
+    seen = []
+
+    def __init__(self, source):
+        self.source, self.names, self.events = source, dict(enumerate(CLASSES if source.endswith("last.pt") else ["outlet"])), {}
+
+    def load(self, weights):
+        self.seen.append(("load", self.source, Path(weights).name))
+        return self
+
+    def add_callback(self, event, action):
+        self.events[event] = action
+
+    def train(self, **settings):
+        self.seen.append(("train", self.source, settings))
+        folder = self.folder / "train"
+        (folder / "weights").mkdir(parents=True, exist_ok=True)
+        table = folder / "results.csv"
+        done = trainer.epochs_in(table)
+        if not done:
+            table.write_text("epoch,loss\n", encoding="utf-8")
+        state = SimpleNamespace(epochs=settings.get("epochs", 6), batch_size=settings["batch"], epoch=done)
+        for state.epoch in range(done, state.epochs):
+            self.events["on_train_epoch_start"](state)
+            for number in range(self.batches):
+                self.events["on_train_batch_start"](state)
+                self.clock[0] += self.batch_seconds
+                if self.heat_at == (state.epoch, number):
+                    self.sensors[0].celsius = 80.0
+                self.events["on_train_batch_end"](state)
+            with table.open("a", encoding="utf-8") as stream:
+                stream.write(f"{state.epoch + 1},0.5\n")
+            for name in ("last.pt", "best.pt"):
+                (folder / "weights" / name).write_bytes(b"whole")
+            self.events["on_model_save"](state)
+
+
+@pytest.fixture
+def stand_in(storage, monkeypatch):
+    import torch
+    import ultralytics
+
+    command = tiny_tiles(storage)
+    StandInModel.clock[0], StandInModel.seen, StandInModel.heat_at, StandInModel.folder, StandInModel.sensors = 0.0, [], None, storage / "run", []
+    rested = []
+
+    def sleep(seconds):
+        rested.append(seconds)
+        StandInModel.clock[0] += seconds
+
+    class QuietSensors(trainer.Sensors):
+        def __init__(self, path, every=5.0):
+            super().__init__(path, every)
+            StandInModel.sensors[:] = [self]
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_details):
+            return None
+
+    monkeypatch.setattr(trainer, "time", SimpleNamespace(monotonic=lambda: StandInModel.clock[0], sleep=sleep))
+    monkeypatch.setattr(trainer, "Sensors", QuietSensors)
+    monkeypatch.setattr(trainer, "card_state", lambda: {"celsius": 50.0, "watts": 20.0, "load": 0.0, "mhz": 300.0, "memory_mb": 500.0})
+    monkeypatch.setattr(trainer, "whole_checkpoint", lambda output: output / "train" / "weights" / "last.pt")
+    monkeypatch.setattr(ultralytics, "YOLO", StandInModel)
+    for name, value in (("synchronize", None), ("reset_peak_memory_stats", None), ("max_memory_allocated", 5)):
+        monkeypatch.setattr(torch.cuda, name, lambda value=value: value)
+    return command, rested, lambda: json.loads((storage / "run" / "run-manifest.json").read_text(encoding="utf-8"))
+
+
+def test_a_block_ends_before_its_time_is_over_and_the_card_rests_half_of_it(stand_in):
+    command, rested, manifest = stand_in
+    assert trainer.main([*command, "--epochs", "6", "--minutes", "10"]) == 0          # one epoch: 60 batches of 1 s and as much rest
+    block = manifest()["blocks"][-1]
+    assert block["ended_by"] == "time" and block["epochs_done"] == 5 and block["minutes"] <= 10 and not manifest()["finished"]
+    assert sum(rested) == pytest.approx(5 * 60)
+    assert StandInModel.seen[0][0] == "load"                                          # other classes: only the shared layers are taken over
+    assert trainer.main([*command, "--resume", "--minutes", "10"]) == 0
+    done = manifest()
+    assert done["finished"] and [row["ended_by"] for row in done["blocks"]] == ["time", "end of training"] and set(done["weights_sha256"]) == {"best.pt", "last.pt"}
+    assert StandInModel.seen[-1][2] == {"resume": True, "workers": 0, "batch": 8}
+    with pytest.raises(SystemExit):
+        trainer.main([*command, "--resume"])
+
+
+def test_a_hot_card_ends_the_block_in_the_middle_of_an_epoch(stand_in):
+    command, _rested, manifest = stand_in
+    StandInModel.heat_at = (1, 7)
+    assert trainer.main([*command, "--epochs", "6"]) == 0
+    block = manifest()["blocks"][-1]
+    assert block["ended_by"] == "heat" and block["epochs_done"] == 1 and not manifest()["finished"]
+
+
+def test_a_block_that_the_pc_cut_off_stays_visible(stand_in, monkeypatch):
+    command, _rested, manifest = stand_in
+    monkeypatch.setattr(StandInModel, "train", lambda self, **_settings: (_ for _ in ()).throw(KeyboardInterrupt))
+    with pytest.raises(KeyboardInterrupt):
+        trainer.main([*command, "--epochs", "6"])
+    assert manifest()["blocks"][-1]["ended_by"] == "cut off"
