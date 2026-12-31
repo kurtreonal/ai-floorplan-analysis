@@ -12,14 +12,15 @@ toilet faces, which a plain box cannot. Everything the starting weights share wi
 paper and line work; the class and point layers start new. Nothing is downloaded.
 
 This PC has gone off by itself under load, so training is gentle:
-- The card rests after every batch, so it works only for the share ``--duty`` of the time.
+- The card rests between two batches, so it works only for the share ``--duty`` of the time.
+  The time that it waits for the next tiles counts as rest.
 - A run is cut in blocks. No new epoch starts when it would not end within ``--minutes``;
   the same command with ``--resume`` goes on. Let the PC rest some minutes in between.
 - ``sensors.csv`` in the run folder gets a line every 5 seconds: temperature, power, card
-  load, processor load and free memory. Each line is on the disk at once, so the last
-  values are there after a power cut.
-- A block ends at once when the card is hotter than ``--max-celsius``, or when its
-  temperature can no longer be read.
+  load, processor load and speed, and free memory. Each line is on the disk at once, so the
+  last values are there after a power cut.
+- A block ends at once when the card is hotter than ``--max-celsius``, when its temperature
+  can no longer be read, or when the PC holds its processor back for half a minute.
 - A checkpoint is written every epoch. If a power cut damaged it, ``--resume`` goes on from
   the copy that was kept before the block.
 
@@ -52,6 +53,7 @@ sys.path.insert(0, str(ROOT / "backend"))       # the power80 checkpoint names c
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from furniture_shapes import CLASSES  # noqa: E402
+from pc_load import HELD_BACK_BELOW, ProcessorSpeed  # noqa: E402
 from prepare_furniture_dataset import TEST_KIND, TILE, TILES_KIND  # noqa: E402
 
 RUN_KIND = "ved-furniture-training-run-v1"
@@ -62,7 +64,7 @@ AUGMENTATION = {"fliplr": 0.5, "flipud": 0.5, "scale": 0.15, "translate": 0.06, 
 
 
 class BlockDone(Exception):
-    """Ends a block. The text says why: ``time``, ``heat`` or ``no temperature``."""
+    """Ends a block. The text says why: ``time``, ``heat``, ``no temperature`` or ``slow processor``."""
 
 
 def digest(path: Path) -> str:
@@ -123,11 +125,13 @@ def card_state() -> dict | None:
 class Sensors:
     """Writes the state of the PC to a file every few seconds, each line at once on the disk."""
 
-    FIELDS = ("time", "doing", "card_celsius", "card_watts", "card_load", "card_mhz", "card_memory_mb", "processor_load", "free_memory_mb")
+    FIELDS = ("time", "doing", "card_celsius", "card_watts", "card_load", "card_mhz", "card_memory_mb", "processor_load", "processor_speed",
+              "free_memory_mb")
 
     def __init__(self, path: Path, every=5.0):
         self.path, self.every, self.doing = path, every, "starting"
-        self.celsius, self.hottest, self.most_watts, self.unread = None, 0.0, 0.0, 0
+        self.celsius, self.hottest, self.most_watts, self.unread, self.slow = None, 0.0, 0.0, 0, 0
+        self.speed = ProcessorSpeed()
         self._end = threading.Event()
         self._thread = threading.Thread(target=self._run, name="sensors", daemon=True)
 
@@ -140,8 +144,10 @@ class Sensors:
         self.celsius = card.get("celsius")
         self.hottest = max(self.hottest, card.get("celsius", 0.0))
         self.most_watts = max(self.most_watts, card.get("watts", 0.0))
+        speed = self.speed.read()
+        self.slow = self.slow + 1 if speed is not None and speed < HELD_BACK_BELOW else 0
         return (datetime.now().isoformat(timespec="seconds"), self.doing, *(card.get(name, "") for name in ("celsius", "watts", "load", "mhz", "memory_mb")),
-                psutil.cpu_percent(), psutil.virtual_memory().available // 2 ** 20)
+                psutil.cpu_percent(), "" if speed is None else speed, psutil.virtual_memory().available // 2 ** 20)
 
     def _run(self):
         new = not self.path.is_file()
@@ -156,11 +162,13 @@ class Sensors:
                     return
 
     def check(self, most):
-        """Stop the block when the card is too hot, or when nobody can tell how hot it is."""
+        """Stop the block when the card is too hot, when nobody can tell how hot it is, or when the PC protects itself."""
         if self.celsius is not None and self.celsius > most:
             raise BlockDone("heat")
         if self.unread >= 6:
             raise BlockDone("no temperature")
+        if self.slow >= 6:
+            raise BlockDone("slow processor")
 
     def __enter__(self):
         self._thread.start()
@@ -260,20 +268,23 @@ def main(argv=None) -> int:
     checks.AUTOINSTALL = False
     on_card = args.device.startswith("cuda")
     started = time.monotonic()
-    clock = {"batch": started, "epoch": started, "longest_epoch": 0.0}
+    clock = {"batch": started, "ended": started, "owed": 0.0, "epoch": started, "longest_epoch": 0.0}
     batches = []
 
     def work_starts(*_trainer):
-        clock["batch"] = time.monotonic()
+        """Before every batch: the rest that the card still has to get for the batch before."""
+        time.sleep(max(0.0, clock["owed"] - (time.monotonic() - clock["ended"])))
+        clock["owed"], clock["batch"] = 0.0, time.monotonic()
 
-    def rest(trainer=None):
-        """After every batch: let the card finish, then give it its rest."""
+    def work_ends(trainer=None):
+        """After every batch: let the card finish, and note how long it must rest."""
         if hasattr(trainer, "batch_size"):
             batches[:] = [trainer.batch_size]                          # Ultralytics halves it by itself when memory runs out
         if on_card:
             torch.cuda.synchronize()
             sensors.check(args.max_celsius)
-        time.sleep((time.monotonic() - clock["batch"]) * (1 / args.duty - 1))
+        clock["ended"] = time.monotonic()
+        clock["owed"] = (clock["ended"] - clock["batch"]) * (1 / args.duty - 1)
 
     def epoch_starts(_trainer):
         sensors.doing = "training"
@@ -307,8 +318,8 @@ def main(argv=None) -> int:
                     "project": str(args.output.resolve()), "name": "train", "exist_ok": False, "plots": False, "optimizer": "AdamW",
                     "lr0": args.lr, "lrf": 0.02, "cos_lr": True, "warmup_epochs": 1.0, "close_mosaic": 0, "patience": 0,
                     "amp": False, "max_det": 300, **AUGMENTATION}
-    for event, action in (("on_train_epoch_start", epoch_starts), ("on_train_batch_start", work_starts), ("on_train_batch_end", rest),
-                          ("on_val_batch_start", work_starts), ("on_val_batch_end", rest), ("on_model_save", end_of_epoch)):
+    for event, action in (("on_train_epoch_start", epoch_starts), ("on_train_batch_start", work_starts), ("on_train_batch_end", work_ends),
+                          ("on_val_batch_start", work_starts), ("on_val_batch_end", work_ends), ("on_model_save", end_of_epoch)):
         model.add_callback(event, action)
     finished, ended_by = True, "end of training"
     with Sensors(args.output / "sensors.csv") as sensors:

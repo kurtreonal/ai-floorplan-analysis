@@ -46,6 +46,9 @@ class Placed:
     angle: float = 0.0
     mirror: bool = False
     cut_front: float | None = None
+    code: str = ""               # a short text that the sheet writes on the piece; "|" starts a new line
+    code_size: float = 0.0       # metres
+    code_turns: bool = False     # it turns with the piece instead of staying level
 
     def matrix(self):
         c, s = math.cos(math.radians(self.angle)), math.sin(math.radians(self.angle))
@@ -92,6 +95,18 @@ class Opening:
     hinge: int = 0       # 0: at a, 1: at b
 
 
+# The short codes of furniture lists and layouts: made up, in the usual form.
+CODES = {
+    "chair": ("GS", "MA", "SH", "MO", "TC", "BM", "CS", "AE", "C1", "C2", "C-3", "CH", "V", "1", "2", "3", "ST", "AO", "TL", "C"),
+    "armchair": ("AC", "S1", "L1", "A"), "sofa": ("S3", "SOFA", "S-2", "L2"), "sofa_corner": ("SOFA", "L-1"),
+    "table": ("T1", "T-2", "TBL", "DESK", "D1", "1.20", "WS-2", "CT", "0.60", "T"),
+    "table_round": ("MEET", "T3", "INFO", "NEW|ACCTS", "LIFE|PLAN", "RT", "CLIENT|CORNER", "VIP"),
+    "storage": ("SS", "SC", "OS", "4D", "3D", "2D", "FC", "LC", "CAB", "EL-12", "GC", "JC", "BK", "F1", "SH", "LKR", "S1", "F.C."),
+    "bed_single": ("SB", "B1"), "bed_double": ("DB", "B2", "QUEEN"), "fridge": ("REF", "REF.", "FR"), "kitchen_sink": ("KS", "SINK", "KS"),
+    "stove": ("GAS", "RANGE"), "washing_machine": ("WM", "W/M"), "toilet": ("WC",), "wash_basin": ("LAV", "WB"),
+}
+
+
 def move(matrix, points):
     points = np.asarray(points, dtype=np.float64)
     return points @ matrix[:, :2].T + matrix[:, 2]
@@ -100,6 +115,16 @@ def move(matrix, points):
 def join(outer, inner):
     """The affine that applies ``inner`` first, then ``outer``."""
     return np.concatenate([outer[:, :2] @ inner[:, :2], (outer[:, :2] @ inner[:, 2:]) + outer[:, 2:]], axis=1)
+
+
+def slanted(x0, y0, x1, y1, step):
+    """Lines under 45 degrees that fill a rectangle."""
+    lines = []
+    for value in np.arange(x0 + y0, x1 + y1, step * math.sqrt(2)):
+        a = (value - y0, y0) if value - y0 <= x1 else (x1, value - x1)
+        b = (value - y1, y1) if value - y1 >= x0 else (x0, value - x0)
+        lines.append((a, b))
+    return lines
 
 
 def overlaps(a, b, gap=0.0):
@@ -189,6 +214,58 @@ class Building:
                 if self.add(room, self.stand(room, piece, str(side), share, off), gap):
                     return str(side)
         return None
+
+    def cabinets(self, room, width, depth, **where):
+        """Cabinets on a wall: one long piece, or a row of units when the style draws single units."""
+        style = self.pick(self.page_styles["storage"])
+        count = max(1, round(width / self.u(0.6, 1.2))) if style in shapes.ONE_UNIT_STYLES else 1
+        unit = self.piece("storage", (width / count, depth), style)
+        run = Placed(None, "run", unit.drawing, width, depth)
+        side = self.on_wall(room, run, **where)
+        if side is None:
+            return None
+        self.pieces.pop()                      # the run only kept the space
+        turn = math.radians(run.angle)
+        for index in range(count):
+            along = (index + 0.5) * unit.w - width / 2
+            piece = self.again(unit)
+            piece.x, piece.y, piece.angle = run.x + math.cos(turn) * along, run.y + math.sin(turn) * along, run.angle
+            self.pieces.append(piece)
+        return side
+
+    def ledge(self, room):
+        """A narrow worktop on a wall with a row of stools or small chairs, as in many pantries."""
+        stool = self.piece("chair") if self.kept_apart else self.piece("chair", (self.u(0.33, 0.46),) * 2, self.pick(["circle_back", "circle_back", "stool", "pads"]))
+        count, pitch, deep = int(self.rng.integers(3, 9)), stool.w + self.u(0.03, 0.3), self.u(0.3, 0.6)
+        under = self.u(-0.05, 0.6) * stool.d
+        run = Placed(None, "run", stool.drawing, count * pitch + 0.05, deep + stool.d - under)
+        if self.on_wall(room, run, off=0.0) is None:
+            return
+        self.pieces.pop()
+        turn = math.radians(run.angle)
+        front, across = np.array([-math.sin(turn), math.cos(turn)]), np.array([math.cos(turn), math.sin(turn)])
+        for index in range(count):
+            seat = self.again(stool)
+            seat.x, seat.y = np.array([run.x, run.y]) + across * ((index + 0.5) * pitch - count * pitch / 2) + front * (run.d - stool.d) / 2
+            seat.angle = run.angle + 180
+            seat.cut_front = stool.d / 2 - under if under > 0.03 else None
+            self.pieces.append(seat)
+        top = self.extra("counter", (run.w, deep))
+        top.x, top.y = np.array([run.x, run.y]) - front * (run.d - deep) / 2
+        top.angle = run.angle
+        self.pieces.append(top)
+
+    def put_codes(self):
+        """Some sheets write a short code on their furniture, the same few codes over the whole page."""
+        used = {name: [self.pick(options) for _ in range(int(self.rng.integers(1, 5)))] for name, options in CODES.items() if self.chance(0.65)}
+        size, turns = self.u(0.1, 0.22), self.chance(0.35)
+        for piece in self.pieces:
+            if piece.name not in used or self.chance(0.08) or any(row["kind"] == "text" for row in piece.drawing.strokes):
+                continue
+            piece.code, piece.code_turns = self.pick(used[piece.name]), turns
+            lines = piece.code.split("|")
+            wide = piece.w if turns or abs(math.sin(math.radians(piece.angle))) < 0.5 else piece.d
+            piece.code_size = min(size, 0.5 * min(piece.w, piece.d) / len(lines), 1.05 * wide / max(len(line) for line in lines))
 
     def in_free_space(self, room, make, tries=12, gap=0.05):
         for _ in range(tries):
@@ -360,7 +437,7 @@ class Building:
                 table.x, table.y = bed.x + along[0] + back[0], bed.y + along[1] + back[1]
                 self.add(room, table, 0.005)
         if self.chance(0.85):
-            self.on_wall(room, self.piece("storage", (min(self.u(0.9, 2.8), 0.8 * max(room.w, room.h)), self.u(0.5, 0.65))), shares=(0.0, 1.0, 0.5))
+            self.cabinets(room, min(self.u(0.9, 2.8), 0.8 * max(room.w, room.h)), self.u(0.5, 0.65), shares=(0.0, 1.0, 0.5))
         if self.chance(0.35):
             self.desk_at_wall(room)
         if self.chance(0.25):
@@ -410,7 +487,7 @@ class Building:
         return side
 
     def _living(self, room):
-        corner = min(room.w, room.h) > 3.2 and self.chance(0.4)
+        corner = min(room.w, room.h) > 3.0 and self.chance(0.5)
         sofa = self.piece("sofa_corner" if corner else "sofa")
         side = self.on_wall(room, sofa, shares=(0.0, 1.0) if corner else (0.5, 0.5, None, 0.0, 1.0), off=self.u(0, 0.12))
         if side is None and corner:
@@ -443,7 +520,7 @@ class Building:
         for _ in range(int(self.rng.integers(0, 3))):
             self.on_wall(room, self.piece("plant", (self.u(0.35, 0.8),) * 2), shares=(0.0, 1.0))
         if self.chance(0.3):
-            self.on_wall(room, self.piece("storage", (self.u(0.8, 2.0), self.u(0.3, 0.45))))
+            self.cabinets(room, self.u(0.8, 2.0), self.u(0.3, 0.45))
         if room.area > 22 and self.chance(0.65):
             self._dining(room)
         if self.chance(0.15):
@@ -458,7 +535,7 @@ class Building:
             count = self.pick([2, 4, 4, 4, 6, 6, 6, 8])
             seats = math.ceil(count / 2)
             table = self.piece("table", (seats * self.u(0.56, 0.75) + self.u(0.05, 0.25), self.u(0.7, 1.05)))
-        angle = self.pick([0, 0, 90, 90]) if self.chance(0.92) else self.u(0, 180)
+        angle = self.pick([0, 0, 90, 90]) if self.chance(0.85) else self.u(0, 180)
         pieces = lambda x, y: self.table_set(x, y, count, angle=angle, table=table, chair=chair)
         centre = pieces((room.x0 + room.x1) / 2, (room.y0 + room.y1) / 2)
         if not (self.chance(0.6) and self.add(room, centre, 0.05)):
@@ -506,6 +583,8 @@ class Building:
             self.on_wall(room, self.piece("fridge"), shares=(0.0, 1.0, None), off=self.u(0, 0.05))
         if self.chance(0.4):
             self._dining(room)
+        elif self.chance(0.15):
+            self.ledge(room)
         elif min(room.w, room.h) > 3.3 and self.chance(0.4):   # an island with stools
             island = self.extra("counter", (self.u(1.2, 2.2), self.u(0.6, 0.9)))
             stool = self.piece("chair", (0.36, 0.36) if not self.kept_apart else None, "stool" if not self.kept_apart else None)
@@ -540,7 +619,7 @@ class Building:
                 else:
                     self.on_wall(room, basin, off=self.u(0, 0.03))
             elif self.chance(0.88):
-                if min(room.w, room.h) > 1.5 and self.chance(0.38):
+                if min(room.w, room.h) > 1.5 and self.chance(0.5):
                     tub = self.piece("bathtub")
                     if tub.style == "corner":
                         self.in_corner(room, tub)
@@ -590,7 +669,7 @@ class Building:
         for _ in range(self.pick([1, 1, 2])):
             self.on_wall(room, self.again(machine), shares=(0.0, 1.0, None), off=self.u(0, 0.05))
         if self.chance(0.5):
-            self.on_wall(room, self.piece("storage"))
+            self.cabinets(room, self.u(0.6, 2.4), self.u(0.38, 0.6))
         if self.chance(0.4):
             self.on_wall(room, self.extra("counter", (self.u(0.8, 1.6), 0.6)))
 
@@ -632,6 +711,7 @@ class Building:
         double = self.chance(0.8)
         turned = self.chance(0.5)
         gap = self.u(-0.12, 0.2)
+        screens = self.pick([None, None, None, "middle", "all", "all"])
         aisle = self.u(0.7, 1.4)
         length = columns * desk.w
         across = (2 if double else 1) * (desk.d + chair.d + gap)
@@ -641,16 +721,26 @@ class Building:
             y = room.y0 + 0.3 + (length if turned else across) / 2
             while y < room.y1 - 0.3:
                 if self.chance(0.9):
-                    self.add(room, self.workstations(x, y, columns, double, desk, chair, gap, 90 if turned else 0), 0.02)
+                    self.add(room, self.workstations(x, y, columns, double, desk, chair, gap, 90 if turned else 0, screens), 0.02)
                 y += step_y
             x += step_x
         cabinet = self.piece("storage", (self.pick([0.45, 0.9, 1.2]), self.u(0.38, 0.5)))
         for _ in range(int(self.rng.integers(0, 6))):
             self.on_wall(room, self.again(cabinet), off=0.0)
 
-    def workstations(self, cx, cy, columns, double, desk, chair, gap, angle):
+    def workstations(self, cx, cy, columns, double, desk, chair, gap, angle, screens=None):
+        """Desks side by side, one or two rows, with a chair each and sometimes a low partition between them."""
         c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
         seats, tops = [], []
+        half, deep, shift = columns * desk.w / 2, desk.d * (1 if double else 0.5), 0.0 if double else (chair.d + gap) / 2
+        lines = Drawing()
+        if screens:
+            middle = 0.0 if double else shift + desk.d / 2
+            lines.line(-half, middle, half, middle, weight=2.4)
+        if screens == "all":
+            for index in range(columns + 1):
+                lines.line(index * desk.w - half, shift - deep, index * desk.w - half, shift + deep, weight=2.4)
+        walls = [Placed(None, "screens", lines, 2 * half, 2 * deep, cx, cy, angle)] if screens else []
         for row in ((-1, 1) if double else (-1,)):
             for index in range(columns):
                 x = (index - (columns - 1) / 2) * desk.w
@@ -666,7 +756,7 @@ class Building:
                 tops.append(top)
                 if self.chance(0.95):
                     seats.append(seat)
-        return [*seats, *tops]
+        return [*seats, *tops, *walls]
 
     def _meeting(self, room):
         long_side = max(room.w, room.h)
@@ -681,7 +771,7 @@ class Building:
         if self.chance(0.4):
             self.on_wall(room, self.extra("whiteboard"), off=0.0)
         if self.chance(0.3):
-            self.on_wall(room, self.piece("storage", (self.u(0.9, 1.8), 0.42)), off=0.0)
+            self.cabinets(room, self.u(0.9, 1.8), 0.42, off=0.0)
 
     def _classroom(self, room):
         front = self.pick(SIDES)
@@ -795,7 +885,9 @@ class Building:
                 self.on_wall(room, self.again(urinal), sides=others, off=0.0, gap=0.2)
 
     def _bank(self, room):
-        """A line of counters with staff behind it, desks for visitors and benches for people who wait."""
+        """A line of counters with staff behind it, desks for visitors and benches for people who wait.
+
+        A counter that is divided into places looks like desks side by side, so its places are tables."""
         side = self.pick(SIDES)
         length = room.w if side in ("north", "south") else room.h
         staff = self.piece("chair", style=self.pick(["circle_back", "stool", self.pick(self.page_styles["chair"])]) if not self.kept_apart else None)
@@ -807,15 +899,25 @@ class Building:
             if self.add(room, self.stand(room, line, side, 0.5, behind)):
                 turn = math.radians(line.angle)
                 front, across = np.array([-math.sin(turn), math.cos(turn)]), np.array([math.cos(turn), math.sin(turn)])
+                guest = self.piece("chair") if self.chance(0.5) else None
+                desk = self.piece("table", (pitch, line.d)) if self.chance(0.75) else None
+                if desk is not None:
+                    self.pieces.remove(line)
                 for index in range(count):
                     seat = self.again(staff)
                     at = np.array([line.x, line.y]) + across * ((index + 0.5) * pitch - line.w / 2)
                     seat.x, seat.y = at - front * (line.d / 2 + seat.d / 2 + self.u(-0.02, 0.1))
                     seat.angle = line.angle
                     self.add(room, seat, 0.0)
-                    if index:
-                        mark = Placed(None, "division", Drawing().line(0, -line.d / 2, 0, line.d / 2), 0.02, line.d, *(at - across * pitch / 2), line.angle)
-                        self.pieces.append(mark)
+                    if guest is not None and self.chance(0.9):
+                        other = self.again(guest)
+                        other.x, other.y = at + front * (line.d / 2 + other.d / 2 + self.u(0.0, 0.2))
+                        other.angle = line.angle + 180
+                        self.add(room, other, 0.0)
+                    if desk is not None:
+                        place = self.again(desk)
+                        place.x, place.y, place.angle = *at, line.angle
+                        self.pieces.append(place)
         visitor = self.piece("chair")
         for _ in range(int(self.rng.integers(0, 6))):
             desk = self.piece("table", (self.u(1.1, 1.5), self.u(0.6, 0.75)))
@@ -829,7 +931,15 @@ class Building:
             self.in_free_space(room, put, 6, 0.2)
 
     def _records(self, room):
-        unit = self.piece("storage", (self.u(0.8, 1.2) * int(self.rng.integers(1, 4)), self.u(0.4, 0.55)))
+        if self.chance(0.4):                   # cabinets along the walls instead of rows across the room
+            deep = self.u(0.4, 0.62)
+            for side in self.rng.permutation(list(SIDES))[: int(self.rng.integers(1, 4))]:
+                length = (room.w if side in ("north", "south") else room.h) * self.u(0.45, 1.0)
+                self.cabinets(room, max(0.6, length - 0.1), deep, sides=(str(side),), shares=(0.0, 1.0, 0.5), off=0.0)
+            return
+        style = self.pick(self.page_styles["storage"])
+        units = 1 if style in shapes.ONE_UNIT_STYLES else int(self.rng.integers(1, 4))
+        unit = self.piece("storage", (self.u(0.8, 1.2) * units, self.u(0.4, 0.55)), style)
         double = self.chance(0.6)
         step = (2 if double else 1) * unit.d + self.u(0.7, 1.1)
         y = room.y0 + unit.d / 2 + 0.02
@@ -864,6 +974,8 @@ class Building:
 
     def _pantry(self, room):
         self._kitchen(room)
+        if self.chance(0.4):
+            self.ledge(room)
         if self.chance(0.6):
             self._dining(room)
 
@@ -998,6 +1110,8 @@ def make_building(rng, *, home=None, kept_apart=False, furnished=True):
                         room.blocked.append(box)
     for room in b.rooms:
         b.furnish(room)
+    if b.chance(0.15 if home else 0.4):
+        b.put_codes()
     return b
 
 
@@ -1108,15 +1222,16 @@ class Look:
         u = lambda low, high: float(rng.uniform(low, high))
         pick = lambda options: options[int(rng.integers(len(options)))]
         self.ppm = ppm
-        thin = min(2.4, max(0.55, ppm * u(0.006, 0.014)))
+        # A pen line of 0.1 to 0.35 mm on a sheet at 1:100 is 0.01 to 0.035 m of the building
+        thin = min(4.5, max(0.55, ppm * math.exp(u(math.log(0.007 if kind in ("web", "clean") else 0.012), math.log(0.036)))))
         self.furniture_width = thin * u(0.8, 1.3)
         self.detail_width = max(0.5, thin * u(0.6, 1.0))
         self.wall_width = thin * u(1.1, 2.6)
-        self.symbol_width = thin * u(0.9, 1.8)
+        self.symbol_width = min(5.0, thin * u(0.9, 1.8))
         black = int(u(0, 60))
         self.wall_ink = (black,) * 3
         light = rng.random()
-        shade = black if light < 0.55 else int(u(70, 165))
+        shade = black if light < 0.66 else int(u(70, 185))
         self.furniture_ink = (shade,) * 3
         self.text_ink = (int(u(0, 80)),) * 3
         self.symbol_ink = (black,) * 3
@@ -1133,21 +1248,63 @@ class Look:
         self.window = pick(["two", "three", "one", "frame"])
         self.font = pick(["cad", "cad", "cad", "plain", "sans", "narrow", "mono", "serif"])
         self.bold = rng.random() < 0.2
-        self.letter = u(0.13, 0.26)               # room names, metres
+        self.letter = u(0.13, 0.26) if rng.random() < 0.7 else u(0.26, 0.42)               # room names, metres
         self.dash = (max(3.0, ppm * u(0.06, 0.14)), max(2.0, ppm * u(0.03, 0.08)))
 
 
 def draw_strokes(canvas, drawing, matrix, look, *, ink, width, fill=PAPER, font=None):
+    grown = math.hypot(matrix[0, 0], matrix[1, 0]) / look.ppm
     for row in drawing.strokes:
         points = move(matrix, row["points"])
         if row["kind"] == "text":
             turn = math.degrees(math.atan2(matrix[1, 1], matrix[0, 1])) - 90
-            canvas.text(points[0, 0], points[0, 1], row["value"], row["size"] * look.ppm, ink=ink, font=font or look.font,
+            canvas.text(points[0, 0], points[0, 1], row["value"], row["size"] * look.ppm * grown, ink=ink, font=font or look.font,
                         angle=int(round(turn)) % 180 if abs(turn) % 90 > 1 else int(round(turn / 90) * 90) % 180)
             continue
         inside = {"paper": fill, "tint": look.tint or fill, "ink": ink}.get(row["fill"])
         canvas.path(points, closed=row["closed"], ink=ink, width=width * row["weight"], fill=inside,
                     dash=look.dash if row["dash"] else None)
+
+
+def draw_code(canvas, piece, place, look, turn):
+    """The code of a piece, over the part of it that can be seen."""
+    middle = 0.0 if piece.cut_front is None else (piece.cut_front - piece.d / 2) / 2
+    angle = int(round(turn + piece.angle)) % 360 if piece.code_turns else turn
+    angle = (angle + 180) % 360 if 90 < angle <= 270 else angle
+    spot, size, lines = move(place, [(0.0, middle)])[0], piece.code_size * look.ppm, piece.code.split("|")
+    down = np.array([-math.sin(math.radians(angle)), math.cos(math.radians(angle))]) * size * 1.5
+    for index, line in enumerate(lines):
+        at = spot + down * (index - (len(lines) - 1) / 2)
+        canvas.text(at[0], at[1], line, size, ink=look.text_ink, font=look.font, angle=angle)
+
+
+def draw_note(canvas, at, value, size, look, turn):
+    """A line of text in a box, over whatever is below it."""
+    canvas.text(at[0], at[1], value, size, ink=look.text_ink, font=look.font, angle=turn % 360, halo=True)
+    high, wide = (side / canvas.zoom for side in text_mask(value, max(5, int(round(size * canvas.zoom))), look.font, turn % 360, False).shape)
+    a, b = wide / 2 + size * 0.5, high / 2 + size * 0.5
+    canvas.path(np.array([(-a, -b), (a, -b), (a, b), (-a, b)]) + at, closed=True, ink=look.text_ink, width=look.detail_width * 1.3)
+
+
+def draw_surroundings(canvas, building, matrix, look, rng, margin, turn):
+    """Slanted lines over what lies beside the work: a neighbour, a street or a roof, with its name in a box."""
+    if margin < 0.7 or rng.random() > 0.3:
+        return
+    step, shade = float(rng.uniform(0.12, 0.6)), int(rng.uniform(10, 170))
+    w, h = building.w, building.h
+    for side in SIDES:
+        if rng.random() < 0.5:
+            continue
+        deep = float(rng.uniform(0.5, 1.0)) * min(margin, 3.0)
+        a, b = sorted(float(value) for value in rng.choice([0.0, 1.0, float(rng.uniform(0.1, 0.9))], 2, replace=False))
+        x0, y0, x1, y1 = {"north": (a * w, -deep, b * w, 0.0), "south": (a * w, h, b * w, h + deep),
+                          "west": (-deep, a * h, 0.0, b * h), "east": (w, a * h, w + deep, b * h)}[side]
+        for start, end in slanted(x0, y0, x1, y1, step):
+            canvas.path(move(matrix, [start, end]), ink=(shade,) * 3, width=look.detail_width)
+        if rng.random() < 0.6:
+            value = str(rng.choice(["NOT WITHIN SCOPE OF WORK", "AREA BY OTHERS", "ADJACENT TENANT", "NEIGHBOR LOT", "EXISTING BUILDING", "NOT INCLUDED"]))
+            level = x1 - x0 > y1 - y0
+            draw_note(canvas, move(matrix, [((x0 + x1) / 2, (y0 + y1) / 2)])[0], value, float(rng.uniform(0.14, 0.3)) * look.ppm, look, turn if level else turn + 270)
 
 
 def draw_walls(canvas, building, matrix, look, rng):
@@ -1224,25 +1381,26 @@ def draw_openings(canvas, building, matrix, look):
 def draw_hatching(canvas, building, matrix, look, rng, over):
     """Floor tiles, boards and slanted lines, in some rooms or across the whole floor."""
     share = rng.random()
-    if share > (0.1 if over else 0.3):
+    if share > (0.18 if over else 0.3):
         return
     rooms = building.rooms if rng.random() < 0.3 else [room for room in building.rooms if rng.random() < 0.35]
     kind = "slant" if over else ("tiles", "boards", "slant")[int(rng.integers(3))]
-    step = float({"tiles": rng.choice([0.2, 0.3, 0.4, 0.6]), "boards": rng.uniform(0.09, 0.2), "slant": rng.uniform(0.14, 0.6)}[kind])
+    step = float({"tiles": rng.choice([0.2, 0.3, 0.4, 0.6]), "boards": rng.uniform(0.09, 0.2), "slant": rng.uniform(0.14, 0.9 if over else 0.6)}[kind])
     shade = int(rng.uniform(60, 215)) if not over else int(rng.uniform(20, 150))
     for room in rooms:
         lines = []
         if kind == "slant":
-            for value in np.arange(room.x0 + room.y0, room.x1 + room.y1, step * math.sqrt(2)):
-                a = (value - room.y0, room.y0) if value - room.y0 <= room.x1 else (room.x1, value - room.x1)
-                b = (value - room.y1, room.y1) if value - room.y1 >= room.x0 else (room.x0, value - room.x0)
-                lines.append((a, b))
+            lines = slanted(room.x0, room.y0, room.x1, room.y1, step)
         else:
             lines += [((room.x0, y), (room.x1, y)) for y in np.arange(room.y0, room.y1, step)]
             if kind == "tiles":
                 lines += [((x, room.y0), (x, room.y1)) for x in np.arange(room.x0, room.x1, step)]
         for a, b in lines:
             canvas.path(move(matrix, [a, b]), ink=(shade,) * 3, width=look.detail_width * 0.7)
+        if over and rng.random() < 0.2:
+            at = move(matrix, [((room.x0 + room.x1) / 2, room.y0 + room.h * float(rng.uniform(0.3, 0.7)))])[0]
+            canvas.text(at[0], at[1], str(rng.choice(["NO WORK AT THIS AREA", "NOT INCLUDED", "EXISTING TO REMAIN"])), float(rng.uniform(0.18, 0.45)) * look.ppm,
+                        ink=look.text_ink, font=look.font, bold=True)
 
 
 def symbol_drawing(rng, kind):
@@ -1317,6 +1475,14 @@ def symbol_drawing(rng, kind):
         out.path([(0.1, -0.03), (0.17, -0.08), (0.17, 0.08), (0.1, 0.03)], closed=True, fill="paper")
         if rng.random() < 0.5:
             out.text(0.0, -0.18, "CCTV", 0.12)
+    elif kind == "box":                      # a power box on a desk or in the floor
+        k = r * float(rng.uniform(0.7, 1.2))
+        out.rect(-k, -k, k, k, fill="paper")
+        out.oval(0, 0, k * 0.5, k * 0.5, fill="ink")
+    elif kind == "data_box":
+        k = r * float(rng.uniform(0.9, 1.5))
+        out.rect(-k, -k, k, k, fill="paper")
+        out.path([(-k * 0.8, -k * 0.7), (k * 0.8, -k * 0.7), (0, k * 0.8)], closed=True, fill="ink")
     elif kind == "tag":
         size = float(rng.uniform(0.14, 0.26))
         out.oval(0, 0, size, size, fill="paper")
@@ -1337,17 +1503,19 @@ def draw_electrical(canvas, building, matrix, look, rng):
     turn = math.degrees(math.atan2(matrix[1, 0], matrix[0, 0]))
     scale = look.ppm
     lights = str(rng.choice(["light", "light", "light", "tube", "panel_light"]))
-    signs = {kind: symbol_drawing(rng, kind) for kind in ("light", "tube", "panel_light", "outlet", "switch", "data", "smoke", "fan", "panel", "camera", "tag")}
+    signs = {kind: symbol_drawing(rng, kind) for kind in ("light", "tube", "panel_light", "outlet", "switch", "data", "smoke", "fan", "panel", "camera", "tag",
+                                                         "box", "data_box")}
+    grow = float(rng.uniform(1.4, 2.6)) if rng.random() < 0.2 else 1.0       # some sheets draw their signs very large
     solid = {"ink": look.symbol_ink, "width": look.symbol_width}
     wire_dash = look.dash if rng.random() < 0.4 else None
     wire_shape = str(rng.choice(["curve", "curve", "straight", "corner"]))
 
     def put(kind, x, y, angle=0.0):
-        a = math.radians(angle)
-        local = np.array([[math.cos(a), -math.sin(a), x], [math.sin(a), math.cos(a), y]])
+        a, k = math.radians(angle), 1.0 if kind in ("tube", "panel_light", "fan") else grow
+        local = np.array([[k * math.cos(a), -k * math.sin(a), x], [k * math.sin(a), k * math.cos(a), y]])
         draw_strokes(canvas, signs[kind], join(matrix, local), look, font="cad", **solid)
 
-    def wire(a, b):
+    def wire(a, b, times=1.0):
         a, b = np.array(a), np.array(b)
         if wire_shape == "curve":
             normal = np.array([a[1] - b[1], b[0] - a[0]]) * float(rng.uniform(-0.3, 0.3))
@@ -1357,7 +1525,7 @@ def draw_electrical(canvas, building, matrix, look, rng):
             points = np.array([a, (b[0], a[1]), b])
         else:
             points = np.array([a, b])
-        canvas.path(move(matrix, points), dash=wire_dash, **solid)
+        canvas.path(move(matrix, points), dash=wire_dash, ink=look.symbol_ink, width=look.symbol_width * times)
 
     for room in building.rooms:
         if room.kind in ("shaft",) or rng.random() > busy:
@@ -1402,14 +1570,34 @@ def draw_electrical(canvas, building, matrix, look, rng):
             off = 0.2 * row.inward
             x, y = (row.b + 0.15, row.at + off) if row.axis == "h" else (row.at + off, row.b + 0.15)
             put("switch", x, y, -turn)
-    if rng.random() < 0.15:                # cable runs as thick lines
+    if rng.random() < 0.34:                # points on the desks, joined by one run
+        kinds = [str(value) for value in rng.choice(["data", "outlet", "box", "data_box"], int(rng.integers(1, 4)))]
+        code, times, last = str(rng.choice(["", "", "2", "1D", "PB", "2D"])), float(rng.uniform(1.0, 2.8)), None
+        for piece in building.pieces:
+            if piece.name != "table" or piece.w < 0.8 or rng.random() < 0.06:
+                continue
+            c, s = math.cos(math.radians(piece.angle)), math.sin(math.radians(piece.angle))
+            for index, kind in enumerate(kinds):
+                along, across = ((index + 1) / (len(kinds) + 1) - 0.5) * piece.w * 0.8, -piece.d * 0.28
+                put(kind, piece.x + c * along - s * across, piece.y + s * along + c * across, piece.angle)
+                if code:
+                    at = move(matrix, [(piece.x + c * along - s * 0.03, piece.y + s * along + c * 0.03)])[0]
+                    canvas.text(at[0], at[1], code, 0.12 * scale, ink=look.symbol_ink, font=look.font, angle=int(round(turn)) % 360)
+            spot = (piece.x + s * piece.d * 0.28, piece.y - c * piece.d * 0.28)
+            if last is not None and math.dist(last, spot) < 3.0:
+                wire(last, spot, times)
+            last = spot
+    if rng.random() < 0.3:                 # cable runs: one thick line, or several side by side
         for _ in range(int(rng.integers(1, 4))):
             at = np.array([float(rng.uniform(0, building.w)), float(rng.uniform(0, building.h))])
             points = [at]
             for _step in range(int(rng.integers(2, 6))):
                 at = at + ((float(rng.uniform(-6, 6)), 0) if len(points) % 2 else (0, float(rng.uniform(-5, 5))))
                 points.append(np.clip(at, (0, 0), (building.w, building.h)))
-            canvas.path(move(matrix, points), ink=look.symbol_ink, width=look.symbol_width * float(rng.uniform(1.6, 3.2)))
+            times, count = (float(rng.uniform(1.6, 5.0)), 1) if rng.random() < 0.65 else (float(rng.uniform(0.8, 1.6)), int(rng.integers(2, 7)))
+            gap = float(rng.uniform(0.05, 0.11))
+            for index in range(count):
+                canvas.path(move(matrix, np.array(points) + gap * index), ink=look.symbol_ink, width=look.symbol_width * times)
 
 
 def draw_labels(canvas, building, matrix, look, rng, turn):
@@ -1432,7 +1620,7 @@ def draw_labels(canvas, building, matrix, look, rng, turn):
         ys = np.linspace(0, building.h, max(2, round(building.h / float(rng.uniform(3, 6)))) + 1)
         long_dash = (look.dash[0] * 2.5, look.dash[1])
         through = rng.random() < 0.6
-        size = float(rng.uniform(0.22, 0.4))
+        size = float(rng.uniform(0.22, 0.6))
         for index, x in enumerate(xs):
             canvas.path(move(matrix, [(x, -reach), (x, building.h + 0.4 if through else 0.2)]), ink=look.text_ink, width=look.detail_width, dash=long_dash)
             _bubble(canvas, move(matrix, [(x, -reach - size)])[0], size * look.ppm, chr(65 + index % 26), look, turn)
@@ -1445,11 +1633,13 @@ def draw_callouts(canvas, building, matrix, look, rng, turn):
     """Small notes on the plan with a line to what they are about, as on security and wiring sheets."""
     if rng.random() > 0.35:
         return
-    size = float(rng.uniform(0.07, 0.15)) * look.ppm
+    large = rng.random() < 0.25
+    size = float(rng.uniform(0.15, 0.36) if large else rng.uniform(0.07, 0.15)) * look.ppm
     bold = rng.random() < 0.4
     for _ in range(int(rng.integers(2, 26))):
         spot = move(matrix, [(float(rng.uniform(0, building.w)), float(rng.uniform(0, building.h)))])[0]
-        rows = [" ".join(str(word) for word in rng.choice(WORDS, int(rng.integers(1, 5)))) for _ in range(int(rng.integers(1, 5)))]
+        rows = [str(rng.choice(["CCTV", "SCP", "KP", "MD", "WAP", "TO PANEL", "MC", "AC-1"]))] if large else \
+            [" ".join(str(word) for word in rng.choice(WORDS, int(rng.integers(1, 5)))) for _ in range(int(rng.integers(1, 5)))]
         for index, row in enumerate(rows):
             canvas.text(spot[0], spot[1] + index * size * 1.6, row, size, ink=look.text_ink, font=look.font, bold=bold, angle=turn)
         if rng.random() < 0.7:
@@ -1562,11 +1752,19 @@ def draw_sheet_parts(canvas, width, height, look, rng, area):
             y += size * 1.5
     if rng.random() < 0.6:                   # the name of the plan under the drawing
         title = str(rng.choice(["GROUND FLOOR PLAN", "SECOND FLOOR LIGHTING LAYOUT", "POWER LAYOUT", "FLOOR PLAN", "FURNITURE LAYOUT", "SECURITY SYSTEM LAYOUT", "TYPICAL FLOOR PLAN"]))
-        big = size * float(rng.uniform(1.3, 2.2))
+        big = size * float(rng.uniform(1.3, 2.2) if rng.random() < 0.55 else rng.uniform(2.2, 6.0))
+        big = min(big, max(size * 1.3, width * 0.8 / len(title)))
         x, y = min(width * 0.4, x0 if x0 > width * 0.3 else width * 0.5), height - big * 2.4
         canvas.text(x, y, title, big, ink=ink, font=look.font, bold=True)
         canvas.path([(x - len(title) * big * 0.48, y + big), (x + len(title) * big * 0.48, y + big)], ink=ink, width=thin * 2)
         canvas.text(x, y + big * 1.7, str(rng.choice(["SCALE 1:100 MTS", "SCALE: 1/4\" = 1'-0\"", "SCALE 1:75", "NOT TO SCALE"])), size, ink=ink, font=look.font)
+        if rng.random() < 0.4:               # the number of the drawing in a divided circle
+            r = big * float(rng.uniform(1.5, 2.3))
+            at = np.array([x - len(title) * big * 0.48 - r * 0.8, y + big * 0.6])
+            canvas.path(at + arc(0, 0, r, r, 0, 360), closed=True, ink=ink, width=thin * 1.6)
+            canvas.path([at - (r, 0), at + (r, 0)], ink=ink, width=thin * 1.3)
+            canvas.text(at[0], at[1] - r * 0.45, str(rng.choice(["A", "1", "2", "3", "B"])), r * 0.5, ink=ink, font=look.font)
+            canvas.text(at[0], at[1] + r * 0.4, str(rng.choice(["E-2.0", "E-10.0", "A-3", "P-1.1", "ECE-1"])), r * 0.36, ink=ink, font=look.font)
     if rng.random() < 0.2:                   # north arrow
         r = 0.45 * look.ppm
         at = np.array([width - r * 2.2, r * 2.2])
@@ -1575,17 +1773,203 @@ def draw_sheet_parts(canvas, width, height, look, rng, area):
         canvas.text(at[0], at[1] - r * 1.35, "N", size * 1.2, ink=ink, font=look.font)
 
 
-def draw_handwriting(canvas, width, height, look, rng):
+def _riser(canvas, box, look, rng):
+    """A one-line diagram: panels on every floor, joined by a line, with a meter and a ground sign."""
+    x0, y0, x1, y1 = box
+    ink, thin, ppm = look.text_ink, look.detail_width, look.ppm
+    size = max(6.0, 0.12 * ppm)
+    levels = np.linspace(y1 - 0.25 * (y1 - y0), y0 + 0.12 * (y1 - y0), int(rng.integers(2, 6)))
+    main = x0 + (x1 - x0) * float(rng.uniform(0.25, 0.6))
+    canvas.path([(main, levels[0]), (main, levels[-1])], ink=ink, width=thin * 1.6)
+    for index, y in enumerate(levels):
+        if rng.random() < 0.6:
+            canvas.path([(x0, y + 0.5 * ppm), (x1, y + 0.5 * ppm)], ink=ink, width=thin, dash=look.dash)
+        w, h = float(rng.uniform(0.3, 0.9)) * ppm, float(rng.uniform(0.25, 0.6)) * ppm
+        side = float(rng.choice([-1, 0, 1])) * w * 0.9
+        if side:
+            canvas.path([(main, y), (main + side, y)], ink=ink, width=thin * 1.6)
+        corners = np.array([(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)]) + (main + side, y)
+        canvas.path(corners, closed=True, ink=ink, width=thin * 1.5, fill=PAPER, dash=look.dash if rng.random() < 0.15 else None)
+        style = rng.random()
+        if style < 0.55:
+            canvas.text(main + side, y, str(rng.choice(["LP-1", "PP", "MDP", "DP-A", "LP-2F", "ATS", "MCB", "TC"])), size, ink=ink, font=look.font)
+        elif style < 0.75:
+            canvas.path(corners[[0, 2, 3]], closed=True, ink=ink, width=thin, fill=ink)
+        else:
+            canvas.path(corners[[0, 2]], ink=ink, width=thin)
+        reach = x1 - (main + side + w / 2)
+        for step in range(int(rng.integers(0, 4))):
+            at = np.array([main + side + w / 2 + reach * float(rng.uniform(0.25, 0.9)), y + (step - 1) * 0.28 * ppm])
+            canvas.path([(main + side + w / 2, at[1]), at], ink=ink, width=thin)
+            r = float(rng.uniform(0.07, 0.16)) * ppm
+            if rng.random() < 0.6:
+                canvas.path(at + arc(0, 0, r, r, 0, 360), closed=True, ink=ink, width=thin, fill=PAPER)
+            else:
+                canvas.path(at + np.array([(-r, -r), (r, -r), (r, r), (-r, r)]), closed=True, ink=ink, width=thin, fill=PAPER)
+            if rng.random() < 0.6:
+                canvas.text(at[0] + r + size * 3.2, at[1], str(rng.choice(["2-3.5mm2 THHN", "20AT 2P", "15mm PVC", "SPARE", "L.O.", "C.O."])), size * 0.8, ink=ink, font=look.font)
+    foot = levels[0] + float(rng.uniform(0.4, 0.8)) * ppm
+    canvas.path([(main, levels[0]), (main, foot)], ink=ink, width=thin * 1.6)
+    if rng.random() < 0.5:
+        r = 0.2 * ppm
+        canvas.path(np.array([main, foot]) + arc(0, 0, r, r, 0, 360), closed=True, ink=ink, width=thin * 1.4, fill=PAPER)
+        canvas.text(main, foot, str(rng.choice(["M", "KWH", "G", "T"])), size, ink=ink, font=look.font)
+    else:
+        for step in range(3):
+            half = (0.2 - 0.06 * step) * ppm
+            canvas.path([(main - half, foot + step * 0.07 * ppm), (main + half, foot + step * 0.07 * ppm)], ink=ink, width=thin * 1.4)
+
+
+def _elevation(canvas, box, look, rng):
+    """The front of a building with its windows, doors and floor heights."""
+    x0, y0, x1, y1 = box
+    ink, thin, ppm = look.text_ink, look.detail_width, look.ppm
+    floors = int(rng.integers(1, 4))
+    left, right = x0 + 0.12 * (x1 - x0), x1 - 0.12 * (x1 - x0)
+    top, ground = y0 + 0.22 * (y1 - y0), y1 - 0.08 * (y1 - y0)
+    canvas.path([(x0, ground), (x1, ground)], ink=ink, width=thin * 2.2)
+    canvas.path([(left, ground), (left, top), (right, top), (right, ground)], ink=ink, width=thin * 1.5)
+    if rng.random() < 0.5:
+        ridge = ((left + right) / 2 if rng.random() < 0.6 else left, y0)
+        canvas.path([(left - 0.2 * ppm, top), ridge, (right + 0.2 * ppm, top)], closed=True, ink=ink, width=thin * 1.4)
+    high = (ground - top) / floors
+    columns = max(2, int((right - left) / (float(rng.uniform(0.9, 1.8)) * ppm)))
+    wide = (right - left) / columns
+    share, mullions = float(rng.uniform(0.45, 0.8)), int(rng.integers(0, 4))
+    door = int(rng.integers(columns))
+    for floor in range(floors):
+        base = ground - floor * high
+        if floor:
+            canvas.path([(left, base), (right, base)], ink=ink, width=thin)
+        if rng.random() < 0.6:
+            canvas.path([(right, base), (x1, base)], ink=ink, width=thin, dash=look.dash)
+            canvas.text(x1 - 0.2 * ppm, base - 0.1 * ppm, f"+{floor * 3 + 0.1:.2f}", max(6.0, 0.11 * ppm), ink=ink, font=look.font)
+        for column in range(columns):
+            middle = left + wide * (column + 0.5)
+            a, b = middle - wide * share / 2, middle + wide * share / 2
+            low, up = (base, base - 0.72 * high) if not floor and column == door else (base - 0.28 * high, base - 0.75 * high)
+            canvas.path([(a, low), (a, up), (b, up), (b, low)], closed=True, ink=ink, width=thin * 1.2)
+            for step in range(mullions):
+                x = a + (b - a) * (step + 1) / (mullions + 1)
+                canvas.path([(x, low), (x, up)], ink=ink, width=thin)
+            if rng.random() < 0.4:
+                canvas.path([(a, (low + up) / 2), (b, (low + up) / 2)], ink=ink, width=thin)
+            if mullions == 0 and rng.random() < 0.3:
+                canvas.path([(a, low), (b, up)], ink=ink, width=thin)
+
+
+def _detail(canvas, box, look, rng):
+    """An enlarged part: a panel board, a box or a fitting, with measurements and notes."""
+    x0, y0, x1, y1 = box
+    ink, thin, ppm = look.text_ink, look.detail_width, look.ppm
+    size = max(6.0, 0.12 * ppm)
+    w, h = (x1 - x0) * float(rng.uniform(0.3, 0.6)), (y1 - y0) * float(rng.uniform(0.45, 0.85))
+    at = np.array([x0 + w / 2 + 0.1 * (x1 - x0), (y0 + y1) / 2])
+    frame = lambda cx, cy, a, b: np.array([(-a / 2, -b / 2), (a / 2, -b / 2), (a / 2, b / 2), (-a / 2, b / 2)]) + at + (cx, cy)
+    canvas.path(frame(0, 0, w, h), closed=True, ink=ink, width=thin * 1.8)
+    style = rng.random()
+    if style < 0.4:                      # breakers in two columns
+        canvas.path(frame(0, 0, w * 0.88, h * 0.9), closed=True, ink=ink, width=thin)
+        rows = int(rng.integers(3, 9))
+        for row in range(rows):
+            for side in (-1, 1):
+                canvas.path(frame(side * w * 0.2, (row - (rows - 1) / 2) * h * 0.8 / rows, w * 0.3, h * 0.62 / rows), closed=True, ink=ink, width=thin)
+        canvas.path([at + (0, -h * 0.42), at + (0, h * 0.42)], ink=ink, width=thin * 1.6)
+    elif style < 0.7:                    # a round fitting seen from below and from the side
+        r = min(w, h) * 0.38
+        for share in (1.0, float(rng.uniform(0.4, 0.8))):
+            canvas.path(at + arc(0, 0, r * share, r * share, 0, 360), closed=True, ink=ink, width=thin)
+        canvas.path([at + (-r * 1.2, 0), at + (r * 1.2, 0)], ink=ink, width=thin, dash=look.dash)
+        canvas.path([at + (0, -r * 1.2), at + (0, r * 1.2)], ink=ink, width=thin, dash=look.dash)
+    else:                                # layers with hatching
+        layers = int(rng.integers(2, 5))
+        for layer in range(1, layers):
+            y = -h / 2 + h * layer / layers
+            canvas.path([at + (-w / 2, y), at + (w / 2, y)], ink=ink, width=thin * 1.3)
+        for step in np.arange(-w / 2, w / 2 - h / layers, 0.12 * ppm):
+            canvas.path([at + (step, h / 2), at + (step + h / layers, h / 2 - h / layers)], ink=ink, width=thin * 0.8)
+        a = float(rng.uniform(0.15, 0.3)) * w
+        canvas.path(frame(0, -h * 0.1, a, h * 0.5), closed=True, ink=ink, width=thin * 1.5, fill=PAPER)
+    canvas.path([at + (-w / 2, h / 2 + size), at + (w / 2, h / 2 + size)], ink=ink, width=thin)
+    canvas.text(at[0], at[1] + h / 2 + size * 1.9, str(int(rng.integers(8, 90)) * 10), size, ink=ink, font=look.font)
+    for step in range(int(rng.integers(1, 5))):
+        tip = at + (float(rng.uniform(0.1, 0.5)) * w, float(rng.uniform(-0.45, 0.45)) * h)
+        end = np.array([at[0] + w / 2 + 0.3 * ppm, tip[1] + float(rng.uniform(-0.3, 0.3)) * ppm])
+        words = " ".join(str(word) for word in rng.choice(WORDS, int(rng.integers(1, 4))))
+        canvas.path([tip, end, end + (0.15 * ppm, 0)], ink=ink, width=thin)
+        canvas.text(end[0] + 0.2 * ppm + len(words) * size * 0.42, end[1], words, size, ink=ink, font=look.font)
+
+
+def _picture(canvas, box, look, rng):
+    """A gray picture of the finished building, or a small street map."""
+    x0, y0, x1, y1 = box
+    corners = np.array([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
+    if rng.random() < 0.6:
+        canvas.path(corners, closed=True, ink=look.text_ink, width=look.detail_width, fill=(int(rng.integers(150, 235)),) * 3)
+        for _ in range(int(rng.integers(6, 18))):
+            middle = np.array([rng.uniform(x0, x1), rng.uniform(y0 + 0.25 * (y1 - y0), y1)])
+            half = np.array([x1 - x0, y1 - y0]) * rng.uniform(0.04, 0.28, 2)
+            shape = np.clip(middle + np.array([(-1, -1), (1, -1), (1, 1), (-1, 1)]) * half + rng.normal(0, 0.12, (4, 2)) * half, (x0, y0), (x1, y1))
+            canvas.path(shape, closed=True, ink=(int(rng.integers(20, 120)),) * 3, width=look.detail_width, fill=(int(rng.integers(40, 235)),) * 3)
+        return
+    canvas.path(corners, closed=True, ink=look.text_ink, width=look.detail_width)
+    for _ in range(int(rng.integers(3, 8))):
+        level = rng.random() < 0.5
+        share = np.array([rng.random(), rng.random()])
+        for off in (0.0, float(rng.uniform(0.02, 0.06))):
+            ends = [(x0, y0 + (y1 - y0) * min(1, share[0] + off)), (x1, y0 + (y1 - y0) * min(1, share[1] + off))] if level else \
+                [(x0 + (x1 - x0) * min(1, share[0] + off), y0), (x0 + (x1 - x0) * min(1, share[1] + off), y1)]
+            canvas.path(ends, ink=look.text_ink, width=look.detail_width)
+
+
+def _stamp(canvas, box, look, rng):
+    """Round seals, signatures and a small logo."""
+    x0, y0, x1, y1 = box
+    ink = look.text_ink if rng.random() < 0.6 else tuple(int(value) for value in rng.integers(20, 160, 3))
+    for _ in range(int(rng.integers(1, 4))):
+        at, r = np.array([rng.uniform(x0, x1), rng.uniform(y0, y1)]), float(rng.uniform(0.3, 0.75)) * look.ppm
+        for share in (1.0, 0.72):
+            canvas.path(at + arc(0, 0, r * share, r * share, 0, 360), closed=True, ink=ink, width=look.detail_width)
+        canvas.text(at[0], at[1], str(rng.choice(["PEE", "UAP", "SEAL", "VED"])), r * 0.4, ink=ink, font=look.font)
+    for _ in range(int(rng.integers(0, 3))):
+        steps = np.cumsum(rng.normal(0, 0.16 * look.ppm, (9, 2)), axis=0) + (rng.uniform(x0, x1), rng.uniform(y0, y1))
+        canvas.path(steps, ink=(150, 60, 30) if rng.random() < 0.5 else look.text_ink, width=look.detail_width * 1.5)
+
+
+def draw_other_drawings(canvas, area, look, rng):
+    """What else stands on a sheet beside the plan: diagrams, elevations, details, pictures and seals. None is furniture."""
+    x0, y0, x1, y1 = area
+    x = x0
+    while x1 - x > 1.6 * look.ppm:
+        wide = min(x1 - x, float(rng.uniform(2.2, 7.0)) * look.ppm)
+        box = (x + 0.08 * wide, y0 + 0.06 * (y1 - y0), x + 0.92 * wide, y1 - 0.2 * (y1 - y0))
+        part = (_riser, _elevation, _detail, _picture, _stamp)[int(rng.choice(5, p=(0.28, 0.24, 0.3, 0.12, 0.06)))]
+        part(canvas, box, look, rng)
+        if rng.random() < 0.65:
+            title = str(rng.choice(["RISER DIAGRAM", "FRONT ELEVATION", "DETAIL A", "ONE LINE DIAGRAM", "SECTION X-X", "PANEL DETAIL", "VICINITY MAP", "MOUNTING DETAIL"]))
+            canvas.text(x + wide / 2, y1 - 0.09 * (y1 - y0), title, max(7.0, 0.16 * look.ppm), ink=look.text_ink, font=look.font, bold=True)
+        x += wide
+
+
+def draw_handwriting(canvas, width, height, look, rng, spots=()):
+    """Numbers, rings and strokes with a pen. On some sheets most pieces (``spots``) have a note beside or over them."""
     ink = tuple(int(value) for value in rng.integers(0, 90, 3)) if rng.random() < 0.6 else (150, 40, 30)
-    pen = max(1.2, look.ppm * float(rng.uniform(0.015, 0.035)))
-    for _ in range(int(rng.integers(1, 14))):
+    busy = len(spots) > 0 and rng.random() < 0.4
+    pen = max(1.2, look.ppm * float(rng.uniform(0.015, 0.06 if busy else 0.035)))
+    face, letter = str(rng.choice(["script", "cad", "plain"])), str(rng.choice(["D", "V", "A", "", "CR", "#", "V-"]))
+    for _ in range(int(rng.integers(12, 70)) if busy else int(rng.integers(1, 14))):
         x, y = float(rng.uniform(0.1, 0.9)) * width, float(rng.uniform(0.1, 0.9)) * height
+        if busy and rng.random() < 0.85:
+            x, y = np.asarray(spots[int(rng.integers(len(spots)))]) + rng.normal(0, 0.4, 2) * look.ppm
         size = look.ppm * float(rng.uniform(0.18, 0.45))
         kind = rng.random()
-        if kind < 0.6:
-            canvas.text(x, y, str(rng.choice(["D", "V", "A", "", "CR", "#"])) + str(int(rng.integers(1, 60))), size, ink=ink, font="script", angle=int(rng.integers(-12, 13)) % 360, bold=True)
-        elif kind < 0.8:
-            canvas.path(np.array([x, y]) + arc(0, 0, size * float(rng.uniform(0.8, 1.6)), size, 0, 350) + rng.normal(0, size * 0.03, (38, 2)), ink=ink, width=pen)
+        if kind < (0.8 if busy else 0.6):
+            canvas.text(x, y, letter + str(int(rng.integers(1, 60))), size, ink=ink, font=face, angle=int(rng.integers(-12, 13)) % 360, bold=True)
+        elif kind < 0.9:
+            wide = size * float(rng.uniform(0.8, 1.6))
+            canvas.path(np.array([x, y]) + arc(0, 0, wide, size, 0, 350) + rng.normal(0, size * 0.03, (38, 2)), ink=ink, width=pen)
+            if rng.random() < 0.6:
+                canvas.text(x, y, str(int(rng.integers(1, 30))), size * 0.9, ink=ink, font=face, bold=True)
         else:
             steps = np.cumsum(rng.normal(0, size * 0.8, (6, 2)), axis=0)
             canvas.path(np.array([x, y]) + steps, ink=ink, width=pen)
@@ -1655,6 +2039,37 @@ def bend(rng, image, groups, strength):
     return result, [forward(points) for points in groups]
 
 
+def add_specks(rng, work, ink):
+    """Small dark marks all over the paper, as a scanning app leaves them when it hardens a grainy picture."""
+    height, width = work.shape[:2]
+    soft = cv2.GaussianBlur(_noise(rng, height, width), (0, 0), float(rng.uniform(0.7, 1.3)))
+    cover = np.clip((soft / soft.std() - float(rng.uniform(1.9, 2.9))) * 2.0, 0, 1) * float(rng.uniform(0.35, 0.95))
+    colour = np.clip(ink + rng.uniform(-0.2, 0.35, 3).astype(np.float32), 0, 1)
+    work *= (1 - cover)[..., None]
+    work += cover[..., None] * colour
+
+
+def app_stamp(rng, image):
+    """The pale line with a small mark that a scanning app puts at the foot of a page. The names are made up."""
+    height, width = image.shape[:2]
+    size = max(9, int(width * float(rng.uniform(0.016, 0.045))))
+    value = str(rng.choice(["Scanned with PageLens", "Scanned by DocuCam", "Created with ScanDesk", "Scanned with QuickSheet"]))
+    mask = text_mask(value, size, "sans", 0, bool(rng.random() < 0.4)).astype(np.float32) / 255
+    side = int(size * 1.9)
+    mark = np.zeros((max(side, mask.shape[0]), side + size // 2 + mask.shape[1]), dtype=np.float32)
+    cv2.rectangle(mark, (1, 1), (side - 2, side - 2), 1.0, -1)
+    letters = text_mask(value.split(" ")[-1][:2].upper(), int(size * 0.8), "sans", 0, True)[:side, :side].astype(np.float32) / 255
+    top, left = (side - letters.shape[0]) // 2, (side - letters.shape[1]) // 2
+    mark[top:top + letters.shape[0], left:left + letters.shape[1]] -= letters
+    down = (mark.shape[0] - mask.shape[0]) // 2
+    mark[down:down + mask.shape[0], side + size // 2:] = mask
+    mark = mark[:height, :width]
+    x, y = int(float(rng.uniform(0.0, 0.6)) * max(0, width - mark.shape[1])), max(0, height - mark.shape[0] - int(size * float(rng.uniform(0.3, 1.6))))
+    part = image[y:y + mark.shape[0], x:x + mark.shape[1]]
+    cover = np.clip(mark, 0, 1)[..., None] * float(rng.uniform(0.4, 0.85))
+    part[:] = (part * (1 - cover) + float(rng.uniform(110, 200)) * cover).astype(np.uint8)
+
+
 def age(rng, image, kind):
     """Make a clean drawing look printed, scanned, sent or photographed."""
     height, width = image.shape[:2]
@@ -1686,23 +2101,29 @@ def age(rng, image, kind):
         if rng.random() < 0.35:                    # the shadow of a hand or a phone
             a = float(rng.uniform(0, 2 * math.pi))
             away = (xx - width * float(rng.uniform(0.2, 0.8))) * math.cos(a) + (yy - height * float(rng.uniform(0.2, 0.8))) * math.sin(a)
-            light *= 1 - float(rng.uniform(0.08, 0.35)) / (1 + np.exp(-away / float(rng.uniform(15, 120))))
+            light *= 1 - float(rng.uniform(0.08, 0.35)) / (1 + np.exp(np.clip(-away / float(rng.uniform(15, 120)), -50, 50)))
     work *= light[..., None]
-    grain = {"clean": 0.0, "web": rng.uniform(0, 0.01), "scan": rng.uniform(0.005, 0.03), "photo": rng.uniform(0.01, 0.045), "app": rng.uniform(0.03, 0.11)}[kind]
+    grain = {"clean": 0.0, "web": rng.uniform(0, 0.01), "scan": rng.uniform(0.005, 0.03), "photo": rng.uniform(0.01, 0.045), "app": rng.uniform(0.015, 0.075)}[kind]
     if grain > 0.004:
         noise = _noise(rng, height, width)
         if rng.random() < 0.6:
             noise = cv2.GaussianBlur(noise, (0, 0), float(rng.uniform(0.5, 0.9))) * 2.0
         work += (noise * float(grain))[..., None]
+        if kind in ("photo", "app") and rng.random() < 0.45:                        # colour noise of a phone camera
+            for channel in range(3):
+                work[..., channel] += _noise(rng, height, width) * float(grain * rng.uniform(0.3, 1.0))
     if kind == "app":                              # a scan app cleans the paper and hardens the lines, and leaves specks
         soft = cv2.GaussianBlur(work, (0, 0), 1.6)
         work = work + (work - soft) * float(rng.uniform(0.8, 2.6))
         local = cv2.resize(cv2.blur(cv2.resize(work.mean(axis=2), (width // 8 + 1, height // 8 + 1), interpolation=cv2.INTER_AREA), (15, 15)), (width, height))
-        low, high = float(rng.uniform(0.25, 0.45)), float(rng.uniform(0.86, 0.98))
+        low = float(rng.uniform(0.28, 0.62))
+        high = min(0.96, low + float(rng.uniform(0.2, 0.6)))
         level = (work / np.maximum(local, 0.3)[..., None] - low) / (high - low)
         ink_part = np.clip(1 - level, 0, 1)
         work = 1 - ink_part * (1 - ink * 0.9)
         work *= rng.uniform(0.94, 1.0, 3).astype(np.float32)
+        if rng.random() < 0.5:
+            add_specks(rng, work, ink)
     elif rng.random() < 0.3:
         work = (work - 0.5) * float(rng.uniform(0.7, 1.25)) + float(rng.uniform(0.44, 0.56))
     result = (np.clip(work, 0, 1) * 255).astype(np.uint8)
@@ -1743,11 +2164,13 @@ def make_page(seed, *, kept_apart=False, furnished=True, kind=None, home=None):
     buildings = [make_building(rng, home=home, kept_apart=kept_apart, furnished=furnished) for _ in range(count)]
     margin = float(rng.uniform(0.4, 2.8))
     side_block = float(rng.uniform(2.5, 5.0)) if rng.random() < 0.45 and kind != "web" else 0.0
+    foot = float(rng.uniform(2.0, 5.5)) if rng.random() < 0.3 and kind != "web" else 0.0      # a strip with other drawings
+    title_space = float(rng.uniform(0.6, 2.6)) if rng.random() < 0.3 else 0.0
     turned = float(rng.uniform(-40, 40)) if rng.random() < 0.05 else 0.0
     spans = [(b.w * abs(math.cos(math.radians(turned))) + b.h * abs(math.sin(math.radians(turned))),
               b.w * abs(math.sin(math.radians(turned))) + b.h * abs(math.cos(math.radians(turned)))) for b in buildings]
     wide = sum(w for w, _h in spans) + margin * (len(spans) + 1) + side_block
-    tall = max(h for _w, h in spans) + 2 * margin + float(rng.uniform(0, 1.5))
+    tall = max(h for _w, h in spans) + 2 * margin + float(rng.uniform(0, 1.5)) + foot + title_space
     longest = max(wide, tall)
     if kind == "web":
         ppm = float(rng.uniform(560, 1500)) / longest
@@ -1770,6 +2193,8 @@ def make_page(seed, *, kept_apart=False, furnished=True, kind=None, home=None):
         matrix[:, 2] = middle - matrix[:, :2] @ np.array([building.w / 2, building.h / 2])
         left += span_w + margin
         text_turn = int(round(turned)) % 360
+        if count == 1:
+            draw_surroundings(canvas, building, matrix, look, rng, margin, text_turn)
         draw_hatching(canvas, building, matrix, look, rng, over=False)
         if rng.random() < 0.75 and margin > 1.0:
             draw_dimensions(canvas, building, matrix, look, rng, text_turn)
@@ -1778,6 +2203,8 @@ def make_page(seed, *, kept_apart=False, furnished=True, kind=None, home=None):
         for piece in building.pieces:
             place = join(matrix, piece.matrix())
             draw_strokes(canvas, piece.drawing, place, look, ink=look.furniture_ink, width=look.furniture_width, fill=look.tint or PAPER)
+            if piece.code:
+                draw_code(canvas, piece, place, look, text_turn)
             if piece.name is None:
                 continue
             points = move(place, shapes.visible_points(piece.drawing, cut_front=piece.cut_front))
@@ -1790,10 +2217,12 @@ def make_page(seed, *, kept_apart=False, furnished=True, kind=None, home=None):
         draw_labels(canvas, building, matrix, look, rng, text_turn)
         draw_callouts(canvas, building, matrix, look, rng, text_turn)
         draw_electrical(canvas, building, matrix, look, rng)
+    if foot:
+        draw_other_drawings(canvas, (6, height - foot * ppm, width - side_block * ppm - 6, height - 6), look, rng)
     free = (width - side_block * ppm + 4, margin * 0.5 * ppm, width - 6, height - margin * 0.5 * ppm)
     draw_sheet_parts(canvas, width, height, look, rng, free if side_block else (0, 0, 0, 0))
-    if kind in ("photo", "app", "scan") and rng.random() < 0.3:
-        draw_handwriting(canvas, width, height, look, rng)
+    if kind in ("photo", "app", "scan") and rng.random() < 0.4:
+        draw_handwriting(canvas, width, height, look, rng, [points[2:].mean(axis=0) for points in groups])
     image = canvas.finish(width, height)
     del canvas
     strength = {"clean": 0.0, "web": 0.0, "scan": 0.5, "photo": 1.0, "app": 1.0}[kind]
@@ -1805,6 +2234,8 @@ def make_page(seed, *, kept_apart=False, furnished=True, kind=None, home=None):
         image = np.ascontiguousarray(np.rot90(image, k=-1))
         groups = [np.stack([high - points[:, 1], points[:, 0]], axis=1) for points in groups]
     image = age(rng, image, kind)
+    if rng.random() < {"app": 0.3, "photo": 0.12, "scan": 0.12}.get(kind, 0.0):
+        app_stamp(rng, image)
     high, long = image.shape[:2]
     result = []
     for row, points in zip(labels, groups, strict=True):

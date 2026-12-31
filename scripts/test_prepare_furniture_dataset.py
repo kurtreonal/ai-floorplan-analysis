@@ -9,6 +9,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import pc_load  # noqa: E402
 import prepare_furniture_dataset as data  # noqa: E402
 import train_furniture_detector as trainer  # noqa: E402
 from furniture_shapes import CLASS_INDEX, CLASSES  # noqa: E402
@@ -56,6 +57,49 @@ def test_turning_a_tile_turns_its_labels_with_the_pixels():
         assert {tuple(back), tuple(front)} <= {(x, y) for x in ((x0 + x1) / 2, x0, x1) for y in ((y0 + y1) / 2, y0, y1)}
 
 
+def test_rare_pieces_get_more_tiles_and_some_tiles_avoid_all_furniture():
+    assert set(data.AIM) == set(CLASSES) and min(data.AIM.values()) > 0
+    places = [(60.0 + 45 * (index % 12), 60.0 + 45 * (index // 12)) for index in range(72)]
+    chairs = [{"name": "chair", "box": (x, y, x + 40, y + 40)} for x, y in places]
+    sofa = {"name": "sofa_corner", "box": (3000.0, 3000.0, 3200.0, 3200.0)}
+    rng = np.random.default_rng(5)
+    at_sofa = at_chairs = empty = 0
+    for _ in range(60):
+        for left, top in data.choose_windows(4000, 4000, [*chairs, sofa], 1.0, rng, 3, 0.3):
+            shown = [left < x1 and left + data.TILE > x0 and top < y1 and top + data.TILE > y0 for x0, y0, x1, y1 in (row["box"] for row in [*chairs, sofa])]
+            at_sofa += shown[-1]
+            at_chairs += any(shown[:-1])
+            empty += not any(shown)
+    assert at_sofa > 15 and at_chairs > at_sofa and empty > 30
+
+
+@pytest.mark.parametrize("pixels_per_meter", [40.0, 160.0])
+def test_a_tile_at_a_wrong_scale_is_far_from_every_trained_scale(pixels_per_meter):
+    side = round(12 * pixels_per_meter)
+    image = np.full((side, side, 3), 255, dtype=np.uint8)
+    step = round(pixels_per_meter)                                   # a line every metre, so the scale can be read from the tile
+    image[::step] = image[:, ::step] = 0
+    page = SimpleNamespace(image=image, pixels_per_meter=pixels_per_meter)
+    spread = np.exp(data.SCALE_SPREAD)
+    for seed in range(12):
+        tile = data.wrong_scale_tile(page, np.random.default_rng(seed))
+        assert tile.shape == (data.TILE, data.TILE, 3)
+        lines = np.flatnonzero(np.diff((tile[:, :, 0].mean(axis=1) < 128).astype(int)) == 1) if pixels_per_meter > 100 else []
+        if len(lines) > 2:
+            scale = np.median(np.diff(lines))
+            assert scale > data.INPUT_PIXELS_PER_METER * spread * 1.5 or scale < data.INPUT_PIXELS_PER_METER / spread * 0.75
+    assert data.wrong_scale_tile(SimpleNamespace(image=np.full_like(image, 255), pixels_per_meter=pixels_per_meter), np.random.default_rng(1)) is None
+
+
+def test_the_code_mark_does_not_depend_on_line_ends(tmp_path, monkeypatch):
+    first = data.code_digests()
+    for name in first:
+        text = (Path(data.__file__).parent / name).read_bytes().replace(b"\r\n", b"\n")
+        (tmp_path / name).write_bytes(text.replace(b"\n", b"\r\n"))
+    monkeypatch.setattr(data, "__file__", str(tmp_path / "prepare_furniture_dataset.py"))
+    assert data.code_digests() == first
+
+
 def test_seeds_of_training_tuning_and_test_never_meet():
     ranges = [(data.TRAIN_SEEDS, 100_000), (data.VAL_SEEDS, 5_000), *((first, 100_000) for first in [*data.TEST_SEEDS.values(), *data.TUNE_SEEDS.values()])]
     ranges.sort()
@@ -73,7 +117,7 @@ def test_dry_run_writes_nothing_and_wrong_folders_are_refused(storage, capsys):
 
 
 def test_built_tiles_pass_the_trainer_and_changes_are_noticed(storage, capsys):
-    assert data.main(["tiles", "--pages", "2", "--val-pages", "1", "--empty-pages", "0", "--tiles-per-page", "2", "--workers", "1",
+    assert data.main(["tiles", "--pages", "2", "--val-pages", "1", "--empty-pages", "0", "--tiles-per-page", "2", "--workers", "1", "--rest", "0",
                       "--output", "storage/training/tiles", "--write"]) == 0
     folder = storage / "tiles"
     manifest = trainer.validate_dataset(folder)
@@ -94,7 +138,7 @@ def test_built_tiles_pass_the_trainer_and_changes_are_noticed(storage, capsys):
 
 
 def test_frozen_test_pages_can_never_be_trained_on(storage, capsys):
-    assert data.main(["test", "--pages", "1", "--empty-test-pages", "1", "--workers", "1", "--output", "storage/training/frozen", "--write"]) == 0
+    assert data.main(["test", "--pages", "1", "--empty-test-pages", "1", "--workers", "1", "--rest", "0", "--output", "storage/training/frozen", "--write"]) == 0
     manifest = json.loads((storage / "frozen" / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["frozen"] and manifest["pages"] == {"new_plans": 1, "new_styles": 1, "no_furniture": 1}
     assert sum(manifest["pieces"]["no_furniture"].values()) == 0
@@ -103,7 +147,7 @@ def test_frozen_test_pages_can_never_be_trained_on(storage, capsys):
 
 
 def test_trainer_refuses_missing_weights_other_folders_and_old_runs(storage):
-    assert data.main(["tiles", "--pages", "1", "--val-pages", "1", "--empty-pages", "0", "--tiles-per-page", "1", "--workers", "1",
+    assert data.main(["tiles", "--pages", "1", "--val-pages", "1", "--empty-pages", "0", "--tiles-per-page", "1", "--workers", "1", "--rest", "0",
                       "--output", "storage/training/tiles", "--write"]) == 0
     weights = storage / "start.pt"
     weights.write_bytes(b"weights")
@@ -123,7 +167,7 @@ def test_the_state_of_the_card_is_read_in_every_form_or_reported_as_unknown(monk
 
 
 def tiny_tiles(storage):
-    assert data.main(["tiles", "--pages", "1", "--val-pages", "1", "--empty-pages", "0", "--tiles-per-page", "1", "--workers", "1",
+    assert data.main(["tiles", "--pages", "1", "--val-pages", "1", "--empty-pages", "0", "--tiles-per-page", "1", "--workers", "1", "--rest", "0",
                       "--output", "storage/training/tiles", "--write"]) == 0
     weights = storage / "start.pt"
     weights.write_bytes(b"weights")
@@ -158,6 +202,53 @@ def test_sensor_lines_are_on_the_disk_at_once_and_heat_or_a_blind_card_ends_the_
     sensors.celsius = 75.1
     with pytest.raises(trainer.BlockDone, match="heat"):
         sensors.check(75)
+    sensors.celsius, sensors.slow = 60.0, 6
+    with pytest.raises(trainer.BlockDone, match="slow processor"):
+        sensors.check(75)
+
+
+def test_a_processor_that_is_held_back_is_counted_and_forgotten_when_it_recovers(tmp_path, monkeypatch):
+    monkeypatch.setattr(trainer, "card_state", lambda: None)
+    sensors = trainer.Sensors(tmp_path / "sensors.csv")
+    speeds = iter([16.2, 16.2, None, 16.2, 111.0])
+    sensors.speed = SimpleNamespace(read=lambda: next(speeds))
+    counts = []
+    for _ in range(5):
+        row = dict(zip(sensors.FIELDS, sensors.read(), strict=True))
+        counts.append((row["processor_speed"], sensors.slow))
+    assert counts == [(16.2, 1), (16.2, 2), ("", 0), (16.2, 1), (111.0, 0)]
+
+
+def test_long_work_waits_while_the_pc_protects_itself():
+    speeds, slept = iter([16.0, 16.0, 40.0, 108.0]), []
+    assert pc_load.wait_while_held_back(SimpleNamespace(read=lambda: next(speeds)), sleep=slept.append) == 30.0
+    assert slept == [10.0] * 3
+    assert pc_load.wait_while_held_back(SimpleNamespace(read=lambda: 16.0), most=20.0, sleep=slept.append) == 20.0      # never for ever
+    assert pc_load.wait_while_held_back(SimpleNamespace(read=lambda: None), sleep=slept.append) == 0.0                  # nothing to read: go on
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows counts it")
+def test_windows_tells_the_speed_of_the_processor():
+    speed = pc_load.ProcessorSpeed()
+    time.sleep(0.3)
+    value = speed.read()
+    assert value is None or 1 < value < 400
+
+
+def test_a_worker_rests_after_every_page_and_then_looks_at_the_processor(monkeypatch):
+    clock, order = [0.0], []
+
+    def sleep(seconds):
+        order.append(("rest", seconds))
+
+    def job(task):
+        clock[0] += 3.0
+        return task * 2
+
+    monkeypatch.setattr(data, "time", SimpleNamespace(monotonic=lambda: clock[0], sleep=sleep))
+    monkeypatch.setattr(data, "wait_while_held_back", lambda _speed: order.append("look"))
+    assert data.run_jobs(job, [1, 2], 1, rest=0.5) == [2, 4]
+    assert order == [("rest", 1.5), "look"] * 2
 
 
 def test_a_damaged_checkpoint_is_replaced_by_the_copy_kept_before_the_block(tmp_path):
@@ -188,7 +279,7 @@ class StandInModel:
     """Trains nothing: it walks through epochs and batches on a clock of its own, and calls the same events."""
 
     clock = [0.0]
-    batch_seconds, batches, heat_at = 1.0, 60, None
+    batch_seconds, reading_seconds, batches, heat_at = 1.0, 0.0, 60, None
     seen = []
 
     def __init__(self, source):
@@ -213,6 +304,7 @@ class StandInModel:
         for state.epoch in range(done, state.epochs):
             self.events["on_train_epoch_start"](state)
             for number in range(self.batches):
+                self.clock[0] += self.reading_seconds
                 self.events["on_train_batch_start"](state)
                 self.clock[0] += self.batch_seconds
                 if self.heat_at == (state.epoch, number):
@@ -264,7 +356,7 @@ def test_a_block_ends_before_its_time_is_over_and_the_card_rests_half_of_it(stan
     assert trainer.main([*command, "--epochs", "6", "--minutes", "10"]) == 0          # one epoch: 60 batches of 1 s and as much rest
     block = manifest()["blocks"][-1]
     assert block["ended_by"] == "time" and block["epochs_done"] == 5 and block["minutes"] <= 10 and not manifest()["finished"]
-    assert sum(rested) == pytest.approx(5 * 60)
+    assert sum(rested) == pytest.approx(5 * 60 - 1)                                   # nothing to rest from before the first batch
     assert StandInModel.seen[0][0] == "load"                                          # other classes: only the shared layers are taken over
     assert trainer.main([*command, "--resume", "--minutes", "10"]) == 0
     done = manifest()
@@ -272,6 +364,14 @@ def test_a_block_ends_before_its_time_is_over_and_the_card_rests_half_of_it(stan
     assert StandInModel.seen[-1][2] == {"resume": True, "workers": 0, "batch": 8}
     with pytest.raises(SystemExit):
         trainer.main([*command, "--resume"])
+
+
+@pytest.mark.parametrize(("reading", "sleep"), [(0.4, 0.6), (1.5, 0.0)])
+def test_waiting_for_the_next_tiles_counts_as_rest(stand_in, monkeypatch, reading, sleep):
+    command, rested, _manifest = stand_in
+    monkeypatch.setattr(StandInModel, "reading_seconds", reading)
+    assert trainer.main([*command, "--epochs", "1"]) == 0
+    assert len(rested) == 60 and rested[1:] == pytest.approx([sleep] * 59)
 
 
 def test_a_hot_card_ends_the_block_in_the_middle_of_an_epoch(stand_in):

@@ -33,13 +33,13 @@ STYLES = {
     "sofa_corner": ("cushions", "lines"),
     "armchair": ("cushions", "lines", "double", "soft", "tub"),
     "chair": ("square", "rounded", "taper", "arms", "office", "tablet", "circle_back", "stool", "half",
-              "striped", "bars", "simple"),
-    "table": ("plain", "border", "rounded", "desk", "glass", "boat", "oval", "wood", "split"),
+              "striped", "bars", "simple", "pads", "band", "person"),
+    "table": ("plain", "border", "rounded", "desk", "glass", "boat", "oval", "wood", "split", "drawer_unit"),
     "table_round": ("plain", "ring", "glass", "octagon"),
     "storage": ("diagonal", "cross", "hangers", "doors", "shelves"),
-    "toilet": ("tank_egg", "tank_oval", "one_piece", "wall_hung", "square_bowl", "button"),
-    "wash_basin": ("rect_oval", "oval", "pedestal", "corner", "vessel", "rect"),
-    "kitchen_sink": ("single", "double", "drainer", "one_half"),
+    "toilet": ("tank_egg", "tank_oval", "one_piece", "wall_hung", "square_bowl", "button", "neck"),
+    "wash_basin": ("rect_oval", "oval", "pedestal", "corner", "vessel", "rect", "notch", "dark_corners", "knobs"),
+    "kitchen_sink": ("single", "double", "drainer", "one_half", "bare"),
     "stove": ("four", "four_rings", "four_cross", "knobs", "two", "five"),
     "fridge": ("door", "text", "diagonal", "double", "cross"),
     "shower": ("cross", "tray", "quadrant", "neo", "head"),
@@ -67,6 +67,10 @@ KEPT_APART_STYLES = {
     "washing_machine": ("door_arc", "toploader"),
     "plant": ("palm", "dots"),
 }
+
+# A cabinet with lines from corner to corner is one unit, and a row of them is several pieces.
+# The other styles draw one long cabinet with several doors.
+ONE_UNIT_STYLES = ("diagonal", "cross", "vee", "drawers")
 
 # Drawn on made-up pages without a label: other things found on plans, and pieces that cannot
 # be told from a plain rectangle (a night table, a TV bench, a counter, a bench, a rug).
@@ -112,6 +116,11 @@ def arc(cx, cy, rx, ry, start, end, count=None):
     count = count or max(6, int(abs(end - start) / 9))
     angles = np.radians(np.linspace(start, end, count, endpoint=abs(end - start) < 359.9))
     return np.stack([cx + rx * np.cos(angles), cy + ry * np.sin(angles)], axis=1)
+
+
+def ring_part(cx, cy, inner, outer, start, end, count=12):
+    """A piece of a ring between two ellipses, each given as (rx, ry)."""
+    return np.concatenate([arc(cx, cy, *outer, start, end, count), arc(cx, cy, *inner, end, start, count)])
 
 
 def rounded(x0, y0, x1, y1, radius=0.0):
@@ -381,8 +390,6 @@ def _chair(rng, style, size):
         out.oval(0, y - x, x, x, fill="paper")
         out.path(arc(0, y - x, x * 1.0, d - x, 205, 335, 12))
         out.path(arc(0, y - x, x * 0.84, (d - x) * 0.84, 205, 335, 12))
-        if rng.random() < 0.4:
-            out.text(0, y - x, "".join(rng.choice(list("GMASCRO"), int(rng.integers(1, 4)))), w * 0.32)
     elif style == "stool":
         out.oval(0, 0, x, y, fill="paper")
         if rng.random() < 0.45:
@@ -400,6 +407,34 @@ def _chair(rng, style, size):
         gap = d * _u(rng, 0.05, 0.1)
         out.rect(-x * 0.94, -y + bar + gap, x * 0.94, y, _u(rng, 0, 0.05), fill="paper")
         out.rect(-x, -y, x, -y + bar, _u(rng, 0, 0.03), fill="paper")
+    elif style == "pads":           # a band behind the seat and a pad for each arm
+        seat = x * _u(rng, 0.8, 0.88)
+        middle = y - seat
+        if rng.random() < 0.5:
+            out.oval(0, middle, seat, seat, fill="paper")
+        else:
+            out.rect(-seat, -y + bar * 1.2, seat, y, seat * _u(rng, 0.3, 0.8), fill="paper")
+        reach = _u(rng, 40, 62)
+        out.path(ring_part(0, middle, (seat, middle + y - bar), (seat + bar * 0.6, middle + y), 270 - reach, 270 + reach), closed=True, fill="paper")
+        low, high = middle - seat * _u(rng, 0.2, 0.4), middle + seat * _u(rng, 0.25, 0.55)
+        for sx in (-1, 1):
+            out.rect(sx * seat * 0.97, low, sx * x, high, 0.015, fill="paper")
+    elif style == "band":           # a round seat with a flat front, held by a thick band in three parts
+        wall = x * _u(rng, 0.13, 0.2)
+        middle = -y + x
+        out.path(np.concatenate([arc(0, middle, x - wall, x - wall, 180, 360, 16), [(x - wall, y * 0.8), (x * 0.5, y), (-x * 0.5, y), (-x + wall, y * 0.8)]]),
+                 closed=True, fill="paper")
+        ends = _u(rng, 15, 40)
+        for start, end in ((180 - ends, 212), (217, 323), (328, 360 + ends)):
+            out.path(ring_part(0, middle, (x - wall, x - wall), (x, x), start, end), closed=True, weight=1.3)
+    elif style == "person":         # somebody sits on it, seen from above
+        out.rect(-x * 0.86, -y + bar, x * 0.86, y * 0.85, 0.07, fill="paper")
+        out.path(ring_part(0, 0, (x * 0.8, y * 0.84), (x * 0.92, y), 215, 325), closed=True, fill="paper")
+        out.oval(0, -y * 0.1, x, y * _u(rng, 0.3, 0.42), fill="paper")
+        for sx in (-1, 1):
+            out.path([(sx * x * 0.9, 0), (sx * x * 0.72, y * 0.62), (sx * x * 0.3, y)])
+        head = x * _u(rng, 0.34, 0.46)
+        out.oval(0, -y * 0.08, head, head, fill="paper")
     elif style == "spokes":
         out.oval(0, y - x * 0.9, x * 0.9, x * 0.9, fill="paper")
         out.path(arc(0, 0, x, y, 190, 350, 16), weight=1.6)
@@ -478,6 +513,12 @@ def _table(rng, style, size):
             out.line(side * (x - 0.4), -y, side * (x - 0.4), y, dash=rng.random() < 0.5)
         if kind >= 0.8:
             out.line(-x, -y + 0.1, x, -y + 0.1)
+    if style == "drawer_unit":      # drawers under one end of the desk. They belong to it and are no cabinet
+        side, wide = 1 if rng.random() < 0.5 else -1, min(w * 0.45, _u(rng, 0.34, 0.46))
+        low, dashed = -y + min(d - 0.03, _u(rng, 0.4, 0.62)), rng.random() < 0.5
+        out.rect(side * (x - 0.03), -y + 0.03, side * (x - wide), low, dash=dashed)
+        if rng.random() < 0.5:
+            out.line(side * (x - 0.03), -y + 0.03, side * (x - wide), low, dash=dashed)
     return out, w, d
 
 
@@ -507,10 +548,13 @@ def _storage(rng, style, size):
     x, y = w / 2, d / 2
     out = Drawing()
     out.rect(-x, -y, x, y, fill="paper")
-    units = max(1, round(w / _u(rng, 0.45, 1.05)))
+    units = 1 if style in ONE_UNIT_STYLES else max(1, round(w / _u(rng, 0.45, 1.05)))
     edges = np.linspace(-x, x, units + 1)
     if style in ("diagonal", "cross", "vee"):
-        flip = rng.random() < 0.5
+        flip, dashed = rng.random() < 0.5, rng.random() < 0.4
+        if dashed and rng.random() < 0.5:       # shelves above eye level, or cabinets that come later
+            for row in out.strokes:
+                row["dash"] = True
         for index in range(units):
             a, b = edges[index], edges[index + 1]
             if index:
@@ -519,11 +563,9 @@ def _storage(rng, style, size):
                 out.path([(a, -y), ((a + b) / 2, y), (b, -y)])
                 continue
             if flip or style == "cross":
-                out.line(a, -y, b, y)
+                out.line(a, -y, b, y, dash=dashed)
             if not flip or style == "cross":
-                out.line(a, y, b, -y)
-        if style == "diagonal" and rng.random() < 0.3:
-            out.text(0, 0, str(rng.choice(["FC", "SC", "CAB", "SS", "LC", "F.C."])), d * 0.3)
+                out.line(a, y, b, -y, dash=dashed)
     elif style in ("hangers", "rod_dashed"):
         out.line(-x + 0.03, 0, x - 0.03, 0, dash=style == "rod_dashed")
         if style == "hangers":
@@ -594,6 +636,15 @@ def _toilet(rng, style, size):
         out.oval(0, y - half, bowl, half, fill="paper")
         if rng.random() < 0.5:
             out.oval(0, y - half, bowl * 0.72, half * 0.76)
+    elif style == "neck":           # the bowl stands off the tank on a narrow neck
+        half = (d - tank) * _u(rng, 0.34, 0.4)
+        narrow = bowl * _u(rng, 0.45, 0.7)
+        out.path([(-narrow, -y + tank), (narrow, -y + tank), (bowl * 0.75, y - half * 1.35), (-bowl * 0.75, y - half * 1.35)], closed=True, fill="paper")
+        out.oval(0, y - half, bowl, half, fill="paper")
+        out.oval(0, y - half, bowl * 0.74, half * 0.74)
+        if rng.random() < 0.6:
+            for sx in (-0.4, 0.4):
+                out.oval(sx * narrow, -y + tank + 0.07, 0.013, 0.013, fill="ink")
     elif style == "taper":
         out.path(np.concatenate([[(-bowl * 0.6, -y + tank), (bowl * 0.6, -y + tank)], arc(0, y - bowl * 0.9, bowl, bowl * 0.9, 0, 180, 16)]),
                  closed=True, fill="paper")
@@ -647,6 +698,35 @@ def _wash_basin(rng, style, size):
         out.path(np.concatenate([[(-x * 0.7, -y + 0.09), (x * 0.7, -y + 0.09)], arc(0, -y + 0.09, x * 0.7, d * 0.68, 0, 180, 16)]), closed=True)
         out.oval(0, -y + d * 0.42, drain, drain)
         return out, w, d
+    if style == "notch":            # a round bowl that bends in around the tap
+        turn = np.linspace(0, 2 * math.pi, 48, endpoint=False)
+        dent = np.exp(-((np.degrees(turn) - 270) / _u(rng, 16, 30)) ** 2)
+        top = height = None
+        for size, deep in ((1.0, _u(rng, 0.1, 0.3)), (_u(rng, 0.74, 0.86), _u(rng, 0.4, 0.62))):
+            reach = size * (1 - deep * dent)
+            shape = np.stack([x * reach * np.cos(turn), np.sin(turn) * reach], axis=1)
+            if top is None:
+                top, height = shape[:, 1].min(), np.ptp(shape[:, 1])
+                out.path(shape * (1, d / height) - (0, y + top * d / height), closed=True, fill="paper")
+            else:
+                out.path(shape * (1, d / height) - (0, y + top * d / height), closed=True)
+        out.oval(0, 0, drain * 1.4, drain * 1.4, fill="ink")
+        out.line(0, 0, 0, -y * 0.55, weight=1.6)
+        return out, w, d
+    if style == "dark_corners":     # a small basin with a dark triangle on each side of its taps
+        out.rect(-x, -y, x, y, _u(rng, 0.0, 0.08), fill="paper")
+        for sx in (-1, 1):
+            out.path([(sx * x, -y), (sx * x * _u(rng, 0.35, 0.6), -y), (sx * x, -y + d * _u(rng, 0.3, 0.5))], closed=True, fill="ink")
+        for sx in (-0.3, 0.05, 0.36):
+            out.oval(sx * x, -y + d * 0.26, drain, drain, fill="ink")
+        return out, w, d
+    if style == "knobs":            # only the bowl and its taps, as drawn in a worktop
+        out.path(np.concatenate([arc(0, y * 0.15, x, y * 0.85, 0, 360)]), closed=True, fill="paper")
+        for sx, size in ((-0.5, 0.02), (0.0, 0.028), (0.5, 0.02)):
+            out.oval(sx * x, -y + 0.03, size, size, fill="ink")
+        out.line(0, -y + 0.03, 0, -y * 0.3, weight=1.8)
+        out.oval(0, y * 0.15, drain, drain)
+        return out, w, d
     if style == "pedestal":
         out.path(np.concatenate([[(-x, -y), (x, -y), (x, 0.0)], arc(0, 0.0, x, y, 0, 180, 16), [(-x, 0.0)]]), closed=True, fill="paper")
         out.oval(0, y * 0.12, x * 0.7, y * 0.62)
@@ -673,10 +753,17 @@ def _wash_basin(rng, style, size):
 
 
 def _kitchen_sink(rng, style, size):
-    w = size[0] if size else _u(rng, 0.46, 0.66) if style == "single" else _u(rng, 0.74, 1.2)
+    w = size[0] if size else _u(rng, 0.46, 0.66) if style in ("single", "bare") else _u(rng, 0.74, 1.2)
     d = size[1] if size else _u(rng, 0.4, 0.56)
     x, y = w / 2, d / 2
     out = Drawing()
+    if style == "bare":             # one bowl in the worktop, without a rim
+        out.rect(-x, -y, x, y, _u(rng, 0, 0.1), fill="paper")
+        if rng.random() < 0.7:
+            out.oval(0, -y * _u(rng, 0.3, 0.75), 0.024, 0.024, fill="ink")
+        if rng.random() < 0.5:
+            out.line(0, -y, 0, -y * 0.3, weight=1.6)
+        return out, w, d
     out.rect(-x, -y, x, y, _u(rng, 0, 0.06), fill="paper")
     top, low, side = -y + _u(rng, 0.06, 0.1), y - 0.04, 0.04
     bowls = []
