@@ -2,6 +2,7 @@
 // is saved, counted or priced. The same plan always gets the same furniture. A piece that does not fit is left out.
 // Lengths are meters; x and y are those of the plan.
 import { deviceFamily } from '../detection-review/devicePresentation.js'
+import { cornersOf } from '../furniture/placing.js'
 import { devicePlacement } from './devicePlacement.js'
 import { PIECES } from './furniturePieces.js'
 import { footprint } from './wallGeometry.js'
@@ -64,7 +65,7 @@ const blocked = (list, corners, high = Infinity) => { const around = box(corners
 /** Something that furniture must leave free. Furniture that stays lower than `from` does not matter to it. */
 const keep = (kind, corners, from = 0) => ({ kind, corners, from, around: box(corners) })
 
-/** What furniture leaves free on a plan: the walls, the way through doors, the glass of windows, and the devices on walls. */
+/** What sample furniture leaves free on a plan: the walls, the way through doors, the glass of windows, the devices on walls, and the plan's own furniture. */
 export function obstaclesOf(scene) {
   const unit = scene.unitsPerMeter ?? 1, walls = scene.mountingWalls ?? scene.walls, list = [], solid = []
   for (const wall of walls) {
@@ -88,6 +89,7 @@ export function obstaclesOf(scene) {
     if (mount === 'wall') list.push(family === 'panel' ? keep('device', area(at, rotation, [-half - .2, half + .2], [-.1, .9]), .05) : keep('device', area(at, rotation, [-half - .08, half + .08], [-.1, .45]), bottom - .1))
     else list.push(keep('device', area(at, 0, [-.2, .2], [-.2, .2])))
   }
+  for (const item of scene.placedFurniture ?? []) if (item.kind !== 'rug') list.push(keep('own', cornersOf(item, scene.pixelsPerMeter).map(({ x, y }) => [x / scene.pixelsPerMeter, y / scene.pixelsPerMeter])))
   return { list, solid }
 }
 
@@ -118,7 +120,7 @@ function furnisher(room, { list, solid }) {
   const toDoor = point => doors.length ? Math.min(...doors.map(door => Math.hypot(door[0] - point[0], door[1] - point[1]))) : 2
   const middle = [0, 1].map(axis => (around[axis] + around[axis + 2]) / 2)
   const free = (corners, high, before, flat) => insideRoom(room, corners) && !blocked(local, corners, high) && (flat || !blocked(taken, corners))
-    && (!before || insideRoom(room, before) && !blocked(local.filter(item => item.kind === 'wall'), before) && !blocked(taken.filter(item => item.kind === 'piece'), before))
+    && (!before || insideRoom(room, before) && !blocked(local.filter(item => item.kind === 'wall' || item.kind === 'own'), before) && !blocked(taken.filter(item => item.kind === 'piece'), before))
   function put(piece, spot, own) {
     const { size, high, front = 0, flat } = PIECES[piece], [wide, deep] = size(own), made = PIECES[piece].free
     const corners = area(spot.at, spot.turn, [-wide / 2, wide / 2], made ? [-deep / 2, deep / 2] : [0, deep]), before = !made && front ? area(spot.at, spot.turn, [-wide / 2, wide / 2], [deep, deep + front]) : null
@@ -206,16 +208,16 @@ const SETS = {
 
 const SMALLEST = 1.2, LARGEST = 400 // square meters; outside this a room is too small, or it is not a room of a house
 /** The sample furniture of a plan, as pieces with a place in meters. `confirmed` says whether its scale is certain:
- *  without that, a bed would have the wrong size, so there is none. */
+ *  without that, a bed would have the wrong size, so there is none. A room where the Designer placed a piece gets none either. */
 export function furnishPlan(scene, confirmed) {
   if (!confirmed) return []
   const unit = scene.unitsPerMeter ?? 1, rooms = scene.rooms.filter(room => room.use)
   if (!rooms.length) return []
-  const obstacles = obstaclesOf(scene)
+  const obstacles = obstaclesOf(scene), own = (scene.placedFurniture ?? []).map(({ center }) => [center.x / scene.pixelsPerMeter, center.y / scene.pixelsPerMeter])
   return rooms.flatMap(room => {
     const shape = room.boundary.map(({ x, y }) => [x / unit, y / unit]).filter(([x, y], i, all) => { const next = all[(i + 1) % all.length]; return Math.hypot(next[0] - x, next[1] - y) > 1e-6 })
     const size = Math.abs(shape.reduce((sum, [ax, ay], i) => { const [bx, by] = shape[(i + 1) % shape.length]; return sum + ax * by - bx * ay }, 0) / 2)
-    if (shape.length < 3 || size < SMALLEST || size > LARGEST) return []
+    if (shape.length < 3 || size < SMALLEST || size > LARGEST || own.some(point => within(shape, point))) return []
     const work = furnisher(shape, obstacles)
     SETS[room.use]({ ...work, size })
     return work.done.map(piece => ({ ...piece, room: room.id }))

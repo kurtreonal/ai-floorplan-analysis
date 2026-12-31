@@ -71,6 +71,15 @@ it('knows a room by its name, and does not guess', () => {
 it('leaves a room empty when its name does not say what it is for', () => {
   expect(plan([{ name: null, shape: square(4, 4) }, { name: 'Stairs', shape: square(4, 4).map(([x, y]) => [x + 5, y]) }]).scene.furniture).toEqual([])
 })
+it('leaves a room to the Designer who placed something in it, and keeps clear of furniture that reaches into another', () => {
+  const rooms = [{ name: 'Bedroom', shape: square(4, 3.6) }, { name: 'Living room', shape: [[4, 0], [9, 0], [9, 3.6], [4, 3.6]] }], { draft } = plan(rooms), piece = (kind, spot, more) => ({ id: 'furniture-0001', kind, center: at(spot), turn_degrees: 0, ...more })
+  const show = furniture => buildPlanScene({ ...draft, furniture }, 2000, 2000, {}, SIZES), inRooms = scene => [...new Set(scene.furniture.map(({ room }) => room))]
+  expect(inRooms(show([]))).toEqual(['room-0', 'room-1'])
+  for (const kind of ['chair', 'rug']) expect(inRooms(show([piece(kind, [2, 2])]))).toEqual(['room-1'])
+  const wide = piece('meeting_table', [3.9, 1.8], { size_meters: [3, 1.2, .75] }), scene = show([wide]) // Its middle is in the bedroom.
+  expect(inRooms(scene)).toEqual(['room-1'])
+  for (const sample of scene.furniture.filter(({ piece: name }) => !PIECES[name].flat)) expect(overlap(pieceArea(sample), [[2.4, 1.2], [5.4, 1.2], [5.4, 2.4], [2.4, 2.4]].map(([x, y]) => [x + 1, y + 1])), sample.piece).toBe(false)
+})
 it('shows none without a scale that is certain', () => {
   const room = [{ name: 'Bedroom', shape: square(4, 4) }]
   expect(plan(room).scene.furniture.length).toBeGreaterThan(0)

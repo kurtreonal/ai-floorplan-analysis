@@ -7,9 +7,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 const cache = new Map()
 const loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('/studio-devices/draco/').setWorkerLimit(2))
 
+/** Reads one model file, as it was made. */
+export const readModel = url => loader.loadAsync(url).then(({ scene }) => scene)
+
 /** One model file, loaded once, with its middle at 0,0,0. Every user makes its own copy of `root`. */
 export function loadModel(url) {
-  if (!cache.has(url)) cache.set(url, loader.loadAsync(url).then(({ scene: root }) => {
+  if (!cache.has(url)) cache.set(url, readModel(url).then(root => {
     // Light goes through glass, so it throws no shadow.
     root.traverse(object => { if (object.isMesh) { object.castShadow = !/glass$/i.test(object.material.name); object.receiveShadow = true } })
     root.updateMatrixWorld(true)
