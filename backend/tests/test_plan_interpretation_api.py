@@ -889,7 +889,7 @@ class PlanInterpretationApiTests(unittest.TestCase):
         path = f"/api/floor-plans/{self.ids['floor_plan']}/interpretation"
         found = getattr(self.candidate.payload.observed_routes, "segments", [])  # wires of the drawing need an answer too
         plain = {**self._review_payload(), "observed_wiring": [*({
-            "id": wire.id, "disposition": "accepted", "points": [point.model_dump() for point in wire.points],
+            "id": wire.id, "disposition": "rejected", "points": [point.model_dump() for point in wire.points],
             "completeness": "partial", "elevation_meters": None} for wire in found), {
             "id": "manual-wiring-0001", "disposition": "added", "points": [{"x": 60, "y": 60}, {"x": 160, "y": 60}],
             "completeness": "complete", "elevation_meters": None, "height_above_floor_meters": 2.6, "path_origin": "manual"}]}
