@@ -23,7 +23,8 @@ it('shows every piece by its room, with its plan symbol and its name', () => {
   expect(onChoose.mock.calls[0][0]).toBe('bed_double_deck')
 })
 
-it.each([['bed', ['Single bed', 'Double bed', 'Double deck bed', 'Night table', 'Wardrobe', 'Chest of drawers', 'Dressing table']], ['bunk', ['Double deck bed']], ['  REF ', ['Fridge']], ['aparador', ['Wardrobe']], ['table 6', ['Dining table, 6 chairs']], ['bathroom sink', ['Wash basin']]])('finds pieces by name, room and other words for them: “%s”', (words, expected) => {
+const BEDROOM = ['Single bed', 'Double bed', 'Double deck bed', 'Night table', 'Wardrobe', 'Chest of drawers', 'Dressing table']
+it.each([['bed', ['Single bed', 'Double bed', 'Double deck bed', 'Night table']], ['Bedroom', BEDROOM], ['bedr', BEDROOM], ['bunk', ['Double deck bed']], ['  REF ', ['Fridge']], ['aparador', ['Wardrobe']], ['table 6', ['Dining table, 6 chairs']], ['bathroom sink', ['Wash basin']]])('finds pieces by name, room and other words for them: “%s”', (words, expected) => {
   list()
   find(words)
   expect(names().toSorted()).toEqual(expected.toSorted())

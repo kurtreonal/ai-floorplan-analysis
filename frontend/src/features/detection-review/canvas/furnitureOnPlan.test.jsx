@@ -106,6 +106,17 @@ describe('furniture on the plan', () => {
     expect(onToolChange).toHaveBeenCalledWith('select')
   })
 
+  it('moves from its own place with the arrow keys, and again from there', () => {
+    const { onUpdateFurniture, again } = plan({ selected: { kind: 'furniture', id: 'furniture-0002' }, tool: 'move' }), paper = document.querySelector('[data-plan]'), press = (key, times = 1) => { for (let time = 0; time < times; time++) fireEvent.keyDown(paper, { key }) }
+    paper.focus()
+    press('ArrowLeft', 3); press('Enter')
+    expect(onUpdateFurniture).toHaveBeenCalledExactlyOnceWith({ ...rug, center: { x: 220, y: 190 } })
+    const moved = { ...rug, center: { x: 210, y: 170 } }
+    again({ draft: { walls, rooms, symbols: [], wirings: [], openings: [], furniture: [bed, moved] } })
+    press('ArrowDown'); press('Enter')
+    expect(onUpdateFurniture).toHaveBeenLastCalledWith({ ...moved, center: { x: 210, y: 180 } })
+  })
+
   it('can only be looked at by someone who may not change the plan', () => {
     const { again } = plan({ readOnlyPresentation: true, selected: null })
     expect(named('furniture').konva.listening).toBe(false)

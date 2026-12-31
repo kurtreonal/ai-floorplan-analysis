@@ -249,7 +249,7 @@ export function PlanCanvas({
   /** What the tool in use does at a point of the plan, for a click and for Enter at the mark alike. */
   function act(clicked) {
     if (tool === 'move') {
-      if (movedPiece) { if (carried) onUpdateFurniture?.({ ...movedPiece, ...placeOf(hand.at(clicked), width, height) }) } else dropDevice(chosen, clicked)
+      if (movedPiece) { if (carried) onUpdateFurniture?.({ ...movedPiece, ...placeOf(hand.at(clicked), width, height) }); setMark(false) } else dropDevice(chosen, clicked)
       setPlacementPointer(null); onToolChange?.('select'); return
     }
     if (tool === 'furniture') {
@@ -318,11 +318,12 @@ export function PlanCanvas({
   }
 
   // The plan by keyboard: the arrows move a mark and Enter uses the tool there. Without a tool they move the plan.
+  // The mark starts in the middle of what is in view, and at the piece of furniture that is moved.
   function handlePlanKey(event) {
     if (event.ctrlKey || event.metaKey || event.altKey || event.target !== event.currentTarget) return
     const arrow = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key]
     if (arrow && pointing) {
-      const { scale, x, y } = stageTransform, from = mark ? mousePos : { x: (containerSize.width / 2 - x) / scale, y: (containerSize.height / 2 - y) / scale }, step = 10 / scale
+      const { scale, x, y } = stageTransform, from = mark ? mousePos : movedPiece?.center ?? { x: (containerSize.width / 2 - x) / scale, y: (containerSize.height / 2 - y) / scale }, step = 10 / scale
       const next = { x: Math.max(0, Math.min(width, from.x + arrow[0] * step)), y: Math.max(0, Math.min(height, from.y + arrow[1] * step)) }
       setMousePos(next); setMark(true)
       aim(next)
