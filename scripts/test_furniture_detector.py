@@ -1,3 +1,4 @@
+import hashlib
 import json
 import math
 import sys
@@ -123,18 +124,99 @@ def test_scoring_pairs_each_label_once_and_counts_the_rest():
     assert result["direction"]["within_45_degrees"] == 0.5                      # the toilet faces the wrong way
 
 
-def test_tally_needs_a_reader_and_real_find_numbers():
-    finds = [{"tag": "a", "finds": [{"name": "chair"}, {"name": "sofa"}, {"name": "chair"}]}, {"tag": "b", "finds": [{"name": "plant"}]}, {"tag": "c", "finds": []}]
-    pages = {"a": {"wrong": [1], "wrong_name": [], "missed": {"table": 2}, "done": True}, "b": {"wrong": [0], "wrong_name": [], "missed": {}, "done": True},
-             "c": {"wrong": [], "wrong_name": [], "missed": {}, "done": False}}
-    with pytest.raises(ValueError, match="looked_by"):
-        scoring.tally(finds, {"looked_by": "", "date": "", "pages": pages})
-    report = scoring.tally(finds, {"looked_by": "someone", "date": "today", "pages": pages})
-    assert report["pages"] == 2 and report["all"]["right"] == 2 and report["all"]["finds"] == 4 and report["all"]["labels"] == 4
-    assert report["pages_without_furniture"] == 1 and report["false_finds_on_them"] == 1
-    pages["a"]["wrong"] = [9]
-    with pytest.raises(ValueError, match="does not exist"):
-        scoring.tally(finds, {"looked_by": "someone", "date": "today", "pages": pages})
+def piece(names, box, sure=True, **more):
+    return {"names": names.split("|"), "sure": sure, "box": list(box), **more}
+
+
+def test_finds_on_a_real_page_are_judged_by_what_a_person_read_there():
+    page = {"tag": "a", "pieces": [piece("chair", (0, 0, 40, 40)), piece("armchair|chair", (100, 0, 180, 80)), piece("table", (200, 0, 300, 60)),
+                                   piece("storage|table", (400, 0, 460, 200), sure=False), piece("wash_basin", (0, 300, 200, 360), loose=True)],
+            "unread": [[0, 500, 100, 600]], "only": [[0, 0, 1000, 700]]}
+    finds = [Find("chair", 0.95, (2, 2, 42, 42)), Find("chair", 0.9, (6, 6, 34, 34)),              # the second one is on the same chair
+             Find("chair", 0.85, (110, 10, 170, 70)), Find("bed_single", 0.8, (200, 0, 300, 62)),  # either name is fine; a table is no bed
+             Find("table", 0.75, (400, 0, 460, 190)), Find("sofa", 0.7, (400, 0, 460, 190)),       # the reader was not sure, but it is no sofa
+             Find("wash_basin", 0.65, (80, 305, 140, 355)), Find("toilet", 0.6, (20, 520, 60, 580)),
+             Find("plant", 0.55, (600, 600, 640, 640)), Find("plant", 0.5, (2000, 100, 2040, 140))]
+    verdicts, found = scoring.judge_page(page, finds)
+    assert [(verdict, why) for _find, verdict, why in verdicts] == [
+        ("right", ""), ("wrong", "twice"), ("right", ""), ("wrong", "is table"), ("skip", "the reader was not sure"), ("wrong", "nothing there"),
+        ("right", ""), ("skip", "could not be read"), ("wrong", "nothing there"), ("skip", "outside the judged areas")]
+    assert set(found) == {0, 1, 4} and found[1].score == 0.85
+    assert set(scoring.judge_page(page, finds, strict=True)[1]) == {0, 1}                             # the basin only lies inside its counter
+
+
+def test_real_pages_are_summed_and_pages_without_furniture_kept_apart():
+    full = {"pieces": [piece("chair", (0, 0, 40, 40)), piece("chair", (100, 0, 140, 40)), piece("toilet", (200, 0, 240, 70)), piece("table", (300, 0, 400, 60), sure=False)]}
+    empty = {"pieces": []}
+    row = scoring.summarize_real([(full, [Find("chair", 0.9, (0, 0, 40, 40)), Find("table", 0.9, (300, 0, 400, 60)), Find("stove", 0.8, (200, 0, 240, 70))]),
+                                  (empty, [Find("shower", 0.9, (0, 0, 80, 80))])])
+    assert (row["finds_that_are_right"]["part"], row["finds_that_are_right"]["of"]) == (1, 3)      # the unsure table counts nowhere
+    assert (row["pieces_found"]["part"], row["pieces_found"]["of"]) == (1, 3) and row["finds_not_counted"] == 1
+    assert row["mean_of_pages"] == {"finds_that_are_right": 0.25, "pieces_found": 0.3333}
+    assert row["pages_without_furniture"] == 1 and row["false_finds_on_them"] == 1
+    assert row["classes"]["toilet"]["pieces_found"]["share"] == 0.0 and row["mistakes"]["stove: is toilet"] == 1
+
+
+def test_the_back_of_a_real_piece_is_compared_with_the_side_that_the_reader_saw():
+    page = {"pieces": [piece("chair", (0, 0, 40, 40), back="N"), piece("chair", (100, 0, 140, 40), back="E"), piece("chair", (200, 0, 240, 40), back="E"),
+                       piece("toilet", (300, 0, 340, 70), back="S"), piece("chair", (400, 0, 440, 40)), piece("table", (500, 0, 600, 60), back="N")]}
+    finds = [Find("chair", 0.9, (0, 0, 40, 40), (22, 2), (20, 38)), Find("chair", 0.9, (100, 0, 140, 40), (138, 20), (102, 20)),
+             Find("chair", 0.9, (200, 0, 240, 40), (202, 20), (238, 20)), Find("toilet", 0.9, (300, 0, 340, 70)),      # the wrong way, and no answer
+             Find("chair", 0.9, (400, 0, 440, 40), (420, 2), (420, 38)), Find("table", 0.9, (500, 0, 600, 60))]        # no back to compare with
+    turned = scoring.summarize_real([(page, finds)])["direction_within_45_degrees"]
+    assert (turned["part"], turned["of"]) == (2, 4)
+
+
+def reading_file(folder, pages, **more):
+    path = folder / "reading.json"
+    path.write_text(json.dumps({"kind": scoring.READING_KIND, "read_by": "someone", "date": "today", "pages": pages, **more}), encoding="utf-8")
+    return path
+
+
+def test_a_reading_needs_a_reader_known_names_and_judged_places(tmp_path):
+    page = {"tag": "a", "group": "g", "pieces": [piece("chair", (0, 0, 40, 40))]}
+    assert scoring.load_reading(reading_file(tmp_path, [page]))["pages"] == [page]
+    with pytest.raises(ValueError, match="read_by"):
+        scoring.load_reading(reading_file(tmp_path, [page], read_by=""))
+    with pytest.raises(ValueError, match="unknown name"):
+        scoring.load_reading(reading_file(tmp_path, [{**page, "pieces": [piece("piano", (0, 0, 40, 40))]}]))
+    with pytest.raises(ValueError, match="N, E, S or W"):
+        scoring.load_reading(reading_file(tmp_path, [{**page, "pieces": [piece("chair", (0, 0, 40, 40), back="top")]}]))
+    with pytest.raises(ValueError, match="outside the judged areas"):
+        scoring.load_reading(reading_file(tmp_path, [{**page, "only": [[100, 100, 200, 200]]}]))
+    with pytest.raises(ValueError, match="Not a reading"):
+        scoring.load_reading(reading_file(tmp_path, [page], kind="something else"))
+
+
+def test_pages_that_are_kept_apart_never_choose_the_threshold(tmp_path):
+    (tmp_path / "manifest.json").write_text(json.dumps({"kind": scoring.TEST_KIND, "frozen": True}), encoding="utf-8")
+    with pytest.raises(ValueError, match="frozen test"):
+        scoring.score_pages(SimpleNamespace(pages=tmp_path, sweep=[0.3]))
+    with pytest.raises(ValueError, match="kept apart"):
+        scoring.score_real(SimpleNamespace(reading=reading_file(tmp_path, [], kept_apart=True), sweep=[0.3]))
+
+
+def test_a_real_page_goes_from_its_file_to_the_report_and_the_pictures(tmp_path, monkeypatch):
+    image, truth = coloured_page(60.0)
+    source = tmp_path / "page.png"
+    source.write_bytes(cv2.imencode(".png", image)[1].tobytes())
+    page = {"tag": "one", "group": "own", "path": str(source), "sha256": hashlib.sha256(source.read_bytes()).hexdigest(), "pixels_per_meter": 60.0,
+            "pieces": [piece(name, box) for name, box in truth] + [piece("toilet", (5, 5, 40, 40))]}
+    path = reading_file(tmp_path, [page])
+    monkeypatch.setattr(scoring, "ROOT", tmp_path)
+    stand_in = reader()
+    monkeypatch.setattr(tools, "FurnitureDetector", lambda *_args, **_settings: stand_in)
+    common = ["real", "--weights", "w.pt", "--reading", str(path), "--threshold", "0.5"]
+    assert scoring.main([*common, "--output", "storage/training/a", "--pictures", "--sweep", "0.4", "0.95"]) == 0
+    folder = tmp_path / "storage" / "training" / "a"
+    report = json.loads((folder / "report.json").read_text(encoding="utf-8"))
+    group = report["groups"]["own"]
+    assert group["finds_that_are_right"]["share"] == 1.0 and group["pieces_found"]["part"] == 14 and group["pieces_found"]["of"] == 15
+    assert group["sweep"]["0.95"]["pieces_found"] == 0.0 and report["read_by"] == "someone" and "not labels" in report["warning"]
+    assert str(source) not in json.dumps(report) and (folder / "one-00.jpg").is_file()
+    source.write_bytes(b"other")
+    with pytest.raises(ValueError, match="changed since it was read"):
+        scoring.main([*common, "--output", "storage/training/b"])
 
 
 def test_results_stay_in_private_storage(tmp_path, monkeypatch):
@@ -150,7 +232,7 @@ def test_changed_test_labels_are_refused(tmp_path):
     folder = tmp_path / "pages"
     folder.mkdir()
     (folder / "pages.json").write_text("[]", encoding="utf-8")
-    (folder / "manifest.json").write_text(json.dumps({"kind": scoring.TEST_KIND, "pages_json_sha256": "0" * 64}), encoding="utf-8")
+    (folder / "manifest.json").write_text(json.dumps({"kind": scoring.TEST_KIND, "frozen": False, "pages_json_sha256": "0" * 64}), encoding="utf-8")
     with pytest.raises(ValueError, match="changed after they were frozen"):
         scoring.score_pages(type("Args", (), {"pages": folder})())
 
