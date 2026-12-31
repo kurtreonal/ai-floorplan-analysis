@@ -153,6 +153,19 @@ Enterprise license: https://www.ultralytics.com/license
 Review that license before commercial use. The trained weights are private and
 are not in this repository.
 
+The furniture detector (scripts/furniture_*.py, docs/FURNITURE_DETECTION.md) is a
+separate model that the app does not use. It is trained with the same Ultralytics
+YOLO, only on made-up plans that scripts/furniture_plans.py draws. No picture, plan
+or drawing of anyone else is in them. The words on those plans are drawn with fonts
+that come with packages on this PC. No font file is copied into this repository.
+
+matplotlib    3.11.2  Matplotlib License (BSD-compatible)  https://matplotlib.org
+  installed with ultralytics-opencv-headless; only its font files are used:
+  DejaVu Sans, DejaVu Sans Display, DejaVu Sans Mono: Bitstream Vera license, Arev
+  license, changes in the public domain, https://dejavu-fonts.github.io
+  STIXGeneral: STIX Font License, https://www.stixfonts.org
+Hershey line fonts: part of opencv-python-headless (section 3)
+
 ==============================================================================
 5. Icons
 ==============================================================================
