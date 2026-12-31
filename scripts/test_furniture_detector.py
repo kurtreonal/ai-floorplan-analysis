@@ -189,7 +189,7 @@ class StandInModel:
 def reader(looks=1, **settings):
     detector = tools.FurnitureDetector.__new__(tools.FurnitureDetector)
     detector.model, detector.device, detector.batch, detector.sha256 = StandInModel(**settings), "cpu", 4, "0" * 64
-    detector.looks = tools.FurnitureDetector.LOOKS[:looks]
+    detector.looks, detector.rest, detector.rested = tools.FurnitureDetector.LOOKS[:looks], 0.0, 0.0
     return detector
 
 
@@ -226,6 +226,19 @@ def test_the_scale_of_a_page_is_found_from_the_pieces_on_it(pixels_per_meter):
 def test_a_page_without_furniture_gives_no_scale_and_no_finds():
     finds, details = reader(picky=True).find(np.full((900, 1200, 3), 255, dtype=np.uint8))
     assert finds == [] and details["pixels_per_meter"] is None
+
+
+def test_the_rest_of_the_pc_is_not_counted_as_reading_time(monkeypatch):
+    clock = [0.0]
+    def step(seconds):
+        clock[0] += seconds
+    detector = reader()
+    detector.rest = 2.0
+    work = detector.model.predict
+    detector.model.predict = lambda tiles, **settings: (step(1.0), work(tiles, **settings))[1]
+    monkeypatch.setattr(tools, "time", SimpleNamespace(perf_counter=lambda: clock[0], sleep=step))
+    _finds, details = detector.find(coloured_page(80.0)[0], pixels_per_meter=80.0)
+    assert details["seconds"] == -(-details["tiles"] // detector.batch) and clock[0] == 3 * details["seconds"]
 
 
 def test_missing_or_other_weights_are_refused(tmp_path):

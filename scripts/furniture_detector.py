@@ -245,7 +245,8 @@ class FurnitureDetector:
 
     LOOKS = ("plain", "quarter", "mirrored", "half")
 
-    def __init__(self, weights, *, device="cpu", expected_sha256=None, batch=8, looks=1):
+    def __init__(self, weights, *, device="cpu", expected_sha256=None, batch=8, looks=1, rest=0.0):
+        """``rest``: seconds of rest per second of work, for a PC that must not get hot. Times never count the rest."""
         if not 1 <= looks <= len(self.LOOKS):
             raise ValueError(f"looks must be 1 to {len(self.LOOKS)}")
         weights = Path(weights)
@@ -261,7 +262,7 @@ class FurnitureDetector:
         self.model = YOLO(str(weights))
         if tuple(self.model.names[index] for index in sorted(self.model.names)) != CLASSES:
             raise ValueError("The weights belong to other classes.")
-        self.device, self.batch, self.looks = device, batch, self.LOOKS[:looks]
+        self.device, self.batch, self.looks, self.rest, self.rested = device, batch, self.LOOKS[:looks], rest, 0.0
 
     def see(self, image, factor):
         """Joined finds of one page at one scale, from every look."""
@@ -286,7 +287,12 @@ class FurnitureDetector:
                 if tile.shape[:2] != (TILE, TILE):
                     tile = cv2.copyMakeBorder(tile, 0, TILE - tile.shape[0], 0, TILE - tile.shape[1], cv2.BORDER_CONSTANT, value=(255, 255, 255))
                 tiles.append(np.ascontiguousarray(tile))
+            before = time.perf_counter()
             answers = self.model.predict(tiles, imgsz=TILE, conf=floor, iou=0.6, max_det=300, device=self.device, verbose=False, batch=len(tiles))
+            if self.rest:
+                pause = (time.perf_counter() - before) * self.rest
+                time.sleep(pause)
+                self.rested += pause
             for (x, y), answer in zip(group, answers, strict=True):
                 boxes = answer.boxes.cpu().numpy()
                 points = answer.keypoints.data.cpu().numpy() if answer.keypoints is not None else np.zeros((len(boxes), 2, 3))
@@ -334,16 +340,16 @@ class FurnitureDetector:
 
     def find(self, image, *, pixels_per_meter=None, threshold=THRESHOLD):
         """Return ``(finds, details)`` for one BGR page."""
-        started = time.perf_counter()
+        started = time.perf_counter() - self.rested
         given = pixels_per_meter is not None
         scale = pixels_per_meter if given else self.find_scale(image)
         details = {"scale_given": given, "pixels_per_meter": None if scale is None else round(scale, 2)}
         if scale is None:
-            return [], {**details, "seconds": round(time.perf_counter() - started, 3), "tiles": 0}
+            return [], {**details, "seconds": round(time.perf_counter() - self.rested - started, 3), "tiles": 0}
         factor = MODEL_PIXELS_PER_METER / scale
         finds = [row for row in self.see(image, factor) if row.score >= threshold]
         tiles = len(tiles_of(round(image.shape[1] * factor), round(image.shape[0] * factor))) * len(self.looks)
-        return finds, {**details, "seconds": round(time.perf_counter() - started, 3), "tiles": tiles}
+        return finds, {**details, "seconds": round(time.perf_counter() - self.rested - started, 3), "tiles": tiles}
 
 
 # ---------------------------------------------------------------- suggestions for the furniture tool
@@ -440,11 +446,12 @@ def main(argv=None) -> int:
     parser.add_argument("--threshold", type=float, default=THRESHOLD)
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--looks", type=int, default=1, help="1 to 4: also look at the page turned and mirrored, and average. Slower.")
+    parser.add_argument("--rest", type=float, default=0.0, help="Seconds of rest per second of work, so the PC stays cool.")
     parser.add_argument("--picture", type=Path, help="Write the page with the finds drawn on it.")
     args = parser.parse_args(argv)
     if args.pixels_per_meter is not None and not 5 <= args.pixels_per_meter <= 2000:
         parser.error("pixels-per-meter must be 5 to 2000")
-    detector = FurnitureDetector(args.weights, device=args.device, looks=args.looks)
+    detector = FurnitureDetector(args.weights, device=args.device, looks=args.looks, rest=args.rest)
     image = read_page(args.page)
     finds, details = detector.find(image, pixels_per_meter=args.pixels_per_meter, threshold=args.threshold)
     pieces = suggest(finds, details["pixels_per_meter"]) if finds else []

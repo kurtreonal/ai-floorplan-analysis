@@ -132,7 +132,7 @@ def score_pages(args) -> dict:
         for row in rows:
             by_group[row["group"]].append(row)
         rows = [row for group in by_group.values() for row in group[: args.limit]]
-    finder = detector_tools.FurnitureDetector(args.weights, device=args.device, expected_sha256=args.weights_sha256, looks=args.looks)
+    finder = detector_tools.FurnitureDetector(args.weights, device=args.device, expected_sha256=args.weights_sha256, looks=args.looks, rest=args.rest)
     groups, seconds, tiles, scale_errors, kept = defaultdict(list), [], [], [], []
     lowest = min(args.threshold, *args.sweep) if args.sweep else args.threshold
     for number, row in enumerate(rows):
@@ -197,7 +197,7 @@ def print_table(report):
 def look(args) -> dict:
     """Numbered pictures of real pages for a person, cut into parts that can be read."""
     listing = json.loads(args.images.read_text(encoding="utf-8"))
-    finder = detector_tools.FurnitureDetector(args.weights, device=args.device, expected_sha256=args.weights_sha256, looks=args.looks)
+    finder = detector_tools.FurnitureDetector(args.weights, device=args.device, expected_sha256=args.weights_sha256, looks=args.looks, rest=args.rest)
     result, verdicts = [], {}
     for row in listing:
         path = Path(row["path"])
@@ -265,6 +265,7 @@ def main(argv=None) -> int:
     parser.add_argument("--scale", choices=("known", "found"), default="known")
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--looks", type=int, default=1, help="1 to 4 looks at every page, turned and mirrored.")
+    parser.add_argument("--rest", type=float, default=0.0, help="Seconds of rest per second of work, so the PC stays cool. Times never count it.")
     parser.add_argument("--limit", type=int, help="Only the first pages of every group.")
     parser.add_argument("--view-scale", type=float, default=110.0, help="Pixels per metre of the pictures for a person.")
     parser.add_argument("--part", type=int, default=1500)
