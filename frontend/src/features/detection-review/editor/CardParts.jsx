@@ -7,8 +7,9 @@ import { Input } from '../../../components/ui/input.jsx'
 import { cn } from '../../../lib/utils.js'
 import { floating, PlainClose } from './pills.jsx'
 
-/** The box on the right. On a phone it is a sheet at the bottom. */
-export const cardClass = `${floating} absolute top-19.5 right-3.5 z-5 max-h-[calc(100cqh-100px)] w-75 animate-in flex-col rounded-xl shadow-[0_8px_30px_rgb(24_39_54/.13)] duration-200 ease-settle fade-in-0 @max-[1050px]/ed:top-31 @max-[1050px]/ed:max-h-[calc(100cqh-146px)] @max-[900px]/ed:inset-x-2 @max-[900px]/ed:top-auto @max-[900px]/ed:bottom-2 @max-[900px]/ed:z-7 @max-[900px]/ed:max-h-[calc(45cqh-14px)] @max-[900px]/ed:w-auto`
+/** The box on the right. On a phone it is a sheet at the bottom.
+ *  Up to 1100px the text of the bottom bar lies under it, so there it ends above that bar. */
+export const cardClass = `${floating} absolute top-19.5 right-3.5 z-5 max-h-[calc(100cqh-100px)] w-75 animate-in flex-col rounded-xl shadow-[0_8px_30px_rgb(24_39_54/.13)] duration-200 ease-settle fade-in-0 @max-[1050px]/ed:top-31 @max-[1101px]/ed:max-h-[calc(100cqh-166px)] @max-[1050px]/ed:max-h-[calc(100cqh-212px)] @max-[900px]/ed:inset-x-2 @max-[900px]/ed:top-auto @max-[900px]/ed:bottom-2 @max-[900px]/ed:z-7 @max-[900px]/ed:max-h-[calc(45cqh-14px)] @max-[900px]/ed:w-auto`
 export function EditorCard({ label, header, wide = false, closeLabel = 'Close', onClose, children }) {
   return <aside aria-label={label} data-editor-card className={cn(cardClass, 'flex', wide && 'w-92')}>
     {header}

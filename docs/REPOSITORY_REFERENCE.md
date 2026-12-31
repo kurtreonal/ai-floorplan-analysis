@@ -107,7 +107,7 @@ API access lives in `src/api/*.js`. All of them call `${VITE_API_BASE_URL}/api/.
 
 ## 6. Run and verify
 
-One command starts MySQL (if needed), the API and the frontend: `.\start-dev.cmd` (options `-NoBrowser`, `-SkipMySql`, `-XamppDir`). The manual equivalent:
+One command starts MySQL (if needed), the API and the frontend in the background, behind a VED icon beside the clock (`scripts/dev-tray.ps1`): `.\start-dev.cmd` (options `-NoBrowser`, `-SkipMySql`, `-XamppDir`, `-Restart`, `-Stop`, `-Quit`). The manual equivalent:
 
 ```powershell
 # MySQL first (XAMPP Control Panel → Start MySQL)

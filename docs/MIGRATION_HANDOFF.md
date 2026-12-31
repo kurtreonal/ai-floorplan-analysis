@@ -235,15 +235,22 @@ The pre-commit hook blocks `.env*` files and runs `scripts/validate_env.py`.
 ### 3.7 Run
 
 From the repository root, one command starts MySQL (if it isn't running), the API
-and the frontend, waits for both, and opens the app:
+and the frontend in the background, waits for both, and opens the app:
 
 ```powershell
 .\start-dev.cmd
 ```
 
-Options: `-NoBrowser`, `-SkipMySql`, `-XamppDir <path>`.
-- A server already running on its port is left alone.
-- Close a server's window to stop it.
+Options: `-NoBrowser`, `-SkipMySql`, `-XamppDir <path>`; `-Restart`, `-Stop` and `-Quit` act on
+a running stack.
+- There are no windows. A VED icon beside the clock (maybe behind the `^` arrow) shows the state
+  with a colored dot: none is running, yellow is busy, gray is stopped, red is a problem.
+- Its menu opens, restarts, stops and quits VED, shows the logs and adds a desktop shortcut. The
+  logs are `logs/dev/api.log` and `website.log`; `*.previous.log` is the run before.
+- Restart leaves MySQL running. Stop and Quit also close MySQL, but only if this icon started it.
+- A server of this folder that already runs is taken over. If another program uses the port, the
+  icon says so and leaves that program alone.
+- The code is `scripts/dev-tray.ps1`; `start-dev.ps1` only checks the setup and starts it hidden.
 - If XAMPP is not in `C:\xampp`, pass `-XamppDir`.
 - If Node.js isn't on `PATH`, the script uses the newest portable
   `%LOCALAPPDATA%\Programs\node-v*-win-x64`.
