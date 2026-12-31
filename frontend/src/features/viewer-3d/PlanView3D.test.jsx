@@ -94,3 +94,14 @@ it('has no furniture switch when a plan has none', () => {
   open()
   expect(screen.queryByRole('button', { name: 'Sample furniture' })).toBeNull()
 })
+it('shows the furniture of the plan too, keeps it when the samples are too much, and puts all of it away with one button', async () => {
+  const placedFurniture = [{ id: 'furniture-0001', kind: 'sofa', center: { x: 1, y: 1 }, turn_degrees: 0 }], both = { ...scene, placedFurniture, furniture: [{ piece: 'bed', x: 1, y: 1, turn: 0, room: 'r' }] }, shown = () => [seen.props.scene.placedFurniture.length, seen.props.furniture.length]
+  open({ scene: both })
+  expect(shown()).toEqual([1, 1]); expect(seen.props.scene).toBe(both)
+  expect(screen.getByText(/The floors and the furniture are only for show. Some of the furniture is a sample and is not part of the plan./)).toBeTruthy()
+  act(() => seen.props.onSlow()); expect(shown()).toEqual([1, 0])
+  expect(screen.getByText(/The sample furniture was turned off to keep the view smooth/)).toBeTruthy()
+  press('Save as a picture'); expect(savePicture.mock.calls[0][1]).toBe('Lakeside cottage. Planning picture. The floors and the furniture are only for show. Not an approved electrical plan.')
+  press('Furniture'); expect(shown()).toEqual([0, 0]); expect(screen.getByRole('button', { name: 'Furniture' }).getAttribute('aria-pressed')).toBe('false')
+  press('Furniture'); expect(shown()).toEqual([1, 1])
+})
