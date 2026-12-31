@@ -472,6 +472,12 @@ All outputs are planning and estimation results, not approved electrical designs
   go through it. While it shows, a note says that it is a sample and not part of the plan, and a saved
   picture says so too. It is never saved or counted, and is in no material list, estimate or report.
   When the 3D view gets slow, the furniture is the first thing that is switched off.
+- Furniture catalog, the first part of the furniture tool: 33 pieces in eight groups (bedroom, living
+  room, dining, kitchen, bathroom, work, laundry, decoration). Each piece has its usual size in
+  meters, a 3D model made for VED with Blender, and a plan symbol of the same size and direction in
+  thin gray lines, so a single bed, a double bed and a double deck bed look different in 2D and in 3D.
+  A Designer cannot place them yet. Furniture is for looks only and is in no material list, price,
+  route or report.
 
 ## Detection and processing
 

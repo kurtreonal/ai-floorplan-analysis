@@ -1,0 +1,261 @@
+{
+  "about": [
+    "The one list of furniture. The plan, the 3D view and scripts/author_furniture_models.py all read it, so a piece is the same everywhere.",
+    "size: how wide it is along the wall, how deep from the wall into the room, and how high, in meters.",
+    "place: 'wall' when its back goes against a wall, 'free' when it stands in the room.",
+    "symbol: how the plan draws it, in meters from its middle. x goes right and y goes from its back to its front, which is down on a plan while the piece is not turned. A model has the same middle and the same front.",
+    "In a symbol, 'edge' is the outline, 'lines' is what shows from above, 'signs' are the marks that plans use for what is inside, and 'dashed' is what lies above or below.",
+    "Shapes: box left back right front, then the radius of its corners, or that of the back ones and that of the front ones; round x y radius, or x y with half its width, its back and its front; line x y x y ...; shape radius x y x y ... (closed); open radius x y x y ... (not closed); leaf x y turn length width; repeat count right front shape; the name of a part, with x y turn. A turn is in degrees, clockwise on the plan."
+  ],
+  "groups": ["Bedroom", "Living room", "Dining", "Kitchen", "Bathroom", "Work", "Laundry", "Decoration"],
+  "parts": {
+    "tucked_chair": {
+      "edge": [["open", 0.05, 0.22, 0, 0.22, -0.375, -0.22, -0.375, -0.22, 0]],
+      "lines": [["line", -0.21, -0.305, 0.21, -0.305]]
+    },
+    "frost": {
+      "signs": [["line", 0, 0, 0, -0.13], ["line", -0.035, -0.12, 0, -0.085, 0.035, -0.12]]
+    },
+    "frond": {
+      "edge": [["leaf", 0, 0.05, 0, 0.3, 0.15]],
+      "signs": [["line", 0, 0.15, 0, 0.33]]
+    }
+  },
+  "pieces": [
+    {
+      "id": "bed_single", "name": "Single bed", "group": "Bedroom", "place": "wall", "size": [1, 2, 0.95], "model": "/furniture/v1/bed_single.glb",
+      "symbol": {
+        "edge": [["box", -0.5, -1, 0.5, 1, 0.02]],
+        "lines": [["line", -0.5, -0.958, 0.5, -0.958], ["box", -0.31, -0.925, 0.31, -0.51, 0.04], ["line", -0.48, -0.419, 0.48, -0.419], ["line", -0.48, -0.199, 0.48, -0.199]]
+      }
+    },
+    {
+      "id": "bed_double", "name": "Double bed", "group": "Bedroom", "place": "wall", "size": [1.5, 2.05, 1.05], "model": "/furniture/v1/bed_double.glb",
+      "symbol": {
+        "edge": [["box", -0.75, -1.025, 0.75, 1.025, 0.02]],
+        "lines": [["line", -0.75, -0.935, 0.75, -0.935], ["box", -0.685, -0.9, -0.025, -0.475, 0.04], ["box", 0.025, -0.9, 0.685, -0.475, 0.04], ["line", -0.733, -0.394, 0.733, -0.394], ["line", -0.733, -0.174, 0.733, -0.174]]
+      }
+    },
+    {
+      "id": "bed_double_deck", "name": "Double deck bed", "group": "Bedroom", "place": "wall", "size": [1.02, 2.28, 1.7], "model": "/furniture/v1/bed_double_deck.glb",
+      "symbol": {
+        "edge": [["box", -0.51, -1.14, 0.51, 0.88, 0.01], ["box", 0.04, 0.88, 0.44, 1.14]],
+        "lines": [["box", -0.47, -1.095, 0.47, 0.835], ["box", -0.3, -1.055, 0.3, -0.66, 0.04], ["repeat", 4, 0, 0.0455, ["line", 0.04, 0.941, 0.44, 0.941]]],
+        "dashed": [["line", -0.47, -0.589, 0.47, 0.835], ["line", 0.47, -0.589, -0.47, 0.835]]
+      }
+    },
+    {
+      "id": "wardrobe", "name": "Wardrobe", "group": "Bedroom", "place": "wall", "size": [1.2, 0.6, 2.05], "model": "/furniture/v1/wardrobe.glb",
+      "symbol": {
+        "edge": [["box", -0.6, -0.3, 0.6, 0.3]],
+        "lines": [["line", -0.6, 0.265, 0.6, 0.265], ["repeat", 2, 0.385, 0, ["line", -0.193, 0.265, -0.193, 0.3]]],
+        "signs": [["line", -0.57, -0.02, 0.57, -0.02], ["repeat", 9, 0.125, 0, ["line", -0.53, -0.22, -0.47, 0.18]]]
+      }
+    },
+    {
+      "id": "night_table", "name": "Night table", "group": "Bedroom", "place": "wall", "size": [0.45, 0.42, 0.88], "model": "/furniture/v1/night_table.glb",
+      "symbol": {
+        "edge": [["box", -0.225, -0.21, 0.225, 0.21, 0.01]],
+        "lines": [["round", 0, -0.03, 0.125], ["round", 0, -0.03, 0.083], ["line", -0.225, 0.18, 0.225, 0.18]]
+      }
+    },
+    {
+      "id": "chest_of_drawers", "name": "Chest of drawers", "group": "Bedroom", "place": "wall", "size": [1, 0.46, 0.84], "model": "/furniture/v1/chest_of_drawers.glb",
+      "symbol": {
+        "edge": [["box", -0.5, -0.23, 0.5, 0.23]],
+        "lines": [["line", -0.5, 0.2, 0.5, 0.2], ["line", 0, 0.2, 0, 0.23], ["line", -0.309, 0.217, -0.169, 0.217], ["line", 0.169, 0.217, 0.309, 0.217]]
+      }
+    },
+    {
+      "id": "dressing_table", "name": "Dressing table", "group": "Bedroom", "place": "wall", "size": [1, 0.8, 1.35], "model": "/furniture/v1/dressing_table.glb",
+      "symbol": {
+        "edge": [["box", -0.5, -0.4, 0.5, 0.03, 0.01], ["round", 0, 0.22, 0.18]],
+        "lines": [["box", -0.29, -0.367, 0.29, -0.345]]
+      }
+    },
+    {
+      "id": "sofa", "name": "Sofa", "group": "Living room", "place": "wall", "size": [2, 0.88, 0.8], "model": "/furniture/v1/sofa.glb",
+      "symbol": {
+        "edge": [["box", -1, -0.44, 1, 0.44, 0.05]],
+        "lines": [["line", -0.83, -0.43, -0.83, 0.43], ["line", 0.83, -0.43, 0.83, 0.43], ["line", -0.83, -0.12, 0.83, -0.12], ["repeat", 2, 0.554, 0, ["line", -0.277, -0.12, -0.277, 0.42]]]
+      }
+    },
+    {
+      "id": "sofa_corner", "name": "Corner sofa", "group": "Living room", "place": "wall", "size": [2.4, 1.75, 0.8], "model": "/furniture/v1/sofa_corner.glb",
+      "symbol": {
+        "edge": [["shape", 0.05, -1.2, -0.875, 1.2, -0.875, 1.2, 0, -0.32, 0, -0.32, 0.875, -1.2, 0.875]],
+        "lines": [["line", 1.03, -0.865, 1.03, -0.005], ["line", -1.19, 0.705, -0.33, 0.705], ["line", 1.03, -0.555, -0.88, -0.555, -0.88, 0.705], ["line", 0.355, -0.555, 0.355, -0.005], ["line", -0.32, -0.555, -0.32, 0], ["line", -0.88, -0.003, -0.32, -0.003]]
+      }
+    },
+    {
+      "id": "armchair", "name": "Armchair", "group": "Living room", "place": "wall", "size": [0.8, 0.82, 0.82], "model": "/furniture/v1/armchair.glb",
+      "symbol": {
+        "edge": [["box", -0.4, -0.41, 0.4, 0.41, 0.234, 0.04]],
+        "lines": [["open", 0.1, -0.272, 0.4, -0.272, -0.282, 0.272, -0.282, 0.272, 0.4]]
+      }
+    },
+    {
+      "id": "coffee_table", "name": "Coffee table", "group": "Living room", "place": "free", "size": [1.1, 0.6, 0.45], "model": "/furniture/v1/coffee_table.glb",
+      "symbol": {
+        "edge": [["box", -0.55, -0.3, 0.55, 0.3, 0.06]],
+        "lines": [["box", -0.5, -0.25, 0.5, 0.25, 0.03]]
+      }
+    },
+    {
+      "id": "side_table", "name": "Side table", "group": "Living room", "place": "free", "size": [0.45, 0.45, 0.52], "model": "/furniture/v1/side_table.glb",
+      "symbol": {
+        "edge": [["round", 0, 0, 0.225]],
+        "lines": [["round", 0, 0, 0.202]]
+      }
+    },
+    {
+      "id": "tv_bench", "name": "TV bench", "group": "Living room", "place": "wall", "size": [1.6, 0.42, 1.15], "model": "/furniture/v1/tv_bench.glb",
+      "symbol": {
+        "edge": [["box", -0.8, -0.21, 0.8, 0.21]],
+        "lines": [["box", -0.61, -0.0725, 0.61, -0.0325], ["line", -0.16, -0.0325, -0.16, 0.05, 0.16, 0.05, 0.16, -0.0325], ["line", -0.8, 0.18, 0.8, 0.18], ["repeat", 2, 0.544, 0, ["line", -0.272, 0.18, -0.272, 0.21]]]
+      }
+    },
+    {
+      "id": "bookshelf", "name": "Bookshelf", "group": "Living room", "place": "wall", "size": [0.8, 0.3, 1.8], "model": "/furniture/v1/bookshelf.glb",
+      "symbol": {
+        "edge": [["box", -0.4, -0.15, 0.4, 0.15]],
+        "lines": [["line", -0.378, -0.15, -0.378, 0.15], ["line", 0.378, -0.15, 0.378, 0.15]],
+        "signs": [["repeat", 6, 0.045, 0, ["line", -0.34, -0.15, -0.34, 0.05]], ["line", -0.08, -0.15, -0.04, 0.05], ["line", -0.03, -0.15, 0.01, 0.05], ["repeat", 5, 0.05, 0, ["line", 0.13, -0.15, 0.13, 0.05]]]
+      }
+    },
+    {
+      "id": "dining_set_4", "name": "Dining table, 4 chairs", "group": "Dining", "place": "free", "size": [1.2, 1.5, 0.86], "model": "/furniture/v1/dining_set_4.glb",
+      "symbol": {
+        "edge": [["tucked_chair", -0.29, -0.375, 0], ["tucked_chair", 0.29, -0.375, 0], ["tucked_chair", 0.29, 0.375, 180], ["tucked_chair", -0.29, 0.375, 180], ["box", -0.6, -0.375, 0.6, 0.375, 0.04]]
+      }
+    },
+    {
+      "id": "dining_set_6", "name": "Dining table, 6 chairs", "group": "Dining", "place": "free", "size": [2.25, 1.6, 0.86], "model": "/furniture/v1/dining_set_6.glb",
+      "symbol": {
+        "edge": [["tucked_chair", -0.35, -0.425, 0], ["tucked_chair", 0.35, -0.425, 0], ["tucked_chair", 0.75, 0, 90], ["tucked_chair", 0.35, 0.425, 180], ["tucked_chair", -0.35, 0.425, 180], ["tucked_chair", -0.75, 0, 270], ["box", -0.75, -0.425, 0.75, 0.425, 0.04]]
+      }
+    },
+    {
+      "id": "dining_set_round", "name": "Round dining table, 4 chairs", "group": "Dining", "place": "free", "size": [1.8, 1.8, 0.86], "model": "/furniture/v1/dining_set_round.glb",
+      "symbol": {
+        "edge": [["tucked_chair", 0, -0.525, 0], ["tucked_chair", 0.525, 0, 90], ["tucked_chair", 0, 0.525, 180], ["tucked_chair", -0.525, 0, 270], ["round", 0, 0, 0.57]]
+      }
+    },
+    {
+      "id": "chair", "name": "Chair", "group": "Dining", "place": "wall", "size": [0.44, 0.5, 0.86], "model": "/furniture/v1/chair.glb",
+      "symbol": {
+        "edge": [["box", -0.22, -0.25, 0.22, 0.25, 0.05]],
+        "lines": [["line", -0.21, -0.18, 0.21, -0.18]]
+      }
+    },
+    {
+      "id": "kitchen_counter", "name": "Kitchen counter", "group": "Kitchen", "place": "wall", "size": [1.2, 0.6, 0.92], "model": "/furniture/v1/kitchen_counter.glb",
+      "symbol": {
+        "edge": [["box", -0.6, -0.3, 0.6, 0.3]],
+        "lines": [["line", -0.6, -0.278, 0.6, -0.278]],
+        "dashed": [["line", -0.6, 0.253, 0.6, 0.253]]
+      }
+    },
+    {
+      "id": "kitchen_sink", "name": "Kitchen sink", "group": "Kitchen", "place": "wall", "size": [1, 0.6, 1.15], "model": "/furniture/v1/kitchen_sink.glb",
+      "symbol": {
+        "edge": [["box", -0.5, -0.3, 0.5, 0.3]],
+        "lines": [["line", -0.5, -0.278, 0.5, -0.278], ["box", -0.43, -0.2, 0.43, 0.23, 0.03], ["box", -0.4, -0.165, 0.03, 0.195, 0.06], ["round", -0.185, 0.015, 0.036], ["repeat", 6, 0.058, 0, ["line", 0.1, -0.15, 0.1, 0.18]], ["round", -0.185, -0.236, 0.025], ["line", -0.185, -0.236, -0.185, -0.05]]
+      }
+    },
+    {
+      "id": "stove", "name": "Stove", "group": "Kitchen", "place": "wall", "size": [0.6, 0.62, 0.92], "model": "/furniture/v1/stove.glb",
+      "symbol": {
+        "edge": [["box", -0.3, -0.31, 0.3, 0.31, 0.01]],
+        "lines": [["round", -0.14, -0.15, 0.1], ["round", 0.14, -0.15, 0.085], ["round", -0.14, 0.11, 0.085], ["round", 0.14, 0.11, 0.1], ["round", -0.14, -0.15, 0.056], ["round", 0.14, -0.15, 0.048], ["round", -0.14, 0.11, 0.048], ["round", 0.14, 0.11, 0.056], ["line", -0.3, 0.244, 0.3, 0.244]]
+      }
+    },
+    {
+      "id": "fridge", "name": "Fridge", "group": "Kitchen", "place": "wall", "size": [0.6, 0.68, 1.65], "model": "/furniture/v1/fridge.glb",
+      "symbol": {
+        "edge": [["box", -0.3, -0.34, 0.3, 0.34, 0.02]],
+        "lines": [["line", -0.3, 0.248, 0.3, 0.248]],
+        "signs": [["frost", 0, -0.05, 0], ["frost", 0, -0.05, 60], ["frost", 0, -0.05, 120], ["frost", 0, -0.05, 180], ["frost", 0, -0.05, 240], ["frost", 0, -0.05, 300]]
+      }
+    },
+    {
+      "id": "toilet", "name": "Toilet", "group": "Bathroom", "place": "wall", "size": [0.38, 0.7, 0.79], "model": "/furniture/v1/toilet.glb",
+      "symbol": {
+        "edge": [["box", -0.19, -0.35, 0.19, -0.154, 0.032], ["round", 0, 0.1, 0.18, 0.253, 0.25]],
+        "signs": [["round", 0, 0.105, 0.145, 0.205, 0.21]]
+      }
+    },
+    {
+      "id": "wash_basin", "name": "Wash basin", "group": "Bathroom", "place": "wall", "size": [0.6, 0.46, 1.02], "model": "/furniture/v1/wash_basin.glb",
+      "symbol": {
+        "edge": [["box", -0.3, -0.23, 0.3, 0.23, 0.03]],
+        "lines": [["round", 0, 0.035, 0.217, 0.146, 0.146], ["round", 0, 0.03, 0.024], ["round", 0, -0.17, 0.025], ["line", 0, -0.17, 0, -0.036]]
+      }
+    },
+    {
+      "id": "shower", "name": "Shower", "group": "Bathroom", "place": "wall", "size": [0.9, 0.9, 2.05], "model": "/furniture/v1/shower.glb",
+      "symbol": {
+        "edge": [["box", -0.45, -0.45, 0.45, 0.45, 0.01]],
+        "lines": [["line", -0.426, -0.438, -0.426, 0.427, 0.426, 0.427, 0.426, -0.438], ["round", 0, 0, 0.044]],
+        "signs": [["line", -0.395, -0.395, -0.035, -0.035], ["line", 0.395, -0.395, 0.035, -0.035], ["line", -0.395, 0.395, -0.035, 0.035], ["line", 0.395, 0.395, 0.035, 0.035]],
+        "dashed": [["round", 0, -0.17, 0.12]]
+      }
+    },
+    {
+      "id": "bathtub", "name": "Bathtub", "group": "Bathroom", "place": "wall", "size": [1.5, 0.75, 0.72], "model": "/furniture/v1/bathtub.glb",
+      "symbol": {
+        "edge": [["box", -0.75, -0.375, 0.75, 0.375, 0.03]],
+        "lines": [["box", -0.67, -0.3, 0.6, 0.3, 0.2], ["round", 0.4, 0, 0.032], ["round", 0.68, 0, 0.024], ["line", 0.68, 0, 0.53, 0]]
+      }
+    },
+    {
+      "id": "desk_with_chair", "name": "Desk with chair", "group": "Work", "place": "wall", "size": [1.2, 1.1, 1.16], "model": "/furniture/v1/desk_with_chair.glb",
+      "symbol": {
+        "edge": [["box", -0.6, -0.55, 0.6, 0.05, 0.01], ["box", -0.24, 0.073, 0.24, 0.523, 0.07], ["shape", 0.015, -0.205, 0.456, -0.1, 0.496, 0, 0.506, 0.1, 0.496, 0.205, 0.456, 0.205, 0.5, 0.1, 0.54, 0, 0.55, -0.1, 0.54, -0.205, 0.5], ["box", -0.3, 0.178, -0.244, 0.428, 0.014], ["box", 0.244, 0.178, 0.3, 0.428, 0.014]],
+        "lines": [["box", -0.27, -0.444, 0.27, -0.416], ["box", -0.21, -0.2, 0.21, -0.07, 0.012]]
+      }
+    },
+    {
+      "id": "meeting_table", "name": "Meeting table, 8 chairs", "group": "Work", "place": "free", "size": [3.2, 1.9, 0.86], "model": "/furniture/v1/meeting_table.glb",
+      "symbol": {
+        "edge": [["repeat", 3, 0.75, 0, ["tucked_chair", -0.75, -0.575, 0]], ["tucked_chair", 1.225, 0, 90], ["repeat", 3, 0.75, 0, ["tucked_chair", -0.75, 0.575, 180]], ["tucked_chair", -1.225, 0, 270], ["box", -1.225, -0.575, 1.225, 0.575, 0.12]],
+        "lines": [["box", -0.45, -0.06, 0.45, 0.06]]
+      }
+    },
+    {
+      "id": "filing_cabinet", "name": "Filing cabinet", "group": "Work", "place": "wall", "size": [0.46, 0.62, 1.33], "model": "/furniture/v1/filing_cabinet.glb",
+      "symbol": {
+        "edge": [["box", -0.23, -0.31, 0.23, 0.31]],
+        "lines": [["line", -0.23, 0.27, 0.23, 0.27], ["line", -0.075, 0.3, 0.075, 0.3]],
+        "signs": [["line", -0.23, -0.31, 0.23, 0.27], ["line", 0.23, -0.31, -0.23, 0.27]]
+      }
+    },
+    {
+      "id": "washing_machine", "name": "Washing machine", "group": "Laundry", "place": "wall", "size": [0.56, 0.58, 0.98], "model": "/furniture/v1/washing_machine.glb",
+      "symbol": {
+        "edge": [["box", -0.28, -0.29, 0.28, 0.29, 0, 0.03]],
+        "lines": [["line", -0.28, -0.165, 0.28, -0.165], ["round", 0, 0.06, 0.205], ["round", 0, 0.06, 0.166], ["round", 0.17, -0.225, 0.032], ["repeat", 4, 0.06, 0, ["round", -0.22, -0.225, 0.011]]]
+      }
+    },
+    {
+      "id": "laundry_sink", "name": "Laundry sink", "group": "Laundry", "place": "wall", "size": [0.6, 0.55, 1.08], "model": "/furniture/v1/laundry_sink.glb",
+      "symbol": {
+        "edge": [["box", -0.3, -0.275, 0.3, 0.275, 0.02]],
+        "lines": [["box", -0.255, -0.165, 0.255, 0.235, 0.05], ["line", 0.029, -0.165, 0.029, 0.235], ["repeat", 6, 0, 0.055, ["line", 0.05, -0.1, 0.235, -0.1]], ["round", -0.1085, 0.035, 0.036], ["round", -0.11, -0.222, 0.025], ["line", -0.11, -0.222, -0.11, -0.042]]
+      }
+    },
+    {
+      "id": "rug", "name": "Rug", "group": "Decoration", "place": "free", "size": [2.3, 1.6, 0.015], "model": "/furniture/v1/rug.glb",
+      "symbol": {
+        "edge": [["box", -1.09, -0.8, 1.09, 0.8]],
+        "lines": [["box", -0.98, -0.69, 0.98, 0.69], ["box", -0.9, -0.61, 0.9, 0.61], ["repeat", 20, 0, 0.08, ["line", -1.15, -0.76, -1.09, -0.76]], ["repeat", 20, 0, 0.08, ["line", 1.09, -0.76, 1.15, -0.76]]]
+      }
+    },
+    {
+      "id": "plant", "name": "Plant", "group": "Decoration", "place": "wall", "size": [0.7, 0.7, 1.2], "model": "/furniture/v1/plant.glb",
+      "symbol": {
+        "edge": [["frond", 0, 0, 0], ["frond", 0, 0, 47], ["frond", 0, 0, 90], ["frond", 0, 0, 134], ["frond", 0, 0, 180], ["frond", 0, 0, 226], ["frond", 0, 0, 270], ["frond", 0, 0, 316]]
+      }
+    }
+  ]
+}
