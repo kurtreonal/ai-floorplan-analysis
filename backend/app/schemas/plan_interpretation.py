@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, Stri
 from app.ai.floor_plan_interpretation.candidate import FloorPlanInterpretationCandidate
 from app.geometry.canonical import FLOOR_FINISHES
 from app.geometry.device_mounting import VED_CENTER_HEIGHTS
+from app.geometry.furniture import FURNITURE_KINDS
 
 
 Finite = Annotated[StrictInt | StrictFloat, Field(ge=0, le=1_000_000, allow_inf_nan=False)]
@@ -150,6 +151,28 @@ class PlanOpeningReview(PlanSchema):
         value = handler(self)
         for key in ('sill_height_meters', 'top_height_meters', 'swing'):
             if getattr(self, key) is None: value.pop(key, None)
+        return value
+
+
+FurnitureSide = Annotated[StrictInt | StrictFloat, Field(ge=.1, le=10, allow_inf_nan=False)]
+FurnitureHeight = Annotated[StrictInt | StrictFloat, Field(ge=.005, le=5, allow_inf_nan=False)]  # A rug is almost flat.
+
+
+class PlanFurniture(PlanSchema):
+    """A piece of furniture on the plan. Only a look: never a material, a quantity, a price or part of a route."""
+    id: Annotated[str, Field(pattern=r"^furniture-[0-9]{4}$")]
+    kind: Literal[FURNITURE_KINDS]
+    center: PlanPoint
+    # Clockwise on the plan. With 0 its back is up and its front is down.
+    turn_degrees: Annotated[StrictInt | StrictFloat, Field(ge=0, lt=360, allow_inf_nan=False)]
+    # Width, depth and height, only when a Designer changed them. Unset means the usual size of its kind.
+    size_meters: tuple[FurnitureSide, FurnitureSide, FurnitureHeight] | None = None
+    source: Literal['manual', 'detected']
+
+    @model_serializer(mode='wrap')
+    def omit_usual_size(self, handler):
+        value = handler(self)
+        if self.size_meters is None: value.pop('size_meters', None)
         return value
 
 
@@ -333,6 +356,7 @@ class WorkingCopyDraft(PlanSchema):
     wirings: list[dict[str, Any]]
     openings: list[dict[str, Any]]
     proposals: list[dict[str, Any]] = []  # Copies made before T6.2 have none.
+    furniture: list[dict[str, Any]] = []  # And none made before the furniture tool.
 
 
 class WorkingCopyRequest(PlanSchema):
@@ -377,6 +401,7 @@ class PlanReviewRequest(PlanSchema):
     scale_evidence: Annotated[list[PlanScaleEvidenceReview], Field(max_length=2048)] = []
     observed_wiring: Annotated[list[PlanObservedWiringReview], Field(max_length=2048)] = []
     generated_wiring: Annotated[list[PlanGeneratedWiringReview], Field(max_length=2048)] = []
+    furniture: Annotated[list[PlanFurniture], Field(max_length=1000)] = []
     checklist: PlanCompletenessChecklist | None = None
     # Kept only so stored documents and internal callers that send null still validate.
     # Dataset approval is PRE10 authority: an assigned VED AI Dataset Approver records
@@ -426,6 +451,7 @@ class PlanReviewResponse(PlanSchema):
     scale_evidence: list[PlanScaleEvidenceReview] = []
     observed_wiring: list[PlanObservedWiringReview] = []
     generated_wiring: list[PlanGeneratedWiringReview] = []
+    furniture: list[PlanFurniture] = []
     checklist: PlanCompletenessChecklist | None = None
     dataset_approval: PlanDatasetApprovalDecision | None = None
     created_at: datetime

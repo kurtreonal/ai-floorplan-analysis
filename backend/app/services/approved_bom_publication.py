@@ -35,7 +35,8 @@ def preview(review,run):
     from app.schemas import plan_interpretation as schema
     from app.services.interpretation_records import _review_document
     saved=_review_document(review)
-    data={key:value for key,value in saved.items() if key in schema.PlanReviewRequest.model_fields}
+    # Furniture is only a look, so it has no part in what is counted and priced here.
+    data={key:value for key,value in saved.items() if key in schema.PlanReviewRequest.model_fields and key!='furniture'}
     for key,model in [('walls',schema.PlanWallReview),('rooms',schema.PlanRoomReview),('symbols',schema.PlanSymbolReview),('observed_wiring',schema.PlanObservedWiringReview),('generated_wiring',schema.PlanGeneratedWiringReview)]:
         data[key]=[{k:v for k,v in item.items() if k in model.model_fields} for item in saved.get(key,[])]
     data.update(candidate_run_id=run.candidate_run_id,expected_revision_number=review.revision_number,review_complete=False,approved_for_layout=False,dataset_approval=None,evidence_notes='BOM captured from an Admin-approved saved draft.')

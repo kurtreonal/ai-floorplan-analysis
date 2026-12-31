@@ -476,8 +476,11 @@ All outputs are planning and estimation results, not approved electrical designs
   room, dining, kitchen, bathroom, work, laundry, decoration). Each piece has its usual size in
   meters, a 3D model made for VED with Blender, and a plan symbol of the same size and direction in
   thin gray lines, so a single bed, a double bed and a double deck bed look different in 2D and in 3D.
-  A Designer cannot place them yet. Furniture is for looks only and is in no material list, price,
-  route or report.
+- The server saves furniture with the plan: which piece, where it stands, how it is turned, and its own
+  size if someone changed it. It refuses anything else, and more than 1,000 pieces. The furniture stays
+  when the plan is analyzed again, and the Client and the Admin get it with the plan. A plan without
+  furniture is stored exactly as before. A Designer cannot place pieces on the screen yet. Furniture is
+  for looks only and is in no material list, price, route or report.
 
 ## Detection and processing
 

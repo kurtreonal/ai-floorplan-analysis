@@ -188,14 +188,17 @@ def test_client_admin_designer_role_flow_over_http(flow):
     # The look of a floor (V5) is kept, sent and published with the plan; it is never on a list or priced.
     hall = dict(id='manual-room-0001', disposition='added', name='Hall', floor_finish='carpet',
                 boundary=[dict(x=x, y=y) for x, y in ((300.0, 500.0), (1300.0, 500.0), (1300.0, 800.0), (300.0, 800.0))])
+    # So is furniture.
+    bed = dict(id='furniture-0001', kind='bed_double', center=dict(x=500.0, y=650.0), turn_degrees=90, size_meters=[1.8, 2.05, 1.05], source='manual')
     review = dict(candidate_run_id=run_id, expected_revision_number=None, review_complete=False,
                   approved_for_layout=False, wall_thickness_meters=None, wall_height_meters=None,
                   evidence_notes='Designer-drawn blank plan for the role-flow test.', walls=[], rooms=[hall],
-                  symbols=outlets, observed_wiring=[wire])
+                  symbols=outlets, observed_wiring=[wire], furniture=[bed])
     saved = ok(designer.post(f'/api/floor-plans/{plan_id}/interpretation/reviews', json=review), 201)
     revision = saved['review']['revision_number']
     assert revision == 1 and len(saved['review']['symbols']) == 2
-    assert client.post(f'/api/floor-plans/{plan_id}/interpretation/reviews', json=review).status_code == 403
+    for reader in (client, admin):  # they only look at a plan
+        assert reader.post(f'/api/floor-plans/{plan_id}/interpretation/reviews', json={**review, 'expected_revision_number': revision, 'furniture': []}).status_code == 403
 
     # The Designer's planning BOM names its source plan, not its database id (A-14).
     sources = ok(designer.get(f'/api/projects/{project_id}/bom'))['planning']['sources']
@@ -295,7 +298,9 @@ def test_client_admin_designer_role_flow_over_http(flow):
     stored_bom.document = captured_document
     flow['db'].flush()
     assert sent_plan['layouts'][0]['draft']['rooms'] == view['layouts'][0]['draft']['rooms'] == [hall]
-    assert 'carpet' not in str(view['estimate'])
+    shown_bed = {key: value for key, value in bed.items() if key != 'source'}
+    assert sent_plan['layouts'][0]['draft']['furniture'] == view['layouts'][0]['draft']['furniture'] == [shown_bed]
+    assert not any(word in str(view['estimate']) for word in ('carpet', 'bed_double', 'furniture'))
     # The Client's copy adds only the comparison with the allocated budget.
     comparison = view['estimate'].pop('budget_comparison')
     # The Client approves this version once; the Admin sees it and the stage moves (T4.1).

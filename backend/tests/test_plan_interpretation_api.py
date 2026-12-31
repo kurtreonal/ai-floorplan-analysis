@@ -561,9 +561,12 @@ class PlanInterpretationApiTests(unittest.TestCase):
         self.assertIsNone(self.client.get(self._copy_url()).json())
         saved = self.client.put(self._copy_url(), json=self._copy(" half typed "))
         self.assertEqual((saved.status_code, saved.json()["version"]), (200, 1), saved.text)
-        self.assertEqual(self.client.put(self._copy_url(), json=self._copy("newer", expected=1)).json()["version"], 2)
+        self.assertEqual(self.client.get(self._copy_url()).json()["draft"]["furniture"], [])
+        newer, sofa = self._copy("newer", expected=1), {"id": "furniture-0001", "kind": "sofa", "center": {"x": 9, "y": 9}}
+        newer["draft"]["furniture"] = [sofa]
+        self.assertEqual(self.client.put(self._copy_url(), json=newer).json()["version"], 2)
         back = self.client.get(self._copy_url()).json()
-        self.assertEqual((back["version"], back["draft"]["rooms"][0]["name"]), (2, "newer"))
+        self.assertEqual((back["version"], back["draft"]["rooms"][0]["name"], back["draft"]["furniture"]), (2, "newer", [sofa]))
         # It is not a version of the plan: nothing was saved, counted or reported.
         self.assertIsNone(self.client.get(f"/api/floor-plans/{self.ids['floor_plan']}/interpretation").json()["review"])
         for user, expected in (("other", 404), ("admin", 403)):
@@ -878,6 +881,65 @@ class PlanInterpretationApiTests(unittest.TestCase):
                   "expected_layout_version_number": None, "idempotency_key": str(uuid4())})
         self.assertEqual(layout.status_code, 201, layout.text)
         self.assertEqual([room.get("floor_finish") for room in layout.json()["geometry"]["rooms"]], ["dark_tile"])
+
+    def test_furniture_is_saved_with_the_plan_and_changes_nothing_else(self):
+        from app.services.approved_bom_publication import preview
+        from app.services.approved_draft_presentation import geometry_document
+        self._login()
+        path = f"/api/floor-plans/{self.ids['floor_plan']}/interpretation"
+        found = getattr(self.candidate.payload.observed_routes, "segments", [])  # wires of the drawing need an answer too
+        plain = {**self._review_payload(), "observed_wiring": [*({
+            "id": wire.id, "disposition": "accepted", "points": [point.model_dump() for point in wire.points],
+            "completeness": "partial", "elevation_meters": None} for wire in found), {
+            "id": "manual-wiring-0001", "disposition": "added", "points": [{"x": 60, "y": 60}, {"x": 160, "y": 60}],
+            "completeness": "complete", "elevation_meters": None, "height_above_floor_meters": 2.6, "path_origin": "manual"}]}
+        bed = {"id": "furniture-0001", "kind": "bed_double_deck", "center": {"x": 120.5, "y": 80}, "turn_degrees": 90, "source": "manual"}
+        desk = {"id": "furniture-0002", "kind": "desk_with_chair", "center": {"x": 400, "y": 300}, "turn_degrees": 12.5,
+                "size_meters": [1.4, 1.2, 1.16], "source": "detected"}
+
+        versions = []
+
+        def save(furniture, revision=None):
+            return self.client.post(f"{path}/reviews", json={**plain, **furniture, "expected_revision_number": revision})
+
+        def stored():
+            with Session(self.engine) as session:
+                review = session.scalar(select(FloorPlanInterpretationReview).order_by(FloorPlanInterpretationReview.id.desc()).limit(1))
+                self.assertEqual(preview(review, session.get(FloorPlanInterpretationRun, self.ids["run"])).furniture, [])
+                return review.review_json, review.review_sha256
+
+        def counted():
+            shown, bom = self.client.get(path).json(), self.client.get(f"/api/projects/{self.ids['project']}/bom").json()
+            self.assertTrue(bom["planning"]["items"])
+            bom["planning"].pop("calculated_at")
+            versions.extend(source.pop("review_revision") for source in bom["planning"]["sources"])
+            return bom, shown["generated_wiring"], shown["observed_wiring"]
+
+        for wrong in ([bed, {**desk, "id": bed["id"]}], [{**bed, "center": {"x": 401, "y": 80}}], [{**bed, "kind": "throne"}], [bed, "sofa"],
+                      [{**bed, "id": f"furniture-{number:04d}"} for number in range(1001)]):
+            self.assertEqual(save({"furniture": wrong}).status_code, 422)
+        self.assertEqual(save({"furniture": [bed, bed]}).json()["detail"]["error"]["code"], "DUPLICATE_FURNITURE_IDENTITY")
+        # Without furniture a plan is stored letter by letter as before there was any, also when the editor sends an empty list.
+        self.assertEqual(save({}).status_code, 201)
+        before, amounts = stored(), counted()
+        self.assertNotIn("furniture", before[0])
+        self.assertEqual(save({"furniture": []}, 1).status_code, 201)
+        self.assertEqual(stored(), before)
+        saved = save({"furniture": [bed, desk]}, 2)
+        self.assertEqual(saved.status_code, 201, saved.text)
+        self.assertEqual(self.client.get(path).json()["review"]["furniture"], [bed, desk])
+        document = json.loads(stored()[0])
+        self.assertEqual({**document, "furniture": None}, {**json.loads(before[0]), "furniture": None})
+        self.assertEqual((counted(), versions), (amounts, [1, 3]))  # a newer version with the same materials, lengths, prices and wires
+        # The Client and the Admin see where it stands, and not where it comes from.
+        self.assertEqual(geometry_document(document)["furniture"], [{key: value for key, value in piece.items() if key != "source"} for piece in (bed, desk)])
+        self.assertNotIn("furniture", geometry_document(json.loads(before[0])))
+        layout = self.client.post(
+            f"/api/projects/{self.ids['project']}/floors/{self.ids['floor']}/floor-plans/{self.ids['floor_plan']}/interpretation/layout",
+            json={"candidate_run_id": self.candidate.provenance.candidate_run_id, "review_revision_number": 3,
+                  "expected_layout_version_number": None, "idempotency_key": str(uuid4())})
+        self.assertEqual(layout.status_code, 201, layout.text)
+        self.assertNotIn("furniture", layout.text)  # the measured geometry has none
 
     def test_device_move_remove_reload_preserves_revision_and_canonical_exclusion(self):
         self._login()
