@@ -13,7 +13,7 @@ go in one conduit; the app marks these counts as estimates until then (`HOMERUN_
 
 | Suite | Result |
 |---|---|
-| Frontend (`npm.cmd test`) | **1738 passed, 0 failed**; all 191 test files load |
+| Frontend (`npm.cmd test`) | **1756 passed, 0 failed**; all 191 test files load |
 | Frontend lint and build | PASS |
 | Backend (isolated DB) | **2291 passed**, 4 skipped, 0 failed |
 | Scripts (`backend\.venv\Scripts\python.exe -m pytest scripts`) | **302 passed**, 0 failed |
