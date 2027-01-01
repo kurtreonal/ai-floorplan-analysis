@@ -3,9 +3,10 @@
 The thesis panel's revision list has 23 manuscript items (M1–M23) and 27 system items
 (S1–S27). This document turns every item into a ticket.
 
-**Status on 27 December 2026:** Phases 0 to 6 are done: T0.1–T0.4, T1.1–T1.4, T2.1–T2.4,
-T3.1–T3.4, T4.1–T4.2, T5.1–T5.2 and T6.1–T6.3. VED still has to enter and confirm the
-placement rules (Q1). Each ticket below says when it was done.
+**Status on 1 January 2027:** T0.1–T0.4, T1.1–T1.4, T2.1–T2.4, T3.1–T3.4, T4.1–T4.2,
+T5.1–T5.2 and T6.1–T6.3 are done. T6.4 (room templates) is planned. 37 placement rules are
+saved as "Reference" since 31 December 2026, and VED still has to confirm them (Q1). Each
+ticket below says when it was done.
 
 The source list is the panel's Revisions List Form (kept locally as
 `docs/VED-Revisions-List.pdf`, not committed because it names the team and adviser).
@@ -455,7 +456,7 @@ labor; R2 updates it.
 - Proposals are kept in their own list, `proposed_symbols`, beside `symbols`. The material list,
   the wiring, the 3D view and the Client's plan read `symbols` only, so none of them can count a
   proposal. An Admin does not receive them.
-- Q1 also names room templates. No ticket covers them and they are not built.
+- Q1 also names room templates: see T6.4.
 
 **T6.3 Suggestion when a device is placed** (S26, S27) — depends on T6.1; **done 27 December 2026**
 - After `onPlaceDevice` in `PlanEditorPage.jsx`, show a non-blocking hint from a
@@ -463,6 +464,37 @@ labor; R2 updates it.
 - Acceptance: hints only show rule text from the database.
 - The hint is in the placed device's card, in 2D and in 3D. It shows the active rules about that
   device in the room it is in, and nothing when there are none or the server does not answer.
+
+**T6.4 Room templates** (Q1) — depends on T6.2 and on the furniture suggestions in the scan, because both change the plan editor; **planned 1 January 2027, not started**
+- Why: on an empty plan, "Draw a room" gives only an outline with a name. The walls, the door and the
+  window are drawn one by one. Q1 says that the Designer can also pick a room template.
+- "Draw a room" in the tool bar opens a list: "Draw your own", and ready rooms, each with a small
+  picture and its size.
+  - Home: Bedroom, Master bedroom, Living room, Dining room, Kitchen, Toilet and bath, Laundry, Garage.
+  - Work and school: Office, Meeting room, Classroom, Clinic, Lobby, Hallway, Storage, Electrical room.
+- The Designer can type another width and length first. The room follows the pointer in its real size,
+  R turns it, a click places it and Esc puts it back, as with furniture.
+- A placed room has four walls, a name, its door and usually a window. They are normal parts of the
+  plan, so each one can be changed, moved or removed later. One undo takes the whole room back.
+- Rooms side by side share their wall. `addConnectedWall` refuses a wall that lies on another one, so
+  the part that is there already is used and only the rest is added.
+- The names have the words that the placement rules look for, so "Suggest devices" works in these
+  rooms at once. A second bedroom is called "Bedroom 2".
+- The sizes are usual ones to start from, none below the minimum room sizes in the National Building
+  Code of the Philippines (PD 1096). The Designer sets the real size.
+- It needs the scale of the plan, as furniture does. A blank plan has one from the start.
+- No new table, server address or package. The templates are part of the website, and a plan is saved
+  as before.
+- Not part of it: templates that VED makes itself, rooms that are not rectangles, and whole houses.
+- Acceptance:
+  1. Every template, also turned and with another size, gives the right walls, room, door and window to
+     the millimeter, and is the same after saving and opening the plan again.
+  2. Rooms side by side never have a double wall, on all four sides and with different lengths.
+  3. A room that would lie on another room or outside the sheet is not placed, and a short message says why.
+  4. "Suggest devices" gives devices in the rooms whose names the rules know.
+  5. The flat plan and 3D show the same room. Placing one adds nothing to the material list.
+  6. It works with the mouse, with the keyboard and on a phone.
+  7. All screen tests, server tests, lint and build pass, and no older test is weakened.
 
 ### Phase 7 — Manuscript and diagrams
 
@@ -498,7 +530,7 @@ diagrams describe the final system. Chapter edits go through
 
 | # | Question | Owner | Blocks |
 |---|---|---|---|
-| Q1 | Placement rules; meaning of "blank floor plan". **Answered 16 Dec 2026: an empty workspace. The Designer enters rooms and sizes (or picks a room template), then the AI places devices. Rules start from Philippine Electrical Code minimums, labelled as references for VED to confirm. Every placement is a proposal to accept.** | VED / User | T6.1–T6.3 |
+| Q1 | Placement rules; meaning of "blank floor plan". **Answered 16 Dec 2026: an empty workspace. The Designer enters rooms and sizes (or picks a room template), then the AI places devices. Rules start from Philippine Electrical Code minimums, labelled as references for VED to confirm. Every placement is a proposal to accept.** | VED / User | T6.1–T6.4 |
 | Q2 | What a quotation is. **Decided 16 Dec 2026 (left to the developer): the quotation is generated from the saved estimate (materials + labor + add-on + markup) and becomes binding when the Client accepts it.** | User | T3.3 |
 | Q3 | Is a site visit always required? **Answered 16 Dec 2026: always required before an estimate is released to the Client.** | User | T3.2 |
 | Q4 | What the "extra charges" are. **Answered 16 Dec 2026: a percentage add-on to the material estimate, set by Admin and included in the final bid.** | User | T2.4, T3.4 |
