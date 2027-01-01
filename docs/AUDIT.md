@@ -77,5 +77,5 @@ stage is in `project_workflow_events`.
 
 ## 6. Planned work (tracked elsewhere)
 
-- Panel revisions: `docs/PANEL_REVISIONS_PLAN.md`.
+- Panel revisions: `docs/PANEL_REVISIONS_PLAN.md`. T6.4 (room templates) is the next ticket.
 - Symbol detection on complex scans: `docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`.

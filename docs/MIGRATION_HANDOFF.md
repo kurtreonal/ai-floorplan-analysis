@@ -362,7 +362,8 @@ Git history.
 - **Panel revisions:** the thesis panel's 27 system items are planned as tickets in
   `docs/PANEL_REVISIONS_PLAN.md`. All 11 open questions were answered on 16 December
   2026. Phases 0 to 5 (T0.1–T0.4, T1.1–T1.4, T2.1–T2.4, T3.1–T3.4, T4.1–T4.2, T5.1–T5.2) and
-  T6.1–T6.3 are done. VED still has to enter and confirm the placement rules.
+  T6.1–T6.3 are done. T6.4 (room templates) is planned. 37 placement rules are saved as
+  "Reference" since 31 December 2026, and VED still has to confirm them.
 
 - **Local VLM migration:** retired on 16 December 2026, with its gateway, training and
   evaluation code (in Git history). The branch name is historical. The production
