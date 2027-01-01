@@ -2,12 +2,15 @@
 // Its relative units and boundary extrusions must never enter canonical saves.
 import { draftWiringScene } from './draftWiringScene.js'
 import { openingWall } from '../../geometry/openings.js'
+import { furniturePiece } from '../furniture/catalog.js'
 import { floorOf } from '../viewer-3d/floorLook.js'
 import { furnishPlan, roomUse } from '../viewer-3d/furnishRooms.js'
 import { withOpenings } from '../viewer-3d/wallCuts.js'
 import {sceneWallTopology} from '../../geometry/wallTopology.js'
 import {withMountingDefaults} from './deviceMounting.js'
 import { roomMeasurements } from './roomMeasurements.js'
+
+const NONE = []
 /** A room whose outline crosses itself or leaves the page has no floor to show. */
 export const roomShows = (room, width, height) => room.boundary.length >= 3 && room.boundary.length <= 512 && room.boundary.every(({ x, y }) => Number.isFinite(x) && Number.isFinite(y) && x >= 0 && y >= 0 && x <= width && y <= height) && isSimpleBoundary(room.boundary)
 
@@ -100,6 +103,13 @@ export const sizesEstimated = sizes => Boolean(sizes?.estimated || sizes?.height
 /** Whether the plan has a scale that nobody guessed. Only then does sample furniture have its true size beside the walls. */
 export const scaleConfirmed = sizes => sizes?.pixels_per_meter > 0 && !sizes.estimated
 
+/** The plan's own furniture. It has its real size, so it shows only on a plan with a scale. */
+function ownFurniture({ furniture = NONE }, scale) {
+  if (!(scale > 0)) return NONE
+  const known = furniture.filter(({ kind }) => furniturePiece(kind))
+  return known.length === furniture.length ? furniture : known
+}
+
 /** A saved plan in 3D, the same for the Designer, the Client and the Admin. Without a scale the long side counts as 40 m.
  *  That is only for how the picture looks, never a measurement. */
 export function buildPlanScene(draft, width, height, presentations, sizes) {
@@ -107,5 +117,6 @@ export function buildPlanScene(draft, width, height, presentations, sizes) {
   const scene = buildDraftRoomScene(draft, width, height, (sizes?.ceiling_height_meters ?? 3) * 10 / long, presentations, { longSideMeters: 40, pixelsPerMeter: scale,
     floorElevationMeters: sizes?.floor_elevation_meters, serviceHeightAboveFloor: sizes?.service_height_above_floor_meters, automaticHeights: sizes?.height_mode === 'automatic',
     mountingDefaults: sizes?.mounting_defaults, openingDefaults: sizes?.opening_defaults, planningMountingHeights: sizes?.mounting_defaults })
-  return { ...scene, furniture: furnishPlan(scene, scaleConfirmed(sizes)) }
+  const furnished = { ...scene, placedFurniture: ownFurniture(draft, scale) }
+  return { ...furnished, furniture: furnishPlan(furnished, scaleConfirmed(sizes)) }
 }

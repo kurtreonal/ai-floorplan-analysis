@@ -28,7 +28,7 @@ Three roles, all enforced by FastAPI:
 |---|---|
 | `backend/` | FastAPI API (`app/`), pytest suite (`tests/`), `requirements.txt` (API venv, Python 3.13) and `requirements-vlm-training.txt` (separate Python 3.11 env for offline VLM experiments only) |
 | `frontend/` | React 19 + Vite 8 single-page app, JavaScript/JSX only (no TypeScript). Konva for 2D, Three.js / React Three Fiber for 3D, Vitest + Testing Library for tests |
-| `scripts/` | Environment validation, isolated test runner, private-transfer create/restore, DB provisioning and maintenance, dataset preparation, detector training/evaluation, catalog tools |
+| `scripts/` | Environment validation, isolated test runner, private-transfer create/restore, DB provisioning and maintenance, dataset preparation, detector training/evaluation, catalog tools, Blender models |
 | `docs/` | Feature docs, plans and guides, plus thesis deliverables: DFD/ERD/Gantt sources, manuscript and presentations |
 | `fixtures/` | Small synthetic test fixtures |
 | `models/` | Git-ignored local model files: `models/yolo/` (older detector path) and `models/vlm/` (retired experiment) |
@@ -77,6 +77,7 @@ The core data contract is **canonical geometry**: verified walls, rooms, symbols
 | Finding walls | `ai/wall_detection/`: `detector.py` runs it; `strokes.py`, `paired_bands.py` and `outlines.py` hold the rules; `results.py` holds the result and its errors |
 | Reviewing a plan | `services/interpretation_records.py` reads it, `interpretation_review_service.py` saves a review, `approved_layout_service.py` makes the canonical layout |
 | Planning BOM | `services/draft_bom_service.py` puts it together from `draft_takeoff.py` (counts and lengths), `wire_conduit_choices.py`, `draft_prices.py` and `paper_scale.py` |
+| Furniture | `frontend/src/features/furniture/`: `catalog.json` is the only place that describes a piece (name, size, model, plan symbol), and `symbol.js` turns its shapes into lines. The models are in `frontend/public/furniture/`, made by `scripts/author_furniture_models.py` from the same catalog; `catalog.test.js` checks that model, symbol and catalog match. `placing.js` says where a piece stands and how it goes against a wall, for 2D and 3D alike. The plan draws it with `detection-review/canvas/FurnitureLayer.jsx`; its list and its card are `editor/FurnitureFlyout.jsx` and `editor/FurnitureCard.jsx`. In 3D, `viewer-3d/furnitureModels.js` loads the models, and `PlacedFurniture3D.jsx` shows and moves them. `viewer-3d/furnishRooms.js` chooses sample furniture for a room by its name, and `landing/houseModel.js` furnishes the house on the landing page, with the same models. On the server, `geometry/furniture.py` lists the same ids and `PlanFurniture` in `schemas/plan_interpretation.py` checks a piece; it is saved in the review of the plan, not in the canonical layout |
 | 2D plan canvas | `frontend/src/features/detection-review/canvas/`: one file per layer (paper, rooms, walls, wires, devices, tools), `useCanvasView.js` for zoom and `useCanvasKeys.js` for the keyboard |
 
 ## 4. Frontend map

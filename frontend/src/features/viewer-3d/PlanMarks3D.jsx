@@ -1,10 +1,8 @@
 import { useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Vector3 } from 'three'
-import { deviceSign, nameSign } from './planMarks.js'
+import { deviceSign, nameSign, pixel } from './planMarks.js'
 
-/** The size a sprite needs to be one pixel high on the screen, at any distance. */
-const pixel = (camera, height) => 2 * Math.tan(camera.fov * Math.PI / 360) / height
 const SIZES = { plain: 27, selected: 42, ask: 44 }
 const nothing = () => null
 

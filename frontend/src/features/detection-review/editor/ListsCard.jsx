@@ -4,6 +4,8 @@ import { Input } from '../../../components/ui/input.jsx'
 import { NativeSelect } from '../../../components/ui/native-select.jsx'
 import { openingWidth } from '../../../geometry/openings.js'
 import { compareLabels } from '../../../utils/listOrder.js'
+import { furniturePiece } from '../../furniture/catalog.js'
+import { FurnitureSymbol } from '../../furniture/FurnitureSymbol.jsx'
 import { count } from '../../admin/catalogWords.js'
 import { acceptRoutes, confirmPanels, isHomerun } from '../homerunRoutes.js'
 import { roomAt } from '../deviceScores.js'
@@ -13,7 +15,7 @@ import { wallLength } from '../wallDrawing.js'
 import { formatWallMeasure } from '../wallMeasurements.js'
 import { applyWireEdits } from '../wireJunctions.js'
 import { wirePlanMeasure } from '../wireLength.js'
-import { isSelected } from '../workspaceSelection.js'
+import { isSelected, listOf } from '../workspaceSelection.js'
 import { isSuggestion } from '../openingSuggestions.js'
 import { Note, SmallButton } from './CardParts.jsx'
 import { LISTS } from './editorWords.js'
@@ -47,6 +49,7 @@ function listRows({ kind, draft, otherFloors, presentations, scores, toCheck, sc
     return (draft.openings || []).filter(live).map(item => ({ id: item.id, title: item.unsure ? 'Door or window' : `${item.kind === 'door' ? 'Door' : 'Window'} ${++names[item.kind]}`, waits: isSuggestion(item), note: isSuggestion(item) ? 'Suggested' : formatWallMeasure(openingWidth(item), scale, unit) }))
   }
   if (kind === 'wall') return draft.walls.filter(live).map((wall, index) => ({ id: wall.id, title: `Wall ${index + 1}`, note: formatWallMeasure(wallLength(wall), scale, unit) }))
+  if (kind === 'furniture') return draft.furniture.map(item => ({ id: item.id, piece: furniturePiece(item.kind), title: furniturePiece(item.kind)?.name || 'Furniture', place: roomAt(item.center, draft.rooms) })).sort((one, other) => compareLabels(one.place || '', other.place || '') || compareLabels(one.title, other.title))
   return draft.rooms.filter(live).map(room => ({ id: room.id, title: room.name || 'Room without a name', note: scale > 0 ? roomMeasurementLabels(roomMeasurements(room.boundary, scale), unit).area : '' }))
 }
 
@@ -72,7 +75,7 @@ export function ItemsList({ editor, kind, onKind, find, onFind, onSuggest, onPla
   const mark = (wires, disposition) => { const ids = new Set(wires.map(wire => wire.id)); editWireNetwork(current => applyWireEdits(current, current.wirings.map(wire => ids.has(wire.id) ? { ...wire, disposition } : wire))) }
   return <>
     <div className="flex flex-col gap-2">
-      <label className="sr-only" htmlFor={`${id}-kind`}>What to list</label><NativeSelect id={`${id}-kind`} value={kind} onChange={event => { onKind(event.target.value); onFind('') }}>{LISTS.map(([value, label]) => <option key={value} value={value}>{label}, {(draft[`${value}s`] || []).filter(live).length}</option>)}</NativeSelect>
+      <label className="sr-only" htmlFor={`${id}-kind`}>What to list</label><NativeSelect id={`${id}-kind`} value={kind} onChange={event => { onKind(event.target.value); onFind('') }}>{LISTS.map(([value, label]) => <option key={value} value={value}>{label}, {(draft[listOf(value)] || []).filter(live).length}</option>)}</NativeSelect>
       <label className="sr-only" htmlFor={`${id}-find`}>Find in this list</label><Input id={`${id}-find`} type="search" autoComplete="off" placeholder="Find by name or room" value={find} onChange={event => onFind(event.target.value)}/>
     </div>
     {kind === 'symbol' && toCheck.length > 0 && <ProblemRow actions={<Small onClick={() => locateItem({ kind: 'symbol', id: toCheck[0].id })}>Show</Small>}><b>{toCheck.length}</b> {toCheck.length === 1 ? 'device' : 'devices'} to check</ProblemRow>}
@@ -89,13 +92,14 @@ export function ItemsList({ editor, kind, onKind, find, onFind, onSuggest, onPla
       <ul className="m-0 list-none p-0">{group.rows.map(row => <li key={row.id} className="[content-visibility:auto] [contain-intrinsic-size:auto_48px]">
         <button type="button" data-item={row.id} aria-pressed={isSelected(selected, row.kind || kind, row.id)} onClick={event => locateItem({ kind: row.kind || kind, id: row.id }, event)} className="flex min-h-12 w-full cursor-pointer items-center gap-2.5 rounded-md border-0 bg-transparent px-1.5 py-1 text-left text-base leading-snug text-foreground transition-colors duration-150 hover:bg-accent focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring aria-pressed:bg-[#e3edff] aria-pressed:shadow-[inset_0_0_0_2px_#2563eb]">
           {row.picture !== undefined && <KindPicture legendId={row.picture}/>}
+          {row.piece && <span className="grid size-8 shrink-0 place-items-center"><FurnitureSymbol piece={row.piece} style={{ width: 30 * Math.min(1, row.piece.size[0] / row.piece.size[1]), height: 30 * Math.min(1, row.piece.size[1] / row.piece.size[0]) }}/></span>}
           <span className="min-w-0 flex-1 wrap-anywhere">{row.title}{row.place && <span className="block text-[15px] text-muted-foreground">{row.place}</span>}</span>
           {row.note && (row.waits ? <Badge variant="warning">{row.note}</Badge> : <span className="shrink-0 text-[15px] whitespace-nowrap text-muted-foreground">{row.note}</span>)}
         </button>
       </li>)}</ul>
     </section>)}
-    {!matches.length && <Note>{words.length ? `Nothing matches “${find.trim()}”.` : { symbol: 'No devices on this plan yet. Choose “Add a device” on the left.', wiring: 'No wires on this plan yet. Choose “Draw a wire” on the left.', wall: 'No walls on this plan yet. Choose “Draw a wall” on the left.', opening: 'No doors or windows on this plan yet. Choose “Add a door or window” on the left.', room: 'No rooms on this plan yet. Choose “Draw a room” on the left.' }[kind]}</Note>}
+    {!matches.length && <Note>{words.length ? `Nothing matches “${find.trim()}”.` : { symbol: 'No devices on this plan yet. Choose “Add a device” on the left.', wiring: 'No wires on this plan yet. Choose “Draw a wire” on the left.', wall: 'No walls on this plan yet. Choose “Draw a wall” on the left.', opening: 'No doors or windows on this plan yet. Choose “Add a door or window” on the left.', room: 'No rooms on this plan yet. Choose “Draw a room” on the left.', furniture: 'No furniture on this plan yet. Choose “Add furniture” on the left.' }[kind]}</Note>}
     {canEdit && kind === 'symbol' && onSuggest && <SmallButton id="suggest-devices" className="self-start" onClick={onSuggest}>Suggest devices</SmallButton>}
-    {canEdit && !['symbol', 'opening'].includes(kind) && <SmallButton className="self-start" onClick={() => addEntity(kind)}>Add a {kind === 'wiring' ? 'wire' : kind} in the middle</SmallButton>}
+    {canEdit && !['symbol', 'opening', 'furniture'].includes(kind) && <SmallButton className="self-start" onClick={() => addEntity(kind)}>Add a {kind === 'wiring' ? 'wire' : kind} in the middle</SmallButton>}
   </>
 }

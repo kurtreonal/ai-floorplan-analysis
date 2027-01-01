@@ -21,8 +21,8 @@ import { SuggestDialog } from './SuggestDialog.jsx'
 
 const HELP = {
   help: ['Help with this screen', [['Height', 'From the finished floor to the middle of the device.'], ['Route', 'The path a wire follows, with every drop down the wall.'], ['Separate wires', 'How many single wires follow the route. A 10 m route with 3 wires needs 30 m of wire.'], ['Conduit', 'The pipe around the wires.'], ['Score', 'How sure the software is about a device, from 0 to 1. Compare a low one with the drawing.']]],
-  keys: ['Keyboard shortcuts', [['Ctrl + Z', 'Undo'], ['Ctrl + Y', 'Redo'], ['Ctrl + S', 'Save'], ['Delete', 'Remove what is selected'], ['Esc', 'Stop drawing'], ['Tab, then arrows', 'Move the mark while you draw, or turn the 3D view'], ['Enter', 'Place it there'], ['Shift + click', 'Select more than one']]],
-  move3d: ['How to move in 3D', [['Drag', 'Turn the building'], ['Drag a device', 'Move it. Hold Alt to move one on a wall up or down'], ['Shift + drag, or right-drag', 'Move sideways'], ['Scroll', 'Zoom'], ['Arrow keys', 'Turn, after you select the view with Tab'], ['W A S D', 'Move'], ['Q and E', 'Go down and up'], ['A room, then Look inside', 'Go close to that room']]],
+  keys: ['Keyboard shortcuts', [['Ctrl + Z', 'Undo'], ['Ctrl + Y', 'Redo'], ['Ctrl + S', 'Save'], ['Delete', 'Remove what is selected'], ['Esc', 'Stop drawing'], ['Tab, then arrows', 'Move the mark while you draw, or turn the 3D view'], ['Enter', 'Place it there'], ['R', 'Turn the furniture. Shift + R turns it back'], ['Ctrl + C, Ctrl + V', 'Copy a device or furniture'], ['Shift + click', 'Select more than one']]],
+  move3d: ['How to move in 3D', [['Drag', 'Turn the building'], ['Drag a device', 'Move it. Hold Alt to move one on a wall up or down'], ['Drag the furniture you chose', 'Move it. Pull the round knob in front of it to turn it'], ['Shift + drag, or right-drag', 'Move sideways'], ['Scroll', 'Zoom'], ['Arrow keys', 'Turn, after you select the view with Tab'], ['W A S D', 'Move'], ['Q and E', 'Go down and up'], ['A room, then Look inside', 'Go close to that room']]],
 }
 
 function InfoDialog({ title, returnTo, onClose, actions, children }) {
@@ -64,7 +64,7 @@ function SendDialog({ editor, admin, version, onSend, returnTo, onClose }) {
   return <FormDialog title={`Send version ${version} to ${admin}?`} submit="Send for review" keep="Keep editing" busy={busy} error={error} returnTo={returnTo} onClose={onClose} onSubmit={() => run(async () => { await onSend(note.trim()); onClose() })}>
     <DetailsList items={[
       submission.submission?.status === 'returned' && submission.submission.message && [`What ${submission.submission.decided_by_name || 'the Admin'} asked for`, submission.submission.message],
-      ['On the plan', listed([count(devices.length, 'device', 'devices'), count(draft.wirings.filter(live).length, 'wire', 'wires'), count(draft.rooms.filter(live).length, 'room', 'rooms')])],
+      ['On the plan', listed([count(devices.length, 'device', 'devices'), count(draft.wirings.filter(live).length, 'wire', 'wires'), count(draft.rooms.filter(live).length, 'room', 'rooms'), draft.furniture?.length > 0 && count(draft.furniture.length, 'piece of furniture', 'pieces of furniture')].filter(Boolean))],
       changes && ['Devices you worked on', changes], toCheck.length > 0 && ['Still open', count(toCheck.length, 'device to check', 'devices to check')],
       draft.proposals?.length > 0 && ['Suggested devices', `${draft.proposals.length} without your answer. They are not part of what you send.`],
       ['Total materials', totals.length ? <b>{totals.join(' and ')}</b> : 'Not known yet'],

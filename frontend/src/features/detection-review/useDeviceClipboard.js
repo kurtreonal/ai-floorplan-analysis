@@ -36,7 +36,8 @@ export function pastedDevice(snapshot, draft, plane, id, pointer = null) {
   return null
 }
 
-export function useDeviceClipboard({ sourceKey, draft, selected, plane, disabled, onPaste }) {
+/** Ctrl + C and Ctrl + V for a device, and for a piece of furniture. Devices are pasted at the pointer, so only on the flat plan. */
+export function useDeviceClipboard({ sourceKey, draft, selected, plane, disabled, flat = true, onPaste }) {
   const clipboard = useRef(null)
   useEffect(() => {
     function shortcut(event) {
@@ -45,14 +46,15 @@ export function useDeviceClipboard({ sourceKey, draft, selected, plane, disabled
         || event.target?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return
       const key = event.type === 'copy' ? 'c' : event.type === 'paste' ? 'v' : event.key.toLowerCase()
       if (key === 'c' && window.getSelection()?.toString()) return
-      if (key === 'c' && selected?.kind === 'symbol' && draft && !disabled) {
-        const snapshot = deviceClipboardSnapshot(draft.symbols.find(s => s.id === selected.id))
+      const { kind } = selected || {}
+      if (key === 'c' && (kind === 'furniture' || kind === 'symbol' && flat) && draft && !disabled) {
+        const snapshot = kind === 'furniture' ? draft.furniture.find(piece => piece.id === selected.id) : deviceClipboardSnapshot(draft.symbols.find(s => s.id === selected.id))
         if (!snapshot) return
-        clipboard.current = { sourceKey, snapshot }
+        clipboard.current = { sourceKey, kind, snapshot }
         event.preventDefault()
-      } else if (key === 'v' && clipboard.current?.sourceKey === sourceKey && draft && plane && !disabled) {
+      } else if (key === 'v' && clipboard.current?.sourceKey === sourceKey && (flat || clipboard.current.kind === 'furniture') && draft && plane && !disabled) {
         event.preventDefault()
-        onPaste(clipboard.current.snapshot)
+        onPaste(clipboard.current)
       }
     }
     window.addEventListener('keydown', shortcut)
@@ -63,5 +65,5 @@ export function useDeviceClipboard({ sourceKey, draft, selected, plane, disabled
       window.removeEventListener('copy', shortcut)
       window.removeEventListener('paste', shortcut)
     }
-  }, [sourceKey, draft, selected, plane, disabled, onPaste])
+  }, [sourceKey, draft, selected, plane, disabled, flat, onPaste])
 }

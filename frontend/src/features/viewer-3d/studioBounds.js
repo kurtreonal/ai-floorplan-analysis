@@ -16,6 +16,7 @@ export function studioBounds(scene) {
     }
   }
   for (const symbol of scene?.symbols || []) add(symbol.position)
+  for (const { center } of scene?.placedFurniture || []) add([center.x * scene.sourceScale, scene.elevation, center.y * scene.sourceScale])
   for (const room of scene?.rooms || []) for (const p of room.boundary) add([p.x, scene.elevation, p.y])
   for (const wire of scene?.draftWires || []) for (const p of wire.points || []) add(p)
   for (const segment of scene?.routeSegments || []) { add(segment.start); add(segment.end) }

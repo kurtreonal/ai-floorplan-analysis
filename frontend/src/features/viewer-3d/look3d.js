@@ -4,6 +4,7 @@ import { CanvasTexture, CustomBlending, OneFactor, SRGBColorSpace, ZeroFactor } 
 
 export const WARM = '#ffb46b', LENS = '#ffd9a8', NIGHT = '#151515'
 export const SURFACE = { plaster: '#e6dfd1', slab: '#3a3732' }
+export const GLASS = { color: '#a9bcc6', roughness: .06, transparent: true, opacity: .22, depthWrite: false }
 /** Wiring is drawn as pipes with swept bends, in meters. Only for the look: it says nothing about the size of a conduit. */
 export const PIPE = { radius: .018, bend: .13, glow: .32 }
 export const LIGHT = {

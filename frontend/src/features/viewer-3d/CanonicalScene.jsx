@@ -13,9 +13,9 @@ import {JoinedWallMesh} from './JoinedWallMesh.jsx'
 import { RoomNames } from './PlanMarks3D.jsx'
 import { FloorShade3D } from './FloorShade3D.jsx'
 import { isLamp, isLit } from './lamps.js'
-import { Furniture3D } from './Furniture3D.jsx'
-import { pieceArea } from './furnishRooms.js'
-import { PIECES } from './furniturePieces.js'
+import { SampleFurniture3D } from './FurnitureModels3D.jsx'
+import { furniturePiece } from '../furniture/catalog.js'
+import { floorOf } from './furnitureModels.js'
 import { floorPicture } from './floorFinish.js'
 import { floorRoughness, floorSide } from './floorLook.js'
 import { FLOOR_LAYERS, PIPE } from './look3d.js'
@@ -56,7 +56,7 @@ function RoomOutline({ room, elevation, unit }) {
 }
 
 export function CanonicalScene({ scene, showRoof = false, selectedItems=[], selectedSymbolId, selectedWallId, onSelectSymbol, onSelectWall, onMoveSymbol, movingId=null, onPressSymbol, onSymbolMenu, onDraggingChange,
-  wallMode='full',wallTop=null,bounds,showArchitecture=true,showDevices=true,showWiring=true,products={},asks=null,signs=false,night=false,lights=null,furniture=NONE,onSelectRoom,onSelectOpening }) {
+  wallMode='full',wallTop=null,bounds,showArchitecture=true,showDevices=true,showWiring=true,products={},asks=null,signs=false,night=false,lights=null,furniture=NONE,liftedId=null,onSelectRoom,onSelectOpening }) {
   const walls=useMemo(()=>wallTop==null ? scene.walls : scene.walls.map(wall=>lowWall(wall,scene.elevation+wallTop)).filter(Boolean),[scene.walls,scene.elevation,wallTop])
   const unit=scene.unitsPerMeter ?? 1,standing=scene.mountingWalls ?? scene.walls
   // The look of the landing page, where the walls make room for the view.
@@ -64,7 +64,9 @@ export function CanonicalScene({ scene, showRoof = false, selectedItems=[], sele
   const inside=useMemo(()=>planInside(standing,unit),[standing,unit])
   // Walls that do not go round the plan say nothing about its shape: then the floor lies under all of them.
   const between=useMemo(()=>inside.closed ? inside.floor : scene.rooms.length || !inside.whole ? [] : [inside.whole],[inside,scene.rooms.length])
-  const under=useMemo(()=>furniture.filter(({piece})=>!PIECES[piece].free).map(piece=>pieceArea(piece).map(([x,y])=>[x*unit,y*unit])),[furniture,unit])
+  // What stands at a wall has a soft shade at its foot. A table stands on legs, and a rug lies flat.
+  const under=useMemo(()=>[...furniture,...(scene.placedFurniture ?? NONE).filter(({id})=>id!==liftedId)].filter(({kind})=>furniturePiece(kind).place==='wall')
+    .map(item=>floorOf(item,{sourceScale:scene.sourceScale,unitsPerMeter:unit})),[furniture,unit,scene.placedFurniture,scene.sourceScale,liftedId])
   const chosen=(kind,id)=>(kind==='wall' && id===selectedWallId) || selectedItems.some(item=>item.kind===kind && item.id===id)
   const runs=useMemo(()=>{
     const routes=new Map()
@@ -108,7 +110,7 @@ export function CanonicalScene({ scene, showRoof = false, selectedItems=[], sele
       product={products[symbol.id]} lit={isLamp(symbol) ? isLit(lights,symbol.id) : undefined} sign={signs ? asks?.has(symbol.id) ? 'ask' : 'plain' : null}
       selected={(selectedSymbolId === symbol.id || selectedItems.some(item=>item.kind==='symbol' && item.id===symbol.id))} onSelect={onSelectSymbol} onMove={symbol.id===movingId ? onMoveSymbol : undefined} onPress={onPressSymbol} onMenu={onSymbolMenu} onDraggingChange={onDraggingChange} />)}
     {signs && showArchitecture && <RoomNames rooms={scene.rooms} elevation={scene.elevation} onSelect={onSelectRoom}/>}
-    {furniture.length>0 && <Furniture3D pieces={furniture} elevation={scene.elevation} unit={unit}/>}
+    {furniture.length>0 && <SampleFurniture3D pieces={furniture} scene={scene}/>}
     {showArchitecture && scene.rooms.filter(room => chosen('room', room.id)).map(room => <RoomOutline key={room.id} room={room} elevation={scene.elevation} unit={unit}/>)}
   </group>
 }

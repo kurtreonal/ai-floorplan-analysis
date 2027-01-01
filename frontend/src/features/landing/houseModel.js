@@ -1,17 +1,18 @@
-// The sample house as Three.js objects: walls, floors, furniture, conduit and the VED device models.
-// Everything but the devices is made here in code. Plan x and y become x and z; heights go up.
+// The sample house as Three.js objects: walls, floors, conduit, and the models of the furniture and the VED devices.
+// Walls, floors and conduit are made here in code. Plan x and y become x and z; heights go up.
 import {
   Box3, BoxGeometry, CanvasTexture, CurvePath, DoubleSide, EdgesGeometry, Group, LineBasicMaterial,
-  LineCurve3, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, QuadraticBezierCurve3, ShaderMaterial,
+  LineCurve3, LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, QuadraticBezierCurve3, ShaderMaterial,
   SRGBColorSpace, TubeGeometry, Vector3,
 } from 'three'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { furniturePiece } from '../furniture/catalog.js'
+import { cornersOf, sizeOf } from '../furniture/placing.js'
 import { chanceFrom, drawPlanks, drawTiles } from '../viewer-3d/floorLook.js'
-import { collector, GLASS, STUFF } from '../viewer-3d/furniture.js'
-import { drawPieces } from '../viewer-3d/furniturePieces.js'
-import { LENS, PIPE, SURFACE } from '../viewer-3d/look3d.js'
+import { FURNITURE_LOOK, loadFurniture, matrixOf, standOf } from '../viewer-3d/furnitureModels.js'
+import { readModel } from '../viewer-3d/loadModel.js'
+import { GLASS, LENS, PIPE, SURFACE } from '../viewer-3d/look3d.js'
 import { CUT, HOUSE, WALL_PARTS, conduit, heightOf, onWall } from './house.js'
 
 const SILL = 0.85, HEAD = 2.1
@@ -20,14 +21,28 @@ export const place = (x, y, height = 0) => new Vector3(x - HOUSE.width / 2, heig
 // Every surface is of one kind, two-sided or see-through, without reflections of the surroundings.
 // A browser needs time to prepare for each kind it meets, and the page must not freeze.
 const plain = (color, roughness = 0.85, more) => new MeshStandardMaterial({ color, roughness, side: DoubleSide, ...more })
-const materials = () => ({
-  plaster: plain(SURFACE.plaster, 0.94), slab: plain(SURFACE.slab, 0.95), glass: plain(GLASS.color, GLASS.roughness, GLASS),
-  ...Object.fromEntries(Object.entries(STUFF).map(([name, [color, roughness]]) => [name, plain(color, roughness)])),
-})
+const materials = () => ({ plaster: plain(SURFACE.plaster, 0.94), slab: plain(SURFACE.slab, 0.95), trim: plain('#f2efe8', 0.5), glass: plain(GLASS.color, GLASS.roughness, GLASS) })
+
+/** Collects boxes by what they are made of. A box stands on `height`, with its middle at x, y of the plan. */
+function collector() {
+  const shapes = new Map()
+  return {
+    box(name, [wide, deep, high], [x, y, height = 0], { turn = 0, soft = 0.02 } = {}) {
+      const box = soft ? new RoundedBoxGeometry(wide, high, deep, 3, Math.min(soft, wide / 2.01, deep / 2.01, high / 2.01)) : new BoxGeometry(wide, high, deep), at = place(x, y, height + high / 2)
+      shapes.set(name, [...(shapes.get(name) ?? []), (box.index ? box.toNonIndexed() : box).rotateY(turn).translate(at.x, at.y, at.z)])
+    },
+    meshes: palette => [...shapes].map(([name, list]) => {
+      const mesh = new Mesh(mergeGeometries(list), palette[name])
+      mesh.castShadow = name !== 'glass'
+      mesh.receiveShadow = true
+      return mesh
+    }),
+  }
+}
 
 // ---- Floor: planks and tiles, with soft shade along the walls and under the furniture ----------
 const DOTS = 190 // per meter
-function drawFloor(shade) {
+function drawFloor() {
   const canvas = document.createElement('canvas'), pen = canvas.getContext('2d')
   canvas.width = HOUSE.width * DOTS
   canvas.height = HOUSE.depth * DOTS
@@ -44,36 +59,57 @@ function drawFloor(shade) {
   pen.filter = `blur(${0.12 * DOTS}px)`
   pen.fillStyle = 'rgb(20 12 6 / .55)'
   for (const { vertical, across, from, to, kind } of WALL_PARTS) if (kind === 'wall' || kind === 'window') pen.fillRect(...(vertical ? [across - 0.14, from, 0.28, to - from] : [from, across - 0.14, to - from, 0.28]))
-  for (const [w, d, x, y] of shade) pen.fillRect(x - w / 2, y - d / 2, w, d)
+  for (const item of FURNITURE) if (item.kind !== 'rug') {
+    const part = furniturePiece(item.kind).place === 'wall' ? 1 : 0.65 // less under a table on legs
+    pen.beginPath()
+    for (const { x, y } of cornersOf({ ...item, size_meters: sizeOf(item).map(value => value * part) }, 1)) pen.lineTo(x, y)
+    pen.fill()
+  }
   const texture = new CanvasTexture(canvas)
   texture.colorSpace = SRGBColorSpace
   texture.anisotropy = 8
   return texture
 }
 
-// ---- Furniture. It leaves every device and doorway free. The pieces are those of the plans in 3D. ----
-const LEFT = Math.PI / 2, RIGHT = -Math.PI / 2, BOTTOM = Math.PI // the wall that a piece stands against; without one, the top wall
-const FURNITURE = [
+// ---- Furniture: the models of the plans in 3D. It leaves every device and doorway free. ----------
+/** Where each piece has its middle, in meters, and its turn in degrees. With 0 its back is at the top of the plan. */
+export const FURNITURE = [
   // Bedroom 1
-  { piece: 'bed', wide: 1.6, x: 1.95, y: 0.08 }, { piece: 'nightTable', lamp: true, x: 0.86, y: 0.08 }, { piece: 'nightTable', lamp: true, x: 3.04, y: 0.08 }, { piece: 'drawers', x: 0.08, y: 2.9, turn: LEFT },
+  ['bed_double', 1.95, 1.115], ['night_table', 0.935, 0.3], ['night_table', 2.965, 0.3], ['chest_of_drawers', 0.32, 2.9, 270],
   // Bedroom 2
-  { piece: 'bed', wide: 1.1, cover: 'sage', x: 5.95, y: 0.08 }, { piece: 'desk', x: 7.52, y: 2.85, turn: RIGHT }, { piece: 'nightTable', x: 5.08, y: 0.08 },
+  ['bed_single', 5.95, 1.09], ['night_table', 5.185, 0.3], ['desk_with_chair', 6.96, 2.85, 90],
   // Bathroom
-  { piece: 'shower', x: 10.42, y: 0.08 }, { piece: 'toilet', x: 8.5, y: 0.08 }, { piece: 'basin', x: 10.92, y: 2.2, turn: RIGHT },
+  ['shower', 10.46, 0.54], ['toilet', 8.5, 0.44], ['wash_basin', 10.68, 2.2, 90],
   // Living room
-  { piece: 'rug', x: 5.45, y: 6.05 }, { piece: 'sofa', x: 5.5, y: 7.92, turn: BOTTOM }, { piece: 'lowTable', x: 5.45, y: 6.15 }, { piece: 'tvBench', x: 6.45, y: 3.68 },
-  { piece: 'armchair', x: 0.967, y: 5.005, turn: 1.1 }, { piece: 'sideTable', x: 1.5, y: 6.1 }, { piece: 'plant', x: 0.5, y: 7.27 },
+  ['rug', 5.45, 6.05, 0, [2.9, 2, 0.015]], ['sofa', 5.5, 7.47, 180], ['coffee_table', 5.45, 6.15], ['tv_bench', 6.45, 3.9],
+  ['armchair', 1.34, 5.2, 297], ['side_table', 1.5, 6.1], ['plant', 0.46, 7.5],
   // Kitchen
-  { piece: 'counter', long: 2.94, x: 9.44, y: 7.92, turn: BOTTOM }, { piece: 'fridge', x: 10.92, y: 3.43, turn: RIGHT }, { piece: 'diningTable', x: 9.3, y: 5.55 },
-]
-const SHADE = [[1.8, 2.2, 1.95, 1.18], [1.3, 2.2, 5.95, 1.18], [2.2, 1, 5.5, 7.4], [1.2, 0.7, 5.45, 6.15], [1.9, 0.5, 6.45, 3.95], [3, 0.7, 9.44, 7.6], [1.3, 1.3, 9.3, 5.55], [0.8, 0.8, 1.3, 5.15], [0.5, 1.1, 10.62, 2.2], [0.5, 1.2, 0.34, 2.9], [0.6, 1.2, 7.2, 2.85], [0.8, 0.7, 10.56, 3.43]]
+  ['kitchen_counter', 8.71, 7.61, 180], ['kitchen_sink', 9.81, 7.61, 180], ['stove', 10.61, 7.6, 180], ['fridge', 10.57, 3.43, 90], ['dining_set_round', 9.3, 5.55],
+].map(([kind, x, y, turn = 0, size]) => ({ kind, center: { x, y }, turn_degrees: turn, ...size && { size_meters: size } }))
+
+/** The furniture as one shape, and one more for its glass. */
+export async function buildFurniture() {
+  const parts = { solid: [], glass: [] }, group = new Group(), corner = new Matrix4().setPosition(place(0, 0))
+  await Promise.all(FURNITURE.map(async item => {
+    const there = corner.clone().multiply(matrixOf(standOf(item, { sourceScale: 1 })))
+    for (const [look, shape] of Object.entries(await loadFurniture(item.kind))) parts[look].push(shape.clone().applyMatrix4(there))
+  }))
+  for (const [look, shapes] of Object.entries(parts)) if (shapes.length) {
+    const mesh = new Mesh(mergeGeometries(shapes), FURNITURE_LOOK[look])
+    shapes.forEach(shape => shape.dispose())
+    mesh.castShadow = look === 'solid'
+    mesh.receiveShadow = true
+    group.add(mesh)
+  }
+  return group
+}
 
 // ---- The house ----------------------------------------------------------------------------------
 const NOWHERE = () => new ShaderMaterial({ vertexShader: 'void main(){gl_Position=vec4(2.,2.,2.,1.);}', fragmentShader: 'void main(){discard;}' })
 
-/** Walls, floors and furniture. `watch(camera)` clears the outer walls that would hide the rooms. */
+/** Walls and floors. `watch(camera)` clears the outer walls that would hide the rooms. */
 export function buildHouse() {
-  const house = new Group(), palette = materials(), low = collector(place), owned = [...Object.values(palette)]
+  const house = new Group(), palette = materials(), low = collector(), owned = [...Object.values(palette)]
   const wall = HOUSE.wall, span = ({ vertical, across, from, to }, thick = wall) => [vertical ? [thick, to - from] : [to - from, thick], vertical ? [across, (from + to) / 2] : [(from + to) / 2, across]]
   const block = (into, name, part, bottom, top, thick, soft = 0) => { const [size, at] = span(part, thick); into.box(name, [...size, top - bottom], [...at, bottom], { soft }) }
   // Frame and glass of a window between two heights.
@@ -99,17 +135,16 @@ export function buildHouse() {
     const shade = kind === 'wall' ? 0 : above
     casters.push(new BoxGeometry(size[0], HOUSE.ceiling + 0.3 - shade, size[1]).translate(spot.x, (HOUSE.ceiling + 0.3 + shade) / 2, spot.z))
     if (outside) {
-      const key = outside.join(), side = sides.get(key) ?? { outside, into: collector(place) }
+      const key = outside.join(), side = sides.get(key) ?? { outside, into: collector() }
       sides.set(key, side)
       block(side.into, 'plaster', part, above, HOUSE.ceiling)
       if (kind === 'window') window(side.into, part, CUT, HEAD, true)
     }
   }
   low.box('slab', [HOUSE.width + 0.7, HOUSE.depth + 0.7, 0.3], [HOUSE.width / 2, HOUSE.depth / 2, -0.32], { soft: 0.03 })
-  drawPieces(low, FURNITURE)
   const rooms = low.meshes(palette)
 
-  const floor = new Mesh(new PlaneGeometry(HOUSE.width, HOUSE.depth).rotateX(-Math.PI / 2), plain('#ffffff', 0.62, { map: drawFloor(SHADE) }))
+  const floor = new Mesh(new PlaneGeometry(HOUSE.width, HOUSE.depth).rotateX(-Math.PI / 2), plain('#ffffff', 0.62, { map: drawFloor() }))
   floor.position.y = 0.002
   floor.receiveShadow = true
   const joined = mergeGeometries(ghosts)
@@ -201,8 +236,7 @@ const BIGGER = { outlet: 1.55, switch: 1.55, panel: .85, light: 1.35 } // a litt
 const loaded = new Map()
 export function loadModel(kind) {
   if (!loaded.has(kind)) {
-    const loader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('/studio-devices/draco/').setWorkerLimit(1))
-    loaded.set(kind, loader.loadAsync(`/studio-devices/brands-v4/generic-${MODELS[kind]}.glb`).then(({ scene }) => {
+    loaded.set(kind, readModel(`/studio-devices/brands-v4/generic-${MODELS[kind]}.glb`).then(scene => {
       scene.traverse((part) => {
         if (!part.isMesh) return
         const { name, color, roughness, metalness } = part.material

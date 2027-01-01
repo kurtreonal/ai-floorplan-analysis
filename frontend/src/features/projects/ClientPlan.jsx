@@ -23,7 +23,7 @@ function Drawing({ layout, plan, large, flags }) {
     view.scrollLeft = (view.scrollWidth - view.clientWidth) / 2; view.scrollTop = (view.scrollHeight - view.clientHeight) / 2
   }, [large])
   return <div ref={box} style={shape(plan)} tabIndex={0} role="region" aria-label="Drawing of the plan" className={cn(BOX, 'overflow-auto overscroll-contain bg-white focus-visible:outline-3 focus-visible:outline-ring')}>
-    <div className={cn('pointer-events-none', large ? 'size-[200%]' : 'size-full')}><PagePart label="Opening the plan…" className="min-h-full"><PlanCanvas readOnlyPresentation active={false} tool="select" width={layout.width} height={layout.height} draft={plan.draft} layers={LAYERS} presentations={plan.presentations} passages={plan.passages} flags={flags}/></PagePart></div>
+    <div className={cn('pointer-events-none', large ? 'size-[200%]' : 'size-full')}><PagePart label="Opening the plan…" className="min-h-full"><PlanCanvas readOnlyPresentation active={false} tool="select" width={layout.width} height={layout.height} draft={plan.draft} layers={LAYERS} presentations={plan.presentations} passages={plan.passages} flags={flags} furnitureScale={layout.sizes?.pixels_per_meter}/></PagePart></div>
   </div>
 }
 
@@ -52,6 +52,6 @@ export function ClientPlan({ publication, title = 'The plan', flags, marks = tru
         {flat ? <Drawing layout={layout} plan={plan} large={large} flags={flags}/> : <Suspense fallback={<div style={shape(plan)} className={BOX}><PageLoading label="Building the 3D view…" className="min-h-full"/></div>}><Solid scene={plan.scene} presentations={plan.presentations} name={project.name} estimated={plan.estimated} shape={shape(plan)}/></Suspense>}
       </div></Viewer3DErrorBoundary>}
     {marks && plan?.devices.length > 0 && <DeviceKey devices={plan.devices} passages={plan.passages}/>}
-    <p className="m-0 leading-normal text-muted-foreground">{layouts.length === 1 ? `${layoutName(layout)}. ` : ''}The plan and its cost are for planning and estimating. This is not a permit drawing.</p>
+    <p className="m-0 leading-normal text-muted-foreground">{layouts.length === 1 ? `${layoutName(layout)}. ` : ''}The plan and its cost are for planning and estimating. This is not a permit drawing.{flat && plan.draft.furniture?.length > 0 && ' The furniture is only for show and is not in the cost.'}</p>
   </section>
 }

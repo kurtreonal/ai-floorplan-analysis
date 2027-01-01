@@ -9,6 +9,7 @@ import { devicePlacement } from './devicePlacement.js'
 import { lookAtDevice } from './deviceView.js'
 import { DraftWiring3D } from './DraftWiring3D.jsx'
 import { DrawingPlane3D } from './DrawingPlane3D.jsx'
+import { CarriedFurniture3D, PlacedFurniture3D } from './PlacedFurniture3D.jsx'
 import { PlacePlane3D } from './PlacePlane3D.jsx'
 import { routeDeviceConnectors } from './routeDeviceConnectors.js'
 import { isLamp, isLit } from './lamps.js'
@@ -23,14 +24,17 @@ import { WiringTargetMarker3D } from './WiringTargetMarker3D.jsx'
 import { keyboardRing } from '../detection-review/keyboardRing.js'
 
 function studioEvents(state) {
-  const isDevice=hit=>{
-    for(let object=hit.object;object;object=object.parent)if(object.userData?.vedDeviceId)return true
-    return false
+  const onTop=hit=>{
+    for(let object=hit.object;object;object=object.parent) {
+      if(object.userData?.vedHandle)return 2
+      if(object.userData?.vedDeviceId)return 1
+    }
+    return 0
   }
-  // Products are deliberately visible through walls, so their hit order must
-  // agree with that presentation. Keep depth order among the devices intact.
-  return {...events(state),filter:hits=>hits.map((hit,index)=>({hit,index,device:isDevice(hit)}))
-    .sort((a,b)=>Number(b.device)-Number(a.device) || a.index-b.index).map(item=>item.hit)}
+  // Products and the knob that turns furniture are deliberately visible through walls, so their hit order
+  // must agree with that presentation. Keep depth order among the devices intact.
+  return {...events(state),filter:hits=>hits.map((hit,index)=>({hit,index,top:onTop(hit)}))
+    .sort((a,b)=>b.top-a.top || a.index-b.index).map(item=>item.hit)}
 }
 
 const EVERYTHING = { architecture: true, devices: true, wiring: true, roof: false }, NOTHING = []
@@ -46,17 +50,19 @@ const several = event => Boolean(event?.shiftKey || event?.ctrlKey || event?.met
  *  and a click beside everything or Escape flies back. With `onSwitchLight`, a click on a lamp switches it instead. Only the device in `placing.moves` can be dragged.
  *  `night` shows the plan at night. `lights` says which lamps are on (see lamps.js).
  *  `furniture` is the sample furniture to show. It goes away while something is placed, moved or drawn; `onSlow` hears that it makes the view too slow.
+ *  The furniture of the plan itself is in `scene.placedFurniture`. `furnitureTools` is what changing it needs (see PlacedFurniture3D),
+ *  and `placing.piece` is the piece of it that is in the hand.
  *  `fromTop` starts above the plan and keeps the camera where it is while the plan is being changed. */
 export function StudioCanvas({ className, label = '3D viewer', children, controlsRef, onControlsReady, onAngle, onCreated, fromTop = false, lookAround = true, closeUp = false,
-  scene, products = {}, visibility = EVERYTHING, wallMode = 'full', wallTop = null, grid = false, technical = true, signs = false, night = false, lights = null, onSwitchLight, furniture = NOTHING, onSlow, asks = null, route = null,
+  scene, products = {}, visibility = EVERYTHING, wallMode = 'full', wallTop = null, grid = false, technical = true, signs = false, night = false, lights = null, onSwitchLight, furniture = NOTHING, furnitureTools = null, onSlow, asks = null, route = null,
   routeSegments = NOTHING, inspectUnderground = false, navigationMode = 'select', presentations = {}, drawing = null, placing = null,
-  selectedItems = NOTHING, selectedSymbolId = null, selectedWireId = null, selectedWallId = null, onSelectSymbol, onSelectWire, onSelectWall, onSelectRoom, onSelectOpening, onSelectNothing,
+  selectedItems = NOTHING, selectedSymbolId = null, selectedWireId = null, selectedWallId = null, selectedFurnitureId = null, onSelectSymbol, onSelectWire, onSelectWall, onSelectRoom, onSelectOpening, onSelectFurniture, onSelectNothing,
   onMoveSymbol, onAskMove, onMoveWirePoint, onFindWireDeviceSnap }) {
   const bounds = useMemo(() => studioBounds(scene), [scene]), [first] = useState(bounds), steady = fromTop ? first : bounds
   const ownControls = useRef(null), controls = controlsRef || ownControls
-  const [dragging, setDragging] = useState(false), [pendingTarget, setPendingTarget] = useState(null)
-  const handleDragging = useCallback(active => { setDragging(active); if (active) setPendingTarget(null) }, [])
-  const drawingNow = Boolean(drawing?.enabled || placing), pieces = drawingNow || dragging ? NOTHING : furniture, picking = navigationMode === 'select' && !drawingNow
+  const [dragging, setDragging] = useState(false), [lifted, setLifted] = useState(null), [pendingTarget, setPendingTarget] = useState(null)
+  const handleDragging = useCallback((active, piece = null) => { setDragging(active); setLifted(active ? piece : null); if (active) setPendingTarget(null) }, [])
+  const drawingNow = Boolean(drawing?.enabled || placing), pieces = drawingNow || dragging && !lifted ? NOTHING : furniture, inHand = placing?.piece?.id ?? lifted, picking = navigationMode === 'select' && !drawingNow
   const target = pendingTarget && pendingTarget.scene === scene && pendingTarget.selectionId === selectedWireId && picking && onMoveWirePoint ? pendingTarget : null
   const [gesture] = useState(selectionGesture), section = useRef(null), hold = useRef(null), [menu, setMenu] = useState(null)
   const looks = closeUp && picking, moves = placing?.moves ?? null, mark = useRef(null), [lampAt, setLampAt] = useState(null)
@@ -126,10 +132,11 @@ export function StudioCanvas({ className, label = '3D viewer', children, control
       <StudioEnvironment/>
       <StudioLight night={night} bounds={bounds} shape={shape} unit={unit}/>
       <Lamps3D lamps={lit} shape={shape} night={night} unit={unit} floor={bounds.floor}/>
-      {scene && <CanonicalScene scene={scene} bounds={bounds} products={products} wallMode={wallMode} wallTop={wallTop} showRoof={visibility.roof} signs={signs} asks={asks} night={night} lights={lights} furniture={pieces}
+      {scene && <CanonicalScene scene={scene} bounds={bounds} products={products} wallMode={wallMode} wallTop={wallTop} showRoof={visibility.roof} signs={signs} asks={asks} night={night} lights={lights} furniture={pieces} liftedId={inHand}
         showArchitecture={visibility.architecture} showDevices={visibility.devices} showWiring={visibility.wiring} selectedItems={selectedItems} selectedWallId={selectedWallId} selectedSymbolId={selectedSymbolId}
         onSelectSymbol={picking && (onSelectSymbol || looks) ? selectSymbol : undefined} onSelectWall={pick(onSelectWall)} onSelectRoom={pick(onSelectRoom)} onSelectOpening={pick(onSelectOpening)} onMoveSymbol={moves ? onMoveSymbol : undefined} movingId={moves}
         onPressSymbol={looks ? press : undefined} onSymbolMenu={looks ? (id, event) => { if (gesture.canAsk()) openMenu(id, event) } : undefined} onDraggingChange={handleDragging}/>}
+      {scene?.placedFurniture?.length > 0 && <PlacedFurniture3D scene={scene} chosenId={selectedFurnitureId} liftedId={placing?.piece?.id} tools={picking ? furnitureTools : null} onSelect={pick(onSelectFurniture)} onDraggingChange={handleDragging}/>}
       <RouteLines3D segments={visibility.wiring ? [...routeSegments, ...routeDeviceConnectors(scene, routeSegments)] : []} inspectUnderground={inspectUnderground}/>
       {scene?.previewOnly && visibility.wiring && <DraftWiring3D scene={scene} technical={technical} route={route} selectedWireIds={selectedItems.filter(item => item.kind === 'wiring').map(item => item.id)} selectedWireId={selectedWireId} onSelectWire={pick(onSelectWire)}
         onMoveWirePoint={picking && selectedItems.length < 2 ? onMoveWirePoint : undefined} onFindWireDeviceSnap={onFindWireDeviceSnap} onDraggingChange={handleDragging}
@@ -137,7 +144,8 @@ export function StudioCanvas({ className, label = '3D viewer', children, control
       {target?.highlighted?.displayPosition && <WiringTargetMarker3D position={target.highlighted.displayPosition}/>}
       {atLamp && <LampMark position={placed(atLamp, scene).position} onPlace={(x, y) => { if (mark.current) mark.current.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)` }}/>}
       {drawing?.enabled && <DrawingPlane3D scene={scene} drawing={drawing} tool={navigationMode}/>}
-      {placing && <PlacePlane3D scene={scene} family={placing.family} moves={moves} onPlace={placing.onPlace}/>}
+      {placing && (placing.piece ? <CarriedFurniture3D scene={scene} piece={placing.piece} tools={furnitureTools} grip={placing.grip} onPlace={placing.onPlace}/>
+        : <PlacePlane3D scene={scene} family={placing.family} moves={moves} onPlace={placing.onPlace}/>)}
       {grid && <gridHelper position={[bounds.target[0], bounds.floor - .02, bounds.target[2]]} args={[bounds.extent * 2, 20, '#b1b9b9', '#dee1de']}/>}
       <ViewerCameraControls ref={controls} onReady={onControlsReady} onAngle={onAngle} target={steady.target} extent={steady.extent} box={fromTop ? bounds : null}
         enabled={!dragging && !target} leftOrbit={!drawingNow || Boolean(moves)} freeFly={!drawingNow} lookAround={lookAround} closeUp={closeUp} unit={unit}/>

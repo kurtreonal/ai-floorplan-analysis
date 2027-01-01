@@ -45,7 +45,19 @@ it('says so when nothing matches, and starts a new list without the old search',
 })
 it('counts only what is still on the plan', () => {
   list()
-  expect([...screen.getByLabelText('What to list').options].map(option => option.textContent)).toEqual(['Devices, 4', 'Wires, 2', 'Walls, 1', 'Doors and windows, 0', 'Rooms, 2'])
+  expect([...screen.getByLabelText('What to list').options].map(option => option.textContent)).toEqual(['Devices, 4', 'Wires, 2', 'Walls, 1', 'Doors and windows, 0', 'Rooms, 2', 'Furniture, 0'])
+})
+it('lists furniture by room with its plan symbol, and finds it by name or room', () => {
+  const piece = (id, kind, x, y) => ({ id, kind, center: { x, y }, turn_degrees: 0, source: 'manual' })
+  const editor = list('furniture', { draft: { ...draft, furniture: [piece('f1', 'sofa', 50, 50), piece('f2', 'fridge', 40, 40), piece('f3', 'plant', 500, 500)] } })
+  expect(rows()).toEqual(['f2', 'f1', 'f3']) // The last one stands in no room.
+  expect(row('f2').textContent).toBe('FridgeKitchen')
+  expect(row('f2').querySelector('svg path')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: /in the middle/ })).toBeNull()
+  fireEvent.change(screen.getByLabelText('Find in this list'), { target: { value: 'kitchen sofa' } })
+  expect(rows()).toEqual(['f1'])
+  fireEvent.click(row('f1'))
+  expect(editor.locateItem.mock.calls[0][0]).toEqual({ kind: 'furniture', id: 'f1' })
 })
 it('shows the first device that needs an answer', () => {
   const editor = list()

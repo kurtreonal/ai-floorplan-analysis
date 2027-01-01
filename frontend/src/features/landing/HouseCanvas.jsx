@@ -4,7 +4,7 @@ import { AdditiveBlending, MathUtils, Spherical, Vector3 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { HOUSE, LIGHTS, PLAN, heightOf } from './house.js'
 import { glowTexture, LAMP, LIGHT, NIGHT, WARM } from '../viewer-3d/look3d.js'
-import { buildConduit, buildDevice, buildGround, buildHouse, place, poseOf } from './houseModel.js'
+import { buildConduit, buildDevice, buildFurniture, buildGround, buildHouse, place, poseOf } from './houseModel.js'
 
 const FOV = 27
 const STILL = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -26,6 +26,18 @@ function useGlow() {
   return texture
 }
 
+/** The furniture, or nothing while its models load. */
+function useFurniture() {
+  const [furniture, setFurniture] = useState(null)
+  useEffect(() => {
+    let current = true
+    const made = buildFurniture()
+    made.then((group) => { if (current) setFurniture(group) })
+    return () => { current = false; made.then((group) => group.children.forEach((mesh) => mesh.geometry.dispose())) }
+  }, [])
+  return furniture
+}
+
 /** The devices of the plan as real models, loaded once and shared. */
 function useDevices(devices) {
   const [models, setModels] = useState(null)
@@ -43,7 +55,7 @@ function useDevices(devices) {
  */
 function Scene({ devices, lit, start, angle, spin, focus, pins, onCompiled, onReady, onPick }) {
   const { camera, gl, scene, size, invalidate, setDpr } = useThree()
-  const { house, watch, ground } = useHouse(), glow = useGlow(), models = useDevices(devices)
+  const { house, watch, ground } = useHouse(), glow = useGlow(), models = useDevices(devices), furniture = useFurniture()
   const pipes = useMemo(() => buildConduit(devices), [devices])
   const body = useRef(null), fill = useRef(null), moon = useRef(null), lamps = useRef(new Map()), controls = useRef(null)
   const now = useRef({ rise: start === 'plan' && !STILL ? 0 : 1, draw: start === 'dark' && !STILL ? 0 : 1, level: {}, clock: 0, ready: false, trip: null, slow: 0, close: 0 })
@@ -113,7 +125,7 @@ function Scene({ devices, lit, start, angle, spin, focus, pins, onCompiled, onRe
   }
 
   useEffect(() => {
-    if (!models) return undefined
+    if (!models || !furniture) return undefined
     shade()
     pipes.draw(now.current.draw)
     let current = true
@@ -128,7 +140,7 @@ function Scene({ devices, lit, start, angle, spin, focus, pins, onCompiled, onRe
       invalidate()
     })
     return () => { current = false }
-  }, [models]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [models, furniture]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { invalidate() }, [lit, invalidate])
 
@@ -189,6 +201,7 @@ function Scene({ devices, lit, start, angle, spin, focus, pins, onCompiled, onRe
     <primitive object={ground} dispose={null}/>
     <group ref={body}>
       <primitive object={house} dispose={null}/>
+      {furniture && <primitive object={furniture} dispose={null}/>}
       <primitive object={pipes.group} dispose={null}/>
       {models?.map(([device, model]) => <group key={`${device.id} ${device.kind}`} onClick={onPick && ((event) => { event.stopPropagation(); if (event.delta < 6) onPick(device.id) })}
         onPointerOver={onPick && (() => { gl.domElement.style.cursor = 'pointer' })} onPointerOut={onPick && (() => { gl.domElement.style.cursor = '' })}>
