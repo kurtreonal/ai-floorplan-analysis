@@ -11,6 +11,8 @@ export function useCanvasKeys({
   useEffect(() => {
     if (!active) return
     function handleKeyDown(event) {
+      // This Escape has just closed a window on top, so the tool and the selection stay.
+      if (event.key === 'Escape' && event.defaultPrevented) return
       if (event.key === 'Escape' && activeWireTarget) {
         event.preventDefault()
         setPendingWireTarget(null)

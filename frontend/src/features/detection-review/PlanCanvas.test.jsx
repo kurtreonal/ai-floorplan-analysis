@@ -1,7 +1,9 @@
 /* @vitest-environment jsdom */
 
+import { useState } from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../../components/ui/dialog.jsx'
 
 vi.mock('react-konva', () => {
   const container = (name) => function MockContainer({ children, ...props }) {
@@ -471,5 +473,48 @@ describe('PlanCanvas', () => {
     expect(add).not.toHaveBeenCalled()
     fireEvent.keyDown(screen.getByLabelText('drawing length'),{key:'Escape'})
     expect(change).toHaveBeenCalledWith('select')
+  })
+
+  describe('when a dialog is open on top', () => {
+    function Help() {
+      const [open, setOpen] = useState(false)
+      return <><button onClick={() => setOpen(true)}>Help</button><Dialog open={open} onOpenChange={setOpen}><DialogContent><DialogTitle>Keyboard shortcuts</DialogTitle><DialogDescription>The keys of the plan</DialogDescription></DialogContent></Dialog></>
+    }
+    const show = props => render(<><PlanCanvas width={400} height={300} image={{}} draft={mockDraft} {...props}/><Help/></>).container
+    // Each key goes where the keyboard is: first into the dialog, then to the plan.
+    function closeDialog() {
+      fireEvent.click(screen.getByRole('button', { name: 'Help' }))
+      expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true)
+      fireEvent.keyDown(document.activeElement, { key: 'Escape' })
+      expect(screen.queryByRole('dialog')).toBeNull()
+    }
+    const escape = container => fireEvent.keyDown(container.querySelector('[data-plan]'), { key: 'Escape' })
+
+    it.each(['place-device', 'draw', 'wire', 'opening', 'room', 'region', 'ruler', 'furniture', 'move'])('Escape closes only the dialog, and the next one ends the tool "%s"', tool => {
+      const change = vi.fn(), container = show({ tool, selected: { kind: 'symbol', id: 'sym-0001' }, onToolChange: change })
+      closeDialog(); expect(change).not.toHaveBeenCalled()
+      escape(container); expect(change).toHaveBeenCalledExactlyOnceWith('select')
+    })
+    it('Escape closes only the dialog, and the next one clears the selection', () => {
+      const select = vi.fn(), container = show({ tool: 'select', selected: { kind: 'symbol', id: 'sym-0001' }, onSelect: select })
+      closeDialog(); expect(select).not.toHaveBeenCalled()
+      escape(container); expect(select).toHaveBeenCalledExactlyOnceWith(null)
+    })
+    it('Escape closes only the dialog, and the next one finishes the wire that was begun', () => {
+      const add = vi.fn(), change = vi.fn(), container = show({ tool: 'wire', draft: { ...mockDraft, symbols: [], wirings: [] }, onAddWire: add, onToolChange: change })
+      let point
+      const stage = { getPointerPosition: () => point, getAbsoluteTransform: () => ({ copy: () => ({ invert: () => ({ point: p => p }) }) }) }
+      for (point of [{ x: 20, y: 20 }, { x: 80, y: 20 }]) act(() => container.querySelector('[data-konva="Stage"]').konvaProps.onClick({ target: { getStage: () => stage } }))
+      closeDialog(); expect(add).not.toHaveBeenCalled(); expect(container.querySelector('[name="wire-committed-preview"]')).toBeTruthy()
+      escape(container); expect(add.mock.calls[0][0]).toEqual([{ x: 20, y: 20 }, { x: 80, y: 20 }]); expect(change).toHaveBeenCalledExactlyOnceWith('select')
+    })
+    it('Escape closes only the dialog, and the next one the question where a wire ends', () => {
+      const draft = { ...mockDraft, symbols: [...mockDraft.symbols, { ...mockDraft.symbols[0], id: 'sym-0002' }], wirings: [{ id: 'w', points: [{ x: 40, y: 100 }, { x: 200, y: 100 }] }] }
+      const container = show({ draft, selected: { kind: 'wiring', id: 'w' }, layers: { wirings: true, symbols: true }, onMoveWirePoint: vi.fn() }), handle = container.querySelector('[name="wiring-point-0"]').konvaProps
+      const target = { x: () => 100, y: () => 100, position: () => {} }, asked = () => screen.queryByRole('group', { name: 'Choose connection target' })
+      act(() => { handle.onDragStart({ target }); handle.onDragMove({ target }); handle.onDragEnd({ target }) })
+      closeDialog(); expect(asked()).toBeTruthy()
+      escape(container); expect(asked()).toBeNull()
+    })
   })
 })
