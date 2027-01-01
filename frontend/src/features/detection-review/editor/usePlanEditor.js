@@ -1,4 +1,4 @@
-import {selectionItems,toggleSelection,liveSelection} from '../workspaceSelection.js'
+import {selectionItems,toggleSelection,liveSelection,listOf} from '../workspaceSelection.js'
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import {listFloorPlans} from '../../../api/floorPlans.js'
 import {fetchProject} from '../../../api/projects.js'
@@ -22,6 +22,7 @@ import { addConnectedWall, moveConnectedWall, deleteConnectedWall } from '../wal
 import { acceptOpenings, answeredOpenings } from '../openingSuggestions.js'
 import { acceptProposals, placementQuestion, removeProposals } from '../placementProposals.js'
 import { pastedDevice, useDeviceClipboard } from '../useDeviceClipboard.js'
+import { changed, copyOf, fullTurn } from '../../furniture/placing.js'
 import {saveMaterialSelection} from '../../../api/materialSelection.js'
 import { updateWireNetwork } from '../wireJunctions.js'
 import { commitWiringPath } from '../connectedWiring.js'
@@ -114,12 +115,14 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
   const [view, setView] = useState('2d')
   const { preferences } = useUserPreferences()
   const submission = usePlanSubmission(projectId, floorPlanId)
-  const [layers, setLayers] = useState(() => ({ walls: preferences.walls, openings: true, rooms: true, symbols: preferences.symbols, names: false, dimensions: true, wirings: preferences.wiring, source: preferences.blueprint }))
+  const [layers, setLayers] = useState(() => ({ walls: preferences.walls, openings: true, rooms: true, symbols: preferences.symbols, names: false, dimensions: true, furniture: true, wirings: preferences.wiring, source: preferences.blueprint }))
   // A started wall, room or distance ends when another tool is taken.
   const [tool, setToolName] = useState('select'), [editingSession, setEditingSession] = useState(0)
   const setTool = useCallback(next => { setToolName(next); setEditingSession(value => value + 1) }, [])
   const [placementLegendId, setPlacementLegendId] = useState('')
   const [openingKind, setOpeningKind] = useState('door')
+  // The piece that the next click places: { kind }.
+  const [newFurniture, setNewFurniture] = useState(null)
   const [chosenWireMethod, setDrawingWireMethod] = useState(null)
   const drawingWireMethod = chosenWireMethod ?? predominantWireMethod(draft?.wirings)
   const [drawingPending,setDrawingPending] = useState(false)
@@ -272,7 +275,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
       setState({ status: 'ready', record, image, legends, error: null,project,plan:plans.find(plan=>plan.id===floorPlanId) || null,plansElsewhere:plans.some(plan=>plan.project_floor_id!==projectFloorId) })
       setRulerStatus({status:'idle',message:null})
       // Changes that were not saved yet come back, one step after the saved plan: Undo takes them away again.
-      const kept = usableCopy(copy) ? { proposals: [], ...copy.draft } : null, shown = kept || initial
+      const kept = usableCopy(copy) ? { proposals: [], furniture: [], ...copy.draft } : null, shown = kept || initial
       setDraft(shown)
       setHistory(kept ? [initial, kept] : [initial])
       setHistoryIndex(kept ? 1 : 0)
@@ -311,9 +314,10 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
 
   useDeviceClipboard({
     sourceKey: `${floorPlanId}:${processingJobId}`,
-    draft, selected, plane: state.record?.candidate.payload.source_plane,
-    disabled: state.status !== 'ready' || saveState.status === 'saving' || drawingPending || view !== '2d' || Boolean(productItem || materialField),
-    onPaste(snapshot) {
+    draft, selected, plane: state.record?.candidate.payload.source_plane, flat: view === '2d',
+    disabled: state.status !== 'ready' || saveState.status === 'saving' || drawingPending || Boolean(productItem || materialField),
+    onPaste({ kind, snapshot }) {
+      if (kind === 'furniture') { copyFurniture(snapshot, view === '2d' ? pastePointer.current : null); return }
       const symbol = pastedDevice(snapshot, draft, state.record.candidate.payload.source_plane,
         nextDeviceId(),pastePointer.current)
       if (!symbol) {
@@ -329,7 +333,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
   })
 
   const selectedEntity = useMemo(() => (
-    selected && draft ? draft[`${selected.kind}s`]?.find((item) => item.id === selected.id && item.disposition !== 'rejected') : null
+    selected && draft ? draft[listOf(selected.kind)]?.find((item) => item.id === selected.id && item.disposition !== 'rejected') : null
   ), [draft, selected])
   const focusWireHeight=measurementFocus.kind==='wire-height' && selectedEntity?.id===measurementFocus.target
   const focusDeviceHeight=measurementFocus.kind==='device-height' && selectedEntity?.id===measurementFocus.target
@@ -337,12 +341,15 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
   const occupiedWireEnds=new Set([...(selectedEntity?.device_attachments || []).filter(a=>draft?.symbols.some(s=>s.id===a.symbol_id && s.disposition!=='rejected')),...(selectedEntity?.junction_attachments || [])].map(a=>a.point_index))
   const repairEndpoint=selected?.kind==='wiring' && selectedEntity ? [0,selectedEntity.points.length-1].find(index=>!occupiedWireEnds.has(index) && !(index && goesThrough(selectedEntity,draft.symbols))):null
   const repairPlacement=focusWiring && (!selectedEntity.installation_method || selectedEntity.installation_method==='unknown')
-  const bomPreview = useMemo(() => draft && state.record ? {
+  // Furniture has no part in the material list, so a change of it asks the server for no new one.
+  const { walls, rooms, symbols, openings, wirings } = draft || {}
+  const counted = useMemo(() => walls ? { walls, rooms, symbols, openings, wirings } : null, [walls, rooms, symbols, openings, wirings])
+  const bomPreview = useMemo(() => counted && state.record ? {
     candidate_run_id:state.record.candidate_run_id,expected_revision_number:state.record.review?.revision_number ?? null,
     review_complete:false,approved_for_layout:false,wall_thickness_meters:null,wall_height_meters:null,
     evidence_notes:'Unsaved canvas preview. No approval or review is written.',
-    ...reviewGeometryPayload(draft),...wiringSavePayload(draft.wirings),
-  } : null,[draft,state.record])
+    ...reviewGeometryPayload(counted),...wiringSavePayload(counted.wirings),
+  } : null,[counted,state.record])
   const scores = useMemo(() => detectorScores(state.record), [state.record])
   const toCheck = useMemo(() => draft ? devicesToCheck({ draft, scores, presentations }) : [], [draft, scores, presentations])
 
@@ -356,7 +363,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
     if (drawingPending || saveState.status === 'saving') return
     selectItem(item,event)
     if (!item) { setViewportFocus(null); return }
-    setLayers(current => ({ ...current, [item.kind === 'proposal' ? 'symbols' : `${item.kind}s`]: true }))
+    setLayers(current => ({ ...current, [item.kind === 'proposal' ? 'symbols' : listOf(item.kind)]: true }))
     setTool('select')
     if (item.kind === 'proposal') setView('2d') // The 3D view shows only what is on the plan.
     if(event?.shiftKey || event?.evt?.shiftKey || event?.nativeEvent?.shiftKey)return
@@ -443,7 +450,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
         disposition: replacement.disposition === 'rejected' || replacement.disposition === 'added' ? replacement.disposition : 'corrected'}))
       return
     }
-    const key = `${selected.kind}s`
+    const key = listOf(selected.kind)
     const isWall = selected.kind === 'wall'
     const nextDraft = {
       ...draft,
@@ -496,6 +503,37 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
 
   function removeOpening(id) {
     pushDraft({ ...draft, openings: draft.openings.map(item => item.id === id ? { ...item, disposition: 'rejected' } : item) }, { autoConnect: false })
+  }
+
+  /** The scale that furniture needs, and the sheet it stands on. */
+  const furnitureSheet = () => ({ scale: state.record.routing_context?.pixels_per_meter, width: state.record.candidate.payload.source_plane.width_pixels, height: state.record.candidate.payload.source_plane.height_pixels })
+
+  /** A piece of furniture: { kind, center, turn_degrees } and its own size, if it has one. Its card opens. */
+  function addFurniture({ kind, center, turn_degrees, size_meters }) {
+    if (!canEdit || saveState.status === 'saving') return
+    if (draft.furniture.length >= 1000) { setSaveState({ status: 'error', message: 'A plan can have up to 1,000 pieces of furniture.' }); return }
+    const id = nextManualId(history.flatMap(entry => entry.furniture || []), 'furniture')
+    pushDraft({ ...draft, furniture: [...draft.furniture, { id, kind, center, turn_degrees, ...size_meters && { size_meters }, source: 'manual' }] }, { autoConnect: false })
+    setSelected({ kind: 'furniture', id }); setLayers(current => ({ ...current, furniture: true }))
+  }
+
+  function updateFurniture(piece) {
+    const old = draft.furniture.find(item => item.id === piece.id)
+    if (!old || JSON.stringify(old) === JSON.stringify(piece)) return
+    pushDraft({ ...draft, furniture: draft.furniture.map(item => item === old ? piece : item) }, { autoConnect: false })
+  }
+
+  /** Changes the chosen piece: { kind }, { size_meters } or { turn_degrees }. What stands at a wall stays at it. */
+  function changeFurniture(change) { updateFurniture(changed(selectedEntity, change, draft.walls, furnitureSheet().scale)) }
+  function turnFurniture(by) { changeFurniture({ turn_degrees: fullTurn(selectedEntity.turn_degrees + by) }) }
+
+  /** Another one like it: at a point, or beside it where there is room. */
+  function copyFurniture(piece, point = null) {
+    addFurniture({ ...piece, ...copyOf(piece, point, { ...furnitureSheet(), walls: draft.walls, furniture: draft.furniture, snapping: preferences.snapping }) })
+  }
+
+  function removeFurniture(id) {
+    pushDraft({ ...draft, furniture: draft.furniture.filter(item => item.id !== id) }, { autoConnect: false })
   }
 
   function updateSymbol(symbol, snap = null) {
@@ -603,6 +641,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
         ...reviewGeometryPayload(draft),
         openings:answeredOpenings(draft.openings),
         ...(draft.proposals?.length ? { proposed_symbols: draft.proposals } : {}),
+        ...(draft.furniture?.length ? { furniture: draft.furniture } : {}),
         ...wiringSavePayload(draft.wirings),
       })
       setState((current) => ({ ...current, record }))
@@ -633,6 +672,7 @@ export function usePlanEditor({ projectId, projectFloorId, floorPlanId, processi
     focusWireHeight, focusDeviceHeight, focusWiring, repairEndpoint, repairPlacement, presentations, bomPreview, unsaved, autoSaved, selectItem, locateItem,
     pushDraft, handleUndo, handleRedo, handleAddWall, handleUpdateWall, handleDeleteWall, excludeStaleRooms, updateSelected, updateDeviceType, updateRoom,
     updateSymbol, removeSymbol, moveWirePoint, handleAddWire, editWireNetwork, addEntity, saveReview, lists, setLists, submission, scores, toCheck,
+    newFurniture, setNewFurniture, addFurniture, updateFurniture, changeFurniture, turnFurniture, copyFurniture, removeFurniture,
     addRoom, openingKind, setOpeningKind, addOpening, updateOpening, removeOpening, acceptSuggestions, nextDeviceId, showSuggestedDevices, acceptSuggestedDevices, removeSuggestedDevices,
     homeruns, placementQuestion: () => placementQuestion(draft, state.record.candidate_run_id, Number(nextDeviceId().slice(-4))), setScaleRevision, productPreview,
   }

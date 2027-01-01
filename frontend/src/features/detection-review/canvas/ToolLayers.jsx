@@ -9,11 +9,12 @@ import { formatWallMeasure } from '../wallMeasurements.js'
 import { wiringAppearance } from '../wiringAppearance.js'
 import { wiringTargetLabel } from '../wiringTargetLabel.js'
 import { roomPoints } from './canvasPoints.js'
+import { FurnitureGhost } from './FurnitureLayer.jsx'
 
 /** What the tool in use shows. Its clear sheet on top catches the clicks, so nothing below is chosen by accident. */
 export function ToolLayers({
   tool, wireVertices, scale, layers, draft, scaleMeters, wallUnit, wireSnapPreview, activeWireTarget,
-  presentations, width, height, setPlacementPointer, ghost, placementPointer, mark, deviceSnap, snap,
+  presentations, width, height, setPlacementPointer, ghost, hand, meter, placementPointer, mark, deviceSnap, snap,
   drawingStart, effectivePoint, drawingWireMethod, mousePos, openingPlace, thicknessOf, regionAnchor, pointing,
   analysisRegion, ruler, rulerState, image, savedRuler, rulerStatus, measureAt, setRulerState,
 }) {
@@ -37,6 +38,7 @@ export function ToolLayers({
           x={placementPointer.x} y={placementPointer.y} opacity={.7} listening={false}>
           <LegendDeviceGlyph legendId={ghost.legendId} artworkSrc={ghost.artworkSrc} mark={ghost.mark} color="#13816c" scale={scale} />
         </Group>}
+        {hand?.center && placementPointer && <FurnitureGhost hand={hand} meter={meter} width={width} height={height}/>}
         {tool === 'select' && deviceSnap && <Group listening={false}>
           <Circle name="device-wire-snap-preview" x={deviceSnap.point.x} y={deviceSnap.point.y}
             radius={10 / scale} stroke="#13816c" strokeWidth={2 / scale} />
@@ -59,7 +61,7 @@ export function ToolLayers({
         </>}
         {tool === 'wire' && snap.ambiguous && <CanvasLabel x={mousePos.x} y={mousePos.y} right={12} up={22} scale={scale} color="#9a3d1e" text="Several wires meet here. Click along the one you mean."/>}
         {tool === 'opening' && placementPointer && <OpeningGhost place={openingPlace} point={placementPointer} thickness={openingPlace ? thicknessOf(draft.walls.find(wall => wall.id === openingPlace.wallId)) : 0} scale={scale} pixelsPerMeter={scaleMeters} unit={wallUnit}/>}
-        {['room', 'move', 'opening'].includes(tool) && <Rect name={`${tool}-hit`} x={0} y={0} width={width} height={height} fill="rgba(0,0,0,0.001)"/>}
+        {['room', 'move', 'opening', 'furniture'].includes(tool) && <Rect name={`${tool}-hit`} x={0} y={0} width={width} height={height} fill="rgba(0,0,0,0.001)" onMouseLeave={tool === 'furniture' ? () => setPlacementPointer(null) : undefined}/>}
         {tool === 'room' && regionAnchor && (() => {
           const size = { width: Math.abs(effectivePoint.x - regionAnchor.x), height: Math.abs(effectivePoint.y - regionAnchor.y) }, corner = { x: Math.min(effectivePoint.x, regionAnchor.x), y: Math.min(effectivePoint.y, regionAnchor.y) }
           return <><Rect name="room-draw-preview" {...corner} {...size} listening={false} fill="rgba(37,99,235,0.08)" stroke="#2563eb" strokeWidth={2 / scale} dash={[7 / scale, 5 / scale]}/>

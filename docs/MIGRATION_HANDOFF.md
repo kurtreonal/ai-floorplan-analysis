@@ -304,7 +304,7 @@ current PC keeps the private data root on another drive than §2 lists; the `*_D
 
 ---
 
-## 6. Where development stands (as of 27 December 2026)
+## 6. Where development stands (as of 1 January 2027)
 
 The Client–Admin–Designer planning app works end to end on the local machine:
 login, projects, upload, AI proposals, Designer review, synchronized 2D/3D
@@ -318,7 +318,7 @@ site visits with an optional publication gate, versioned quotations, a final bid
 with labor and markup (T3.4), Client decisions (T4.1–T4.2), the Client's agreement to the
 process and terms (T2.2), project messages (T5.1) and the Client's free times for site
 visits (T5.2, 23 December 2026) and the Admin's placement rules (T6.1, 27 December 2026). The schema has 68 tables; run `python -m app.core.schema` after pulling a change that adds one. Test baselines
-are in `CLAUDE.md` (backend 2247, frontend 1581, both 0 failed).
+are in `CLAUDE.md` (backend 2291, frontend 1738, both 0 failed).
 
 The redesign of every screen started on 24 December 2026. Its tickets and status are in
 `docs/UI_REDESIGN_PLAN.md`. All of them are done (25 December 2026).
@@ -328,6 +328,10 @@ and night look, doors and windows on the plan, in 3D and as scan suggestions
 (`docs/DOORS_AND_WINDOWS_PLAN.md`), and auto save in the plan editor (new table
 `review_working_copies`). Drawings scanned before it need a new analysis to get door and window
 suggestions.
+
+PR #80 (1 January 2027) added furniture to the plan editor: 33 pieces, each with a 3D model and a
+plan symbol of the same size (`docs/FEATURES.md`). It needs no new table. Editor tabs that were open
+during the update must be reloaded, because an old tab drops the furniture when it saves.
 
 What the app does is described by area in `docs/FEATURES.md`. Open bugs, issues
 and the cleanup checklist are in `docs/AUDIT.md`. Thesis deliverables (DFD, ERD,

@@ -462,16 +462,37 @@ All outputs are planning and estimation results, not approved electrical designs
   shows an unbranded one. Clients and the Admin's review have
   the same view and controls, without Move.
 - Sample furniture in 3D: a room gets the furniture its name asks for (bedroom, living room,
-  kitchen, dining room, bathroom or toilet, office), the same pieces as in the house on the landing
-  page. A room without a name, or with one that does not say clearly what it is for, stays empty, and
-  so does every plan without a confirmed scale. A piece stands only where it fits: within the real
-  shape of the room and clear of doors and their swing, windows, the panel and the devices on the
-  walls. The same plan always gets the same furniture.
+  kitchen, dining room, bathroom or toilet, office), from the same 3D models as the furniture that a
+  Designer places. The house on the landing page has them too. A room without a name, or with one that
+  does not say clearly what it is for, stays empty, and so does every plan without a confirmed scale.
+  A piece stands only where it fits: within the real shape of the room and clear of doors and their
+  swing, windows, the panel and the devices on the walls. The same plan always gets the same furniture.
   It is on at first and can be switched off, in Layers for the Designer and on the picture for the
   Client and the Admin. It goes away by itself while something is placed, moved or drawn, and clicks
   go through it. While it shows, a note says that it is a sample and not part of the plan, and a saved
   picture says so too. It is never saved or counted, and is in no material list, estimate or report.
   When the 3D view gets slow, the furniture is the first thing that is switched off.
+  A room where the Designer placed furniture gets no samples.
+- Furniture: "Add furniture" in the tool bar opens 33 pieces in eight groups (bedroom, living room,
+  dining, kitchen, bathroom, work, laundry, decoration), each with its plan symbol, and a search that
+  also knows other words, such as "couch" for a sofa. Each piece has its usual size in meters, a 3D
+  model made for VED with Blender, and a plan symbol of the same size and direction in thin gray
+  lines, so a single bed, a double bed and a double deck bed look different in 2D and in 3D.
+  The chosen piece goes along with the pointer in its real size. Near a wall its back goes against the
+  wall, and beside other furniture it lines up; "Snap to lines and devices while drawing" in Settings
+  switches that off. R turns it a quarter, a click or a tap places it, and Escape stops. With the
+  keyboard, the arrow keys move it and Enter places it. The tool needs a scale that someone confirmed.
+  Without one it says so and leads to the scale settings.
+- A piece on the plan can be dragged, or moved with "Move" and a click. Escape puts back what is being
+  dragged. The round knob in front of a piece turns it, and so do R and the buttons on its card. The card
+  also changes its type, size and exact turn, copies it and removes it. What stands at a wall stays at it
+  with another size, type or turn. Ctrl + C and Ctrl + V copy a piece, Delete removes it, and Undo and
+  Redo work for all of this, on the flat plan and in 3D.
+- Furniture is saved with the plan, also by auto save, and stays when the plan is analyzed again. The
+  server keeps which piece it is, where it stands, how it is turned, and its size if someone changed
+  it. It refuses anything else, and more than 1,000 pieces. A plan without furniture is stored exactly as
+  before. The Client and the Admin see the furniture in 2D and 3D and cannot change it. Layers can hide
+  it. Furniture is for looks only and is in no material list, price, route or report.
 
 ## Detection and processing
 

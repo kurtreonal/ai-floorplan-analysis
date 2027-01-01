@@ -57,6 +57,7 @@ def append_interpretation_review(
         _unique_ids(payload.rooms, "ROOM")
         _unique_ids([*payload.symbols, *payload.proposed_symbols], "SYMBOL")
         _unique_ids(payload.openings, "OPENING")
+        _unique_ids(payload.furniture, "FURNITURE")
         _unique_ids(payload.observed_wiring, "WIRING")
         _unique_ids(payload.generated_wiring, "GENERATED_WIRING")
         if {w.id for w in payload.observed_wiring} & {w.id for w in payload.generated_wiring}:
@@ -93,6 +94,8 @@ def append_interpretation_review(
         for room in payload.rooms:
             for point in room.boundary:
                 _validate_bounds(point, width=width, height=height)
+        for piece in payload.furniture:
+            _validate_bounds(piece.center, width=width, height=height)
         for symbol in [*payload.symbols, *payload.proposed_symbols]:
             _validate_bounds(symbol.center, width=width, height=height)
             if getattr(symbol, 'homerun_other_floor', None):
@@ -235,6 +238,8 @@ def append_interpretation_review(
         from app.services.application_defaults_service import mounting_defaults
         document=mounting_document(document,legends,mounting_defaults(session))
         document.pop("expected_revision_number")
+        if not document["furniture"]:  # A plan without furniture is stored as it was before there was any.
+            document.pop("furniture")
         if document.pop("proposed_symbols"):
             from app.services.placement_proposals import checked
             document["proposed_symbols"] = checked(session, payload.proposed_symbols)

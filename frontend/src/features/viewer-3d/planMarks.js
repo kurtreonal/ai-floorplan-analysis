@@ -1,9 +1,13 @@
 import { CanvasTexture, SRGBColorSpace } from 'three'
+import { ICON_PATHS } from '../../components/ui/iconPaths.js'
 
 // Pictures for the 3D plan that keep one size on the screen: a sign for each device, so an outlet can be
 // found from far away, and the names of the rooms. They are drawn once and kept.
 const INK = '#14202b', PAPER = '#ffffff', BLUE = '#2563eb', ASK = '#c94c25', SIDE = 64
 const kept = new Map()
+
+/** The size a sprite needs to be one pixel high on the screen, at any distance. */
+export const pixel = (camera, height) => 2 * Math.tan(camera.fov * Math.PI / 360) / height
 
 function keep(key, width, height, draw) {
   if (kept.has(key)) return kept.get(key)
@@ -65,6 +69,27 @@ export function nameSign(name) {
     c.fillStyle = INK; c.fillText(name, width / 2, height / 2 + 1, width - 10)
   })
   return texture && { texture, width, height }
+}
+
+/** The knob that turns a piece of furniture. There is room around it for a finger. */
+export const turnSign = () => keep('turn', SIDE, SIDE, c => {
+  c.beginPath(); c.arc(32, 32, 16.5, 0, 7); c.fillStyle = PAPER; c.strokeStyle = BLUE; c.lineWidth = 2.2; c.fill(); c.stroke()
+  c.translate(32, 32); c.scale(22 / 960, 22 / 960); c.translate(-480, 480); c.fillStyle = BLUE; c.fill(new Path2D(ICON_PATHS['rotate-right']))
+})
+
+/** A sign with an angle that keeps changing, so it is drawn again and not kept. */
+export function angleSign() {
+  const canvas = document.createElement('canvas'), width = 64, height = 30
+  canvas.width = width * 3; canvas.height = height * 3
+  const c = canvas.getContext?.('2d')
+  if (!c) return null
+  const texture = new CanvasTexture(canvas)
+  texture.colorSpace = SRGBColorSpace; c.scale(3, 3)
+  return { texture, width, height, write(text) {
+    c.clearRect(0, 0, width, height); box(c, 1, 1, width - 2, height - 2, 8); c.fillStyle = PAPER; c.fill()
+    c.font = `600 17px ${getComputedStyle(document.body).fontFamily || 'sans-serif'}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = BLUE; c.fillText(text, width / 2, height / 2 + 1)
+    texture.needsUpdate = true
+  } }
 }
 
 export const lightPool = () => keep('light', 64, 64, c => {

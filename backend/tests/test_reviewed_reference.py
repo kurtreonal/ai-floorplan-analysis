@@ -129,6 +129,22 @@ def test_reanalysis_keeps_doors_and_windows_with_their_wall():
     assert 'openings' not in inherit_review_draft(old,old,{**document,'openings':[]})
 
 
+def test_reanalysis_keeps_furniture_where_it_stands():
+    import json
+    from pathlib import Path
+    from app.ai.floor_plan_interpretation.candidate import FloorPlanInterpretationPayload
+    from app.ai.floor_plan_interpretation.reviewed_reference import inherit_review_draft
+    raw=json.loads((Path(__file__).resolve().parents[2]/'fixtures/floor_plan_interpretation_candidate_v1.json').read_text())
+    def scan(source='same'): return NS(provenance=NS(source_sha256=source),payload=FloorPlanInterpretationPayload.model_validate(raw))
+    placed=[dict(id='furniture-0001',kind='sofa',center=dict(x=30.5,y=40),turn_degrees=90,source='manual'),
+        dict(id='furniture-0004',kind='rug',center=dict(x=60,y=40),turn_degrees=0,size_meters=[3,2,.015],source='detected')]
+    document=dict(walls=[],rooms=[],symbols=[],observed_wiring=[],furniture=placed)
+    carried=inherit_review_draft(scan(),scan(),document)['furniture']
+    assert carried==placed and carried[0] is not placed[0]
+    assert 'furniture' not in inherit_review_draft(scan(),scan(),{**document,'furniture':[]})
+    assert inherit_review_draft(scan('another drawing'),scan(),document)=={}
+
+
 def test_reanalysis_keeps_suggested_devices_under_numbers_of_their_own():
     import json
     from pathlib import Path

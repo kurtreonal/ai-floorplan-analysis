@@ -252,6 +252,8 @@ def inherit_review_draft(candidate, previous_candidate, previous_document):
                 if last > 9999: raise ValueError('Draft identity limit exceeded')
                 identity = f'manual-symbol-{last:04d}'
             result['proposed_symbols'].append({**deepcopy(saved), 'id': identity})
+    if previous_document.get('furniture'):  # A Designer placed it, so a new scan can't change it.
+        result['furniture'] = deepcopy(previous_document['furniture'])
     for symbol in result.get('symbols', []):
         if symbol.get('mounting_wall_id'):
             symbol['mounting_wall_id'] = identities.get(symbol['mounting_wall_id'])

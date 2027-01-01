@@ -1,5 +1,7 @@
-/** What a picture of a plan says about what is only drawn to look at. */
-export const forShow = furniture => `The floors are only for show.${furniture ? ' The furniture is a sample and is not part of the plan.' : ''}`
+/** What to know about sample furniture, also when the plan has some of its `own`. */
+export const sampleNote = own => `${own ? 'Some of the' : 'The'} furniture is a sample and is not part of the plan.`
+/** What a picture of a plan says about what is only drawn to look at: the floors, sample furniture, and the plan's own. */
+export const forShow = (sample, own = false) => `The floors ${own ? 'and the furniture ' : ''}are only for show.${sample ? ` ${sampleNote(own)}` : ''}`
 
 /** The note under a picture, on as many lines as it needs. */
 export function noteLines(note, wide, measure) {

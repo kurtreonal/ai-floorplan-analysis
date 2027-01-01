@@ -2,8 +2,12 @@ import { useMemo, useRef, useState } from 'react'
 import { Stage } from 'react-konva'
 
 import { doorIntoRoom, placeOpening } from '../../geometry/openings.js'
+import { furniturePiece } from '../furniture/catalog.js'
+import { placeOf, WALL_PULL } from '../furniture/placing.js'
+import { useFurnitureHand, useTurnKey } from '../furniture/useFurnitureHand.js'
 import { useUserPreferences } from '../settings/useUserPreferences.js'
 import { DeviceLayer } from './canvas/DeviceLayer.jsx'
+import { FurnitureLayer } from './canvas/FurnitureLayer.jsx'
 import { PaperLayer } from './canvas/PaperLayer.jsx'
 import { RoomAreas, RoomHandles } from './canvas/RoomLayers.jsx'
 import { ToolLayers } from './canvas/ToolLayers.jsx'
@@ -29,6 +33,7 @@ import { connectedWireIds } from './wireJunctions.js'
 import { WiringTargetChooser } from './WiringTargetChooser.jsx'
 import { selectionItems } from './workspaceSelection.js'
 
+const NONE = []
 // The squared paper behind the plan: a thin line every 10 pixels and a stronger one every 50.
 const GRID_PAPER = { backgroundColor: '#fafbfc', backgroundImage: 'linear-gradient(#aab8c655 1px, transparent 1px), linear-gradient(90deg, #aab8c655 1px, transparent 1px), linear-gradient(#c8d1db66 1px, transparent 1px), linear-gradient(90deg, #c8d1db66 1px, transparent 1px)', backgroundSize: '50px 50px, 50px 50px, 10px 10px, 10px 10px' }
 
@@ -58,6 +63,13 @@ export function PlanCanvas({
   onAddOpening,
   onUpdateOpening,
   onDeleteOpening,
+  newFurniture = null,
+  furnitureScale = null,
+  furnitureTask = null,
+  onAddFurniture,
+  onUpdateFurniture,
+  onTurnFurniture,
+  onDeleteFurniture,
   onUpdateSymbol,
   onPlaceDevice,
   placementPresentation = null,
@@ -133,13 +145,26 @@ export function PlanCanvas({
   const drawingGesture=useRef(null)
   const movingWalls = tool === 'select'
   const chosen = selected?.kind === 'symbol' && !multiple ? draft.symbols.find(symbol => symbol.id === selected.id) : null
-  const pointing = ['place-device', 'draw', 'opening', 'wire', 'room', 'region', 'ruler'].includes(tool) || tool === 'move' && Boolean(chosen)
+  // Furniture has its real size, so it is there only when the plan has a scale.
+  const meter = furnitureScale > 0 ? furnitureScale : null, furniture = draft.furniture || NONE, chosenPiece = selected?.kind === 'furniture' ? furniture.find(item => item.id === selected.id) || null : null
+  const movedPiece = tool === 'move' ? chosenPiece : null, carried = !meter ? null : tool === 'furniture' ? !furnitureTask && newFurniture : movedPiece
+  const hand = useFurnitureHand(carried || null, { walls: preferences.snapping ? draft.walls : NONE, others: movedPiece ? furniture.filter(item => item !== movedPiece) : furniture, scale: meter, reach: WALL_PULL / scale })
+  const grip = useRef(null) // the piece that is being dragged: { turn, stop }
+  const pointing = ['place-device', 'draw', 'opening', 'wire', 'room', 'region', 'ruler', 'furniture'].includes(tool) || tool === 'move' && Boolean(chosen || movedPiece)
+
+  useTurnKey(active && Boolean(onUpdateFurniture), by => {
+    if (grip.current) grip.current.turn(by)
+    else if (carried) hand.turn(by)
+    else if (tool === 'select' && chosenPiece) onTurnFurniture?.(by)
+    else return false
+    return true
+  })
 
   useCanvasKeys({
     active, activeWireTarget, setPendingWireTarget, tool, setWireSession, editingSession, wireVertices,
     onDrawingPendingChange, onAddWire, onToolChange, setDrawingAnchor, setPlacementPointer, setIsShiftHeld,
     setIsSpaceHeld, wireDrag, setWireDeviceSnap, regionAnchor, setRegionStart, drawingStart, setDeviceSnap,
-    onSelect, selected, onDeleteWall, onDeleteSymbol, onDeleteOpening,
+    onSelect, selected, onDeleteWall, onDeleteSymbol, onDeleteOpening, onDeleteFurniture, grip,
   })
 
   // Map pointer to source-image pixels via stage inverse transform
@@ -149,7 +174,7 @@ export function PlanCanvas({
     if (!pointer) return null
     const transform = stage.getAbsoluteTransform().copy().invert()
     const p = transform.point(pointer)
-    if (['place-device','draw','wire'].includes(tool) && (p.x < 0 || p.y < 0 || p.x > width || p.y > height)) return null
+    if (['place-device','draw','wire','furniture'].includes(tool) && (p.x < 0 || p.y < 0 || p.x > width || p.y > height)) return null
     return {
       x: Math.max(0, Math.min(width, p.x)),
       y: Math.max(0, Math.min(height, p.y)),
@@ -197,7 +222,13 @@ export function PlanCanvas({
     }
     onPointerChange?.(pointer && point && pointer.x>=0 && pointer.y>=0
       && point.x>0 && point.y>0 && point.x<width && point.y<height ? point : null)
-    if (['place-device', 'move', 'opening'].includes(tool)) setPlacementPointer(point)
+    aim(point)
+  }
+
+  /** Shows what would be placed at a point. */
+  function aim(point) {
+    if (['place-device', 'move', 'opening', 'furniture'].includes(tool)) setPlacementPointer(point)
+    if (point && carried) hand.moveTo(point)
   }
 
   /** Where the new door or window would go for a point: on the nearest wall, as wide as usual. */
@@ -217,7 +248,14 @@ export function PlanCanvas({
 
   /** What the tool in use does at a point of the plan, for a click and for Enter at the mark alike. */
   function act(clicked) {
-    if (tool === 'move') { dropDevice(chosen, clicked); setPlacementPointer(null); onToolChange?.('select'); return }
+    if (tool === 'move') {
+      if (movedPiece) { if (carried) onUpdateFurniture?.({ ...movedPiece, ...placeOf(hand.at(clicked), width, height) }); setMark(false) } else dropDevice(chosen, clicked)
+      setPlacementPointer(null); onToolChange?.('select'); return
+    }
+    if (tool === 'furniture') {
+      if (carried) { onAddFurniture?.({ ...newFurniture, ...placeOf(hand.at(clicked), width, height) }); setPlacementPointer(null) }
+      return
+    }
     if (tool === 'opening') {
       const place = openingAt(clicked)
       if (place?.points) { onAddOpening?.(place.opening); setPlacementPointer(null) }
@@ -280,14 +318,15 @@ export function PlanCanvas({
   }
 
   // The plan by keyboard: the arrows move a mark and Enter uses the tool there. Without a tool they move the plan.
+  // The mark starts in the middle of what is in view, and at the piece of furniture that is moved.
   function handlePlanKey(event) {
     if (event.ctrlKey || event.metaKey || event.altKey || event.target !== event.currentTarget) return
     const arrow = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key]
     if (arrow && pointing) {
-      const { scale, x, y } = stageTransform, from = mark ? mousePos : { x: (containerSize.width / 2 - x) / scale, y: (containerSize.height / 2 - y) / scale }, step = 10 / scale
+      const { scale, x, y } = stageTransform, from = mark ? mousePos : movedPiece?.center ?? { x: (containerSize.width / 2 - x) / scale, y: (containerSize.height / 2 - y) / scale }, step = 10 / scale
       const next = { x: Math.max(0, Math.min(width, from.x + arrow[0] * step)), y: Math.max(0, Math.min(height, from.y + arrow[1] * step)) }
       setMousePos(next); setMark(true)
-      if (['place-device', 'move', 'opening'].includes(tool)) setPlacementPointer(next)
+      aim(next)
       if (tool === 'ruler' && regionAnchor) setRulerState({ ...ruler, points: [regionAnchor, measureAt(next)] })
     } else if (arrow) setUserTransform({ ...stageTransform, x: stageTransform.x - arrow[0] * 60, y: stageTransform.y - arrow[1] * 60 })
     else if (event.key === '+' || event.key === '=') handleZoomStep(1.2)
@@ -312,7 +351,8 @@ export function PlanCanvas({
   const next = ['draw', 'wire'].includes(tool) ? Boolean(drawingStart) : Boolean(regionAnchor)
   const openingPlace = tool === 'opening' ? openingAt(placementPointer) : null
   const step = { opening: !(scaleMeters > 0) ? 'Set the scale of the plan first, so it gets its real size.' : `Click a wall to add a ${newOpening?.kind || 'door'}.`, 'place-device': placementPresentation ? `Click the plan to place: ${placementPresentation.name}.` : 'Choose a device first.', draw: next ? 'Click where the wall ends.' : 'Click where the wall starts.', wire: wireVertices.length > 1 ? 'Click the next corner, or Done at the end.' : next ? 'Click each corner, then the end.' : 'Click where the wire starts.', room: next ? 'Click the opposite corner.' : 'Click one corner of the room.',
-    region: next ? 'Click the opposite corner.' : 'Click one corner of the plan to measure.', ruler: next ? 'Click the second point.' : rulerState?.image === image ? 'Click again to measure something else.' : 'Click the first point.', move: chosen && 'Click the new place for the device.' }[tool]
+    region: next ? 'Click the opposite corner.' : 'Click one corner of the plan to measure.', ruler: next ? 'Click the second point.' : rulerState?.image === image ? 'Click again to measure something else.' : 'Click the first point.', move: movedPiece ? 'Click the new place for it.' : chosen && 'Click the new place for the device.',
+    furniture: furnitureTask ? 'Furniture has its real size, so the plan needs its scale first.' : newFurniture ? `Click the plan to place: ${furniturePiece(newFurniture.kind)?.name}.` : 'Choose a piece first.' }[tool]
   const hint = step ? { text: step } : null
   const ghost = tool === 'place-device' ? placementPresentation : tool === 'move' && chosen ? presentations[chosen.id] : null // goes along with the pointer
   const task = onOpenScale ? scaleTask({ ...sheetContext, pixels_per_meter: scaleMeters }) : null
@@ -323,7 +363,7 @@ export function PlanCanvas({
         ref={containerRef}
         className={readOnlyPresentation ? 'grid size-full place-items-center overflow-hidden bg-white' : `absolute inset-0 overflow-hidden ${ringClass}`}
         style={readOnlyPresentation ? { cursor: cursorStyle } : { cursor: cursorStyle, ...GRID_PAPER }}
-        {...(readOnlyPresentation ? {} : { ...keyboardRing, tabIndex: 0, role: 'group', 'aria-label': 'The plan. Choose a tool, then use the arrow keys and Enter.', onKeyDown: handlePlanKey })}
+        {...(readOnlyPresentation ? {} : { ...keyboardRing, 'data-plan': '', tabIndex: 0, role: 'group', 'aria-label': 'The plan. Choose a tool, then use the arrow keys and Enter.', onKeyDown: handlePlanKey })}
         {...panHandlers}
       >
         <Stage
@@ -352,7 +392,10 @@ export function PlanCanvas({
           <PaperLayer readOnlyPresentation={readOnlyPresentation} paperFrame={paperFrame} width={width} height={height} scale={scale} layers={layers}
             image={image} blueprintOpacity={blueprintOpacity}/>
           <RoomAreas layers={layers} draft={draft} movingWalls={movingWalls} isSpaceHeld={isSpaceHeld} selected={selected} scale={scale} onSelect={onSelect}
-            scaleMeters={scaleMeters} wallUnit={wallUnit} readOnlyPresentation={readOnlyPresentation}/>
+            scaleMeters={scaleMeters} wallUnit={wallUnit} readOnlyPresentation={readOnlyPresentation}>
+            {meter && layers.furniture !== false && furniture.length > 0 && <FurnitureLayer furniture={furniture} walls={draft.walls} meter={meter} scale={scale} width={width} height={height} chosenId={multiple ? null : chosenPiece?.id}
+              movingId={movedPiece?.id} ready={movingWalls && !isSpaceHeld && !readOnlyPresentation} snapping={preferences.snapping} gripRef={grip} onSelect={onSelect} onUpdate={onUpdateFurniture}/>}
+          </RoomAreas>
           <WallLayer layers={layers} draft={draft} selected={selected} scaleMeters={scaleMeters} wallUnit={wallUnit} onUpdateWall={onUpdateWall}
             multiple={multiple} isShiftHeld={isShiftHeld} movingWalls={movingWalls} isSpaceHeld={isSpaceHeld} preferences={preferences} scale={scale} tool={tool}
             onDeleteWall={onDeleteWall} onSelect={onSelect} openings={openings} thicknessOf={thicknessOf} readOnlyPresentation={readOnlyPresentation}
@@ -375,7 +418,7 @@ export function PlanCanvas({
             width={width} height={height}/>
           <ToolLayers tool={tool} wireVertices={wireVertices} scale={scale} layers={layers} draft={draft} scaleMeters={scaleMeters} wallUnit={wallUnit}
             wireSnapPreview={wireSnapPreview} activeWireTarget={activeWireTarget} presentations={presentations} width={width} height={height}
-            setPlacementPointer={setPlacementPointer} ghost={ghost} placementPointer={placementPointer} mark={mark} deviceSnap={deviceSnap} snap={snap}
+            setPlacementPointer={setPlacementPointer} ghost={ghost} hand={carried ? hand.hand : null} meter={meter} placementPointer={placementPointer} mark={mark} deviceSnap={deviceSnap} snap={snap}
             drawingStart={drawingStart} effectivePoint={effectivePoint} drawingWireMethod={drawingWireMethod} mousePos={mousePos} openingPlace={openingPlace}
             thicknessOf={thicknessOf} regionAnchor={regionAnchor} pointing={pointing} analysisRegion={analysisRegion} ruler={ruler} rulerState={rulerState}
             image={image} savedRuler={savedRuler} rulerStatus={rulerStatus} measureAt={measureAt} setRulerState={setRulerState}/>
@@ -394,6 +437,8 @@ export function PlanCanvas({
       </div>
       {!readOnlyPresentation && <BottomBar notice={notice} warning={warning} hint={hint && { ...hint, actions: <>
         {tool === 'wire' && wireVertices.length > 1 && <HintButton main onClick={finishWire}>Done</HintButton>}
+        {tool === 'furniture' && furnitureTask && onOpenScale && <HintButton main onClick={() => onOpenScale(furnitureTask.action)}>{furnitureTask.label}</HintButton>}
+        {carried && <HintButton title="R" onClick={() => hand.turn(90)}>Turn</HintButton>}
         <HintButton onClick={stopTool}>Stop</HintButton>
       </> }}>
         <Pill label="Zoom"><PillButton icon="minus" label="Zoom out" onClick={() => handleZoomStep(0.833)}/><PillButton icon="plus" label="Zoom in" onClick={() => handleZoomStep(1.2)}/><PillButton label="Fit the drawing" onClick={handleFit}>Fit</PillButton><span className="min-w-12 pr-2.5 text-center text-[15px] text-muted-foreground tabular-nums @max-[900px]/ed:hidden">{Math.round(stageTransform.scale * 100)}%</span></Pill>

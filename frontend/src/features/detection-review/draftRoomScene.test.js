@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildDraftRoomScene, roomShows } from './draftRoomScene.js'
+import { buildDraftRoomScene, buildPlanScene, roomShows } from './draftRoomScene.js'
 const room = { id: 'r1', disposition: 'accepted', boundary: [{ x: 20, y: 10 }, { x: 80, y: 10 }, { x: 80, y: 50 }, { x: 20, y: 50 }] }
 describe('relative draft room preview', () => {
   it('uses the same room coordinates without approving or mutating them', () => {
@@ -59,4 +59,11 @@ it('knows which rooms the 3D view can show, so “Look inside” never opens an 
   const room = (...points) => ({ boundary: points.map(([x, y]) => ({ x, y })) }), shows = item => roomShows(item, 100, 100)
   expect(shows(room([0, 0], [50, 0], [50, 50]))).toBe(true)
   expect([room([0, 0], [50, 0]), room([0, 0], [150, 0], [50, 50]), room([0, 0], [50, 50], [50, 0], [0, 50]), room([0, 0], [NaN, 0], [50, 50])].map(shows)).toEqual([false, false, false, false])
+})
+
+it('gives 3D the furniture of the plan as it is, and only on a plan with a scale', () => {
+  const furniture = [{ id: 'furniture-0001', kind: 'sofa', center: { x: 50, y: 30 }, turn_degrees: 0 }], draft = { rooms: [room], walls: [], symbols: [], wirings: [], furniture }, own = (change, sizes = { pixels_per_meter: 20 }) => buildPlanScene({ ...draft, ...change }, 100, 60, {}, sizes).placedFurniture
+  expect(own()).toBe(furniture) // The same list, so another change of the plan does not draw it again.
+  expect(own({ furniture: [...furniture, { ...furniture[0], id: 'furniture-0002', kind: 'spaceship' }] })).toEqual(furniture)
+  expect([own({}, {}), own({}, null), own({ furniture: undefined })]).toEqual([[], [], []])
 })
