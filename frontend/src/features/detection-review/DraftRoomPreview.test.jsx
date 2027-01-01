@@ -1,6 +1,7 @@
 /* @vitest-environment jsdom */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../../components/ui/dialog.jsx'
 import { DraftRoomPreview } from './DraftRoomPreview.jsx'
 
 const capture = vi.hoisted(() => ({ props: null, savePicture: null, view: null }))
@@ -162,6 +163,27 @@ describe('changing the plan in 3D', () => {
     act(() => capture.props.placing.onPlace({ x: 70, y: 80 }))
     expect(update).toHaveBeenCalledExactlyOnceWith({ ...draft.symbols[0], center: { x: 70, y: 80 } })
     expect(tool).toHaveBeenCalledTimes(2)
+  })
+  it.each([
+    ['placing a device', { navigationMode: 'place-device', placement: { family: 'outlet', name: 'Outlet' }, onPlaceDevice: () => {} }],
+    ['choosing a device', { navigationMode: 'place-device' }],
+    ['moving a device', { navigationMode: 'move', selected: { kind: 'symbol', id: 's' }, onUpdateSymbol: () => {} }],
+    ['drawing a wall', { navigationMode: 'draw' }],
+    ['drawing a wire', { navigationMode: 'wire' }],
+  ])('stops %s with one Escape', (what, more) => {
+    const tool = vi.fn(), all = { draft: plan({ symbols: [{ id: 's', center: { x: 50, y: 50 } }] }), presentations: { s: { family: 'outlet' } }, routingContext: { pixels_per_meter: 20 }, onToolChange: tool, ...more }, { rerender } = render(<View {...all}/>)
+    fireEvent.keyDown(window, { key: 'a' })
+    for (const name of ['input', 'textarea', 'select']) { const field = document.body.appendChild(document.createElement(name)); fireEvent.keyDown(field, { key: 'Escape' }); field.remove() }
+    expect(tool).not.toHaveBeenCalled()
+    fireEvent.keyDown(window, { key: 'Escape' }); expect(tool).toHaveBeenCalledExactlyOnceWith('select')
+    tool.mockClear(); rerender(<View {...all} navigationMode="select"/>); fireEvent.keyDown(window, { key: 'Escape' }); expect(tool).not.toHaveBeenCalled()
+  })
+  it('keeps the device in the hand when Escape only closes a dialog on top', () => {
+    const tool = vi.fn(), close = vi.fn(), all = { draft: plan({ symbols: [] }), navigationMode: 'place-device', placement: { family: 'outlet', name: 'Outlet' }, onPlaceDevice: () => {}, onToolChange: tool }
+    const page = open => <><View {...all}/><Dialog open={open} onOpenChange={close}><DialogContent><DialogTitle>Find another device</DialogTitle><DialogDescription>Search by name or code</DialogDescription></DialogContent></Dialog></>
+    const { rerender } = render(page(true))
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' }); expect(close).toHaveBeenCalledExactlyOnceWith(false); expect(tool).not.toHaveBeenCalled()
+    rerender(page(false)); fireEvent.keyDown(document.body, { key: 'Escape' }); expect(tool).toHaveBeenCalledExactlyOnceWith('select')
   })
   it('changes nothing for someone who may only look', () => {
     render(<View draft={plan({ symbols: [{ id: 's', center: { x: 50, y: 50 } }], furniture: [{ id: 'furniture-0001', kind: 'sofa', center: { x: 50, y: 50 }, turn_degrees: 0 }] })} routingContext={{ pixels_per_meter: 20 }} selected={{ kind: 'furniture', id: 'furniture-0001' }}/>)

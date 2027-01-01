@@ -133,7 +133,8 @@ export function DraftRoomPreview({ controls, active, draft, layers, solid, onSol
   const placing = !active ? null : carried ? { piece: carried, grip, onPlace: place => { if (step === 'furniture') onAddFurniture({ ...carried, ...place }); else { onUpdateFurniture({ ...carried, ...place }); onToolChange?.('select') } } }
     : step === 'place-device' && placement && onPlaceDevice ? { family: placement.family, onPlace: onPlaceDevice }
       : step === 'move' && chosen && onUpdateSymbol ? { family: presentations[chosen.id]?.family, moves: chosen.id, onPlace: moveDevice } : null
-  const escape = useEffectEvent(event => { if (event.key === 'Escape' && !event.target?.closest?.('input, textarea, select')) stop() }), stops = active && (step === 'furniture' || Boolean(carried))
+  // Escape ends every tool, as on the flat plan. Walls and wires have their own keys. Who types, or closes a window on top, keeps the tool.
+  const escape = useEffectEvent(event => { if (event.key === 'Escape' && !event.defaultPrevented && !event.target?.closest?.('input, textarea, select')) stop() }), stops = active && step !== 'select' && !drawing.active
   useEffect(() => {
     if (!stops) return undefined
     window.addEventListener('keydown', escape)

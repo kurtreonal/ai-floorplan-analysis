@@ -444,7 +444,8 @@ All outputs are planning and estimation results, not approved electrical designs
   flies to the selected or last switched lamp. The Tab key reaches the lamps, the arrow keys go from
   one to the next, and Enter switches. A short right click or a long press opens a menu:
   Look closer, Move, Whole plan. A device moves only after Move, so turning never shifts one.
-  Walls, wires and devices can be added. A selected device shows its route to the panel in blue.
+  Walls, wires and devices can be added, and Escape stops the tool, as on the flat plan. A selected
+  device shows its route to the panel in blue.
   It looks like the house on the landing page, and the two share the drawing of the floors and the
   wiring. Walls stand at full height and those in the way open, or they all stay at full height;
   "Look inside" goes into one room; the roof can be switched on. The view opens at night with the
