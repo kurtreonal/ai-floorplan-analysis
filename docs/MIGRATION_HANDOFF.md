@@ -333,6 +333,9 @@ PR #80 (1 January 2027) added furniture to the plan editor: 33 pieces, each with
 plan symbol of the same size (`docs/FEATURES.md`). It needs no new table. Editor tabs that were open
 during the update must be reloaded, because an old tab drops the furniture when it saves.
 
+A furniture detector was trained on made-up plans and measured on real ones (1 January 2027). It is not
+part of the app. `docs/FURNITURE_DETECTION.md` has the method, the results, the limits and the next step.
+
 What the app does is described by area in `docs/FEATURES.md`. Open bugs, issues
 and the cleanup checklist are in `docs/AUDIT.md`. Thesis deliverables (DFD, ERD,
 Gantt, sprint boards, manuscript, presentation) are under `docs/dfd/`, `docs/erd/`,
