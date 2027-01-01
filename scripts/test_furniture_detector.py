@@ -219,6 +219,13 @@ def test_a_real_page_goes_from_its_file_to_the_report_and_the_pictures(tmp_path,
         scoring.main([*common, "--output", "storage/training/b"])
 
 
+def test_a_long_test_can_run_group_by_group():
+    rows = [{"group": "a", "n": 1}, {"group": "b", "n": 2}, {"group": "a", "n": 3}]
+    assert scoring.chosen_groups(rows, None) == rows and [row["n"] for row in scoring.chosen_groups(rows, ["a"])] == [1, 3]
+    with pytest.raises(ValueError, match="No such group of pages: c"):
+        scoring.chosen_groups(rows, ["b", "c"])
+
+
 def test_results_stay_in_private_storage(tmp_path, monkeypatch):
     monkeypatch.setattr(scoring, "ROOT", tmp_path)
     (tmp_path / "storage" / "training" / "old").mkdir(parents=True)
@@ -303,6 +310,14 @@ def test_the_scale_of_a_page_is_found_from_the_pieces_on_it(pixels_per_meter):
     finds, details = reader(picky=True).find(page)
     assert not details["scale_given"] and details["pixels_per_meter"] == pytest.approx(pixels_per_meter, rel=0.12)
     assert sorted(row.name for row in finds) == sorted(name for name, _box in truth)
+
+
+def test_a_scale_that_would_ask_for_too_many_tiles_is_not_believed(monkeypatch):
+    detector, page = reader(), np.full((3000, 3000, 3), 255, dtype=np.uint8)
+    dots = [Find("chair", 0.9, (index * 20.0, 0.0, index * 20.0 + 5, 5.0)) for index in range(9)]          # about 10 pixels per metre
+    monkeypatch.setattr(detector, "views", lambda _image, _factor, **_settings: dots)
+    assert tools.usual_scale(dots) < 10 and tools.too_fine(page, tools.usual_scale(dots)) and not tools.too_fine(page, 40.0)
+    assert detector.find_scale(page) is None
 
 
 def test_a_page_without_furniture_gives_no_scale_and_no_finds():

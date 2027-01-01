@@ -89,6 +89,12 @@ def tiles_of(width, height, stride=STRIDE):
     return result
 
 
+def too_fine(image, scale):
+    """Whether a page would need more tiles than allowed if it had this scale. Then the scale is surely wrong."""
+    width, height = (round(side * MODEL_PIXELS_PER_METER / scale) for side in (image.shape[1], image.shape[0]))
+    return len(positions(width, stride=STRIDE)) * len(positions(height, stride=STRIDE)) > MAX_TILES
+
+
 def _overlap(a, b):
     return max(0.0, min(a[2], b[2]) - max(a[0], b[0])) * max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
 
@@ -329,7 +335,7 @@ class FurnitureDetector:
                 continue
             finds = join_views(self.views(image, factor, stride=TILE - 128, floor=0.4))
             scale = usual_scale(finds)
-            if scale is None:
+            if scale is None or too_fine(image, scale):
                 continue
             seen = scale * factor             # pixels per metre as the model saw it
             fit = math.exp(-(math.log(seen / MODEL_PIXELS_PER_METER) / 0.55) ** 2)

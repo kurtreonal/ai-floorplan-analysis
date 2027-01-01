@@ -64,6 +64,14 @@ def private_folder(path: Path) -> Path:
     return path
 
 
+def chosen_groups(rows, wanted):
+    """The rows of the wanted groups, or all of them."""
+    unknown = set(wanted or ()) - {row["group"] for row in rows}
+    if unknown:
+        raise ValueError(f"No such group of pages: {', '.join(sorted(unknown))}.")
+    return [row for row in rows if not wanted or row["group"] in wanted]
+
+
 def turn_between(a, b):
     """Smallest angle between two directions, 0 to 180 degrees."""
     return abs((a - b + 180) % 360 - 180)
@@ -138,7 +146,7 @@ def score_pages(args) -> dict:
         raise ValueError("These pages are the frozen test. Choose the threshold on tuning pages.")
     if hashlib.sha256((folder / "pages.json").read_bytes()).hexdigest() != manifest["pages_json_sha256"]:
         raise ValueError("The labels of the test pages changed after they were frozen.")
-    rows = json.loads((folder / "pages.json").read_text(encoding="utf-8"))
+    rows = chosen_groups(json.loads((folder / "pages.json").read_text(encoding="utf-8")), args.groups)
     if args.limit:
         by_group = defaultdict(list)
         for row in rows:
@@ -361,7 +369,7 @@ def score_real(args) -> dict:
     if reading.get("kept_apart") and args.sweep:
         raise ValueError("These pages are kept apart. Choose the threshold on development pages.")
     by_group = defaultdict(list)
-    for page in reading["pages"]:
+    for page in chosen_groups(reading["pages"], args.groups):
         by_group[page["group"]].append(page)
     finder = detector_tools.FurnitureDetector(args.weights, device=args.device, expected_sha256=args.weights_sha256, looks=args.looks, rest=args.rest)
     lowest = min(args.threshold, *args.sweep) if args.sweep else args.threshold
@@ -438,6 +446,7 @@ def main(argv=None) -> int:
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--looks", type=int, default=1, help="1 to 4 looks at every page, turned and mirrored.")
     parser.add_argument("--rest", type=float, default=0.0, help="Seconds of rest per second of work, so the PC stays cool. Times never count it.")
+    parser.add_argument("--groups", nargs="*", help="Only these groups of pages, so that a long test can run in parts.")
     parser.add_argument("--limit", type=int, help="Only the first pages of every group.")
     parser.add_argument("--pictures", action="store_true", help="Real pages: also write what was found, missed and wrong as pictures.")
     parser.add_argument("--view-scale", type=float, default=70.0, help="Pixels per metre of those pictures.")
