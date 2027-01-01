@@ -1,6 +1,6 @@
 # Audit: open issues and test status
 
-Updated 29 December 2026. This is the one list of known bugs, open issues and
+Updated 1 January 2027. This is the one list of known bugs, open issues and
 simplification work. Finished items are removed; their full notes are in Git history
 (`git log -p -- docs/AUDIT.md`).
 
@@ -9,14 +9,14 @@ simplification work. Finished items are removed; their full notes are in Git his
 No known bug or simplification item is open. An electrician must still check how many wires may
 go in one conduit; the app marks these counts as estimates until then (`HOMERUN_ROUTING_PLAN.md`).
 
-## 2. Test status (29 December 2026)
+## 2. Test status (1 January 2027)
 
 | Suite | Result |
 |---|---|
-| Frontend (`npm.cmd test`) | **1581 passed, 0 failed**; all 183 test files load. Fewer than before, because the tests of the removed pages went too |
+| Frontend (`npm.cmd test`) | **1738 passed, 0 failed**; all 191 test files load |
 | Frontend lint and build | PASS |
-| Backend (isolated DB) | **2247 passed**, 4 skipped, 0 failed |
-| Scripts (`backend\.venv\Scripts\python.exe -m pytest scripts`) | **62 passed**, 0 failed |
+| Backend (isolated DB) | **2291 passed**, 4 skipped, 0 failed |
+| Scripts (`backend\.venv\Scripts\python.exe -m pytest scripts`) | **302 passed**, 0 failed |
 | `compileall` (app, tests, scripts) | PASS |
 
 ## 3. Bugs
