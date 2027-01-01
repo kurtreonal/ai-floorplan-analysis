@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import { act, createRoot, extend } from '@react-three/fiber'
+import { act, createRoot, events, extend } from '@react-three/fiber'
 import * as THREE from 'three'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { furniturePiece } from '../furniture/catalog.js'
@@ -23,7 +23,7 @@ beforeEach(async () => {
   const camera = new PerspectiveCamera(42, 4 / 3, .01, 100)
   camera.position.set(5, 8, 10); camera.lookAt(5, 0, 4); camera.updateMatrixWorld()
   root = createRoot(document.createElement('canvas'))
-  await root.configure({ gl: { domElement: document.createElement('canvas'), render() {}, setSize() {}, setPixelRatio() {}, dispose() {} }, camera, frameloop: 'never', size: { width: 800, height: 600, top: 0, left: 0 } })
+  await root.configure({ gl: { domElement: document.createElement('canvas'), render() {}, setSize() {}, setPixelRatio() {}, dispose() {} }, camera, events, frameloop: 'never', size: { width: 800, height: 600, top: 0, left: 0 } })
 })
 afterEach(async () => { await act(async () => root.unmount()); page.remove(); vi.useRealTimers() })
 
@@ -201,5 +201,40 @@ describe('the piece in the hand', () => {
     expect(spot('furniture-chosen')).toEqual([2, 0, 4])
     await send(floor, 'onClick', { ...over(450, 600), delta: 0 })
     expect(place).toHaveBeenCalledExactlyOnceWith({ center: { x: 450, y: 600 }, turn_degrees: 0 })
+  })
+})
+
+// The tests above call the handlers themselves. Here the canvas gets what a browser sends, and the library looks for what lies
+// under the pointer, or for what has hold of it.
+describe('With the real events of the canvas', () => {
+  const plant = { id: 'furniture-0007', kind: 'plant', center: { x: 200, y: 400 }, turn_degrees: 0, source: 'manual' }, top = furniturePiece('plant').size[2] * .5
+  /** The pointer over a spot of the drawing, as high as the top of the plant. */
+  const pointer = (type, x, y) => act(async () => {
+    const { advance, camera, events: { connected }, scene } = store.getState(), seen = new Vector3(x / 100, top, y / 100).project(camera), event = new PointerEvent(type, { bubbles: true, button: 0, pointerId: 1, clientX: (seen.x + 1) * 400, clientY: (1 - seen.y) * 300 })
+    advance(1); scene.updateMatrixWorld(true) // A drawn frame gives the knob its size.
+    Object.defineProperties(event, { offsetX: { value: event.clientX }, offsetY: { value: event.clientY } })
+    connected.dispatchEvent(event)
+  })
+  it('a piece stays in the hand when the pointer runs ahead of it, and is let go beside it', async () => {
+    const tools = toolsFor([plant]), dragging = vi.fn(), canvas = Object.assign(document.createElement('canvas'), target)
+    await show(<PlacedFurniture3D scene={plan([plant])} chosenId={plant.id} tools={tools} onSelect={vi.fn()} onDraggingChange={dragging}/>)
+    store.getState().events.connect(canvas)
+    const mesh = meshOf('plant')
+    await pointer('pointerdown', 200, 400); expect(dragging).toHaveBeenLastCalledWith(true, plant.id)
+    await pointer('pointermove', 220, 400); expect(spot('furniture-chosen')).toEqual([2.2, 0, 4])
+    await pointer('pointermove', 600, 650); expect(spot('furniture-chosen')).toEqual([6, 0, 6.5])
+    await pointer('pointerup', 640, 650)
+    expect(dragging).toHaveBeenLastCalledWith(false)
+    expect(tools.onUpdate).toHaveBeenCalledExactlyOnceWith({ ...plant, center: { x: 600, y: 650 } })
+    await pointer('pointermove', 300, 300); expect(spot('furniture-chosen')).toEqual([6, 0, 6.5])
+    expect(meshOf('plant')).toBe(mesh) // A new one would have lost the pointer.
+  })
+  it('a piece goes back when its tools are taken away while it is held', async () => {
+    const tools = toolsFor([plant]), dragging = vi.fn(), canvas = Object.assign(document.createElement('canvas'), target), view = given => <PlacedFurniture3D scene={plan([plant])} chosenId={plant.id} tools={given} onSelect={vi.fn()} onDraggingChange={dragging}/>
+    await show(view(tools)); store.getState().events.connect(canvas)
+    await pointer('pointerdown', 200, 400); await pointer('pointermove', 600, 650); expect(spot('furniture-chosen')).toEqual([6, 0, 6.5])
+    await show(view(null)); expect(spot('furniture-chosen')).toEqual([2, 0, 4]); expect(dragging).toHaveBeenLastCalledWith(false)
+    await show(view(tools)); await pointer('pointermove', 210, 400)
+    expect(spot('furniture-chosen')).toEqual([2, 0, 4]); expect(tools.onUpdate).not.toHaveBeenCalled()
   })
 })

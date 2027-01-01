@@ -120,8 +120,9 @@ function ChosenPiece({ item, scene, tools, onDraggingChange, onClick }) {
     window.addEventListener('keydown', press, true); window.addEventListener('blur', press)
     return () => { window.removeEventListener('keydown', press, true); window.removeEventListener('blur', press) }
   }, [])
-  const letGo = useEffectEvent(() => end(false))
-  useEffect(() => () => letGo(), [])
+  // A piece that is held goes back when the tools are taken away, for example by a second finger on another tool.
+  const letGo = useEffectEvent(() => end(false)), free = Boolean(tools)
+  useEffect(() => free ? () => letGo() : undefined, [free])
   const hold = tools && { onPointerOver: event => { event.stopPropagation(); if (!held.current) pointerShape(gl, 'grab') }, onPointerOut: () => { if (!held.current) pointerShape(gl, '') },
     onPointerMove: move, onPointerUp: event => drop(event, true), onPointerCancel: event => drop(event, false), onLostPointerCapture: event => drop(event, false) }
   return <FramedPiece item={shown} scene={scene} shadows={!now} onClick={onClick} {...hold} {...tools && { onPointerDown: event => start(event, false) }}>

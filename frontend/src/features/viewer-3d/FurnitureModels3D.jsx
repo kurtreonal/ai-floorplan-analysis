@@ -20,16 +20,18 @@ function Kind({ kind, pieces, shadows }) {
   const meshes = useMemo(() => Object.entries(shapes ?? {}).map(([look, shape]) => {
     const mesh = new InstancedMesh(shape, FURNITURE_LOOK[look], pieces.length)
     pieces.forEach(({ matrix }, index) => mesh.setMatrixAt(index, matrix))
-    // Light goes through glass, and a rug is too flat for a shadow.
-    Object.assign(mesh, { name: `furniture-${look}`, castShadow: shadows && look === 'solid' && kind !== 'rug', receiveShadow: true, userData: { pieces } })
-    return mesh
-  }), [shapes, pieces, shadows, kind])
+    return Object.assign(mesh, { name: `furniture-${look}`, receiveShadow: true, userData: { pieces } })
+  }), [shapes, pieces])
+  useEffect(() => () => meshes.forEach(mesh => mesh.dispose()), [meshes])
   useEffect(() => {
     if (!meshes.length) return undefined
-    redrawShadows(scene); invalidate()
-    return () => { meshes.forEach(mesh => mesh.dispose()); redrawShadows(scene); invalidate() }
-  }, [meshes, scene, invalidate])
-  return meshes.map(mesh => <primitive key={mesh.name} object={mesh} dispose={null}/>)
+    const redraw = () => { redrawShadows(scene); invalidate() }
+    redraw()
+    return redraw
+  }, [meshes, shadows, scene, invalidate])
+  // Light goes through glass, and a rug is too flat for a shadow. The shadow never makes a new mesh: the pointer that
+  // drags a piece holds its mesh, and would lose it.
+  return meshes.map(mesh => <primitive key={mesh.name} object={mesh} castShadow={shadows && mesh.name === 'furniture-solid' && kind !== 'rug'} dispose={null}/>)
 }
 
 /** Furniture as its 3D models. A piece is { id, kind, matrix }. For a handler, the piece that was hit is
