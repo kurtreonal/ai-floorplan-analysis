@@ -104,12 +104,6 @@ export const ViewerCameraControls = forwardRef(function ViewerCameraControls(
       moveTo(camera.position.clone().sub(controls.target).setLength(distance).add(controls.target).toArray(),controls.target.toArray(),.16)
       if (transition.current) transition.current.zoomed=distance
     },
-    benchmarkOrbit(angle) {
-      if(!import.meta.env.DEV || !controlsRef.current)return
-      transition.current=null
-      camera.position.set(targetX+Math.cos(angle)*(extent||20),targetY+(extent||20)*.8,targetZ+Math.sin(angle)*(extent||20))
-      controlsRef.current.target.set(targetX,targetY,targetZ);controlsRef.current.update();invalidate()
-    },
     focus(point,closeUpDistance,approach) { if(point){const distance=Number.isFinite(closeUpDistance)&&closeUpDistance>0?closeUpDistance:(extent||20)*.25;const direction=Array.isArray(approach)&&approach.length===3&&approach.every(Number.isFinite)?approach:[1,.8,1];moveTo(point.map((value,index)=>value+distance*direction[index]),point,1)} },
     reset() {
       before.current=null
