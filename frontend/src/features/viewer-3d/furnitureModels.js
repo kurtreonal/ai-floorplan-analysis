@@ -76,6 +76,13 @@ export const matrixOf = ({ position, rotation, scale }) => new Matrix4().compose
 /** What a piece covers of the floor, as corners [x, z] of the scene. */
 export const floorOf = (item, { sourceScale, unitsPerMeter: unit = 1 }) => cornersOf(item, unit / sourceScale).map(({ x, y }) => [x * sourceScale, y * sourceScale])
 
+/** How far in front of the middle of a piece the floor comes into sight, for someone who looks from behind it. `eye` is the camera as the
+ *  piece sees it (to its right, up, to its front), and everything is in one unit. It is never more than `most`. */
+export function floorInSight([right, up, ahead], [wide, deep, high], most) {
+  const front = deep / 2, part = Math.min(high / Math.max(up, 1e-6), wide / 2 / Math.abs(right)) // of the way to the eye, until the sight is past the piece
+  if (ahead >= front) return front
+  return part < 1 ? Math.min(most, (front - part * ahead) / (1 - part)) : most
+}
 /** How far a wall pulls a piece that is held at a point of the plan, in pixels of the drawing: as far on the screen as on the flat plan, but no more than 80 cm. */
 export function pullAt(point, camera, height, { sourceScale, unitsPerMeter: unit = 1, elevation = 0 }) {
   const far = camera.position.distanceTo(new Vector3(point.x * sourceScale, elevation, point.y * sourceScale))

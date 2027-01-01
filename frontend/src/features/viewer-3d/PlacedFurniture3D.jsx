@@ -4,7 +4,7 @@ import { BufferGeometry, DoubleSide, Float32BufferAttribute, Matrix4, Raycaster,
 import { changed, follow, pickUp, placeOf, sizeOf, turnHand, turnTo } from '../furniture/placing.js'
 import { useFurnitureHand, useTurnKey } from '../furniture/useFurnitureHand.js'
 import { FurnitureModels3D } from './FurnitureModels3D.jsx'
-import { arrowWay, matrixOf, pullAt, standOf } from './furnitureModels.js'
+import { arrowWay, floorInSight, matrixOf, pullAt, standOf } from './furnitureModels.js'
 import { PlacePlane3D } from './PlacePlane3D.jsx'
 import { angleSign, pixel, turnSign } from './planMarks.js'
 import { roomOutline } from './roomOutline.js'
@@ -36,12 +36,15 @@ function FramedPiece({ item, scene, shadows, children, ...handlers }) {
   </group>
 }
 
-/** The knob in front of a chosen piece, as far from it on the screen as on the flat plan. The front turns to where it is pulled. */
-function TurnKnob({ front, unit, turn, turning, ...handlers }) {
-  const knob = useRef(null), line = useRef(null), sign = useMemo(() => turnSign(), []), place = useMemo(() => new Vector3(), []), { camera, size } = useThree(), edge = front + .09 * unit
+/** The knob in front of a chosen piece, as far from it on the screen as on the flat plan. The front turns to where it is pulled.
+ *  When the piece shows its back, the knob stands where the floor comes into sight, so it never covers the piece. */
+function TurnKnob({ box: [wide, deep, high], unit, turn, turning, ...handlers }) {
+  const knob = useRef(null), line = useRef(null), sign = useMemo(() => turnSign(), []), place = useMemo(() => new Vector3(), []), { camera, size } = useThree(), edge = (deep / 2 + .09) * unit
   useFrame(() => {
     if (!knob.current) return
-    const one = pixel(camera, size.height), dot = one * camera.position.distanceTo(knob.current.getWorldPosition(place)), far = edge + 24 * dot
+    const eye = knob.current.parent.worldToLocal(place.copy(camera.position)).divideScalar(unit).toArray(), free = (floorInSight(eye, [wide, deep, high], deep / 2 + 4) + .09) * unit
+    knob.current.position.z = free
+    const one = pixel(camera, size.height), dot = one * camera.position.distanceTo(knob.current.getWorldPosition(place)), far = free + 24 * dot
     knob.current.position.z = far; knob.current.scale.setScalar(KNOB * one)
     line.current.position.z = (edge + far) / 2; line.current.scale.set(Math.max(.012 * unit, 1.6 * dot), 1, far - edge)
   })
@@ -126,7 +129,7 @@ function ChosenPiece({ item, scene, tools, onDraggingChange, onClick }) {
   const hold = tools && { onPointerOver: event => { event.stopPropagation(); if (!held.current) pointerShape(gl, 'grab') }, onPointerOut: () => { if (!held.current) pointerShape(gl, '') },
     onPointerMove: move, onPointerUp: event => drop(event, true), onPointerCancel: event => drop(event, false), onLostPointerCapture: event => drop(event, false) }
   return <FramedPiece item={shown} scene={scene} shadows={!now} onClick={onClick} {...hold} {...tools && { onPointerDown: event => start(event, false) }}>
-    {tools && <TurnKnob front={sizeOf(shown)[1] / 2 * (scene.unitsPerMeter ?? 1)} unit={scene.unitsPerMeter ?? 1} turn={shown.turn_degrees} turning={Boolean(now?.turning)} onClick={event => event.stopPropagation()} {...hold} onPointerDown={event => start(event, true)}/>}
+    {tools && <TurnKnob box={sizeOf(shown)} unit={scene.unitsPerMeter ?? 1} turn={shown.turn_degrees} turning={Boolean(now?.turning)} onClick={event => event.stopPropagation()} {...hold} onPointerDown={event => start(event, true)}/>}
   </FramedPiece>
 }
 

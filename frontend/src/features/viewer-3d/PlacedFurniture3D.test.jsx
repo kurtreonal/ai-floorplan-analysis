@@ -15,7 +15,7 @@ vi.mock('./loadModel.js', async () => {
   } }
 })
 
-const { Box3, Matrix4, PerspectiveCamera, Ray, Vector3 } = THREE
+const { Box3, Matrix4, PerspectiveCamera, Ray, Raycaster, Vector2, Vector3 } = THREE
 let root, store, page
 beforeAll(() => { extend(THREE); globalThis.IS_REACT_ACT_ENVIRONMENT = true })
 beforeEach(async () => {
@@ -139,10 +139,23 @@ describe('changing the chosen piece', () => {
     await send(knob(), 'onPointerUp', over(80, 403, 90))
     expect(tools.onUpdate).toHaveBeenCalledExactlyOnceWith({ ...bed, turn_degrees: 90 })
   })
+  it('never puts the knob on the piece it belongs to, whichever way that faces', async () => {
+    const covered = [], sight = new Raycaster()
+    for (const kind of ['night_table', 'plant', 'bookshelf', 'wardrobe']) for (let turn = 0; turn < 360; turn += 45) {
+      const item = { ...bed, kind, center: { x: 500, y: 400 }, turn_degrees: turn }
+      await show(<PlacedFurniture3D scene={plan([item])} chosenId={bed.id} tools={toolsFor([item])} onSelect={vi.fn()}/>)
+      const { advance, camera, scene } = store.getState(); advance(1); scene.updateMatrixWorld(true)
+      const seen = spot => spot.project(camera), { x, y } = seen(find('furniture-turn').getWorldPosition(new Vector3())), middle = seen(new Vector3(5, furniturePiece(kind).size[2] / 4, 4))
+      sight.setFromCamera(new Vector2(x, y), camera)
+      // The knob is 46 pixels wide, so the middle of the piece stays free to take it there.
+      if (sight.intersectObject(meshOf(kind)).length || Math.hypot((x - middle.x) * 400, (y - middle.y) * 300) < 23) covered.push(`${kind} ${turn}°`)
+    }
+    expect(covered).toEqual([])
+  })
   it('keeps the knob at one distance on the screen, however far the camera is', async () => {
-    const { knob } = await open(), { camera, advance } = store.getState(), gap = () => {
+    const rug = { ...bed, kind: 'rug' }, { knob } = await open([rug]), { camera, advance } = store.getState(), gap = () => {
       act(() => advance(0))
-      const front = new Vector3(2, 0, 4 + (deep / 2 + .09) * .5).project(camera), end = knob().getWorldPosition(new Vector3()).project(camera)
+      const front = new Vector3(2, 0, 4 + (furniturePiece('rug').size[1] / 2 + .09) * .5).project(camera), end = knob().getWorldPosition(new Vector3()).project(camera)
       return Math.hypot((end.x - front.x) * 400, (end.y - front.y) * 300)
     }
     camera.position.set(2, 6, 4.001); camera.lookAt(2, 0, 4); camera.updateMatrixWorld(); gap()
