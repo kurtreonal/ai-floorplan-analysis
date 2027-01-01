@@ -218,6 +218,7 @@ is in [`docs/MIGRATION_HANDOFF.md` §6](docs/MIGRATION_HANDOFF.md#6-where-develo
 | [`docs/DOORS_AND_WINDOWS_PLAN.md`](docs/DOORS_AND_WINDOWS_PLAN.md) | Doors and windows: how they are stored, ticket status |
 | [`docs/AUDIT.md`](docs/AUDIT.md) | Open issues and test status |
 | [`docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md`](docs/SYMBOL_DETECTION_IMPROVEMENT_PLAN.md) | Plan for better symbol detection on complex scans |
+| [`docs/FURNITURE_DETECTION.md`](docs/FURNITURE_DETECTION.md) | Furniture detector: method, results and limits. Not part of the app |
 | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Production deployment and repository protection |
 | [`backend/README.md`](backend/README.md) | Backend setup, maintenance and symbol labelling |
 | [`docs/history/`](docs/history/) | Original functional spec and per-ticket backend notes |
