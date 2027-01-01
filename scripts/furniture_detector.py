@@ -10,7 +10,8 @@ Steps:
    scale (a chair is about half a metre, a toilet about 70 cm, a bed two metres).
 2. Tiles of 640 px that overlap by 256 px, 3.2 m, so nearly every piece is whole in one.
 3. Joining. A whole view wins over a view cut by a tile's edge, two halves of a long piece
-   are put together, and one thing never keeps two names.
+   are put together, and one thing never keeps two names. The page is read a second time, turned
+   a quarter, and a find that only one look sees loses half of its score.
 4. Direction. Two points per piece, the middle of its back and of its front.
 5. Suggestions. Tables and chairs are put together into the pieces of the furniture tool.
 
@@ -43,7 +44,8 @@ from score_labelling_set import iou  # noqa: E402
 TILE = 640
 STRIDE = 384
 MODEL_PIXELS_PER_METER = 80.0
-THRESHOLD = 0.5
+THRESHOLD = 0.5                  # this and the two looks were chosen on tuning and development pages only
+USUAL_LOOKS = 2
 FLOOR = 0.2                      # the lowest score that takes part in joining
 SAME_PLACE, OTHER_NAME, INSIDE = 0.5, 0.65, 0.75
 MAX_TILES = 400
@@ -251,7 +253,7 @@ class FurnitureDetector:
 
     LOOKS = ("plain", "quarter", "mirrored", "half")
 
-    def __init__(self, weights, *, device="cpu", expected_sha256=None, batch=8, looks=1, rest=0.0):
+    def __init__(self, weights, *, device="cpu", expected_sha256=None, batch=8, looks=USUAL_LOOKS, rest=0.0):
         """``rest``: seconds of rest per second of work, for a PC that must not get hot. Times never count the rest."""
         if not 1 <= looks <= len(self.LOOKS):
             raise ValueError(f"looks must be 1 to {len(self.LOOKS)}")
@@ -326,7 +328,11 @@ class FurnitureDetector:
         return Find(name, score, placed, back, front, tuple(cut))
 
     def find_scale(self, image):
-        """Pixels per metre of a page whose scale nobody has given, or None when nothing tells it."""
+        """Pixels per metre of a page whose scale nobody has given, or None when nothing tells it.
+
+        Large pieces count more than small ones: a page that is enlarged too much shows many small
+        signs that look like chairs, but hardly a bed, a sofa or a table.
+        """
         longest = max(image.shape[:2])
         best = None
         for goal in TRIAL_LONG_SIDES:
@@ -339,10 +345,13 @@ class FurnitureDetector:
                 continue
             seen = scale * factor             # pixels per metre as the model saw it
             fit = math.exp(-(math.log(seen / MODEL_PIXELS_PER_METER) / 0.55) ** 2)
-            value = fit * sum(row.score for row in finds if row.score >= 0.5)
+            sure = [row for row in finds if row.score >= 0.5]
+            if fit * sum(row.score for row in sure) < 1.0:       # too little to tell
+                continue
+            value = fit * sum(row.score * math.sqrt(max(row.box[2] - row.box[0], row.box[3] - row.box[1])) for row in sure)
             if best is None or value > best[0]:
-                best = (value, scale, len(finds))
-        return best[1] if best and best[0] >= 1.0 else None
+                best = (value, scale)
+        return best[1] if best else None
 
     def find(self, image, *, pixels_per_meter=None, threshold=THRESHOLD):
         """Return ``(finds, details)`` for one BGR page."""
@@ -451,7 +460,7 @@ def main(argv=None) -> int:
     parser.add_argument("--pixels-per-meter", type=float, help="The plan's scale, when it is known.")
     parser.add_argument("--threshold", type=float, default=THRESHOLD)
     parser.add_argument("--device", default="cpu")
-    parser.add_argument("--looks", type=int, default=1, help="1 to 4: also look at the page turned and mirrored, and average. Slower.")
+    parser.add_argument("--looks", type=int, default=USUAL_LOOKS, help="1 to 4: also look at the page turned and mirrored, and average. Slower.")
     parser.add_argument("--rest", type=float, default=0.0, help="Seconds of rest per second of work, so the PC stays cool.")
     parser.add_argument("--picture", type=Path, help="Write the page with the finds drawn on it.")
     args = parser.parse_args(argv)

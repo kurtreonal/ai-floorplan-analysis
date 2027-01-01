@@ -312,6 +312,16 @@ def test_the_scale_of_a_page_is_found_from_the_pieces_on_it(pixels_per_meter):
     assert sorted(row.name for row in finds) == sorted(name for name, _box in truth)
 
 
+def test_a_few_large_pieces_tell_the_scale_better_than_many_small_signs(monkeypatch):
+    detector, page = reader(), np.full((820, 1155, 3), 255, dtype=np.uint8)
+    side = lambda name, size, place: Find(name, 0.9, (place * 60.0, 0.0, place * 60.0 + size, size))
+    pieces = [side("bed_double", 164, 0), side("bed_single", 164, 3), side("sofa", 150, 6), *(side("chair", 43, 9 + index) for index in range(4))]      # 82 pixels per metre
+    signs = [side("chair", 15, index) for index in range(14)]                                     # would be 29 pixels per metre
+    monkeypatch.setattr(detector, "views", lambda _image, factor, **_settings: pieces if factor < 1.5 else signs if factor > 2.5 else [])
+    assert sum(row.score for row in signs) > sum(row.score for row in pieces)
+    assert detector.find_scale(page) == pytest.approx(82, rel=0.05)
+
+
 def test_a_scale_that_would_ask_for_too_many_tiles_is_not_believed(monkeypatch):
     detector, page = reader(), np.full((3000, 3000, 3), 255, dtype=np.uint8)
     dots = [Find("chair", 0.9, (index * 20.0, 0.0, index * 20.0 + 5, 5.0)) for index in range(9)]          # about 10 pixels per metre

@@ -159,6 +159,28 @@ YOLO, only on made-up plans that scripts/furniture_plans.py draws. No picture, p
 or drawing of anyone else is in them. The words on those plans are drawn with fonts
 that come with packages on this PC. No font file is copied into this repository.
 
+To measure the furniture detector on real pages, these drawings of others were
+downloaded on 31 December 2026 with the owner's yes. They are used for measuring
+only, never for training, and are not in this repository:
+
+- 38 scanned drawings of the US National Archives, public domain.
+  Credit: National Archives, through the Digital Public Library of America and
+  Wikimedia Commons, https://commons.wikimedia.org
+- Design For Place, technical drawings of the houses Acacia, Banksia, Grevillea,
+  Mallee and Telopea for Adelaide, CC BY 4.0,
+  https://creativecommons.org/licenses/by/4.0/
+  Credit: (c) Commonwealth of Australia, Department of Climate Change, Energy, the
+  Environment and Water, 2026. Design For Place, licensed under CC BY 4.0.
+  Source: https://www.yourhome.gov.au/house-designs
+  Changed for measuring: the plan pages were turned into pictures.
+- ROBIN, GPL-3.0, https://github.com/gesstalt/ROBIN
+  Credit: D. Sharma, N. Gupta, C. Chattopadhyay, S. Mehta, "DANIEL: A Deep
+  Architecture for Automatic Analysis and Retrieval of Building Floor Plans",
+  ICDAR 2017, https://doi.org/10.1109/ICDAR.2017.76
+
+Downloaded with them but not used: the weights yolo11s.pt, Ultralytics, AGPL-3.0,
+https://github.com/ultralytics/assets/releases/tag/v8.4.0
+
 matplotlib    3.11.2  Matplotlib License (BSD-compatible)  https://matplotlib.org
   installed with ultralytics-opencv-headless; only its font files are used:
   DejaVu Sans, DejaVu Sans Display, DejaVu Sans Mono: Bitstream Vera license, Arev
@@ -400,6 +422,26 @@ Tools and services around the project:
 - https://sol.sbc.org.br/index.php/eramiars/article/download/39477/39249
 - https://www.ultralytics.com/license
 - https://zenodo.org/record/2613548
+
+17 sources cited in docs/FURNITURE_DETECTION.md:
+
+- http://mathieu.delalandre.free.fr/projects/sesyd/symbols/floorplans.html
+- https://commons.wikimedia.org/w/index.php?title=Special:Search&limit=40&ns6=1&fulltext=1&search=intitle%3A%22Furniture%22+intitle%3A%22Plan%22+DPLA
+- https://dag.cvc.uab.es/dataset/cvc-fp-database-for-structural-floor-plan-analysis/
+- https://floorplancad.github.io/
+- https://github.com/CubiCasa/CubiCasa5k
+- https://github.com/gesstalt/ROBIN
+- https://github.com/m-agour/ResPlan
+- https://github.com/MLSTRUCT/MLStructFP
+- https://huggingface.co/datasets/OldDelorean/AntPlan
+- https://patents.google.com/patent/US11768974B2/en
+- https://tau-vailab.github.io/WAFFLE
+- https://universe.roboflow.com/floorplans-2eoka/floor_plane_detection
+- https://universe.roboflow.com/myworkspace-aha6b/furniture_floorplan
+- https://universe.roboflow.com/oko-project/oko-floor-plan-detection
+- https://universe.roboflow.com/square-dotcom/floor-plan-1
+- https://www.yourhome.gov.au/house-designs
+- https://zenodo.org/records/7788422
 
 UML notes cited in docs/use-case/README.md:
 

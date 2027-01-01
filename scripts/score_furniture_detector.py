@@ -444,7 +444,7 @@ def main(argv=None) -> int:
     parser.add_argument("--sweep", type=float, nargs="*", help="Also report these thresholds. Refused for pages that are kept apart.")
     parser.add_argument("--scale", choices=("known", "found"), default="known")
     parser.add_argument("--device", default="cpu")
-    parser.add_argument("--looks", type=int, default=1, help="1 to 4 looks at every page, turned and mirrored.")
+    parser.add_argument("--looks", type=int, default=detector_tools.USUAL_LOOKS, help="1 to 4 looks at every page, turned and mirrored.")
     parser.add_argument("--rest", type=float, default=0.0, help="Seconds of rest per second of work, so the PC stays cool. Times never count it.")
     parser.add_argument("--groups", nargs="*", help="Only these groups of pages, so that a long test can run in parts.")
     parser.add_argument("--limit", type=int, help="Only the first pages of every group.")
